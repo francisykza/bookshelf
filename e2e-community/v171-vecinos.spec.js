@@ -77,7 +77,7 @@ test('en el piso de un vecino: libro de visitas y regalo', async ({ page }, info
   await bruno.getByRole('button', { name: 'Puf (tienes 2 libres)' }).click();
   await shot(page, info, 'v171-regalar');
   await bruno.getByRole('button', { name: 'Regalar puf a Bruno' }).click();
-  await expect(bruno.getByText('Le has regalado: puf. Le aparecerá en su balda. Mañana podrás regalar otro.')).toBeVisible();
+  await expect(bruno.getByText('Le has regalado: puf. Le llegará envuelto a su piso. Mañana podrás regalar otro.')).toBeVisible();
   await expect(bruno.getByRole('group', { name: 'Elige qué regalarle' })).toHaveCount(0);
   expect(mock.db.piso_inventario[BRUNO.id].puf).toBe(1);
   expect(mock.db.piso_inventario[ANA.id].puf).toBe(1);

@@ -14,6 +14,7 @@ import { useWorkIdentity } from './useWorkIdentity';
 import { tropeView } from '../social/connections';
 import { fetchTropeStats } from '../social/services/connections';
 import { LECTOR_ANONIMO } from '../../domain/legal';
+import { MeGusta } from '../social/components/MeGusta';
 
 /**
  * Tropos votados por quienes respondieron al apartado (SPEC §25.12): plegado, siempre con el denominador y con
@@ -114,6 +115,12 @@ export function ReviewCard({ review, author, mine, onBlock, onReport, onOpenAuth
             Contiene spoilers · <u>Mostrar</u>
           </button>
         ))}
+      {/* 1.168 · El «me gusta» (nunca en la de una cuenta borrada; en la tuya, solo la cifra) */}
+      {!anonima && review.id && (
+        <div className="review-card__pie">
+          <MeGusta reviewId={review.id} alias={alias} mine={mine} />
+        </div>
+      )}
       {confirming && (
         <div className="social-confirm" role="alertdialog" aria-label={confirming === 'block' ? `Bloquear a ${alias}` : 'Denunciar esta reseña'}>
           <p>

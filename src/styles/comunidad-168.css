@@ -1,0 +1,233 @@
+/* 1.168 · El buscador de gente (docs/qa/comunidad-amigos.md, bloque 3): el «me gusta» de las reseñas y «Descubre lectores» en
+   Lectores, con el papel de píxel de la Comunidad. El «me gusta» también sale fuera de la Comunidad (la ficha de un libro, la
+   visita), por eso sus colores llevan los de la Comunidad como valor de respaldo. */
+
+/* ── El «me gusta» ───────────────────────────────────────────────────────────────────────────────────────────────────── */
+.me-gusta-caja {
+  display: inline-grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+.me-gusta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: var(--cx-baldosa, #f3e6c8);
+  color: var(--cx-tinta, #3b2618);
+  font: 12px/1 var(--cx-letra, var(--pp-title, PuertoPixel, ui-monospace, monospace));
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  clip-path: var(--cx-esq-p, none);
+  box-shadow: inset 0 -3px 0 var(--cx-raya, #e3cfa6);
+  cursor: pointer;
+}
+.me-gusta svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.me-gusta b {
+  min-width: 1ch;
+  font-weight: 400;
+}
+.me-gusta--dado {
+  background: #f4d6cc;
+  color: #8a2f22;
+  box-shadow: inset 0 -3px 0 #dfa999;
+}
+.me-gusta--dado svg {
+  fill: currentColor;
+  animation: me-gusta-late 260ms steps(3, end);
+}
+.me-gusta:disabled {
+  cursor: progress;
+}
+.me-gusta:focus-visible {
+  outline: 2px solid #b7894a;
+  outline-offset: 2px;
+}
+@keyframes me-gusta-late {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.3);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .me-gusta--dado svg {
+    animation: none;
+  }
+}
+
+/* En tu reseña, solo la cifra (sin botón) */
+.me-gusta--mia {
+  min-height: 0;
+  padding: 4px 6px;
+  background: none;
+  box-shadow: none;
+  color: var(--cx-suave, #7a5a40);
+  cursor: default;
+}
+.me-gusta--mia svg {
+  width: 14px;
+  height: 14px;
+}
+
+.me-gusta__aviso {
+  max-width: 26ch;
+  color: #8a2f22;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  text-align: right;
+}
+
+.review-card__pie {
+  display: flex;
+  justify-content: flex-end;
+  margin: 8px 4px 4px 0;
+}
+.share-card__megusta {
+  margin-left: auto;
+}
+
+/* ── Descubre lectores ───────────────────────────────────────────────────────────────────────────────────────────────── */
+.destacados[hidden] {
+  display: none;
+}
+
+.comunidad-px .destacados__vistas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 2px 0 8px;
+}
+.comunidad-px .destacados__vista {
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  background: var(--cx-baldosa);
+  color: var(--cx-tinta);
+  font: 11px/1.2 var(--cx-letra);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  clip-path: var(--cx-esq-p);
+  box-shadow: inset 0 -3px 0 var(--cx-raya);
+  cursor: pointer;
+}
+.comunidad-px .destacados__vista[aria-pressed='true'] {
+  background: var(--cx-tinta);
+  color: var(--cx-papel);
+  box-shadow: inset 0 -3px 0 var(--cx-madera);
+}
+.comunidad-px .destacados__vista:focus-visible {
+  outline: 2px solid #b7894a;
+  outline-offset: 2px;
+}
+.comunidad-px .destacados__sub {
+  margin: 0 0 8px;
+  color: var(--cx-suave);
+  font: 11px/1.2 var(--cx-letra);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Una tira que se desliza de lado: cabe a 360 px sin empujar «A quienes sigues» muy abajo */
+.comunidad-px .destacados__fila {
+  display: grid;
+  grid-auto-columns: 134px;
+  grid-auto-flow: column;
+  gap: 8px;
+  margin: 0 0 6px;
+  padding: 2px 2px 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.comunidad-px .destacado {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 6px 8px;
+  background: var(--cx-claro);
+  text-align: center;
+  clip-path: var(--cx-esq-p);
+  box-shadow: inset 0 0 0 2px var(--cx-raya);
+  scroll-snap-align: start;
+}
+
+.comunidad-px .destacado__puesto {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  color: var(--cx-suave);
+  font: 12px/1 var(--cx-letra);
+}
+
+.comunidad-px .destacado__abrir {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: var(--cx-tinta);
+  cursor: pointer;
+}
+.comunidad-px .destacado__abrir .reader-avatar {
+  width: 64px;
+  height: 64px;
+}
+.comunidad-px .destacado__abrir:focus-visible {
+  outline: 2px solid #b7894a;
+  outline-offset: 2px;
+}
+
+.comunidad-px .destacado__nombre {
+  max-width: 100%;
+  overflow: hidden;
+  font: 12px/1.2 var(--cx-letra);
+  letter-spacing: 0.03em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Cifra y reseña (o café): dos líneas como mucho, con el icono dentro del texto */
+.comunidad-px .destacado__dato {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--cx-suave);
+  font-size: 0.8rem;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.comunidad-px .destacado__dato svg {
+  display: inline;
+  width: 13px;
+  height: 13px;
+  margin-right: 3px;
+  vertical-align: -2px;
+}
+
+.comunidad-px .destacado__accion {
+  width: 100%;
+  padding: 0 6px;
+  font-size: 11px;
+}

@@ -429,7 +429,25 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
       la letra del puerto en títulos y pestañas y las tres pestañas de siempre, sin perder funciones. **El avatar de cada lector es el
       busto de su personaje** (`renderActorThumb(…, { frame: 'busto' })`), el mismo en Comunidad, Amigos, la visita y el
       telefonillo; sin personaje, un retrato neutro de Libo. El aspecto del personaje lo puede ver cualquiera de la comunidad
-      (migración nueva, la aplica él); el `avatar_id` de antes se queda en el servidor sin borrar.
+      (migración nueva, la aplica él); el `avatar_id` de antes se queda en el servidor sin borrar. **Hecho y publicado en la
+      1.165.0** (y la visita desde Comunidad con la franja fina, en la 1.165.1).
+    - **Regalos que se ven y Comunidad con Amigos dentro** (Francisco, 28-11-2026, tras la 1.165.1: «no veo la opción de dejar
+      regalos y que luego se vea el regalo como me enseñaste en la habitación de la otra persona envuelto y que le des y salga el
+      objeto»; «me gusta la opción de abrir amigos pero le quita funcionalidades a comunidad. Quiero que traslades lo de amigos a
+      comunidad manteniendo el nombre de comunidad y que añadas un buscador de gente con reseñas más valoradas o nivel de
+      cafeterías que te salgan y que donde está ahora de los amigos sea para notificaciones de regalos o mensajes»). Plan en
+      `docs/qa/comunidad-amigos.md`, por bloques con evidencias:
+      - **Regalar tiene que verse**: la opción de dejar un regalo en la visita y, al llegar, **el regalo envuelto en la habitación
+        de quien lo recibe**; al tocarlo se desenvuelve y sale el mueble.
+      - **Amigos pasa dentro de Comunidad**, que se sigue llamando «Comunidad», sin perder ninguna función de las dos.
+      - **Buscador de gente** dentro de Comunidad, que sugiera lectores por sus reseñas más valoradas o por el nivel de su café.
+      - **Donde hoy está Amigos** (la tarjeta y la app del ordenador) pasa a ser **el sitio de los avisos**: regalos y mensajes.
+      **Decisiones del mismo día** (las cuatro recomendadas): se regala **a amigos y a vecinos** (os seguís los dos o vivís en el
+      mismo edificio; mismas reglas: uno al día, hasta «raro», de lo que tengas más de una copia); «más valoradas» = **un «me
+      gusta» nuevo en cada reseña pública** (uno por persona; la lista ordena por los recibidos en los últimos 30 días;
+      migración); los avisos traen **regalos, post-its, dibujos, recomendaciones, propuestas de leer juntos y llaves** (sigue sin
+      haber chat libre); orden: **1) regalos, 2) Amigos dentro de Comunidad, 3) buscador de gente, 4) avisos**. **Hecho y
+      publicado** de la 1.166.0 a la 1.169.0 (28-11-2026, con sus dos migraciones aplicadas; SPEC §166 a §169).
     - **Después, borrar la versión antigua de la app** (Francisco, 26-11-2026: «quiero que se borre la versión antigua de la
       aplicación porque sigue saliendo cuando la gente se mete en la web para instalar la app»). Antes de borrar nada,
       investigar qué sale exactamente y enseñarle qué se quitaría para que lo confirme; sin borrar datos de usuarios.

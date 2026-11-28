@@ -8,6 +8,7 @@ import { fetchFollowing, follow, unfollow } from '../services/connections';
 import { resetPresence } from './usePresence';
 import { forgetMyPiso } from '../../edificio/myPisoCache';
 import { olvidarSaldo } from '../../edificio/saldo';
+import { olvidarMeGusta } from '../services/destacados';
 
 const CommunityContext = createContext(null);
 
@@ -29,6 +30,7 @@ export function CommunityProvider({ children }) {
     clearSocialCache(userId);
     forgetMyPiso();
     olvidarSaldo();
+    olvidarMeGusta();
     seq.current += 1;
     setState({ status: 'idle', profile: null, error: '' });
     setFollowing(null);
@@ -70,9 +72,11 @@ export function CommunityProvider({ children }) {
   const setFollow = useCallback(async (otherId, on) => {
     if (on) await follow(otherId);
     else await unfollow(otherId);
+    // 1.167: sin la lista cargada aún (p. ej., seguir desde Amigos antes de abrir Lectores) se queda sin cargar: si no, la lista
+    // sería solo esa persona y Lectores ya no pediría la de verdad
     setFollowing((list) => {
-      const base = list ?? [];
-      return on ? [...new Set([...base, otherId])] : base.filter((id) => id !== otherId);
+      if (list === null) return null;
+      return on ? [...new Set([...list, otherId])] : list.filter((id) => id !== otherId);
     });
   }, []);
 

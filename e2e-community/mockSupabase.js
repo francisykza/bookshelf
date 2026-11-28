@@ -326,6 +326,32 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       }
       return json({ edificio: mine.edificio, puerta: mine.puerta });
     }
+    // 1.166 (20270103120000_regalos_amigos.sql): regalar a amigos y regalos envueltos. Sin `db.regalosAmigos`, como sin la migración
+    const amigosEntre = (a, b) => a !== b && db.follows.some((x) => x.follower === a && x.followed === b) && db.follows.some((x) => x.follower === b && x.followed === a) && db.profiles.find((p) => p.user_id === b)?.community_enabled && !blockedWith(b);
+    const vecinoDe = (para) => {
+      const mio = db.edificio_vecinos?.find((v) => v.user_id === userId);
+      const suyo = db.edificio_vecinos?.find((v) => v.user_id === para);
+      return Boolean(para !== userId && mio && suyo && mio.edificio === suyo.edificio && db.profiles.find((p) => p.user_id === para)?.community_enabled && !blockedWith(para));
+    };
+    if (['rpc/piso_puedo_regalar', 'rpc/piso_regalos_por_abrir', 'rpc/piso_regalo_abrir'].includes(table)) {
+      if (!db.regalosAmigos) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
+      const porAbrir = () =>
+        (db.piso_regalos ?? [])
+          .filter((r) => r.para === userId && !r.abierto)
+          .slice(0, 10)
+          .map((r) => ({ id: r.id, de: r.de, alias: db.profiles.find((p) => p.user_id === r.de)?.alias ?? null, avatar_id: null, mueble: r.mueble, acabado: r.acabado ?? null, creado: r.creado }));
+      if (table === 'rpc/piso_puedo_regalar') {
+        const para = route.request().postDataJSON()?.para;
+        return json(vecinoDe(para) || amigosEntre(userId, para));
+      }
+      if (table === 'rpc/piso_regalo_abrir') {
+        const id = route.request().postDataJSON()?.regalo;
+        const r = (db.piso_regalos ?? []).find((x) => x.id === id && x.para === userId);
+        if (r && !r.abierto) r.abierto = new Date().toISOString();
+        return json(porAbrir());
+      }
+      return json(porAbrir());
+    }
     // La visita desde la Comunidad, como la migración: vecinos o seguidos, con comunidad activa y sin bloqueo
     if (table === 'rpc/piso_visita') {
       if (db.sinPisoVisita) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
@@ -342,6 +368,74 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
     // 1.153 · La app Amigos, como `supabase/migrations/20270101120000_amigos.sql` (las reglas de verdad, en
     // src/features/social/__tests__/amigos.rls.test.js). Solo si la prueba la simula con `db.amigos = {}`; si no, como un
     // servidor sin la migración
+    // 1.168 · El «me gusta» de las reseñas y las sugerencias de Lectores, como `20270104120000_lectores_destacados.sql` (las reglas
+    // de verdad, en src/features/social/__tests__/lectoresDestacados.rls.test.js). Solo si la prueba lo simula con
+    // `db.megusta = { likes: [{ review_id, user_id, created_at }], cafes: [{ user_id, nombre, nivel, reputacion }] }`; si no, como un
+    // servidor sin la migración
+    if (['rpc/resena_megusta', 'rpc/resenas_megusta', 'rpc/lectores_destacados'].includes(table)) {
+      if (!db.megusta) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
+      const mg = db.megusta;
+      mg.likes ??= [];
+      mg.cafes ??= [];
+      const body = req.postDataJSON?.() ?? {};
+      (mg.llamadas ??= []).push({ rpc: table.slice(4), body });
+      const fail = (message) => route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message }) });
+      const perfil = (id) => db.profiles.find((p) => p.user_id === id);
+      const miembro = (id) => Boolean(perfil(id)?.community_enabled);
+      const visible = (rid) => {
+        const r = db.public_reviews.find((x) => x.id === rid);
+        return r && r.status === 'published' && r.user_id && miembro(r.user_id) && !blockedWith(r.user_id) ? r.user_id : null;
+      };
+      const total = (rid) => mg.likes.filter((l) => l.review_id === rid).length;
+      const mio = (rid) => mg.likes.some((l) => l.review_id === rid && l.user_id === userId);
+      if (table === 'rpc/resena_megusta') {
+        if (!miembro(userId)) return fail('Activa la comunidad en tu perfil para dar «me gusta».');
+        const autor = visible(body.resena);
+        if (!autor) return fail('Esta reseña ya no está disponible.');
+        if (autor === userId) return fail('No puedes dar «me gusta» a tu propia reseña.');
+        if (body.dar && !mio(body.resena)) mg.likes.push({ review_id: body.resena, user_id: userId, created_at: new Date().toISOString() });
+        if (!body.dar) mg.likes = mg.likes.filter((l) => !(l.review_id === body.resena && l.user_id === userId));
+        return json({ megusta: mio(body.resena), total: total(body.resena) });
+      }
+      if (table === 'rpc/resenas_megusta') {
+        const ids = body.ids ?? [];
+        if (ids.length > 100) return fail('Demasiadas reseñas a la vez.');
+        return json(
+          db.public_reviews
+            .filter((r) => ids.includes(r.id) && (r.user_id === userId || visible(r.id)))
+            .map((r) => ({ id: r.id, total: total(r.id), mio: mio(r.id) })),
+        );
+      }
+      if (!miembro(userId)) return json({ resenas: [], cafes: [] });
+      const desde = Date.now() - 30 * 86400000;
+      const sigo = (id) => db.follows.some((x) => x.follower === userId && x.followed === id);
+      const ok = (id) => id && id !== userId && miembro(id) && !blockedWith(id);
+      const porAutor = {};
+      for (const l of mg.likes) {
+        if (Date.parse(l.created_at) < desde || !miembro(l.user_id)) continue;
+        const r = db.public_reviews.find((x) => x.id === l.review_id);
+        if (!r || r.status !== 'published' || !ok(r.user_id)) continue;
+        const a = (porAutor[r.user_id] ??= { megusta: 0, ultimo: 0, porResena: {} });
+        a.megusta += 1;
+        a.ultimo = Math.max(a.ultimo, Date.parse(l.created_at));
+        a.porResena[r.id] = (a.porResena[r.id] ?? 0) + 1;
+      }
+      const titulo = (a) => {
+        const top = Object.entries(a.porResena).sort((x, y) => y[1] - x[1])[0]?.[0];
+        const r = db.public_reviews.find((x) => x.id === top);
+        return db.works?.find((w) => w.id === r?.work_id)?.title ?? null;
+      };
+      const resenas = Object.entries(porAutor)
+        .sort(([, a], [, b]) => b.megusta - a.megusta || b.ultimo - a.ultimo)
+        .slice(0, 10)
+        .map(([id, a]) => ({ user_id: id, alias: perfil(id)?.alias ?? null, avatar_id: perfil(id)?.avatar_id ?? null, megusta: a.megusta, titulo: titulo(a), sigo: sigo(id) }));
+      const cafes = mg.cafes
+        .filter((c) => ok(c.user_id))
+        .sort((a, b) => b.nivel - a.nivel || b.reputacion - a.reputacion)
+        .slice(0, 10)
+        .map((c) => ({ user_id: c.user_id, alias: perfil(c.user_id)?.alias ?? null, avatar_id: perfil(c.user_id)?.avatar_id ?? null, cafe: c.nombre, nivel: c.nivel, reputacion: c.reputacion, sigo: sigo(c.user_id) }));
+      return json({ resenas, cafes });
+    }
     if (table.startsWith('rpc/amigos_')) {
       if (!db.amigos) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
       const am = db.amigos;
@@ -1224,7 +1318,9 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
         const mio = db.edificio_vecinos.find((v) => v.user_id === userId);
         const suyo = db.edificio_vecinos.find((v) => v.user_id === para);
         const visible = para !== userId && mio && suyo && mio.edificio === suyo.edificio && db.profiles.find((p) => p.user_id === para)?.community_enabled && !blockedWith(para);
-        if (!visible) return fail('Solo se puede regalar a un vecino de tu edificio.');
+        // 1.166: con la migración de los regalos a amigos, también a un amigo
+        const amigo = db.regalosAmigos && amigosEntre(userId, para);
+        if (!visible && !amigo) return fail(db.regalosAmigos ? 'Solo se puede regalar a un amigo o a un vecino de tu edificio.' : 'Solo se puede regalar a un vecino de tu edificio.');
         // 1.78: solo hasta «raro», uno al día y solo si tienes más de uno
         if (!cat(mueble) || !['comun', 'poco-comun', 'raro'].includes(rareza(mueble))) return fail('Ese mueble no se puede regalar: solo hasta «raro».');
         if ((db.piso_regalos ?? []).some((r) => r.de === userId && Date.now() - Date.parse(r.creado) < 864e5)) return fail('Ya has hecho tu regalo de hoy; mañana, otro.');
@@ -1235,7 +1331,7 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
         sumar(mueble, -1);
         db.piso_inventario[para] ??= {};
         db.piso_inventario[para][mueble] = (db.piso_inventario[para][mueble] ?? 0) + 1;
-        (db.piso_regalos ??= []).push({ de: userId, para, mueble, creado: new Date().toISOString() });
+        (db.piso_regalos ??= []).push({ id: (db.piso_regalos?.length ?? 0) + 1, de: userId, para, mueble, creado: new Date().toISOString(), abierto: db.regalosAmigos ? null : new Date().toISOString() });
         return json(mine());
       }
       if (table === 'rpc/piso_reciclar') {

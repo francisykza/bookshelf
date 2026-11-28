@@ -382,7 +382,37 @@ export async function meGusta(piso, uid, si) {
   return normalizeSocial(data);
 }
 
-/** Regala una copia libre de un mueble a un vecino. Devuelve tu inventario nuevo. */
+// ── 1.166 · Regalos a amigos y regalos envueltos (migración 20270103120000_regalos_amigos.sql) ──
+const sinFuncion = (error) => error && (error.code === 'PGRST202' || error.code === '42883');
+const normalizaEnvuelto = (r) => ({ id: r.id, de: r.de, alias: r.alias ?? 'Alguien', avatar_id: r.avatar_id ?? null, mueble: r.mueble, acabado: r.acabado ?? null, creado: r.creado });
+
+/** Si a esa persona (amigo o vecino) se le puede regalar; null sin la migración. */
+export async function puedoRegalar(para) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_puedo_regalar', { para });
+  if (sinFuncion(error)) return null;
+  fail(error);
+  return Boolean(data);
+}
+
+/** Tus regalos aún envueltos, los más antiguos primero ([] sin la migración). */
+export async function regalosPorAbrir() {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_regalos_por_abrir');
+  if (sinFuncion(error)) return [];
+  fail(error);
+  return (Array.isArray(data) ? data : []).map(normalizaEnvuelto);
+}
+
+/** Abre (desenvuelve) uno de tus regalos. Devuelve los que quedan por abrir. */
+export async function abrirRegalo(id) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_regalo_abrir', { regalo: id });
+  fail(error);
+  return (Array.isArray(data) ? data : []).map(normalizaEnvuelto);
+}
+
+/** Regala una copia libre de un mueble a un vecino o, desde la 1.166, a un amigo. Devuelve tu inventario nuevo. */
 export async function regalar(para, mueble, acabado = null) {
   const sb = await client();
   const { data, error } = await sb.rpc('piso_regalar', acabado ? { para, mueble, acabado } : { para, mueble });

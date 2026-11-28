@@ -5,7 +5,7 @@ import { currentBook, formatPercent, percentRead, progressLabel, trackUnit } fro
 import { dailyQuoteReady } from '../../components/panels/DailyQuote';
 import { Cover } from '../../components/shelf/BookItem';
 import { AlmacenNota, AlmacenTarjeta } from '../edificio/hotel/AlmacenOrdenador';
-import { AmigosTarjeta } from '../social/amigos/AmigosTarjeta';
+import { AvisosTarjeta } from '../social/avisos/AvisosOrdenador';
 import { useLibrary } from '../../state/useLibrary';
 import { PixelIcon } from '../../ui/PixelIcon';
 import { PortIcon } from '../../ui/PortIcon';
@@ -20,7 +20,7 @@ const MAIN = (open, go) => [
   { name: 'Comunidad', icon: 'comunidad', run: () => go.community() },
 ];
 
-const GROUPS = (open, tool) => [
+const GROUPS = (open, tool, go) => [
   {
     title: 'Mi lectura',
     items: [
@@ -45,10 +45,11 @@ const GROUPS = (open, tool) => [
       { name: 'Mapa de sagas', icon: 'estanteria', run: () => tool('atlas') },
     ],
   },
-  // 1.153 · La agenda de tus amigos (docs/qa/amigos-vecinos.md, bloque 3)
+  // 1.169 · Donde estaba Amigos (dentro de la Comunidad desde la 1.167), los avisos: regalos, post-its, dibujos, recomendaciones,
+  // propuestas para leer a la vez y llaves (docs/qa/comunidad-amigos.md, bloque 4)
   {
-    title: 'Amigos',
-    items: [{ name: 'Amigos', icon: 'amigos', run: () => open('amigos') }],
+    title: 'Avisos',
+    items: [{ name: 'Avisos', icon: 'sobre', run: () => open('avisos') }],
   },
   // 1.134 · El almacén de muebles del Gran Hotel: sus ofertas de hoy y lo nuevo (docs/qa/almacen-ordenador.md)
   {
@@ -168,7 +169,7 @@ export function PisoDesktop({ open, tool, go }) {
               </div>
             </section>
           )}
-          {go.amigos && <AmigosTarjeta onOpen={() => choose({ name: 'Abrir Amigos', run: () => open('amigos') })} />}
+          {go.aviso && <AvisosTarjeta onOpen={() => choose({ name: 'Ver los avisos', run: () => open('avisos') })} onIr={(destino) => choose({ name: `aviso:${destino}`, run: () => go.aviso(destino) })} />}
           {go.almacen && <AlmacenTarjeta onGo={(id) => choose({ name: `almacen:${id}`, run: () => go.almacen(id) })} onOpen={() => choose({ name: 'Ver el almacén', run: () => open('almacen') })} />}
         </div>
       </div>
@@ -180,7 +181,7 @@ export function PisoDesktop({ open, tool, go }) {
             Volver al escritorio
           </button>
         </div>
-        {GROUPS(open, tool).map((group) => (
+        {GROUPS(open, tool, go).map((group) => (
           <section key={group.title} aria-label={group.title}>
             <h4>{group.title}</h4>
             <ul className="port-rows">

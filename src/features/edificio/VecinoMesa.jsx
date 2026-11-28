@@ -77,7 +77,7 @@ export function VecinoMesa({ vecino, social, inventory, myRoom, myId, today, onF
       await onRegalar(c.c.id, c.acabado);
       remember();
       setGift(null);
-      setMsg(`Le has regalado: ${c.nombre.toLowerCase()}. Le aparecerá en su balda. Mañana podrás regalar otro.`);
+      setMsg(`Le has regalado: ${c.nombre.toLowerCase()}. Le llegará envuelto a su piso. Mañana podrás regalar otro.`);
       onHecho?.();
     } catch (e) {
       // El servidor dice que ya regalaste hoy (quizá desde otro aparato): se recuerda aquí también

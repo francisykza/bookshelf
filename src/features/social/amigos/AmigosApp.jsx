@@ -1,7 +1,12 @@
-// 1.153 · La app «Amigos» del ordenador del piso (docs/qa/amigos-vecinos.md, bloque 3; SPEC §153): una agenda de cuero con
-// fichas. Cuatro pestañas: tus amigos (qué leen, lo que habéis empezado a la vez y lo que puedes hacer con cada uno), buscar
-// (por alias o por código de amigo, y quién te sigue), el buzón (recomendaciones, propuestas y llaves) y lo que ven de ti.
+// 1.153 · Amigos (docs/qa/amigos-vecinos.md, bloque 3; SPEC §153), y desde la 1.167 dentro de la Comunidad
+// (docs/qa/comunidad-amigos.md, bloque 2; Francisco, 28-11-2026: «me gusta la opción de abrir amigos pero le quita
+// funcionalidades a comunidad. Quiero que traslades lo de amigos a comunidad manteniendo el nombre de comunidad»). Es la pestaña
+// «Amigos» de la Comunidad, en una sola hoja: lo que te ha llegado (llaves, propuestas y recomendaciones), lo que leéis a la vez,
+// una ficha por amigo (qué lee, visitar, recomendar, leer el mismo, la sala y la llave), quién te sigue y tu código de amigo.
+// Buscar (por alias o por código) es el buscador de Lectores, uno solo; «Lo que ven tus amigos» se abre desde tu avatar
+// (`AmigosAjustes`).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ReaderAvatar } from '../../../components/avatars/ReaderAvatar';
 import { percentRead } from '../../../domain/books';
 import { useAtras } from '../../../hooks/useAtras';
@@ -9,23 +14,12 @@ import { useLibrary } from '../../../state/useLibrary';
 import { llaveBonita, mudarse } from '../../edificio/llave';
 import { salaCitaInvitar } from '../../edificio/service';
 import { useCommunity } from '../hooks/useCommunity';
-import { Libo } from '../../libo/LiboRincon';
-import { FRASES, FRASES_IDS, activarAmigos, diaCorto, guardarJuntos, libroDe, pendientesBuzon } from '../amigosLectura';
-import { searchProfiles } from '../services/community';
-import { buscarCodigo, darLlaveAmigo, dejarJuntos, guardarAjustes, loadAmigos, proponerJuntos, publicarLectura, recomendacionesVistas, recomendar, responderJuntos } from '../services/amigos';
+import { FRASES, FRASES_IDS, activarAmigos, diaCorto, guardarJuntos, libroDe } from '../amigosLectura';
+import { darLlaveAmigo, dejarJuntos, guardarAjustes, loadAmigos, proponerJuntos, publicarLectura, recomendacionesVistas, recomendar, responderJuntos } from '../services/amigos';
 import './amigos.css';
 
-const PESTANAS = [
-  { id: 'amigos', label: 'Amigos' },
-  { id: 'buscar', label: 'Buscar' },
-  { id: 'buzon', label: 'Buzón' },
-  { id: 'ajustes', label: 'Lo que ven' },
-];
-const CODIGO = /^[A-HJ-NP-Z2-9]{8}$/;
-const limpiarCodigo = (t) =>
-  String(t ?? '')
-    .replace(/[^A-Za-z0-9]/g, '')
-    .toUpperCase();
+/** Tu código de amigo, como se comparte. */
+const textoCodigo = (codigo) => `Mi código de amigo en Libotown: ${llaveBonita(codigo)}`;
 
 function Avatar({ p, size = 'list' }) {
   return <ReaderAvatar userId={p?.user_id ?? p?.uid} avatarId={p?.avatar_id} alias={p?.alias ?? ''} size={size} decorative />;
@@ -39,15 +33,14 @@ const Libro = ({ l }) => (
   </>
 );
 
-export function AmigosApp({ onVisitar, onSala, onComunidad }) {
+/** Los datos de Amigos con la comunidad lista: `d`, `fase`, `cargar` y `hacer` (con su aviso y `ocupado`). */
+function useAmigos({ publicar = false } = {}) {
   const community = useCommunity({ autoload: true });
-  const { state, actions } = useLibrary();
+  const { state } = useLibrary();
   const uid = community.userId;
-  const [vista, setVista] = useState('amigos');
   const [d, setD] = useState(null);
   const [fase, setFase] = useState('cargando');
   const [aviso, setAviso] = useState('');
-  const [hoja, setHoja] = useState(null); // { tipo: 'recomendar' | 'juntos' | 'mudarse', amigo?, llave? }
   const [ocupado, setOcupado] = useState(false);
   const books = state.books;
 
@@ -70,20 +63,13 @@ export function AmigosApp({ onVisitar, onSala, onComunidad }) {
     let vivo = true;
     cargar().then((datos) => {
       // Al abrir: lo que lees, para que tus amigos lo vean ya (y tu avance en lo que leéis a la vez)
-      if (vivo && datos) publicarLectura(uid, books, { forzar: true, juntos: datos.juntos }).catch(() => {});
+      if (vivo && datos && publicar) publicarLectura(uid, books, { forzar: true, juntos: datos.juntos }).catch(() => {});
     });
     return () => {
       vivo = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [community.status, community.member, uid, cargar]);
-
-  // El buzón, al abrirlo, da por vistas las recomendaciones
-  useEffect(() => {
-    if (vista === 'buzon' && d?.recomendaciones.some((r) => !r.vista)) recomendacionesVistas().catch(() => {});
-  }, [vista, d]);
-
-  useAtras(Boolean(hoja), () => setHoja(null));
 
   const hacer = async (fn, ok) => {
     setOcupado(true);
@@ -100,15 +86,20 @@ export function AmigosApp({ onVisitar, onSala, onComunidad }) {
       setOcupado(false);
     }
   };
+  return { community, d, fase, setFase, cargar, aviso, setAviso, ocupado, hacer };
+}
 
+/** Lo que se ve mientras no hay datos (sin sesión, sin comunidad, sin servidor, error o cargando). */
+function Espera({ a, onPerfil }) {
+  const { community, fase, setFase, cargar } = a;
   if (community.status === 'off' || community.status === 'signed-out') {
-    return <Vacia titulo="Tus amigos te esperan" texto="Inicia sesión en tu cuenta para buscar a tus amigos y ver qué leen." />;
+    return <Vacia titulo="Tus amigos te esperan" texto="Inicia sesión en tu cuenta para encontrar a tus amigos y ver qué leen." />;
   }
   if (community.status === 'ready' && !community.member) {
     return (
-      <Vacia titulo="Tus amigos te esperan" texto="Activa la comunidad en tu perfil para buscar a tus amigos, ver qué leen y leer a la vez.">
-        {onComunidad && (
-          <button type="button" className="am-btn am-btn--tinta" onClick={onComunidad}>
+      <Vacia titulo="Tus amigos te esperan" texto="Activa la comunidad en tu perfil para encontrar a tus amigos, ver qué leen y leer a la vez.">
+        {onPerfil && (
+          <button type="button" className="am-btn am-btn--tinta" onClick={onPerfil}>
             Ir a mi perfil
           </button>
         )}
@@ -118,67 +109,71 @@ export function AmigosApp({ onVisitar, onSala, onComunidad }) {
   if (fase === 'sin-servidor') return <Vacia titulo="Amigos llega pronto" texto="El servidor aún no tiene los amigos. En cuanto los tenga, aparecerán aquí." />;
   if (fase === 'error') {
     return (
-      <Vacia titulo="No se ha podido abrir la agenda" texto="Revisa la conexión y prueba otra vez.">
+      <Vacia titulo="No se han podido abrir tus amigos" texto="Revisa la conexión y prueba otra vez.">
         <button type="button" className="am-btn am-btn--tinta" onClick={() => setFase('cargando') || cargar()}>
           Probar otra vez
         </button>
       </Vacia>
     );
   }
-  if (!d) {
-    return (
-      <div className="am am--cargando" aria-busy="true">
-        <p className="am-cargando">Abriendo la agenda…</p>
-      </div>
-    );
-  }
+  return (
+    <div className="am am--comunidad am--cargando" aria-busy="true">
+      <p className="am-cargando">Buscando a tus amigos…</p>
+    </div>
+  );
+}
 
-  const enBuzon = pendientesBuzon(d);
-  const cuentas = { amigos: d.amigos.length || null, buscar: d.solicitudes.length || null, buzon: enBuzon || null };
+/**
+ * La pestaña «Amigos» de la Comunidad. `onVisitar(id)`: su piso; `onSala`: la sala del hotel; `onBuscar`: el buscador de
+ * Lectores; `onPerfil`: tu perfil (para activar la comunidad).
+ */
+export function AmigosApp({ onVisitar, onSala, onBuscar, onPerfil }) {
+  const a = useAmigos({ publicar: true });
+  const { state, actions } = useLibrary();
+  const [hoja, setHoja] = useState(null); // { tipo: 'recomendar' | 'juntos' | 'mudarse', amigo?, llave? }
+  const { d, aviso, ocupado, hacer, setAviso } = a;
+  const books = state.books;
+  useAtras(Boolean(hoja), () => setHoja(null));
+
+  // Lo que te ha llegado, al verlo, da por vistas las recomendaciones
+  useEffect(() => {
+    if (d?.recomendaciones.some((r) => !r.vista)) recomendacionesVistas().catch(() => {});
+  }, [d]);
+
+  if (!d || a.fase !== 'listo') return <Espera a={a} onPerfil={onPerfil} />;
 
   return (
-    <div className="am" data-am-vista={vista}>
-      <div className="am-pestanas" role="tablist" aria-label="Secciones de la agenda">
-        {PESTANAS.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            role="tab"
-            id={`am-tab-${p.id}`}
-            aria-selected={vista === p.id}
-            aria-controls="am-hoja"
-            className={`am-pestana am-pestana--${p.id}`}
-            onClick={() => setVista(p.id)}
-          >
-            {p.label}
-            {cuentas[p.id] ? (
-              <b className={p.id === 'amigos' ? 'am-cuenta am-cuenta--suave' : 'am-cuenta'} aria-label={p.id === 'amigos' ? `(${cuentas[p.id]})` : `(${cuentas[p.id]} nuevos)`}>
-                {cuentas[p.id]}
-              </b>
-            ) : null}
-          </button>
-        ))}
-        {/* 1.154 · Libo y su capítulo de la agenda (docs/qa/amigos-vecinos.md, bloque 4) */}
-        <Libo lugar="amigos" capitulo="amigos" espera=".am-pestanas" respiro={700} variante="cabecera" />
-      </div>
-      <section className="am-hoja" id="am-hoja" role="tabpanel" aria-labelledby={`am-tab-${vista}`}>
-        <p className="am-aviso" role="status" aria-live="polite">
-          {aviso}
-        </p>
-        {vista === 'amigos' && <VistaAmigos d={d} books={books} ocupado={ocupado} hacer={hacer} setHoja={setHoja} onVisitar={onVisitar} onSala={onSala} irA={setVista} />}
-        {vista === 'buscar' && <VistaBuscar d={d} uid={uid} ocupado={ocupado} hacer={hacer} setAviso={setAviso} />}
-        {vista === 'buzon' && <VistaBuzon d={d} books={books} actions={actions} ocupado={ocupado} hacer={hacer} setHoja={setHoja} setAviso={setAviso} />}
-        {vista === 'ajustes' && <VistaAjustes d={d} ocupado={ocupado} hacer={hacer} />}
-      </section>
+    <div className="am am--comunidad">
+      <p className="am-aviso" role="status" aria-live="polite">
+        {aviso}
+      </p>
+      <Llegado d={d} books={books} actions={actions} ocupado={ocupado} hacer={hacer} setHoja={setHoja} setAviso={setAviso} />
+      <VistaAmigos d={d} books={books} ocupado={ocupado} hacer={hacer} setHoja={setHoja} onVisitar={onVisitar} onSala={onSala} onBuscar={onBuscar} />
+      <Seguidores d={d} ocupado={ocupado} hacer={hacer} />
+      <Carnet d={d} setAviso={setAviso} />
       {hoja && <Hoja hoja={hoja} books={books} ocupado={ocupado} hacer={hacer} onClose={() => setHoja(null)} />}
+    </div>
+  );
+}
+
+/** «Lo que ven tus amigos», la hoja que se abre desde tu avatar en la Comunidad. */
+export function AmigosAjustes({ onPerfil }) {
+  const a = useAmigos();
+  if (!a.d || a.fase !== 'listo') return <Espera a={a} onPerfil={onPerfil} />;
+  return (
+    <div className="am am--comunidad">
+      <p className="am-aviso" role="status" aria-live="polite">
+        {a.aviso}
+      </p>
+      <VistaAjustes d={a.d} ocupado={a.ocupado} hacer={a.hacer} />
     </div>
   );
 }
 
 function Vacia({ titulo, texto, children }) {
   return (
-    <div className="am am--vacia">
-      <section className="am-hoja am-hoja--sola">
+    <div className="am am--comunidad am--vacia">
+      <section className="am-hoja--sola">
         <h3 className="am-titulo">{titulo}</h3>
         <p>{texto}</p>
         {children}
@@ -188,20 +183,19 @@ function Vacia({ titulo, texto, children }) {
 }
 
 // ── Tus amigos ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-function VistaAmigos({ d, books, ocupado, hacer, setHoja, onVisitar, onSala, irA }) {
+function VistaAmigos({ d, books, ocupado, hacer, setHoja, onVisitar, onSala, onBuscar }) {
   const activas = d.juntos.filter((j) => j.estado === 'activa');
   const esperan = d.juntos.filter((j) => j.estado === 'invitada' && j.propuse);
   if (!d.amigos.length) {
     return (
       <div className="am-vacio">
-        <h3 className="am-titulo">Tu agenda está en blanco</h3>
-        <p>Amigos son quienes os seguís los dos. Busca a alguien por su alias o pásale tu código de amigo.</p>
-        <p className="am-codigo-mini">
-          Tu código: <b>{llaveBonita(d.codigo)}</b>
-        </p>
-        <button type="button" className="am-btn am-btn--tinta" onClick={() => irA('buscar')}>
-          Buscar amigos
-        </button>
+        <h3 className="am-titulo">Aún no tienes amigos aquí</h3>
+        <p>Amigos son quienes os seguís los dos. Busca a alguien por su alias o su código de amigo, o pásale el tuyo.</p>
+        {onBuscar && (
+          <button type="button" className="am-btn am-btn--tinta" onClick={onBuscar}>
+            Buscar en Lectores
+          </button>
+        )}
       </div>
     );
   }
@@ -336,7 +330,7 @@ function Ficha({ a, i, d, ocupado, hacer, setHoja, onVisitar, onSala }) {
             type="button"
             className="am-btn am-btn--llave"
             disabled={ocupado}
-            onClick={() => hacer(() => darLlaveAmigo(a.user_id), `Le has dado la llave de tu edificio a ${a.alias}: le llegará a su agenda.`)}
+            onClick={() => hacer(() => darLlaveAmigo(a.user_id), `Le has dado la llave de tu edificio a ${a.alias}: le llegará a su Comunidad, en Amigos.`)}
           >
             Darle la llave
           </button>
@@ -346,94 +340,12 @@ function Ficha({ a, i, d, ocupado, hacer, setHoja, onVisitar, onSala }) {
   );
 }
 
-// ── Buscar ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
-function VistaBuscar({ d, uid, ocupado, hacer, setAviso }) {
+// ── Quién te sigue ─────────────────────────────────────────────────────────────────────────────────────────────────────
+function Seguidores({ d, ocupado, hacer }) {
   const community = useCommunity();
-  const [texto, setTexto] = useState('');
-  const [resultado, setResultado] = useState(null); // null | { por: 'codigo' | 'alias', lista: [] }
-  const [buscando, setBuscando] = useState(false);
-  const siguiendo = useMemo(() => new Set([...d.amigos, ...d.esperando].map((x) => x.user_id)), [d]);
-
-  const buscar = async (e) => {
-    e.preventDefault();
-    const cod = limpiarCodigo(texto);
-    setBuscando(true);
-    setAviso('');
-    try {
-      if (CODIGO.test(cod)) {
-        const p = await buscarCodigo(cod);
-        setResultado({ por: 'codigo', lista: p ? [p] : [] });
-      } else {
-        setResultado({ por: 'alias', lista: await searchProfiles(texto, uid) });
-      }
-    } catch (err) {
-      setAviso(err.message || 'No se ha podido buscar.');
-    } finally {
-      setBuscando(false);
-    }
-  };
-
-  const seguir = (p) =>
-    hacer(() => community.setFollow(p.user_id, true), d.solicitudes.some((s) => s.user_id === p.user_id) ? `Ya sois amigos ${p.alias} y tú.` : `Sigues a ${p.alias}. Seréis amigos cuando te siga.`);
-
-  const compartir = async () => {
-    const t = `Mi código de amigo en Libotown: ${llaveBonita(d.codigo)}`;
-    try {
-      if (navigator.share) await navigator.share({ text: t });
-      else {
-        await navigator.clipboard.writeText(t);
-        setAviso('Código copiado.');
-      }
-    } catch {
-      // Compartir cancelado
-    }
-  };
-
+  const seguir = (p) => hacer(() => community.setFollow(p.user_id, true), `Ya sois amigos ${p.alias} y tú.`);
   return (
     <>
-      <section className="am-carnet" aria-labelledby="am-carnet-t">
-        <h3 className="am-titulo" id="am-carnet-t">
-          Tu código de amigo
-        </h3>
-        <p className="am-carnet__codigo" aria-label={`Tu código: ${d.codigo.split('').join(' ')}`}>
-          {llaveBonita(d.codigo)}
-        </p>
-        <p className="am-nota">Pásaselo a quien quieras: con él te encuentra sin buscar tu alias.</p>
-        <button type="button" className="am-btn am-btn--tinta" onClick={compartir}>
-          Compartir mi código
-        </button>
-      </section>
-
-      <form className="am-busca" onSubmit={buscar} role="search">
-        <label htmlFor="am-busca-texto">Busca por alias o por código</label>
-        <div>
-          <input id="am-busca-texto" type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Alias o ABCD-EFGH" autoComplete="off" enterKeyHint="search" />
-          <button type="submit" className="am-btn am-btn--tinta" disabled={buscando || texto.trim().length < 2}>
-            Buscar
-          </button>
-        </div>
-      </form>
-      {resultado && (
-        <ul className="am-lista" aria-label="Resultados">
-          {resultado.lista.length === 0 && <li className="am-nada">{resultado.por === 'codigo' ? 'Ese código no es de nadie que puedas ver.' : 'Nadie con ese alias.'}</li>}
-          {resultado.lista.map((p) => (
-            <li key={p.user_id}>
-              <Avatar p={p} />
-              <b>{p.alias}</b>
-              {d.amigos.some((a) => a.user_id === p.user_id) ? (
-                <span className="am-sello">Amigos</span>
-              ) : siguiendo.has(p.user_id) ? (
-                <span className="am-sello am-sello--gris">Le sigues</span>
-              ) : (
-                <button type="button" className="am-btn am-btn--tinta" disabled={ocupado} onClick={() => seguir(p)}>
-                  Seguir
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-
       <section aria-labelledby="am-sol-t">
         <h3 className="am-titulo" id="am-sol-t">
           Te siguen
@@ -474,24 +386,51 @@ function VistaBuscar({ d, uid, ocupado, hacer, setAviso }) {
   );
 }
 
-// ── El buzón ───────────────────────────────────────────────────────────────────────────────────────────────────────────
-function VistaBuzon({ d, books, actions, ocupado, hacer, setHoja, setAviso }) {
+// ── Tu código de amigo ─────────────────────────────────────────────────────────────────────────────────────────────────
+function Carnet({ d, setAviso }) {
+  const compartir = async () => {
+    const t = textoCodigo(d.codigo);
+    try {
+      if (navigator.share) await navigator.share({ text: t });
+      else {
+        await navigator.clipboard.writeText(t);
+        setAviso('Código copiado.');
+      }
+    } catch {
+      // Compartir cancelado
+    }
+  };
+  return (
+    <section className="am-carnet" aria-labelledby="am-carnet-t">
+      <h3 className="am-titulo" id="am-carnet-t">
+        Tu código de amigo
+      </h3>
+      <p className="am-carnet__codigo" aria-label={`Tu código: ${d.codigo.split('').join(' ')}`}>
+        {llaveBonita(d.codigo)}
+      </p>
+      <p className="am-nota">Pásaselo a quien quieras: escribiéndolo en el buscador de Lectores te encuentra sin saber tu alias.</p>
+      <button type="button" className="am-btn am-btn--tinta" onClick={compartir}>
+        Compartir mi código
+      </button>
+    </section>
+  );
+}
+
+// ── Lo que te ha llegado (el buzón de antes) ───────────────────────────────────────────────────────────────────────────
+function Llegado({ d, books, actions, ocupado, hacer, setHoja, setAviso }) {
   const propuestas = d.juntos.filter((j) => j.estado === 'invitada' && !j.propuse);
   const vacio = !d.llaves.length && !propuestas.length && !d.recomendaciones.length;
   const anadir = (l) => {
     actions.addBook({ title: l.titulo, author: l.autor || 'Autor desconocido', status: 'want' });
     setAviso(`«${l.titulo}» está en tu biblioteca, en Quiero leer.`);
   };
-  if (vacio) {
-    return (
-      <div className="am-vacio">
-        <h3 className="am-titulo">El buzón está vacío</h3>
-        <p>Aquí llegan los libros que te recomiendan tus amigos, sus propuestas para leer a la vez y las llaves de sus edificios.</p>
-      </div>
-    );
-  }
+  if (vacio) return null;
   return (
-    <ul className="am-cartas">
+    <section aria-labelledby="am-llega-t">
+      <h3 className="am-titulo" id="am-llega-t">
+        Te ha llegado
+      </h3>
+      <ul className="am-cartas">
       {d.llaves.map((k) => (
         <li key={k.codigo} className="am-carta am-carta--llave">
           <Avatar p={k} />
@@ -557,7 +496,8 @@ function VistaBuzon({ d, books, actions, ocupado, hacer, setHoja, setAviso }) {
           </li>
         );
       })}
-    </ul>
+      </ul>
+    </section>
   );
 }
 
@@ -572,7 +512,6 @@ function VistaAjustes({ d, ocupado, hacer }) {
   const cambiar = (id) => hacer(() => guardarAjustes({ ...d.ajustes, [id]: !d.ajustes[id] }), d.ajustes[id] ? 'Hecho: ya no lo ven.' : 'Hecho: tus amigos lo verán.');
   return (
     <>
-      <h3 className="am-titulo">Lo que ven tus amigos</h3>
       <p className="am-nota">Solo tus amigos (os seguís los dos), nunca el resto de la comunidad. Nunca tus notas, tus reseñas privadas ni tus páginas por día. Lo que apagas se borra del servidor.</p>
       <ul className="am-ajustes">
         {AJUSTES.map((a) => (
@@ -648,7 +587,7 @@ function Hoja({ hoja, books, ocupado, hacer, onClose }) {
       <>
         <h3 tabIndex={-1}>{recomendando ? `Recomendar un libro a ${a.alias}` : `Leer el mismo libro que ${a.alias}`}</h3>
         <p className="am-nota">
-          {recomendando ? 'Elige uno de los que has terminado y una frase: le llega a su buzón.' : 'Elige uno que estés leyendo o quieras leer. Si acepta, veréis el avance del otro en porcentaje.'}
+          {recomendando ? 'Elige uno de los que has terminado y una frase: le llega a su Comunidad, en Amigos.' : 'Elige uno que estés leyendo o quieras leer. Si acepta, veréis el avance del otro en porcentaje.'}
         </p>
         <label className="am-filtro">
           <span className="px-sr">Filtrar tus libros</span>
@@ -701,8 +640,9 @@ function Hoja({ hoja, books, ocupado, hacer, onClose }) {
       </>
     );
   }
-  return (
-    <div className="am-velo" onClick={(e) => e.target === e.currentTarget && onClose()}>
+  // Encima de la pantalla, fuera de la hoja que se desplaza (con las variables de color de la Comunidad)
+  return createPortal(
+    <div className="comunidad-px am-velo" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <section
         ref={ref}
         className="am-hoja-flot"
@@ -713,7 +653,8 @@ function Hoja({ hoja, books, ocupado, hacer, onClose }) {
       >
         {cuerpo}
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

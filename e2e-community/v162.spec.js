@@ -55,11 +55,11 @@ async function openHub(page, mock, tab = 'lectores') {
   await expect(page.getByRole('tablist', { name: 'Secciones de la comunidad' })).toBeVisible();
 }
 
-test('tres pestañas sin desplazamiento; lo tuyo desde el avatar y Atrás vuelve a la pestaña', async ({ page }, info) => {
+test('las pestañas sin desplazamiento (cuatro desde la 1.167); lo tuyo desde el avatar y Atrás vuelve a la pestaña', async ({ page }, info) => {
   const mock = seed();
   await openHub(page, mock);
   const tabs = page.getByRole('tablist', { name: 'Secciones de la comunidad' }).getByRole('tab');
-  await expect(tabs).toHaveText(['Lectores', 'Salón', 'Clubes']);
+  await expect(tabs).toHaveText(['Amigos', 'Lectores', 'Salón', 'Clubes']);
   const geo = await page.evaluate(() => {
     const list = document.querySelector('.social-hub__tabs');
     return { overflow: list.scrollWidth - list.clientWidth, page: document.documentElement.scrollWidth - innerWidth, heights: [...list.querySelectorAll('button')].map((b) => b.offsetHeight) };
@@ -69,10 +69,10 @@ test('tres pestañas sin desplazamiento; lo tuyo desde el avatar y Atrás vuelve
   for (const h of geo.heights) expect(h).toBeGreaterThanOrEqual(44);
   await shot(page, info, 'v162-lectores');
   // Salón y Clubes cambian la pestaña sin apilar historial
-  await tabs.nth(1).click();
-  await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
+  await tabs.nth(2).click();
+  await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
   expect(await page.evaluate(() => history.state.bookshelf.loc.panel)).toEqual({ type: 'social', tab: 'sala' });
-  await tabs.nth(0).click();
+  await tabs.nth(1).click();
   // Tu avatar: «Tu perfil lector»; Atrás vuelve a Lectores
   await page.getByRole('button', { name: 'Tu perfil y tu rincón' }).click();
   await page.getByRole('menuitem', { name: 'Mi perfil y avatar' }).click();
@@ -80,7 +80,7 @@ test('tres pestañas sin desplazamiento; lo tuyo desde el avatar y Atrás vuelve
   await expect(page.getByLabel('Alias público')).toBeVisible();
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Entre lectores' })).toBeVisible();
-  await expect(tabs.nth(0)).toHaveAttribute('aria-selected', 'true');
+  await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
   // Mi rincón, y vuelta con su enlace
   await page.getByRole('button', { name: 'Tu perfil y tu rincón' }).click();
   await page.getByRole('menuitem', { name: 'Mi rincón' }).click();

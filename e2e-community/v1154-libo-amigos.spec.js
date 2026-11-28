@@ -1,6 +1,7 @@
 // 1.154, bloque 4 · Libo y los amigos (docs/qa/amigos-vecinos.md), con Supabase simulado: nunca una cuenta real. La primera vez
-// que abres el telefonillo y la agenda de Amigos, Libo enseña cada uno con su capítulo; en tu piso, su sugerencia del día
-// puede ser de tus amigos (aquí, la llave que te ha dado Bruno) y «Abrir Amigos» te lleva a la agenda. Reglas en
+// que abres el telefonillo, Libo lo enseña con su capítulo; en tu piso, su sugerencia del día puede ser de tus amigos (aquí, la
+// llave que te ha dado Bruno) y «Abrir Amigos» te lleva a Amigos, que desde la 1.167 está dentro de la Comunidad (el capítulo de
+// la agenda del ordenador se fue con ella). Reglas en
 // src/features/libo/__tests__/sugerencias.test.js. Capturas en qa-report/v1154/; con LIBO_AMIGOS_VIDEO=1, el vídeo.
 import { expect, test } from '@playwright/test';
 import { copyFileSync, mkdirSync } from 'node:fs';
@@ -112,18 +113,7 @@ test('el telefonillo: la primera vez, Libo lo enseña botón a botón', async ({
   expect(errores).toEqual([]);
 });
 
-test('la agenda de Amigos: la primera vez, Libo enseña sus cuatro pestañas', async ({ page }, info) => {
-  const mock = seed();
-  await preparar(page, mock, { falta: ['amigos'] });
-  await page.getByRole('button', { name: 'Menú de accesos' }).click();
-  await page.getByRole('button', { name: 'Ordenador', exact: true }).click();
-  await page.locator('.pp-am-card').getByRole('button', { name: 'Abrir Amigos' }).click();
-  expect(await recorrer(page, info, 'amigos', '03-agenda')).toEqual(['hola', 'amigos', 'buscar', 'buzon', 'ajustes']);
-  await expect(page.locator('.am .libo-rincon')).toBeVisible();
-  await shot(page, info, '04-agenda-con-libo');
-});
-
-test('en tu piso, la sugerencia del día de Libo es de tus amigos y lleva a la agenda', async ({ page }, info) => {
+test('en tu piso, la sugerencia del día de Libo es de tus amigos y lleva a Amigos, en la Comunidad', async ({ page }, info) => {
   const mock = seed();
   await preparar(page, mock, { asoma: true });
   const bocadillo = page.locator('.libo-bocadillo');
@@ -132,9 +122,8 @@ test('en tu piso, la sugerencia del día de Libo es de tus amigos y lleva a la a
   await page.waitForTimeout(400);
   await shot(page, info, '05-sugerencia');
   await sug.getByRole('button', { name: 'Abrir Amigos' }).click();
-  await expect(page.locator('.am')).toBeVisible({ timeout: 15000 });
-  await page.locator('.am').getByRole('tab', { name: /Buzón/ }).click();
-  await expect(page.locator('.am-carta--llave')).toContainText('Bruno te ha dado la llave de su edificio.');
+  await expect(page.getByRole('tab', { name: 'Amigos' })).toHaveAttribute('aria-selected', 'true', { timeout: 15000 });
+  await expect(page.locator('.am--comunidad .am-carta--llave')).toContainText('Bruno te ha dado la llave de su edificio.');
   await shot(page, info, '06-agenda-buzon');
   // Contestada: Libo no la repite en un mes
   const libo = await page.evaluate(() => JSON.parse(localStorage.getItem('bookshelf:v1') ?? '{}').settings?.libo?.callados ?? {});
@@ -150,19 +139,13 @@ test('vídeo de Libo con los amigos', async ({ browser }, info) => {
   const context = await browser.newContext({ ...info.project.use, recordVideo: { dir: bruto, size: { width: 390, height: 844 } } });
   const page = await context.newPage();
   const mock = seed();
-  await preparar(page, mock, { falta: ['telefonillo', 'amigos'], asoma: true });
+  await preparar(page, mock, { falta: ['telefonillo'], asoma: true });
   const sug = page.locator('.libo-bocadillo [data-sugerencia="amigo-llave:BRUNWK3Y"]');
   await expect(sug).toBeVisible({ timeout: 15000 });
   await page.waitForTimeout(2500);
   await sug.getByRole('button', { name: 'Abrir Amigos' }).click();
-  for (let n = 0; n < 5; n += 1) {
-    await expect(page.locator('.libo-tarjeta')).toBeVisible({ timeout: 15000 });
-    await page.waitForTimeout(1800);
-    await page.locator('.libo-tarjeta .libo-btn--principal').click();
-  }
-  await page.waitForTimeout(800);
-  await page.locator('.am').getByRole('tab', { name: /Buzón/ }).click();
-  await page.waitForTimeout(2000);
+  await expect(page.locator('.am--comunidad .am-carta--llave')).toBeVisible({ timeout: 15000 });
+  await page.waitForTimeout(2500);
   const video = page.video();
   await context.close();
   copyFileSync(await video.path(), join(dir, '1154-libo-amigos.webm'));

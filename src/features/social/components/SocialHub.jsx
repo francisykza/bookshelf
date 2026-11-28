@@ -15,6 +15,7 @@ import { Libo } from '../../libo/LiboRincon';
 import { pedirPersonaje, retratosAntiguos } from '../retratos';
 import { ClubTab } from './ClubTab';
 import { CornerTab, ReadersTab, RoomTab } from './SocialTabs';
+import { AmigosAjustes, AmigosApp } from '../amigos/AmigosApp';
 
 /** Mensaje para cada estado en el que la comunidad aún no se puede usar. */
 export function CommunityGate({ status, error, onRetry }) {
@@ -240,7 +241,20 @@ function BlockedList() {
 // 1.62 (SPEC §62, decisión de Francisco): tres pestañas principales (Lectores, Salón, Clubes); «Tu perfil lector» y
 // «Mi rincón» son hojas propias que se abren desde tu avatar, sin perder ninguna función. Los ids de siempre se
 // conservan (enlaces, historial, «Tu cuenta» → perfil).
+// 1.167 (docs/qa/comunidad-amigos.md, bloque 2; Francisco, 28-11-2026: «traslades lo de amigos a comunidad manteniendo el nombre
+// de comunidad»): Amigos es la primera de cuatro pestañas, con todo lo de la agenda que había en el ordenador; «Lo que ven tus
+// amigos», desde tu avatar. Al abrir la Comunidad se sigue empezando en Lectores.
+function AmigosTab({ onVisit, onSala, onGo }) {
+  const buscar = () => {
+    onGo('lectores');
+    setTimeout(() => document.querySelector('.readers-search input')?.focus(), 60);
+  };
+  return <AmigosApp onVisitar={onVisit} onSala={onSala} onBuscar={buscar} onPerfil={() => onGo('perfil', true)} />;
+}
+const AmigosVen = ({ onGo }) => <AmigosAjustes onPerfil={() => onGo('perfil', true)} />;
+
 const TABS = [
+  { id: 'amigos', label: 'Amigos', title: 'Tus amigos', Panel: AmigosTab },
   { id: 'lectores', label: 'Lectores', title: 'Entre lectores', Panel: ReadersTab },
   { id: 'sala', label: 'Salón', title: 'Entre lectores', Panel: RoomTab },
   { id: 'club', label: 'Clubes', title: 'Entre lectores', Panel: ClubTab },
@@ -248,6 +262,7 @@ const TABS = [
 const OWN = [
   { id: 'perfil', label: 'Mi perfil y avatar', title: 'Tu perfil lector', Panel: ProfileTab },
   { id: 'rincon', label: 'Mi rincón', title: 'Comunidad', Panel: CornerTab },
+  { id: 'amigos-ven', label: 'Lo que ven tus amigos', title: 'Lo que ven tus amigos', Panel: AmigosVen },
 ];
 
 /** Tu avatar en la cabecera: abre «Tu perfil lector» y «Mi rincón» (un menú pequeño; Escape lo cierra). */
@@ -322,7 +337,7 @@ function OwnMenu({ onOpen }) {
  * `tab` viene de la ubicación (historial): cambiar de pestaña sustituye la entrada; abrir lo tuyo (perfil, rincón) añade
  * una, así Atrás vuelve a la pestaña de la que venías. Sin `onTab`, la pestaña vive solo aquí (compatibilidad).
  */
-export function SocialHub({ onClose, initialTab = 'lectores', timer = null, openClubId = null, onVisit = null, onTab = null, onOpenReader = null }) {
+export function SocialHub({ onClose, initialTab = 'lectores', timer = null, openClubId = null, onVisit = null, onTab = null, onOpenReader = null, onSala = null }) {
   const valid = (id) => [...TABS, ...OWN].some((t) => t.id === id);
   const [localTab, setLocalTab] = useState(valid(initialTab) ? initialTab : 'lectores');
   const tab = onTab ? (valid(initialTab) ? initialTab : 'lectores') : localTab;
@@ -359,13 +374,19 @@ export function SocialHub({ onClose, initialTab = 'lectores', timer = null, open
         </div>
         {own && (
           <p className="social-own__crumb">
-            <button type="button" className="link-btn" onClick={() => go('lectores')}>
-              ← Entre lectores
-            </button>
+            {tab === 'amigos-ven' ? (
+              <button type="button" className="link-btn" onClick={() => go('amigos')}>
+                ← Tus amigos
+              </button>
+            ) : (
+              <button type="button" className="link-btn" onClick={() => go('lectores')}>
+                ← Entre lectores
+              </button>
+            )}
           </p>
         )}
         <div className="social-hub__body">
-          <Current timer={timer} openClubId={clubId} onVisit={onVisit} onOpenClub={openClub} onOpenReader={onOpenReader} />
+          <Current timer={timer} openClubId={clubId} onVisit={onVisit} onOpenClub={openClub} onOpenReader={onOpenReader} onSala={onSala} onGo={go} />
         </div>
       </NotebookShell>
     </PanelShell>

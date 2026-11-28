@@ -1,0 +1,80 @@
+// 1.169 · Los avisos del ordenador, pedidos a lo que ya hay en el servidor (sin migración nueva): tus regalos por abrir
+// (`piso_regalos_por_abrir`, 1.166), lo recibido en tu tablón (`tablon_cargar`) y lo que te ha llegado de tus amigos
+// (`amigos_panel`, 1.153). Las tres a la vez; la que falla o no existe en el servidor se queda fuera y las demás siguen. Se guarda
+// unos segundos para no pedirlo dos veces al ir y volver del ordenador, y se olvida al cambiar de cuenta o al ir a un aviso (allí
+// se abrirá, se leerá o se responderá).
+import { useCallback, useEffect, useState } from 'react';
+import { useCommunity } from '../hooks/useCommunity';
+import { avisosDe } from './avisos';
+
+const FRESCO_MS = 20000;
+let cache = null; // { uid, t, avisos }
+
+/** Olvida lo guardado (al ir a un aviso, o al cambiar de cuenta). */
+export function olvidarAvisos() {
+  cache = null;
+}
+
+async function pedir(uid) {
+  const [{ regalosPorAbrir }, { loadBoard }, { loadAmigos }] = await Promise.all([import('../../edificio/service'), import('../../tablon/service'), import('../services/amigos')]);
+  const nada = () => null;
+  const [regalos, tablon, amigos] = await Promise.all([regalosPorAbrir().catch(nada), loadBoard(uid).catch(nada), loadAmigos().catch(nada)]);
+  const lista = avisosDe({ regalos, recibidas: tablon && !tablon.local ? tablon.recibidas : null, amigos });
+  // Lo recibido en el tablón no trae el retrato de quien lo deja: se piden juntos los que falten (con la caché de perfiles)
+  const faltan = [...new Set(lista.filter((a) => a.de && !a.avatar_id).map((a) => a.de))];
+  if (!faltan.length) return lista;
+  const { fetchProfiles } = await import('../services/community');
+  const perfiles = await fetchProfiles(faltan).catch(() => ({}));
+  return lista.map((a) => (a.de && !a.avatar_id && perfiles[a.de] ? { ...a, avatar_id: perfiles[a.de].avatar_id ?? null } : a));
+}
+
+/**
+ * `estado`: 'fuera' (sin nube o sin sesión), 'apagada' (sin la comunidad activada), 'cargando', 'listo' o 'error'. `avisos`: la
+ * lista (ver `avisosDe`).
+ */
+export function useAvisos() {
+  const community = useCommunity();
+  const { status, member, userId: uid, load } = community;
+  const guardados = cache?.uid === uid ? cache.avisos : null;
+  const [avisos, setAvisos] = useState(guardados);
+  const [fallo, setFallo] = useState(false);
+
+  // La comunidad se pide aquí si nadie lo ha hecho aún (ligero: el perfil propio)
+  useEffect(() => {
+    if (uid && status === 'idle') load();
+  }, [uid, status, load]);
+
+  const activo = status === 'ready' && member;
+  const refrescar = useCallback(
+    (forzar = false) => {
+      if (!activo) return undefined;
+      if (!forzar && cache?.uid === uid && Date.now() - cache.t < FRESCO_MS) {
+        setAvisos(cache.avisos);
+        return undefined;
+      }
+      let vivo = true;
+      pedir(uid).then(
+        (lista) => {
+          cache = { uid, t: Date.now(), avisos: lista };
+          if (vivo) {
+            setAvisos(lista);
+            setFallo(false);
+          }
+        },
+        () => vivo && setFallo(true),
+      );
+      return () => {
+        vivo = false;
+      };
+    },
+    [activo, uid],
+  );
+  useEffect(() => refrescar(), [refrescar]);
+
+  let estado = 'cargando';
+  if (status === 'off' || status === 'signed-out') estado = 'fuera';
+  else if (status === 'ready' && !member) estado = 'apagada';
+  else if (status === 'unavailable' || status === 'error' || fallo) estado = avisos ? 'listo' : 'error';
+  else if (activo && avisos) estado = 'listo';
+  return { estado, avisos: avisos ?? [], refrescar: () => refrescar(true) };
+}

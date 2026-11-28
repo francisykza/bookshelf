@@ -14,7 +14,10 @@ import { useLibrary } from '../../../state/useLibrary';
 import { ReviewCard } from '../../reviews/ReadersPanel';
 import { fetchProfiles, reportContent, searchProfiles } from '../services/community';
 import { fetchActivity, fetchMoreActivity } from '../services/connections';
+import { buscarCodigo } from '../services/amigos';
 import { AddToPending } from './AddToPending';
+import { Destacados } from './Destacados';
+import { MeGusta } from './MeGusta';
 import { LECTOR_ANONIMO } from '../../../domain/legal';
 
 /** Referencia pública de la obra de una opinión (título y autoría de la comunidad; la portada, la de tu ejemplar). */
@@ -147,6 +150,7 @@ function SharedReview({ review: r, author, books, onRead, onOpenReader }) {
               <BookOpen aria-hidden="true" /> Leer reseña
             </button>
             <AddToPending book={ref} from={{ kind: 'review', ownerAlias: alias }} icon={<CirclePlus aria-hidden="true" />} />
+            {r.user_id && <MeGusta reviewId={r.id} alias={alias} className="share-card__megusta" />}
           </footer>
         </>
       )}
@@ -172,8 +176,16 @@ function SharedReview({ review: r, author, books, onRead, onOpenReader }) {
   );
 }
 
-/** Una persona (seguida o encontrada): su avatar abre su perfil; «Visitar piso» abre su piso. */
-function Person({ id, profile, onOpenReader, onVisit }) {
+// 1.167 · Un solo buscador (docs/qa/comunidad-amigos.md, bloque 2): el de Lectores busca también por código de amigo (el de la
+// agenda de Amigos se ha quitado), y desde los resultados se sigue a alguien sin abrir su perfil
+const CODIGO = /^[A-HJ-NP-Z2-9]{8}$/;
+const codigoDe = (t) =>
+  String(t ?? '')
+    .replace(/[^A-Za-z0-9]/g, '')
+    .toUpperCase();
+
+/** Una persona (seguida o encontrada): su avatar abre su perfil; «Visitar piso» abre su piso; con `onFollow`, «Seguir». */
+function Person({ id, profile, onOpenReader, onVisit, onFollow = null }) {
   const alias = profile?.alias;
   return (
     <li className="reader-person">
@@ -184,6 +196,11 @@ function Person({ id, profile, onOpenReader, onVisit }) {
       {onVisit && alias && (
         <button type="button" className="reader-person__visit" onClick={() => onVisit(id)} aria-label={`Visitar el piso de ${alias}`}>
           Visitar piso
+        </button>
+      )}
+      {onFollow && alias && (
+        <button type="button" className="reader-person__visit reader-person__follow" onClick={onFollow} aria-label={`Seguir a ${alias}`}>
+          Seguir
         </button>
       )}
     </li>
@@ -236,8 +253,10 @@ export function ReadersSection({ community, onVisit = null, onOpenClub = null, o
       return undefined;
     }
     let alive = true;
+    const codigo = codigoDe(term);
     const id = setTimeout(() => {
-      searchProfiles(term, community.userId)
+      // Sin Amigos en el servidor, un código se busca como un alias más
+      (CODIGO.test(codigo) ? buscarCodigo(codigo).then((p) => (p ? [p] : []), () => searchProfiles(term, community.userId)) : searchProfiles(term, community.userId))
         .then((rows) => alive && setFound(rows))
         .catch((e) => alive && setFound({ error: e.message }));
     }, 250);
@@ -280,6 +299,19 @@ export function ReadersSection({ community, onVisit = null, onOpenClub = null, o
     });
   };
 
+  // Seguir desde los resultados: si ya te seguía, sois amigos
+  const [seguido, setSeguido] = useState('');
+  const seguir = async (p) => {
+    setSeguido('');
+    try {
+      await community.setFollow(p.user_id, true);
+      setProfiles((prev) => ({ ...prev, [p.user_id]: p }));
+      setSeguido(`Sigues a ${p.alias}. Si te sigue, ya sois amigos.`);
+    } catch (e) {
+      setSeguido(e.message || 'No se ha podido seguir ahora.');
+    }
+  };
+
   const term = query.trim();
   const followedMatches = term ? (following ?? []).filter((id) => (profiles[id]?.alias ?? '').toLocaleLowerCase('es').includes(term.toLocaleLowerCase('es'))) : following ?? [];
 
@@ -293,7 +325,7 @@ export function ReadersSection({ community, onVisit = null, onOpenClub = null, o
       )}
       <label className="readers-search">
         <Search aria-hidden="true" />
-        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar lectoras y lectores" aria-label="Buscar lectoras y lectores" autoComplete="off" enterKeyHint="search" />
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Alias o código de amigo" aria-label="Buscar lectoras y lectores" autoComplete="off" enterKeyHint="search" />
         {query && (
           <button type="button" onClick={() => setQuery('')} aria-label="Limpiar la búsqueda">
             <X aria-hidden="true" />
@@ -304,22 +336,30 @@ export function ReadersSection({ community, onVisit = null, onOpenClub = null, o
       {term.length >= 2 && (
         <section aria-label="Resultados de la búsqueda" className="readers">
           <h3 className="social-title">En la comunidad</h3>
+          {seguido && (
+            <p className="social-note" role="status">
+              {seguido}
+            </p>
+          )}
           {found === null && <p className="social-note">Buscando…</p>}
           {found?.error && (
             <p className="social-error" role="alert">
               {found.error}
             </p>
           )}
-          {Array.isArray(found) && found.length === 0 && <p className="social-note">Nadie con ese alias (o su perfil no es público).</p>}
+          {Array.isArray(found) && found.length === 0 && <p className="social-note">{CODIGO.test(codigoDe(term)) ? 'Ese código no es de nadie que puedas ver.' : 'Nadie con ese alias (o su perfil no es público).'}</p>}
           {Array.isArray(found) && found.length > 0 && (
             <ul className="reader-people">
               {found.map((p) => (
-                <Person key={p.user_id} id={p.user_id} profile={p} onOpenReader={onOpenReader} onVisit={(following ?? []).includes(p.user_id) ? onVisit : null} />
+                <Person key={p.user_id} id={p.user_id} profile={p} onOpenReader={onOpenReader} onVisit={(following ?? []).includes(p.user_id) ? onVisit : null} onFollow={following && !following.includes(p.user_id) ? () => seguir(p) : null} />
               ))}
             </ul>
           )}
         </section>
       )}
+
+      {/* 1.168 · Mientras no se busca, las sugerencias: reseñas más valoradas y mejores cafés */}
+      <Destacados community={community} onOpenReader={onOpenReader} onVisit={onVisit} oculto={term.length >= 2} />
 
       <section aria-label="Lectores que sigo" className="readers">
         <h3 className="social-title">A quienes sigues</h3>

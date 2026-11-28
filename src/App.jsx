@@ -373,7 +373,8 @@ function Sanctuary() {
             onLibo={(ir, libro) => {
               const aqui = (select) => openPanel({ type: 'pisoLab', id: panel.id, select });
               if (ir === 'almacen') aqui('ordenador:almacen');
-              else if (ir === 'amigos') aqui('ordenador:amigos');
+              // 1.167: Amigos está dentro de la Comunidad
+              else if (ir === 'amigos') openPanel({ type: 'social', tab: 'amigos' });
               else if (ir === 'registrar') aqui('registro');
               else if (ir === 'biblioteca') aqui('toda');
               else if (ir === 'anadir') aqui('abrir:add');
@@ -404,6 +405,17 @@ function Sanctuary() {
           here(desde);
           openPanel({ type: 'edificio', id: 'hotel', section: 'lonja', select: mueble, from: 'ordenador' });
         };
+        // 1.169 · Un aviso: a Recibidas de tu tablón o a la Comunidad en Amigos (Atrás vuelve a donde se tocó), o, el regalo, a tu
+        // piso: es salir del ordenador, como «Salir» (el piso es de donde se entró; ir a él es volver)
+        const alAviso = (destino, desde = 'ordenador') => {
+          if (destino === 'piso') {
+            close();
+            return;
+          }
+          here(desde);
+          if (destino === 'amigos') openPanel({ type: 'social', tab: 'amigos' });
+          else openPanel({ type: 'pisoLab', id: panel.id, select: 'tablon:recibidas' });
+        };
         return (
           <Suspense fallback={null}>
             <LaptopPanel
@@ -425,19 +437,11 @@ function Sanctuary() {
               }}
               onOpenVault={null}
               onAlmacen={alAlmacen('ordenador:almacen')}
-              // 1.153 · Desde Amigos: el piso de un amigo, la sala del hotel o tu perfil; Atrás vuelve a la agenda
-              amigos={{
-                visitar: (id) => {
-                  here('ordenador:amigos');
-                  openPanel({ type: 'visit', id, from: 'amigos' });
-                },
-                sala: () => {
-                  here('ordenador:amigos');
-                  openPanel({ type: 'edificio', id: 'hotel', section: 'cafe' });
-                },
-                comunidad: () => openPanel({ type: 'social', tab: 'perfil' }),
-              }}
-              desktop={(open) => <PisoDesktop open={open} tool={(name) => openPanel({ type: 'pisoLab', id: panel.id, select: `abrir:${name}` })} go={{ library: () => here('toda'), community: () => openPanel({ type: 'social' }), register: () => openPanel({ type: 'pisoLab', id: panel.id, select: 'registro' }), almacen: alAlmacen('ordenador'), amigos: true }} />}
+              // 1.169 · Donde estaba Amigos, los avisos (docs/qa/comunidad-amigos.md, bloque 4): cada uno lleva a su sitio, y Atrás
+              // vuelve al ordenador. El regalo, a tu piso (está envuelto en la habitación); el post-it y el dibujo, a Recibidas de tu
+              // tablón; lo de amigos, a la Comunidad en Amigos
+              onAviso={alAviso}
+              desktop={(open) => <PisoDesktop open={open} tool={(name) => openPanel({ type: 'pisoLab', id: panel.id, select: `abrir:${name}` })} go={{ library: () => here('toda'), community: (tab) => openPanel(tab ? { type: 'social', tab } : { type: 'social' }), register: () => openPanel({ type: 'pisoLab', id: panel.id, select: 'registro' }), almacen: alAlmacen('ordenador'), aviso: alAviso }} />}
             />
           </Suspense>
         );
@@ -445,7 +449,7 @@ function Sanctuary() {
       {panel?.type === 'pisoLab' && panel.select?.startsWith('tablon') && (
         <Suspense fallback={null}>
           <PanelShell onClose={close} label="Mi tablón" variant="visit">
-            <TablonPanel designing={panel.select.startsWith('tablon:diseno')} routeEditing={panel.select === 'tablon:diseno:editar'} onDesign={() => openPanel({ type: 'pisoLab', id: panel.id, select: 'tablon:diseno' })} onRoute={(on) => (on ? openPanel({ type: 'pisoLab', id: panel.id, select: 'tablon:diseno:editar' }) : close())} onClose={close} />
+            <TablonPanel recibidas={panel.select === 'tablon:recibidas'} designing={panel.select.startsWith('tablon:diseno')} routeEditing={panel.select === 'tablon:diseno:editar'} onDesign={() => openPanel({ type: 'pisoLab', id: panel.id, select: 'tablon:diseno' })} onRoute={(on) => (on ? openPanel({ type: 'pisoLab', id: panel.id, select: 'tablon:diseno:editar' }) : close())} onClose={close} />
           </PanelShell>
         </Suspense>
       )}
@@ -522,7 +526,9 @@ function Sanctuary() {
             onTab={(tab, push) => (push ? openPanel : switchPanel)({ type: 'social', tab })}
             onOpenReader={(id) => openPanel({ type: 'reader', id })}
             // 1.62 (SPEC §62.2): Atrás desde la visita vuelve a la pestaña de la que se salió (Lectores o Salón)
-            onVisit={(id) => openPanel({ type: 'visit', id, from: (panel.tab ?? 'lectores') === 'sala' ? 'salon' : 'lectores' })}
+            // 1.167: desde Amigos (ya dentro de la Comunidad), Atrás vuelve a Amigos
+            onVisit={(id) => openPanel({ type: 'visit', id, from: { sala: 'salon', amigos: 'amigos' }[panel.tab] ?? 'lectores' })}
+            onSala={() => openPanel({ type: 'edificio', id: 'hotel', section: 'cafe' })}
           />
         </Suspense>
       )}

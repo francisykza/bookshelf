@@ -6,7 +6,28 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **Publicada en producción: 1.165.1, la visita desde Comunidad con la franja nueva** (28-11-2026; Francisco: «Pon la cabecera
+- **Publicada en producción: 1.169.0, los avisos del ordenador** (28-11-2026; bloque 4 de `docs/qa/comunidad-amigos.md`; SPEC
+  §169). Donde estaba Amigos, la tarjeta y la app «Avisos»: regalos por abrir, post-its y dibujos sin leer, recomendaciones,
+  propuestas de leer a la vez y llaves, cada uno con su botón a su sitio (tu piso, tu tablón en Recibidas o la Comunidad en
+  Amigos). **Sin migración nueva.** Publicada junto con la 1.168.0, la 1.167.0 y la 1.166.0 (Francisco: «Sigue
+  bloque 4»; «Continua y luego hacemos migraciones y todo»). Con este bloque, el plan de `comunidad-amigos.md` está completo. Evidencias en `qa-report/v1169-avisos/`, enviadas
+  al chat.
+- **Publicada en producción: 1.168.0, el buscador de gente** (28-11-2026; bloque 3 de `docs/qa/comunidad-amigos.md`; SPEC §168).
+  «Me gusta» en cada reseña pública (uno por persona, nunca en la tuya) y, en Lectores, «Descubre lectores»: reseñas más valoradas
+  (30 días) y mejores cafés, con «Seguir» y «Visitar piso». **Migración aplicada** el 28-11-2026:
+  `supabase/migrations/20270104120000_lectores_destacados.sql` (SHA-256 `d500e0b571b5212b62bb4b03777f03cd3b73a61dd3579c50a55ecf4d64de15b2`). Sin ella, ni tira ni «me gusta», y lo demás
+  igual. Publicada con las otras tres (Francisco: «Si continua»). Evidencias en
+  `qa-report/v1168-destacados/`, enviadas al chat.
+- **Publicada en producción: 1.167.0, Amigos dentro de la Comunidad** (28-11-2026; bloque 2 de `docs/qa/comunidad-amigos.md`;
+  SPEC §167). Amigos es la primera de cuatro pestañas de la Comunidad, con todo lo de la agenda del ordenador; un solo buscador
+  (Lectores, por alias o código); «Lo que ven tus amigos» desde tu avatar; la tarjeta del ordenador abre la Comunidad en Amigos.
+  Sin migración. Publicada con las otras tres (Francisco: «Seguir con el bloque 2»).
+  Evidencias en `qa-report/v1167-amigos/`, enviadas al chat.
+- **Publicada en producción: 1.166.0, regalos que se ven** (28-11-2026; bloque 1 de `docs/qa/comunidad-amigos.md`; SPEC §166).
+  Se regala a amigos (os seguís los dos) además de a vecinos, también desde «Visitar» en Comunidad; el regalo espera envuelto
+  junto a la puerta de quien lo recibe y, al tocarlo, se desenvuelve y sale el mueble. **Migración aplicada** el 28-11-2026:
+  `20270103120000_regalos_amigos.sql` (SHA-256 `5cb0825d…85e5af86`). Evidencias en `qa-report/v1166-regalos/`, enviadas al chat.
+- **Publicada antes: 1.165.1, la visita desde Comunidad con la franja nueva** (28-11-2026; Francisco: «Pon la cabecera
   nueva en la visita desde Comunidad»; SPEC §165.1). Volver y la ficha de papel con su busto, su nombre y su puerta, encima de
   la escena; la ficha abre su perfil. De paso, el rincón de lector ya no se encoge. Sin migración. Evidencias enviadas al chat; Francisco: «Sí, publícala».
 - **Anterior: 1.165.0, la Comunidad al día** (28-11-2026; Francisco: «Sí, así» a la maqueta y «Migración y publicar»; SPEC §165; bloque 3 de
@@ -328,6 +349,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 | Versión | Qué | SPEC |
 | --- | --- | --- |
+| 1.169.0 | Los avisos del ordenador, donde estaba Amigos (publicada; sin migración) | §169 |
+| 1.168.0 | El buscador de gente: «me gusta» en las reseñas y «Descubre lectores» (publicada; migración aplicada) | §168 |
+| 1.167.0 | Amigos dentro de la Comunidad: cuatro pestañas, un solo buscador (publicada) | §167 |
+| 1.166.0 | Regalos que se ven: a amigos y envueltos hasta abrirlos (publicada; migración aplicada) | §166 |
 | 1.165.1 | La visita desde Comunidad con la franja fina del edificio (publicada) | §165.1 |
 | 1.165.0 | La Comunidad al día: papel de píxel, letra del puerto y el busto del personaje como avatar (publicada; migración aplicada) | §165 |
 | 1.164.0 | La visita a un vecino: la habitación protagonista, la caja de regalo y el post-it en la escena (publicada) | §164 |
@@ -675,6 +700,78 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-11-28 · 1.166.0 a 1.169.0, migraciones aplicadas y publicadas (Claude)
+
+- Francisco: «Continua y luego hacemos migraciones y todo» y, para abrir el SQL Editor, «Sí, ábrelo». En el panel del navegador
+  (su sesión ya estaba abierta) se pegaron las dos migraciones comprobando su SHA-256 con el archivo y él pulsó «Run»:
+  `20270103120000_regalos_amigos.sql` (1.166, «Success. No rows returned») y `20270104120000_lectores_destacados.sql` (1.168).
+  En la segunda pulsó «Save» por error; con la clave pública se vio que estaba aplicada igualmente: las funciones nuevas
+  (`piso_regalar`, `piso_regalo_abrir`, `piso_puedo_regalar`, `piso_regalos_por_abrir`, `resena_megusta`, `resenas_megusta`,
+  `lectores_destacados`) y la tabla `public_review_likes` dan 42501 al anónimo, y una función inexistente, PGRST202.
+- Un solo commit con las cuatro versiones (1.166 regalos que se ven, 1.167 Amigos dentro de la Comunidad, 1.168 el buscador de
+  gente, 1.169 los avisos del ordenador), subido a la rama y a `main` sin forzar.
+- Queda: que Francisco las pruebe en sus móviles (aquí solo emulación). El plan de `docs/qa/comunidad-amigos.md` está completo.
+
+### 2026-11-28 · 1.169.0, los avisos del ordenador (bloque 4), sin commit (Claude)
+
+- Francisco, tras ver las evidencias de la 1.168.0: «Sigue bloque 4». Las cuatro versiones (1.166 a 1.169) quedan sin commit,
+  una encima de otra.
+- **Bloque 4 hecho, 1.169.0** (SPEC §169), **sin migración**: `src/features/social/avisos/` compone los avisos con
+  `piso_regalos_por_abrir`, `tablon_cargar` y `amigos_panel`. La tarjeta «Avisos» sustituye a la de Amigos en el escritorio
+  (`AmigosTarjeta.jsx` retirada) y la app «Avisos» al grupo «Amigos» de Aplicaciones. `App.jsx` (`alAviso`): el regalo cierra el
+  ordenador (`close()`; con `here()` + `openPanel` la navegación lo tomaba por «atrás» y volvía al escritorio), el post-it abre el
+  tablón con `select: 'tablon:recibidas'` y lo de amigos, la Comunidad en Amigos.
+- Pruebas: Vitest `avisos.test.js` (5). E2E `v1169-avisos` 30/30 (Chromium 360, 390, 430 y 1440, WebKit 390). Regresión a 390 (Chromium y WebKit): v1169, v1167, v1166, v1154, libo-edificio, tablon, v1134, v1135, v1159, v11622 y libo-atras, 85 pasan y 11 se saltan por proyecto, ninguna falla. Build limpio; oxlint sin errores nuevos (los de `src/vendor/pixelfx` ya estaban). Emulación, sin móviles reales.
+- Francisco, tras ver las evidencias: «Continua y luego hacemos migraciones y todo». Se arregla lo que se vio en ellas: la caja
+  envuelta, cuando tu puerta queda fuera de la vista, esperaba debajo de Libo con la etiqueta cortada por el borde; ahora espera
+  en el suelo, por encima de Libo, y entera (`RegaloEnvuelto.jsx`). `v1166` y `v1169` lo comprueban (sin solaparse con
+  `.libo-rincon` ni salirse); 30/30 en Chromium 360 y 390 y WebKit 390.
+- Queda: aplicar las migraciones y publicar. Para publicar las cuatro, aplicar antes las migraciones de la 1.166
+  (`20270103120000_regalos_amigos.sql`) y de la 1.168 (`20270104120000_lectores_destacados.sql`).
+
+### 2026-11-28 · 1.168.0, el buscador de gente (bloque 3), sin commit (Claude)
+
+- Francisco, tras ver las evidencias de la 1.167.0: «Si continua». Las tres versiones (1.166, 1.167 y 1.168) quedan sin commit,
+  una encima de otra.
+- **Bloque 3 hecho, 1.168.0** (SPEC §168): migración `20270104120000_lectores_destacados.sql` (tabla `public_review_likes` y
+  `resena_megusta`, `resenas_megusta`, `lectores_destacados`; 9.347 bytes, SHA-256 `d500e0b571b5212b62bb4b03777f03cd3b73a61dd3579c50a55ecf4d64de15b2`), **sin aplicar**. En la app,
+  `MeGusta.jsx` en `ReviewCard` y en «Lo que comparten», y `Destacados.jsx` («Descubre lectores») bajo el buscador de Lectores.
+  El simulador (`mockSupabase.js`) lo imita con `db.megusta`.
+- Pruebas: Vitest `lectoresDestacados.rls.test.js` (10) y `rpc-solo-lectura` pasan. E2E `v1168-destacados` 12 de 12 (Chromium 360 y 390, WebKit 390). Regresión (`v1168`, `v1167`, `v1165-comunidad`, `v162`, `entrega2`, `entrega3`, a 360, 390 y WebKit 390): 70 pasan, 3 saltadas y 5 fallos de `v162` que ya estaban (buscan «Visitar el rincón…» / «Ver el rincón…», retirados en la 1.162). Build limpio; oxlint, sin errores nuevos (los de `src/vendor/pixelfx` ya estaban).
+- Sin verificar: tu propia reseña con solo la cifra (no hay e2e que llegue a ella; el servidor sí lo prueba).
+- Queda: que Francisco vea las evidencias. Después, el bloque 4 (los avisos donde estaba Amigos en el ordenador). Para publicar,
+  aplicar antes las migraciones de la 1.166 (`20270103120000_regalos_amigos.sql`) y de la 1.168.
+
+### 2026-11-28 · 1.167.0, Amigos dentro de la Comunidad (bloque 2), sin commit (Claude)
+
+- Francisco no quiso publicar aún la 1.166.0: «Seguir con el bloque 2». Las dos quedan sin commit, una encima de la otra.
+- **Bloque 2 hecho, 1.167.0** (SPEC §167): `AmigosApp.jsx` es ahora la pestaña Amigos de la Comunidad (una hoja: te ha llegado,
+  leemos a la vez, fichas, te siguen y tu código); `AmigosAjustes` es «Lo que ven tus amigos» desde el avatar; el buscador de
+  Lectores busca también por código y deja «Seguir»; la app Amigos sale del ordenador (su tarjeta y su acceso abren la
+  Comunidad en Amigos); Libo: sugerencias a la Comunidad, sin el capítulo de la agenda, y el de la Comunidad con Amigos.
+  `e2e-community/v1153-amigos.spec.js` se retira (`git rm`), sustituida por `v1167-comunidad-amigos.spec.js`.
+- Arreglo de paso en `useCommunity`: seguir con la lista de seguidos sin cargar la dejaba con solo esa persona.
+- Pruebas: E2E `v1167-comunidad-amigos`, `v162`, `v1165-comunidad`, `libo-edificio`, `v1154-libo-amigos`, `v1166-regalos` y `v1164-visita-vecino` en Chromium 360 y 390 y WebKit 390: 53 en verde, 8 saltadas; fallan como antes 2 de `v162` (buscan «Visitar el rincón», retirado en la 1.162; 5 fallos en los tres tamaños). Libo en Vitest (49) en verde. Build limpio; lint sin avisos nuevos. Emulación.
+- Queda: que Francisco vea las evidencias. Después, el bloque 3 (buscador de gente con «me gusta» en las reseñas y los mejores
+  cafés; migración) y el 4 (los avisos donde estaba Amigos en el ordenador). La 1.166.0 sigue con su migración sin aplicar.
+
+### 2026-11-28 · 1.166.0, regalos que se ven (bloque 1 de Comunidad con Amigos), sin commit (Claude)
+
+- Francisco, tras la 1.165.1: el regalo no se ve (solo se regala a vecinos y casi nadie los tiene; al recibirlo no hay nada
+  envuelto en la habitación), Amigos dentro de Comunidad, un buscador de gente por reseñas más valoradas o nivel del café, y
+  donde estaba Amigos, los avisos de regalos y mensajes. Anotado en CLAUDE.md; plan en `docs/qa/comunidad-amigos.md`.
+- Decisiones (las cuatro recomendadas): amigos y vecinos; un «me gusta» nuevo en las reseñas públicas (30 días); los avisos con
+  regalos, post-its, dibujos, recomendaciones, propuestas y llaves; orden regalos, Amigos en Comunidad, buscador, avisos.
+- **Bloque 1 hecho, 1.166.0** (SPEC §166): migración `20270103120000_regalos_amigos.sql` (sin aplicar), `RegaloEnvuelto.jsx` y su
+  CSS en tu piso, la caja de regalo en `VisitaLector` (con `piso_puedo_regalar`), el servicio y el simulador
+  (`db.regalosAmigos`). El mueble es tuyo desde que te lo regalan; la caja es solo cómo te enteras.
+- Pruebas: Vitest `regalosAmigos.rls.test.js` (8) y `src/features/edificio` + `src/features/social` (fallan como antes «el
+  reparto (1.139)» de `cafe-libreria.rls`; dos más agotaron tiempo con las e2e corriendo y pasan solas). E2E `v1166-regalos`,
+  `v1164-visita-vecino`, `v171-vecinos`, `visita-directa` y `v1165-comunidad` en Chromium 360 y 390 y WebKit 390: 34 en verde,
+  3 saltadas; fallan como antes las 2 de `v171` «en tu piso» (`screenOfItem` nulo). Build limpio; lint sin avisos nuevos.
+- Queda: que Francisco vea las evidencias, aplicar la migración (SQL Editor, él pulsa Run) y publicar si lo aprueba. Después,
+  el bloque 2 (Amigos dentro de Comunidad).
 
 ### 2026-11-28 · 1.165.1, la visita desde Comunidad con la franja nueva (Claude)
 

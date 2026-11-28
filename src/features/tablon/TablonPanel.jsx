@@ -233,7 +233,9 @@ function PublishSheet({ title, doc, ready, result, busy, onConfirm, onRemove, on
   );
 }
 
-export default function TablonPanel({ designing, routeEditing, onDesign, onRoute, onClose, onChanged }) {
+export default function TablonPanel({ designing, routeEditing, onDesign, onRoute, onClose, onChanged, recibidas = false }) {
+  // 1.169 · Desde un aviso del ordenador (un post-it o un dibujo): el tablón se abre con Recibidas a la vista
+  const abrirRecibidas = useRef(recibidas);
   const { state } = useLibrary();
   const { userId } = useCommunity();
   const [board, setBoard] = useState(null);
@@ -297,6 +299,11 @@ export default function TablonPanel({ designing, routeEditing, onDesign, onRoute
           setStatus(d.local ? 'local' : 'saved');
         }
         requestAnimationFrame(() => map.current?.fit());
+        if (abrirRecibidas.current && !d.local) {
+          abrirRecibidas.current = false;
+          announced.current = true;
+          setSheet({ type: 'received' });
+        }
         if (d.avisos.length) {
           setNotice(d.avisos.map((a) => `${a.alias} ha retirado ${a.retirada ? 'su nota' : 'el permiso para exponer su nota'}.`).join(' '));
           api.clearNotices().catch(() => {});

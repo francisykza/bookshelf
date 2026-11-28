@@ -119,7 +119,7 @@ test('la visita: su piso de borde a borde, el regalo y el post-it junto a la pue
   await page.waitForTimeout(300);
   await shot(page, info, '3-regalo');
   await nota.getByRole('button', { name: 'Regalar puf a Bruno' }).click();
-  await expect(nota.getByText('Le has regalado: puf. Le aparecerá en su balda. Mañana podrás regalar otro.')).toBeVisible();
+  await expect(nota.getByText('Le has regalado: puf. Le llegará envuelto a su piso. Mañana podrás regalar otro.')).toBeVisible();
   expect(mock.db.piso_inventario[BRUNO.id].puf).toBe(1);
   expect(mock.db.piso_inventario[ANA.id].puf).toBe(1);
   await nota.getByRole('button', { name: 'Cerrar la nota' }).click();

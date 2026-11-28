@@ -5,7 +5,8 @@ import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { ReaderAvatar } from '../../components/avatars/ReaderAvatar';
 import { PanelShell } from '../../components/panels/PanelShell';
-import { doorLabel, loadPisoVisita } from '../edificio/service';
+import { doorLabel, loadEdificio, loadInventario, loadPisoVisita, puedoRegalar, regalar } from '../edificio/service';
+import { todayKey } from '../edificio/dailyMissions';
 import { installPixelVars } from '../edificio/pixelUi';
 import '../edificio/edificio.css';
 import { useCommunity } from '../social/hooks/useCommunity';
@@ -16,8 +17,11 @@ const VisitaPiso = lazy(() => import('./VisitaPiso'));
 
 const TEXTO_VOLVER = { salon: 'Volver al salón', lectores: 'Volver a lectores', amigos: 'Volver a Amigos' };
 
+// 1.166: desde Comunidad no hay libro de visitas que mostrar (eso es de vecinos); para regalar basta con saber qué te sobra
+const SOCIAL_AMIGO = { visitas: [], megusta: {}, mios: [], regalos: [] };
+
 export default function VisitaLector({ userId, from = null, onBack, onProfile }) {
-  useCommunity({ autoload: true });
+  const community = useCommunity({ autoload: true });
   const [carga, setCarga] = useState({ estado: 'cargando', vecino: null });
   const [perdido, setPerdido] = useState(false);
   const cargar = useCallback(() => {
@@ -35,6 +39,40 @@ export default function VisitaLector({ userId, from = null, onBack, onProfile })
   // El papel de píxel de la ficha (--px-paper), como en el edificio
   useEffect(() => installPixelVars(), []);
   const { estado, vecino } = carga;
+  // 1.166 (docs/qa/comunidad-amigos.md, bloque 1): a un amigo (o a un vecino) también se le regala desde aquí. Lo decide el
+  // servidor; para la caja hacen falta tu inventario y tu piso (qué copias tienes libres)
+  const [paraRegalo, setParaRegalo] = useState(null);
+  useEffect(() => {
+    if (!vecino?.user_id) return undefined;
+    let vivo = true;
+    puedoRegalar(vecino.user_id)
+      .then((si) => (si ? Promise.all([loadInventario(), loadEdificio()]) : null))
+      .then((r) => {
+        if (!vivo || !r) return;
+        const [inventory, edificio] = r;
+        const myRoom = edificio?.vecinos?.find((v) => v.yo)?.room ?? null;
+        if (inventory && myRoom) setParaRegalo({ inventory, myRoom });
+      })
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [vecino?.user_id]);
+  const regalo = paraRegalo
+    ? {
+        social: SOCIAL_AMIGO,
+        amigo: true,
+        inventory: paraRegalo.inventory,
+        myRoom: paraRegalo.myRoom,
+        myId: community.userId,
+        today: todayKey(),
+        onFirmar: null,
+        onRegalar: async (mueble, acabado) => {
+          const inventory = await regalar(vecino.user_id, mueble, acabado);
+          setParaRegalo((p) => (p ? { ...p, inventory } : p));
+        },
+      }
+    : null;
   const alias = vecino?.alias ?? '';
   const cargando = alias ? `Entrando en el piso de ${alias}…` : 'Abriendo su piso…';
 
@@ -59,7 +97,7 @@ export default function VisitaLector({ userId, from = null, onBack, onProfile })
         </header>
         {estado === 'listo' && !perdido && (
           <Suspense fallback={<PantallaCarga mensaje={cargando} />}>
-            <VisitaPiso key={vecino.user_id} vecino={vecino} edificio={null} onVolver={onBack} onSin3d={() => setPerdido(true)} />
+            <VisitaPiso key={vecino.user_id} vecino={vecino} edificio={null} onVolver={onBack} onSin3d={() => setPerdido(true)} regalo={regalo} />
           </Suspense>
         )}
         {estado === 'cargando' && <PantallaCarga mensaje={cargando} />}

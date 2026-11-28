@@ -689,48 +689,6 @@
   }
 }
 
-/* La tarjeta del escritorio (con las clases de la de «Leyendo ahora») */
-.pp-am-card h3 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.pp-am-card__nuevo {
-  padding: 0 6px;
-  border-radius: 8px;
-  background: #a8432f;
-  color: #fff6e6;
-  font:
-    700 12px/18px 'Lora',
-    serif;
-}
-.pp-am-card__body {
-  display: grid;
-  gap: 8px;
-  padding: 8px 10px 10px;
-}
-.pp-am-card__body p {
-  margin: 0;
-  font:
-    400 14px/1.35 'Lora',
-    serif;
-}
-.pp-am-card__body .pp-btn {
-  justify-self: start;
-}
-.pp-am-card__caras {
-  display: flex;
-  margin: 0;
-  padding: 0 0 0 6px;
-  list-style: none;
-}
-.pp-am-card__caras li {
-  margin-left: -6px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--pp-win, #efe8d7);
-}
-
 /* 1.154 · Libo, al final de la fila de pestañas: su bocadillo sale hacia abajo, por encima de la hoja */
 .am-pestanas {
   z-index: 2;

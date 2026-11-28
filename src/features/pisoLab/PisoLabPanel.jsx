@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PanelShell } from '../../components/panels/PanelShell';
 import { currentBook } from '../../domain/books';
 import { essentialItems, essentialName } from './essentials';
+import { RegaloEnvuelto } from './RegaloEnvuelto';
 import { useLibrary } from '../../state/useLibrary';
 import { FACADE_HORA } from '../edificio/facade';
 import { mountFacade } from '../edificio/facadeView';
@@ -652,6 +653,8 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             onDoor={home ? goOut : onBack}
             onLost={() => setNoGpu(true)}
           />
+          {/* 1.166: lo que te regalan espera envuelto junto a tu puerta hasta que lo abres */}
+          {editable && <RegaloEnvuelto apiRef={apiRef} listo={boardReady > 0} oculto={Boolean(select) || listing} onDecorar={() => onSelect('decorar')} />}
           <div className="plab-controls" inert={listing} data-primary={reading || editable ? undefined : 'no'} style={{ '--tools': (view !== 'balda' || (editable && shelfBooks) ? 1 : 0) + (editable ? 1 : 0) + 1 }}>
             {(news.added.length > 0 || news.moved > 0 || news.stored > 0) && (
               <p className="plab-note plab-repair" role="status">

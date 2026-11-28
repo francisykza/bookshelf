@@ -1,0 +1,207 @@
+/* ── 1.167 · Amigos dentro de la Comunidad (docs/qa/comunidad-amigos.md, bloque 2) ──────────────────────────────────────────
+   La agenda de cuero del ordenador (amigos.css, `.am`) pasa a ser la pestaña «Amigos» de la Comunidad y se viste con su papel de
+   píxel (comunidad-165.css): sin cuero, costura ni renglones; fichas y cartas de papel claro con su filo, botones en teja y la
+   letra del puerto en títulos y botones. Las cuatro pestañas caben a 360 px. Todo bajo `.comunidad-px .am--comunidad`. */
+
+/* Cuatro baldosas en una fila */
+.comunidad-px .social-hub__tabs {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.comunidad-px .social-hub__tabs button {
+  padding: 0 2px;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  overflow-wrap: anywhere;
+}
+
+/* La hoja: el papel de la Comunidad, sin el cuero de la agenda */
+.comunidad-px .am--comunidad {
+  --am-papel: var(--cx-claro);
+  --am-tinta: var(--cx-tinta);
+  --am-tinta-clara: var(--cx-suave);
+  --am-rojo: var(--cx-salvia);
+  --am-verde: var(--cx-salvia);
+  --am-azul: var(--cx-salvia);
+  min-height: 0;
+  padding: 0;
+  background: none;
+  color: var(--cx-tinta);
+  font-size: 15px;
+}
+.comunidad-px .am--comunidad::before {
+  display: none;
+}
+.comunidad-px .am--comunidad > section + section,
+.comunidad-px .am--comunidad > section + .am-fichas,
+.comunidad-px .am--comunidad > * + .am-titulo {
+  margin-top: 18px;
+}
+.comunidad-px .am--comunidad .am-titulo {
+  margin: 0 0 8px;
+}
+.comunidad-px .am--comunidad .am-hoja--sola {
+  margin: 0;
+}
+.comunidad-px .am--comunidad .am-cargando {
+  margin: 24px 0;
+  color: var(--cx-suave);
+}
+.comunidad-px .am--comunidad .am-aviso {
+  border: 0;
+  background: #eef0e4;
+  font-style: normal;
+  clip-path: var(--cx-esq-p);
+}
+
+/* Fichas, cartas, lo que leéis a la vez, el código y lo que ven: papel claro con su filo de raya */
+.comunidad-px .am--comunidad :is(.am-ficha, .am-carta, .am-junto, .am-carnet, .am-ajustes label) {
+  border: 0;
+  border-radius: 0;
+  background: var(--cx-claro);
+  clip-path: var(--cx-esq-p);
+  box-shadow: inset 0 0 0 2px var(--cx-raya);
+  transform: none;
+}
+.comunidad-px .am--comunidad .am-carta--nueva {
+  box-shadow:
+    inset 4px 0 0 #c79a52,
+    inset 0 0 0 2px var(--cx-raya);
+}
+.comunidad-px .am--comunidad .am-carta--llave {
+  background: #fbf0d4;
+  box-shadow: inset 0 0 0 2px #e0c07c;
+}
+.comunidad-px .am--comunidad .am-carnet {
+  background: #eef0e4;
+  box-shadow: inset 0 0 0 2px #cdd3b8;
+}
+.comunidad-px .am--comunidad .am-carnet__codigo {
+  color: var(--cx-tinta);
+  letter-spacing: 0.08em;
+}
+.comunidad-px .am--comunidad .am-ficha__cabeza h4 {
+  margin: 0;
+  color: var(--cx-tinta);
+  font-size: 14px;
+}
+.comunidad-px .am--comunidad .am-ficha__foto {
+  background: none;
+  box-shadow: none;
+}
+.comunidad-px .am--comunidad .am-ficha__foto::before,
+.comunidad-px .am--comunidad .am-ficha__foto::after {
+  display: none;
+}
+.comunidad-px .am--comunidad .am-ficha__lectura dt {
+  color: var(--cx-salvia);
+  font-family: var(--cx-letra);
+}
+.comunidad-px .am--comunidad .am-carta blockquote {
+  color: var(--cx-suave);
+}
+.comunidad-px .am--comunidad .am-barra__pista {
+  border-radius: 0;
+  background: var(--cx-raya);
+}
+.comunidad-px .am--comunidad .am-barra__pista i {
+  background: var(--cx-salvia);
+}
+.comunidad-px .am--comunidad .am-barra + .am-barra .am-barra__pista i {
+  background: #c79a52;
+}
+
+/* Sellos: etiqueta de papel con esquinas de píxel */
+.comunidad-px .am--comunidad .am-sello {
+  border: 0;
+  border-radius: 0;
+  background: #e3e7d4;
+  color: var(--cx-salvia-osc);
+  clip-path: var(--cx-esq-p);
+}
+.comunidad-px .am--comunidad .am-sello--llave {
+  background: #f3e2b4;
+  color: #6f5018;
+}
+.comunidad-px .am--comunidad .am-sello--gris {
+  background: var(--cx-baldosa);
+  color: var(--cx-suave);
+}
+
+/* Botones: tejas de píxel; el principal, en salvia; el de la llave, de latón */
+.comunidad-px .am--comunidad .am-btn,
+.am-velo.comunidad-px .am-btn {
+  min-height: 44px;
+  border: 0;
+  border-radius: 0;
+  background: var(--cx-baldosa);
+  color: var(--cx-tinta);
+  font: 12px/1.15 var(--cx-letra);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  clip-path: var(--cx-esq-p);
+  box-shadow: inset 0 -3px 0 var(--cx-raya);
+}
+.comunidad-px .am--comunidad .am-btn--tinta,
+.am-velo.comunidad-px .am-btn--tinta {
+  background: var(--cx-salvia);
+  color: var(--cx-papel);
+  box-shadow: inset 0 -3px 0 var(--cx-salvia-osc);
+}
+.comunidad-px .am--comunidad .am-btn--papel,
+.am-velo.comunidad-px .am-btn--papel {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--cx-raya);
+}
+.comunidad-px .am--comunidad .am-btn--llave {
+  background: #f3e2b4;
+  box-shadow: inset 0 -3px 0 #d7b56a;
+}
+.comunidad-px .am--comunidad .am-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.comunidad-px .am--comunidad .am-ficha__acciones .am-btn {
+  font-size: 11px;
+}
+
+/* Las hojas de recomendar, leer el mismo y mudarse (en un portal): encima de todo, con el papel de la Comunidad */
+.am-velo.comunidad-px {
+  position: fixed;
+  z-index: 1100;
+}
+.am-velo.comunidad-px .am-hoja-flot {
+  border-radius: 0;
+  background: var(--cx-papel);
+  color: var(--cx-tinta);
+  clip-path: var(--cx-esq);
+}
+.am-velo.comunidad-px .am-hoja-flot h3 {
+  color: var(--cx-salvia);
+  font: 14px/1.25 var(--cx-letra);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.am-velo.comunidad-px .am-libros button {
+  border-radius: 0;
+  clip-path: var(--cx-esq-p);
+}
+
+/* Lectores: «Seguir» desde los resultados, junto a «Visitar piso» */
+.comunidad-px .reader-person__follow {
+  margin-top: 4px;
+}
+
+/* La etiqueta del filtro de tus libros, solo para lectores de pantalla (la de `.px-sr` es del edificio y aquí no llega) */
+.am-velo.comunidad-px .px-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.am-velo.comunidad-px .am-filtro input {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 12px;
+}

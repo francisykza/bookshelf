@@ -194,7 +194,7 @@ describe('Libo · lo de tus amigos', () => {
   it('una llave, una recomendación sin ver y un amigo que terminó hace poco algo que quieres leer', () => {
     const lista = sugerenciasDeAmigos(AGENDA, BOOKS, HOY);
     expect(lista.map((s) => s.id)).toEqual(['amigo-llave:ABCDEFGH', 'amigo-recomienda:r1', 'amigo-termino:u-bruno:rebeca']);
-    expect(textoPlano(lista[0].partes)).toBe('Bruno te ha dado la llave de su edificio. Si os apetece ser vecinos, la tienes en tu agenda de Amigos.');
+    expect(textoPlano(lista[0].partes)).toBe('Bruno te ha dado la llave de su edificio. Si os apetece ser vecinos, la tienes en la Comunidad, en Amigos.');
     expect(textoPlano(lista[1].partes)).toBe('Carla te ha recomendado Orgullo y prejuicio. ¿Le echas un vistazo?');
     expect(textoPlano(lista[2].partes)).toBe('Bruno ha terminado Rebeca, que tienes en «Quiero leer». Por si te anima a empezarlo.');
     expect(lista[2].acciones).toEqual([

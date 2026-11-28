@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.165.1 · 2026-11-28 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.169.0 · 2026-11-28 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -9258,3 +9258,135 @@ Francisco, 28-11-2026: «Pon la cabecera nueva en la visita desde Comunidad».
 - Comprobación: `e2e-community/visita-directa.spec.js` (Chromium 360 y 390, WebKit 390; con vídeo): la ficha con «Bruno» y
   «3.º A», el busto, 44 px, la franja de menos de 80 px sin caja en «Volver», la escena desde arriba, volver a Lectores y la
   ficha abre su perfil. `v1165-comunidad` y `entrega2` siguen en verde (39 en total). Sin migración. Emulación.
+
+## 166. Regalos que se ven: a tus amigos, y envueltos hasta que los abres (1.166.0)
+
+Francisco, 28-11-2026: «no veo la opción de dejar regalos y que luego se vea el regalo como me enseñaste en la habitación de la
+otra persona envuelto y que le des y salga el objeto». Bloque 1 de `docs/qa/comunidad-amigos.md`.
+
+- **Por qué no se veía**: el servidor solo dejaba regalar a un vecino del mismo edificio y, desde la 1.151 (edificios de amigos),
+  casi nadie tiene vecinos; además, la visita desde Comunidad no pasaba la caja de regalo a la escena.
+- **A quién**: a un **amigo** (os seguís los dos, con la comunidad activada y sin bloqueo; `edificio_amigos_entre`) o a un
+  **vecino** de tu edificio. Las reglas de siempre no cambian: uno al día, hasta «raro», de lo que tengas más de una copia
+  libre, sin místicos, sagas ni lo retirado. A quien no es tu amigo ni tu vecino no le sale la caja.
+- **Regalar desde Comunidad**: «Visitar» (`VisitaLector`) pregunta al servidor si puedes regalarle (`piso_puedo_regalar`) y, si
+  sí, la caja de regalo sale junto a su puerta, como en la visita desde el edificio (§164), con la misma nota de papel. Desde
+  Comunidad no hay post-it (va con el tablón, desde el edificio). Al regalar: «Le has regalado: X. Le llegará envuelto a su
+  piso. Mañana podrás regalar otro.».
+- **El regalo envuelto** (`RegaloEnvuelto.jsx`, `regalo-envuelto.css`): en tu piso, una caja de píxel (papel verde con lunares,
+  cinta y lazo dorados) espera en el suelo junto a tu puerta, sigue a la puerta al girar y da un saltito de vez en cuando; con
+  varios, «N regalos». Al tocarla, una nota de papel abajo: la caja tiembla, el papel se rasga en trozos, salta el lazo y sale
+  el mueble con un brillo (su dibujo sin el margen vacío, ampliado a píxeles enteros), con su nombre y «Ya está en tu inventario. Colócalo en Decorar cuando quieras.»; «Colocarlo» abre
+  Decorar y «Gracias» (o «Seguir (N más)») cierra. Con movimiento reducido, directo al mueble. Atrás y Escape la cierran.
+- **El mueble es tuyo desde que te lo regalan** (está en tu inventario y se puede colocar ya); la caja envuelta es solo cómo te
+  enteras. Abrirla no cambia las copias.
+- **Migración nueva `20270103120000_regalos_amigos.sql`** (la aplica Francisco; 5.811 B, SHA-256 `5cb0825d…85e5af86`):
+  columna `abierto` en `piso_regalos` (los de antes, ya abiertos), `piso_puedo_regalar(para)`, `piso_regalar` con amigos o
+  vecinos, `piso_regalos_por_abrir()` (los tuyos sin abrir, del más antiguo, hasta 10) y `piso_regalo_abrir(regalo)` (solo el
+  tuyo, una vez). Todo `security definer`, solo `authenticated`; la tabla sigue sin poder leerse directamente. **Sin la
+  migración**, todo queda como antes: sin caja en Comunidad ni regalos envueltos.
+- Código: `service.js` (`puedoRegalar`, `regalosPorAbrir`, `abrirRegalo`), `VisitaLector.jsx`, `VisitaPiso.jsx`,
+  `PisoLabPanel.jsx`, `VecinoMesa.jsx` (el texto) y el simulador (`mockSupabase.js`, con `db.regalosAmigos`).
+- Comprobación: Vitest `regalosAmigos.rls.test.js` (PGlite, 8): amigo de otro edificio sí y le llega envuelto, quien te sigue
+  sin seguirle no, vecino sí, bloqueo no, uno al día, solo lo abre quien lo recibe y una vez, tabla cerrada y nada para el
+  anónimo. E2E `e2e-community/v1166-regalos.spec.js` (Chromium 360 y 390, WebKit 390; con vídeo): regalar un puf a Bruno desde
+  Comunidad, que a quien no es amigo no le salga la caja, abrir el regalo envuelto en tu piso (las fases, el mueble, el
+  servidor lo da por abierto) y con movimiento reducido y Atrás. `v1164-visita-vecino`, `visita-directa`, `v1165-comunidad` y
+  `v171-vecinos` siguen como estaban (en `v171`, «en tu piso» falla como antes: `screenOfItem` nulo). Emulación, sin móviles
+  reales.
+
+## 167. Amigos dentro de la Comunidad (1.167.0)
+
+Francisco, 28-11-2026: «me gusta la opción de abrir amigos pero le quita funcionalidades a comunidad. Quiero que traslades lo de
+amigos a comunidad manteniendo el nombre de comunidad». Bloque 2 de `docs/qa/comunidad-amigos.md`.
+
+- **Cuatro pestañas**: Amigos, Lectores, Salón y Clubes, en una fila de baldosas que cabe a 360 px (44 px de alto, el texto
+  entero; `comunidad-167.css`). El panel se sigue llamando «Comunidad» y se sigue abriendo en Lectores; la cabecera de Amigos
+  dice «Tus amigos».
+- **La pestaña Amigos** (`AmigosApp.jsx`, ahora solo para la Comunidad) tiene todo lo de la agenda del ordenador (§153) en una
+  sola hoja, sin sus pestañas: **Te ha llegado** (llaves, propuestas para leer a la vez y recomendaciones; solo si hay algo, y
+  al verlas se dan por vistas), **Leemos a la vez**, **Tus amigos** (una ficha por amigo: qué lee y qué terminó, visitar su
+  piso, recomendar un libro, leer el mismo, leer juntos en la sala y darle la llave), **Te siguen** (con «Seguir también») y
+  **Tu código de amigo**. Al abrirla manda lo que lees, como hacía la agenda. Vestida con el papel de píxel de la Comunidad
+  (sin cuero, costura ni renglones). Las hojas de recomendar, leer el mismo y mudarse salen encima de la pantalla (un portal),
+  y Atrás las cierra.
+- **Un solo buscador**, el de Lectores: busca por alias o por **código de amigo** (`amigos_buscar_codigo`; sin Amigos en el
+  servidor, el código se busca como un alias), y en los resultados, a quien aún no sigues, **«Seguir»**. La agenda ya no tiene
+  buscador propio.
+- **«Lo que ven tus amigos»**, desde tu avatar (junto a tu perfil y tu rincón), con su vuelta «← Tus amigos».
+- **El ordenador**: la app «Amigos» se quita; su tarjeta del escritorio y su acceso abren la Comunidad en Amigos (Atrás vuelve
+  al ordenador). Hasta el bloque 4, en que ese sitio pasa a ser el de los avisos. Libo: sus sugerencias de amigos llevan a la
+  Comunidad en Amigos, el capítulo de la agenda se quita y el de la Comunidad enseña también Amigos (seis pasos).
+- **Visitar desde Amigos** vuelve a Amigos («Volver a Amigos»). «Leer juntos en la sala» abre el hotel como antes.
+- **Arreglo de paso** (`useCommunity`): seguir a alguien con la lista de seguidos aún sin cargar la dejaba con solo esa
+  persona (y Lectores ya no pedía la de verdad); ahora se queda sin cargar hasta que se pide entera.
+- Sin migración. Código: `AmigosApp.jsx`, `SocialHub.jsx`, `ReadersSection.jsx`, `useCommunity.jsx`, `App.jsx`,
+  `LaptopPanel.jsx`, `PisoDesktop.jsx`, `libo.js`, `sugerencias.js` y `src/styles/comunidad-167.css` (la última hoja).
+- Comprobación: E2E `e2e-community/v1167-comunidad-amigos.spec.js` (sustituye a `v1153-amigos`; Chromium 360 y 390, WebKit 390,
+  con vídeo): las cuatro pestañas y la hoja de Amigos, recomendar, la llave, leer a la vez, mudarse (y Atrás cierra la hoja),
+  el buscador por código y «Seguir», «Lo que ven tus amigos» desde el avatar, el ordenador que abre Amigos y la visita que
+  vuelve a Amigos, y sin la migración de Amigos. Adaptadas a las cuatro pestañas: `v162`, `v1165-comunidad`, `libo-edificio` y
+  `v1154-libo-amigos`. Emulación, sin móviles reales.
+
+## 168. El buscador de gente: «me gusta» en las reseñas y «Descubre lectores» (1.168.0)
+
+Francisco, 28-11-2026: «que añadas un buscador de gente con reseñas más valoradas o nivel de cafeterías que te salgan». Bloque 3
+de `docs/qa/comunidad-amigos.md`. Decidido el mismo día: «más valoradas» = un «me gusta» nuevo en cada reseña pública (uno por
+persona) y la lista ordena por los recibidos en los últimos 30 días.
+
+- **El «me gusta»** (`MeGusta.jsx`): en cada reseña pública, en la ficha de la obra, en el perfil de un lector, en la ficha de
+  una reseña de «Lo que comparten», en la visita y en cada opinión de «Lo que comparten». Un toque lo da y otro lo quita; se ve
+  al momento y, si el servidor dice que no (la reseña se ha retirado, la comunidad está apagada), vuelve como estaba y lo dice.
+  **En tu propia reseña**, solo la cifra, sin botón; en la de una cuenta borrada, nada. Los de las reseñas que se ven a la vez se
+  piden en una sola llamada (`pedirMeGusta`, como los retratos). Sin la migración no sale.
+- **«Descubre lectores»** (`Destacados.jsx`), en Lectores, bajo el buscador mientras no se busca: dos listas de hasta 10,
+  **Reseñas más valoradas** (por «me gusta» de 30 días, con la reseña que más gustó) y **Mejores cafés** (por nivel y
+  reputación, con el nombre del café), en una tira que se desliza de lado (cabe a 360 px sin empujar «A quienes sigues» muy
+  abajo). De cada lector: su retrato y alias (abren su perfil), su cifra y **«Seguir»** o, si ya le sigues, **«Visitar piso»**
+  (la visita solo se abre a quien sigues o a un vecino). Al buscar, la tira se aparta; sin nadie que sugerir, no sale.
+- **Servidor** (migración `20270104120000_lectores_destacados.sql`, la aplica Francisco; 9.347 bytes, SHA-256
+  `d500e0b571b5212b62bb4b03777f03cd3b73a61dd3579c50a55ecf4d64de15b2`): la tabla `public_review_likes` (RLS, nadie la lee ni la escribe directamente) y tres funciones solo
+  para `authenticated`: `resena_megusta(resena, dar)`, `resenas_megusta(ids)` (hasta 100) y `lectores_destacados()`. De toda la
+  comunidad con la comunidad activada, sin bloqueos, nunca tú ni una cuenta borrada; los cafés, solo inaugurados. Solo lo
+  necesario: alias, retrato, su cifra y si ya le sigues.
+- Código: `destacados.js` (servicio), `MeGusta.jsx`, `Destacados.jsx`, `ReadersPanel.jsx` (`ReviewCard`), `ReadersSection.jsx`,
+  `useCommunity.jsx` (olvida los «me gusta» al cambiar de cuenta) y `src/styles/comunidad-168.css` (la última hoja).
+- Comprobación: Vitest `lectoresDestacados.rls.test.js` (10, PGlite con todas las migraciones). E2E
+  `e2e-community/v1168-destacados.spec.js` (Chromium 360 y 390, WebKit 390, con vídeo): las dos listas y su orden, seguir desde
+  la tira, visitar desde ella, la tira que se aparta al buscar, dar y quitar el «me gusta» (en una sola llamada para todas), la
+  ficha que sabe que ya lo diste, el perfil con su «me gusta», la reseña retirada a medio mirar y sin la migración. Tu propia
+  reseña (solo la cifra) no está grabada en e2e. Emulación, sin móviles reales.
+
+## 169. Los avisos del ordenador, donde estaba Amigos (1.169.0)
+
+Francisco, 28-11-2026: «que donde está ahora de los amigos sea para notificaciones de regalos o mensajes». Bloque 4 de
+`docs/qa/comunidad-amigos.md`. Decidido el mismo día: los avisos traen **regalos, post-its, dibujos, recomendaciones, propuestas
+de leer juntos y llaves**; sigue sin haber chat libre. **Sin migración nueva**: se piden a lo que ya hay en el servidor.
+
+- **La tarjeta «Avisos»** del escritorio del ordenador (`AvisosTarjeta`), donde estaba la de Amigos: el número de nuevos en rojo,
+  los tres más recientes (la cara de quien lo manda con el icono de lo que es en su esquina, y la frase: «Bruno te ha dejado un
+  regalo envuelto en tu piso.») y «Ver los N avisos». Cada fila es un botón que lleva a su sitio. Sin nada, «Nada nuevo» y qué
+  llegará ahí; sin comunidad o sin sesión, lo dice.
+- **La app «Avisos»** (`AvisosApp`, en Aplicaciones, donde estaba el grupo «Amigos»): todos, del más reciente al más antiguo
+  (llaves y propuestas, arriba), con la fecha y un botón por aviso: **«Abrirlo en tu piso»** (el regalo: cierra el ordenador y
+  estás en tu habitación con el regalo envuelto), **«Verlo en tu tablón»** (post-it y dibujo: el tablón con «Recibidas» abierto)
+  y **«Verlo en Amigos»** (recomendación, propuesta de leer a la vez y llave: la Comunidad en Amigos). Atrás vuelve al ordenador.
+- **Se van solos** cuando se hace lo suyo: el regalo al abrirlo, el post-it o el dibujo al leerlo (o al retirarlo quien lo dejó),
+  la recomendación al verla en Amigos, la propuesta al responderla y la llave al usarla o al caducar. No hay «marcar como leído»
+  aparte ni guardado propio de avisos.
+- **De dónde salen** (`useAvisos.js`, puro en `avisos.js`): `piso_regalos_por_abrir` (1.166), `tablon_cargar` (lo recibido sin
+  leer) y `amigos_panel` (1.153: llaves, propuestas en las que te invitan y recomendaciones sin ver), los tres a la vez; el que
+  falla o no existe se queda fuera y los demás siguen. Los retratos que no traen se piden juntos a `profiles`. Se guarda 20 s
+  para no pedirlo dos veces al ir y volver del ordenador; se olvida al ir a un aviso y al cambiar de cuenta.
+- **La caja envuelta, lejos de Libo** (`RegaloEnvuelto.jsx`, de la 1.166): cuando tu puerta queda fuera de la vista, la caja
+  esperaba abajo en el borde, debajo de Libo, y su etiqueta se salía por el lado. Ahora espera en el suelo, por encima de la
+  esquina de Libo y de la barra del piso, y entera dentro de la pantalla contando su etiqueta (más ancha que la caja).
+- Iconos de píxel propios nuevos en `PortIcon`: `sobre`, `regalo` y `llave`.
+- Se retira `AmigosTarjeta.jsx` (y su CSS): Amigos se abre en la Comunidad (§167) o desde un aviso.
+- Código: `src/features/social/avisos/` (`avisos.js`, `useAvisos.js`, `AvisosOrdenador.jsx`, `avisos.css`), `PisoDesktop.jsx`,
+  `LaptopPanel.jsx` (`onAviso`), `App.jsx` (`alAviso`) y `TablonPanel.jsx` (`recibidas`: abre «Recibidas» al cargar).
+- Comprobación: Vitest `avisos.test.js` (5). E2E `e2e-community/v1169-avisos.spec.js` (Chromium 360, 390, 430 y 1440, WebKit
+  390, con vídeo): la tarjeta y la app con los seis tipos y su orden, el regalo que lleva al piso y se va al abrirlo, el post-it
+  y el dibujo que llevan a Recibidas y se van al leerlos, la llave que lleva a Amigos (y la recomendación que deja de ser aviso al
+  verla), «Nada nuevo» y un servidor sin las migraciones. `v1167` pasa ahora por un aviso para llegar a Amigos. Emulación, sin
+  móviles reales.

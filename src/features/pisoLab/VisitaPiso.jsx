@@ -82,8 +82,8 @@ function PostItBlanco({ usado }) {
 }
 
 /**
- * `regalo` (desde el portal; null desde la Comunidad, donde no se regala): `{ social, inventory, myRoom, myId, today,
- * onFirmar, onRegalar }`, lo mismo que la mesa del vecino (VecinoMesa.jsx).
+ * `regalo`: `{ social, inventory, myRoom, myId, today, onFirmar, onRegalar }`, lo mismo que la mesa del vecino (VecinoMesa.jsx);
+ * desde la 1.166 también desde la Comunidad a un amigo (`amigo: true`, sin libro de visitas). Null si no se le puede regalar.
  */
 export default function VisitaPiso({ vecino, edificio, onVolver, onSin3d, regalo = null }) {
   const community = useCommunity();
@@ -164,7 +164,8 @@ export default function VisitaPiso({ vecino, edificio, onVolver, onSin3d, regalo
   }, [listo3d]);
 
   // Hay post-it si el tablón lo acepta (o, sin su migración, el libro de visitas de siempre); hay caja si se viene del portal
-  const conPostit = Boolean(visitaTablon || regalo?.social);
+  // 1.166: desde Comunidad, a un amigo, no hay libro de visitas: el post-it, solo con el tablón
+  const conPostit = Boolean(visitaTablon || (regalo?.social && !regalo.amigo));
   const conRegalo = Boolean(regalo?.social && regalo.inventory && regalo.myRoom);
   const postitUsado = Boolean(visitaTablon?.enviada_hoy);
 

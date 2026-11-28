@@ -176,7 +176,7 @@ export function sugerenciasDeAmigos(amigos, books = [], hoy = dayKey()) {
   for (const k of (amigos.llaves ?? []).slice(0, 1)) {
     lista.push({
       id: `amigo-llave:${k.codigo}`,
-      partes: [`${alias(k)} te ha dado la llave de su edificio. Si os apetece ser vecinos, la tienes en tu agenda de Amigos.`],
+      partes: [`${alias(k)} te ha dado la llave de su edificio. Si os apetece ser vecinos, la tienes en la Comunidad, en Amigos.`],
       acciones: [
         { ir: 'amigos', boton: 'Abrir Amigos' },
         { ir: 'callar', boton: 'Ahora no' },

@@ -286,29 +286,38 @@ export const HOTEL = Object.freeze([
   },
 ]);
 
-/** Capítulo 7, la comunidad: solo si la tienes activada, la primera vez que abres su cuaderno. */
+/**
+ * Capítulo 7, la comunidad: solo si la tienes activada, la primera vez que la abres. Desde la 1.167, con Amigos (la agenda del
+ * ordenador, que era el capítulo 9) como su primera pestaña.
+ */
 export const COMUNIDAD = Object.freeze([
   {
     id: 'hola',
     ancla: null,
     titulo: 'La comunidad',
-    texto: () => 'Aquí te encuentras con otros lectores de Libotown. Te enseño las hojas del cuaderno.',
+    texto: () => 'Aquí te encuentras con otros lectores de Libotown. Te enseño sus cuatro hojas.',
+  },
+  {
+    id: 'amigos',
+    ancla: '.social-hub__tabs [role="tab"]:nth-child(1)',
+    titulo: 'Amigos',
+    texto: () => 'Amigos son quienes os seguís los dos. Ves qué leen, les recomiendas libros, leéis a la vez y les das tu llave.',
   },
   {
     id: 'lectores',
-    ancla: '.social-hub__tabs [role="tab"]:nth-child(1)',
+    ancla: '.social-hub__tabs [role="tab"]:nth-child(2)',
     titulo: 'Lectores',
-    texto: () => 'A quién sigues y quién te sigue. Con «Visitar» entras en el piso de un lector y miras su biblioteca y su tablón.',
+    texto: () => 'Busca a quien quieras por su alias o su código de amigo. Con «Visitar» entras en su piso y miras su biblioteca y su tablón.',
   },
   {
     id: 'salon',
-    ancla: '.social-hub__tabs [role="tab"]:nth-child(2)',
+    ancla: '.social-hub__tabs [role="tab"]:nth-child(3)',
     titulo: 'El salón',
     texto: () => 'Los sillones del salón: quién está leyendo ahora mismo, y la radio para leer con música.',
   },
   {
     id: 'clubes',
-    ancla: '.social-hub__tabs [role="tab"]:nth-child(3)',
+    ancla: '.social-hub__tabs [role="tab"]:nth-child(4)',
     titulo: 'Los clubes',
     texto: () => 'Clubes de lectura: un libro a la vez, comentado con más gente.',
   },
@@ -316,7 +325,7 @@ export const COMUNIDAD = Object.freeze([
     id: 'tuyo',
     ancla: '.social-own__btn',
     titulo: 'Lo tuyo',
-    texto: () => 'En tu avatar están tu perfil lector y tu rincón.',
+    texto: () => 'En tu avatar están tu perfil lector, tu rincón y lo que ven tus amigos de tu lectura.',
   },
 ]);
 
@@ -357,43 +366,6 @@ export const TELEFONILLO = Object.freeze([
   },
 ]);
 
-/**
- * 1.154 · Capítulo 9, la agenda de Amigos del ordenador (bloque 4): la primera vez que la abres con la comunidad. Señala sus
- * cuatro pestañas.
- */
-export const AMIGOS = Object.freeze([
-  {
-    id: 'hola',
-    ancla: null,
-    titulo: 'Tu agenda de amigos',
-    texto: () => 'Amigos son quienes os seguís los dos. Aquí ves qué leen, os recomendáis libros y leéis a la vez. ¿Te enseño las pestañas?',
-  },
-  {
-    id: 'amigos',
-    ancla: '.am-pestana--amigos',
-    titulo: 'Tus amigos',
-    texto: () => 'Una ficha por amigo: qué lee y qué terminó, si lo comparte. Desde ella visitas su piso, le recomiendas un libro o le das tu llave.',
-  },
-  {
-    id: 'buscar',
-    ancla: '.am-pestana--buscar',
-    titulo: 'Buscar',
-    texto: () => 'Busca por alias o con un código de amigo, y pásale el tuyo a quien quieras. Aquí ves también quién te sigue.',
-  },
-  {
-    id: 'buzon',
-    ancla: '.am-pestana--buzon',
-    titulo: 'El buzón',
-    texto: () => 'Lo que te mandan: libros recomendados, propuestas para leer a la vez y llaves de otros edificios.',
-  },
-  {
-    id: 'ajustes',
-    ancla: '.am-pestana--ajustes',
-    titulo: 'Lo que ven',
-    texto: () => 'Tú eliges qué ven tus amigos de tu lectura. Nunca tus notas, tus reseñas privadas ni tus páginas por día.',
-  },
-]);
-
 /** Cada capítulo con sus pasos y lo que dice el botón para repasarlo. */
 export const CAPITULOS = Object.freeze({
   bienvenida: { pasos: BIENVENIDA, repaso: 'Repasar la bienvenida' },
@@ -403,7 +375,6 @@ export const CAPITULOS = Object.freeze({
   hotel: { pasos: HOTEL, repaso: 'Repasar el hotel' },
   comunidad: { pasos: COMUNIDAD, repaso: 'Repasar la comunidad' },
   telefonillo: { pasos: TELEFONILLO, repaso: 'Repasar el telefonillo' },
-  amigos: { pasos: AMIGOS, repaso: 'Repasar la agenda' },
 });
 
 /** Lo que dice Libo al tocarle, según dónde estés (sin cuenta, con tu piso…). Frases cerradas. */
@@ -417,7 +388,6 @@ export const SALUDOS = Object.freeze({
   hotel: 'Miau. ¿Te recuerdo qué hay en el hotel?',
   comunidad: 'Miau. ¿Repasamos el cuaderno de la comunidad?',
   telefonillo: 'Miau. ¿Te recuerdo para qué sirve cada botón del telefonillo?',
-  amigos: 'Miau. ¿Repasamos tu agenda de amigos?',
   'comunidad-off': 'Hola, soy Libo. Cuando actives la comunidad, te enseño este cuaderno. Tu biblioteca funciona igual sin ella.',
   'signed-out': 'Hola, soy Libo, el gato de Libotown. Cuando entres con tu cuenta, te enseño tu piso. Mientras, tu biblioteca funciona en este dispositivo.',
   'no-member': 'Hola, soy Libo. Tu piso está en el edificio del puerto, que es para quien activa la comunidad. Tu biblioteca funciona igual sin ella.',
