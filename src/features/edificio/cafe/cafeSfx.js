@@ -3,6 +3,7 @@
 // respetan «Sonidos táctiles» y su volumen; además, solo con el sonido del edificio activado. Nada suena antes de que la
 // persona toque algo (el contexto de audio se crea con su gesto). Los que duran mientras se mantiene (el café que cae, el
 // agua de la tetera, el vapor) se apagan al soltar.
+import { bucleLumina, bufferLumina, precargarLumina, sonarLumina } from '../../../audio/lumina';
 import { uiSfxBus } from '../../../audio/uiSounds';
 
 let ruidoBuf = null;
@@ -1109,15 +1110,44 @@ function conGanancia(b, nombre) {
   return { ...b, out: g };
 }
 
+/**
+ * 1.170 (Francisco, 27-11-2026: «Ponlos todos menos el de la lluvia»): los sonidos del café que pasan a ser de Lumina SFX
+ * (`src/audio/lumina.js`). Cada archivo ya trae el volumen que tenía el sintetizado (con su `GANANCIA`), así que suena seco
+ * por el bus, sin la sala del libro (la grabación ya trae la suya). Mientras no ha llegado, suena lo de antes. `cadaMs`: el
+ * molinillo y la cucharilla se mueven a golpes (cada octavo de vuelta) y su grabación dura más, así que no se amontona.
+ */
+const DE_LUMINA = {
+  paginas: () => ['pagina'],
+  cierra: () => ['libro-cierra'],
+  tazaMesa: () => ['taza-mesa'],
+  remueve: () => ['cucharilla', { cadaMs: 520 }],
+  clic: () => ['molinillo', { cadaMs: 760 }],
+  tetera: () => ['tetera'],
+  granos: () => ['cobrar'],
+  // Lo que vendió Pilar en el mostrador: la bolsita de cuero que se cierra con las monedas (la otra idea de «Cobrar»)
+  granosCajon: () => ['bolsita'],
+  cajonCaja: () => ['cajon'],
+  // Los pasos, solo en la madera (en la piedra de la bodega y en la acera siguen los de antes); alternan pie, como al andar
+  paso: (datos) => ((datos?.suelo ?? 'madera') === 'madera' ? ['paso', { velocidad: datos?.n % 2 ? 0.96 : 1.03, ganancia: datos?.n % 2 ? 0.85 : 1 }] : null),
+  toque: () => ['toque'],
+};
+const NOMBRES_LUMINA = [...new Set(Object.keys(DE_LUMINA).map((k) => DE_LUMINA[k]({})?.[0]).filter(Boolean)), 'chimenea'];
+/** La chimenea encendida del café (desde el nivel 3): el fuego que crepita, bajito, por debajo de todo. */
+const GANANCIA_CHIMENEA = 0.8;
+
 export function crearSfxBarra() {
   let activo = false;
   const bucles = {};
+  let fuego = null;
+  let quiereFuego = false;
   const bus = () => (activo ? uiSfxBus() : null);
   return {
     /** Sonido del edificio encendido o apagado (además de «Sonidos táctiles»). */
     setActivo(on) {
       activo = Boolean(on);
+      if (activo) precargarLumina(NOMBRES_LUMINA);
       if (!activo) for (const k of Object.keys(bucles)) this.bucle(k, false);
+      this.chimenea(quiereFuego);
     },
     play(nombre, datos) {
       // Para las pruebas: qué suena, en orden (con el sonido del edificio activado; aunque el navegador no tenga Web Audio)
@@ -1125,9 +1155,26 @@ export function crearSfxBarra() {
       const b = bus();
       if (!b || !SONIDOS[nombre]) return;
       try {
+        const lumina = DE_LUMINA[nombre]?.(datos);
+        if (lumina && sonarLumina(b.ctx, b.out, lumina[0], lumina[1])) return;
         SONIDOS[nombre](busDe(b, nombre), datos);
       } catch {
         /* un fallo de audio nunca bloquea nada */
+      }
+    },
+    /** 1.170: la chimenea del café, encendida o apagada (suena solo con el sonido activado). */
+    chimenea(on) {
+      quiereFuego = Boolean(on);
+      const b = quiereFuego ? bus() : null;
+      if (b && !fuego) {
+        try {
+          fuego = bucleLumina(b.ctx, b.out, 'chimenea', { ganancia: GANANCIA_CHIMENEA });
+        } catch {
+          fuego = null;
+        }
+      } else if (!b && fuego) {
+        fuego.parar();
+        fuego = null;
       }
     },
     /** Encender o apagar un bucle; `color` (0 a 1) mueve su filtro (la leche que se crea suena más grave). */
@@ -1176,6 +1223,7 @@ export function crearSfxBarra() {
     },
     apagar() {
       for (const k of Object.keys(bucles)) this.bucle(k, false);
+      this.chimenea(false);
     },
   };
 }
@@ -1188,7 +1236,15 @@ export async function medirSonidos(nombres = Object.keys(SONIDOS), datos = {}) {
   const out = {};
   for (const nombre of nombres) {
     const ctx = new OfflineAudioContext(1, 44100 * 2, 44100);
-    SONIDOS[nombre](busDe({ ctx, out: ctx.destination }, nombre), datos[nombre]);
+    // 1.170: si ya es de Lumina y está cargado, se mide lo que suena de verdad
+    const lumina = DE_LUMINA[nombre]?.(datos[nombre]);
+    const buf = lumina ? bufferLumina(lumina[0]) : null;
+    if (buf) {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      src.start(0);
+    } else SONIDOS[nombre](busDe({ ctx, out: ctx.destination }, nombre), datos[nombre]);
     const d = (await ctx.startRendering()).getChannelData(0);
     let pico = 0;
     let suma = 0;

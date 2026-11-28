@@ -2,6 +2,7 @@
 // después de que la persona toque algo (el contexto se crea con su gesto). Respetan el sonido de la app (`setMuted`).
 // Papel que cruje, la solapa que se rasga, la carta que se da la vuelta y una nota por rareza (más notas cuanto más rara).
 // Desde la 1.80, también los del casino del sótano.
+import { sonarLumina } from '../../audio/lumina';
 
 export function createShopSfx({ muted = false } = {}) {
   let ctx = null;
@@ -94,7 +95,12 @@ export function createShopSfx({ muted = false } = {}) {
       tone('triangle', 440, 0.022, 0.3, 0.08);
     },
     // El casino del sótano (1.80): la carta que se reparte, las fichas que caen y cómo acaba la mano (sin fanfarrias)
-    deal: () => paper(0.05, 0.07, 3600, 2200),
+    // 1.170: las cartas que se reparten sobre el tapete, de Lumina SFX (mientras no han llegado, el papel de antes)
+    deal: () => {
+      const a = ensure();
+      if (a && sonarLumina(a, a.destination, 'cartas')) return;
+      paper(0.05, 0.07, 3600, 2200);
+    },
     // La balanza de la Lonja: la caja que se apoya, el latón que cede y el sello que cae
     thunk: () => tone('triangle', 150, 0.05, 0.08),
     // La estiba: la sirena del barco al zarpar, dos notas graves y bajitas

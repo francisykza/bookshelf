@@ -713,8 +713,9 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
 - **Sonidos de lumina-sfx** (https://github.com/LuminaBench/lumina-sfx; Francisco, 27-11-2026, tras escuchar las muestras de
   `qa-report/lumina-muestras/`: «Ponlos todos menos el de la lluvia, pero vamos a dejar anotado este tema para más adelante»):
   **aprobados los 14 del vídeo** (lista en «Pendiente» de `docs/ESTADO.md`); la lluvia sigue siendo la de hoy. Es una excepción
-  a «sonidos propios y sintetizados» solo para esos; para otros, enseñarle muestras antes. **Se hace más adelante**, no ahora.
-  Al hacerlo: renderizar solo lo elegido a archivos pequeños (nunca meter su motor ni su catálogo en la app), con su `LICENSE`
+  a «sonidos propios y sintetizados» solo para esos; para otros, enseñarle muestras antes. **Hecho en la 1.170.0** (SPEC §170;
+  Francisco, 28-11-2026: «Sonidos de Lumina»): están en `public/media/sonido/lumina/` y los toca `src/audio/lumina.js`. Al
+  rehacerlos o añadir otro: renderizar solo lo elegido a archivos pequeños (nunca meter su motor ni su catálogo en la app), con su `LICENSE`
   y los créditos al lado; sus sonidos no se reparten como paquete. Mismas reglas de efectos de siempre.
 - **Al terminar un bloque**: subir la versión en `src/diag.js`, `package.json`, `public/sw.js` (constante `VERSION`)
   y la cabecera de `SPEC.md`; añadir su sección a `SPEC.md`; y anotarlo en `docs/ESTADO.md` (apartado 0).

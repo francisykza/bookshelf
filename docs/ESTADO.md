@@ -6,7 +6,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **Publicada en producción: 1.169.0, los avisos del ordenador** (28-11-2026; bloque 4 de `docs/qa/comunidad-amigos.md`; SPEC
+- **Publicada en producción: 1.170.0, los sonidos de Lumina SFX** (28-11-2026; Francisco, al elegir qué seguir: «Sonidos de
+  Lumina»; SPEC §170). Los 14 aprobados el 27-11 (todos menos la lluvia), en MP3 pequeños con el volumen del sonido al que
+  sustituyen: la barra y la librería del café, los pasos en la madera, tocar algo del local, la caja del mostrador, Libo, las
+  cartas del casino y la chimenea (café desde el nivel 3 y sala de lectura). Sin migración. Si un archivo no llega, suena el
+  sintetizado de antes. Evidencias en `qa-report/v1170-lumina/`, con sonido, enviadas al chat; Francisco: «Sí, publícalo».
+- **Publicada antes: 1.169.0, los avisos del ordenador** (28-11-2026; bloque 4 de `docs/qa/comunidad-amigos.md`; SPEC
   §169). Donde estaba Amigos, la tarjeta y la app «Avisos»: regalos por abrir, post-its y dibujos sin leer, recomendaciones,
   propuestas de leer a la vez y llaves, cada uno con su botón a su sitio (tu piso, tu tablón en Recibidas o la Comunidad en
   Amigos). **Sin migración nueva.** Publicada junto con la 1.168.0, la 1.167.0 y la 1.166.0 (Francisco: «Sigue
@@ -349,6 +354,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 | Versión | Qué | SPEC |
 | --- | --- | --- |
+| 1.170.0 | Los sonidos de Lumina SFX (publicada; sin migración) | §170 |
 | 1.169.0 | Los avisos del ordenador, donde estaba Amigos (publicada; sin migración) | §169 |
 | 1.168.0 | El buscador de gente: «me gusta» en las reseñas y «Descubre lectores» (publicada; migración aplicada) | §168 |
 | 1.167.0 | Amigos dentro de la Comunidad: cuatro pestañas, un solo buscador (publicada) | §167 |
@@ -432,7 +438,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   habitación (76 de `e2e-community/`, con una entrada común desde tu piso; las 25 de `e2e/`, archivadas o adaptadas; reescribir
   `e2e/piso-inicio.spec.js`). Comprobado que, por ahora, fallan por eso `libo-atras` y `libo-atras-salas` (entran por la tablet
   del salón). Después, el bloque 3: publicar con su visto bueno.
-- **Sonidos con lumina-sfx, aprobados para más adelante** (Francisco, 27-11-2026: «hazme algunas muestras de cómo sonarían algunas cosas de la
+- **Sonidos con lumina-sfx: hechos en la 1.170.0** (SPEC §170; lo de abajo es su historia) (Francisco, 27-11-2026: «hazme algunas muestras de cómo sonarían algunas cosas de la
   aplicación con este motor»; https://github.com/LuminaBench/lumina-sfx). Licencia: el código es MIT; los sonidos se pueden
   usar en la app gratis y sin créditos, pero no repartirlos como paquete; las 443 grabaciones de base son CC0. **Choca con
   «sonidos propios y sintetizados»** del café: son grabaciones reales retocadas, así que usarlos lo decide él. Muestras (15
@@ -700,6 +706,22 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-11-28 · 1.170.0, los sonidos de Lumina SFX, publicada (Claude)
+
+- Tras publicar la 1.169.0, Francisco: «Vale, vamos con lo siguiente». Entre los pendientes eligió «Sonidos de Lumina».
+- **Hecho, 1.170.0** (SPEC §170), sin migración: `src/audio/lumina.js` (pedir, decodificar, sonar y el bucle con fundido) y los
+  14 MP3 en `public/media/sonido/lumina/` con `LICENSE.txt` y `CREDITOS.md`. Se enchufan en `cafeSfx.js` (`DE_LUMINA` y la
+  chimenea), `Cafe.jsx` (la chimenea desde el nivel 3, fuera del taller), `maullido.js` y `LiboRincon.jsx` (Libo),
+  `shopAudio.js` y `Casino.jsx` (las cartas), y `SalaLectura.jsx` y `GranHotel.jsx` (la chimenea de la sala, que ahora recibe
+  `soundOn`).
+- Los MP3 se hicieron con un script de la carpeta temporal (`lumina-mp3.cjs`, con lamejs instalado allí, fuera del proyecto):
+  mide el tramo más fuerte de cada sonido de hoy y lo iguala. Para rehacerlos: los sueltos están en
+  `qa-report/lumina-muestras/sueltos/` (fuera de git). Ojo: con los de Lumina ya cargados, `medirSonidos` mide los nuevos.
+- Pruebas: E2E `v1170-lumina` 15/15 (Chromium 360 y 390, WebKit 390; en el café de Chromium 390 sonaron de Lumina 10 pasos, el molinillo 4 veces para 16 golpes de manivela, la taza y cobrar). Regresión a 390 en Chromium (`v1126`, `v1133`, `v1107`, `v1116`, `libo-edificio`, `v1144`): 19 pasan, 2 se saltan y falla `v1126` › «jornadas de prueba», que ya fallaba (SPEC §157.9; espera un texto de Pilar de antes). Vitest del edificio y Libo: falla solo «el reparto (1.139)» de `cafe-libreria.rls` (desde la 1.142); `lonja.rls` y `sala-lectura.rls` se quedaron sin tiempo con todas a la vez y pasan solas. Build limpio. El vídeo del casino va sin sonido: la grabadora de las pruebas solo oye el primer contexto de audio y el casino usa el suyo. Emulación, sin móviles reales.
+- Francisco, tras los vídeos con sonido: «Sí, publícalo». Commit y subida a la rama y a `main` sin forzar.
+- Queda: que lo oiga en sus móviles (aquí solo emulación). El tintineo de los Libocoins sigue siendo el suyo
+  (no estaba entre los 14).
 
 ### 2026-11-28 · 1.166.0 a 1.169.0, migraciones aplicadas y publicadas (Claude)
 

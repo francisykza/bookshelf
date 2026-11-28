@@ -32,6 +32,8 @@ import { SalaLibreria } from './SalaLibreria';
 import './sala3d.css';
 import { PantallaCarga } from '../../../ui/PantallaCarga';
 import { pulsarAtras, useAtras } from '../../../hooks/useAtras';
+import { bucleLumina } from '../../../audio/lumina';
+import { uiSfxBus } from '../../../audio/uiSounds';
 
 const mmss = (ms) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -66,7 +68,7 @@ function Cara({ avatar }) {
   return <img className="gh-lect__cara" src={src} alt="" draggable="false" />;
 }
 
-export function SalaLectura({ onStreet, timer, askPages = false, onPagesDone = () => {}, onOpenCalendar = () => {} }) {
+export function SalaLectura({ onStreet, timer, askPages = false, onPagesDone = () => {}, onOpenCalendar = () => {}, soundOn = false }) {
   const { state, actions } = useLibrary();
   const community = useCommunity({ autoload: true });
   const enabled = community.status === 'ready' && community.member;
@@ -110,6 +112,21 @@ export function SalaLectura({ onStreet, timer, askPages = false, onPagesDone = (
   const [plano, setPlano] = useState(false);
   const [sentado3d, setSentado3d] = useState(null); // el sillón en el que está sentada la cámara
   const [enLibreria, setEnLibreria] = useState(false);
+
+  // 1.170: la chimenea de piedra crepita bajito mientras estás en la sala (Lumina SFX; solo con el sonido de la app y
+  // «Sonidos táctiles», que ya se han tocado para llegar aquí)
+  useEffect(() => {
+    if (!soundOn || !ready) return undefined;
+    const bus = uiSfxBus();
+    if (!bus) return undefined;
+    let fuego = null;
+    try {
+      fuego = bucleLumina(bus.ctx, bus.out, 'chimenea', { ganancia: 0.7 });
+    } catch {
+      fuego = null;
+    }
+    return () => fuego?.parar();
+  }, [soundOn, ready]);
   const [lomoSel, setLomoSel] = useState(null);
   const [mio, setMio] = useState(() => leerSillon(community.userId));
   useEffect(() => setMio(leerSillon(community.userId)), [community.userId]);

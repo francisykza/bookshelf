@@ -10,7 +10,7 @@ import { CAPITULOS, SALUDOS, abrePorSuCuenta, estaVisible, haVisto, liboDe, marc
 import { asomoAqui, callar, debeAsomar, fijarDia, hoyDeLibo, ideaAhora, marcarAsomoAqui, saludoDeHoy, sugerenciaDelDia, sugerencias } from './sugerencias';
 import { trazos } from './iconos';
 import { DURA, DURA_GESTO, ESPERA_GESTO, POSES, REPOSO, gestoEnCalma, muchosToques, poseAlHablar, poseDelPaso, poseEnReposo, poseUrl, reaccionALectura } from './poses';
-import { maullar } from './maullido';
+import { maullar, prepararMaullido } from './maullido';
 import { useAtras } from '../../hooks/useAtras';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useCommunity } from '../social/hooks/useCommunity';
@@ -600,6 +600,9 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
     setPasos(enPantalla);
     return true;
   }, [guia, contenedor]);
+
+  // 1.170: su sonido de Lumina, pedido en cuanto aparece (solo con los sonidos activos)
+  useEffect(() => prepararMaullido(), []);
 
   // Lo que la escena tiene que tener a la vista antes de que Libo diga nada (se mira cada poco, sin observar el DOM entero)
   useEffect(() => {

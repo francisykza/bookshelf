@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.169.0 · 2026-11-28 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.170.0 · 2026-11-28 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -9390,3 +9390,35 @@ de leer juntos y llaves**; sigue sin haber chat libre. **Sin migración nueva**:
   y el dibujo que llevan a Recibidas y se van al leerlos, la llave que lleva a Amigos (y la recomendación que deja de ser aviso al
   verla), «Nada nuevo» y un servidor sin las migraciones. `v1167` pasa ahora por un aviso para llegar a Amigos. Emulación, sin
   móviles reales.
+
+## 170. Los sonidos de Lumina SFX (1.170.0)
+
+Francisco, 27-11-2026, tras escuchar las muestras de `qa-report/lumina-muestras/`: «Ponlos todos menos el de la lluvia, pero
+vamos a dejar anotado este tema para más adelante». El 28-11-2026, al elegir qué seguir: «Sonidos de Lumina». Entran los 14
+sonidos aprobados de [Lumina SFX](https://github.com/LuminaBench/lumina-sfx); la lluvia sigue siendo la de hoy. Es la excepción
+a «sonidos propios y sintetizados», solo para estos.
+
+- **Los archivos** (`public/media/sonido/lumina/`, 190 KB en total): renderizados una vez desde los sueltos de las muestras a MP3
+  mono de 44,1 kHz (96 kbps; la chimenea, 80), con su `LICENSE.txt` y `CREDITOS.md` al lado. Ni su motor ni su catálogo entran en
+  la app, y no se reparten como paquete. **Cada uno trae el volumen del sonido al que sustituye**: se mide el tramo más fuerte (50
+  ms) del sintetizado de hoy, con su ganancia, y el de Lumina se iguala a él sin pasar de −1 dBFS de pico. La bolsita se iguala
+  con cobrar; la chimenea, 10 dB por debajo de la media de los demás.
+- **Dónde suenan**:
+  - en el café (`cafeSfx.js`, `DE_LUMINA`): las páginas y el libro que se cierra de la librería, la taza en la mesa, remover
+    (el chocolate), el molinillo de la manivela, la tetera, cobrar, el cajón de la caja del mostrador, la bolsita al recoger
+    lo que vendió Pilar, los pasos en la madera (la piedra de la bodega y la acera siguen como antes) y tocar algo del local;
+  - **la chimenea encendida del café** (desde el nivel 3, en el local; en el taller no) y **la de la sala de lectura** del hotel:
+    el fuego que crepita, en bucle y bajito;
+  - **Libo** al tocarle: el gato que se acomoda en el regazo (antes, el maullido corto); como dura casi tres segundos, no se
+    repite antes de 2,4 s;
+  - **las cartas** al repartir en el casino (`shopAudio.js`, `deal`).
+- **Cómo** (`src/audio/lumina.js`): se piden solo con el sonido encendido (el café al activarse, Libo al aparecer, el casino al
+  entrar) y se decodifican una vez. Suenan secos (la grabación ya trae su sala) por el bus de siempre, así que respetan
+  «Sonidos táctiles», el volumen y el silencio, y nunca antes de un toque. **Mientras un archivo no ha llegado, o si falla,
+  suena el sintetizado de antes**: nada se queda mudo. El molinillo y la cucharilla, que llegan a golpes (cada octavo de
+  vuelta), no se amontonan (`cadaMs`). La chimenea se hace con copias que se solapan con un fundido, para que no se note dónde
+  vuelve a empezar. `medirSonidos` mide el de Lumina cuando ya está cargado.
+- Comprobación: E2E `e2e-community/v1170-lumina.spec.js` (Chromium 360 y 390, WebKit 390; vídeos con sonido en Chromium 390):
+  el café (pasos, molinillo sin amontonarse, taza en la mesa y cobrar), la chimenea del café en el nivel 3, Libo, las cartas del
+  casino y la chimenea de la sala de lectura; `window.__lumina` (solo en desarrollo) apunta lo que ha sonado. El WebKit de
+  Playwright en Windows no trae Web Audio: ahí solo se mira que nada falle. Emulación, sin móviles reales.

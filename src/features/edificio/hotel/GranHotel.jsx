@@ -240,7 +240,7 @@ export function GranHotel({ room = null, onRoom = () => {}, directory = false, o
       ) : room === 'lonja' ? (
         <Almacen onStreet={() => onRoom(null)} onInventory={onInventory} soundOn={soundOn} destino={destino} />
       ) : room === 'cafe' && timer ? (
-        <SalaLectura onStreet={() => onRoom(null)} timer={timer} askPages={askPages} onPagesDone={onPagesDone} onOpenCalendar={onOpenCalendar} />
+        <SalaLectura onStreet={() => onRoom(null)} timer={timer} askPages={askPages} onPagesDone={onPagesDone} onOpenCalendar={onOpenCalendar} soundOn={soundOn} />
       ) : (
         <HotelFacade onEnter={toRoom} directory={directory} onDirectory={onDirectory} arrive={arrive} />
       )}

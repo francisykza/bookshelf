@@ -257,6 +257,12 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
       setMusicBlocked('cafe', false);
     };
   }, [soundOn, enTaller]);
+  // 1.170: la chimenea encendida (desde el nivel 3) crepita bajito mientras estás en el local; en el taller, no
+  const conChimenea = ready && nivelEscena >= 3 && !enTaller;
+  useEffect(() => {
+    sfx.chimenea(conChimenea);
+    return () => sfx.chimenea(false);
+  }, [sfx, conChimenea, soundOn]);
 
   useEffect(() => {
     let alive = true;

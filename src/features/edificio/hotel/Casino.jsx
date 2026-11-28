@@ -18,6 +18,7 @@ import { canjearChisteras, elegirChistera, escucharMesas, girarRuleta, jugarCasi
 import { ARMARIOS, PREMIOS_VITRINA, premioVitrina } from './vitrina';
 import { DEFAULT_AVATAR } from '../actor';
 import { createShopSfx } from '../shopAudio';
+import { precargarLumina } from '../../../audio/lumina';
 import { Carta, Huecos, PixelNum, Total } from './cartas21';
 import { useCountUp } from './useCountUp';
 import { CASINO, carta, fichasDe, FINAL, mesasQueEsperan } from './veintiuna';
@@ -83,6 +84,10 @@ export function Casino({ onStreet, soundOn = false }) {
   const [recien, setRecien] = useState(false);
   const [sfx] = useState(() => createShopSfx({ muted: !soundOn }));
   useEffect(() => sfx.setMuted(!soundOn), [sfx, soundOn]);
+  // 1.170: las cartas de Lumina, pedidas al entrar (solo con el sonido de la app)
+  useEffect(() => {
+    if (soundOn) precargarLumina(['cartas']);
+  }, [soundOn]);
   useEffect(() => () => sfx.destroy(), [sfx]);
   const root = useRef(null);
   const dia = dayKey();

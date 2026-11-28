@@ -1,8 +1,17 @@
-// El maullido de Libo: corto y suave, sintetizado (nunca una grabación). Suena por el bus de «Sonidos táctiles», así que
-// respeta el silencio y su volumen, y solo tras un toque (el AudioContext no existe antes). Un fallo de audio no bloquea nada.
+// El sonido de Libo al tocarle. Desde la 1.170, el gato que se acomoda en el regazo de Lumina SFX (aprobado por Francisco el
+// 27-11-2026; `src/audio/lumina.js`); mientras no ha llegado, el maullido corto sintetizado de antes. Suena por el bus de
+// «Sonidos táctiles», así que respeta el silencio y su volumen, y solo tras un toque (el AudioContext no existe antes). Un
+// fallo de audio no bloquea nada.
+import { sfxEnabled } from '../../audio/ambientAudio';
+import { precargarLumina, sonarLumina } from '../../audio/lumina';
 import { uiSfxBus } from '../../audio/uiSounds';
 
 let ultimo = -Infinity;
+
+/** Pedir ya el sonido de Libo (solo con «Sonidos táctiles»), para que el primer toque no suene al de antes. */
+export function prepararMaullido() {
+  if (sfxEnabled()) precargarLumina(['libo']);
+}
 
 export function maullar() {
   try {
@@ -10,9 +19,10 @@ export function maullar() {
     if (!bus) return false;
     const { ctx, out } = bus;
     const now = performance.now();
-    if (now - ultimo < 600) return false;
+    // El de Lumina dura casi tres segundos: no se amontona si le tocas seguido
+    if (now - ultimo < 2400) return false;
     ultimo = now;
-    dibujarMaullido(ctx, out, ctx.currentTime + 0.01);
+    if (!sonarLumina(ctx, out, 'libo')) dibujarMaullido(ctx, out, ctx.currentTime + 0.01);
     if (import.meta.env?.DEV && typeof window !== 'undefined') (window.__uiSoundLog ??= []).push({ event: 'libo', at: Math.round(now) });
     return true;
   } catch {
