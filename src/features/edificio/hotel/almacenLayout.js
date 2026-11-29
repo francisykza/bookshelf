@@ -28,6 +28,14 @@ export const NODOS = {
   hab: [23.5, 4.2],
   // 2.ª ampliación · El pasillo 4 sigue hasta el fondo de la sala, entre las habitaciones cerradas
   hf: [23.5, 23.8],
+  // 1.176 · El Gabinete de las Miniaturas: desde el centro de la placita (`pz`, en el pasillo 4) se cruza su puerta hasta
+  // `gp`, y dentro se da la vuelta a la vitrina grande del centro (`g1` a `g4`)
+  pz: [23.5, 17.1],
+  gp: [30.8, 17.1],
+  g1: [30.8, 14.9],
+  g2: [35.8, 14.9],
+  g3: [35.8, 19.3],
+  g4: [30.8, 19.3],
   // 2.ª ampliación (10-11-2026) · Las escaleras mecánicas, junto a la pared derecha nada más entrar (la tercera cifra es
   // la altura del suelo: 0 en la nave, BAJO.z en la planta de abajo). La de bajada va hacia el fondo; la de subida, al lado,
   // hacia la entrada. Cada una con los dos tramos planos del peine y la rampa entre ellos.
@@ -62,7 +70,15 @@ export const TRAMOS = [
   ['bl', 'bc'],
   ['bc', 'br'],
   ['br', 'hab'],
-  ['hab', 'hf'],
+  ['hab', 'pz'],
+  ['pz', 'hf'],
+  // 1.176 · El Gabinete de las Miniaturas
+  ['pz', 'gp'],
+  ['gp', 'g1'],
+  ['g1', 'g2'],
+  ['g2', 'g3'],
+  ['g3', 'g4'],
+  ['g4', 'gp'],
   // Las escaleras mecánicas: solo en su sentido (la tercera cosa del tramo), y en ellas no se para nadie
   ['fr', 'eb'],
   ['eb', 'eb1', 'mec'],
@@ -105,17 +121,24 @@ export const plantaDe = (z = 0) => (z < BAJO.z / 2 ? BAJO.z : 0);
 const zDe = (id) => NODOS[id][2] ?? 0;
 
 /**
- * El punto de la red más cercano a (x, y) en la planta de la altura `z`: { x, y, z, tramo } (tramo = índice en TRAMOS). Al
- * otro lado de la pared derecha (las habitaciones, 1.101) solo cuentan los tramos de allí, y en la nave no cuenta el
- * pasillo 4: así no se cruza una pared. En las escaleras mecánicas no se para: nunca son el punto más cercano.
+ * 1.176 · De qué lado de las paredes cae un punto: 0, la nave; 1, la sala de las habitaciones (pasada la pared derecha); 2, el
+ * Gabinete de las Miniaturas (pasada la pared del fondo de la sala).
+ */
+export const ladoDeX = (x) => (x < AW ? 0 : x < HAB.x1 ? 1 : 2);
+
+/**
+ * El punto de la red más cercano a (x, y) en la planta de la altura `z`: { x, y, z, tramo } (tramo = índice en TRAMOS). Solo
+ * cuentan los tramos que tocan el lado del punto (`ladoDeX`): en la nave, sus pasillos y el paso; en las habitaciones, el
+ * paso, el pasillo 4 y la puerta del Gabinete; y en el Gabinete, su puerta y su vuelta. Así no se cruza una pared. En las
+ * escaleras mecánicas no se para: nunca son el punto más cercano.
  */
 export function onNet(x, y, z = 0) {
   let best = null;
-  const alla = x >= AW;
+  const lado = ladoDeX(x);
   const planta = plantaDe(z);
   TRAMOS.forEach(([a, b, mec], k) => {
     if (mec || plantaDe(zDe(a)) !== planta || plantaDe(zDe(b)) !== planta) return;
-    if (alla ? a !== 'hab' && b !== 'hab' : a === 'hab' && b === 'hf') return;
+    if (ladoDeX(NODOS[a][0]) !== lado && ladoDeX(NODOS[b][0]) !== lado) return;
     const [ax, ay] = NODOS[a];
     const [bx, by] = NODOS[b];
     const dx = bx - ax;
@@ -232,6 +255,30 @@ export const HABITACIONES = [
 ];
 /** La placita entre las habitaciones con muebles y el ala nueva: suelo de baldosa, bancos, macetas y una lámpara de araña. */
 export const PLAZA = { y0: 15.6, y1: 18.6, cx: 23.5, cy: 17.1 };
+/**
+ * 1.176 · El Gabinete de las Miniaturas (Francisco, 29-11-2026: «una zona muy señorial que sea donde se ven los expositores y se
+ * puedan comprar en el almacen y puedas ver todas las miniaturas puestas»; aprobó el plan con «Sí, así»). Una sala de
+ * coleccionista pasada la pared del fondo de la sala, con su puerta de dos hojas en arco desde la placita (`puerta`: de y0 a y1,
+ * recta hasta `alto` y con medio punto encima). En el centro, la vitrina grande (`urna`) con las tres miniaturas acabadas.
+ */
+export const GABINETE = {
+  x0: HAB.x1,
+  x1: 37.5,
+  y0: 13.2,
+  y1: 21.0,
+  alto: 4.6,
+  puerta: { y0: 16.35, y1: 17.85, alto: 2.5 },
+  urna: { x0: 32.55, x1: 34.05, y0: 15.8, y1: 18.4 },
+};
+/** ¿Cae (a lo largo de la pared, a la altura `b`) en el hueco de la puerta del Gabinete? */
+export function enPuertaGabinete(y, b = 0) {
+  const { y0, y1, alto } = GABINETE.puerta;
+  const r = (y1 - y0) / 2;
+  const cy = (y0 + y1) / 2;
+  if (Math.abs(y - cy) >= r) return false;
+  return b < alto || Math.hypot(y - cy, b - alto) < r;
+}
+
 /** Las habitaciones que ya se pueden ver (las cerradas esperan muebles). */
 export const ABIERTAS = HABITACIONES.filter((h) => !h.cerrada);
 /** El frente de una habitación (la cara que da al pasillo 4): donde va la cortina de las cerradas. */
@@ -246,13 +293,22 @@ export const RINCON = { x: 28.0, y: 14.0, r: 1.25 };
  */
 export const PROBADOR = { y0: 0, z: BAJO.z, espejo: { x0: 13.1, x1: 15.5, z0: 0.12, z1: 2.62 }, cabinas: [[6.2, 8.1], [8.3, 10.2], [10.4, 12.3]], fondo: 1.75, mira: [14.3, 3.6] };
 /**
- * ¿Se puede andar (o tocar el suelo) en este punto de la planta de la altura `z`? En la nave o en las habitaciones; abajo,
- * en toda la planta menos bajo las escaleras mecánicas.
+ * ¿Se puede andar (o tocar el suelo) en este punto de la planta de la altura `z`? En la nave, en las habitaciones o en el
+ * Gabinete (1.176: menos en su pared con la sala, salvo por la puerta, y bajo la vitrina del centro); abajo, en toda la planta
+ * menos bajo las escaleras mecánicas.
  */
+const enGabinete = (x, y) => {
+  const G = GABINETE;
+  if (x < G.x0 - 0.15 || x >= G.x1 || y <= G.y0 || y >= G.y1) return false;
+  if (x < G.x0 + 0.15) return enPuertaGabinete(y);
+  const u = G.urna;
+  return !(x > u.x0 - 0.1 && x < u.x1 + 0.1 && y > u.y0 - 0.1 && y < u.y1 + 0.1);
+};
+const enSala = (x, y) => x >= AW && x < HAB.x1 && y > HAB.y0 && y < HAB.y1 && (x < HAB.x1 - 0.15 || y <= GABINETE.y0 || y >= GABINETE.y1 || enPuertaGabinete(y));
 export const dentro = (x, y, z = 0) =>
   plantaDe(z) === BAJO.z
     ? x > 0 && x < AW && y > 0 && y < AD && !(x > ESCALERA.x0 - 0.1 && y > ESCALERA.y0 && y < ESCALERA.y1)
-    : (x > 0 && x < AW && y > 0 && y < AD) || (x >= AW && x < HAB.x1 && y > HAB.y0 && y < HAB.y1);
+    : (x > 0 && x < AW && y > 0 && y < AD) || enSala(x, y) || enGabinete(x, y);
 
 /** Dónde se empieza: recién entrado, mirando hacia el fondo (desde la 2.ª ampliación, con las escaleras mecánicas a la vista, a la derecha). */
 export const INICIO = { x: 15.5, y: 23.6, yaw: Math.PI - 0.15 };
@@ -270,6 +326,8 @@ export const SECCIONES = [
   { id: 'invernadero', nombre: 'Cristal y Helecho · el invernadero', donde: 'Pasillo 4, el ala nueva' },
   { id: 'octubre', nombre: 'Buhardilla de Octubre · el otoño', donde: 'Pasillo 4, el ala nueva' },
   { id: 'medianoche', nombre: 'Medianoche · colección premium', donde: 'Pasillo 4, el ala nueva' },
+  // 1.176 · Los expositores de las miniaturas, en su sala
+  { id: 'gabinete', nombre: 'Gabinete de las Miniaturas', donde: 'Pasillo 4, la placita' },
 ];
 /** Las secciones que repiten muebles de otras, montados como en casa: no salen en el directorio ni son su expositor principal. */
 export const DE_PASO = new Set(['ambientes', 'habitaciones']);
@@ -358,11 +416,17 @@ const BASE = [
   E('biblioteca-escalera', 0, 25.95, 22.5, SUR, 'alanueva', { seccion: 'medianoche', sobre: 0 }),
   E('candelabro-pie', 0, 27.05, 22.46, OESTE, 'alanueva', { seccion: 'medianoche', sobre: 0.02 }),
   E('globo-celeste', 0, 25.65, 24.6, OESTE, 'alanueva', { seccion: 'medianoche', sobre: 0.02 }),
+  // 1.176 · El Gabinete de las Miniaturas: cada expositor en su peana de nogal (`sobre`), con las tres miniaturas acabadas. La
+  // vitrina de cristal no se vende (llega gratis con tu primera miniatura): se enseña y su ficha lo dice (`regalo`)
+  // La vitrina contra la pared de la izquierda, el aparador al fondo (entre las dos ventanas) y la torre a la derecha
+  E('vitrina-miniaturas', 0, 33.3, 13.82, SUR, 'gabinete', { seccion: 'gabinete', sobre: 0.12, regalo: true }),
+  E('aparador-miniaturas', 0, 36.88, 17.1, OESTE, 'gabinete', { seccion: 'gabinete', sobre: 0.12 }),
+  E('torre-miniaturas', 0, 33.3, 20.38, [0, -1], 'gabinete', { seccion: 'gabinete', sobre: 0.12 }),
 ];
 
-/** Lo que la tienda vende (los de la tienda del bajo, sin retirados): solo eso se expone. */
+/** Lo que la tienda vende (los de la tienda del bajo, sin retirados): solo eso se expone (y lo que se enseña de regalo). */
 const VENDE = new Set(TIENDA.map((c) => c.id));
-export const EXPOSITORES = BASE.filter((e) => VENDE.has(e.id) && catalogItem(e.id)?.tonos?.[e.tono]).map((e, i) => ({ ...e, i }));
+export const EXPOSITORES = BASE.filter((e) => (VENDE.has(e.id) || e.regalo) && catalogItem(e.id)?.tonos?.[e.tono]).map((e, i) => ({ ...e, i }));
 
 /** Los muebles a la venta, en el orden del directorio: una ficha por mueble (los tonos se eligen en ella). */
 export const ARTICULOS = TIENDA.map((c) => ({

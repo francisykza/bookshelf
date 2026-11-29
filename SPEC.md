@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.175.0 · 2026-11-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.176.0 · 2026-11-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -9657,3 +9657,37 @@ pueda decorar las paredes que no se ven».
   enfrente) y `v1175-almacen.spec.js` (nueva: el pie de las escaleras, el pasillo detrás de una zona, la zona que se sigue
   abriendo, la pared y el dedo que tiembla), en Chromium 360 y 390. E2E v1173-decorar3d 10/10 y v1175-almacen 6/6 (360 y 390); de regresión a 390, v1103-escaleras, v199-almacen, v1101-habitaciones, v1102-probador, v189-medidas, reforma-muebles y v1882-objetos en verde, y v189-rincon 5 de 6 (falla la ya conocida «un piso antiguo sin esenciales»). La prueba de la rueda de v1173 acerca ahora hacia el sillón (sin tope de giro se salía de la pantalla). Emulación, sin móviles reales. Evidencias en
   `qa-report/v1175-colores/`, `qa-report/v1175-paredes/` y `qa-report/v1175-almacen/` (con vídeos).
+
+## 176. El Gabinete de las Miniaturas (1.176.0)
+
+Francisco, tras publicar la 1.175 (29-11-2026): «donde estan los expositores para comprarlos? EStaría muy divertido que hubiese
+una zona muy señorial que sea donde se ven los expositores y se puedan comprar en el almacen y puedas ver todas las miniaturas
+puestas». Hasta ahora el aparador y la torre de las miniaturas (1.172) se vendían sin expositor en el almacén ni sitio en el
+Directorio. Aprobó el plan con «Sí, así». Sin migración.
+
+- **La sala** (`almacenLayout.js` `GABINETE`; `almacen3d.js`): pasada la pared del fondo de la placita del pasillo 4, una puerta
+  de dos hojas en arco de medio punto (`enPuertaGabinete`, el hueco en las dos paredes) con su tablilla y el cartel «Gabinete de
+  las Miniaturas». Dentro, una sala de coleccionista original: papel de damasco verde con zócalo de nogal en cuarterones y
+  moldura dorada (`papelGabinete`), tarima de nogal con una alfombra granate de cenefa verde y dorada (`paintSueloGabinete`),
+  techo de yeso con artesones y florón (`paintTechoGabinete`), una araña de cristal, cuatro apliques de dos velas y, al fondo,
+  dos ventanas altas de noche con cortinas de terciopelo y galería (`buildGabinete`). En la placita se quitó el banco de esa
+  pared y se apartaron las macetas.
+- **Lo que enseña**: en el centro, la **vitrina grande** (`buildUrnaGabinete`, montada con la zona `gabinete`): un mueble bajo de
+  nogal con una urna de cristal (también la tapa) y las tres miniaturas acabadas en fila, de frente a la puerta, cada una en su
+  peana con su placa. Contra las paredes, en peanas de nogal: la **vitrina de cristal** (izquierda), el **aparador** (al fondo,
+  entre las ventanas) y la **torre** (derecha), los tres con las tres miniaturas acabadas, tengas las que tengas
+  (`comoEscaparate`, `ACABADAS` y `miniaturaAcabada` en `vitrinaMiniaturas.js`; también sus dibujos de la ficha).
+- **Comprar**: el aparador y la torre se tocan como cualquier mueble del almacén (ficha, tonos, carrito y caja). La vitrina de
+  cristal se enseña pero no se vende (`regalo` en su expositor; `regaloDe` en `Almacen.jsx`): su etiqueta y su ficha dicen
+  «Regalo», «No se vende: llega gratis con tu primera miniatura», sin botón de carrito. El Directorio tiene la sección
+  «Gabinete de las Miniaturas · Pasillo 4, la placita» con los tres (la vitrina, al final, de regalo), y la pantalla «Almacén»
+  del ordenador del piso enseña el aparador y la torre (42 muebles en «Todo»).
+- **Andar** (`almacenLayout.js`): la red sigue por la placita (`pz`), cruza la puerta (`gp`) y da la vuelta a la vitrina grande
+  (`g1` a `g4`). Cada punto cuenta solo los tramos de su lado de las paredes (`ladoDeX`: la nave, la sala de las habitaciones o
+  el Gabinete), así que no se cruza una pared; `dentro` deja fuera la pared entre la sala y el Gabinete (salvo la puerta) y la
+  vitrina grande. En la escena, lo que se rotula y se toca es lo de tu lado (`alla` pasa a ser ese lado).
+- Comprobación: unitarias `almacenLayout.test.js` (4 nuevas: la ruta desde la entrada, los lados, `dentro` y los expositores).
+  E2E `e2e-community/v1176-gabinete.spec.js` (nueva: la puerta desde la placita, entrar y salir con el dedo, recorrerla; las
+  fichas, el Directorio y comprar), en Chromium 360 y 390; `v1134-almacen-ordenador` con 42 en «Todo»; sin cambios
+  `v199-almacen`, `v1101-habitaciones`, `v1149-colecciones` y `v1175-almacen`. Emulación, sin móviles reales. Evidencias en
+  `qa-report/v1176-gabinete/`.

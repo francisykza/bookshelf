@@ -6,6 +6,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **Publicada en producción la 1.176.0, el Gabinete de las Miniaturas** (SPEC §176, sin migración; Francisco, al ver las evidencias: «Me gusta, publicar», 29-11-2026, en la rama y en `main`): una sala señorial del almacén pasada la
+  puerta en arco de la placita, con la vitrina grande de las tres miniaturas acabadas en el centro y los tres expositores; el
+  aparador y la torre se compran, la vitrina de cristal se enseña de regalo, y el Directorio tiene su sección. Evidencias en
+  `qa-report/v1176-gabinete/`. **Pendiente**: dos miniaturas nuevas (Alas de sangre y el bar de la comedia), con plan antes, y
+  las misiones y monedas de don Celestino (sus imágenes, como archivo en `../libotown-marca/`).
 - **Publicada en producción: de la 1.172.0 a la 1.175.0** (commit y publicación a petición de Francisco, «Commit y publicar», 29-11-2026, en la rama y en `main`, con sus dos migraciones aplicadas). **1.172.0, las miniaturas en cola** (29-11-2026; Francisco: «vamos con las otras miniaturas que
   te dije» y, tras la vista previa, «Sí, pártelas»; SPEC §172 y `docs/qa/miniaturas-cola.md`). Después de la librería, una casa
   victoriana y un barco en botella, de seis piezas cada uno, con las mismas Plumas (90 por pieza); las acabadas se quedan.
@@ -741,6 +746,23 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-11-29 · 1.176.0, el Gabinete de las Miniaturas (Claude, publicada)
+
+- Francisco, tras publicar la 1.175: «donde estan los expositores para comprarlos? EStaría muy divertido que hubiese una zona
+  muy señorial que sea donde se ven los expositores y se puedan comprar en el almacen y puedas ver todas las miniaturas
+  puestas»; aprobó el plan con «Sí, así».
+- **Hecho** (SPEC §176): `almacenLayout.js` (`GABINETE`, `enPuertaGabinete`, `ladoDeX`, los nudos `pz`, `gp`, `g1`–`g4`, `dentro`,
+  la sección `gabinete` y sus tres expositores, `regalo`); `almacen3d.js` (la sala, la puerta, la vitrina grande, la luz, el
+  cartel, los lados); `vitrinaMiniaturas.js` (`ACABADAS`, `comoEscaparate`, `miniaturaAcabada`); `Almacen.jsx` y `almacen.css`
+  (la ficha y la etiqueta de regalo, el Directorio, los dibujos).
+- Pruebas: unitarias del almacén y de las miniaturas, todas bien; E2E `v1176-gabinete` (nueva), `v199-almacen`,
+  `v1101-habitaciones`, `v1149-colecciones`, `v1175-almacen` y `v1134-almacen-ordenador` (ahora 42 en «Todo»), en 360 y 390.
+  Sin probar en móviles reales.
+- En el mismo turno, Francisco volvió a mandar en el chat las imágenes de don Celestino (no se pueden guardar desde allí) y pidió
+  **dos miniaturas más**: una inspirada en Alas de sangre, «espectacular pero sin perder ese toque cozy», y el bar de Cómo
+  conocí a vuestra madre (solo género y ambiente; ya en CLAUDE.md).
+- Francisco, al ver las capturas y los vídeos: «Me gusta, publicar». Commit de la 1.176.0 y publicado en la rama y en `main`.
 
 ### 2026-11-29 · Migración de las miniaturas en cola aplicada y publicación de la 1.172.0 a la 1.175.0 (Claude)
 

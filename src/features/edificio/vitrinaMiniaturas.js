@@ -47,6 +47,25 @@ export const enVitrina = () => ajenas ?? propias ?? miniaturaActual();
 /** Para la caché de la geometría: cambia cuando cambia lo que enseñan. */
 export const claveVitrina = () => enVitrina().slice().sort().join(',');
 
+/** 1.176 · Las tres miniaturas acabadas (su última fase), una por serie de la cola: lo que enseña el Gabinete del almacén. */
+export const ACABADAS = COLA.map((c) => CATALOG.find((x) => x.serie === c.serie && x.miniatura === 6)?.id).filter(Boolean);
+/** 1.176 · Lo que se dibuja dentro de `fn` (un expositor, su miniatura de la ficha) enseña las tres miniaturas acabadas. */
+export function comoEscaparate(fn) {
+  const antes = ajenas;
+  ajenas = ACABADAS;
+  try {
+    return fn();
+  } finally {
+    ajenas = antes;
+  }
+}
+/** 1.176 · Las cajas de la miniatura acabada de `serie`, en su celda (de 0 a 1, z hacia arriba), para la vitrina grande. */
+export function miniaturaAcabada(serie) {
+  const id = ACABADAS.find((x) => serieDe(x) === serie);
+  const tono = CATALOG.find((c) => c.id === id)?.tonos?.[0];
+  return id && DIBUJO[serie] ? DIBUJO[serie](tono, faseDe(id)) : [];
+}
+
 /** Las fases que tiene una cuenta con `piezas` montadas en total (0 a 18): una por miniatura empezada, en el orden de la cola. */
 export function fasesDePiezas(piezas) {
   const n = Math.max(0, Math.min(COLA.length * 6, Math.floor(Number(piezas) || 0)));

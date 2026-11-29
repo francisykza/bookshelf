@@ -18,7 +18,9 @@ import { createRaster, hash, noise, rgb } from '../../minigames/libreria-puerto/
 import { DEFAULT_AVATAR, JERSEYS, PANTALONES, PIELES, actorBoxes } from '../actor';
 import { catalogItem } from '../catalog';
 import { shapeOf } from '../furniture';
-import { AD, AH, AMBIENTES, AW, BAJO, CAJA, DIRECTORIO, ESCALERA, EXPOSITORES, EYE, HAB, HABITACIONES, INICIO, PLAZA, ISLA, MUELLE, MURO, NODOS, PASO, PROBADOR, PUERTA, RACKS, RINCON, TRAMOS, dentro, onNet, plantaDe, route, zEscalera } from './almacenLayout';
+import { AD, AH, AMBIENTES, AW, BAJO, CAJA, DIRECTORIO, ESCALERA, EXPOSITORES, EYE, GABINETE, HAB, HABITACIONES, INICIO, PLAZA, ISLA, MUELLE, MURO, NODOS, PASO, PROBADOR, PUERTA, RACKS, RINCON, TRAMOS, dentro, enPuertaGabinete, ladoDeX, onNet, plantaDe, route, zEscalera } from './almacenLayout';
+import { COLA } from '../miniatura';
+import { comoEscaparate, esVitrina, miniaturaAcabada } from '../vitrinaMiniaturas';
 import { ESCAPARATE, ZONAS_ROPA } from './plantaRopa';
 
 const ART_W = 320;
@@ -103,6 +105,16 @@ const LUCES = [
   { at: [27.15, 23.55, 3.0], k: 0.42, reach: 3.0 },
   { at: [27.05, 22.46, 2.2], k: 0.6, reach: 2.4 },
   { at: [29.0, 23.6, 2.3], k: 0.3, reach: 2.0 },
+  // 1.176 · El Gabinete de las Miniaturas: la araña de cristal, la luz de la vitrina grande, los cuatro apliques y la de cada expositor
+  { at: [33.3, 17.1, 3.9], k: 0.8, reach: 4.6 },
+  { at: [33.3, 17.1, 1.3], k: 0.45, reach: 2.2 },
+  { at: [31.0, 13.5, 2.4], k: 0.32, reach: 2.0 },
+  { at: [35.6, 13.5, 2.4], k: 0.32, reach: 2.0 },
+  { at: [31.0, 20.7, 2.4], k: 0.32, reach: 2.0 },
+  { at: [35.6, 20.7, 2.4], k: 0.32, reach: 2.0 },
+  { at: [33.3, 14.0, 2.2], k: 0.35, reach: 1.8 },
+  { at: [33.3, 20.2, 2.2], k: 0.35, reach: 1.8 },
+  { at: [36.7, 17.1, 1.6], k: 0.35, reach: 1.8 },
   // 2.ª ampliación · La planta de abajo: plafones en el techo, sobre los pasillos (solo alumbran su planta)
   ...[5, 11.5, 16.4].flatMap((x) => [3.6, 9, 15, 21].map((y) => ({ at: [x, y, BAJO.z + BAJO.alto - 0.1], k: x > 16 && y > 10 && y < 20 ? 0.35 : 0.72, reach: 5.4, bajo: true }))),
 ];
@@ -662,7 +674,9 @@ function itemBoxes(id, tono) {
   const cat = catalogItem(id);
   let boxes = [];
   try {
-    boxes = shapeOf(id, cat.tonos[tono] ?? cat.tonos[0]);
+    // 1.176 · Los expositores de las miniaturas enseñan aquí las tres acabadas, tengas las que tengas
+    const forma = () => shapeOf(id, cat.tonos[tono] ?? cat.tonos[0]);
+    boxes = esVitrina(id) ? comoEscaparate(forma) : forma();
   } catch {
     boxes = [];
   }
@@ -1053,11 +1067,8 @@ function buildPlaza(s) {
   const { y0, y1, cx, cy } = PLAZA;
   const MACETA = [176, 96, 64];
   const HOJA = [70, 120, 70];
-  // Los bancos, contra las paredes de los lados
-  for (const [a, b] of [
-    [AW + 0.15, AW + 0.75],
-    [HAB.x1 - 0.75, HAB.x1 - 0.15],
-  ]) {
+  // Los bancos, contra las paredes de los lados (1.176: en la del fondo ya no, que allí está la puerta del Gabinete)
+  for (const [a, b] of [[AW + 0.15, AW + 0.75]]) {
     pushBox(s, [a, cy - 0.85, 0.4, b, cy + 0.85, 0.48], OAK);
     for (const y of [cy - 0.75, cy + 0.65]) pushBox(s, [a + 0.05, y, 0, b - 0.05, y + 0.1, 0.4], shade3(OAK, 0.7));
     const [ra, rb] = a < cx ? [a, a + 0.08] : [b - 0.08, b];
@@ -1066,7 +1077,7 @@ function buildPlaza(s) {
   }
   // Las macetas, en las cuatro esquinas de la placita
   for (const x of [AW + 0.45, HAB.x1 - 0.45])
-    for (const y of [y0 + 0.5, y1 - 0.5]) {
+    for (const y of x > cx ? [y0 + 0.32, y1 - 0.32] : [y0 + 0.5, y1 - 0.5]) {
       pushBox(s, [x - 0.28, y - 0.28, 0, x + 0.28, y + 0.28, 0.5], MACETA);
       pushBox(s, [x - 0.31, y - 0.31, 0.44, x + 0.31, y + 0.31, 0.52], shade3(MACETA, 1.15));
       pushBox(s, [x - 0.04, y - 0.04, 0.5, x + 0.04, y + 0.04, 1.1], [96, 70, 44]);
@@ -1107,6 +1118,318 @@ function buildPlaza(s) {
     [0.38, 2.36],
   ])
     pushBox(s, [cx - w, y1 - 0.06, z, cx + w, y1 + 0.06, z + 0.05], [230, 214, 160]);
+}
+
+// ── 1.176 · El Gabinete de las Miniaturas: una sala de coleccionista, original (damasco, nogal, latón y terciopelo) ──
+const NOGAL_G = [96, 60, 40];
+const DAMASCO_G = [44, 82, 62];
+const TERCIOPELO_G = [116, 34, 48];
+const ALFOMBRA_G = [128, 40, 46];
+const YESO_G = [226, 214, 190];
+const CRISTAL_G = [236, 244, 248];
+/** Las dos ventanas altas de la pared del fondo, a los lados del aparador (de y0 a y1), con sus cortinas. */
+const VENTANAS_G = [
+  [13.9, 14.9],
+  [19.3, 20.3],
+];
+const VENTANA_Z = [1.3, 3.4];
+
+/** El papel del Gabinete (`a`, a lo largo de la pared; `b`, el alto): zócalo de nogal con cuarterones, la moldura dorada, el damasco y la cornisa. */
+function papelGabinete(r, a, b) {
+  const nogal = r.rampOf(NOGAL_G);
+  const oro = r.rampOf(BRASS);
+  const yeso = r.rampOf(YESO_G);
+  const alto = GABINETE.alto;
+  if (b < 0.1) return nogal[1];
+  if (b < 0.95) {
+    const u = (a + 100) % 0.8;
+    const marco = u < 0.08 || u > 0.72 || b < 0.18 || b > 0.86;
+    const bisel = !marco && (u < 0.11 || u > 0.69 || b < 0.21 || b > 0.83);
+    return nogal[marco ? 3 : bisel ? 4 : 2];
+  }
+  if (b < 1.05) return b > 1.0 ? oro[3] : nogal[3];
+  if (b > alto - 0.34) return b > alto - 0.12 ? yeso[3] : b < alto - 0.28 ? oro[3] : yeso[2];
+  // El damasco: un medallón en rombo con su tallo, a tresbolillo
+  const ramp = r.rampOf(DAMASCO_G);
+  const fila = Math.floor((b - 1.05) / 0.6);
+  const u = (((a + 100 + (fila % 2 ? 0.25 : 0)) % 0.5) / 0.5) - 0.5;
+  const v = (((b - 1.05) % 0.6) / 0.6) - 0.5;
+  const d = Math.abs(u) * 1.25 + Math.abs(v);
+  const flor = (d < 0.36 && d > 0.27) || d < 0.1 || (Math.abs(u) < 0.025 && d > 0.36 && Math.abs(v) > 0.3);
+  return ramp[flor ? 3 : 2];
+}
+/** Las ventanas altas del fondo: carpintería de nogal con su cruz y la noche detrás (o null). */
+function ventanaGabinete(r, y, b) {
+  const w = VENTANAS_G.find(([y0, y1]) => y > y0 && y < y1);
+  if (!w || b < VENTANA_Z[0] || b > VENTANA_Z[1]) return null;
+  const [y0, y1] = w;
+  const nogal = r.rampOf(NOGAL_G);
+  const marco = y - y0 < 0.07 || y1 - y < 0.07 || b - VENTANA_Z[0] < 0.07 || VENTANA_Z[1] - b < 0.07;
+  const cruz = Math.abs(y - (y0 + y1) / 2) < 0.03 || Math.abs(b - 2.6) < 0.03 || Math.abs(b - 1.95) < 0.025;
+  if (marco || cruz) return { c: nogal[marco ? 2 : 3] };
+  return { px: nightSky((y - y0) / (y1 - y0), (b - VENTANA_Z[0]) / (VENTANA_Z[1] - VENTANA_Z[0]), Math.floor(y0 * 3)) };
+}
+/** El suelo del Gabinete: tarima de nogal y, en medio, la alfombra granate con su cenefa verde y dorada. */
+function paintSueloGabinete() {
+  const G = GABINETE;
+  const r = probe();
+  const nogal = r.rampOf(NOGAL_G);
+  const alf = r.rampOf(ALFOMBRA_G);
+  const oro = r.rampOf(BRASS);
+  const verde = r.rampOf(DAMASCO_G);
+  const W = G.x1 - G.x0;
+  const D = G.y1 - G.y0;
+  return canvasOf(Math.round(W * PX), Math.round(D * PX), (ix, iy) => {
+    const x = G.x0 + (ix + 0.5) / PX;
+    const y = G.y0 + (iy + 0.5) / PX;
+    let c;
+    const e = Math.min(x - 30.15, 36.45 - x, y - 14.25, 19.95 - y);
+    if (e >= 0) {
+      if (e < 0.06 || (e > 0.4 && e < 0.46)) c = oro[3];
+      else if (e < 0.4) {
+        // La cenefa: verde con una greca de rombos dorados
+        const t = (x + y) % 0.4;
+        c = Math.abs(t - 0.2) + Math.abs(e - 0.23) < 0.1 ? oro[2] : verde[2];
+      } else {
+        // El campo: granate con un enrejado de rombos y, alrededor de la vitrina, un medallón
+        const dx = (x - 33.3) / 1.9;
+        const dy = (y - 17.1) / 2.6;
+        const m = Math.hypot(dx, dy);
+        const red = Math.abs(((x - y + 100) % 0.6) - 0.3) < 0.025 || Math.abs(((x + y) % 0.6) - 0.3) < 0.025;
+        if (m < 1 && m > 0.9) c = oro[3];
+        else if (m < 0.9) c = alf[(Math.floor(m * 8) % 2 ? 2 : 3)];
+        else c = red ? alf[1] : alf[clamp(Math.floor(2.5 + (noise(x * 4, y * 4) - 0.5) * 0.8 + (r.bayerAt(ix, iy) - 0.5) * 0.3), 2, 3)];
+      }
+    } else {
+      // La tarima: tablas de 0,2 a lo largo, con las juntas a tresbolillo
+      const fila = Math.floor(y / 0.2);
+      const largo = 1.4;
+      const off = hash(fila, 7) * largo;
+      const junta = y % 0.2 < 0.018 || (x + off) % largo < 0.02;
+      c = nogal[junta ? 1 : clamp(Math.floor(2.3 + hash(fila, Math.floor((x + off) / largo)) * 1.5 + (r.bayerAt(ix, iy) - 0.5) * 0.3), 2, 4)];
+    }
+    return lit(c, glowAt(x, y, 0), ix, iy);
+  });
+}
+/** El techo del Gabinete: yeso con artesones de moldura dorada y el florón de la araña. */
+function paintTechoGabinete() {
+  const G = GABINETE;
+  const r = probe();
+  const yeso = r.rampOf(YESO_G);
+  const oro = r.rampOf(BRASS);
+  const W = G.x1 - G.x0;
+  const D = G.y1 - G.y0;
+  return canvasOf(Math.round(W * PX), Math.round(D * PX), (ix, iy) => {
+    const x = G.x0 + (ix + 0.5) / PX;
+    const y = G.y0 + D - (iy + 0.5) / PX;
+    const d = Math.hypot(x - 33.3, y - 17.1);
+    let c;
+    if (d < 0.75) c = d > 0.66 || (d < 0.42 && d > 0.36) ? oro[3] : yeso[d < 0.36 ? 4 : 3];
+    else {
+      const u = (x - G.x0) % 1.6;
+      const v = (y - G.y0) % 1.3;
+      const viga = u < 0.12 || v < 0.12;
+      const filete = !viga && (u < 0.16 || v < 0.16);
+      c = viga ? yeso[2] : filete ? oro[3] : yeso[3];
+    }
+    return lit(c, glowAt(x, y, G.alto), ix, iy);
+  });
+}
+
+/**
+ * 1.176 · El Gabinete: la puerta en arco de dos hojas (abiertas hacia dentro), la tablilla de encima, las cortinas de terciopelo
+ * de las ventanas, los apliques, la araña de cristal y la peana de nogal de cada expositor.
+ */
+function buildGabinete() {
+  const s = kit();
+  const G = GABINETE;
+  const { y0, y1, alto } = G.puerta;
+  const cy = (y0 + y1) / 2;
+  const rr = (y1 - y0) / 2;
+  const x0 = G.x0;
+  // Las jambas, de lado a lado del muro, con su basa y su capitel dorado
+  for (const [a, b] of [
+    [y0 - 0.2, y0],
+    [y1, y1 + 0.2],
+  ]) {
+    pushBox(s, [x0 - 0.16, a, 0, x0 + 0.16, b, alto], NOGAL_G);
+    pushBox(s, [x0 - 0.2, a - 0.03, 0, x0 + 0.2, b + 0.03, 0.24], shade3(NOGAL_G, 0.8));
+    pushBox(s, [x0 - 0.2, a - 0.02, alto - 0.12, x0 + 0.2, b + 0.02, alto], BRASS);
+  }
+  // El arco de medio punto, en dovelas, con la clave dorada
+  const N = 11;
+  for (let k = 0; k < N; k += 1) {
+    const t = (Math.PI * (k + 0.5)) / N;
+    const ya = cy + Math.cos(t) * (rr + 0.1);
+    const za = alto + Math.sin(t) * (rr + 0.1);
+    const clave = k === (N - 1) / 2;
+    pushBox(s, [x0 - (clave ? 0.2 : 0.16), ya - 0.12, za - 0.12, x0 + (clave ? 0.2 : 0.16), ya + 0.12, za + (clave ? 0.2 : 0.12)], clave ? BRASS : NOGAL_G);
+  }
+  // La tablilla de encima, por el lado de la placita (lo escrito va en su cartel)
+  pushBox(s, [x0 - 0.12, cy - 1.0, 3.62, x0 - 0.04, cy + 1.0, 4.08], [36, 60, 56]);
+  pushBox(s, [x0 - 0.14, cy - 1.04, 4.04, x0 - 0.03, cy + 1.04, 4.1], BRASS);
+  pushBox(s, [x0 - 0.14, cy - 1.04, 3.58, x0 - 0.03, cy + 1.04, 3.64], BRASS);
+  // Las dos hojas, abiertas del todo contra la pared de dentro: nogal con cuarterones, cristal arriba y su pomo
+  for (const [a, b] of [
+    [y0 - 0.2 - 0.75, y0 - 0.2],
+    [y1 + 0.2, y1 + 0.95],
+  ]) {
+    const xa = x0 + 0.17;
+    pushBox(s, [xa, a, 0.02, xa + 0.06, b, alto + 0.25], NOGAL_G);
+    pushBox(s, [xa + 0.06, a + 0.1, 0.25, xa + 0.075, b - 0.1, 1.05], shade3(NOGAL_G, 1.12));
+    pushBox(s, [xa + 0.06, a + 0.1, 1.3, xa + 0.07, b - 0.1, alto + 0.1], CRISTAL_G);
+    pushBox(s, [xa + 0.07, (a + b) / 2 - 0.015, 1.3, xa + 0.08, (a + b) / 2 + 0.015, alto + 0.1], NOGAL_G);
+    const pomo = a < cy ? a + 0.08 : b - 0.12;
+    pushBox(s, [xa + 0.075, pomo, 1.08, xa + 0.13, pomo + 0.04, 1.14], BRASS);
+  }
+  // Las cortinas de terciopelo de las ventanas, con sus pliegues, los alzapaños y la galería de nogal
+  for (const [wa, wb] of VENTANAS_G) {
+    for (const [a, b] of [
+      [wa - 0.32, wa + 0.12],
+      [wb - 0.12, wb + 0.32],
+    ]) {
+      const n = 4;
+      for (let k = 0; k < n; k += 1) {
+        const ya = a + ((b - a) * k) / n;
+        const yb = a + ((b - a) * (k + 1)) / n;
+        pushBox(s, [G.x1 - 0.16 + (k % 2) * 0.03, ya, 0.04, G.x1 - 0.04, yb, 3.7], shade3(TERCIOPELO_G, k % 2 ? 0.86 : 1.06));
+      }
+      pushBox(s, [G.x1 - 0.2, a - 0.02, 1.2, G.x1 - 0.03, b + 0.02, 1.27], BRASS);
+    }
+    pushBox(s, [G.x1 - 0.22, wa - 0.38, 3.56, G.x1, wb + 0.38, 3.88], NOGAL_G);
+    pushBox(s, [G.x1 - 0.24, wa - 0.4, 3.52, G.x1, wb + 0.4, 3.57], BRASS);
+    for (let y = wa - 0.3; y < wb + 0.3; y += 0.16) pushBox(s, [G.x1 - 0.25, y, 3.42, G.x1 - 0.22, y + 0.06, 3.52], BRASS);
+  }
+  // Los apliques: un escudo de latón con dos velas, en las paredes de los lados
+  for (const x of [31.0, 35.6])
+    for (const [yw, dir] of [
+      [G.y0, 1],
+      [G.y1, -1],
+    ]) {
+      const ya = dir > 0 ? yw : yw - 0.06;
+      pushBox(s, [x - 0.12, ya, 2.05, x + 0.12, ya + 0.06, 2.55], BRASS);
+      for (const ox of [-0.16, 0.16]) {
+        const yb = dir > 0 ? yw + 0.06 : yw - 0.26;
+        pushBox(s, [x + ox - 0.03, yb, 2.22, x + ox + 0.03, yb + 0.2, 2.26], BRASS);
+        const yc = dir > 0 ? yw + 0.16 : yw - 0.22;
+        pushBox(s, [x + ox - 0.04, yc, 2.26, x + ox + 0.04, yc + 0.08, 2.3], BRASS);
+        pushBox(s, [x + ox - 0.025, yc + 0.015, 2.3, x + ox + 0.025, yc + 0.065, 2.46], [250, 240, 220]);
+        pushBox(s, [x + ox - 0.015, yc + 0.025, 2.46, x + ox + 0.015, yc + 0.055, 2.52], LAMP, { glow: true });
+      }
+    }
+  // La araña de cristal: el vástago, dos coronas de brazos con sus velas y las lágrimas colgando
+  {
+    const cx = 33.3;
+    const cyA = 17.1;
+    pushBox(s, [cx - 0.02, cyA - 0.02, 4.2, cx + 0.02, cyA + 0.02, G.alto], BRASS);
+    pushBox(s, [cx - 0.22, cyA - 0.22, G.alto - 0.06, cx + 0.22, cyA + 0.22, G.alto], BRASS);
+    pushBox(s, [cx - 0.1, cyA - 0.1, 3.78, cx + 0.1, cyA + 0.1, 4.2], BRASS);
+    pushBox(s, [cx - 0.05, cyA - 0.05, 3.55, cx + 0.05, cyA + 0.05, 3.78], CRISTAL_G, { glow: true });
+    for (const [n, rad, z] of [
+      [8, 0.58, 3.84],
+      [6, 0.32, 4.1],
+    ])
+      for (let k = 0; k < n; k += 1) {
+        const ang = (k / n) * Math.PI * 2 + (n === 6 ? 0.3 : 0);
+        const x = cx + Math.cos(ang) * rad;
+        const y = cyA + Math.sin(ang) * rad;
+        pushBox(s, [Math.min(cx, x) - 0.015, Math.min(cyA, y) - 0.015, z - 0.03, Math.max(cx, x) + 0.015, Math.max(cyA, y) + 0.015, z], BRASS);
+        pushBox(s, [x - 0.05, y - 0.05, z, x + 0.05, y + 0.05, z + 0.05], BRASS);
+        pushBox(s, [x - 0.025, y - 0.025, z + 0.05, x + 0.025, y + 0.025, z + 0.17], [250, 240, 220]);
+        pushBox(s, [x - 0.018, y - 0.018, z + 0.17, x + 0.018, y + 0.018, z + 0.23], LAMP, { glow: true });
+        pushBox(s, [x - 0.02, y - 0.02, z - 0.2, x + 0.02, y + 0.02, z - 0.05], CRISTAL_G, { glow: true });
+        const mx = (cx + x) / 2;
+        const my = (cyA + y) / 2;
+        pushBox(s, [mx - 0.015, my - 0.015, z - 0.16, mx + 0.015, my + 0.015, z - 0.04], CRISTAL_G, { glow: true });
+      }
+  }
+  // La peana de nogal de cada expositor, con su canto dorado y la placa delante
+  for (const e of EXPOSITORES.filter((x) => x.zona === 'gabinete')) {
+    const cat = catalogItem(e.id);
+    const ladoX = Math.abs(e.n[0]) > 0.5;
+    const hw = (ladoX ? cat.d : cat.w) / 2 + 0.1;
+    const hd = (ladoX ? cat.w : cat.d) / 2 + 0.1;
+    const base = e.sobre ?? 0.12;
+    pushBox(s, [e.x - hw, e.y - hd, 0, e.x + hw, e.y + hd, base - 0.02], NOGAL_G);
+    pushBox(s, [e.x - hw - 0.01, e.y - hd - 0.01, base - 0.02, e.x + hw + 0.01, e.y + hd + 0.01, base], BRASS);
+    const fx = e.x + e.n[0] * (ladoX ? hw : 0);
+    const fy = e.y + e.n[1] * (ladoX ? 0 : hd);
+    if (ladoX) pushBox(s, [fx - 0.01, fy - 0.16, 0.02, fx + 0.01, fy + 0.16, 0.08], BRASS);
+    else pushBox(s, [fx - 0.16, fy - 0.01, 0.02, fx + 0.16, fy + 0.01, 0.08], BRASS);
+  }
+  return s;
+}
+
+/**
+ * 1.176 · La vitrina grande del centro del Gabinete: un mueble bajo de nogal y, encima, una urna de cristal con las tres
+ * miniaturas acabadas en fila (la librería, la casa victoriana y el barco en botella), cada una en su peana y con su placa.
+ * `s`, lo de madera y latón; `v`, los cristales (transparentes).
+ */
+function buildUrnaGabinete() {
+  const s = kit();
+  const v = kit();
+  const { x0, x1, y0, y1 } = GABINETE.urna;
+  const cx = (x0 + x1) / 2;
+  const TER = TERCIOPELO_G;
+  pushBox(s, [x0 - 0.06, y0 - 0.06, 0, x1 + 0.06, y1 + 0.06, 0.09], shade3(NOGAL_G, 0.78));
+  pushBox(s, [x0, y0, 0.09, x1, y1, 0.6], NOGAL_G);
+  // Los cuarterones de los dos frentes largos (el de la puerta y el del fondo) y de los costados
+  for (let y = y0 + 0.1; y < y1 - 0.2; y += 0.84) {
+    pushBox(s, [x0 - 0.015, y, 0.18, x0, y + 0.72, 0.52], shade3(NOGAL_G, 1.14));
+    pushBox(s, [x1, y, 0.18, x1 + 0.015, y + 0.72, 0.52], shade3(NOGAL_G, 1.14));
+  }
+  for (const ya of [y0 - 0.015, y1]) pushBox(s, [x0 + 0.12, ya, 0.18, x1 - 0.12, ya + 0.015, 0.52], shade3(NOGAL_G, 1.14));
+  pushBox(s, [x0 - 0.02, y0 - 0.02, 0.6, x1 + 0.02, y1 + 0.02, 0.64], BRASS);
+  pushBox(s, [x0 - 0.04, y0 - 0.04, 0.64, x1 + 0.04, y1 + 0.04, 0.7], shade3(NOGAL_G, 1.08));
+  pushBox(s, [x0 + 0.04, y0 + 0.04, 0.7, x1 - 0.04, y1 - 0.04, 0.72], TER);
+  // Las tres miniaturas en fila, de frente a la puerta (giradas: su frente, y = 1 en su celda, mira a −x), cada una en su
+  // peana y con su placa delante y detrás
+  const S = 0.62;
+  const zb = 0.78;
+  for (const [k, c] of COLA.entries()) {
+    const my = y0 + 0.45 + k * 0.85;
+    pushBox(s, [cx - 0.3, my - 0.3, 0.72, cx + 0.3, my + 0.3, zb - 0.02], shade3(NOGAL_G, 1.1));
+    pushBox(s, [cx - 0.31, my - 0.31, zb - 0.02, cx + 0.31, my + 0.31, zb], BRASS);
+    const g = glowAt(cx, my, 1.1);
+    for (const bx of miniaturaAcabada(c.serie)) {
+      const [a0, b0, c0, a1, b1, c1] = bx.b;
+      pushBox(s, [cx + (0.5 - b1) * S, my + (a0 - 0.5) * S, zb + c0 * S, cx + (0.5 - b0) * S, my + (a1 - 0.5) * S, zb + c1 * S], bx.c, { glow: Boolean(bx.glow), g });
+    }
+    for (const xp of [x0 - 0.025, x1 + 0.015]) pushBox(s, [xp, my - 0.15, 0.34, xp + 0.01, my + 0.15, 0.42], BRASS);
+  }
+  // La urna: montantes de latón, el marco de arriba, la tira de luz y la cornisa
+  const zt = 1.62;
+  for (const [a, b] of [
+    [x0 + 0.02, y0 + 0.02],
+    [x1 - 0.06, y0 + 0.02],
+    [x0 + 0.02, y1 - 0.06],
+    [x1 - 0.06, y1 - 0.06],
+  ])
+    pushBox(s, [a, b, 0.72, a + 0.04, b + 0.04, zt], BRASS);
+  // El marco de la tapa (la tapa es de cristal, para mirar desde arriba), con su canto dorado y la luz por dentro
+  const m = 0.07;
+  for (const bx of [
+    [x0, y0, x1, y0 + m],
+    [x0, y1 - m, x1, y1],
+    [x0, y0 + m, x0 + m, y1 - m],
+    [x1 - m, y0 + m, x1, y1 - m],
+  ]) {
+    pushBox(s, [bx[0], bx[1], zt, bx[2], bx[3], zt + 0.06], NOGAL_G);
+    pushBox(s, [bx[0] - 0.01, bx[1] - 0.01, zt + 0.06, bx[2] + 0.01, bx[3] + 0.01, zt + 0.08], BRASS);
+  }
+  for (const [a, b] of [
+    [x0 + m, x0 + m + 0.03],
+    [x1 - m - 0.03, x1 - m],
+  ])
+    pushBox(s, [a, y0 + m, zt - 0.02, b, y1 - m, zt], LAMP, { glow: true });
+  // Los cristales
+  const VID = [200, 228, 236];
+  pushBox(v, [x0 + 0.04, y0 + 0.03, 0.72, x1 - 0.04, y0 + 0.04, zt], VID);
+  pushBox(v, [x0 + 0.04, y1 - 0.04, 0.72, x1 - 0.04, y1 - 0.03, zt], VID);
+  pushBox(v, [x0 + 0.03, y0 + 0.04, 0.72, x0 + 0.04, y1 - 0.04, zt], VID);
+  pushBox(v, [x1 - 0.04, y0 + 0.04, 0.72, x1 - 0.03, y1 - 0.04, zt], VID);
+  pushBox(v, [x0 + 0.07, y0 + 0.07, zt + 0.02, x1 - 0.07, y1 - 0.07, zt + 0.03], VID);
+  return { s, v };
 }
 
 /**
@@ -1782,8 +2105,11 @@ function maniquiKit(look) {
   return s;
 }
 
-/** 1.101 · ¿Está al otro lado de la pared derecha, en las habitaciones? Un expositor, por dónde mira su frente. */
-const alla = (x) => x >= AW;
+/**
+ * 1.101 · ¿Está al otro lado de la pared derecha, en las habitaciones? Un expositor, por dónde mira su frente. Desde la 1.176, el
+ * lado de las paredes (`ladoDeX`: 0 la nave, 1 la sala de las habitaciones, 2 el Gabinete): solo se rotula y se toca lo del tuyo.
+ */
+const alla = (x) => ladoDeX(x);
 const ladoDe = (e) => alla(e.x + e.n[0] * 0.05);
 
 /** Zonas de carga: su centro (para saber si se está cerca) y lo que se monta al llegar. */
@@ -1796,6 +2122,8 @@ const ZONAS = {
   habitaciones: [23.5, 10],
   // 1.149 · El ala nueva
   alanueva: [23.5, 21.9],
+  // 1.176 · El Gabinete de las Miniaturas (con la vitrina grande del centro)
+  gabinete: [33.3, 17.1],
 };
 /** Lo que se toca y no es un mueble: la caja, el directorio y el muelle (mercadillo). */
 export const SITIOS = {
@@ -1827,6 +2155,8 @@ export const CARTELES = {
   'c:heroes': [24.8, 10.5, 4.1],
   // 2.ª ampliación · El arco del ala nueva, pasada la placita
   'c:pronto': [23.5, 18.6, 3.75],
+  // 1.176 · Sobre la puerta del Gabinete, en la placita
+  'c:gabinete': [HAB.x1 - 0.12, 17.1, 3.95],
   // 1.149 · Sobre el frente de cada habitación del ala nueva
   'c:lumbre': [22.2, 20.25, 3.85],
   'c:invernadero': [22.2, 23.55, 3.85],
@@ -1972,6 +2302,8 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
         (a, b) => [HAB.x1 - 0.05, HAB.y0 + a, b],
         (a, b, ix, iy) => {
           const y = HAB.y0 + a;
+          // 1.176 · El hueco de la puerta del Gabinete de las Miniaturas
+          if (enPuertaGabinete(y, b)) return 0;
           const m = muralAt(r, y, b);
           if (m) return m.glow ? rgb(...m.c) : lit(m.c, glowAt(HAB.x1 - 0.3, y, b), ix, iy);
           const h = habDe(HAB.x1 - 0.1, y, b);
@@ -1982,6 +2314,7 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
         m.rotation.y = -Math.PI / 2;
         m.position.set(HAB.x1, AH / 2, cy);
       },
+      true,
     );
     // Norte (y = HAB.y0, mira a +y)
     plane(W, AH, paintWall(W, (a, b) => [HAB.x0 + a, HAB.y0 + 0.05, b]), (m) => m.position.set(cx, AH / 2, HAB.y0));
@@ -2004,6 +2337,77 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
       },
     );
     scene.add(new Mesh(own(geometryOf(buildHabitaciones())), flat));
+  }
+  // ── 1.176 · El Gabinete de las Miniaturas, pasada la puerta del fondo de la placita: suelo, techo y sus cuatro paredes ──
+  {
+    const G = GABINETE;
+    const W = G.x1 - G.x0;
+    const D = G.y1 - G.y0;
+    const cx = (G.x0 + G.x1) / 2;
+    const cy = (G.y0 + G.y1) / 2;
+    const H = G.alto;
+    const papel = (wx, wy, a, b, ix, iy) => lit(papelGabinete(r, a, b), glowAt(wx, wy, b), ix, iy);
+    plane(W, D, paintSueloGabinete(), (m) => {
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(cx, 0.001, cy);
+    });
+    plane(W, D, paintTechoGabinete(), (m) => {
+      m.rotation.x = Math.PI / 2;
+      m.position.set(cx, H, cy);
+    });
+    // Oeste (x = G.x0, mira a +x): la de la puerta
+    plane(
+      D,
+      H,
+      paintWall(
+        D,
+        (a, b) => [G.x0 + 0.05, G.y1 - a, b],
+        (a, b, ix, iy) => {
+          const y = G.y1 - a;
+          if (enPuertaGabinete(y, b)) return 0;
+          return papel(G.x0 + 0.3, y, y, b, ix, iy);
+        },
+        H,
+      ),
+      (m) => {
+        m.rotation.y = Math.PI / 2;
+        m.position.set(G.x0 + 0.002, H / 2, cy);
+      },
+      true,
+    );
+    // Este (x = G.x1, mira a −x): las dos ventanas altas, a los lados de la torre
+    plane(
+      D,
+      H,
+      paintWall(
+        D,
+        (a, b) => [G.x1 - 0.05, G.y0 + a, b],
+        (a, b, ix, iy) => {
+          const y = G.y0 + a;
+          const w = ventanaGabinete(r, y, b);
+          if (w?.px != null) return w.px;
+          if (w) return lit(w.c, glowAt(G.x1 - 0.3, y, b), ix, iy);
+          return papel(G.x1 - 0.3, y, y, b, ix, iy);
+        },
+        H,
+      ),
+      (m) => {
+        m.rotation.y = -Math.PI / 2;
+        m.position.set(G.x1, H / 2, cy);
+      },
+    );
+    // Norte (y = G.y0, mira a +y) y sur (y = G.y1, mira a −y)
+    plane(W, H, paintWall(W, (a, b) => [G.x0 + a, G.y0 + 0.05, b], (a, b, ix, iy) => papel(G.x0 + a, G.y0 + 0.3, G.x0 + a, b, ix, iy), H), (m) => m.position.set(cx, H / 2, G.y0));
+    plane(
+      W,
+      H,
+      paintWall(W, (a, b) => [G.x1 - a, G.y1 - 0.05, b], (a, b, ix, iy) => papel(G.x1 - a, G.y1 - 0.3, G.x1 - a, b, ix, iy), H),
+      (m) => {
+        m.rotation.y = Math.PI;
+        m.position.set(cx, H / 2, G.y1);
+      },
+    );
+    scene.add(new Mesh(own(geometryOf(buildGabinete())), flat));
   }
   // Delante (y = AD): la puerta de cristal y, tras la caja, el escudo de la casa
   plane(
@@ -2474,6 +2878,12 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
     const group = new Group();
     const items = [];
     if (z === 'fondo') group.add(new Mesh(own(geometryOf(buildRacks())), flat));
+    // 1.176 · La vitrina grande del Gabinete, con sus cristales
+    if (z === 'gabinete') {
+      const { s: u, v } = buildUrnaGabinete();
+      group.add(new Mesh(own(geometryOf(u)), flat));
+      group.add(new Mesh(own(geometryOf(v)), own(new MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.22, depthWrite: false }))));
+    }
     for (const e of EXPOSITORES.filter((x) => x.zona === z)) {
       const { kit: k, box } = itemKit(e, e.tono);
       const mesh = new Mesh(own(geometryOf(k)), flat);

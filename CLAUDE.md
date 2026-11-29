@@ -201,6 +201,21 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     el tablón, solo en las del fondo) y Decorar quita la pared que queda delante al girar; en el almacén, un rellano recto al pie
     de las escaleras y los toques que atraviesan las zonas llevan por el pasillo. Migración `20270107120000_paredes_de_delante.sql`
     (aplicada el 29-11-2026, «Me gusta, migración»).
+    **Una sala señorial de miniaturas en el almacén** (Francisco, 29-11-2026, tras publicar la 1.175: «donde estan los expositores
+    para comprarlos? EStaría muy divertido que hubiese una zona muy señorial que sea donde se ven los expositores y se puedan
+    comprar en el almacen y puedas ver todas las miniaturas puestas»). Hasta la 1.175 el aparador y la torre estaban a la venta
+    pero sin expositor en el almacén (ni en el Directorio). Aprobado («Sí, así») y **hecho en la 1.176.0** (SPEC §176; publicada el 29-11-2026, «Me gusta, publicar»): el
+    Gabinete de las Miniaturas, pasada la puerta en arco de la placita, con la vitrina grande en el centro, los tres expositores
+    con las tres miniaturas acabadas (el aparador y la torre se compran; la vitrina de cristal, de regalo, no) y su sección del
+    Directorio. En el mismo mensaje: «tampoco veo lo que hablamos de las misiones y las monedas con el nuevo avatar de don
+    celestino»; sigue esperando a sus imágenes como archivo en `../libotown-marca/` (no hay ninguna de don Celestino). El
+    29-11-2026 volvió a mandarlas en el chat (el personaje y la hoja de 24 poses: leyendo, saludando, con café, con el gato,
+    durmiendo…), pero desde el chat no se pueden guardar: hace falta que las guarde él como archivo.
+    **Dos miniaturas más** (Francisco, 29-11-2026, en el mismo mensaje): «una inspirada en alas de sangre que sea espectacular
+    pero sin perder ese toque cozy y otra que sea el bar iconico de como conoci a vuestra madre». Como siempre con referencias,
+    solo el género y el ambiente (dragones y academia de jinetes; el bar de barrio de Nueva York de una comedia de amigos), sin
+    nombres, logotipos, escudos ni decorados reconocibles. Van a la cola de miniaturas detrás del barco (con su migración);
+    primero, un plan para su visto bueno.
   - **Sobres de la tienda** (1.67, «tipo gacha», decisión de Francisco del 1-11-2026): sobres de 1 y de 5 (el de 5
     con al menos un poco común), probabilidades visibles, pity y sorteo en el servidor. Animaciones con emoción pero
     honestas: sin falsos «casi», sin cuentas atrás, sin presión para seguir abriendo; con movimiento reducido, directo

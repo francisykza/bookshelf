@@ -13,6 +13,7 @@ import { PREMIUM, isDeHabitacionEspecial, isPremium, ticketsText } from '../econ
 import { esSuscriptor } from '../../../domain/suscripcion';
 import { ownedCopies } from '../inventory';
 import { renderThumb } from '../render';
+import { comoEscaparate, esVitrina } from '../vitrinaMiniaturas';
 import { ReaderAvatar } from '../../../components/avatars/ReaderAvatar';
 import { todayKey } from '../dailyMissions';
 import { almacenAmigos, almacenComprar, almacenRopaComprar, almacenEmpezar, almacenInvitar, almacenPulso, almacenSalir, almacenSellar, almacenUnirse, loadAlmacen, loadArmario, loadInventario, loadMiPersonaje, savePersonaje } from '../service';
@@ -63,6 +64,11 @@ const guardar = (k, v) => {
 const nuevaClave = () =>
   typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16));
 const articulo = (id) => ARTICULOS.find((a) => a.id === id) ?? null;
+/**
+ * 1.176 · Lo que el almacén enseña sin venderlo (la vitrina de cristal del Gabinete de las Miniaturas, que llega gratis con tu
+ * primera miniatura): una ficha sin precio ni carrito.
+ */
+const regaloDe = (e) => (e?.regalo ? { id: e.id, nombre: catalogItem(e.id)?.nombre ?? '', precio: null, regalo: true } : null);
 const sano = (lista) => (Array.isArray(lista) ? lista.filter((l) => articulo(l?.id) && Number.isInteger(l.n) && l.n > 0).map((l) => ({ id: l.id, n: Math.min(MAX_N, l.n) })) : []);
 
 /** Hasta cuándo valen: las del día, hasta medianoche; la de la semana, hasta el domingo (si no acaba hoy). */
@@ -76,7 +82,9 @@ function thumbOf(id, tono = 0, size = 44) {
   const key = `${id}:${tono}:${size}`;
   if (!thumbs.has(key)) {
     try {
-      thumbs.set(key, renderThumb(id, tono, size).toDataURL());
+      // 1.176 · Los expositores de las miniaturas, con las tres acabadas (como en el Gabinete)
+      const dibujo = () => renderThumb(id, tono, size);
+      thumbs.set(key, (esVitrina(id) ? comoEscaparate(dibujo) : dibujo()).toDataURL());
     } catch {
       thumbs.set(key, '');
     }
@@ -241,6 +249,7 @@ const CARTEL_TEXTO = {
   'c:invernadero': 'Cristal y Helecho',
   'c:octubre': 'Buhardilla de Octubre',
   'c:medianoche': 'Medianoche · premium',
+  'c:gabinete': 'Gabinete de las Miniaturas',
   'c:moda': 'Planta −1 · Moda',
 };
 const SITIO_TEXTO = {
@@ -934,7 +943,7 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
   }
 
   const fichaE = ficha ? EXPOSITORES[ficha.i] : null;
-  const fichaA = fichaE ? articulo(fichaE.id) : null;
+  const fichaA = fichaE ? (articulo(fichaE.id) ?? regaloDe(fichaE)) : null;
   const fichaCat = fichaE ? catalogItem(fichaE.id) : null;
   const tienes = fichaE && inventario ? ownedCopies(inventario, fichaE.id) : null;
   const amigoAqui = otros[0] ?? null;
@@ -975,7 +984,7 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
             </button>
           ))}
           {EXPOSITORES.map((e) => {
-            const a = articulo(e.id);
+            const a = articulo(e.id) ?? regaloDe(e);
             const o = ofertas.get(e.id);
             return (
               <button
@@ -991,7 +1000,7 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
                 {o && <i className="alm-tag__oferta">−{o.pct}&nbsp;%</i>}
                 <span>{a?.nombre}</span>
                 {o && <s>{a?.precio}</s>}
-                <b>{precioHoy(a)}</b>
+                <b>{a?.regalo ? 'Regalo' : precioHoy(a)}</b>
               </button>
             );
           })}
@@ -1087,17 +1096,31 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
             <div className="alm-ficha">
               <div className="alm-ficha__muestra">
                 <img className="alm-ficha__thumb" src={thumbOf(fichaE.id, ficha.tono, 64)} alt="" width="80" height="80" />
-                <span className="alm-precio" aria-hidden="true" data-oferta={ofertas.get(fichaA.id)?.tipo} data-especial={isDeHabitacionEspecial(fichaA.id) || undefined} data-premium={isPremium(fichaA.id) || undefined}>
-                  {ofertas.has(fichaA.id) && <s>{fichaA.precio}</s>}
-                  <b>{precioHoy(fichaA)}</b>
-                  <small>Libocoins</small>
-                </span>
+                {fichaA.regalo ? (
+                  <span className="alm-precio" aria-hidden="true" data-regalo>
+                    <b>Regalo</b>
+                    <small>No se vende</small>
+                  </span>
+                ) : (
+                  <span className="alm-precio" aria-hidden="true" data-oferta={ofertas.get(fichaA.id)?.tipo} data-especial={isDeHabitacionEspecial(fichaA.id) || undefined} data-premium={isPremium(fichaA.id) || undefined}>
+                    {ofertas.has(fichaA.id) && <s>{fichaA.precio}</s>}
+                    <b>{precioHoy(fichaA)}</b>
+                    <small>Libocoins</small>
+                  </span>
+                )}
               </div>
               <dl className="alm-ficha__datos">
                 <div>
                   <dt>Precio</dt>
                   <dd>
-                    {ofertas.has(fichaA.id) ? (
+                    {fichaA.regalo ? (
+                      <>
+                        No se vende:{' '}
+                        <em className="alm-oferta" data-tipo="regalo">
+                          llega gratis con tu primera miniatura
+                        </em>
+                      </>
+                    ) : ofertas.has(fichaA.id) ? (
                       <>
                         <s>{ticketsText(fichaA.precio)}</s> {ticketsText(precioHoy(fichaA))}{' '}
                         <em className="alm-oferta" data-tipo={ofertas.get(fichaA.id).tipo}>
@@ -1157,7 +1180,12 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
               </div>
             </fieldset>
             <p className="alm-nota">Los tonos se ven en el mueble; el tuyo lo eliges al colocarlo en Decorar. Arrastra el mueble para girarlo.</p>
-            <div className="alm-acciones">
+            {fichaA.regalo && (
+              <p className="alm-nota alm-nota--regalo">
+                La vitrina de cristal no se compra: te llega a casa con tu primera miniatura y enseña todas las que montes. El aparador y la torre del Gabinete sí se compran aquí.
+              </p>
+            )}
+            <div className="alm-acciones" hidden={fichaA.regalo || undefined}>
               <button type="button" className="alm-btn alm-btn--primario" onClick={() => cambiar(fichaE.id, enCarrito(fichaE.id) + 1)} disabled={enCarrito(fichaE.id) >= MAX_N}>
                 {enCarrito(fichaE.id) ? `Añadir otro (llevas ${enCarrito(fichaE.id)})` : 'Añadir al carrito'}
               </button>
@@ -1267,6 +1295,28 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
                             <b data-oferta={ofertas.get(a.id)?.tipo} data-premium={isPremium(a.id) || undefined}>
                               {ticketsText(precioHoy(a))}
                             </b>
+                          </button>
+                        </li>
+                      ))}
+                      {EXPOSITORES.filter((e) => e.regalo && e.seccion === s.id).map((e) => (
+                        <li key={e.id}>
+                          <button
+                            type="button"
+                            className="alm-dir__item"
+                            data-regalo
+                            onClick={() => {
+                              setPapel(null);
+                              const p = api.current?.go(e.i);
+                              if (p) p.then(() => abrirFicha(e.i));
+                              else abrirFicha(e.i);
+                            }}
+                          >
+                            <img src={thumbOf(e.id, 0, 48)} alt="" width="40" height="40" />
+                            <span>
+                              {regaloDe(e).nombre}
+                              <small>Llega gratis con tu primera miniatura</small>
+                            </span>
+                            <b>Regalo</b>
                           </button>
                         </li>
                       ))}

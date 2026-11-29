@@ -504,6 +504,13 @@ li[data-m='false'] .alb__mini { filter: grayscale(1); opacity: 0.5; }
 .alm-oferta[data-tipo='premium'] { background: #4a2448; color: #f3d27a; }
 .alm-dir__item b[data-premium] { background: #4a2448; color: #f3d27a; }
 .alm-precio[data-premium] { background: #4a2448; color: #f3d27a; }
+/* 1.176 · La vitrina de cristal del Gabinete: se enseña de regalo, no se vende */
+.alm-precio[data-regalo] { background: #2c5240; box-shadow: inset 0 0 0 2px #1c3a2c, 0 2px 0 rgb(0 0 0 / 0.25); color: #f3d27a; }
+.alm-precio[data-regalo] b { font-size: 0.9rem; }
+.alm-oferta[data-tipo='regalo'] { background: #2c5240; color: #f3d27a; }
+.alm-nota--regalo { padding: 6px 8px; border-left: 3px solid #2c5240; background: rgb(44 82 64 / 0.08); color: #3a4a3e; }
+.alm-dir__item[data-regalo] b { background: #2c5240; color: #f3d27a; }
+.alm-dir__item[data-regalo] span small { color: #2c5240; }
 /* La palabra no cabe en la columna de las etiquetas: la fila va en dos líneas, la etiqueta encima */
 .alm-ficha__datos .alm-ficha__socio { grid-template-columns: 1fr; gap: 0; }
 .alm-ficha__socio dt { color: #6a3a66; line-height: 1.5; }
