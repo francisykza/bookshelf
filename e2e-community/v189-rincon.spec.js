@@ -44,11 +44,18 @@ async function decorar(page) {
 async function arrastra(page, uid, x, y) {
   // En WebKit, justo tras elegir, el dibujo aún no tiene los ids (traza en qa-report/trazas/v189): se espera
   await expect.poll(() => page.evaluate((u) => window.__edificioPiso.screenOfItem(u), uid), { timeout: 5000 }).not.toBeNull();
-  const a = await page.evaluate((u) => window.__edificioPiso.screenOfItem(u), uid);
-  const b = await page.evaluate(([cx, cy]) => window.__edificioPiso.screenOf(cx, cy, 0), [x, y]);
+  // 1.173 · Decorar es 3D desde arriba: lo agarrado sigue al dedo a su altura, así que el punto de llegada lo da el piso
+  // 1.174 · La cámara de Decorar se acerca a lo elegido y se aleja al cogerlo: el punto de llegada, ya cogido y con la cámara quieta
+  const quieta = () => page.evaluate(() => window.__edificioPiso.escena3d?.estado().quieta ?? true);
+  await expect.poll(quieta, { timeout: 5000 }).toBe(true);
+  const puntos = () => page.evaluate(([u, cx, cy]) => window.__edificioPiso.dragPoints(u, cx, cy), [uid, x, y]);
+  const { from: a } = await puntos();
   await page.mouse.move(a.x, a.y);
   await page.mouse.down();
   await page.waitForTimeout(350);
+  await page.mouse.move(a.x + 10, a.y + 10, { steps: 3 });
+  await expect.poll(quieta, { timeout: 5000 }).toBe(true);
+  const { to: b } = await puntos();
   await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2, { steps: 6 });
   await page.mouse.move(b.x, b.y, { steps: 6 });
   await page.waitForTimeout(120);

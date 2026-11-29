@@ -652,3 +652,21 @@
   30% { opacity: 1; }
   70%, 100% { opacity: 0; transform: scale(1.25); }
 }
+
+/* 1.173 · Decorar en 3D: el elemento del editor (piso.js) llena el escenario y dentro va la habitación 3D vista desde arriba
+   (decorar3d.js). Los gestos son del editor: el lienzo 3D solo se ve */
+.ep-canvas.ep-canvas--3d {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  overflow: hidden;
+  touch-action: none;
+}
+.ep-3d {
+  position: absolute;
+  inset: 0;
+}
+.ep-3d .plab-canvas {
+  cursor: inherit;
+}

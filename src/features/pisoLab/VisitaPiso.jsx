@@ -28,6 +28,10 @@ import { regaloHechoHoy } from '../edificio/regaloDiario';
 import { FACADE_HORA } from '../edificio/facade';
 import { useAtras } from '../../hooks/useAtras';
 import { cumplirMision } from '../edificio/misionesDia';
+import { esVitrina, fasesDePiezas, verVitrinaDe } from '../edificio/vitrinaMiniaturas';
+import { loadPisoVisita } from '../edificio/service';
+import { PantallaCarga } from '../../ui/PantallaCarga';
+import { VitrinaVista } from './VitrinaVista';
 
 const VACIA = { cover: null, rows: [[], [], []], hidden: [], placed: 0 };
 const nada = () => {};
@@ -120,6 +124,24 @@ export default function VisitaPiso({ vecino, edificio, onVolver, onSin3d, regalo
     () => ({ ...pisoFrom(vecino.user_id, { edificio, puerta: vecino.puerta }), id: `visita:${vecino.user_id}`, real: false, propio: false, nombre: `Piso de ${vecino.alias ?? 'tu vecino'}` }),
     [vecino.user_id, vecino.alias, vecino.puerta, edificio],
   );
+  // 1.172: sus vitrinas enseñan sus miniaturas (las piezas que lleva, de piso_visita), no las tuyas; al salir, otra vez las tuyas
+  // Desde el portal no llega cuántas lleva: si tiene una vitrina, se pregunta antes de entrar (y si no se puede, tapadas)
+  const conVitrina = Boolean(vecino.room?.items?.some((i) => esVitrina(i.id)));
+  const [minis, setMinis] = useState(() => vecino.miniaturas ?? (conVitrina ? null : 0));
+  useEffect(() => {
+    if (minis !== null) return undefined;
+    let off = false;
+    loadPisoVisita(vecino.user_id).then(
+      (v) => !off && setMinis(v?.miniaturas ?? 0),
+      () => !off && setMinis(0),
+    );
+    return () => {
+      off = true;
+    };
+  }, [minis, vecino.user_id]);
+  useMemo(() => verVitrinaDe(fasesDePiezas(minis ?? 0)), [minis]);
+  useEffect(() => () => verVitrinaDe(null), []);
+  const [vitrina, setVitrina] = useState(false);
   const room = useMemo(() => withDoorAndComputer(vecino.room), [vecino.room]);
   const nombre = vecino.alias ?? 'tu vecino';
   const listo = corner.status === 'ready' && corner.data;
@@ -287,7 +309,8 @@ export default function VisitaPiso({ vecino, edificio, onVolver, onSin3d, regalo
 
   return (
     <div className="ed-visita3d" data-visita={vecino.user_id}>
-      <Interior onBoard={() => visitaTablon && setTablon(true)} onReady={() => setListo3d(true)} piso={piso} room={room} hora={FACADE_HORA} reading={lectura} balda={null} covered={false} leaning={false} listing={false} yawMemory={yawMemory} hint={null} shelfBooks={shelf} onBook={() => abrirNota('lectura')} onShelf={onShelf} onOpenBook={nada} onLost={onSin3d} onApi={onApi} onDesk={nada} onDoor={onVolver} cargando={`Entrando en el piso de ${nombre}…`} />
+      {minis === null && <PantallaCarga mensaje={`Entrando en el piso de ${nombre}…`} />}
+      {minis !== null && <Interior onBoard={() => visitaTablon && setTablon(true)} onVitrina={() => setVitrina(true)} onReady={() => setListo3d(true)} piso={piso} room={room} hora={FACADE_HORA} reading={lectura} balda={null} covered={false} leaning={false} listing={false} yawMemory={yawMemory} hint={null} shelfBooks={shelf} onBook={() => abrirNota('lectura')} onShelf={onShelf} onOpenBook={nada} onLost={onSin3d} onApi={onApi} onDesk={nada} onDoor={onVolver} cargando={`Entrando en el piso de ${nombre}…`} />}
       {listo3d && (conRegalo || conPostit) && (
         <div className={`ed-visita3d__objetos${etiquetas ? ' is-llegando' : ''}`} inert={nota || biblioteca || tablon ? true : undefined}>
           {conRegalo && (
@@ -321,6 +344,7 @@ export default function VisitaPiso({ vecino, edificio, onVolver, onSin3d, regalo
           <div className="ed-visita3d__notacuerpo">{contenidoNota}</div>
         </section>
       )}
+      {vitrina && <VitrinaVista de={nombre} onCerrar={() => setVitrina(false)} />}
       {tablon && visitaTablon && <TablonVisita ownerId={vecino.user_id} alias={nombre} visit={visitaTablon} onClose={() => setTablon(false)} onSent={leerTablon} />}
       {biblioteca && (
         <div className="reader-visit ed-visita3d__biblioteca" data-escape-local="open">

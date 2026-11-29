@@ -39,7 +39,8 @@ export const rarezaInfo = (id) => RAREZAS.find((r) => r.id === id) ?? RAREZAS_MI
 const sinSaga = CATALOG.filter((c) => !c.set && !isMistico(c) && !isEspecial(c));
 // Las colecciones del almacén (1.101, `coleccion`) se venden en la tienda y en el almacén, pero no entran en los sobres:
 // sus sorteos, probabilidades y pity no cambian (Francisco: no tocar las recompensas de otros sistemas)
-const deSobre = sinSaga.filter((c) => !c.coleccion);
+// 1.172: los expositores de las miniaturas (`expositor`), tampoco
+const deSobre = sinSaga.filter((c) => !c.coleccion && !c.expositor);
 const deCategorias = (...cats) => deSobre.filter((c) => cats.includes(c.cat)).map((c) => c.id);
 
 /** La temporada de sobres a la venta (cada temporada trae sus sobres; los de antes pueden volver o no). */

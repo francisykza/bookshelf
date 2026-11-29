@@ -67,6 +67,9 @@ const FRAME = frame(S);
 export const ART_W = FRAME.W;
 export const ART_H = FRAME.H;
 
+/** 1.175 · Lo colgado en las dos paredes de delante: el dibujo isométrico no las tiene (solo se ve en 3D). */
+const delante = (item) => item.pared === 'der' || item.pared === 'frente';
+
 /** Coordenadas locales de un mueble → mundo, según su giro (o su pared). */
 function toWorld(item, cat, base, lx, ly, lz) {
   if (cat.capa === 'pared') return item.pared === 'fondo' ? [item.a + lx, ly, lz] : [ly, item.a + lx, lz];
@@ -307,7 +310,7 @@ export function createRoomRenderer() {
     r.setId(0);
     drawWalls(r, room);
     for (const item of room.items) {
-      if (excluded.has(item.uid) || catalogItem(item.id).capa === 'alfombra' || isRetirado(item.id)) continue;
+      if (excluded.has(item.uid) || catalogItem(item.id).capa === 'alfombra' || isRetirado(item.id) || delante(item)) continue;
       drawItem(r, room, item);
     }
     // El ordenador va con su escritorio: se elige con él, se mueve con él y no se guarda
@@ -364,7 +367,7 @@ export function createRoomRenderer() {
     const lights = [];
     for (const item of room.items) {
       const cat = catalogItem(item.id);
-      if (!cat.luz) continue;
+      if (!cat.luz || delante(item)) continue;
       const w = toWorld(item, cat, heightOf(room, item), cat.luz[0], cat.luz[1], cat.luz[2]);
       lights.push(r.project(w[0], w[1], w[2]));
     }
@@ -441,6 +444,7 @@ export function createRoomRenderer() {
     const room = held?.room ?? bakedRoom;
     if (held) {
       for (const item of held.items) {
+        if (delante(item)) continue;
         if (catalogItem(item.id).capa === 'alfombra') drawFlatRug(r, item);
         else drawItem(r, room, item);
       }
@@ -496,12 +500,29 @@ export function createRoomRenderer() {
 }
 
 /** Miniatura de un mueble del catálogo (para los botones), dibujada con el mismo motor. */
-export function renderThumb(id, tonoIndex = 0, size = 44, acabado = null) {
+// `tope`: la escala máxima por casilla (22 en las fichas; la nota de cerca de las vitrinas, 1.172, la sube para verlas en grande)
+export function renderThumb(id, tonoIndex = 0, size = 44, acabado = null, tope = 22) {
   // Los muebles vivos de la caja del casino (1.80) se ven como mueble: lo animado va encima
   if (misticoOf(id) && !misticoOf(id).vivo) return misticoThumb(id, size);
   const cat = catalogItem(id);
+  return thumbDe(id, cat, cat.capa === 'alfombra' ? null : shapeOf(id, cat.tonos[tonoIndex]), tonoIndex, size, acabado, tope);
+}
+
+/**
+ * 1.172 · La pieza que trae la caja de una miniatura (paquetesMiniatura.js): solo lo que la fase `id` añade a la de antes
+ * (`antes`, otro id de su serie, o null para la primera), suelto como en un kit y encuadrado él solo en `size`.
+ */
+export function renderPieza(id, antes, size = 64, tope = 30) {
+  const cat = catalogItem(id);
+  const viejas = new Set(antes ? shapeOf(antes, cat.tonos[0]).map((bx) => JSON.stringify(bx)) : []);
+  const nuevas = shapeOf(id, cat.tonos[0]).filter((bx) => !viejas.has(JSON.stringify(bx)));
+  return thumbDe(id, cat, nuevas.length ? nuevas : shapeOf(id, cat.tonos[0]), 0, size, null, tope);
+}
+
+/** El dibujo de unas cajas del mueble `id` (o, con null, su alfombra), encuadradas en `size` × `size`. */
+function thumbDe(id, cat, cajas, tonoIndex, size, acabado, tope) {
   const item = cat.capa === 'pared' ? { uid: 1, id, pared: 'fondo', a: 0, tono: tonoIndex, acabado } : { uid: 1, id, x: 0, y: 0, rot: 0, tono: tonoIndex, acabado };
-  const boxes = cat.capa === 'alfombra' ? [{ b: [0, 0, 0, cat.w, cat.d, 0.05] }] : shapeOf(id, cat.tonos[tonoIndex]);
+  const boxes = cajas ?? [{ b: [0, 0, 0, cat.w, cat.d, 0.05] }];
   const probe = createRaster({ W: 1, H: 1, S: 1, yaw: YAW, ox: 0, oy: 0 });
   const pts = [];
   for (const bx of boxes) {
@@ -512,13 +533,13 @@ export function renderThumb(id, tonoIndex = 0, size = 44, acabado = null) {
   const maxX = Math.max(...pts.map((p) => p.sx));
   const minY = Math.min(...pts.map((p) => p.sy));
   const maxY = Math.max(...pts.map((p) => p.sy));
-  const s = Math.min((size - 6) / (maxX - minX), (size - 6) / (maxY - minY), 22);
+  const s = Math.min((size - 6) / (maxX - minX), (size - 6) / (maxY - minY), tope);
   const r = createRaster({ W: size, H: size, S: s, yaw: YAW, ox: Math.round((size - (maxX - minX) * s) / 2 - minX * s), oy: Math.round((size - (maxY - minY) * s) / 2 - minY * s) });
   r.clear(0);
   if (cat.capa === 'alfombra') {
     r.floor((x, y, ix, iy) => (x >= 0 && y >= 0 && x <= cat.w && y <= cat.d ? rugColor(r, item, x, y, ix, iy) : 0));
   } else {
-    shapeOf(id, cat.tonos[tonoIndex]).forEach((bx, k) => {
+    boxes.forEach((bx, k) => {
       const wb = worldBox(item, cat, 0, bx.b);
       r.box(wb[0], wb[1], wb[2], wb[3], wb[4], wb[5], tintar(bx.c, acabado), { seed: 7 + k, grain: bx.grain ?? 1, step: Math.min(0.045, 0.7 / s) });
     });

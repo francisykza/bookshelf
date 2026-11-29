@@ -58,6 +58,8 @@ export function isEssential(room, item) {
 export function zoneOf(item, depth) {
   if (item.pared === 'fondo') return { x0: item.a, y0: 0, x1: item.a + catalogItem(item.id).w, y1: depth };
   if (item.pared === 'izq') return { x0: 0, y0: item.a, x1: depth, y1: item.a + catalogItem(item.id).w };
+  if (item.pared === 'der') return { x0: ROOM.w - depth, y0: item.a, x1: ROOM.w, y1: item.a + catalogItem(item.id).w };
+  if (item.pared === 'frente') return { x0: item.a, y0: ROOM.d - depth, x1: item.a + catalogItem(item.id).w, y1: ROOM.d };
   const r = rectOf(item);
   if (item.rot === 1) return { x0: r.x0 - depth, y0: r.y0, x1: r.x0, y1: r.y1 };
   if (item.rot === 2) return { x0: r.x0, y0: r.y0 - depth, x1: r.x1, y1: r.y0 };

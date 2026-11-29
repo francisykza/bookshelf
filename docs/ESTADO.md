@@ -6,6 +6,24 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **Publicada en producción: de la 1.172.0 a la 1.175.0** (commit y publicación a petición de Francisco, «Commit y publicar», 29-11-2026, en la rama y en `main`, con sus dos migraciones aplicadas). **1.172.0, las miniaturas en cola** (29-11-2026; Francisco: «vamos con las otras miniaturas que
+  te dije» y, tras la vista previa, «Sí, pártelas»; SPEC §172 y `docs/qa/miniaturas-cola.md`). Después de la librería, una casa
+  victoriana y un barco en botella, de seis piezas cada uno, con las mismas Plumas (90 por pieza); las acabadas se quedan.
+  **Tras ver las primeras evidencias** (Francisco, 29-11-2026): el barco, rehecho «mucho más espectacular», y **las vitrinas** que
+  enseñan solas tus miniaturas (la de cristal, gratis con la primera pieza; el aparador y la torre, a 40 Libocoins en el almacén) y,
+  al tocarlas, se ven de cerca. **Tras ver las vitrinas**, la caja de cartón de cada pieza (Libo avisa con un albarán, la caja
+  espera junto a la puerta, se abre a mano y la pieza vuela a su sitio; sin migración, SPEC §172 y `miniaturas-cola.md` §7) y,
+  **tras verla plana**, la caja rehecha **física en 3D**: un objeto del piso que se abre ahí mismo, y la pieza vuela en 3D a su sitio. **Migración**: `supabase/migrations/20270106120000_miniaturas_cola.sql`
+  (11.446 B, SHA-256 `ab12508da716834fe08b04db53ced053460364dc3f96b9391001b05817cdc92b`), aplicada el 29-11-2026 (SQL Editor, Francisco pulsó «Run»; «Success»). Comprobada con la clave pública (`piso_miniatura_id`, `piso_miniatura_avanzar`, `piso_visita` y `piso_talleres` dan 42501 al anónimo y una función inexistente PGRST202) y, en el SQL Editor, con una consulta de solo lectura: las 15 filas nuevas de `piso_catalogo` están y `piso_miniatura_id(7)` da `casa-victoriana-miniatura-uno`. Evidencias en `qa-report/v1172-miniaturas/`.
+  **Y la 1.173.0, Decorar en 3D** (SPEC §173): Decorar es la misma habitación 3D de tu piso vista desde arriba, con
+  la balda y el editor de siempre; la isométrica ya no sale en tu piso (solo queda de respaldo sin 3D). Evidencias en
+  `qa-report/v1173-decorar3d/`. **Y la 1.174.0, Decorar más cerca y con la cámara en la mano** (SPEC §174): se ven más grandes
+  los muebles, se gira, inclina y acerca con el dedo, la cámara acompaña al mueble elegido, y al colocar cae con rebote y deja su
+  huella. Evidencias en `qa-report/v1174-decorar-camara/`. **Y la 1.175.0** (SPEC §175): los colores de los muebles se ven al
+  momento en Decorar, lo colgado va en las cuatro paredes (Decorar quita la de delante al girar) y, en el almacén, el pie de las
+  escaleras arreglado y los toques con el dedo que llevan por los pasillos. **Migración aplicada**:
+  `supabase/migrations/20270107120000_paredes_de_delante.sql` (5.777 B, SHA-256 `6e95de4cc9d55fa699f3ca2e0a8e56382b90aba5eb5d2e113ec56b2c6b17e19e`); aplicada el 29-11-2026 (SQL Editor, Francisco pulsó «Run»; «Success»). Comprobada con la clave pública (`piso_valido` da 42501 al anónimo y una función inexistente PGRST202) y, en el SQL Editor, con una consulta de solo lectura: un cuadro en `frente` y otro en `der`, `true`; una pared `techo`, `false`. Evidencias en `qa-report/v1175-colores/`, `qa-report/v1175-paredes/` y `qa-report/v1175-almacen/`, enviadas al chat. **Sigue pendiente de este encargo** (CLAUDE.md, «Tras ver la 1.172»): **las misiones con don
+  Celestino**, a la espera de que Francisco guarde sus imágenes en `../libotown-marca/` (las pegó en el chat y no llegan como archivo).
 - **Publicada en producción: 1.171.0, la librería en miniatura por piezas, con las Plumas de las misiones** (29-11-2026; Francisco:
   «Sí, por piezas» y «Y si lo ligamos a las misiones…»; SPEC §171 y `docs/qa/miniatura-libreria.md`). Un adorno especial de
   «encima» que se monta en seis piezas; las misiones del día pasan a ser de toda la app (leer siempre y dos de siete), cada una
@@ -438,9 +456,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
      o el maullido sintetizado, `src/features/libo/maullido.js`). Proponerle el sonido nuevo (muestra) antes de cambiarlo.
   3. **Las monedas tapan a Libo**: «muy frecuentemente pulsas las monedas en lugar de a libo y da a error». Revisar la zona de
      toque de la moneda del saldo junto a su pata (`Monedero`, `LiboRincon.jsx`) y qué error sale al tocarla.
-  4. **Dos miniaturas más**, como la librería: una inspirada en «El tutor» de Robin Schone (época victoriana) y otra en un anime,
-     por ejemplo One Piece, «solo inspiradas, que recuerden a ellas con toque cozy». Solo guiños y género: nunca personajes,
-     logos, escenas ni su parecido.
+  4. ~~Dos miniaturas más~~: **hechas en la 1.172** (la casa victoriana y el barco en botella, en cola; sin commit todavía).
 
 - **Borrar la versión antigua de la app** (Francisco, 26-11-2026: «quiero que se borre la versión antigua de la aplicación porque
   sigue saliendo cuando la gente se mete en la web para instalar la app»). Para después del commit y la publicación de la 1.151 a
@@ -725,6 +741,118 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-11-29 · Migración de las miniaturas en cola aplicada y publicación de la 1.172.0 a la 1.175.0 (Claude)
+
+- Francisco, tras aplicar la de las paredes: «Migrar miniaturas». `20270106120000_miniaturas_cola.sql` (1.172), aplicada el 29-11-2026 (SQL Editor, Francisco pulsó «Run»; «Success»). Comprobada con la clave pública (`piso_miniatura_id`, `piso_miniatura_avanzar`, `piso_visita` y `piso_talleres` dan 42501 al anónimo y una función inexistente PGRST202) y, en el SQL Editor, con una consulta de solo lectura: las 15 filas nuevas de `piso_catalogo` están y `piso_miniatura_id(7)` da `casa-victoriana-miniatura-uno`. Con esta, las dos migraciones de la 1.172 a la 1.175 están aplicadas; después, Francisco: «Commit y publicar». Commit único de la 1.172.0 a la 1.175.0 y publicado en la rama y en `main`.
+
+### 2026-11-29 · 1.175.0, colores, las cuatro paredes y el almacén con el dedo (Claude, sin commit)
+
+- Francisco, tras ver la 1.174 (ya en CLAUDE.md): «El final de las escaleras presenta errores en el almacén y hay dificultades
+  para navegar por los pasillos al tocar las zonas con el dedo [...] cuando seleccionas diferentes colores de los muebles no te
+  los aplica correctamente. Y también me han pedido que se pueda decorar las paredes que no se ven». Se empezó ya porque las
+  misiones de don Celestino esperan a sus imágenes.
+- **Hecho** (SPEC §175): colores (`materials.js`, `interior3d.js` `repintar`, `decorEscena.js`, `decorar3d.js` `soloColor`);
+  las cuatro paredes (`room.js` `PAREDES_TODAS`, `paredesDe`, `al-fondo`; `interior3d.js` con las paredes de delante,
+  `origenPared` y el corte dinámico `cortar`; `decorEscena.js` `wallAt` con las paredes que se ven; `render.js` no dibuja
+  lo de delante en la isométrica; `essentials.js`; `piso.js`, el paso con el teclado); migración `20270107120000_paredes_de_delante.sql`;
+  el almacén (`almacen3d.js`: `RELLANO` y los remates de los pasamanos; `tocado`, `destinoDelToque`, `TAP_SLOP_DEDO`, `screenOf`).
+- Pruebas: E2E v1173-decorar3d 10/10 y v1175-almacen 6/6 (360 y 390); de regresión a 390, v1103-escaleras, v199-almacen, v1101-habitaciones, v1102-probador, v189-medidas, reforma-muebles y v1882-objetos en verde, y v189-rincon 5 de 6 (falla la ya conocida «un piso antiguo sin esenciales»). La prueba de la rueda de v1173 acerca ahora hacia el sillón (sin tope de giro se salía de la pantalla).. La sonda temporal de colores (`zz-sonda-color.spec.js`) se borró; sus hojas quedan en
+  `qa-report/v1175-colores/`. Sin probar en móviles reales. **Sin commit**, junto con la 1.172.0, la 1.173.0 y la 1.174.0.
+  Francisco, al ver las evidencias: «Me gusta, migración». **Migración aplicada el 29-11-2026 (SQL Editor, Francisco pulsó «Run»; «Success»). Comprobada con la clave pública (`piso_valido` da 42501 al anónimo y una función inexistente PGRST202) y, en el SQL Editor, con una consulta de solo lectura: un cuadro en `frente` y otro en `der`, `true`; una pared `techo`, `false`.**
+
+### 2026-11-29 · 1.174.0, Decorar más cerca y con la cámara en la mano (Claude, sin commit)
+
+- Francisco, tras ver la 1.173: «Quiero que se aprecien mejor los muebles y sea más dinámico y fácil de usar».
+- **Hecho** (SPEC §174): `interior3d.js` (`vistaArriba(v)` con giro, inclinación, zoom y foco; encuadre más bajo y más cerca;
+  `vistaDecor`); `decorar3d.js` (la cámara: girar e inclinar arrastrando por un hueco, pellizcar y rueda, dos dedos para
+  moverse, se acerca al elegir, se aleja al coger y vuelve al soltar; la escena rehecha se mira desde donde se miraba; `alMover`
+  y `estado().camara/quieta` para las pruebas); `decorEscena.js` (copias con muelles: siguen al dedo, suben, caen con rebote y
+  giran; la huella en el suelo; `centro`); `piso.js` (tocar un hueco suelta al levantar el dedo si no se ha movido; un segundo
+  dedo deja el arrastre; lo de la mano se recoloca cuando la cámara se mueve; `dragPoints` con el agarre de lo que ya va en la
+  mano).
+- Pruebas: E2E `v1173-decorar3d` 8/8 (Chromium 360 y 390, con la prueba nueva de girar y acercar). De regresión, a 360 y 390:
+  `v189-medidas`, `reforma-muebles` y `v1882-objetos` en verde; `v189-rincon` (390) 5 de 6, falla la ya conocida «un piso
+  antiguo sin esenciales» (su `arrastra` espera ahora a que la cámara se pare y toma el punto de llegada ya cogido). Build y
+  oxlint (sin avisos nuevos). Vídeos en `qa-report/v1174-decorar-camara/video/`; capturas y hojas resumen en
+  `qa-report/v1174-decorar-camara/`. Sin probar en móviles reales. **Sin commit**, junto con la 1.172.0 y la 1.173.0.
+
+### 2026-11-29 · 1.173.0, Decorar en 3D (Claude, sin commit)
+
+- Encargo de Francisco tras ver la 1.172 (ya en CLAUDE.md): «cuando le das a decorar te abre la versión antigua de app» (la
+  isométrica, con el personaje y las mascotas de antes, y confunde). Tras aprobar la caja 3D: «Si me encanta, continua con lo
+  siguiente».
+- **Hecho** (SPEC §173): `interior3d.js` con `arriba` (sin las dos paredes de delante ni el techo, cámara fija encuadrada desde
+  arriba, `vistaArriba`; sin mirar ni tocar; sin mapache; fondo de madera oscura) y `decor()`; `decorEscena.js` (nuevo: de qué
+  mueble es cada pieza, qué hay bajo el dedo, suelo y pared bajo el dedo, copias exactas de lo movido y lo nuevo de la balda,
+  contorno ámbar o rojo); `decorar3d.js` (nuevo: lo que piso.js le pedía a render.js, y la escena que se vuelve a montar por
+  detrás tras cada cambio); `piso.js` con `escena3d` (sin personaje, compañía, armario, «Hoy» ni luz; en 3D lo agarrado sigue al
+  dedo a su altura; `dragPoints` para las pruebas); `PisoLabPanel.jsx` (`VistaActual` con `tres`, pantalla de carga «Abriendo
+  Decorar…» y, sin 3D, la isométrica). `v189-rincon` arrastra con `dragPoints`.
+- Pruebas: E2E `v1173-decorar3d` 6/6 (Chromium 360 y 390). De regresión, a 360 y 390: `v1882-objetos`, `v189-medidas`,
+  `reforma-muebles`, `v1171-miniatura`, `v1172-caja` y `v1172-miniaturas` en verde; `v189-rincon` 6 de 7 (falla «un piso antiguo sin
+  esenciales»: tras Escape el menú de accesos sigue abierto y hay dos botones «Decorar»; pasa antes de entrar en Decorar, no es de
+  este cambio, sin investigar); `v188-habitacion-real` falla 3, los mismos de antes (ver más abajo). Build y oxlint (sin avisos
+  nuevos). Vídeos en `qa-report/v1173-decorar3d/video/`; capturas y hojas resumen en `qa-report/v1173-decorar3d/`. Sin probar en
+  móviles reales. **Sin commit**, junto con la 1.172.0.
+
+### 2026-11-29 · 1.172.0, las miniaturas en cola: la casa victoriana y el barco en botella (Claude, sin commit)
+
+- Francisco: «vamos con las otras miniaturas que te dije». Eligió las cuatro recomendadas: en cola con las mismas Plumas (90 por
+  pieza, 6 piezas cada una; las acabadas se quedan), una casa victoriana para «El tutor», un barco en botella para el anime tipo
+  One Piece y verlas acabadas antes de partirlas. Regla nueva en CLAUDE.md («Más miniaturas, en cola»). Vista previa de las dos
+  acabadas en la mesa baja, en tres colores (capturas enviadas); Francisco: «Sí, pártelas».
+- **Hecho** (SPEC §172): los dibujos en seis fases (`miniaturaVictoriana.js`, `miniaturaBarco.js`, enchufados en
+  `furniture.js`), doce filas especiales en `catalog.js` (y `serie` en las de la librería), `miniatura.js` reescrito para la cola
+  (`COLA`, `PIEZAS_TOTALES`, una fase por serie), `service.js`, `piso.js`, `sugerencias.js` y `PisoLabPanel.jsx` al día (Libo con
+  el nombre de cada miniatura) y la migración `20270106120000_miniaturas_cola.sql` (piezas de 0 a 18 y las dos funciones de la
+  1.171 redefinidas). El simulador de las e2e cuenta la cola como la migración. Plan en `docs/qa/miniaturas-cola.md`.
+- Pruebas: Vitest `miniaturas-cola.rls` 5/5, `miniatura.rls` 11/11, `miniatura` 4/4, `diarias.rls` 5/5, `edificio.rls`,
+  `inventario.rls` y `loDeHoy` pasan (42 en el lote de edificio). E2E `v1172-miniaturas`, `v1171-miniatura` y `v170-diarias` a 360 y
+  390 (Chromium): 13 pasan y 3 se saltan a 360 por diseño. Build sin errores; oxlint sin avisos en lo tocado. Sin probar en móviles
+  reales.
+- **Tras ver las evidencias**, Francisco: «el de one piece quiero que se vea mucho más espectacular»; «cuando le das a decorar te
+  abre la versión antigua de la app»; «que las misiones […] tuviesen un apartado reconocible en la app»; «que las miniaturas tengan
+  un lugar fisico donde poder verse, y que puedas tener expositores o estantes». Eligió «Decorar en 3D», «Que don celestino esté
+  como libo y sea él el que te de las misiones» (pegó en el chat su imagen y una hoja de 24 poses), «Vitrina que las enseña» y «Uno
+  gratis, más a la venta». CLAUDE.md al día («Tras ver la 1.172»).
+- **Hecho**: el barco rehecho (`miniaturaBarco.js`); las vitrinas (`vitrinaMiniaturas.js`, `VitrinaVista.jsx`,
+  `vitrina-vista.css`; tres filas en `catalog.js`; `furniture.js`, `interior3d.js`, `PisoLabPanel.jsx` y `VisitaPiso.jsx`);
+  `expositor` fuera de los sobres (`economy.js`), los dos de pago en Ebanistería (`talleres.js`) y en «Nuevo» (`almacenAvisos.js`);
+  la migración ampliada (vitrina gratis, `piso_visita` con las piezas y `piso_talleres`). SPEC §172 y `miniaturas-cola.md` §6.
+- **Decisiones mías, para que las confirme Francisco**: los dos de pago, poco comunes (40 Libocoins) y en Ebanistería.
+  `piso_al_azar` (el sorteo del servidor por rareza) podría elegirlos; con los sobres cerrados no pasa, pero al reabrirlos hay que
+  excluir `expositor` también allí.
+- Pruebas: Vitest del lote (`miniaturas-cola.rls` 8, `miniatura`, `inventario.rls`, `pisoVisita.rls`, `tienda.rls`,
+  `almacenAvisos`, `loDeHoy`, talleres) pasan; `sala-parejas` se pasa de tiempo en lote y pasa sola, y el «reparto» del café falla
+  como antes (no es de esto). E2E `v1172-miniaturas` 4/4 a 360 y a 390, y `v1171-miniatura` y `v1170-lumina` 8/8. Build sin
+  errores; oxlint sin avisos nuevos. Sin probar en móviles reales.
+- **Tras ver las vitrinas y el barco**, Francisco: «la notificación de libo [...] se ve muy plana y sin alma. Me gustaría que todo el proceso de las miniaturas sea más artesanal, que puedas abrir una caja de cartón con la pieza dentro y se coloque en el expositor o donde la tengas». CLAUDE.md al día («Tras ver la 1.172»).
+- **Hecho**: `paquetesMiniatura.js` (cajas por abrir en el dispositivo, sin migración) y su prueba; `CajaMiniatura.jsx`,
+  `caja-miniatura.css` y `cajaSfx.js` (la caja en el suelo, la mesa de trabajo con el lienzo de píxel y el vuelo a su sitio);
+  `renderPieza` en `render.js`; `acercarA`, `alejar`, `rehacer` y `doorAnchors().paquete` en `interior3d.js`; `vitrinaALaVista`
+  y `sitioEnVitrina` en `vitrinaMiniaturas.js`; el aviso de Libo con el albarán (`LiboRincon.jsx`, `libo.css`); `MisionesSync.jsx`
+  y `PisoLabPanel.jsx`. SPEC §172 y `miniaturas-cola.md` §7.
+- Pruebas: Vitest `paquetesMiniatura` 7/7. E2E `v1172-caja` (4), `v1172-miniaturas` (4), `v1171-miniatura` (3) y `v1170-lumina` (5) a 360 y 390 (Chromium): 32/32. Vídeos en `qa-report/v1172-caja/video-final/`; capturas en `qa-report/v1172-caja/`. Build sin errores; oxlint sin avisos en lo tocado. Sin probar en móviles
+  reales.
+- **Sin commit**: falta que Francisco vea las evidencias, aplique la migración (SQL Editor) y pida commit y publicación. Quedan
+  Decorar en 3D y las misiones con don Celestino.
+- **Tras ver la caja**, Francisco: «Pero la caja querría que se viese físicamente en 3D no como una imagen plana». CLAUDE.md al día.
+- **Hecho**: `caja3d.js` (nuevo): la caja de cartón como objeto de la escena (cuerpo, cinta, etiqueta del taller, «frágil» y
+  flechas en una textura de píxel, solapas con su bisagra, cúter, paquete de papel de seda con su cordel y su lacre, viruta de 150
+  hebras con su caída, la pieza con su brillo y sus chispas), sus pasos y gestos, la vista de la cámara para abrirla y el vuelo de
+  la pieza con la cámara detrás. En `interior3d.js`: `sitioDeLaCaja` (pegada a la pared junto a la puerta o, si está llena,
+  delante de ella), `piezaDeLaCaja` (solo lo que trae la pieza, ya girada como en su sitio), `api.caja` y el toque en la caja.
+  `colocacionEnVitrina` en `vitrinaMiniaturas.js`. `CajaMiniatura.jsx` y `caja-miniatura.css`, rehechos: la etiqueta encima de la
+  caja (o en el borde, con su flecha) y, al abrirla, una capa transparente con la banda, la «!» y la bandeja de abajo con el paso
+  o la hoja de instrucciones. `e2e-community/cajaMiniatura.js` abre la caja con gestos sobre la escena (`caja.puntos()`).
+- Encontrado al probar: con la pared de la puerta llena de muebles, la caja quedaba dentro de la estantería (de ahí los sitios
+  delante de la puerta); desde el lado de la puerta, la cámara se metía en su marco (de ahí la vista desde dentro de la
+  habitación); y una animación de entrada que se quedaba puesta encima del lienzo 3D dejaba un rectángulo fantasma en Chromium
+  (quitada).
+- Pruebas: Vitest `paquetesMiniatura` y `miniatura` 13/13. E2E `v1172-caja` 8/8 y `v1172-miniaturas`, `v1171-miniatura` y
+  `v1170-lumina` 24/24, a 360 y 390 (Chromium). Vídeos en `qa-report/v1172-caja/video-3d/`; capturas en `qa-report/v1172-caja/`.
+  Build sin errores; oxlint sin avisos nuevos. Sin probar en móviles reales. **Sin commit.**
 
 ### 2026-11-29 · 1.171.0, la librería en miniatura por piezas, con las Plumas de las misiones, publicada (Claude)
 

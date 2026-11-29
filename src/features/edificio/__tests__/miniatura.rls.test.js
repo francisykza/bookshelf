@@ -31,7 +31,7 @@ const tener = async (u, fase) => {
   await db.query("update piso_inventario set copias = 0 where user_id = $1 and mueble like 'libreria-miniatura%'", [u]);
   await db.query('insert into piso_inventario (user_id, mueble, copias) values ($1, $2, 1) on conflict (user_id, mueble) do update set copias = 1', [u, idMiniatura(fase)]);
 };
-const FASES = CATALOG.filter((c) => c.miniatura);
+const FASES = CATALOG.filter((c) => c.serie === 'libreria');
 
 beforeAll(async () => {
   db = await createDatabase();
@@ -143,12 +143,15 @@ describe('las Plumas', () => {
     expect(await copias(A)).toEqual({ 'libreria-miniatura': 1 });
   });
 
-  it('acabada, no hay séptima: las Plumas se guardan', async () => {
+  it('acabada, se queda: la pieza siguiente es la primera de la casa victoriana (1.172)', async () => {
     await poner(A, PLUMAS_PIEZA - PLUMAS_MISION, 6);
     const { d, ids } = await misiones(0);
     const r = await contar(A, ids[1], d);
-    expect(r).toMatchObject({ plumas: PLUMAS_PIEZA, piezas: 6, pieza: null });
+    expect(r).toMatchObject({ plumas: 0, piezas: 7, pieza: 'casa-victoriana-miniatura-uno' });
     expect(await copias(A)).toEqual({ 'libreria-miniatura': 1 });
+    expect(r.inventario.copias['casa-victoriana-miniatura-uno']).toBe(1);
+    // La librería acabada sigue aparcada donde estaba
+    expect((await piso(A)).ocultos).toEqual([{ uid: 99, id: 'libreria-miniatura', x: 0, y: 0, rot: 2, tono: 1 }]);
   });
 });
 

@@ -361,7 +361,7 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       const perfil = db.profiles.find((p) => p.user_id === lector);
       const piso = db.pisos.find((p) => p.user_id === lector);
       const puede = perfil?.community_enabled && !blockedWith(lector) && (suyo?.edificio === yo?.edificio || db.follows.some((f) => f.follower === userId && f.followed === lector));
-      return json(puede && suyo && piso ? { user_id: lector, alias: perfil.alias, avatar_id: perfil.avatar_id, puerta: suyo.puerta, layout: piso.layout } : null);
+      return json(puede && suyo && piso ? { user_id: lector, alias: perfil.alias, avatar_id: perfil.avatar_id, puerta: suyo.puerta, layout: piso.layout, miniaturas: db.diarias?.[lector]?.piezas ?? 0 } : null);
     }
     // 1.151 · La llave de tu edificio, como la migración 20261230120000_edificio_amigos.sql (las reglas de verdad, en
     // edificioAmigos.rls.test.js). Solo si la prueba la simula con `db.edificio_llaves = []`; si no, como un servidor sin ella
@@ -1058,9 +1058,11 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
         hechas.push(body.mision);
         // 10 Plumas por misión; a las 90, la pieza siguiente (tu copia y la del piso, colocada o aparcada, pasan a la fase nueva)
         mine.plumas += 10;
-        if (mine.piezas < 6 && mine.plumas >= 90) {
-          const fase = (n) => (n >= 6 ? 'libreria-miniatura' : n >= 1 ? `libreria-miniatura-${['uno', 'dos', 'tres', 'cuatro', 'cinco'][n - 1]}` : null);
-          const viejo = fase(mine.piezas);
+        // 1.172: en cola (20270106120000_miniaturas_cola.sql): de 1 a 6 la librería, de 7 a 12 la casa, de 13 a 18 el barco;
+        // la primera de cada una llega sola y la acabada de antes se queda
+        if (mine.piezas < 18 && mine.plumas >= 90) {
+          const fase = (n) => (n < 1 || n > 18 ? null : ['libreria-miniatura', 'casa-victoriana-miniatura', 'barco-botella-miniatura'][Math.floor((n - 1) / 6)] + ((n - 1) % 6 === 5 ? '' : `-${['uno', 'dos', 'tres', 'cuatro', 'cinco'][(n - 1) % 6]}`));
+          const viejo = mine.piezas % 6 === 0 ? null : fase(mine.piezas);
           mine.plumas -= 90;
           mine.piezas += 1;
           pieza = fase(mine.piezas);
@@ -1068,6 +1070,8 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
           const inv = (db.piso_inventario[userId] ??= {});
           if (viejo) inv[viejo] = 0;
           inv[pieza] = (inv[pieza] ?? 0) + 1;
+          // Con la primera pieza de todas, la vitrina de cristal
+          if (mine.piezas === 1 && !(inv['vitrina-miniaturas'] > 0)) inv['vitrina-miniaturas'] = 1;
           const p = db.pisos.find((x) => x.user_id === userId);
           const cambia = (l) => (Array.isArray(l) ? l.map((i) => (viejo && i.id === viejo ? { ...i, id: pieza } : i)) : l);
           if (p && viejo) p.layout = { ...p.layout, items: cambia(p.layout.items), ...(p.layout.ocultos ? { ocultos: cambia(p.layout.ocultos) } : {}) };

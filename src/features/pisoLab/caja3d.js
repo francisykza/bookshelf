@@ -1,0 +1,865 @@
+// 1.172 · La caja de cartón de una pieza de miniatura, en 3D, en el suelo de tu piso junto a la puerta (Francisco, 29-11-2026: «la
+// caja querría que se viese físicamente en 3D no como una imagen plana»). Solo la usa interior3d.js (que la carga con Three.js,
+// bajo demanda): mismas cajas con piel de píxel que los muebles (`geometryOf`), y se abre ahí mismo. La cámara baja hasta ella y,
+// con el dedo sobre la escena: el cúter corta la cinta de punta a punta, las dos solapas se abren sobre sus bisagras (y las de los
+// lados detrás), la viruta sale volando y cae al suelo, el paquete de papel de seda se saca tirando hacia arriba, se abre, y la
+// pieza (solo lo que esa pieza añade a la miniatura) sale flotando con su brillo. Al colocarla vuela de verdad hasta la miniatura
+// o la vitrina, a su tamaño y en su sitio exacto, y encaja. Todo en coordenadas de Three (x, y arriba, z hacia el fondo); las
+// cajas de `geometryOf` van en las de la app (x, y hacia el fondo, z arriba). Con movimiento reducido, cada paso es directo.
+import {
+  AdditiveBlending,
+  BoxGeometry,
+  CanvasTexture,
+  Color,
+  Euler,
+  Group,
+  InstancedMesh,
+  Matrix4,
+  Mesh,
+  MeshBasicMaterial,
+  NearestFilter,
+  PlaneGeometry,
+  Quaternion,
+  SRGBColorSpace,
+  Sprite,
+  SpriteMaterial,
+  Vector3,
+} from 'three';
+
+/** Medidas de la caja, en celdas (una celda ≈ 65 cm): unos 40 × 30 × 22 cm. */
+export const CAJA = Object.freeze({ W: 0.62, D: 0.46, H: 0.34, T: 0.016 });
+const { W, D, H, T } = CAJA;
+const L = D / 2;
+const CINTA = 0.048;
+const PAQ = { w: 0.34, d: 0.24, h: 0.085 };
+const HEBRAS = 150;
+
+const KRAFT = [204, 156, 100];
+const KRAFT_OSC = [172, 124, 74];
+const DENTRO = [112, 76, 44];
+const DENTRO_LUZ = [138, 98, 60];
+const CINTA_C = [150, 98, 46];
+const CINTA_LUZ = [222, 182, 120];
+const RAJA = [58, 38, 20];
+const SEDA = [244, 238, 226];
+const SEDA_OSC = [218, 208, 190];
+const CORDEL = [150, 108, 62];
+const LACRE = [170, 50, 42];
+const LACRE_LUZ = [214, 96, 80];
+const MANGO = [232, 182, 54];
+const MANGO_OSC = [170, 126, 30];
+const HOJA = [206, 212, 220];
+const VIRUTA = [
+  [232, 200, 128],
+  [216, 176, 98],
+  [200, 156, 78],
+  [242, 218, 154],
+  [186, 140, 66],
+];
+
+const B = (x0, y0, z0, x1, y1, z1, c, glow = false) => ({ b: [x0, y0, z0, x1, y1, z1], c, ...(glow ? { glow: true } : {}) });
+const suave = (t) => t * t * (3 - 2 * t);
+const azarDe = (semilla) => {
+  let s = semilla;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return s / 2147483647;
+  };
+};
+
+/** El frente de la caja: kraft con su tramado, la etiqueta del taller con una pluma, la marca de «frágil» y las flechas. */
+function frenteTextura() {
+  const c = document.createElement('canvas');
+  c.width = 96;
+  c.height = 52;
+  const g = c.getContext('2d');
+  const px = (x, y, color, w = 1, h = 1) => {
+    g.fillStyle = color;
+    g.fillRect(x, y, w, h);
+  };
+  px(0, 0, '#cc9c64', 96, 52);
+  // El ondulado del cartón, apenas
+  for (let y = 0; y < 52; y += 1) for (let x = (y * 3) % 7; x < 96; x += 7) px(x, y, '#c49460');
+  px(0, 0, '#b8884f', 96, 1);
+  px(0, 51, '#a97a44', 96, 1);
+  // La etiqueta: papel crema, la pluma de Olmo en tinta y tres renglones
+  px(9, 22, '#7a5a34', 34, 20);
+  px(8, 21, '#efe6d2', 34, 20);
+  px(8, 40, '#cfc4ad', 34, 1);
+  for (let k = 0; k < 11; k += 1) px(11 + k, 37 - k, '#3b3a5a');
+  for (let k = 0; k < 7; k += 1) px(14 + k, 33 - k, '#7c7aa3', 2, 1);
+  px(25, 26, '#3b3a5a', 14, 1);
+  px(25, 30, '#3b3a5a', 11, 1);
+  px(25, 34, '#3b3a5a', 13, 1);
+  // «Frágil»: el marco rojo, la copa y dos renglones
+  const r = '#b5473a';
+  px(52, 22, r, 30, 1);
+  px(52, 39, r, 30, 1);
+  px(52, 22, r, 1, 18);
+  px(81, 22, r, 1, 18);
+  px(56, 26, r, 9, 4);
+  px(57, 30, r, 7, 1);
+  px(59, 31, r, 3, 1);
+  px(60, 32, r, 1, 4);
+  px(57, 36, r, 7, 1);
+  px(57, 26, '#e7a79c', 2, 1);
+  px(68, 28, r, 10, 1);
+  px(68, 33, r, 8, 1);
+  // Las dos flechas de «este lado arriba»
+  for (const x of [84, 89]) {
+    px(x + 1, 5, '#6e4b25', 1, 9);
+    px(x, 6, '#6e4b25', 3, 1);
+    px(x - 1, 7, '#6e4b25', 5, 1);
+  }
+  px(5, 6, '#6e4b25', 22, 1);
+  const tex = new CanvasTexture(c);
+  tex.magFilter = NearestFilter;
+  tex.minFilter = NearestFilter;
+  tex.colorSpace = SRGBColorSpace;
+  return tex;
+}
+
+/** El brillo cálido de la pieza recién sacada: un círculo difuso. */
+function brilloTextura() {
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 64;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(32, 32, 2, 32, 32, 31);
+  grad.addColorStop(0, 'rgba(255, 228, 160, 0.95)');
+  grad.addColorStop(0.45, 'rgba(255, 200, 110, 0.4)');
+  grad.addColorStop(1, 'rgba(255, 190, 90, 0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  const tex = new CanvasTexture(c);
+  tex.colorSpace = SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Monta la caja (oculta) en la escena. `sitio`: { x, z, ang } en el suelo; `geometryOf`, `mats` ([piel, brillo]), `tinted` y
+ * `own`: los de interior3d, para que tenga la misma piel, el mismo tinte de la hora y se libere al salir. `vista()`: { pos, target }
+ * del sillón; `fly`, `aim`, `invalidate`, `reduced`: los de la escena.
+ */
+export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, tinted, own, fly, aim, invalidate, reduced, home }) {
+  const raiz = new Group();
+  raiz.position.set(sitio.x, 0, sitio.z);
+  raiz.rotation.y = sitio.ang;
+  raiz.visible = false;
+  scene.add(raiz);
+  const malla = (boxes) => new Mesh(own('geometries', geometryOf(boxes)), mats);
+
+  // La sombra en el suelo
+  const sombra = new Mesh(own('geometries', new PlaneGeometry(W + 0.12, D + 0.12)), own('materials', new MeshBasicMaterial({ color: 0x1e120a, transparent: true, opacity: 0.32, depthWrite: false })));
+  sombra.rotation.x = -Math.PI / 2;
+  sombra.position.y = 0.004;
+  raiz.add(sombra);
+
+  // El cuerpo: fondo, cuatro paredes y, dentro, la sombra; la cinta que baja por los costados y la pestaña pegada de una esquina
+  const cuerpo = new Group();
+  raiz.add(cuerpo);
+  cuerpo.add(
+    malla([
+      B(-W / 2, -D / 2, 0, W / 2, D / 2, T, KRAFT_OSC),
+      B(-W / 2, -D / 2, 0, W / 2, -D / 2 + T, H, KRAFT),
+      B(-W / 2, D / 2 - T, 0, W / 2, D / 2, H, KRAFT),
+      B(-W / 2, -D / 2 + T, 0, -W / 2 + T, D / 2 - T, H, KRAFT),
+      B(W / 2 - T, -D / 2 + T, 0, W / 2, D / 2 - T, H, KRAFT),
+      B(-W / 2 + T, -D / 2 + T, T, W / 2 - T, -D / 2 + T + 0.003, H - 0.004, DENTRO_LUZ),
+      B(-W / 2 + T, D / 2 - T - 0.003, T, W / 2 - T, D / 2 - T, H - 0.004, DENTRO),
+      B(-W / 2 + T, -D / 2 + T, T, -W / 2 + T + 0.003, D / 2 - T, H - 0.004, DENTRO),
+      B(W / 2 - T - 0.003, -D / 2 + T, T, W / 2 - T, D / 2 - T, H - 0.004, DENTRO),
+      B(-W / 2 + T, -D / 2 + T, T, W / 2 - T, D / 2 - T, T + 0.003, DENTRO),
+      B(-W / 2 - 0.004, -CINTA, H - 0.12, -W / 2, CINTA, H, CINTA_C),
+      B(-W / 2 - 0.005, -CINTA * 0.5, H - 0.12, -W / 2 - 0.004, -CINTA * 0.2, H, CINTA_LUZ),
+      B(W / 2, -CINTA, H - 0.12, W / 2 + 0.004, CINTA, H, CINTA_C),
+      B(W / 2 + 0.004, -CINTA * 0.5, H - 0.12, W / 2 + 0.005, -CINTA * 0.2, H, CINTA_LUZ),
+      B(W / 2 - 0.002, -D / 2 - 0.003, 0.012, W / 2 + 0.003, -D / 2 + 0.05, H - 0.012, KRAFT_OSC),
+    ]),
+  );
+  const frenteMat = tinted(new MeshBasicMaterial({ map: own('textures', frenteTextura()) }));
+  const frente = new Mesh(own('geometries', new PlaneGeometry(W - 0.01, H - 0.01)), frenteMat);
+  frente.position.set(0, H / 2, D / 2 + 0.0015);
+  cuerpo.add(frente);
+
+  // Las solapas grandes, cada una con su mitad de cinta y su brillo; las pequeñas de los lados, debajo
+  const solapa = (z, boxes) => {
+    const g = new Group();
+    g.position.set(0, H, z);
+    g.add(malla(boxes));
+    raiz.add(g);
+    return g;
+  };
+  const atras = solapa(-D / 2, [
+    B(-W / 2, 0, 0, W / 2, L, T, KRAFT),
+    B(-W / 2 - 0.003, L - CINTA, T, W / 2 + 0.003, L, T + 0.004, CINTA_C),
+    B(-W / 2 - 0.003, L - CINTA * 0.62, T + 0.004, W / 2 + 0.003, L - CINTA * 0.42, T + 0.0046, CINTA_LUZ),
+  ]);
+  const delante = solapa(D / 2, [
+    B(-W / 2, -L, 0, W / 2, 0, T, KRAFT),
+    B(-W / 2 - 0.003, -L, T, W / 2 + 0.003, -L + CINTA, T + 0.004, CINTA_C),
+    B(-W / 2 - 0.003, -L + CINTA * 0.58, T + 0.004, W / 2 + 0.003, -L + CINTA * 0.78, T + 0.0046, CINTA_LUZ),
+  ]);
+  const lado = (x, boxes) => {
+    const g = new Group();
+    g.position.set(x, H, 0);
+    g.add(malla(boxes));
+    raiz.add(g);
+    return g;
+  };
+  const izq = lado(-W / 2 + T, [B(0, -L + T + 0.01, -T, W * 0.3, L - T - 0.01, 0, KRAFT_OSC)]);
+  const der = lado(W / 2 - T, [B(-W * 0.3, -L + T + 0.01, -T, 0, L - T - 0.01, 0, KRAFT_OSC)]);
+
+  // La raja que va dejando el cúter, de izquierda a derecha
+  const raja = malla([B(0, -0.004, H + T + 0.0042, W, 0.004, H + T + 0.0056, RAJA)]);
+  raja.position.x = -W / 2;
+  raiz.add(raja);
+
+  // El cúter: mango amarillo con su estría y la hoja; la punta en el origen
+  const cuter = new Group();
+  cuter.add(
+    malla([
+      B(-0.17, -0.018, 0.012, -0.03, 0.018, 0.042, MANGO),
+      B(-0.15, -0.0185, 0.022, -0.05, 0.0185, 0.03, MANGO_OSC),
+      B(-0.04, -0.016, 0.014, -0.02, 0.016, 0.04, [120, 124, 132]),
+      B(-0.022, -0.004, 0.0, 0.012, 0.004, 0.026, HOJA),
+    ]),
+  );
+  raiz.add(cuter);
+
+  // El paquete de papel de seda: la base, dos hojas que se abren y el cordel con su lacre
+  const paquete = new Group();
+  paquete.position.set(0, T, 0);
+  raiz.add(paquete);
+  paquete.add(
+    malla([
+      B(-PAQ.w / 2, -PAQ.d / 2, 0, PAQ.w / 2, PAQ.d / 2, PAQ.h, SEDA),
+      B(-PAQ.w / 2 + 0.03, -PAQ.d / 2 - 0.001, 0.02, -PAQ.w / 2 + 0.06, PAQ.d / 2 + 0.001, PAQ.h - 0.01, SEDA_OSC),
+      B(PAQ.w / 2 - 0.07, -PAQ.d / 2 - 0.001, 0.03, PAQ.w / 2 - 0.05, PAQ.d / 2 + 0.001, PAQ.h - 0.02, SEDA_OSC),
+    ]),
+  );
+  const hoja = (x, boxes) => {
+    const g = new Group();
+    g.position.set(x, PAQ.h, 0);
+    g.add(malla(boxes));
+    paquete.add(g);
+    return g;
+  };
+  const hojaI = hoja(-PAQ.w / 2, [B(0, -PAQ.d / 2 - 0.006, 0, PAQ.w / 2 + 0.014, PAQ.d / 2 + 0.006, 0.012, SEDA), B(0.05, -PAQ.d / 2 - 0.007, 0.004, 0.08, PAQ.d / 2 + 0.007, 0.012, SEDA_OSC)]);
+  const hojaD = hoja(PAQ.w / 2, [B(-PAQ.w / 2 - 0.014, -PAQ.d / 2 - 0.006, 0.002, 0, PAQ.d / 2 + 0.006, 0.015, SEDA), B(-0.1, -PAQ.d / 2 - 0.007, 0.006, -0.07, PAQ.d / 2 + 0.007, 0.015, SEDA_OSC)]);
+  const nudo = new Group();
+  nudo.position.set(0, PAQ.h + 0.016, 0);
+  nudo.add(
+    malla([
+      B(-PAQ.w / 2 - 0.004, -0.006, 0, PAQ.w / 2 + 0.004, 0.006, 0.005, CORDEL),
+      B(-0.006, -PAQ.d / 2 - 0.004, 0, 0.006, PAQ.d / 2 + 0.004, 0.005, CORDEL),
+      B(-0.024, -0.024, 0.005, 0.024, 0.024, 0.018, LACRE),
+      B(-0.01, -0.016, 0.018, 0.006, -0.004, 0.02, LACRE_LUZ),
+    ]),
+  );
+  paquete.add(nudo);
+
+  // La viruta: hebras cortas, una sola malla con una instancia por hebra
+  const virutaMat = tinted(new MeshBasicMaterial({ color: 0xffffff }));
+  const viruta = new InstancedMesh(own('geometries', new BoxGeometry(0.06, 0.012, 0.018)), virutaMat, HEBRAS);
+  raiz.add(viruta);
+  const hebras = [];
+  {
+    const azar = azarDe(11);
+    const color = new Color();
+    for (let i = 0; i < HEBRAS; i += 1) {
+      const x = (azar() - 0.5) * (W - 2 * T - 0.06);
+      const z = (azar() - 0.5) * (D - 2 * T - 0.06);
+      const encima = Math.abs(x) < PAQ.w / 2 + 0.02 && Math.abs(z) < PAQ.d / 2 + 0.02;
+      const base = encima ? T + PAQ.h + 0.03 : T + 0.012;
+      const y = base + Math.sqrt(azar()) * (H - 0.012 - base);
+      hebras.push({ casa: new Vector3(x, y, z), p: new Vector3(x, y, z), v: new Vector3(), r: new Euler(azar() * 3, azar() * 6.3, azar() * 3), giro: (azar() - 0.5) * 18, estado: 'caja', encima });
+      const [r, g, b] = VIRUTA[Math.floor(azar() * VIRUTA.length)];
+      viruta.setColorAt(i, color.setRGB(r / 255, g / 255, b / 255, SRGBColorSpace));
+    }
+  }
+  const m4 = new Matrix4();
+  const q = new Quaternion();
+  const uno = new Vector3(1, 1, 1);
+  const ponerHebras = () => {
+    hebras.forEach((h, i) => viruta.setMatrixAt(i, m4.compose(h.p, q.setFromEuler(h.r), uno)));
+    viruta.instanceMatrix.needsUpdate = true;
+  };
+
+  // La pieza, su brillo y unas chispas; se rehacen con cada caja
+  const brilloMat = own('materials', new SpriteMaterial({ map: own('textures', brilloTextura()), transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0 }));
+  const brillo = new Sprite(brilloMat);
+  brillo.visible = false;
+  scene.add(brillo);
+  const chispaGeo = own('geometries', new BoxGeometry(0.016, 0.016, 0.016));
+  const chispaMat = own('materials', new MeshBasicMaterial({ color: 0xffe6a0 }));
+  const chispas = Array.from({ length: 7 }, (_, i) => {
+    const m = new Mesh(chispaGeo, chispaMat);
+    m.visible = false;
+    m.userData.fase = (i / 7) * Math.PI * 2;
+    scene.add(m);
+    return m;
+  });
+  const eje = new Group(); // gira la pieza sobre su centro
+  scene.add(eje);
+  let pieza = null; // { mesh, centro (local, celdas), lado, final: { pos, escala } | null }
+
+  // ── Estado ──
+  let st = null;
+  let rafId = 0;
+  let saltoTimer = 0;
+  let mostrada = false;
+  let tocada = null;
+
+  function reiniciar() {
+    st = {
+      etapa: 'cerrada',
+      corte: 0,
+      auto: false,
+      atras: 0,
+      delante: 0,
+      lados: 0,
+      objAtras: 0,
+      objDelante: 0,
+      objLados: 0,
+      tiro: 0,
+      objTiro: 0,
+      fuera: 0,
+      abierto: 0,
+      flota: 0,
+      toque: null,
+      ultimoSonido: 0,
+      t: 0,
+    };
+    for (const h of hebras) {
+      h.p.copy(h.casa);
+      h.v.set(0, 0, 0);
+      h.estado = 'caja';
+    }
+    ponerHebras();
+    quitarPieza();
+    ponerTodo();
+  }
+
+  function quitarPieza() {
+    if (pieza) {
+      eje.remove(pieza.mesh);
+      pieza.mesh.geometry.dispose();
+      pieza = null;
+    }
+    brillo.visible = false;
+    for (const c of chispas) c.visible = false;
+  }
+
+  /** Pone cada parte donde dice el estado. */
+  function ponerTodo() {
+    const s = st;
+    atras.rotation.x = -s.atras * Math.PI;
+    delante.rotation.x = s.delante * Math.PI;
+    izq.rotation.z = s.lados * Math.PI * 0.62;
+    der.rotation.z = -s.lados * Math.PI * 0.62;
+    const cerrada = s.atras < 0.01 && s.delante < 0.01;
+    raja.visible = cerrada && s.corte > 0.005;
+    raja.scale.x = Math.max(0.001, s.corte);
+    // El cúter: corre por la junta mientras corta; después, tumbado en el suelo junto a la caja
+    if (s.etapa === 'cerrada' || s.etapa === 'cinta') {
+      cuter.visible = s.etapa === 'cinta';
+      cuter.position.set(-W / 2 + s.corte * W, H + T + 0.005, 0);
+      cuter.rotation.set(0, 0, -0.42);
+    } else {
+      cuter.visible = true;
+      cuter.position.set(W / 2 + 0.16, 0.002, D / 2 - 0.02);
+      cuter.rotation.set(0, 0.5, 0);
+    }
+    // El paquete sube con el dedo y, sacado, se queda encima de la caja
+    const sube = s.fuera > 0 ? 0.14 + suave(s.fuera) * 0.16 : s.tiro * 0.12;
+    paquete.position.y = T + sube;
+    hojaI.rotation.z = s.abierto * Math.PI * 0.78;
+    hojaD.rotation.z = -s.abierto * Math.PI * 0.78;
+    nudo.visible = s.abierto < 0.35;
+    nudo.position.y = PAQ.h + 0.016 + s.abierto * 0.12;
+    nudo.scale.setScalar(Math.max(0.001, 1 - s.abierto * 2.4));
+  }
+
+  // ── Dónde cae cada cosa en la pantalla ──
+  const enMundo = (local) => raiz.localToWorld(local.clone());
+  function pantalla(world) {
+    aim();
+    camera.updateMatrixWorld();
+    const p = world.clone().project(camera);
+    const r = container.getBoundingClientRect();
+    return { x: ((p.x + 1) / 2) * r.width, y: ((1 - p.y) / 2) * r.height, delante: p.z < 1 };
+  }
+  const local = (x, y, z) => pantalla(enMundo(new Vector3(x, y, z)));
+  const centroSolapa = (g, signo) => enMundo(new Vector3(0, 0.004, signo * L * 0.5).applyEuler(g.rotation).add(g.position));
+  const puntos = () => ({
+    cinta: [local(-W / 2, H + T, 0), local(W / 2, H + T, 0)],
+    cuter: local(-W / 2 + st.corte * W, H + T, 0),
+    atras: pantalla(centroSolapa(atras, 1)),
+    delante: pantalla(centroSolapa(delante, -1)),
+    viruta: local(0, H * 0.8, 0),
+    paquete: local(0, paquete.position.y + PAQ.h, 0),
+  });
+
+  /**
+   * El cuadro de la cámara para abrirla: desde dentro de la habitación (la caja tiene la pared detrás y la etiqueta de FRÁGIL
+   * hacia ti), de arriba y un poco de tres cuartos hacia el lado del sillón, con la caja por encima del centro (abajo van el
+   * paso y la hoja). Nunca desde el lado de la puerta, que tiene su marco.
+   */
+  function vistaDeApertura() {
+    raiz.updateMatrixWorld(true);
+    const casa = raiz.worldToLocal(home.pos.clone());
+    const lado = Math.sign(casa.x || 1) * 0.2;
+    return { pos: enMundo(new Vector3(lado * 1.2, H * 0.5 + 1.16, 0.98)), target: enMundo(new Vector3(0, H * 0.5 - 0.22, 0.05)) };
+  }
+
+  // ── El bucle: solo corre mientras hay algo que se mueve ──
+  let ultimo = 0;
+  function bucle(now) {
+    rafId = 0;
+    const dt = Math.min(0.05, ultimo ? (now - ultimo) / 1000 : 0.016);
+    ultimo = now;
+    const seguir = paso(dt);
+    ponerTodo();
+    invalidate();
+    if (seguir) rafId = requestAnimationFrame(bucle);
+    else ultimo = 0;
+  }
+  const animar = () => {
+    if (!rafId) rafId = requestAnimationFrame(bucle);
+  };
+  const acercar = (actual, objetivo, dt, vel = 5) => {
+    if (reduced()) return objetivo;
+    const d = objetivo - actual;
+    if (Math.abs(d) < 0.004) return objetivo;
+    return actual + d * Math.min(1, dt * vel) + Math.sign(d) * Math.min(Math.abs(d), dt * 0.4);
+  };
+
+  function paso(dt) {
+    const s = st;
+    if (!s) return false;
+    s.t += dt;
+    let mueve = false;
+    // El cúter que corre solo
+    if (s.auto && s.etapa === 'cinta') {
+      s.corte = Math.min(1, s.corte + (reduced() ? 1 : dt * 1.5));
+      sonar('rasga', s.corte, 70);
+      if (s.corte >= 1) cortada();
+      mueve = true;
+    }
+    for (const [k, obj] of [
+      ['atras', 'objAtras'],
+      ['delante', 'objDelante'],
+      ['lados', 'objLados'],
+      ['tiro', 'objTiro'],
+    ]) {
+      if (s[k] !== s[obj]) {
+        s[k] = acercar(s[k], s[obj], dt, k === 'lados' ? 7 : 5);
+        mueve = true;
+      }
+    }
+    // Abiertas las dos grandes, las pequeñas de los lados saltan detrás
+    if (s.etapa === 'solapas' && s.atras > 0.9 && s.delante > 0.9 && s.objLados === 0) {
+      s.objLados = 1;
+      sonar('solapa', 0.6);
+    }
+    if (s.etapa === 'solapas' && s.lados > 0.95) pasar('viruta');
+    // La viruta que vuela cae al suelo, fuera de la caja
+    for (const h of hebras) {
+      if (h.estado !== 'vuela') continue;
+      mueve = true;
+      h.v.y -= 5.2 * dt;
+      h.p.addScaledVector(h.v, dt);
+      h.r.x += h.giro * dt;
+      h.r.z += h.giro * 0.6 * dt;
+      const fuera = Math.abs(h.p.x) > W / 2 + 0.01 || Math.abs(h.p.z) > D / 2 + 0.01;
+      if (h.v.y < 0 && fuera && h.p.y <= 0.008) {
+        h.p.y = 0.006 + Math.random() * 0.006;
+        h.r.set(Math.PI / 2 + (Math.random() - 0.5) * 0.4, Math.random() * 6.3, 0);
+        h.estado = 'suelo';
+      } else if (h.v.y < 0 && !fuera && h.p.y <= T + 0.01) {
+        // La que se ha quedado dentro vuelve a salir
+        h.v.set(Math.sign(h.p.x || 1) * 1.1, 1.6, Math.sign(h.p.z || 1) * 0.5);
+      }
+    }
+    if (mueve || s.etapa === 'viruta') ponerHebras();
+    // Sacado: el paquete sube, se abre y sale la pieza flotando
+    if (s.etapa === 'sacando') {
+      s.fuera = Math.min(1, s.fuera + (reduced() ? 1 : dt * 2.4));
+      if (s.fuera >= 1) {
+        s.abierto = Math.min(1, s.abierto + (reduced() ? 1 : dt * 2.2));
+        if (s.abierto >= 0.3 && !s.sonoPieza) {
+          s.sonoPieza = true;
+          sonar('pieza');
+        }
+        if (s.abierto >= 1) s.flota = Math.min(1, s.flota + (reduced() ? 1 : dt * 1.6));
+      }
+      if (s.flota >= 1) pasar('pieza');
+      mueve = true;
+    }
+    if (pieza && (s.etapa === 'sacando' || s.etapa === 'pieza') && !s.volando) {
+      colocarFlotando(s.flota, s.t);
+      mueve = mueve || !reduced();
+    }
+    return mueve || Boolean(s.auto) || (s.etapa === 'pieza' && !reduced());
+  }
+
+  /** La pieza sale del paquete y se queda flotando encima de la caja, girando despacio, con su brillo y sus chispas. */
+  function puntoFlotando() {
+    return enMundo(new Vector3(0, H + 0.36, 0));
+  }
+  function colocarFlotando(f, t) {
+    const arriba = puntoFlotando();
+    const desde = enMundo(new Vector3(0, paquete.position.y + PAQ.h * 0.5, 0));
+    const e = suave(f);
+    const quieto = reduced();
+    eje.position.copy(desde).lerp(arriba, e);
+    if (!quieto) eje.position.y += Math.sin(t * 2.1) * 0.012 * e;
+    eje.scale.setScalar(pieza.lado * (0.25 + 0.75 * e));
+    eje.rotation.set(0, quieto ? 0.5 : 0.5 + t * 0.7, 0);
+    brillo.visible = e > 0.05;
+    brillo.position.copy(eje.position);
+    brillo.scale.setScalar(0.46 + 0.1 * e + (quieto ? 0 : Math.sin(t * 3) * 0.02));
+    brilloMat.opacity = 0.5 * e;
+    chispas.forEach((c, i) => {
+      c.visible = e > 0.3;
+      const a = c.userData.fase + (quieto ? 0 : t * 1.3);
+      c.position.set(eje.position.x + Math.cos(a) * 0.2, eje.position.y + Math.sin(a * 2 + i) * 0.06, eje.position.z + Math.sin(a) * 0.2);
+    });
+  }
+
+  // ── Los pasos ──
+  let alEtapa = () => {};
+  let alSonido = () => {};
+  function sonar(nombre, dato, cada = 0) {
+    if (cada && performance.now() - st.ultimoSonido < cada) return;
+    st.ultimoSonido = performance.now();
+    alSonido(nombre, dato);
+  }
+  function pasar(etapa) {
+    if (st.etapa === etapa) return;
+    st.etapa = etapa;
+    alEtapa(etapa);
+    animar();
+  }
+  function cortada() {
+    st.auto = false;
+    st.corte = 1;
+    sonar('cinta');
+    pasar('solapas');
+  }
+  function abrirSolapa(cual) {
+    const s = st;
+    if (cual === 'atras' && s.objAtras === 0) s.objAtras = 1.14;
+    else if (cual === 'delante' && s.objDelante === 0) s.objDelante = 1.1;
+    else return;
+    sonar('solapa');
+    animar();
+  }
+  /** La viruta que hay cerca de (x, y) en la pantalla sale volando hacia fuera; con `n`, las n más cercanas. */
+  function soplar(x, y, radio = 34, n = 0) {
+    const s = st;
+    const candidatas = hebras
+      .map((h) => ({ h, p: pantalla(enMundo(h.p)) }))
+      .filter(({ h }) => h.estado === 'caja')
+      .map((c) => ({ ...c, d: Math.hypot(c.p.x - x, c.p.y - y) }))
+      .sort((a, b) => a.d - b.d);
+    const elegidas = n ? candidatas.slice(0, n) : candidatas.filter((c) => c.d < radio);
+    for (const { h } of elegidas) {
+      if (reduced()) {
+        const a = Math.random() * Math.PI * 2;
+        h.p.set(Math.cos(a) * (W / 2 + 0.1 + Math.random() * 0.25), 0.008, Math.sin(a) * (D / 2 + 0.1 + Math.random() * 0.2));
+        h.r.set(Math.PI / 2, Math.random() * 6.3, 0);
+        h.estado = 'suelo';
+        continue;
+      }
+      const fuera = new Vector3(h.p.x, 0, h.p.z);
+      if (fuera.lengthSq() < 1e-4) fuera.set(Math.random() - 0.5, 0, Math.random() - 0.5);
+      fuera.normalize().multiplyScalar(0.75 + Math.random() * 0.6);
+      h.v.set(fuera.x, 1.5 + Math.random() * 0.9, fuera.z);
+      h.estado = 'vuela';
+    }
+    if (elegidas.length) sonar('viruta', undefined, 70);
+    // Casi todo fuera: lo que queda se aparta solo
+    const quedan = hebras.filter((h) => h.estado === 'caja').length;
+    if (s.etapa === 'viruta' && quedan <= HEBRAS * 0.3) {
+      for (const h of hebras) {
+        if (h.estado !== 'caja') continue;
+        const fuera = new Vector3(h.p.x || 0.01, 0, h.p.z || 0.01).normalize().multiplyScalar(0.7 + Math.random() * 0.5);
+        h.v.set(fuera.x, 1.2 + Math.random() * 0.6, fuera.z);
+        h.estado = reduced() ? 'suelo' : 'vuela';
+        if (reduced()) h.p.set(fuera.x * 0.6, 0.008, fuera.z * 0.6);
+      }
+      pasar('sacar');
+    }
+    animar();
+  }
+  function sacar() {
+    if (st.etapa !== 'sacar') return;
+    st.objTiro = 0;
+    st.tiro = 0;
+    sonar('seda');
+    pasar('sacando');
+  }
+
+  // ── El dedo (px dentro del contenedor) ──
+  function gesto(tipo, x, y) {
+    const s = st;
+    if (!s || s.volando) return;
+    if (tipo === 'down') {
+      s.toque = { x0: x, y0: y, x, y, t0: performance.now(), movido: false, que: null };
+      const p = puntos();
+      if (s.etapa === 'solapas') {
+        const da = s.objAtras ? Infinity : Math.hypot(p.atras.x - x, p.atras.y - y);
+        const dd = s.objDelante ? Infinity : Math.hypot(p.delante.x - x, p.delante.y - y);
+        s.toque.que = da <= dd ? 'atras' : 'delante';
+      }
+      if (s.etapa === 'sacar' && Math.hypot(p.paquete.x - x, p.paquete.y - y) < 90) s.toque.que = 'paquete';
+      if (s.etapa === 'viruta') soplar(x, y);
+      return;
+    }
+    const t = s.toque;
+    if (!t) return;
+    if (tipo === 'move') {
+      t.x = x;
+      t.y = y;
+      if (Math.hypot(x - t.x0, y - t.y0) > 8) t.movido = true;
+      if (s.etapa === 'cinta' && !s.auto) {
+        const [a, b] = puntos().cinta;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const l2 = dx * dx + dy * dy || 1;
+        const u = ((x - a.x) * dx + (y - a.y) * dy) / l2;
+        const lejos = Math.abs((x - a.x) * dy - (y - a.y) * dx) / Math.sqrt(l2);
+        // Por la cinta (con margen para el dedo) y sin saltos: el cúter sigue al dedo desde donde está
+        if (lejos < 46 && u > s.corte && u - s.corte < 0.35) {
+          const antes = s.corte;
+          s.corte = Math.min(1, u);
+          if (Math.floor(s.corte * 20) !== Math.floor(antes * 20)) sonar('rasga', s.corte);
+          if (s.corte >= 0.96) cortada();
+          animar();
+        }
+      } else if (s.etapa === 'solapas' && t.que && t.movido) {
+        abrirSolapa(t.que);
+        t.que = null;
+      } else if (s.etapa === 'viruta') {
+        soplar(x, y);
+      } else if (s.etapa === 'sacar' && t.que === 'paquete') {
+        s.objTiro = Math.max(0, Math.min(1, (t.y0 - y) / 120));
+        s.tiro = s.objTiro;
+        if (s.objTiro >= 0.85) sacar();
+        animar();
+      }
+      return;
+    }
+    // Al soltar: un toque sin arrastrar hace el paso solo
+    s.toque = null;
+    const toque = !t.movido && performance.now() - t.t0 < 500;
+    if (toque) auto(t.x, t.y, t.que);
+    else if (s.etapa === 'sacar') {
+      if (s.tiro > 0.45) sacar();
+      else {
+        s.objTiro = 0;
+        animar();
+      }
+    }
+  }
+  /** Lo que hace un toque (o Intro) en cada paso. */
+  function auto(x = null, y = null, que = null) {
+    const s = st;
+    if (!s) return;
+    if (s.etapa === 'cinta') {
+      s.auto = true;
+      animar();
+    } else if (s.etapa === 'solapas') abrirSolapa(que ?? (s.objAtras ? 'delante' : 'atras'));
+    else if (s.etapa === 'viruta') {
+      const p = puntos().viruta;
+      soplar(x ?? p.x, y ?? p.y, 0, Math.ceil(HEBRAS / 3));
+    } else if (s.etapa === 'sacar') sacar();
+  }
+
+  /** La «!» de lo siguiente: dónde va en la pantalla. */
+  function aviso() {
+    if (!st || st.volando) return null;
+    const p = puntos();
+    if (st.etapa === 'cinta') return st.auto ? null : p.cuter;
+    if (st.etapa === 'solapas') return st.objAtras === 0 ? p.atras : st.objDelante === 0 ? p.delante : null;
+    if (st.etapa === 'viruta') return p.viruta;
+    if (st.etapa === 'sacar') return p.paquete;
+    return null;
+  }
+
+  // ── En el suelo: dos golpecitos de vez en cuando, como si algo se moviera dentro ──
+  function saltar() {
+    clearTimeout(saltoTimer);
+    if (!mostrada || reduced() || (st && st.etapa !== 'cerrada')) return;
+    saltoTimer = setTimeout(() => {
+      const t0 = performance.now();
+      const paso1 = (now) => {
+        const t = (now - t0) / 420;
+        if (!mostrada || (st && st.etapa !== 'cerrada')) return;
+        const golpe = t < 0.5 ? Math.sin((t / 0.5) * Math.PI) : t < 1 ? Math.sin(((t - 0.5) / 0.5) * Math.PI) * 0.6 : 0;
+        raiz.position.y = golpe * 0.025;
+        raiz.rotation.z = golpe * 0.04;
+        invalidate();
+        if (t < 1) requestAnimationFrame(paso1);
+        else {
+          raiz.position.y = 0;
+          raiz.rotation.z = 0;
+          invalidate();
+          saltar();
+        }
+      };
+      requestAnimationFrame(paso1);
+    }, 3200);
+  }
+
+  reiniciar();
+
+  return {
+    raiz,
+    /** En el suelo (cerrada) o fuera. */
+    mostrar(on) {
+      mostrada = Boolean(on);
+      if (st?.etapa === 'cerrada') raiz.visible = mostrada;
+      invalidate();
+      saltar();
+    },
+    visible: () => raiz.visible,
+    /** Lo de tocar: si el rayo da en la caja, a qué distancia. */
+    distancia(ray) {
+      if (!raiz.visible || st?.etapa !== 'cerrada') return null;
+      const hits = ray.intersectObject(cuerpo, true);
+      const tapa = ray.intersectObjects([atras, delante], true);
+      const d = Math.min(hits[0]?.distance ?? Infinity, tapa[0]?.distance ?? Infinity);
+      return Number.isFinite(d) ? d : null;
+    },
+    alTocar(fn) {
+      tocada = fn;
+    },
+    tocar: () => tocada?.(),
+    /** Encima de la caja (para su etiqueta), en px del contenedor. */
+    ancla() {
+      const p = local(0, H + 0.1, 0);
+      const r = container.getBoundingClientRect();
+      return { ...p, dentro: p.delante && p.x > 0 && p.x < r.width && p.y > 0 && p.y < r.height, width: r.width, height: r.height };
+    },
+    /**
+     * Abrirla: la cámara baja hasta ella. `pieza`: { geometry, mats, centro (Vector3 local), lado (la escala para enseñarla) y
+     * final ({ pos, escala, vista } en el mundo, o null si no tiene sitio) }.
+     */
+    async abrir({ pieza: nueva, onEtapa, onSonido }) {
+      reiniciar();
+      alEtapa = onEtapa ?? (() => {});
+      alSonido = onSonido ?? (() => {});
+      raiz.visible = true;
+      clearTimeout(saltoTimer);
+      raiz.position.y = 0;
+      raiz.rotation.z = 0;
+      if (nueva) {
+        const mesh = new Mesh(nueva.geometry, nueva.mats);
+        mesh.position.copy(nueva.centro).multiplyScalar(-1);
+        eje.add(mesh);
+        pieza = { mesh, ...nueva };
+        eje.scale.setScalar(0.001);
+      }
+      await fly(vistaDeApertura(), 900);
+      st.etapa = 'cinta';
+      ponerTodo();
+      alEtapa('cinta');
+      invalidate();
+    },
+    gesto,
+    auto: () => auto(),
+    aviso,
+    puntos: () => {
+      const r = container.getBoundingClientRect();
+      const p = puntos();
+      const c = (v) => ({ x: v.x + r.left, y: v.y + r.top });
+      return { etapa: st.etapa, cinta: p.cinta.map(c), cuter: c(p.cuter), atras: c(p.atras), delante: c(p.delante), viruta: c(p.viruta), paquete: c(p.paquete) };
+    },
+    /**
+     * La pieza vuela a su sitio mientras la cámara la sigue, y encaja: resuelve con dónde ha encajado en la pantalla (o null sin
+     * sitio: entonces se encoge y se va a la balda).
+     */
+    async colocar() {
+      const s = st;
+      if (!pieza || s.etapa !== 'pieza') return null;
+      s.volando = true;
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+      const desde = eje.position.clone();
+      const escala0 = eje.scale.x;
+      const giro0 = eje.rotation.y % (Math.PI * 2);
+      const final = pieza.final;
+      const destino = final ? final.pos.clone().add(pieza.centro.clone().multiplyScalar(final.escala)) : desde.clone().add(new Vector3(0, 0.25, 0));
+      const escala1 = final ? final.escala : 0.001;
+      const ms = reduced() ? 0 : final ? 1250 : 650;
+      const v0 = vistaDeApertura();
+      if (!final && !reduced()) sonar('seda');
+      await new Promise((resolve) => {
+        const t0 = performance.now();
+        const vuela = (now) => {
+          const t = ms ? Math.min(1, (now - t0) / ms) : 1;
+          const e = suave(t);
+          eje.position.copy(desde).lerp(destino, e);
+          eje.position.y += Math.sin(Math.PI * t) * (final ? 0.45 : 0.08);
+          eje.scale.setScalar(escala0 + (escala1 - escala0) * e);
+          // Gira hasta quedar derecha, como va en su sitio
+          eje.rotation.y = giro0 * (1 - e);
+          brillo.position.copy(eje.position);
+          brilloMat.opacity = 0.5 * (1 - e * 0.7);
+          if (final) {
+            // La cámara va detrás de la pieza: la mira por el aire y, al llegar, mira su sitio
+            const pos = v0.pos.clone().lerp(final.vista.pos, e);
+            pos.y += Math.sin(Math.PI * t) * 0.35;
+            fly({ pos, target: eje.position.clone().lerp(final.vista.target, e * e) }, 0, true);
+          }
+          brillo.scale.setScalar(Math.max(0.2, 0.5 * (final ? 1 : 1 - e)));
+          chispas.forEach((c, i) => {
+            const a = c.userData.fase + now / 700;
+            c.position.set(eje.position.x + Math.cos(a) * 0.16 * (1 - e * 0.5), eje.position.y + Math.sin(a * 2 + i) * 0.05, eje.position.z + Math.sin(a) * 0.16 * (1 - e * 0.5));
+          });
+          invalidate();
+          if (t < 1) requestAnimationFrame(vuela);
+          else resolve();
+        };
+        requestAnimationFrame(vuela);
+      });
+      if (final) fly(final.vista, 0, true);
+      // Encaja: la pieza que volaba se va y la miniatura (o la vitrina) la enseña ya montada
+      eje.visible = false;
+      brillo.visible = false;
+      for (const c of chispas) c.visible = false;
+      raiz.visible = false;
+      invalidate();
+      if (!final) return null;
+      aim();
+      camera.updateMatrixWorld();
+      return pantalla(destino);
+    },
+    /** Vuelve la cámara al sillón y deja la caja cerrada para la siguiente (si la hay). */
+    async terminar() {
+      reiniciar();
+      eje.visible = true;
+      raiz.visible = mostrada;
+      await fly(null, 800);
+      saltar();
+    },
+    /** Cerrada a medias (la × o Atrás): vuelve a quedar cerrada en el suelo. */
+    async cerrar() {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+      reiniciar();
+      raiz.visible = mostrada;
+      await fly(null, 700);
+      saltar();
+    },
+    etapa: () => st?.etapa ?? null,
+    destroy() {
+      cancelAnimationFrame(rafId);
+      clearTimeout(saltoTimer);
+      quitarPieza();
+    },
+  };
+}

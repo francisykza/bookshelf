@@ -34,7 +34,8 @@ describe('piso_visita', () => {
   it('una vecina se ve; alguien de otro edificio, solo si le sigues; nunca devuelve su biblioteca', async () => {
     const vecina = await ver(A, B);
     expect(vecina.user_id).toBe(B);
-    expect(Object.keys(vecina).sort()).toEqual(['alias', 'avatar_id', 'layout', 'puerta', 'user_id']);
+    // 1.172: y cuántas piezas de las miniaturas lleva (sus vitrinas las enseñan)
+    expect(Object.keys(vecina).sort()).toEqual(['alias', 'avatar_id', 'layout', 'miniaturas', 'puerta', 'user_id']);
     expect(await ver(A, C)).toBeNull();
     await as(db, A, (q) => q('insert into follows (followed) values ($1)', [C]));
     expect((await ver(A, C)).user_id).toBe(C);

@@ -8,7 +8,7 @@ import { DEFAULT_AVATAR, PRENDAS, ROPA_CASINO, ROPA_CHISTERAS, ROPA_ESTIBA, ROPA
 import { FIRMAS, catalogItem } from './catalog';
 import { rarezaOf } from './economy';
 import { normalizeInventory } from './inventory';
-import { esMiniatura, miniaturaActual, miniaturaAlDia, miniaturaDe, recordarMiniatura } from './miniatura';
+import { esMiniatura, miniaturaActual, miniaturaAlDia, miniaturasDe, PIEZAS_TOTALES, recordarMiniatura } from './miniatura';
 import { cumplirMision } from './misionesDia';
 import { publicarSaldo } from './saldo';
 import { empaquetar, leerPiso } from './retirados';
@@ -26,7 +26,7 @@ function inventario(data) {
   const inv = normalizeInventory(data);
   if (inv?.tienda) publicarSaldo(inv.tickets);
   // 1.171: la fase de la librería en miniatura que tienes (savePiso pone al día la que recuerde el piso)
-  if (inv) recordarMiniatura(miniaturaDe(inv));
+  if (inv) recordarMiniatura(miniaturasDe(inv));
   return inv;
 }
 
@@ -277,7 +277,7 @@ const normalizeArmario = (d) => ({
   nueva: PRENDAS.includes(d?.nueva) ? d.nueva : null,
   tickets: Number.isInteger(d?.tickets) && d.tickets > 0 ? d.tickets : 0,
   plumas: Number.isInteger(d?.plumas) && d.plumas >= 0 ? d.plumas : null,
-  piezas: Number.isInteger(d?.piezas) ? Math.max(0, Math.min(6, d.piezas)) : 0,
+  piezas: Number.isInteger(d?.piezas) ? Math.max(0, Math.min(PIEZAS_TOTALES, d.piezas)) : 0,
   pieza: esMiniatura(d?.pieza) ? d.pieza : null,
   inventario: d?.inventario ? inventario(d.inventario) : null,
 });

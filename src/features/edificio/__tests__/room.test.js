@@ -123,8 +123,21 @@ describe('El edificio del puerto · reglas del piso', () => {
     expect(starterRoom().items.length).toBeGreaterThan(5);
   });
 
+  it('1.175 · lo que se cuelga va en las cuatro paredes; la ventana, solo en las del fondo', () => {
+    const room = createRoom();
+    expect(check(room, { uid: 1, id: 'cuadro', pared: 'der', a: 7, tono: 0 }).ok).toBe(true);
+    expect(check(room, { uid: 1, id: 'cuadro', pared: 'frente', a: 0, tono: 0 }).ok).toBe(true);
+    expect(check(room, { uid: 1, id: 'cuadro', pared: 'techo', a: 0, tono: 0 }).reason).toBe('fuera');
+    expect(check(room, { uid: 1, id: 'ventana', pared: 'frente', a: 2, tono: 0 }).reason).toBe('al-fondo');
+    expect(check(room, { uid: 1, id: 'ventana', pared: 'izq', a: 2, tono: 0 }).ok).toBe(true);
+    // Lo de una pared no choca con lo de otra
+    const conCuadro = { ...room, items: [{ uid: 1, id: 'cuadro', pared: 'der', a: 3, tono: 0 }] };
+    expect(check(conCuadro, { uid: 2, id: 'cuadro', pared: 'frente', a: 3, tono: 0 }).ok).toBe(true);
+    expect(check(conCuadro, { uid: 2, id: 'cuadro', pared: 'der', a: 3, tono: 0 }).reason).toBe('choque');
+  });
+
   it('cada motivo tiene su frase', () => {
-    for (const r of ['fuera', 'apoyo', 'encima', 'lleno', 'sitio', 'gira', 'pared']) expect(reasonText(r)).toMatch(/\.$/);
+    for (const r of ['fuera', 'apoyo', 'encima', 'lleno', 'sitio', 'gira', 'pared', 'al-fondo']) expect(reasonText(r)).toMatch(/\.$/);
     expect(reasonText('choque', 'sofa')).toBe('Choca con: sofá.');
   });
 });

@@ -24,3 +24,59 @@ describe('la fase', () => {
     expect(miniaturaAlDia(room, null)).toBe(room);
   });
 });
+
+// 1.172 · Las miniaturas en cola (docs/qa/miniaturas-cola.md): cada una es su serie y se pone al día sin tocar las demás.
+describe('la cola', () => {
+  it('una fase por serie; la de la serie más avanzada en la cola es la reciente', async () => {
+    const { miniaturasDe, colaDe, faseDe, serieDe } = await import('../miniatura');
+    const inv = { copias: { 'libreria-miniatura': 1, 'casa-victoriana-miniatura-dos': 1, 'barco-botella-miniatura-uno': 0, sillon: 1 } };
+    expect(miniaturasDe(inv).sort()).toEqual(['casa-victoriana-miniatura-dos', 'libreria-miniatura']);
+    expect(miniaturaDe(inv)).toBe('casa-victoriana-miniatura-dos');
+    expect(faseDe('casa-victoriana-miniatura-dos')).toBe(2);
+    expect(serieDe('barco-botella-miniatura')).toBe('barco');
+    expect(faseDe('barco-botella-miniatura')).toBe(6);
+    expect(colaDe('barco-botella-miniatura-tres').acabada).toBe('acabado');
+  });
+  it('con una lista, cada fase vieja pasa a la de su serie y la librería acabada se queda', () => {
+    const room = {
+      items: [
+        { uid: 1, id: 'libreria-miniatura' },
+        { uid: 2, id: 'casa-victoriana-miniatura-uno' },
+      ],
+    };
+    const al = miniaturaAlDia(room, ['libreria-miniatura', 'casa-victoriana-miniatura-dos']);
+    expect(al.items[0]).toBe(room.items[0]);
+    expect(al.items[1].id).toBe('casa-victoriana-miniatura-dos');
+    expect(al.ocultos).toBeUndefined();
+    expect(miniaturaAlDia(room, ['barco-botella-miniatura-uno'])).toBe(room);
+  });
+});
+
+// 1.172 · Las vitrinas de las miniaturas: enseñan una fase por miniatura empezada, y las demás tapadas
+describe('las vitrinas', () => {
+  it('las piezas de una cuenta dicen qué fases enseñan sus vitrinas', async () => {
+    const { fasesDePiezas } = await import('../vitrinaMiniaturas');
+    expect(fasesDePiezas(0)).toEqual([]);
+    expect(fasesDePiezas(3)).toEqual(['libreria-miniatura-tres']);
+    expect(fasesDePiezas(6)).toEqual(['libreria-miniatura']);
+    expect(fasesDePiezas(8)).toEqual(['libreria-miniatura', 'casa-victoriana-miniatura-dos']);
+    expect(fasesDePiezas(18)).toEqual(['libreria-miniatura', 'casa-victoriana-miniatura', 'barco-botella-miniatura']);
+    expect(fasesDePiezas(undefined)).toEqual([]);
+    expect(fasesDePiezas(99)).toHaveLength(3);
+  });
+  it('en una visita enseñan las de quien te recibe, y al salir otra vez las tuyas; con más miniaturas, más dibujo', async () => {
+    const { SHAPES_VITRINAS, verVitrinaDe, enVitrina, fasesDePiezas } = await import('../vitrinaMiniaturas');
+    const { recordarMiniatura } = await import('../miniatura');
+    recordarMiniatura(['libreria-miniatura-dos']);
+    expect(enVitrina()).toEqual(['libreria-miniatura-dos']);
+    verVitrinaDe(fasesDePiezas(18));
+    expect(enVitrina()).toHaveLength(3);
+    const llena = SHAPES_VITRINAS['vitrina-miniaturas']([110, 70, 46]).length;
+    verVitrinaDe([]);
+    const vacia = SHAPES_VITRINAS['vitrina-miniaturas']([110, 70, 46]).length;
+    expect(llena).toBeGreaterThan(vacia + 100);
+    verVitrinaDe(null);
+    expect(enVitrina()).toEqual(['libreria-miniatura-dos']);
+    for (const f of Object.values(SHAPES_VITRINAS)) expect(f([110, 70, 46]).every((b) => b.b.length === 6 && b.b[2] >= 0)).toBe(true);
+  });
+});

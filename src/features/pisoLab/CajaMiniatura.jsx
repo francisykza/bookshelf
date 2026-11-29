@@ -1,0 +1,291 @@
+// 1.172 · La caja de cartón de cada pieza de miniatura (docs/qa/miniaturas-cola.md §7). Francisco, 29-11-2026: «Me gustaría que
+// todo el proceso de las miniaturas sea más artesanal, que puedas abrir una caja de cartón con la pieza dentro y se coloque en el
+// expositor o donde la tengas» y, al ver la primera versión, «la caja querría que se viese físicamente en 3D no como una imagen
+// plana». La caja es un objeto 3D de tu piso (caja3d.js, en el suelo junto a la puerta; paquetesMiniatura.js recuerda cuáles has
+// abierto). Al tocarla (o «Abrirlo» en el aviso de Libo), la cámara baja hasta ella y se abre ahí mismo con el dedo sobre la
+// escena, cada paso con su gesto, su objeto y su sonido (cajaSfx.js): el cúter por la cinta, las dos solapas, la viruta y el
+// paquete de papel de seda, del que sale la pieza flotando. Aquí solo va lo de encima: la banda con lo que es, la «!» de lo
+// siguiente, qué hacer en cada paso y la hoja de instrucciones. Al colocarla, la pieza vuela hasta donde la tienes (la miniatura
+// colocada o, si no, tu vitrina) y encaja: la miniatura cambia delante de ti, sin volver a montar la habitación. Un toque sin
+// arrastrar (o Intro) hace cada paso solo; con movimiento reducido, todo es directo.
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useAtras } from '../../hooks/useAtras';
+import { COLA, PIEZAS_MINIATURA, colaDe, idMiniatura } from '../edificio/miniatura';
+import { pasoDe } from '../edificio/paquetesMiniatura';
+import { renderThumb } from '../edificio/render';
+import { sonarCaja } from './cajaSfx';
+import './caja-miniatura.css';
+
+const MARGEN = 30;
+const ARRIBA = 76;
+const ABAJO = 180; // Libo y su moneda, en la esquina de abajo, y la barra del piso
+const reducido = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Lo que dice cada paso. */
+const PASO = {
+  cerrada: 'La caja, junto a la puerta…',
+  cinta: 'Desliza el cúter por la cinta',
+  solapas: 'Abre las dos solapas',
+  viruta: 'Aparta la viruta con el dedo',
+  sacar: 'Saca el paquete: tira hacia arriba',
+  sacando: 'Con cuidado…',
+  pieza: '',
+};
+
+/** Dibujo con píxeles enteros, para una <img> nítida. */
+const urlDe = (lienzo) => {
+  try {
+    return lienzo.toDataURL();
+  } catch {
+    return null;
+  }
+};
+
+/** La caja abierta a mano en la escena 3D: lo que va encima. `onColocar`, `onCerrar`, `destino`: dónde se va a colocar. */
+function AbrirCaja({ apiRef, caja, quedan, destino, primeraDeTodas, onColocar, onCerrar }) {
+  const [etapa, setEtapa] = useState('cerrada');
+  const avisoRef = useRef(null);
+  const capaRef = useRef(null);
+  const cola = colaDe(caja.id) ?? COLA[0];
+  const antes = idMiniatura(caja.fase - 1, caja.serie);
+  const modelo = useMemo(() => {
+    try {
+      return urlDe(renderThumb(caja.id, 0, 56, null, 22));
+    } catch {
+      return null;
+    }
+  }, [caja.id]);
+
+  // La cámara baja hasta la caja y empieza; la «!» sigue a lo siguiente que hay que tocar
+  useEffect(() => {
+    const api = apiRef.current;
+    let vivo = true;
+    api?.caja?.abrir({ id: caja.id, antes, destino }, { onEtapa: (e) => vivo && setEtapa(e), onSonido: (nombre, dato) => sonarCaja(nombre, dato) });
+    const poner = () => {
+      const el = avisoRef.current;
+      if (!el) return;
+      const p = apiRef.current?.caja?.aviso();
+      const r = apiRef.current?.canvas?.getBoundingClientRect?.();
+      el.hidden = !p || !r;
+      if (p && r) el.style.transform = `translate(${Math.round(r.left + p.x)}px, ${Math.round(r.top + p.y - 10)}px)`;
+    };
+    api?.onFrame(poner, 'caja-mesa');
+    return () => {
+      vivo = false;
+      api?.onFrame(null, 'caja-mesa');
+    };
+    // Una vez por caja
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const enEscena = (e) => {
+    const r = apiRef.current?.canvas?.getBoundingClientRect?.() ?? { left: 0, top: 0 };
+    return [e.clientX - r.left, e.clientY - r.top];
+  };
+  const alBajar = (e) => {
+    capaRef.current?.setPointerCapture?.(e.pointerId);
+    apiRef.current?.caja?.gesto('down', ...enEscena(e));
+  };
+  const alMover = (e) => apiRef.current?.caja?.gesto('move', ...enEscena(e));
+  const alSoltar = (e) => apiRef.current?.caja?.gesto('up', ...enEscena(e));
+  const alTeclado = (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    apiRef.current?.caja?.auto();
+  };
+
+  useAtras(true, onCerrar);
+  useEffect(() => {
+    const tecla = (e) => e.key === 'Escape' && onCerrar();
+    window.addEventListener('keydown', tecla);
+    return () => window.removeEventListener('keydown', tecla);
+  }, [onCerrar]);
+
+  const paso = pasoDe(caja.id);
+  const acabada = caja.fase >= PIEZAS_MINIATURA;
+  const ultima = acabada && cola === COLA[COLA.length - 1];
+  const boton = destino ? (destino.donde === 'sitio' ? 'Montarla en su sitio' : `Ponerla en ${destino.nombre}`) : 'Colocarla en Decorar';
+  const nota = destino
+    ? destino.donde === 'sitio'
+      ? 'Encaja en tu miniatura, ahí donde la tienes.'
+      : `Va a su balda, en ${destino.nombre}.`
+    : primeraDeTodas
+      ? 'La caja traía también una vitrina de cristal para enseñarlas: están las dos en tu balda de Decorar.'
+      : 'La tienes en tu balda de Decorar: ponla encima de una mesa o coloca una vitrina.';
+  const manos = etapa === 'cinta' || etapa === 'solapas' || etapa === 'viruta' || etapa === 'sacar';
+  return (
+    <section className="caja-mini__capa" role="dialog" aria-modal="true" aria-label="Un paquete del taller de Olmo" data-etapa={etapa} data-escape-local="open">
+      <header className="caja-mini__banda">
+        <img src="/assets/libo/plumas-48.webp" alt="" width={28} height={28} />
+        <div>
+          <p className="caja-mini__de">Del taller de Olmo · {quedan > 1 ? `${quedan} paquetes` : 'un paquete'}</p>
+          <p className="caja-mini__para">{cola.nombre.charAt(0).toUpperCase() + cola.nombre.slice(1)}</p>
+        </div>
+        <button type="button" className="caja-mini__x" onClick={onCerrar} aria-label="Cerrar (la caja te espera junto a la puerta)">
+          ×
+        </button>
+      </header>
+      <div
+        ref={capaRef}
+        className="caja-mini__toque"
+        tabIndex={0}
+        role="application"
+        aria-label={etapa === 'pieza' ? 'La caja, abierta' : `La caja. ${PASO[etapa]} (o pulsa Intro)`}
+        data-manos={manos ? 'si' : 'no'}
+        onPointerDown={alBajar}
+        onPointerMove={alMover}
+        onPointerUp={alSoltar}
+        onPointerCancel={alSoltar}
+        onKeyDown={alTeclado}
+      />
+      <span ref={avisoRef} className="caja-mini__exclamacion" aria-hidden="true" hidden />
+      {etapa !== 'pieza' ? (
+        <p className="caja-mini__paso" role="status">
+          {PASO[etapa]}
+        </p>
+      ) : (
+        <div className="caja-mini__pie">
+          <div className="caja-mini__ficha" role="status">
+            <div className="caja-mini__hoja" aria-hidden="true">
+              {modelo && <img src={modelo} alt="" width={56} height={56} />}
+              <span>
+                Paso {caja.fase}/{PIEZAS_MINIATURA}
+              </span>
+            </div>
+            <div className="caja-mini__texto">
+              <p className="caja-mini__num">
+                Pieza {caja.fase} de {PIEZAS_MINIATURA}
+              </p>
+              <h2>{paso}</h2>
+              <p>
+                {acabada ? `Con ella, tu ${cola.nombre} queda ${cola.acabada}.${ultima ? ' Ya tienes todas las miniaturas.' : ''} ` : ''}
+                {nota}
+              </p>
+            </div>
+          </div>
+          <button type="button" className="px-btn caja-mini__colocar" onClick={onColocar}>
+            {boton}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/**
+ * Las cajas de las piezas en tu piso. `apiRef`: la escena (su `caja`, onFrame, rehacer, canvas); `listo`: dibujada; `oculto`: con
+ * algo abierto encima; `cajas`: las que esperan (paquetesMiniatura.js); `abrir`: un número que, al cambiar, abre la primera (el
+ * botón de Libo); `destinoDe(caja)`: dónde va ({ uid, local, distancia, donde, nombre } o null); `alColocar(caja)`: la apunta
+ * como abierta y cambia la escena; `onDecorar`; `onHecho(caja)`: al acabar (Libo lo celebra).
+ */
+export function CajaMiniatura({ apiRef, listo, oculto = false, cajas, abrir = 0, destinoDe, alColocar, onDecorar, onHecho, primeraDeTodas = false }) {
+  const [abierta, setAbierta] = useState(null);
+  const [vuelo, setVuelo] = useState(null);
+  const etiquetaRef = useRef(null);
+  const primera = cajas[0] ?? null;
+  const conCaja = Boolean(listo && primera && !oculto && !abierta && !vuelo);
+
+  const abrirla = () => {
+    if (!primera || vuelo) return;
+    setAbierta(primera);
+  };
+  const abrirlaRef = useRef(abrirla);
+  useEffect(() => {
+    abrirlaRef.current = abrirla;
+  });
+
+  // La caja de cartón, en el suelo de la escena; su etiqueta, encima (o en el borde, si la caja queda fuera de la vista)
+  useEffect(() => {
+    const api = apiRef.current;
+    if (!api?.caja || !listo) return undefined;
+    api.caja.mostrar(conCaja);
+    api.caja.alTocar(() => abrirlaRef.current());
+    if (!conCaja) return undefined;
+    const place = () => {
+      const el = etiquetaRef.current;
+      const p = apiRef.current?.caja?.ancla();
+      if (!el || !p) return;
+      const ancho = el.offsetWidth;
+      const mitad = Math.max(MARGEN, Math.ceil(ancho / 2) + 8);
+      const x = p.dentro ? p.x : p.delante ? (p.x < p.width / 2 ? mitad : p.width - mitad) : p.x < p.width / 2 ? p.width - mitad : mitad;
+      const y = p.dentro ? p.y : p.height * 0.6;
+      const cx = Math.round(Math.max(mitad, Math.min(p.width - mitad, x)));
+      const cy = Math.round(Math.max(ARRIBA, Math.min(p.height - ABAJO, y)));
+      el.dataset.borde = p.dentro ? 'no' : cx < p.width / 2 ? 'izq' : 'der';
+      el.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -100%)`;
+    };
+    place();
+    api.onFrame(place, 'caja-miniatura');
+    return () => api.onFrame(null, 'caja-miniatura');
+  }, [conCaja, listo, apiRef]);
+  useEffect(() => () => apiRef.current?.caja?.mostrar(false), [apiRef]);
+
+  // «Abrirlo» en el aviso de Libo: la petición espera a que se pueda (la escena puede estar rehaciéndose con la pieza nueva)
+  const [atendida, setAtendida] = useState(abrir);
+  if (abrir !== atendida && listo && primera && !vuelo) {
+    setAtendida(abrir);
+    setAbierta(primera);
+  }
+
+  const cerrar = () => {
+    setAbierta(null);
+    apiRef.current?.caja?.cerrar();
+  };
+
+  const colocar = async () => {
+    const caja = abierta;
+    const destino = destinoDe(caja);
+    const api = apiRef.current;
+    setAbierta(null);
+    setVuelo({ fase: 'vuela' });
+    const p = (await api?.caja?.colocar()) ?? null;
+    alColocar(caja);
+    if (destino) sonarCaja('encaja');
+    if (p) {
+      const r = api?.canvas?.getBoundingClientRect?.() ?? { left: 0, top: 0 };
+      setVuelo({ fase: 'encaja', x: r.left + p.x, y: r.top + p.y });
+      await espera(reducido() ? 400 : 1500);
+    }
+    setVuelo(null);
+    await api?.caja?.terminar();
+    if (!destino) onDecorar?.();
+    onHecho?.(caja, Boolean(destino));
+  };
+
+  const quedan = cajas.length;
+  return (
+    <>
+      {conCaja && (
+        <button ref={etiquetaRef} type="button" className="caja-mini__suelo" aria-label={`Abrir el paquete del taller de Olmo${quedan > 1 ? ` (tienes ${quedan})` : ''}`} onClick={abrirla}>
+          <span className="caja-mini__etiqueta" aria-hidden="true">
+            {quedan > 1 ? `${quedan} paquetes` : 'Un paquete'}
+          </span>
+        </button>
+      )}
+      {abierta && (
+        <AbrirCaja
+          key={abierta.id}
+          apiRef={apiRef}
+          caja={abierta}
+          quedan={quedan}
+          destino={destinoDe(abierta)}
+          primeraDeTodas={primeraDeTodas && abierta.fase === 1 && abierta.serie === COLA[0].serie}
+          onColocar={colocar}
+          onCerrar={cerrar}
+        />
+      )}
+      {vuelo && (
+        <div className="caja-mini__vuelo" data-fase={vuelo.fase} aria-hidden="true">
+          {vuelo.fase === 'encaja' && (
+            <span className="caja-mini__encaja" style={{ left: vuelo.x, top: vuelo.y }}>
+              {['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((x) => (
+                <i key={x} className={`caja-mini__estrella caja-mini__estrella--${x}`} />
+              ))}
+            </span>
+          )}
+        </div>
+      )}
+    </>
+  );
+}

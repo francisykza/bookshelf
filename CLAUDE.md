@@ -165,6 +165,42 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     (o los 5 Libocoins con el armario completo), y además las Plumas. **Las Plumas** son la moneda de Olmo, para las piezas de
     todas las miniaturas (también las que vengan); su moneda es el dibujo que pasó él (`../libotown-marca/olmocoin.webp`,
     recortado de su material, nunca redibujado); nunca se compran ni se cambian por Libocoins ni pasan entre cuentas.
+  - **Más miniaturas, en cola** (Francisco, 29-11-2026: «vamos con las otras miniaturas que te dije»; eligió las cuatro
+    recomendadas): **al acabar una miniatura empieza la siguiente**, con las mismas Plumas (90 por pieza, 6 piezas cada una) y
+    las acabadas se quedan. Después de la librería: una **casa victoriana** inspirada en «El tutor» de Robin Schone (fachada de
+    ladrillo, mirador iluminado con escritorio, pluma y tintero, farola de gas, verja de hierro e hiedra) y un **barquito
+    pirata en una botella** inspirado en el anime tipo One Piece (colores vivos, sombrero de paja colgado del corcho, mapa del
+    tesoro y farolillo). Solo guiños y género, con toque cozy: nunca personajes, logos, barcos reconocibles ni escenas. Antes
+    de partirlas en piezas, **enseñarle las dos acabadas** (capturas sobre la mesa baja) y esperar su visto bueno.
+    **Tras ver la 1.172** (Francisco, 29-11-2026): **el barco «mucho más espectacular»**; **las miniaturas, con un sitio físico en
+    tu habitación**: una **vitrina de cristal con baldas iluminadas que enseña sola todas tus miniaturas** (acabadas y la que
+    montas) y, al tocarla, se ven de cerca una a una; **la primera vitrina llega gratis** con tu primera miniatura (especial: no se
+    vende, no se regala ni se recicla) y **otros modelos de expositor, a la venta con Libocoins en el almacén**. **Decorar, en 3D**:
+    «cuando le das a decorar te abre la versión antigua de la app» (la isométrica, con el personaje y las mascotas de antes, y
+    confunde): Decorar pasa a ser la misma habitación 3D vista desde arriba, con la balda para arrastrar muebles, y la isométrica
+    deja de salir en tu piso (sustituye a «la parte B se queda» en lo que toca a Decorar). **Hecho en la 1.173.0** (SPEC §173): el
+    editor de siempre (`piso.js`) sobre la escena 3D desde arriba (`decorar3d.js`, `decorEscena.js`); la isométrica solo queda
+    como respaldo de Decorar en un dispositivo sin 3D. Tras verla: «Quiero que se aprecien mejor los muebles y sea más dinámico y
+    fácil de usar»; **hecho en la 1.174.0** (SPEC §174): más cerca, la cámara se gira, se inclina y se acerca con el dedo, acompaña
+    al mueble elegido, y lo que se coloca cae con rebote y deja su huella. **Las misiones, con apartado propio y
+    reconocible**: **don Celestino, como Libo, es quien te da las misiones**; Francisco pasará su imagen y sus animaciones (se
+    recortan de su material, nunca se inventan ni se redibujan). Hasta tenerlas, no hacer esa parte.
+    **Las piezas, en una caja de cartón** (Francisco, 29-11-2026, tras ver las vitrinas: «la notificación de libo [...] se ve muy
+    plana y sin alma. Me gustaría que todo el proceso de las miniaturas sea más artesanal, que puedas abrir una caja de cartón con
+    la pieza dentro y se coloque en el expositor o donde la tengas»): cada pieza llega en su caja, que espera junto a tu puerta; Libo
+    avisa con un albarán, no con un bocadillo plano; la caja se abre a mano (cada paso con su gesto, su objeto y su sonido) y la
+    pieza vuela a su sitio (la miniatura colocada, tu vitrina o, si no tiene sitio, la balda de Decorar). No volver a montar la pieza
+    sin caja ni a un aviso de solo texto. **La caja, física en 3D** (Francisco, al ver la primera versión: «Pero la caja querría que
+    se viese físicamente en 3D no como una imagen plana»): es un objeto de la escena en el suelo de tu piso, se abre ahí mismo en
+    3D (`caja3d.js`) y la pieza vuela en 3D hasta su sitio. No volver a dibujarla ni a abrirla en un lienzo o una imagen plana.
+    **Tras ver la 1.174** (Francisco, 29-11-2026, «para cuando esté hecho todo lo que te pedí»; como las misiones esperan a sus
+    imágenes, se empiezan ya): **el final de las escaleras del almacén tiene errores**; **en el almacén cuesta moverse por los
+    pasillos tocando las zonas con el dedo**: mejorarlo; **al elegir otro color de un mueble no se aplica bien**; y le han pedido
+    **poder decorar también las paredes que no se ven** (en Decorar 3D, las dos de delante que se quitan para mirar desde arriba).
+    **Hecho en la 1.175.0** (SPEC §175): el color se ve al momento; lo colgado va en las cuatro paredes (la ventana, la puerta y
+    el tablón, solo en las del fondo) y Decorar quita la pared que queda delante al girar; en el almacén, un rellano recto al pie
+    de las escaleras y los toques que atraviesan las zonas llevan por el pasillo. Migración `20270107120000_paredes_de_delante.sql`
+    (aplicada el 29-11-2026, «Me gusta, migración»).
   - **Sobres de la tienda** (1.67, «tipo gacha», decisión de Francisco del 1-11-2026): sobres de 1 y de 5 (el de 5
     con al menos un poco común), probabilidades visibles, pity y sorteo en el servidor. Animaciones con emoción pero
     honestas: sin falsos «casi», sin cuentas atrás, sin presión para seguir abriendo; con movimiento reducido, directo

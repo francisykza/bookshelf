@@ -19,7 +19,15 @@ export function footprint(cat, rot = 0) {
   return rot % 2 ? { w: cat.d, d: cat.w } : { w: cat.w, d: cat.d };
 }
 
-export const wallLength = (pared) => (pared === 'fondo' ? ROOM.w : ROOM.d);
+/**
+ * 1.175 · Las cuatro paredes (Francisco: «me han pedido que se pueda decorar las paredes que no se ven»). Las dos de delante
+ * («der», la de la derecha, y «frente») son solo para lo que se cuelga: la ventana, la puerta y el tablón van en las del fondo.
+ * En una pared, `a` cuenta desde la esquina del fondo o de la izquierda (`frente`, por x; `der`, por y).
+ */
+export const PAREDES_TODAS = ['fondo', 'izq', 'der', 'frente'];
+export const SOLO_AL_FONDO = new Set(['ventana', 'puerta-piso', 'tablon']);
+export const paredesDe = (id) => (SOLO_AL_FONDO.has(id) ? ['fondo', 'izq'] : PAREDES_TODAS);
+export const wallLength = (pared) => (pared === 'fondo' || pared === 'frente' ? ROOM.w : ROOM.d);
 
 export function rectOf(item) {
   const cat = catalogItem(item.id);
@@ -41,7 +49,8 @@ export function check(room, item, { ignore = [] } = {}) {
   if (item.acabado && !(acabadoOf(item.acabado) && admiteAcabado(cat))) return { ok: false, reason: 'desconocido' };
   const others = room.items.filter((i) => i.uid !== item.uid && !ignore.includes(i.uid));
   if (cat.capa === 'pared') {
-    if (!['fondo', 'izq'].includes(item.pared) || !Number.isInteger(item.a)) return { ok: false, reason: 'fuera' };
+    if (!PAREDES_TODAS.includes(item.pared) || !Number.isInteger(item.a)) return { ok: false, reason: 'fuera' };
+    if (!paredesDe(item.id).includes(item.pared)) return { ok: false, reason: 'al-fondo' };
     if (item.a < 0 || item.a + cat.w > wallLength(item.pared)) return { ok: false, reason: 'fuera' };
     const hit = others.find((o) => o.pared === item.pared && capaOf(o) === 'pared' && item.a < o.a + catalogItem(o.id).w && o.a < item.a + cat.w);
     if (hit) return { ok: false, reason: 'choque', con: hit.id };
@@ -89,7 +98,7 @@ export function findFreeSpot(room, id, { rot = 0, tono = 0, near = null } = {}) 
   if (!cat) return null;
   const uid = -1;
   if (cat.capa === 'pared') {
-    for (const pared of ['fondo', 'izq']) {
+    for (const pared of paredesDe(id)) {
       const centre = Math.floor((wallLength(pared) - cat.w) / 2);
       const order = [...Array(wallLength(pared) - cat.w + 1).keys()].sort((a, b) => Math.abs(a - centre) - Math.abs(b - centre));
       for (const a of order) {
@@ -239,6 +248,8 @@ export function reasonText(reason, con = null) {
       return 'Girado no cabe aquí.';
     case 'pared':
       return 'Lo que va en la pared no se gira.';
+    case 'al-fondo':
+      return 'Eso va en las paredes del fondo.';
     case 'esencial':
       return 'Es el último de este esencial: puedes moverlo, girarlo o sustituirlo desde Esenciales.';
     case 'escritorio':

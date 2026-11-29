@@ -38,7 +38,12 @@ import '../tablon/tablon.css';
 import { PantallaCarga } from '../../ui/PantallaCarga';
 import { Libo } from '../libo/LiboRincon';
 import { oirMisiones } from '../edificio/misionesDia';
-import { faseDe, esMiniatura, miniaturaAlDia, PIEZAS_MINIATURA } from '../edificio/miniatura';
+import { colaDe, COLA, faseDe, miniaturaAlDia, miniaturasDe, PIEZAS_MINIATURA, serieDe } from '../edificio/miniatura';
+import { esVitrina, sitioEnVitrina, vitrinaALaVista } from '../edificio/vitrinaMiniaturas';
+import { abrirCaja, cajasPorAbrir, fasesALaVista, llegaPieza, pasoDe } from '../edificio/paquetesMiniatura';
+import { VitrinaVista } from './VitrinaVista';
+import { CajaMiniatura } from './CajaMiniatura';
+import { crearDecorar3d } from './decorar3d';
 
 const SAVE_MS = 400;
 const NO_NEWS = { added: [], moved: 0, stored: 0 };
@@ -76,13 +81,26 @@ function Portal({ onOpen, onPress, doorRef }) {
   return <div ref={ref} className="ed-facade-mount" />;
 }
 
-/** El editor o la vista de siempre, sobre el mismo piso. */
-function VistaActual({ piso, room, editable, evening, inventory = null, onChange, onView }) {
+/**
+ * El editor, sobre el mismo piso. 1.173 · Decorar en 3D (Francisco, 29-11-2026: «cuando le das a decorar te abre la versión
+ * antigua de app», la isométrica, y confunde): con `tres` ({ book, shelfBooks, hora }) el editor dibuja sobre la misma
+ * habitación 3D vista desde arriba (decorar3d.js). Sin 3D en el dispositivo, el dibujo isométrico de siempre.
+ */
+function VistaActual({ piso, room, editable, evening, inventory = null, onChange, onView, tres = null }) {
   const ref = useRef(null);
   const api = useRef(null);
+  const [sin3d, setSin3d] = useState(false);
+  const en3d = Boolean(tres) && !sin3d;
+  const [listo, setListo] = useState(!en3d);
+  // Los libros y la hora con que se monta la escena (y cada vez que se rehace tras un cambio)
+  const datos = useRef(tres);
+  datos.current = tres;
   useEffect(() => {
+    const montar = (host, r) => import('./interior3d').then(({ mountInterior }) => mountInterior(host, { room: r, piso, ventanas: ventanasDe(piso, r), book: tableData(datos.current.reading), shelfBooks: shelfScene(datos.current.shelfBooks), hora: datos.current.hora, arriba: true }));
+    const escena3d = en3d ? (el) => crearDecorar3d(el, { montar, alListo: () => setListo(true), alFallo: () => setSin3d(true) }) : null;
+    setListo(!en3d);
     // Tu piso real: tus copias de cada mueble, como al decorar en el edificio (el servidor decide al guardar)
-    const view = mountPiso(ref.current, { room, editable, decorate: editable, inside: true, evening, label: `Piso ${doorLabel(piso)}`, onChange, stackTaps: true, inventory });
+    const view = mountPiso(ref.current, { room, editable, decorate: editable, inside: true, evening, label: `Piso ${doorLabel(piso)}`, onChange, stackTaps: true, inventory, escena3d });
     api.current = view;
     if (import.meta.env.DEV) window.__edificioPiso = view;
     onView?.(view);
@@ -91,13 +109,18 @@ function VistaActual({ piso, room, editable, evening, inventory = null, onChange
       onView?.(null);
       view.destroy();
     };
-    // Se monta una vez: los cambios los lleva él y avisa con onChange
+    // Se monta una vez (o, si el 3D no puede, otra vez con el dibujo isométrico): los cambios los lleva él y avisa con onChange
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [en3d]);
   useEffect(() => {
     if (inventory) api.current?.setInventory(inventory);
   }, [inventory]);
-  return <div ref={ref} className="ed-piso" />;
+  return (
+    <>
+      <div ref={ref} className={en3d ? 'ed-piso ed-piso--3d' : 'ed-piso'} />
+      {!listo && <PantallaCarga mensaje="Abriendo Decorar…" />}
+    </>
+  );
 }
 
 /** El ejemplar dibujado es el que se toca: encima solo hay un botón transparente, para el dedo y el lector de pantalla. */
@@ -143,7 +166,7 @@ function Tool({ icon, name, short, onClick }) {
   );
 }
 
-export function Interior({ piso, room, hora, reading, balda, covered, leaning, listing, yawMemory, hint, shelfBooks, onBook, onShelf, onOpenBook, onLost, onApi, onDesk, onDoor, onBoard, onReady, aviso = false, cargando = null }) {
+export function Interior({ piso, room, hora, reading, balda, covered, leaning, listing, yawMemory, hint, shelfBooks, onBook, onShelf, onOpenBook, onLost, onApi, onDesk, onDoor, onBoard, onVitrina = null, onReady, aviso = false, cargando = null }) {
   const [picked, setPicked] = useState(null);
   const [pointed, setPointed] = useState(null);
   const host = useRef(null);
@@ -159,7 +182,7 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
   };
   const handlers = useRef({});
   useEffect(() => {
-    handlers.current = { onBook, onShelf, onLost, onDesk, onDoor, onBoard, onReady, onShelfTap: () => choose(null) };
+    handlers.current = { onBook, onShelf, onLost, onDesk, onDoor, onBoard, onVitrina, onReady, onShelfTap: () => choose(null) };
   });
 
   useEffect(() => {
@@ -171,7 +194,7 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
         markCode();
         // Desmontado mientras llegaba el código (p. ej., al volver a montarse con una pieza nueva de la miniatura): nada que montar
         if (gone || !host.current) return null;
-        return mountInterior(host.current, { room, piso, ventanas: ventanasDe(piso, room), book: tableData(reading), shelfBooks: shelfScene(shelfBooks), hora, startYaw: yawMemory.current, onBook: () => handlers.current.onBook(), onShelf: (row) => handlers.current.onShelf(row), onShelfTap: () => handlers.current.onShelfTap(), onLost: () => handlers.current.onLost(), onDesk: () => handlers.current.onDesk?.(), onDoor: () => handlers.current.onDoor?.(), onBoard: () => handlers.current.onBoard?.(), onPoint: setPointed });
+        return mountInterior(host.current, { room, piso, ventanas: ventanasDe(piso, room), book: tableData(reading), shelfBooks: shelfScene(shelfBooks), hora, startYaw: yawMemory.current, onBook: () => handlers.current.onBook(), onShelf: (row) => handlers.current.onShelf(row), onShelfTap: () => handlers.current.onShelfTap(), onLost: () => handlers.current.onLost(), onDesk: () => handlers.current.onDesk?.(), onDoor: () => handlers.current.onDoor?.(), onBoard: () => handlers.current.onBoard?.(), onVitrina: () => handlers.current.onVitrina?.(), onPoint: setPointed });
       })
       .then((v) => {
         if (gone) return v?.destroy();
@@ -383,12 +406,8 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   // `real`: tu piso del edificio (useMyPiso), tal como está guardado. Sin él, un piso del piloto (solo con ?piloto=piso)
   const [room, setRoom] = useState(() => (real ? real.room : loadRoom(piso)));
   const [news] = useState(() => (real ? NO_NEWS : repairNews(piso)));
-  // En primera persona, con la puerta y el ordenador si caben (solo dibujados: no se guardan)
-  const inner = useMemo(() => (real ? withDoorAndComputer(room) : room), [real, room]);
   const [saving, setSaving] = useState('');
   const [roomRev, setRoomRev] = useState(0);
-  // 1.171: el interior 3D se vuelve a montar cuando una pieza nueva cambia la miniatura que tienes colocada
-  const [interiorRev, setInteriorRev] = useState(0);
   const isoView = useRef(null);
   const editable = canEdit(piso);
   // 1.135 · La «!» del almacén sobre el monitor: solo en tu piso, con cuenta
@@ -406,32 +425,78 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   const [inventarioNuevo, setInventarioNuevo] = useState(null);
   const inventario = inventarioNuevo ?? real?.inventory ?? null;
   const [anuncioLibo, setAnuncioLibo] = useState(null);
+  // 1.172 · Tus miniaturas de cerca, al tocar una vitrina
+  const [vitrina, setVitrina] = useState(false);
   const alPieza = useRef(null);
-  const pieza = ({ piezas, pieza: mueble, inventario: inv }) => {
+  // 1.172 · La caja de cartón de cada pieza (paquetesMiniatura.js, CajaMiniatura.jsx; Francisco: «más artesanal, que puedas abrir
+  // una caja de cartón con la pieza dentro y se coloque en el expositor o donde la tengas»): el servidor ya la ha montado, pero
+  // hasta abrir su caja tu piso y tus vitrinas enseñan la fase de antes, y la caja espera junto a la puerta
+  const [cajasRev, setCajasRev] = useState(0);
+  const [abrirCajaYa, setAbrirCajaYa] = useState(0);
+  const [fiestaLibo, setFiestaLibo] = useState(0);
+  const uidCajas = real && editable ? real.userId : null;
+  const actualesMini = useMemo(() => miniaturasDe(inventario), [inventario]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const cajas = useMemo(() => (uidCajas ? cajasPorAbrir(uidCajas, actualesMini) : []), [uidCajas, actualesMini, cajasRev]);
+  // Lo que enseñan tus vitrinas se fija aquí, al dibujar, antes de que la escena 3D lo pida al montarse
+  const aLaVista = useMemo(() => {
+    const v = cajas.length ? fasesALaVista(actualesMini, cajas) : null;
+    if (uidCajas) vitrinaALaVista(v);
+    return v;
+  }, [uidCajas, actualesMini, cajas]);
+  // En primera persona, con la puerta y el ordenador si caben (solo dibujados: no se guardan), y sin lo que aún está en su caja
+  const inner = useMemo(() => {
+    const r = real ? withDoorAndComputer(room) : room;
+    return aLaVista ? miniaturaAlDia(r, aLaVista) : r;
+  }, [real, room, aLaVista]);
+  const pieza = ({ pieza: mueble, inventario: inv }) => {
+    llegaPieza(real.userId, mueble);
     if (inv) setInventarioNuevo(inv);
-    const colocada = room.items.some((i) => esMiniatura(i.id));
     const next = miniaturaAlDia(room, mueble);
     setRoom(next);
     rememberMyPiso(real.userId, { room: savable(next) });
     if (pending.current) pending.current = miniaturaAlDia(pending.current, mueble);
-    if (colocada) {
-      setInteriorRev((n) => n + 1);
-      setRoomRev((n) => n + 1);
-    }
-    const fase = faseDe(mueble) || piezas;
+    setCajasRev((n) => n + 1);
+    const fase = faseDe(mueble);
+    const cola = colaDe(mueble) ?? COLA[0];
     setAnuncioLibo({
       id: mueble,
+      tipo: 'paquete',
+      pose: 'sorpresa',
       partes: [
-        fase >= PIEZAS_MINIATURA
-          ? '¡La sexta pieza! Tu librería en miniatura ya está acabada.'
-          : fase === 1
-            ? '¡90 Plumas! Con tus misiones te ha llegado la caja de una librería en miniatura, con su primera pieza. Pieza 1 de 6.'
-            : `¡90 Plumas! Pieza ${fase} de ${PIEZAS_MINIATURA} de tu librería en miniatura.`,
+        fase === 1
+          ? `¡Ha llegado un paquete del taller de Olmo! Tus 90 Plumas ya son una miniatura nueva: ${cola.una}.${cola === COLA[0] ? ' Y viene con una vitrina de cristal para enseñarlas.' : ''}`
+          : fase >= PIEZAS_MINIATURA
+            ? `¡Ha llegado un paquete del taller de Olmo! Trae la última pieza de tu ${cola.nombre}.`
+            : `¡Ha llegado un paquete del taller de Olmo! Tus 90 Plumas ya son una pieza nueva de tu ${cola.nombre}.`,
       ],
-      gracia: colocada ? 'Ya la he montado donde la tenías.' : 'Está en tu balda de Decorar: ponla encima de una mesa.',
-      boton: colocada ? null : 'Decorar',
+      albaran: { trae: `Pieza ${fase} de ${PIEZAS_MINIATURA} · ${pasoDe(mueble)}` },
+      gracia: 'Huele a serrín y suena a madera. Te lo he dejado junto a la puerta.',
+      boton: 'Abrirlo',
+      cerrar: 'Luego',
     });
   };
+  /** Dónde se coloca la pieza de una caja: en la miniatura colocada de su serie o, si no la tienes puesta, en tu vitrina. */
+  const destinoDe = (caja) => {
+    const puesta = inner.items.find((i) => serieDe(i.id) === caja.serie);
+    if (puesta) return { uid: puesta.uid, local: [0.5, 0.5, 0.34], distancia: 1.2, donde: 'sitio', nombre: 'su sitio' };
+    const v = inner.items.find((i) => esVitrina(i.id));
+    if (!v) return null;
+    const nombre = { 'vitrina-miniaturas': 'la vitrina', 'aparador-miniaturas': 'el aparador', 'torre-miniaturas': 'la torre' }[v.id];
+    return { uid: v.uid, local: sitioEnVitrina(v.id, caja.serie), distancia: v.id === 'aparador-miniaturas' ? 1.5 : 1.75, donde: v.id, nombre };
+  };
+  /** Abierta la caja: se apunta y la escena enseña la pieza nueva (la miniatura colocada y las vitrinas), sin volver a montarse. */
+  const alColocar = (caja) => {
+    abrirCaja(uidCajas, caja.id);
+    const quedan = cajasPorAbrir(uidCajas, actualesMini);
+    const vista = quedan.length ? fasesALaVista(actualesMini, quedan) : null;
+    vitrinaALaVista(vista);
+    const ahora = (vista ?? actualesMini).find((id) => serieDe(id) === caja.serie);
+    const cambios = inner.items.filter((i) => esVitrina(i.id) || (ahora && serieDe(i.id) === caja.serie)).map((i) => ({ uid: i.uid, id: esVitrina(i.id) ? i.id : ahora }));
+    apiRef.current?.rehacer?.(cambios);
+    setCajasRev((n) => n + 1);
+  };
+
   useEffect(() => {
     alPieza.current = pieza;
   });
@@ -642,7 +707,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
       </div>
       {iso ? (
         <>
-          <VistaActual key={roomRev} piso={piso} room={room} editable={view === 'decorar'} evening={hora !== 'dia'} inventory={inventario} onChange={onChange} onView={(v) => (isoView.current = v)} />
+          <VistaActual key={roomRev} piso={piso} room={room} editable={view === 'decorar'} evening={hora !== 'dia'} inventory={inventario} onChange={onChange} onView={(v) => (isoView.current = v)} tres={view === 'decorar' && !noGpu ? { reading, shelfBooks, hora } : null} />
           {real && view === 'decorar' && (
             <p className="ed-saving plab-saving" role="status" aria-live="polite">
               {saving}
@@ -684,7 +749,6 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
       ) : (
         <>
           <Interior
-            key={interiorRev}
             piso={piso}
             room={inner}
             hora={hora}
@@ -702,13 +766,29 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             onOpenBook={onOpenBook}
             onDesk={editable ? openDesk : null}
             onBoard={editable ? openBoard : null}
+            onVitrina={() => setVitrina(true)}
             aviso={monitor}
             onReady={() => setBoardReady((n) => n + 1)}
             onDoor={home ? goOut : onBack}
             onLost={() => setNoGpu(true)}
           />
           {/* 1.166: lo que te regalan espera envuelto junto a tu puerta hasta que lo abres */}
+          {vitrina && <VitrinaVista onCerrar={() => setVitrina(false)} />}
           {editable && <RegaloEnvuelto apiRef={apiRef} listo={boardReady > 0} oculto={Boolean(select) || listing} onDecorar={() => onSelect('decorar')} />}
+          {uidCajas && (
+            <CajaMiniatura
+              apiRef={apiRef}
+              listo={boardReady > 0}
+              oculto={Boolean(select) || listing || vitrina}
+              cajas={cajas}
+              abrir={abrirCajaYa}
+              destinoDe={destinoDe}
+              alColocar={alColocar}
+              primeraDeTodas={cajas[0]?.serie === COLA[0].serie && cajas[0]?.fase === 1}
+              onDecorar={() => onSelect('decorar')}
+              onHecho={() => setFiestaLibo((n) => n + 1)}
+            />
+          )}
           <div className="plab-controls" inert={listing} data-primary={reading || editable ? undefined : 'no'} style={{ '--tools': (view !== 'balda' || (editable && shelfBooks) ? 1 : 0) + (editable ? 1 : 0) + 1 }}>
             {(news.added.length > 0 || news.moved > 0 || news.stored > 0) && (
               <p className="plab-note plab-repair" role="status">
@@ -777,7 +857,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             </div>
             {!editable && <p className="plab-note">Puedes mirar y salir por la puerta; lo demás no se toca.</p>}
             {/* Libo vive en la esquina de tu piso de inicio; la primera vez, la bienvenida */}
-            {home && real && editable && !select && <Libo lugar="piso" capitulo="bienvenida" contexto={{ leyendo: Boolean(reading) }} listo={boardReady > 0} raiz={raiz} onAjustes={() => onSelect('abrir:libo')} hub avisos={avisosLibo} amigos={amigosLibo} onIr={irLibo} cargarHoy={cargarHoy} anuncio={anuncioLibo} onAnuncio={() => onSelect('decorar')} />}
+            {home && real && editable && !select && <Libo lugar="piso" capitulo="bienvenida" contexto={{ leyendo: Boolean(reading) }} listo={boardReady > 0} raiz={raiz} onAjustes={() => onSelect('abrir:libo')} hub avisos={avisosLibo} amigos={amigosLibo} onIr={irLibo} cargarHoy={cargarHoy} anuncio={anuncioLibo} onAnuncio={() => (anuncioLibo?.tipo === 'paquete' ? setAbrirCajaYa((n) => n + 1) : onSelect('decorar'))} fiesta={fiestaLibo} />}
             {/* Biblioteca de demostración en este navegador: se dice, y se puede volver a la tuya (la nube está apagada mientras tanto) */}
             {editable && demoLibraryActive() && (
               <p className="plab-note">

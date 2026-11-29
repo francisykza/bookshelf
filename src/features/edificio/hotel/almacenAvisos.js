@@ -25,6 +25,9 @@ export const LLEGADAS = {
   ...Object.fromEntries(
     ['hogar-ladrillo', 'orejero', 'lenero', 'alfombra-escocesa', 'lamina-nevada', 'banco-forja', 'escalera-macetas', 'limonero', 'lampara-jaula', 'ventanal-invernadero', 'nido-lectura', 'escalera-mantas', 'calabazas', 'lampara-seta', 'guirnalda-hojas', 'chester-terciopelo', 'biblioteca-escalera', 'candelabro-pie', 'globo-celeste', 'vidriera-luna'].map((id) => [id, '2026-11-26']),
   ),
+  // 1.172 · Los expositores de las miniaturas (la fecha es la de la entrega; si se publica otro día, se cambia por la de la publicación)
+  'aparador-miniaturas': '2026-11-29',
+  'torre-miniaturas': '2026-11-29',
 };
 
 /** Cuántos días se ve un mueble como nuevo desde que llega. */

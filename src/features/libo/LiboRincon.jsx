@@ -64,6 +64,29 @@ function Partes({ partes }) {
   return partes.map((p, i) => (typeof p === 'string' ? p : <em key={i}>{p.titulo}</em>));
 }
 
+/**
+ * 1.172 · El albarán del paquete de una pieza de miniatura (Francisco: el aviso de Libo «se ve muy plano y sin alma»): un
+ * papel de estraza con su cordel, el matasellos con la moneda de Olmo, «Frágil» y lo que trae.
+ */
+function Albaran({ trae }) {
+  return (
+    <div className="libo-albaran">
+      <span className="libo-albaran__sello" aria-hidden="true">
+        <img src="/assets/libo/plumas-48.webp" alt="" width={30} height={30} />
+      </span>
+      <p className="libo-albaran__titulo">
+        Paquete <span className="libo-albaran__fragil">Frágil</span>
+      </p>
+      <p className="libo-albaran__linea">
+        <span>De</span> el taller de Olmo
+      </p>
+      <p className="libo-albaran__linea">
+        <span>Trae</span> {trae}
+      </p>
+    </div>
+  );
+}
+
 // 1.158 · Los iconos de «Lo de hoy» (iconos.js), dibujados a mano en una rejilla de 11 × 11
 const trazosHechos = new Map();
 function IconoLibo({ nombre, tam = 33 }) {
@@ -542,7 +565,7 @@ const SITIOS = ['edificio', 'cafe', 'hotel'];
  * `saldo` (1.161, Libocoins bloque 2): la moneda con tu saldo a su lado, con la comunidad activa (no en la cabecera de los
  * cuadernos ni en el telefonillo, que ya van llenos).
  */
-export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = true, espera = null, respiro = 600, raiz = null, onAjustes, variante = 'barra', hub = false, avisos = SIN_AVISOS, amigos = null, onIr = null, cargarHoy = null, saldo = true, anuncio = null, onAnuncio = null }) {
+export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = true, espera = null, respiro = 600, raiz = null, onAjustes, variante = 'barra', hub = false, avisos = SIN_AVISOS, amigos = null, onIr = null, cargarHoy = null, saldo = true, anuncio = null, onAnuncio = null, fiesta = 0 }) {
   const { state, actions } = useLibrary();
   const community = useCommunity();
   const { tickets, ganado } = useSaldoLibo(saldo && variante !== 'cabecera' && lugar !== 'telefonillo' && community.status === 'ready' && community.member);
@@ -736,6 +759,13 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
   useEffect(() => {
     if (!abierto) setAnunciando(null);
   }, [abierto]);
+  // 1.172 · Lo celebra cuando acabas algo fuera de su bocadillo (la pieza de una caja, colocada en su sitio)
+  const fiestaVista = useRef(fiesta);
+  useEffect(() => {
+    if (fiesta === fiestaVista.current) return;
+    fiestaVista.current = fiesta;
+    reaccionar('celebra');
+  }, [fiesta, reaccionar]);
 
   // El bocadillo se cierra tocando fuera o con Escape (sin cerrar el panel de la escena)
   useEffect(() => {
@@ -818,7 +848,7 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
     if (r && Date.now() - memoria.desde > 4000) reaccionar(r);
   }, [lectura, reaccionar]);
   // Con todo hecho, se echa la siesta mientras te lo cuenta
-  const hablando = anunciando ? 'celebra' : todoHecho ? 'duerme' : hub ? poseAlHablar({ avisos, sugerencia: idea ?? deHoy }) : 'saluda';
+  const hablando = anunciando ? (anunciando.pose ?? 'celebra') : todoHecho ? 'duerme' : hub ? poseAlHablar({ avisos, sugerencia: idea ?? deHoy }) : 'saluda';
   const pose = abierto ? hablando : llega ? 'corre' : (reaccion ?? (reducido ? (modo === 'llamar' ? 'lee' : 'de-pie') : poseEnReposo({ modo, quieto, gatito })));
 
   // En calma (de pie o leyendo, sin hablar ni reaccionar), de vez en cuando un gesto pequeño: un saltito o mirar al otro lado
@@ -862,13 +892,14 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
         data-escape-local={abierto ? 'open' : undefined}
       >
         {abierto && (
-          <div ref={bocadillo} className="libo-bocadillo" role="dialog" aria-label={anunciando ? 'Libo' : hub ? 'Libo: lo de hoy' : 'Libo'} data-hub={(hub && !anunciando) || undefined} data-anuncio={anunciando ? true : undefined} data-todo-hecho={todoHecho || undefined}>
+          <div ref={bocadillo} className="libo-bocadillo" role="dialog" aria-label={anunciando ? 'Libo' : hub ? 'Libo: lo de hoy' : 'Libo'} data-hub={(hub && !anunciando) || undefined} data-anuncio={anunciando ? (anunciando.tipo ?? true) : undefined} data-todo-hecho={todoHecho || undefined}>
             {anunciando ? (
               <>
                 <p>
                   <Corazon />
                   <Partes partes={anunciando.partes} />
                 </p>
+                {anunciando.albaran && <Albaran {...anunciando.albaran} />}
                 {anunciando.gracia && <p className="libo-bocadillo__gracia">{anunciando.gracia}</p>}
                 <div className="libo-bocadillo__acciones">
                   {anunciando.boton && onAnuncio && (
@@ -884,7 +915,7 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
                     </button>
                   )}
                   <button type="button" className="libo-btn" onClick={() => setAbierto(false)}>
-                    ¡Qué bien!
+                    {anunciando.cerrar ?? '¡Qué bien!'}
                   </button>
                 </div>
               </>

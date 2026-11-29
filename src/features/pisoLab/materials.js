@@ -154,7 +154,9 @@ const LAMP = { front: [0, 0, 20, 20], side: [20, 0, 20, 20], top: [40, 0, 14, 20
 export function lampTexture(tono, lit) {
   const r = probe();
   const cloth = r.rampOf(tono);
-  const glow = r.rampOf(LIT);
+  // 1.175 (Francisco: «cuando seleccionas diferentes colores de los muebles no te los aplica correctamente»): encendida, la luz
+  // pasa por la tela y sale de su color (mostaza, salvia…), no siempre crema
+  const glow = r.rampOf(LIT.map((c, i) => Math.round(c * 0.3 + (tono[i] + (255 - tono[i]) * 0.25) * 0.7)));
   const brass = r.rampOf(LATON);
   const inside = ([x0, y0, w, h], x, y) => x >= x0 && x < x0 + w && y >= y0 && y < y0 + h;
   const bayer = (x, y) => (r.bayerAt(x, y) - 0.5) * 0.45;

@@ -36,6 +36,8 @@ const WALK = 3.8; // casillas por segundo
 const RIDE = 1.7; // 2.ª ampliación: lo que avanza (a lo hondo) la escalera mecánica, por segundo
 const PELDANO = 0.4;
 const TAP_SLOP = 8;
+/** 1.175 · Con el dedo, un toque tiembla más que con el ratón: hasta aquí sigue siendo un toque. */
+const TAP_SLOP_DEDO = 14;
 const TWEEN_MS = 700;
 /** Una zona se monta a menos de esta distancia y se esconde a más de la segunda. */
 const CERCA = 15;
@@ -151,7 +153,12 @@ function canvasOf(w, h, paint) {
 // ── El suelo: hormigón pulido con juntas, el camino pintado con sus flechas, las alfombras de los ambientes ──
 const enNave = ([a, b, mec]) => !mec && !NODOS[a][2] && !NODOS[b][2];
 const SEGS = TRAMOS.filter(enNave).map(([a, b]) => [NODOS[a], NODOS[b]]);
-const SEGS_BAJO = TRAMOS.filter(([a, b, mec]) => !mec && NODOS[a][2] && NODOS[b][2]).map(([a, b]) => [NODOS[a], NODOS[b]]);
+// 1.175 · Los dos tramos cortos del pie de las escaleras (en diagonal) no se pintan: dibujaban una mancha de baldosa
+// dentada sobre la tarima y la moqueta. En su lugar, el rellano (`RELLANO`), un rectángulo de baldosa con su filete.
+const AL_PIE = new Set(['ebp', 'esp']);
+const SEGS_BAJO = TRAMOS.filter(([a, b, mec]) => !mec && NODOS[a][2] && NODOS[b][2] && !AL_PIE.has(a) && !AL_PIE.has(b)).map(([a, b]) => [NODOS[a], NODOS[b]]);
+/** El rellano al pie de las escaleras, en la planta de abajo: de x0 a la pared derecha y de y0 a pasado el peine. */
+const RELLANO = { x0: 15.3, y0: 8.2, y1: ESCALERA.y0 + 0.2 };
 /** ¿Cae en el hueco de la losa, por donde pasan las escaleras mecánicas? */
 const enHueco = (x, y) => x > ESCALERA.x0 && x < ESCALERA.x1 && y > ESCALERA.y0 && y < ESCALERA.y1;
 function paintFloor(X0 = 0, Y0 = 0, W = AW, D = AD) {
@@ -1303,6 +1310,14 @@ function paintFloorBajo() {
     const y = (iy + 0.5) / PX;
     const k = r.bayerAt(ix, iy);
     const g = glowAt(x, y, BZ);
+    // 1.175 · El rellano: la misma baldosa del pasillo, recta, con el filete por delante y por el lado de la moqueta (por
+    // donde entra el pasillo, sin filete)
+    if (x > RELLANO.x0 && y > RELLANO.y0 && y < RELLANO.y1) {
+      const entra = y > 8.3 && y < 9.7;
+      if (y - RELLANO.y0 < 0.1 || (!entra && x - RELLANO.x0 < 0.1)) return lit(teal[2], g, ix, iy);
+      const junta = x % 0.8 < 0.04 || y % 0.8 < 0.04;
+      return lit(stone[junta ? 2 : clamp(Math.floor(3 + (noise(x * 3, y * 3) - 0.5) * 0.9 + (k - 0.5) * 0.4), 2, 4)], g, ix, iy);
+    }
     for (const [[ax, ay], [bx, by]] of SEGS_BAJO) {
       const dx = bx - ax;
       const dy = by - ay;
@@ -1412,6 +1427,11 @@ function buildEscaleras() {
       banda(v, X, largo, (y) => sz(y) + 0.14, (y) => sz(y) + 0.92, CRISTAL, { g: 0.75 });
       faja(s, X - 0.05, X + 0.05, largo, (y) => sz(y) + 0.99, GOMA, { tone: 1.15 });
       for (const d of [-0.05, 0.05]) banda(s, X + d, largo, (y) => sz(y) + 0.92, (y) => sz(y) + 0.99, GOMA, { tone: 0.85 });
+      // 1.175 · Los extremos: el pasamanos da la vuelta y baja hasta el zócalo (antes se cortaba en seco, con el cristal al aire)
+      pushBox(s, [X - 0.05, y0 - 0.67, BZ + 0.1, X + 0.05, y0 - 0.55, BZ + 0.99], GOMA);
+      pushBox(s, [X - 0.05, y1 + 0.55, 0.1, X + 0.05, y1 + 0.67, 0.99], GOMA);
+      pushBox(s, [X - 0.06, y0 - 0.69, BZ, X + 0.06, y0 - 0.55, BZ + 0.14], ALU);
+      pushBox(s, [X - 0.06, y1 + 0.55, 0, X + 0.06, y1 + 0.69, 0.14], ALU);
     }
     pushBox(s, [a, y1, 0, b, y1 + 0.55, 0.03], ALU);
     pushBox(s, [a, y1, 0.03, b, y1 + 0.06, 0.045], AMARILLO);
@@ -2480,6 +2500,8 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
     m.userData.id = id;
     m.userData.alla = alla(x0);
     m.userData.planta = plantaTag(z0);
+    // 1.175 · Su planta en el suelo, para saber si un toque cae dentro o solo pasa por encima (`tocado`)
+    m.userData.pie = [x0, y0, x1, y1];
     scene.add(m);
     pickers.push(m);
   }
@@ -2798,6 +2820,25 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
     const rect = canvas.getBoundingClientRect();
     ray.setFromCamera(new Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1), camera);
   }
+  /** El punto del suelo de tu planta bajo el dedo (tras `rayAt`), o null si el rayo no llega al suelo. */
+  function sueloBajoElDedo() {
+    floorPlane.constant = -planta();
+    return ray.ray.intersectPlane(floorPlane, hit) ? { x: hit.x, y: hit.z } : null;
+  }
+  /**
+   * 1.175 · Francisco: «hay dificultades para navegar por los pasillos al tocar las zonas con el dedo». Las zonas de ropa, el
+   * probador y los pies de las escaleras se tocan con una caja invisible alta (casi 3 m, por encima de los ojos): un toque al
+   * pasillo que hay detrás la atravesaba y abría la zona (o te subía por la escalera) en vez de llevarte. Ahora una de esas
+   * cajas solo cuenta si el suelo bajo el dedo cae dentro de su planta, o si el dedo no apunta al suelo (un letrero, lo alto).
+   */
+  function tocado(m) {
+    const pie = m.userData.pie;
+    if (!pie) return true;
+    const p = sueloBajoElDedo();
+    if (!p || !dentro(p.x, p.y, planta())) return true;
+    const M = 0.3;
+    return p.x > pie[0] - M && p.x < pie[2] + M && p.y > pie[1] - M && p.y < pie[3] + M;
+  }
   function pickAt(clientX, clientY) {
     rayAt(clientX, clientY);
     // 1.101 · Solo lo de este lado de la pared derecha (la nave o las habitaciones): lo de detrás no se toca a través de ella
@@ -2806,9 +2847,29 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
     const visible = Object.values(zonas)
       .filter((z) => z.group.visible && nivel === 0)
       .flatMap((z) => z.items.filter((it) => ladoDe(it.e) === aqui).map((it) => it.pick));
-    return (
-      ray.intersectObjects([...visible, ...pickers.filter((m) => m.userData.alla === aqui && m.userData.planta === nivel), ...(carro.visible ? [carroPick] : [])], false)[0]?.object.userData.id ?? null
-    );
+    const cajas = pickers.filter((m) => m.userData.alla === aqui && m.userData.planta === nivel && tocado(m));
+    return ray.intersectObjects([...visible, ...cajas, ...(carro.visible ? [carroPick] : [])], false)[0]?.object.userData.id ?? null;
+  }
+  /**
+   * 1.175 · Adónde lleva un toque en el suelo (tras `rayAt`): el punto del suelo bajo el dedo; si cae fuera (una pared, el
+   * hueco de la escalera) o el dedo apunta por encima del horizonte, lo último que se puede pisar en esa dirección, hasta
+   * unos metros. Así tocar una pared o lo lejos del pasillo siempre lleva hacia allí, en vez de no hacer nada.
+   */
+  function destinoDelToque() {
+    const nivel = planta();
+    const p = sueloBajoElDedo();
+    if (p && dentro(p.x, p.y, nivel)) return p;
+    const d = ray.ray.direction;
+    const L = Math.hypot(d.x, d.z);
+    if (L < 1e-3) return null;
+    const [ux, uy] = [d.x / L, d.z / L];
+    const lejos = p ? Math.min(Math.hypot(p.x - px, p.y - py), 14) : 7;
+    let ultimo = null;
+    for (let t = 0.25; t <= lejos; t += 0.25) {
+      if (!dentro(px + ux * t, py + uy * t, nivel)) break;
+      ultimo = { x: px + ux * t, y: py + uy * t };
+    }
+    return ultimo;
   }
 
   /**
@@ -2869,7 +2930,7 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
         return;
       }
       if (press) return;
-      press = { x: e.clientX, y: e.clientY, yaw, spin, id: e.pointerId, moved: false };
+      press = { x: e.clientX, y: e.clientY, yaw, spin, id: e.pointerId, moved: false, slop: e.pointerType === 'touch' ? TAP_SLOP_DEDO : TAP_SLOP };
       canvas.setPointerCapture?.(e.pointerId);
     },
     on,
@@ -2878,7 +2939,7 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
     'pointermove',
     (e) => {
       if (!press || e.pointerId !== press.id) return;
-      if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > TAP_SLOP) press.moved = true;
+      if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > press.slop) press.moved = true;
       if (!press.moved || step) return;
       if (examining) {
         spin = press.spin + (e.clientX - press.x) * SPIN;
@@ -2911,8 +2972,12 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
     }
     if (enEscalera()) return;
     rayAt(e.clientX, e.clientY);
-    floorPlane.constant = -planta();
-    if (ray.ray.intersectPlane(floorPlane, hit) && dentro(hit.x, hit.z, planta())) walkTo(hit.x, hit.z, { z: planta() });
+    const p = destinoDelToque();
+    if (!p) return;
+    // 1.175 · Si lo tocado queda a un lado del pasillo (una zona, un rincón), al llegar se mira hacia allí
+    const red = onNet(p.x, p.y, planta());
+    const aUnLado = Math.hypot(red.x - p.x, red.y - p.y) > 1.0;
+    walkTo(p.x, p.y, { z: planta(), face: aUnLado ? [p.x, p.y] : null });
   };
   canvas.addEventListener('pointerup', release, on);
   canvas.addEventListener('pointercancel', release, on);
@@ -3146,6 +3211,13 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
       tilt = (sube ? 1 : -1) * Math.atan2(-BAJO.z, ESCALERA.ya - ESCALERA.yb) * 0.7;
       stream();
       invalidate();
+    },
+    /** 1.175 · Dónde cae en la pantalla un punto del mundo (para las pruebas). */
+    screenOf(x, y, z) {
+      aim(performance.now());
+      const p = project(x, y, z);
+      const rect = canvas.getBoundingClientRect();
+      return { x: rect.left + p.x, y: rect.top + p.y };
     },
     /** Ponerse en un sitio de golpe (para las pruebas y las capturas). */
     place(x, y, yawTo = yaw, z = 0) {

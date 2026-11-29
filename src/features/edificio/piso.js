@@ -14,6 +14,7 @@
 import './edificio.css';
 import { createSfx } from '../minigames/libreria-puerto/audio';
 import { DIARIA_TICKETS, PLUMAS_MISION, PLUMAS_PIEZA } from './dailyMissions';
+import { PIEZAS_TOTALES } from './miniatura';
 import { CATALOG, CATEGORIES, COMPANEROS, PAREDES, SETS, SUELOS, ZONAS, ZONA_PAREDES, catalogItem, zonaOf } from './catalog';
 import { createCompanion, misticoThumb } from './misticos';
 import { acabadoOf } from './acabados';
@@ -86,13 +87,16 @@ const nameOf = (item) => catalogItem(item.id).nombre;
  * al tocar un mueble sale «Me gusta»; en el tuyo, el aviso dice cuántos tiene.
  * `placeId` (1.76): un mueble recién sacado de un sobre; el piso se abre decorando con él ya puesto y elegido, para
  * arrastrarlo a su sitio. «Guardar» lo devuelve al inventario y el piso queda como estaba.
+ * `escena3d(el)` (1.173, Decorar en 3D): en vez del dibujo isométrico, la habitación 3D vista desde arriba
+ * (pisoLab/decorar3d.js), que da lo mismo que render.js en px de `el`. Sin personaje, compañía, armario, «Hoy» ni luz: solo
+ * decorar.
  */
 /** Lo que se mueve el dedo, en px del dibujo, y sigue siendo el mismo punto de la pila de muebles. */
 const STACK_SLOP = 6;
 
-export function mountPiso(container, { room: initial, editable = false, evening = false, muted = true, label = 'Piso', inside = false, placeAcabado = null, decorate = false, inventory = null, avatar = null, prendas = null, missions = null, onChange = () => {}, onAction = null, onAvatarChange = () => {}, onEvent = () => {}, likes = null, onLike = null, companion = null, onCompanionChange = () => {}, onDressing = () => {}, placeId = null, stackTaps = false } = {}) {
+export function mountPiso(container, { room: initial, editable = false, evening = false, muted = true, label = 'Piso', inside = false, placeAcabado = null, decorate = false, inventory = null, avatar = null, prendas = null, missions = null, onChange = () => {}, onAction = null, onAvatarChange = () => {}, onEvent = () => {}, likes = null, onLike = null, companion = null, onCompanionChange = () => {}, onDressing = () => {}, placeId = null, stackTaps = false, escena3d = null } = {}) {
   const sfx = createSfx({ muted });
-  const renderer = createRoomRenderer();
+  const tres = Boolean(escena3d);
   let room = initial;
   // Las reglas de los esenciales, solo al decorar tu piso (el piloto trae las suyas). No se guardan: `validateRoom` las quita
   if (editable && !room.guard) room = { ...room, guard: GUARDIA };
@@ -100,7 +104,9 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   let inv = conBasicos(inventory);
   let selected = null; // uid del objeto elegido
   let stack = null; // Los toques seguidos en el mismo punto: { a, peeled }
-  let drag = null; // { uid, pointerId, x0, y0, armed, timer, moved, grab, preview: { room, item, ok, reason, con } }
+  let drag = null; // { uid, pointerId, x0, y0, armed, timer, moved, grab, last, preview: { room, item, ok, reason, con } }
+  // 1.174 · En 3D, tocar un hueco con algo elegido lo suelta al levantar el dedo, si no se ha movido (moverlo gira la cámara)
+  let vacio = null; // { id, x0, y0, lejos }
   let fresh = null; // mueble que llega de la balda: { id, pointerId, x0, y0, moved, base: { room, item }, preview, over }
   let isEvening = evening;
   let decorating = false;
@@ -110,7 +116,8 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   let destroyed = false;
   // El personaje: su aspecto y dónde está. `path`: puntos del mundo que le quedan por recorrer; `seat`: el uid del
   // asiento en el que está (o al que va, en `goal`); `lookAt`: hacia dónde mirar al llegar
-  let look = validateAvatar(avatar) ?? (editable ? DEFAULT_AVATAR : null);
+  // En 3D no sale tu personaje de antes (Francisco: con él y sus mascotas, «confunde»)
+  let look = tres ? null : (validateAvatar(avatar) ?? (editable ? DEFAULT_AVATAR : null));
   let me = null;
   let anim = 0;
   let lastT = 0;
@@ -119,7 +126,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   let owned = prendas;
   // El místico legendario que te acompaña (docs/qa/misticos.md): su id o null. Los místicos que se colocan y el
   // compañero se mueven solos: un bucle propio («life») mientras haya alguno y no se pida menos movimiento.
-  let pal = COMPANEROS.some((c) => c.id === companion) ? companion : null;
+  let pal = !tres && COMPANEROS.some((c) => c.id === companion) ? companion : null;
   const buddy = createCompanion();
   let life = 0;
   let lifeLast = 0;
@@ -130,9 +137,15 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   let today = missions;
   let walked = 0; // celdas andadas a mano (misión «Da un paseo»)
 
-  const canvas = el('canvas', { class: 'ep-canvas', width: ART_W, height: ART_H, tabindex: 0, role: 'application', 'aria-roledescription': 'habitación', 'aria-label': label });
-  const ctx = canvas.getContext('2d');
-  const image = ctx.createImageData(ART_W, ART_H);
+  const canvas = tres ? el('div', { class: 'ep-canvas ep-canvas--3d', tabindex: 0, role: 'application', 'aria-roledescription': 'habitación', 'aria-label': label }) : el('canvas', { class: 'ep-canvas', width: ART_W, height: ART_H, tabindex: 0, role: 'application', 'aria-roledescription': 'habitación', 'aria-label': label });
+  const ctx = tres ? null : canvas.getContext('2d');
+  const image = tres ? null : ctx.createImageData(ART_W, ART_H);
+  const renderer = tres ? escena3d(canvas) : createRoomRenderer();
+  // 1.174 · La cámara de Decorar se mueve: lo que va en la mano sigue bajo el dedo y las herramientas, sobre su mueble
+  renderer.alMover?.(() => camaraMovida());
+  // El tamaño del dibujo: el isométrico es fijo; en 3D, los px del elemento
+  const artW = () => (tres ? canvas.clientWidth || 1 : ART_W);
+  const artH = () => (tres ? canvas.clientHeight || 1 : ART_H);
   const status = el('p', { class: 'ep-status', role: 'status', 'aria-live': 'polite' });
   const actionRow = el('div', { class: 'ep-action', hidden: true });
 
@@ -170,6 +183,8 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   caption(todayBtn, 'Hoy');
   caption(wardrobeBtn, 'Armario');
   const menu = el('div', { class: 'ep-menu' }, lightBtn, editable ? todayBtn : null, editable ? wardrobeBtn : null, editable ? decorateBtn : null);
+  // En 3D solo se decora: se sale con «Volver al sillón»
+  if (tres) menu.style.display = 'none';
   const overlay = el('div', { class: 'ep-overlay' });
   const stage = el('div', { class: 'ep-stage' }, canvas, menu, todayCard, tools, overlay);
   const root = el('div', { class: 'ep' }, stage, status);
@@ -703,12 +718,12 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   // 1.171 · Tus Plumas (la moneda de Olmo): cada misión da 10 y a las 90 llega una pieza de la librería en miniatura
   function plumasLine() {
     if (!Number.isInteger(today.plumas)) return null;
-    const acabada = (today.piezas ?? 0) >= 6;
+    const acabada = (today.piezas ?? 0) >= PIEZAS_TOTALES;
     return el(
       'p',
       { class: 'ep-today__plumas' },
       el('span', { class: 'ep-today__pluma', 'aria-hidden': 'true' }),
-      el('span', { text: acabada ? `${today.plumas} Plumas · librería en miniatura acabada` : `${today.plumas} de ${PLUMAS_PIEZA} Plumas · +${PLUMAS_MISION} por misión` }),
+      el('span', { text: acabada ? `${today.plumas} Plumas · todas las miniaturas acabadas` : `${today.plumas} de ${PLUMAS_PIEZA} Plumas · +${PLUMAS_MISION} por misión` }),
     );
   }
 
@@ -1041,6 +1056,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
 
   /** Rectángulo (en píxeles del dibujo) que ocupa un mueble y lo que lleva encima. */
   function boxOf(uid) {
+    if (tres) return renderer.boxOf(group(uid));
     const want = new Set(group(uid));
     const ids = renderer.raster.ids;
     let x0 = ART_W;
@@ -1070,7 +1086,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (!box || !w) return;
-    const k = w / ART_W;
+    const k = w / artW();
     const tw = tools.offsetWidth;
     const th = tools.offsetHeight;
     const cx = ((box.x0 + box.x1 + 1) / 2) * k;
@@ -1225,7 +1241,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   // ── Puntero en la habitación ──
   function toArt(e) {
     const rect = canvas.getBoundingClientRect();
-    return { x: ((e.clientX - rect.left) / rect.width) * ART_W, y: ((e.clientY - rect.top) / rect.height) * ART_H };
+    return { x: ((e.clientX - rect.left) / rect.width) * artW(), y: ((e.clientY - rect.top) / rect.height) * artH() };
   }
 
   function overCanvas(e) {
@@ -1245,7 +1261,8 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     const rc = rectOf(item);
     const fw = rc.x1 - rc.x0;
     const fd = rc.y1 - rc.y0;
-    let g = renderer.groundAt(a.x, a.y);
+    // En 3D, el punto agarrado sigue al dedo a su altura (sin saltos al empezar); en el isométrico, el suelo
+    let g = renderer.groundAt(a.x, a.y, tres && grab?.h != null ? grab.h : 0);
     if (cat.capa === 'encima') {
       // Sobre qué mueble está el dedo: se prueba cada superficie, de la más alta a la más baja
       const bases = base.items.filter((o) => catalogItem(o.id).capa === 'suelo' && catalogItem(o.id).sup).sort((p, q) => catalogItem(q.id).sup - catalogItem(p.id).sup);
@@ -1269,8 +1286,11 @@ export function mountPiso(container, { room: initial, editable = false, evening 
       const w = renderer.wallAt(a.x, a.y);
       return { s: w && w.pared === item.pared ? w.s - item.a : cat.w / 2 };
     }
-    const g = renderer.groundAt(a.x, a.y, heightOf(room, item));
     const rc = rectOf(item);
+    // En 3D, el punto del mueble que toca el dedo, a su altura
+    const hit = tres ? renderer.hitAt(a.x, a.y, item.uid) : null;
+    if (hit) return { x: hit.x - item.x, y: hit.y - item.y, h: hit.h };
+    const g = renderer.groundAt(a.x, a.y, heightOf(room, item));
     const gx = g.x - item.x;
     const gy = g.y - item.y;
     return { x: Math.max(0, Math.min(rc.x1 - rc.x0, gx)), y: Math.max(0, Math.min(rc.y1 - rc.y0, gy)) };
@@ -1295,9 +1315,28 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     return { room: shown, item: moved, ok: false, reason: res.error, con: res.con };
   }
 
+  /** 1.174 · La cámara 3D se ha movido: lo que va en la mano, donde está ahora el dedo; las herramientas, sobre su mueble. */
+  function camaraMovida() {
+    if (destroyed) return;
+    if (drag?.armed && drag.moved && drag.last) {
+      const item = room.items.find((i) => i.uid === drag.uid);
+      if (item) drag.preview = previewAt(item, targetAt(item, drag.last, drag.grab));
+      requestDraw();
+      return;
+    }
+    if (drag?.armed || fresh?.over) return;
+    placeTools(selected ? room.items.find((i) => i.uid === selected) : null);
+  }
+
   function onPointerDown(e) {
     if (e.button !== undefined && e.button !== 0) return;
     if (dressing) return;
+    // 1.174 · Un segundo dedo en 3D es para la cámara (pellizcar): lo que se estaba haciendo con el primero se deja
+    if (tres && (drag || vacio) && e.pointerId !== (drag?.pointerId ?? vacio?.id)) {
+      vacio = null;
+      if (drag) onPointerCancel();
+      return;
+    }
     const a = toArt(e);
     let uid = renderer.pick(a.x, a.y);
     // Volver a tocar en el mismo punto sigue con lo de detrás, aunque por delante haya otra cosa
@@ -1350,6 +1389,11 @@ export function mountPiso(container, { room: initial, editable = false, evening 
       // Si se toca algo de encima del elegido, se elige eso (para poder quitar la lámpara de la mesa)
       select(uid);
     } else if (!uid && selected) {
+      // En 3D, al levantar el dedo y si no se ha movido (arrastrar por un hueco gira la cámara)
+      if (tres) {
+        vacio = { id: e.pointerId, x0: e.clientX, y0: e.clientY, lejos: false };
+        return;
+      }
       // Tocar un hueco con algo elegido lo suelta (desde la 1.78 ya no lo lleva allí: era fácil moverlo sin querer)
       select(null);
       say('Toca un mueble para elegirlo; después, arrástralo para moverlo.');
@@ -1376,6 +1420,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   // Muebles superpuestos: lo de delante no deja tocar lo de detrás. Se dibuja sin lo ya elegido para ver qué hay debajo de
   // ese punto exacto, y otro toque en el mismo sitio lo elige; al acabarse, vuelve al de delante.
   function underAt(a, peeled) {
+    if (tres) return renderer.pickUnder(a.x, a.y, [...peeled].flatMap((uid) => group(uid)));
     renderer.bake(room, [...peeled].flatMap((uid) => group(uid)));
     const uid = renderer.pick(a.x, a.y);
     rebake();
@@ -1407,7 +1452,9 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   }
 
   function onPointerMove(e) {
+    if (vacio && e.pointerId === vacio.id && Math.hypot(e.clientX - vacio.x0, e.clientY - vacio.y0) > HOLD_SLOP_PX) vacio.lejos = true;
     if (!drag || e.pointerId !== drag.pointerId) return;
+    drag.last = toArt(e);
     const far = Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0);
     if (!drag.armed) {
       // Se ha movido antes de levantarlo: no era para moverlo
@@ -1428,6 +1475,15 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   }
 
   function onPointerUp(e) {
+    if (vacio && e.pointerId === vacio.id) {
+      const v = vacio;
+      vacio = null;
+      if (!v.lejos && selected) {
+        select(null);
+        say('Toca un mueble para elegirlo; después, arrástralo para moverlo.');
+      }
+      return;
+    }
     if (!drag || e.pointerId !== drag.pointerId) return;
     const d = drag;
     endDrag();
@@ -1450,6 +1506,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   }
 
   function onPointerCancel() {
+    vacio = null;
     endDrag();
     requestDraw();
   }
@@ -1550,7 +1607,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     const cat = catalogItem(item.id);
     let target;
     if (cat.capa === 'pared') {
-      const step = item.pared === 'fondo' ? dx : dy;
+      const step = item.pared === 'fondo' || item.pared === 'frente' ? dx : dy;
       if (!step) return;
       target = { a: item.a + step };
     } else target = { x: item.x + dx, y: item.y + dy };
@@ -1625,6 +1682,8 @@ export function mountPiso(container, { room: initial, editable = false, evening 
 
   // En la vista «dentro», el dibujo llena el escenario sin deformarse (el resto es telón); en la normal, todo el ancho
   function fit() {
+    // En 3D el elemento llena el escenario y la escena se encuadra sola
+    if (tres) return;
     if (dressing) {
       stage.style.backgroundImage = '';
       stageBack = '';
@@ -1702,14 +1761,16 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     const a = uidOf(top);
     const b = under && uidOf(under);
     const points = [];
-    for (let y = 0; y < canvas.height; y += 2) for (let x = 0; x < canvas.width; x += 2) if (renderer.pick(x, y) === a) points.push({ x, y });
+    const paso = tres ? 6 : 2;
+    for (let y = 0; y < artH(); y += paso) for (let x = 0; x < artW(); x += paso) if (renderer.pick(x, y) === a) points.push({ x, y });
     let found = points[Math.floor(points.length / 2)] ?? null;
-    if (b) {
+    if (b && tres) found = points.find((q) => renderer.pickUnder(q.x, q.y, group(a)) === b) ?? null;
+    else if (b) {
       renderer.bake(room, group(a));
       found = points.find((q) => renderer.pick(q.x, q.y) === b) ?? null;
       rebake();
     }
-    return found && { ...found, w: canvas.width, h: canvas.height };
+    return found && { ...found, w: artW(), h: artH() };
   };
 
   return {
@@ -1784,6 +1845,10 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     },
     /** Para las pruebas: punto de la pantalla donde se ve un objeto (el centro de sus píxeles) o un punto del mundo. */
     screenOfItem(uid) {
+      if (tres) {
+        const b = renderer.boxOf([uid]);
+        return b && this.artToScreen((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2);
+      }
       const ids = renderer.raster.ids;
       let sx = 0;
       let sy = 0;
@@ -1797,16 +1862,33 @@ export function mountPiso(container, { room: initial, editable = false, evening 
       if (!n) return null;
       return this.artToScreen(sx / n + 0.5, sy / n + 0.5);
     },
+    /**
+     * Para las pruebas: desde dónde y hasta dónde arrastrar `uid` para que quede sobre (x, y): en el
+     * isométrico, su centro y el suelo; en 3D, un punto suyo y ese mismo punto llevado allí (su esquina, a la celda), a su altura.
+     */
+    dragPoints(uid, x, y) {
+      const item = room.items.find((i) => i.uid === uid);
+      const from = this.screenOfItem(uid);
+      if (!tres || !from) return { from, to: this.screenOf(x, y, 0) };
+      const rect = canvas.getBoundingClientRect();
+      // 1.174 · Ya en la mano, por donde se agarró
+      const hit = drag?.uid === uid && drag.grab?.h != null ? { x: item.x + drag.grab.x, y: item.y + drag.grab.y, h: drag.grab.h } : renderer.hitAt(from.x - rect.left, from.y - rect.top, uid);
+      if (!hit) return { from, to: this.screenOf(x, y, 0) };
+      return { from, to: this.screenOf(Math.floor(x) + (hit.x - item.x), Math.floor(y) + (hit.y - item.y), hit.h) };
+    },
     screenOf(x, y, z = 0) {
       const p = renderer.project(x, y, z);
       return this.artToScreen(p.sx, p.sy);
     },
     artToScreen(ax, ay) {
       const rect = canvas.getBoundingClientRect();
-      return { x: rect.left + (ax / ART_W) * rect.width, y: rect.top + (ay / ART_H) * rect.height };
+      return { x: rect.left + (ax / artW()) * rect.width, y: rect.top + (ay / artH()) * rect.height };
     },
     check: (item) => check(room, item),
+    /** 1.173 · Para las pruebas: la escena 3D de Decorar (null con el dibujo isométrico). */
+    escena3d: tres ? renderer : null,
     destroy() {
+      if (tres) renderer.destroy();
       destroyed = true;
       if (raf) cancelAnimationFrame(raf);
       if (anim) cancelAnimationFrame(anim);

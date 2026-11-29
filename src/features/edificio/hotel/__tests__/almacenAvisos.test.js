@@ -25,6 +25,8 @@ import {
 
 const HEROES = ['sillon-capa', 'estanteria-comics', 'foco-heroe', 'maniqui-capa', 'cartel-vinetas', 'neon-rayo'];
 // 1.149: las cuatro habitaciones del ala nueva, con sus veinte muebles (llegan el día que se publican)
+// 1.172: los expositores de las miniaturas llegan el 29-11-2026
+const EXPOSITORES_MINI = ['aparador-miniaturas', 'torre-miniaturas'];
 const ALA_NUEVA = TALLERES.filter((t) => ['lumbre', 'invernadero', 'octubre', 'medianoche'].includes(t.id)).flatMap((t) => t.muebles);
 const estado = (extra = {}) => ({ dia: '2026-11-15', vuelve: 1, semana_hasta: 2, tickets: 120, ofertas: [], ...extra });
 
@@ -42,13 +44,18 @@ describe('almacenAvisos · llegadas', () => {
         .map((n) => n.id)
         .sort(),
     ).toEqual([...HEROES].sort());
-    expect(nuevosDelAlmacen('2026-12-09')).toHaveLength(6 + ALA_NUEVA.length);
+    expect(nuevosDelAlmacen('2026-12-09')).toHaveLength(6 + ALA_NUEVA.length + EXPOSITORES_MINI.length);
     expect(
       nuevosDelAlmacen('2026-12-10')
         .map((n) => n.id)
         .sort(),
-    ).toEqual([...ALA_NUEVA].sort());
-    expect(nuevosDelAlmacen('2026-12-26')).toEqual([]);
+    ).toEqual([...ALA_NUEVA, ...EXPOSITORES_MINI].sort());
+    expect(
+      nuevosDelAlmacen('2026-12-26')
+        .map((n) => n.id)
+        .sort(),
+    ).toEqual([...EXPOSITORES_MINI].sort());
+    expect(nuevosDelAlmacen('2026-12-29')).toEqual([]);
     expect(nuevosDelAlmacen('mañana')).toEqual([]);
   });
   it('dice la fecha en corto', () => {

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.171.0 · 2026-11-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.175.0 · 2026-11-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -9467,3 +9467,193 @@ y pizarra): nunca su nombre, sus placas, su buzón, su gato ni su decorado.
   la migración no pasa nada y las seis fases) y `v170-diarias.spec.js` (la hoja con dónde y las Plumas, decorar y vestirse de
   verdad, las de otros sitios con el gancho de desarrollo `window.__misiones`, la prenda y los 5 Libocoins). Regresión:
   `libo-avisos`, `v1158`, `v1162`, `v1166`, `tablon`, `v180-casino`, `v199-almacen`, `v1164-visita-vecino`, `v177-armario` y `libo-edificio` pasan (53); fallan `v163-edificio` (busca la pestaña «Plantas» de Decorar, que ya no existe) y dos de `v186-tablon` (la Lonja: espera 6 talleres y hay 11), ajenas a este bloque. Vitest de edificio, Libo, piso y tablón: 792 pasan y falla solo el «reparto» del café, conocido (`lonja.rls` se pasa de tiempo en el lote y sola pasa 24/24). Emulación, sin móviles reales.
+
+## 172. Las miniaturas en cola: la casa victoriana y el barco en botella (1.172.0)
+
+Encargo de Francisco del 29-11-2026, con la librería en miniatura publicada (§171): «vamos con las otras miniaturas que te dije».
+Eligió las cuatro recomendadas: en cola con las mismas Plumas, una casa victoriana para «El tutor» de Robin Schone, un barco en
+botella para el anime tipo One Piece, y verlas acabadas antes de partirlas. Tras la vista previa sobre la mesa baja: «Sí,
+pártelas». Plan en `docs/qa/miniaturas-cola.md`. Solo guiños y género, con toque cozy: nunca personajes, logos, barcos
+reconocibles ni escenas.
+
+- **Los dibujos**, de «encima», 1 × 1, con cajas como el resto de muebles y seis fases cada uno:
+  - **La casa victoriana** (`miniaturaVictoriana.js`; puerta y cortinas granate, azul o musgo): 1) zócalo con acera de losas y la
+    caja del kit; 2) la casa de ladrillo con juntas, cornisa, tejado de pizarra, buhardilla y dos chimeneas; 3) planta baja de
+    estuco, pórtico, puerta, montante y aldaba; 4) el mirador con el estudio abierto (escritorio, lámpara verde, libros, carta,
+    tintero y pluma), el mirador de arriba con cortinas y las ventanas de guillotina, que se encienden de tarde; 5) verja, farola de
+    gas, jardinera, dos bojes e hiedra; 6) el banco con la chistera y un libro, y un paquete en el escalón: acabada, sin la caja.
+  - **El barco en botella** (`miniaturaBarco.js`; franja del casco mostaza, azul o terracota), **rehecho «mucho más
+    espectacular»** tras ver la primera versión: 1) peana de dos alturas con placa de latón y cunas; 2) la botella con tres brillos
+    y el corcho con su lacre; 3) el mar con franja de luz y espuma, la ola de proa que se riza con salpicaduras y la estela, y el
+    casco con castillos, tres ventanas de popa encendidas, la franja con filetes dorados, portas con cañones y un mascarón dorado
+    de libro abierto; 4) tres mástiles con tres velas cada uno, a rayas; 5) cofa, bandera negra con un libro, gallardetes, bauprés
+    con dos foques, obenques, una guirnalda de farolillos que cuelga y dos faroles de popa, que se encienden de tarde; 6) el
+    sombrero de paja sobre la botella, el cofre del tesoro con monedas que brillan, el timón, el catalejo, el mapa y una gaviota en
+    el corcho: acabado.
+- **Catálogo**: doce filas especiales nuevas (`casa-victoriana-miniatura-uno` … `casa-victoriana-miniatura` y
+  `barco-botella-miniatura-uno` … `barco-botella-miniatura`), con `serie` (`libreria`, `victoriana`, `barco`; también en las de
+  la librería) y `miniatura: n`. De cada serie tienes una sola copia, la de tu fase; las acabadas se quedan.
+- **La cola** (`miniatura.js`): `COLA` con las tres en orden y su nombre para Libo, `PIEZAS_TOTALES = 18`; `miniaturasDe` (una fase
+  por serie), `miniaturaDe` (la de la serie más avanzada), `serieDe` y `colaDe`; `miniaturaAlDia` acepta una lista y pone al
+  día el piso recordado por serie, sin tocar las acabadas. `service.js` recuerda todas las fases que tienes; «Lo de hoy» y la hoja
+  «Hoy» cuentan las Plumas hasta las 18 («todas las miniaturas acabadas»).
+- **Libo** (`PisoLabPanel.jsx`) dice el nombre de cada una: «¡90 Plumas! Con tus misiones te ha llegado la caja de una casa
+  victoriana en miniatura, con su primera pieza. Pieza 1 de 6.», «Pieza 2 de 6 de tu casa victoriana en miniatura.», «¡La sexta
+  pieza! Tu librería en miniatura ya está acabada. Con las próximas Plumas empieza una casa victoriana en miniatura.» y, con la
+  última, «… Tu barco en botella ya está acabado. Ya tienes todas las miniaturas.». «Ya la he montado donde la tenías» solo si
+  está colocada alguna fase de esa misma miniatura.
+- **Servidor**, migración `supabase/migrations/20270106120000_miniaturas_cola.sql` (re-ejecutable, después de la de la 1.171;
+  aplicada el 29-11-2026): las doce filas de `piso_catalogo`; `piso_cuentas.miniatura` pasa a contar todas las piezas, de 0 a 18 (de
+  la 1 a la 6 la librería, de la 7 a la 12 la casa, de la 13 a la 18 el barco: quien tenga 6 sigue con la casa); y, con las mismas
+  firmas y cerradas a los clientes, `piso_miniatura_id(n)` y `piso_miniatura_avanzar(me)`, que con la primera pieza de una
+  miniatura nueva no cambia nada de lo que tienes y con las demás cambia tu copia y la del piso (colocada o en `ocultos`). Con 18,
+  las Plumas se guardan. Sin la migración, el servidor de la 1.171 se queda en la librería acabada.
+- **Las vitrinas** (Francisco, 29-11-2026, tras ver la 1.172: «que las miniaturas tengan un lugar fisico donde poder verse, y que
+  puedas tener expositores o estantes para poder verlas en tu habitación»; eligió «Vitrina que las enseña» y «Uno gratis, más a la
+  venta»). `vitrinaMiniaturas.js` dibuja tres expositores de suelo que **enseñan solos todas tus miniaturas**, una por balda
+  iluminada y en el orden de la cola, tal como van; las que no has empezado esperan en su peana tapadas con un paño. El marco, el
+  terciopelo, los cantos de cristal, dos brillos y una tira de luz que brilla de noche (no hay transparencias):
+  - `vitrina-miniaturas`, la vitrina de cristal, 2 × 1, **especial: llega gratis con tu primera pieza** (una vez; quien ya tenga
+    piezas la recibe con la migración). No se vende, no se regala ni se recicla.
+  - `aparador-miniaturas` (3 × 1, cómoda con puertas y la urna encima, las tres en fila) y `torre-miniaturas` (1 × 1, cuatro
+    pisos), **poco comunes, a 40 Libocoins en el almacén** (taller de Ebanistería; en «Nuevo» desde el 29-11-2026). Llevan
+    `expositor: true`, que los deja fuera de los sobres (cerrados igualmente).
+  - **Al tocar un expositor**, `VitrinaVista.jsx` abre una nota de papel con cada miniatura en grande sobre su peana de
+    terciopelo (dibujada a doble densidad: `renderThumb` tiene un `tope` de escala opcional, 22 por defecto): su nombre, «Acabada», «Pieza n de 6» o cuándo llega; flechas (y teclas), puntos, Escape y Atrás la cierran.
+  - **De visita**, los expositores enseñan las de quien vive allí (`verVitrinaDe`, con las piezas que da `piso_visita`): la nota
+    se titula «Las miniaturas de X». Si su piso tiene un expositor y la visita no trae la cuenta, se pide con la pantalla de carga.
+  - `interior3d.js` guarda la geometría de los expositores con lo que enseñan (`claveVitrina`) y los hace tocables con
+    `onVitrina`; Libo, con la primera pieza: «… Y una vitrina de cristal para enseñarlas.».
+- **La caja de cartón de cada pieza** (Francisco, 29-11-2026, tras ver las vitrinas: «la notificación de libo [...] se ve muy plana y sin alma. Me gustaría que todo el proceso de las miniaturas sea más artesanal, que puedas abrir una caja de cartón con la pieza dentro y se coloque en el expositor o donde la tengas»). **Sin migración**: el servidor
+  monta la pieza al llegar, como antes, y `paquetesMiniatura.js` recuerda en el dispositivo (`bookshelf:miniatura-cajas:<uid>`)
+  hasta qué pieza has abierto cada miniatura y qué piezas esperan en su caja (solo las que llegaron aquí: `MisionesSync.jsx` y el
+  panel la apuntan con `llegaPieza`). Hasta abrirla, tu piso y tus vitrinas enseñan la fase de antes (`fasesALaVista`,
+  `vitrinaALaVista` y `miniaturaAlDia`); lo que llegó en otro dispositivo o antes de la 1.172 se da por abierto: nunca aparecen
+  cajas viejas.
+  - **El aviso de Libo**, con su pose de sorpresa y **un albarán de papel kraft** (`Albaran` en `LiboRincon.jsx`, con su
+    cordel y su nudo): el sello de las Plumas, «Paquete», «Frágil», de dónde viene y qué trae («Pieza 3 de 6 · El estuco, el
+    pórtico y la puerta»; cada pieza tiene nombre, `PASOS`); «Abrirlo» o «Luego».
+  - **La caja es un objeto 3D de tu piso** (Francisco, al ver la primera versión, dibujada en un lienzo plano: «la caja querría
+    que se viese físicamente en 3D no como una imagen plana»; `caja3d.js`): una caja de cartón de verdad en el suelo junto a tu
+    puerta (pegada a la pared a un lado de la puerta o, si la pared está llena, delante de ella; nunca encima de un mueble ni del
+    regalo de una visita; `sitioDeLaCaja` en `interior3d.js`), con su cinta, su etiqueta del taller, su marca de «frágil» y sus
+    flechas, que da dos golpecitos de vez en cuando y sigue allí aunque cierres la app. Encima, la etiqueta «Un paquete»
+    (`CajaMiniatura.jsx`); si la puerta queda a tu espalda, espera en el borde con una flecha hacia ella. Se abre tocando la caja
+    o la etiqueta.
+  - **Se abre a mano ahí mismo, en 3D**: la cámara baja hasta la caja, desde dentro de la habitación, y cada paso pasa en la
+    escena: el cúter amarillo corre por la cinta y la raja (luego queda tumbado en el suelo), las solapas largas se levantan y las
+    de los lados saltan, 150 hebras de viruta vuelan con el dedo y caen al suelo, y el paquete de papel de seda sube, se abre y
+    deja la pieza flotando con su brillo y sus chispas. Cada paso con su gesto, su objeto y su sonido (`cajaSfx.js`: rasgar,
+    cinta, solapa, viruta, seda, pieza, encajar); encima solo va una banda con lo que es, una «!» ámbar sobre lo siguiente y, abajo,
+    qué hacer; un toque sin arrastrar (o Intro) hace el paso solo; con movimiento reducido, directo.
+  - **La pieza sale con su hoja de instrucciones** («Pieza n de 6», el nombre del paso y la miniatura entera; `renderPieza` dibuja
+    solo lo que trae esa pieza) y **va a su sitio**: «Montarla en su sitio» si la tienes colocada; si no, «Ponerla en la vitrina»
+    (o el aparador, o la torre); si no, «Colocarla en Decorar». **La pieza vuela en 3D por la habitación** hasta su sitio exacto
+    (en la miniatura colocada, con su giro y su tono, o en su balda del expositor, `colocacionEnVitrina`) con la cámara detrás,
+    encaja con un destello de estrellas y su sonido, la miniatura cambia sin volver a montar la escena (`rehacer`), la cámara
+    vuelve al sillón y Libo lo celebra. Sin sitio, se encoge y se va a la balda de Decorar.
+- **La migración**, además: las tres filas de los expositores; `piso_miniatura_avanzar` da la vitrina con la primera pieza de
+  todas; la vitrina a quien ya tenga piezas (una vez); `piso_visita` con `miniaturas` (las piezas de quien te recibe); y
+  `piso_talleres` con el aparador y la torre en Ebanistería (todo lo que se vende es de un taller). Quince filas en total y cuatro
+  funciones redefinidas con las mismas firmas.
+- Comprobación: Vitest `miniaturas-cola.rls.test.js` (8, PGlite con todas las migraciones; también la vitrina gratis una vez y
+  las piezas en la visita), `miniatura.rls.test.js` (11, su último
+  caso ya espera la primera pieza de la casa), `miniatura.test.js` (4), `diarias.rls.test.js` (5), `edificio.rls` e
+  `inventario.rls` (paridad del catálogo), `pisoVisita.rls`, `tienda.rls`, `almacenAvisos` y `loDeHoy.test.js` (11). E2E
+  `e2e-community/v1172-miniaturas.spec.js` (Chromium 360 y 390, 4 cada una: el recorrido grabado; las doce fases sobre la mesa
+  baja, de día y el barco y la casa acabados de noche; los tres expositores de día y de noche y la nota de cerca; y la vitrina que
+  llega con la primera pieza y enseña las del vecino en una visita) y, de regresión, `v1171-miniatura` y `v1170-lumina` (8 pasan). **La caja**: Vitest `paquetesMiniatura.test.js` (7) y E2E
+  `e2e-community/v1172-caja.spec.js` (el aviso y la caja 3D abierta a mano con los gestos de verdad sobre la escena, la que espera en el suelo tras
+  recargar, la vitrina antes y después, y con movimiento reducido), con `v1172-miniaturas` y `v1171-miniatura` ya con la caja
+  (`e2e-community/cajaMiniatura.js`). E2E `v1172-caja` (4), `v1172-miniaturas` (4), `v1171-miniatura` (3) y `v1170-lumina` (5) a 360 y 390 (Chromium): 32/32. Vídeos en `qa-report/v1172-caja/video-final/`; capturas en `qa-report/v1172-caja/`. El simulador de las e2e da las piezas de la cola como la migración. Emulación, sin móviles reales.
+
+## 173. Decorar en 3D: la misma habitación, vista desde arriba (1.173.0)
+
+Francisco, tras ver la 1.172 (29-11-2026): «cuando le das a decorar te abre la versión antigua de app». Era el editor isométrico
+de siempre, con el personaje y las mascotas de antes, y confundía. Decorar pasa a ser **la misma habitación 3D de tu piso, vista
+desde arriba**, con la balda de siempre para arrastrar muebles; la isométrica deja de salir en tu piso.
+
+- **La vista** (`interior3d.js` con `arriba`): la escena de siempre (los mismos muebles, paredes, suelo, ventanas, luz de la
+  hora, libros de la estantería y de la mesa) sin las dos paredes de delante ni el techo (queda de ellas un murete con su canto) y
+  con una cámara fija desde la esquina de las paredes quitadas, que se aleja lo justo para que quepan el suelo entero y lo alto
+  de las dos paredes que quedan, y lo centra (`vistaArriba`). Alrededor, la madera oscura del edificio, no el cielo. Desde
+  arriba no se mira ni se toca la escena (los gestos son del editor) y no sale el mapache.
+- **El editor es el de siempre** (`piso.js` con `escena3d`): la balda (Esenciales, las zonas, Paredes y suelo, «En el piso»),
+  elegir tocando, arrastrar lo elegido sin esperar (o mantener pulsado), Girar, Color, Guardar y Listo, el teclado, la pila de
+  muebles con toques seguidos y todas sus reglas (`room.js`) y el guardado. **Sin tu personaje de antes, su compañía, el
+  armario, «Hoy» ni la luz**: aquí solo se decora; se sale con «Volver al sillón».
+- **Qué hay bajo el dedo** (`decorEscena.js`): cada pieza de la escena sabe de qué mueble es (los libros de la estantería y lo
+  pequeño de encima, del mueble en que está), y un toque que cae justo al lado lo sigue eligiendo. El suelo y la pared bajo el dedo
+  salen del rayo de la cámara (apuntando al suelo junto a una pared, esa pared).
+- **Lo que cambia se ve al momento**: lo de verdad se esconde y **una copia exacta de sus piezas** va donde está ahora, girada
+  como esté; en la mano, un poco levantada. Lo nuevo de la balda, con la pieza del catálogo y sus materiales. El contorno de lo
+  elegido, ámbar si cabe y rojo si no. **Poco después de cada cambio la escena se vuelve a montar por detrás** con el piso nuevo
+  (`decorar3d.js`) y se cambia por la de antes cuando está lista, sin pantallazo.
+- Al entrar, la pantalla de carga de Libotown con «Abriendo Decorar…». **Sin 3D en el dispositivo** (el mismo caso en que el
+  piso enseña «Este dispositivo no puede dibujar el interior»), Decorar sigue con el dibujo isométrico: es su único respaldo.
+- Sin migración ni cambios en el servidor.
+- Comprobación: E2E `e2e-community/v1173-decorar3d.spec.js` (Chromium 360 y 390: entrar en Decorar sin la isométrica ni el
+  personaje; elegir, arrastrar, girar y cambiar de color la mesa baja, con la escena que se rehace; y sacar una lámpara de la
+  balda) y, de regresión, las e2e que entran en Decorar o en tu piso (`v188-habitacion-real`, `v189-medidas`, `v189-rincon`,
+  `reforma-muebles`, `v1882-objetos`, `v1171-miniatura`, `v1172-caja` y `v1172-miniaturas`). Emulación, sin móviles reales.
+
+## 174. Decorar en 3D, más cerca y con la cámara en la mano (1.174.0)
+
+Francisco, tras ver la 1.173 (29-11-2026): «Quiero que se aprecien mejor los muebles y sea más dinámico y fácil de usar».
+
+- **Más cerca** (`vistaArriba` en `interior3d.js`): la cámara de entrada mira más de lado (inclinación 0,76 en vez de 0,88) y
+  encuadra el suelo entero y las dos paredes que quedan **solo hasta la altura de una estantería** (2,3; antes, hasta el techo):
+  los muebles se ven más grandes y con más volumen. `vistaArriba(v)` admite `{ giro, pitch, zoom, foco }`; acercar va hacia el
+  foco sin que lo visto se salga de lo que se ve de lejos. `vistaDecor(v)` la cambia.
+- **La cámara se mueve** (`decorar3d.js`): **arrastrar por un hueco** (donde no hay mueble) **gira la habitación** como si se
+  cogiera (de lado) **y la inclina** (hacia abajo, más desde arriba), dentro de un margen para que nunca se vea por donde no
+  hay pared; **pellizcar o la rueda acercan y alejan** (hasta 2,6) y **con dos dedos se va de un lado a otro**. Un segundo dedo
+  deja lo que se hacía con el primero.
+- **La cámara acompaña**: al **elegir** un mueble se le acerca un poco (1,35, en 0,42 s); al **cogerlo** se aleja para ver la
+  habitación entera donde dejarlo (lo que va en la mano sigue bajo el dedo mientras se mueve), y al **soltarlo** vuelve a
+  acercarse a él; al soltarlo tocando un hueco, vuelve a como estaba. Si el que decora acerca o se mueve con un mueble elegido,
+  la cámara ya no se acerca sola a ese mueble. Con «reducir movimiento», sin viajes: va directa.
+- **Tocar un hueco con algo elegido lo suelta al levantar el dedo** y solo si no se ha movido (`piso.js`): moverlo es girar.
+  Elegir y mover sigue igual: **elegido con un toque se arrastra sin esperar; sin elegir, basta una pulsación corta**.
+- **Más vivo al colocar** (`decorEscena.js`): la copia ya no salta, va hacia su sitio (sigue al dedo con un poco de retraso,
+  sube al cogerla, **cae con un rebote** al soltarla y gira su cuarto de vuelta en vez de aparecer girada), con el contorno
+  detrás. En la mano lleva debajo **su huella en el suelo**, ámbar si cabe y roja si no, justo donde caería.
+- Sin migración ni cambios en el servidor.
+- Comprobación: E2E `e2e-community/v1173-decorar3d.spec.js` (Chromium 360 y 390), con la cámara que se acerca al elegir y se
+  aleja al coger, la caída, y una prueba nueva: girar desde un hueco sin soltar lo elegido, acercar con la rueda y elegir de
+  cerca. De regresión, `v189-rincon`, `v189-medidas`, `reforma-muebles` y `v1882-objetos`. Emulación, sin móviles reales.
+  Evidencias en `qa-report/v1174-decorar-camara/`.
+
+## 175. Colores que se aplican, las cuatro paredes y el almacén con el dedo (1.175.0)
+
+Francisco, tras ver la 1.174 (29-11-2026, «para cuando esté hecho todo lo que te pedí»): «El final de las escaleras presenta
+errores en el almacén y hay dificultades para navegar por los pasillos al tocar las zonas con el dedo habría que mejorar eso
+también. Y cuando seleccionas diferentes colores de los muebles no te los aplica correctamente. Y también me han pedido que se
+pueda decorar las paredes que no se ven».
+
+- **Los colores de los muebles** (Decorar 3D): al elegir otro color, la copia que se ve en Decorar se repinta al momento
+  (`repintar` en `interior3d.js`, que usa `decorEscena.js`: las mesas con su textura nueva y lo demás con su geometría y sus
+  materiales) y la escena de detrás se rehace sin la espera de otros cambios (`soloColor` en `decorar3d.js`); antes se veía
+  el color de antes hasta rehacerla. La pantalla de la lámpara de pie tiñe más su luz con el color elegido (`lampTexture` en
+  `materials.js`), que apenas se distinguía.
+- **Las cuatro paredes** (`room.js`): lo que se cuelga (cuadros, espejo, balda, reloj…) va también en las dos paredes de
+  delante, `der` y `frente`; la ventana, la puerta y el tablón, solo en las del fondo (`al-fondo`, «Eso va en las paredes del
+  fondo.»). En Decorar 3D se **gira la habitación** y se quita la pared que queda entre la cámara y el cuarto (`cortar` en
+  `interior3d.js`, con su murete), así que se ven y se decoran las cuatro; lo colgado en una pared quitada se esconde con ella.
+  La pared bajo el dedo sale de las que se ven (`wallAt` en `decorEscena.js`). En la habitación 3D de siempre se ve todo; en
+  la isométrica de respaldo, lo de las paredes de delante no se dibuja. **Migración nueva**, aplicada el 29-11-2026:
+  `supabase/migrations/20270107120000_paredes_de_delante.sql` (5.777 B, SHA-256 `6e95de4cc9d55fa699f3ca2e0a8e56382b90aba5eb5d2e113ec56b2c6b17e19e`), `piso_valido` con las cuatro
+  paredes (sin ella, el servidor no guardaba un piso con algo en las paredes de delante).
+- **El pie de las escaleras del almacén** (`almacen3d.js`): los dos tramos cortos y en diagonal del pie de las escaleras
+  pintaban una mancha de baldosa dentada sobre la tarima y la moqueta; ahora hay un **rellano recto** de baldosa con su filete
+  (`RELLANO`). Los pasamanos ya no se cortan en seco: en los dos extremos dan la vuelta y bajan a su zócalo de aluminio.
+- **El almacén con el dedo** (`almacen3d.js`): las zonas de ropa, el probador y los pies de las escaleras se tocan con una caja
+  invisible alta (casi 3 m, por encima de los ojos), y un toque al pasillo de detrás la atravesaba y abría la zona (o te subía
+  por la escalera). Ahora esas cajas solo cuentan si el suelo bajo el dedo cae en su planta, o si el dedo no apunta al suelo
+  (`tocado`). Tocar una pared, el hueco de la escalera o lo alto lleva hacia allí, hasta lo último que se puede pisar
+  (`destinoDelToque`); si lo tocado queda a un lado del pasillo, al llegar se mira hacia allí; y con el dedo, un toque que
+  tiembla hasta 14 px sigue siendo un toque (con el ratón, 8). `screenOf` para las pruebas.
+- Comprobación: unitarias `room.test.js` (13). E2E `e2e-community/v1173-decorar3d.spec.js` (con la prueba nueva de la pared de
+  enfrente) y `v1175-almacen.spec.js` (nueva: el pie de las escaleras, el pasillo detrás de una zona, la zona que se sigue
+  abriendo, la pared y el dedo que tiembla), en Chromium 360 y 390. E2E v1173-decorar3d 10/10 y v1175-almacen 6/6 (360 y 390); de regresión a 390, v1103-escaleras, v199-almacen, v1101-habitaciones, v1102-probador, v189-medidas, reforma-muebles y v1882-objetos en verde, y v189-rincon 5 de 6 (falla la ya conocida «un piso antiguo sin esenciales»). La prueba de la rueda de v1173 acerca ahora hacia el sillón (sin tope de giro se salía de la pantalla). Emulación, sin móviles reales. Evidencias en
+  `qa-report/v1175-colores/`, `qa-report/v1175-paredes/` y `qa-report/v1175-almacen/` (con vídeos).

@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { missionsOf, todayKey } from '../src/features/edificio/dailyMissions.js';
 import { starterRoom } from '../src/features/edificio/demo.js';
 import { createMockSupabase } from './mockSupabase';
+import { abrirLaCaja } from './cajaMiniatura';
 
 const ANA = { id: '11111111-1111-4111-8111-111111111111', email: 'ana@ejemplo.test' };
 const DIR = join('qa-report', 'v1171-miniatura');
@@ -31,6 +32,16 @@ function seed({ plumas = 80, piezas = 0, misiones = true } = {}) {
 }
 const shot = (page, info, name) => page.screenshot({ path: join(DIR, info.project.name, `${name}.png`) });
 const bocadillo = (page) => page.locator('.libo-bocadillo[data-anuncio]');
+
+/** 1.172 · La pieza llega en su caja de cartón: «Abrirlo» en el aviso de Libo, se abre (con toques) y se coloca. */
+async function abrirElPaquete(page, boton, { nota = null } = {}) {
+  await bocadillo(page).getByRole('button', { name: 'Abrirlo' }).click();
+  const mesa = await abrirLaCaja(page, { gestos: false });
+  if (nota) await expect(mesa).toContainText(nota);
+  await mesa.getByRole('button', { name: boton }).click();
+  await expect(mesa).toHaveCount(0);
+  await expect(page.locator('.caja-mini__vuelo')).toHaveCount(0, { timeout: 15000 });
+}
 /** Gira la vista desde el sillón hasta tener la miniatura en el centro y saca la pantalla y un recorte de cerca. */
 async function mirar(page, info, nombre, id) {
   const mejor = await page.evaluate((mueble) => {
@@ -118,16 +129,16 @@ test('con las Plumas de las misiones: la primera con la caja, se coloca, la segu
 
   // 1 · Hoy has leído: la misión de leer da 10 Plumas, llegas a 90 y llega la primera pieza; Libo lo cuenta
   await expect(bocadillo(page)).toContainText('Pieza 1 de 6', { timeout: 15000 });
-  await expect(bocadillo(page)).toContainText('¡90 Plumas!');
-  await expect(bocadillo(page)).toContainText('Está en tu balda de Decorar');
+  await expect(bocadillo(page)).toContainText('Tus 90 Plumas ya son una miniatura nueva');
   expect(hechasHoy(mock)).toEqual(['leer']);
   expect(yo(mock)).toMatchObject({ plumas: 0, piezas: 1 });
   expect(mock.db.piso_inventario[ANA.id]['libreria-miniatura-uno']).toBe(1);
   await page.waitForTimeout(700);
   await shot(page, info, '1-primera-pieza');
 
-  // 2 · «Decorar» lleva a la balda, donde está «Librería en miniatura, 1 de 6»; al tocarla se pone en la mesa baja
-  await bocadillo(page).getByRole('button', { name: 'Decorar' }).click();
+  // 2 · Su caja se abre y, sin sitio aún, «Colocarla en Decorar» lleva a la balda, donde está «Librería en miniatura, 1 de 6»;
+  //     al tocarla se pone en la mesa baja
+  await abrirElPaquete(page, 'Colocarla en Decorar', { nota: 'en tu balda de Decorar' });
   await expect(page.locator('.ep-shelf')).toBeVisible({ timeout: 15000 });
   await page.locator('.ep-chip[data-cat="salon"]').click();
   const mini = page.getByRole('button', { name: /^Añadir librería en miniatura, 1 de 6/i });
@@ -156,13 +167,13 @@ test('con las Plumas de las misiones: la primera con la caja, se coloca, la segu
   yo(mock).plumas = 80;
   await page.evaluate((id) => window.__misiones.cumplir(id), otra.id);
   await expect(bocadillo(page)).toContainText('Pieza 2 de 6', { timeout: 15000 });
-  await expect(bocadillo(page)).toContainText('Ya la he montado donde la tenías');
+  await expect(bocadillo(page)).toContainText('Tus 90 Plumas ya son una pieza nueva');
   expect(enPiso(mock)).toEqual(['libreria-miniatura-dos']);
   expect(mock.db.piso_inventario[ANA.id]).toMatchObject({ 'libreria-miniatura-uno': 0, 'libreria-miniatura-dos': 1 });
   expect(yo(mock)).toMatchObject({ plumas: 0, piezas: 2 });
   await page.waitForTimeout(800);
   await shot(page, info, '4-segunda-pieza');
-  await bocadillo(page).getByRole('button', { name: '¡Qué bien!' }).click();
+  await abrirElPaquete(page, 'Montarla en su sitio');
   await mirar(page, info, '4-segunda-pieza-vista', 'libreria-miniatura-dos');
   await expect(bocadillo(page)).toHaveCount(0);
 
@@ -191,12 +202,12 @@ test('con las Plumas de las misiones: la primera con la caja, se coloca, la segu
   p.layout = { ...p.layout, items: p.layout.items.map((i) => (i.id === 'libreria-miniatura-dos' ? { ...i, id: 'libreria-miniatura-cinco' } : i)) };
   await page.reload();
   await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 30000 });
-  await expect(bocadillo(page)).toContainText('¡La sexta pieza!', { timeout: 15000 });
+  await expect(bocadillo(page)).toContainText('Trae la última pieza de tu', { timeout: 15000 });
   expect(enPiso(mock)).toEqual(['libreria-miniatura']);
   expect(yo(mock)).toMatchObject({ plumas: 0, piezas: 6 });
   await page.waitForTimeout(800);
   await shot(page, info, '6-acabada');
-  await bocadillo(page).getByRole('button', { name: '¡Qué bien!' }).click();
+  await abrirElPaquete(page, 'Montarla en su sitio', { nota: 'queda acabada' });
   await mirar(page, info, '6-acabada-vista', 'libreria-miniatura');
   expect(errores).toEqual([]);
 });

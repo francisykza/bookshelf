@@ -1,38 +1,69 @@
-// 1.171 · La librería en miniatura, por piezas (docs/qa/miniatura-libreria.md): lo que la app sabe de ella. Cada fase es un
-// mueble del catálogo (`libreria-miniatura-uno` a `-cinco` y `libreria-miniatura`, la acabada) y tú tienes una sola copia, la de
-// la fase en la que vas. El servidor la cambia por la siguiente con cada pieza, también en tu piso; aquí se pone al día lo
-// que esta pestaña recuerda del piso, para que nunca se intente guardar una fase que ya no tienes.
+// 1.171 · Las miniaturas por piezas (docs/qa/miniatura-libreria.md) y, desde la 1.172, en cola (docs/qa/miniaturas-cola.md):
+// lo que la app sabe de ellas. Cada miniatura es una serie del catálogo (`serie`) con seis fases (`miniatura`: 1 a 6; la
+// sexta, la acabada) y de cada serie tienes una sola copia, la de la fase en la que vas. Las piezas llegan en orden: primero
+// la librería, después la casa victoriana y después el barco en botella (`COLA`); el servidor cuenta las piezas en total
+// (0 a 18) y, con cada una, cambia tu copia por la siguiente, también en tu piso. Aquí se pone al día lo que esta pestaña
+// recuerda del piso, para que nunca se intente guardar una fase que ya no tienes.
 import { CATALOG } from './catalog';
 
 export const PIEZAS_MINIATURA = 6;
-const FASES = CATALOG.filter((c) => c.miniatura).sort((a, b) => a.miniatura - b.miniatura);
-const IDS = new Set(FASES.map((c) => c.id));
+/** Las miniaturas en el orden en que se montan, con su nombre para Libo. */
+export const COLA = [
+  { serie: 'libreria', nombre: 'librería en miniatura', una: 'una librería en miniatura', acabada: 'acabada' },
+  { serie: 'victoriana', nombre: 'casa victoriana en miniatura', una: 'una casa victoriana en miniatura', acabada: 'acabada' },
+  { serie: 'barco', nombre: 'barco en botella', una: 'un barco en botella', acabada: 'acabado' },
+];
+/** Todas las piezas de la cola (cuando las tengas, ya no llegan más). */
+export const PIEZAS_TOTALES = PIEZAS_MINIATURA * COLA.length;
 
-/** El id del mueble de cada fase (1 a 6), o null. */
-export const idMiniatura = (fase) => FASES.find((c) => c.miniatura === fase)?.id ?? null;
-/** La fase de un id del catálogo (1 a 6), o 0 si no es de la miniatura. */
-export const faseDe = (id) => (IDS.has(id) ? CATALOG.find((c) => c.id === id).miniatura : 0);
-export const esMiniatura = (id) => IDS.has(id);
+const FASES = CATALOG.filter((c) => c.serie && c.miniatura);
+const POR_ID = new Map(FASES.map((c) => [c.id, c]));
 
-/** La fase que tienes, según tu inventario ({ copias }); null si aún no tienes ninguna pieza. */
-export function miniaturaDe(inventario) {
-  let fase = 0;
-  for (const [id, n] of Object.entries(inventario?.copias ?? {})) if (n > 0 && faseDe(id) > fase) fase = faseDe(id);
-  return fase ? idMiniatura(fase) : null;
+/** El id del mueble de una fase (1 a 6) de una serie, o null. */
+export const idMiniatura = (fase, serie = 'libreria') => FASES.find((c) => c.serie === serie && c.miniatura === fase)?.id ?? null;
+/** La fase de un id del catálogo dentro de su serie (1 a 6), o 0 si no es de una miniatura. */
+export const faseDe = (id) => POR_ID.get(id)?.miniatura ?? 0;
+/** La serie de un id del catálogo ('libreria', 'victoriana', 'barco'), o null. */
+export const serieDe = (id) => POR_ID.get(id)?.serie ?? null;
+export const esMiniatura = (id) => POR_ID.has(id);
+/** Lo que se sabe de la serie de un id (su nombre para Libo y su puesto en la cola), o null. */
+export const colaDe = (id) => COLA.find((c) => c.serie === serieDe(id)) ?? null;
+
+/** Las fases que tienes, una por serie empezada, según tu inventario ({ copias }). */
+export function miniaturasDe(inventario) {
+  const mejor = new Map();
+  for (const [id, n] of Object.entries(inventario?.copias ?? {})) {
+    if (!(n > 0) || !esMiniatura(id)) continue;
+    const s = serieDe(id);
+    if (!mejor.has(s) || faseDe(id) > faseDe(mejor.get(s))) mejor.set(s, id);
+  }
+  return [...mejor.values()];
 }
 
-/** El piso con cualquier fase de la miniatura (colocada o aparcada) cambiada por `actual`. Si no hay nada que cambiar, el mismo. */
+/** La fase más reciente de tu inventario (la de la serie más avanzada en la cola), o null. */
+export function miniaturaDe(inventario) {
+  const ids = miniaturasDe(inventario);
+  return ids.sort((a, b) => COLA.indexOf(colaDe(b)) - COLA.indexOf(colaDe(a)))[0] ?? null;
+}
+
+/**
+ * El piso con cualquier fase vieja de una miniatura (colocada o aparcada) cambiada por la de `actual` de su misma serie
+ * (`actual`: un id o una lista de ids). Si no hay nada que cambiar, el mismo.
+ */
 export function miniaturaAlDia(room, actual) {
-  if (!room || !actual) return room;
-  const cambia = (lista) => (Array.isArray(lista) && lista.some((i) => IDS.has(i.id) && i.id !== actual) ? lista.map((i) => (IDS.has(i.id) && i.id !== actual ? { ...i, id: actual } : i)) : lista);
+  const ids = (Array.isArray(actual) ? actual : [actual]).filter(esMiniatura);
+  if (!room || !ids.length) return room;
+  const porSerie = new Map(ids.map((id) => [serieDe(id), id]));
+  const nueva = (i) => (esMiniatura(i.id) && porSerie.has(serieDe(i.id)) && porSerie.get(serieDe(i.id)) !== i.id ? porSerie.get(serieDe(i.id)) : null);
+  const cambia = (lista) => (Array.isArray(lista) && lista.some(nueva) ? lista.map((i) => (nueva(i) ? { ...i, id: nueva(i) } : i)) : lista);
   const items = cambia(room.items);
   const ocultos = cambia(room.ocultos);
   return items === room.items && ocultos === room.ocultos ? room : { ...room, items, ...(room.ocultos ? { ocultos } : {}) };
 }
 
-// La fase que tiene la cuenta de esta pestaña (la última que ha dicho el servidor): la usa savePiso antes de guardar
-let actual = null;
-export const miniaturaActual = () => actual;
-export function recordarMiniatura(id) {
-  actual = esMiniatura(id) ? id : null;
+// Las fases que tiene la cuenta de esta pestaña (las últimas que ha dicho el servidor): las usa savePiso antes de guardar
+let actuales = [];
+export const miniaturaActual = () => actuales;
+export function recordarMiniatura(ids) {
+  actuales = (Array.isArray(ids) ? ids : [ids]).filter(esMiniatura);
 }

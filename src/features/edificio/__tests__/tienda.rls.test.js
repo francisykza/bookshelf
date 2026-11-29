@@ -48,7 +48,8 @@ describe('las reglas del servidor coinciden con economy.js', () => {
     // los premios (1.79) no salen nunca
     // las colecciones del almacén (1.101) tampoco: los sobres están cerrados por la reforma y, al reabrirlos, piso_abrir_sobre
     // tendrá que dejarlas fuera como hace economy.js (anotado en SPEC §101); desde la 1.149, piso_al_azar ya las deja fuera
-    const todos = CATALOG.filter((c) => !c.set && !isMistico(c) && !isEspecial(c) && !c.coleccion).map((c) => c.id);
+    // 1.172: ni los expositores de las miniaturas (`expositor`)
+    const todos = CATALOG.filter((c) => !c.set && !isMistico(c) && !isEspecial(c) && !c.coleccion && !c.expositor).map((c) => c.id);
     for (const s of SOBRES) {
       const { rows } = await db.query('select piso_sobre($1) as d', [s.id]);
       const d = rows[0].d;

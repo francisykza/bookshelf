@@ -10,7 +10,8 @@ export const TALLERES = [
     nombre: 'Ebanistería Marín',
     lema: 'Madera de barco, a escuadra y sin prisa.',
     color: [132, 84, 48],
-    muebles: ['silla', 'mesa', 'mesa-baja', 'mesilla', 'comoda', 'baul', 'escritorio', 'estanteria', 'piano'],
+    // 1.172: y los dos expositores de las miniaturas que se venden (el aparador y la torre)
+    muebles: ['silla', 'mesa', 'mesa-baja', 'mesilla', 'comoda', 'baul', 'escritorio', 'estanteria', 'piano', 'aparador-miniaturas', 'torre-miniaturas'],
   },
   {
     id: 'tapiceria',

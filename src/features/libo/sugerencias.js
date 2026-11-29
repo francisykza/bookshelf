@@ -7,6 +7,7 @@ import { liboDe } from './libo';
 import { conOlmo } from '../../domain/suscripcion';
 import { tituloClave } from '../social/amigosLectura';
 import { mesasQueEsperan } from '../edificio/hotel/veintiuna';
+import { PIEZAS_TOTALES } from '../edificio/miniatura';
 
 /** Días sin abrir un libro de «Leyendo» para preguntarte si sigues con él. */
 export const DIAS_PARADO = 21;
@@ -118,8 +119,8 @@ export function hoyDeLibo({ casino = null, ruleta = null, armario = null, mision
   if (armario && misiones.length) {
     const n = misiones.filter((m) => armario.hechas?.includes(m)).length;
     const total = misiones.length;
-    // 1.171: las misiones van por toda la app y cada una da 10 Plumas; con la librería en miniatura sin acabar, cuánto falta
-    const plumas = Number.isInteger(armario.plumas) && (armario.piezas ?? 0) < 6 ? ` · ${armario.plumas} de 90 Plumas` : '';
+    // 1.171: las misiones van por toda la app y cada una da 10 Plumas; mientras queden miniaturas por montar (1.172), cuánto falta
+    const plumas = Number.isInteger(armario.plumas) && (armario.piezas ?? 0) < PIEZAS_TOTALES ? ` · ${armario.plumas} de 90 Plumas` : '';
     if (n < total) pendientes.push({ id: 'misiones', icono: 'misiones', titulo: `Misiones · ${n} de ${total}`, gracia: (n === 0 ? 'Una lectura y dos cosas por la app' : n === total - 1 ? 'Te queda la última' : 'Te quedan dos') + plumas, ir: 'misiones', chip: `${n}/${total}` });
     else hechas.push({ id: 'misiones', icono: 'misiones', titulo: `Misiones · ${total} de ${total}`, gracia: 'Ni una se ha escapado' + plumas });
   }

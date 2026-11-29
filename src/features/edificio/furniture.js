@@ -7,6 +7,9 @@
 import { hash } from '../minigames/libreria-puerto/raster';
 import { SHAPES_COLECCIONES, TALLERES_COLECCIONES } from './furnitureColecciones';
 import { FASES_MINIATURA, libreriaMiniatura } from './miniaturaLibreria';
+import { casaVictorianaMiniatura } from './miniaturaVictoriana';
+import { barcoBotellaMiniatura } from './miniaturaBarco';
+import { SHAPES_VITRINAS } from './vitrinaMiniaturas';
 
 const WOOD = [150, 98, 60];
 const WOOD_DARK = [110, 70, 46];
@@ -1043,6 +1046,16 @@ Object.assign(SHAPES, SHAPES_COLECCIONES);
 // 1.171 · La librería en miniatura, una forma por fase (miniaturaLibreria.js)
 for (const [k, nombre] of ['uno', 'dos', 'tres', 'cuatro', 'cinco'].entries()) SHAPES[`libreria-miniatura-${nombre}`] = (T) => libreriaMiniatura(T, k + 1);
 SHAPES['libreria-miniatura'] = (T) => libreriaMiniatura(T, FASES_MINIATURA);
+// 1.172 · Las miniaturas en cola (miniaturaVictoriana.js y miniaturaBarco.js), también una forma por fase
+for (const [base, dibujo] of [
+  ['casa-victoriana-miniatura', casaVictorianaMiniatura],
+  ['barco-botella-miniatura', barcoBotellaMiniatura],
+]) {
+  for (const [k, nombre] of ['uno', 'dos', 'tres', 'cuatro', 'cinco'].entries()) SHAPES[`${base}-${nombre}`] = (T) => dibujo(T, k + 1);
+  SHAPES[base] = (T) => dibujo(T);
+}
+// 1.172 · Las vitrinas de las miniaturas: enseñan las que tienes (vitrinaMiniaturas.js)
+Object.assign(SHAPES, SHAPES_VITRINAS);
 for (const id of ['ebanisteria', 'tapiceria', 'faro', 'vivero', 'almoneda', 'menaje', 'heroes', ...TALLERES_COLECCIONES]) SHAPES[`placa-${id}`] = SHAPES['placa-suite'];
 for (const id of ['farol-azul', 'rosa-estrellas', 'buho-estrellas', 'dragoncillo', 'zorro-bruma', 'cinta-tormenta', 'conejo-chistera', 'gaviota-puerto', 'mapache-crupier']) SHAPES[id] = peana;
 
