@@ -32,11 +32,14 @@ describe('misiones del día', () => {
       const mine = missionsOf(rows[0].d).map((m) => m.id);
       expect(rows[0].m).toEqual(mine);
       expect(new Set(mine).size).toBe(3);
+      expect(mine[0]).toBe('leer');
     }
     // Cada misión sale algún día de la semana
     const week = new Set();
     for (let k = 0; k < 7; k += 1) missionsOf(`2026-11-${String(2 + k).padStart(2, '0')}`).forEach((m) => week.add(m.id));
-    expect(week.size).toBe(DAILY.length);
+    // 1.171: la primera, siempre «apunta una lectura»; las otras dos, de las siete de toda la app
+    expect(week.size).toBe(DAILY.length + 1);
+    expect(week.has('leer')).toBe(true);
   });
 
   it('cada una cuenta una vez; las tres dan la primera prenda y ningún ticket', async () => {

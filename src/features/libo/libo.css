@@ -173,6 +173,13 @@
   margin: 0;
 }
 
+/* 1.171: la frase con gracia de un anuncio (la pieza de la miniatura), debajo y más suave */
+.libo-bocadillo .libo-bocadillo__gracia {
+  margin-top: 6px;
+  font-size: 0.86em;
+  opacity: 0.8;
+}
+
 .libo-bocadillo__acciones {
   display: flex;
   flex-wrap: wrap;

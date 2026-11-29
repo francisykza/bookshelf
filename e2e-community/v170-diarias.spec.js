@@ -1,7 +1,9 @@
 // 1.70 (SPEC §70) · Misiones del día en tu piso, con Supabase simulado: la hoja «Hoy en tu piso» enseña las tres de
-// hoy, cada una se marca al hacerla en la habitación, con las tres llega una prenda (nunca tickets) y en el armario lo
-// que aún no tienes se ve apagado y no se pone. La autorización real está en
-// src/features/edificio/__tests__/diarias.rls.test.js.
+// hoy, cada una se marca al hacerla, con las tres llega una prenda (nunca tickets) y en el armario lo que aún no tienes se
+// ve apagado y no se pone. Desde la 1.171 (SPEC §171) las misiones son de toda la app: «Apunta una lectura» siempre y dos
+// que rotan; cada una dice dónde se hace y da 10 Plumas. Cambiar algo del piso y cambiarte de ropa se hacen aquí de verdad
+// (y avisan de su misión aunque hoy no toque); las de otros sitios (el café, el casino…) se cumplen con el gancho de
+// desarrollo. La autorización real está en src/features/edificio/__tests__/diarias.rls.test.js y miniatura.rls.test.js.
 import { expect, test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,10 +20,21 @@ async function shot(page, info, name) {
   await page.screenshot({ path: join(dir, `${name}.png`) });
 }
 
-async function openMyFlat(page, mock) {
+async function openMyFlat(page, mock, { leido = false } = {}) {
   await mock.attach(page, ANA);
   await page.addInitScript(() => localStorage.setItem('bookshelf:signs-hint-done', 'true'));
   await page.goto('/');
+  if (leido) {
+    // Una lectura apuntada hoy (de verdad, no de muestra): la misión «Apunta una lectura»
+    await page.waitForFunction(() => localStorage.getItem('bookshelf:v1'));
+    await page.evaluate((hoy) => {
+      const st = JSON.parse(localStorage.getItem('bookshelf:v1'));
+      const libro = st.books.find((b) => b.status === 'reading') ?? st.books[0];
+      st.progress.readingLog = [...st.progress.readingLog, { id: 'prueba-hoy', date: hoy, bookId: libro.id, kind: 'read', unit: 'pages', mode: 'added', from: null, to: null, pages: 18, delta: 18, total: null, active: true, source: 'quick', createdAt: new Date().toISOString() }];
+      localStorage.setItem('bookshelf:v1', JSON.stringify(st));
+    }, todayKey());
+    await page.reload();
+  }
   await alEdificio(page);
   const panel = page.getByRole('dialog', { name: 'El edificio del puerto' });
   await panel.getByRole('button', { name: /^Entrar en tu piso/ }).click({ timeout: 15000 });
@@ -46,49 +59,33 @@ async function pick(mine, name) {
   await mine.locator('.ep-inroom__item', { hasText: name }).first().click();
 }
 
-async function doMission(page, mine, id) {
-  const p = piso(page);
-  if (id === 'sentarse') {
-    await decorating(mine, false);
-    const at = await p.screenOfItem((await p.item('sillon')).uid);
-    await page.mouse.click(at.x, at.y);
-    await expect(mine.locator('canvas.ep-canvas')).toHaveAttribute('data-actor', 'sit', { timeout: 10000 });
-  } else if (id === 'tarde') {
-    await mine.getByRole('button', { name: 'Luz de tarde' }).click();
-  } else if (id === 'pasear') {
-    await decorating(mine, false);
-    for (const [x, y] of [[1.5, 7.5], [7.5, 7.5], [1.5, 7.5]]) {
-      const at = await p.screenOf(x, y);
-      await page.mouse.click(at.x, at.y);
-      await page.waitForTimeout(200);
-    }
-  } else if (id === 'nuevo') {
-    await decorating(mine, true);
-    await mine.locator('.ep-chip[data-cat="lectura"]').click();
-    await mine.getByRole('button', { name: /^Añadir sillón/ }).click();
-  } else if (id === 'armario') {
-    await decorating(mine, true);
-    // 1.77: el armario es un modo propio del piso y lo elegido se guarda con «Listo»
-    await mine.locator('.ep-chip[data-cat="personaje"]').click();
-    await mine.locator('.ep-dress').getByRole('tab', { name: 'Aspecto' }).click();
-    await mine.locator('.ep-dress').getByRole('group', { name: 'Pelo' }).getByRole('button', { name: 'Rizos' }).click();
-    await mine.locator('.ep-dress').getByRole('button', { name: 'Listo' }).click();
-  } else if (id === 'color') {
-    await pick(mine, 'Sillón');
-    await mine.getByRole('button', { name: 'Color' }).click();
-  } else if (id === 'mover') {
-    await pick(mine, 'Sillón');
-    const canvas = mine.locator('canvas.ep-canvas');
-    await canvas.focus();
-    // Una flecha hacia donde haya hueco
-    for (const key of ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown']) {
-      const before = JSON.stringify(await p.item('sillon'));
-      await page.keyboard.press(key);
-      if (JSON.stringify(await p.item('sillon')) !== before) break;
-    }
+/** Cambia el color del sillón (se guarda poco después): la misión «Cambia algo de tu piso». */
+async function decorar(mine) {
+  await pick(mine, 'Sillón');
+  await mine.getByRole('button', { name: 'Color' }).click();
+  await mine.getByRole('button', { name: 'Listo' }).click();
+}
+
+/** Te cambias el pelo en el armario y lo guardas con «Listo»: la misión «Cámbiate de ropa». */
+async function vestir(mine, pelo = 'Rizos') {
+  await decorating(mine, true);
+  await mine.locator('.ep-chip[data-cat="personaje"]').click();
+  await mine.locator('.ep-dress').getByRole('tab', { name: 'Aspecto' }).click();
+  await mine.locator('.ep-dress').getByRole('group', { name: 'Pelo' }).getByRole('button', { name: pelo }).click();
+  await mine.locator('.ep-dress').getByRole('button', { name: 'Listo' }).click();
+}
+
+const vistas = (page) => page.evaluate(() => window.__misiones.vistas);
+
+/** Las de hoy que faltan: las del piso, de verdad; las de otros sitios de la app, con el gancho de desarrollo. */
+async function lasQueFaltan(page, mine, mock, today) {
+  for (const m of today) {
+    if ((mock.db.diarias[ANA.id].dias[todayKey()] ?? []).includes(m.id)) continue;
+    if (m.id === 'decorar') await decorar(mine);
+    else if (m.id === 'armario') await vestir(mine, 'Moño');
+    else await page.evaluate((id) => window.__misiones.cumplir(id), m.id);
+    await expect.poll(() => mock.db.diarias[ANA.id].dias[todayKey()] ?? [], { timeout: 10000 }).toContain(m.id);
   }
-  // Suelta lo elegido para la siguiente
-  if (await mine.locator('.ep-tools:not([hidden])').count()) await mine.getByRole('button', { name: 'Listo' }).click();
 }
 
 test('misiones del día: la hoja, las tres hechas y la prenda en el armario', async ({ page }, info) => {
@@ -99,16 +96,22 @@ test('misiones del día: la hoja, las tres hechas y la prenda en el armario', as
   mock.db.profiles.push({ user_id: ANA.id, alias: 'Ana lectora', avatar_id: 'gato-lector', community_enabled: true });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  const mine = await openMyFlat(page, mock);
+  const mine = await openMyFlat(page, mock, { leido: true });
   const today = missionsOf(todayKey());
+  expect(today[0].id).toBe('leer');
 
-  // La hoja de hoy: las tres misiones y la prenda que llega con ellas
-  const hoy = mine.getByRole('button', { name: /^Hoy en tu piso \(0 de 3\)/ });
-  await expect(hoy).toBeVisible();
+  // La hoja de hoy: la lectura de hoy ya cuenta (10 Plumas); las otras dos, con dónde se hacen, y la prenda que llega
+  const hoy = mine.getByRole('button', { name: /^Hoy en tu piso \(1 de 3\)/ });
+  await expect(hoy).toBeVisible({ timeout: 15000 });
   await hoy.click();
   const card = mine.getByRole('region', { name: 'Hoy en tu piso' });
   for (const m of today) await expect(card.getByText(m.texto)).toBeVisible();
+  for (const m of today.slice(1)) await expect(card.getByText(m.donde)).toBeVisible();
+  await expect(card.locator('li.is-done')).toHaveCount(1);
+  await expect(card.getByText('10 de 90 Plumas · +10 por misión')).toBeVisible();
   await expect(card.getByText('Bufanda')).toBeVisible();
+  await page.waitForTimeout(600);
+  await shot(page, info, 'v1171-hoja-plumas');
   // En el armario, lo que se gana se ve apagado y no se pone
   await decorating(mine, true);
   await mine.locator('.ep-chip[data-cat="personaje"]').click();
@@ -119,16 +122,23 @@ test('misiones del día: la hoja, las tres hechas y la prenda en el armario', as
   await shot(page, info, 'v170-hoja');
   await mine.getByRole('button', { name: 'Al piso' }).click();
 
-  for (const [k, m] of today.entries()) {
-    await doMission(page, mine, m.id);
-    await expect(mine.getByRole('button', { name: new RegExp(`^Hoy en tu piso \\(${k + 1} de 3\\)`) })).toBeAttached({ timeout: 8000 });
-  }
+  // Cambiar algo del piso y cambiarte de ropa avisan de su misión (cuentan si hoy tocan)
+  await decorar(mine);
+  await expect.poll(() => vistas(page), { timeout: 10000 }).toContain('decorar');
+  await vestir(mine);
+  await expect.poll(() => vistas(page), { timeout: 10000 }).toContain('armario');
+  await lasQueFaltan(page, mine, mock, today);
+  await expect(mine.getByRole('button', { name: /^Hoy en tu piso \(3 de 3\)/ })).toBeAttached({ timeout: 8000 });
+  expect(mock.db.diarias[ANA.id].plumas).toBe(30);
   // La hoja se abre sola con la prenda ganada
   await expect(card.getByText('Nueva: Bufanda')).toBeVisible();
   expect(mock.db.diarias[ANA.id].prendas).toEqual(['complemento:bufanda']);
   // Ningún ticket por las misiones del día
   expect(mock.db.piso_cuentas).toBeUndefined();
   await expect(card.locator('li.is-done')).toHaveCount(3);
+  await decorating(mine, false);
+  if (!(await card.isVisible())) await mine.getByRole('button', { name: /^Hoy en tu piso/ }).click();
+  await expect(card.getByText('30 de 90 Plumas · +10 por misión')).toBeVisible();
   await shot(page, info, 'v170-hecho');
   await mine.getByRole('button', { name: /^Hoy en tu piso/ }).click();
 
@@ -155,15 +165,14 @@ test('misiones del día con toda la ropa: 5 tickets', async ({ page }, info) => 
   const mine = await openMyFlat(page, mock);
   const today = missionsOf(todayKey());
   const hoy = mine.getByRole('button', { name: /^Hoy en tu piso \(0 de 3\)/ });
+  await expect(hoy).toBeVisible({ timeout: 15000 });
   await hoy.click();
   const card = mine.getByRole('region', { name: 'Hoy en tu piso' });
   await expect(card.getByText('5 Libocoins')).toBeVisible();
   await shot(page, info, 'v179-hoja-tickets');
   await hoy.click();
-  for (const [k, m] of today.entries()) {
-    await doMission(page, mine, m.id);
-    await expect(mine.getByRole('button', { name: new RegExp(`^Hoy en tu piso \\(${k + 1} de 3\\)`) })).toBeAttached({ timeout: 8000 });
-  }
+  await lasQueFaltan(page, mine, mock, today);
+  await expect(mine.getByRole('button', { name: /^Hoy en tu piso \(3 de 3\)/ })).toBeAttached({ timeout: 8000 });
   await expect(card.getByText(/Hecho: \+5 Libocoins/)).toBeVisible();
   expect(mock.db.diarias_tickets).toBe(5);
   await shot(page, info, 'v179-hecho-tickets');

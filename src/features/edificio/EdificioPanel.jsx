@@ -17,7 +17,8 @@ import { mountPiso } from './piso';
 import { installPixelVars, pixelIconSrc } from './pixelUi';
 import { PRENDAS, prendaNombre } from './actor';
 import { missionsOf, todayKey } from './dailyMissions';
-import { almacenAmigos, salaCitas, contarDiaria, doorLabel, elegirInicio, escucharMesas, firmar, loadArmario, loadCasino, loadEdificio, loadInventario, loadSocial, localAvatar, meGusta, regalar, saveCompanero, savePersonaje } from './service';
+import { oirMisiones } from './misionesDia';
+import { almacenAmigos, salaCitas, doorLabel, elegirInicio, escucharMesas, firmar, loadArmario, loadCasino, loadEdificio, loadInventario, loadSocial, localAvatar, meGusta, regalar, saveCompanero, savePersonaje } from './service';
 import { UNIRSE_KEY } from './hotel/Almacen';
 import { VecinoMesa } from './VecinoMesa';
 import { GranHotel } from './hotel/GranHotel';
@@ -242,7 +243,6 @@ export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde
   // Armario del personaje y misiones del día (1.70): undefined mientras llega; null sin la migración
   const [armario, setArmario] = useState(undefined);
   const [notice, setNotice] = useState(null);
-  const counting = useRef(new Set());
   const [won, setWon] = useState(null);
   const [wonTickets, setWonTickets] = useState(0);
   // Vecinos (1.71): libro de visitas, «me gusta» y regalos de cada piso abierto; null sin la migración
@@ -467,25 +467,28 @@ export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde
 
   // Tu personaje (§69): se guarda un poco después del último cambio, como el piso
   // Misiones del día (§70): las tres de hoy con lo hecho, y la prenda que llega al hacerlas
-  const missions = armario ? { items: missionsOf(day).map((m) => ({ ...m, hecha: armario.hechas.includes(m.id) })), proxima: PRENDAS.find((p) => !armario.prendas.includes(p)) ?? null, ganada: won, tickets: wonTickets } : null;
-  const onMyEvent = (tipo) => {
-    const m = missionsOf(day).find((x) => x.id === tipo);
-    if (!armario || !m || armario.hechas.includes(tipo) || counting.current.has(tipo)) return;
-    counting.current.add(tipo);
-    contarDiaria(tipo, day)
-      .then((a) => {
+  const missions = armario ? { items: missionsOf(day).map((m) => ({ ...m, hecha: armario.hechas.includes(m.id) })), proxima: PRENDAS.find((p) => !armario.prendas.includes(p)) ?? null, ganada: won, tickets: wonTickets, plumas: armario.plumas, piezas: armario.piezas } : null;
+  // 1.171: las misiones del día son de toda la app y las cuenta MisionesSync (misionesDia.js) desde donde se hacen (guardar el
+  // piso, cambiarte de ropa…); aquí solo se escucha lo que dice el servidor. Las acciones de la habitación ya no son misiones
+  const onMyEvent = () => {};
+  useEffect(
+    () =>
+      oirMisiones(({ mision, dia, armario: a }) => {
+        if (dia !== day) return undefined;
+        const m = missionsOf(day).find((x) => x.id === mision);
         setArmario(a);
+        if (a.inventario) setInventory(a.inventario);
         if (a.nueva) setWon(a.nueva);
         // Con todo el armario ya tuyo, las tres dan tickets (1.79): se suman a tu saldo sin esperar a recargar
         if (a.tickets) {
           setWonTickets(a.tickets);
-          setInventory((inv) => inv && { ...inv, tickets: inv.tickets + a.tickets });
+          if (!a.inventario) setInventory((inv) => inv && { ...inv, tickets: inv.tickets + a.tickets });
         }
-        setNotice({ text: a.nueva ? `¡Las tres misiones de hoy! Prenda nueva en tu armario: ${prendaNombre(a.nueva)}.` : a.tickets ? `¡Las tres misiones de hoy! Ya tienes toda la ropa: +${a.tickets} Libocoins.` : `Misión del día hecha: ${m.texto.toLowerCase()}.` });
-      })
-      .catch(() => {})
-      .finally(() => counting.current.delete(tipo));
-  };
+        setNotice({ text: a.nueva ? `¡Las tres misiones de hoy! Prenda nueva en tu armario: ${prendaNombre(a.nueva)}.` : a.tickets ? `¡Las tres misiones de hoy! Ya tienes toda la ropa: +${a.tickets} Libocoins.` : m ? `Misión del día hecha: ${m.texto.toLowerCase()} (+10 Plumas).` : '' });
+        return undefined;
+      }),
+    [day],
+  );
 
   const onMyAvatar = (personaje) => {
     setData((d) => d && { ...d, vecinos: d.vecinos.map((v) => (v.yo ? { ...v, personaje } : v)) });

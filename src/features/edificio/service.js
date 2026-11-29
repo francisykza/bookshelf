@@ -8,6 +8,8 @@ import { DEFAULT_AVATAR, PRENDAS, ROPA_CASINO, ROPA_CHISTERAS, ROPA_ESTIBA, ROPA
 import { FIRMAS, catalogItem } from './catalog';
 import { rarezaOf } from './economy';
 import { normalizeInventory } from './inventory';
+import { esMiniatura, miniaturaActual, miniaturaAlDia, miniaturaDe, recordarMiniatura } from './miniatura';
+import { cumplirMision } from './misionesDia';
 import { publicarSaldo } from './saldo';
 import { empaquetar, leerPiso } from './retirados';
 export { enlaceLlave, llaveBonita, llaveLimpia, mudarse, verLlave } from './llave';
@@ -23,6 +25,8 @@ export const doorLabel = (p) => `${p[0]}.º ${p[1]}`;
 function inventario(data) {
   const inv = normalizeInventory(data);
   if (inv?.tienda) publicarSaldo(inv.tickets);
+  // 1.171: la fase de la librería en miniatura que tienes (savePiso pone al día la que recuerde el piso)
+  if (inv) recordarMiniatura(miniaturaDe(inv));
   return inv;
 }
 
@@ -124,13 +128,16 @@ export function doorsOf(vecinos, plantas = 3) {
   return out.map((puerta) => ({ puerta, vecino: vecinos.find((v) => v.puerta === puerta) ?? null }));
 }
 
-export async function savePiso(userId, room) {
+export async function savePiso(userId, room, { mision = true } = {}) {
   // `empaquetar` devuelve también lo retirado: guardar nunca borra lo que no se dibuja
-  const layout = empaquetar(room);
+  // 1.171: si el piso recordado tiene una fase vieja de la miniatura (el servidor ya la cambió), se guarda la de ahora
+  const layout = empaquetar(miniaturaAlDia(room, miniaturaActual()));
   if (!layout) throw Object.assign(new Error('Ese piso no es válido.'), { code: 'invalid' });
   const sb = await client();
   const { error } = await sb.from('pisos').upsert({ user_id: userId, layout }, { onConflict: 'user_id' });
   fail(error);
+  // 1.171: misión del día (no el piso de partida que se guarda solo la primera vez)
+  if (mision) cumplirMision('decorar');
 }
 
 // El personaje (§69) se recuerda también en el dispositivo: así no se pierde si la migración aún no está aplicada
@@ -234,6 +241,7 @@ export async function savePersonaje(userId, avatar) {
   const { error } = await sb.from('pisos').update({ personaje }).eq('user_id', userId);
   if (error && (error.code === 'PGRST204' || error.code === '42703')) return { local: true };
   fail(error);
+  cumplirMision('armario'); // 1.171: misión del día
   return { local: false };
 }
 
@@ -261,7 +269,18 @@ export async function loadInventario() {
 // tickets } (`tickets`, desde la 1.79: los ganados al completar las tres con todo el armario ya tuyo)
 /** Lo que se puede tener en el armario: lo ganado (misiones, casino, estiba) y lo comprado en la planta de ropa (1.105). */
 const deArmario = (lista) => (Array.isArray(lista) ? lista.filter((p) => PRENDAS.includes(p) || ROPA_CASINO.includes(p) || ROPA_ESTIBA.includes(p) || ROPA_RULETA.includes(p) || ROPA_CHISTERAS.includes(p) || ROPA_TIENDA[p] != null) : []);
-const normalizeArmario = (d) => ({ prendas: deArmario(d?.prendas), hechas: Array.isArray(d?.hechas) ? d.hechas : [], nueva: PRENDAS.includes(d?.nueva) ? d.nueva : null, tickets: Number.isInteger(d?.tickets) && d.tickets > 0 ? d.tickets : 0 });
+// 1.171: también tus Plumas (null si el servidor aún no las cuenta), tus piezas de la miniatura y, al contar una misión, la
+// pieza que acaba de llegar (su fase) con el inventario nuevo
+const normalizeArmario = (d) => ({
+  prendas: deArmario(d?.prendas),
+  hechas: Array.isArray(d?.hechas) ? d.hechas : [],
+  nueva: PRENDAS.includes(d?.nueva) ? d.nueva : null,
+  tickets: Number.isInteger(d?.tickets) && d.tickets > 0 ? d.tickets : 0,
+  plumas: Number.isInteger(d?.plumas) && d.plumas >= 0 ? d.plumas : null,
+  piezas: Number.isInteger(d?.piezas) ? Math.max(0, Math.min(6, d.piezas)) : 0,
+  pieza: esMiniatura(d?.pieza) ? d.pieza : null,
+  inventario: d?.inventario ? inventario(d.inventario) : null,
+});
 
 /**
  * 1.102 · Quién soy y cómo voy, para el probador del almacén: { uid, personaje }. El personaje, el del servidor; sin él
@@ -457,6 +476,7 @@ export async function repartirCasino(dia) {
   const sb = await client();
   const { data, error } = await sb.rpc('piso_casino_repartir', { dia });
   fail(error);
+  cumplirMision('casino'); // 1.171: misión del día
   return normalizeCasino(data);
 }
 
@@ -715,6 +735,7 @@ export async function almacenSellar(plano, acierto) {
   const sb = await client();
   const { data, error } = await sb.rpc('piso_almacen_sellar', { plano, acierto });
   fail(error);
+  cumplirMision('albaran'); // 1.171: misión del día
   return data;
 }
 /** Comprar el carrito: la misma `compra` (clave) en cada reintento. Devuelve { total, pct, descuento, inventario… }. */

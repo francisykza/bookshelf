@@ -1,6 +1,7 @@
 // Servicio del tablón: una sola fuente de datos para el mueble y el ordenador. Todo pasa por funciones del servidor
 // (supabase/migrations/20261120120000_tablon.sql). Sin la migración o sin cuenta, el tablón funciona solo en este dispositivo.
 import { client, fail } from '../social/services/community';
+import { cumplirMision } from '../edificio/misionesDia';
 import { emptyDoc, uid } from './model';
 import { LECTOR_ANONIMO } from '../../domain/legal';
 
@@ -73,6 +74,7 @@ export async function saveBoard(userId, local, comp, revision, title, doc, bound
   const sb = await client();
   const { data, error } = await sb.rpc('tablon_guardar', { comp, base: revision, titulo: title, nuevos: doc.items.map(itemPayload), hilos: doc.edges, limites: bounds });
   fail(error);
+  cumplirMision('tablon'); // 1.171: misión del día
   return data;
 }
 

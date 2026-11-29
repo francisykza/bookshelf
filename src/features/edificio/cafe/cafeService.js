@@ -1,6 +1,7 @@
 // El café-librería del bajo (1.120, SPEC §120): las llamadas al servidor (`20261210120000_cafe_local.sql`). Sin la
 // migración aplicada, `cargarCafe` devuelve null y el bajo sigue como en la 1.119 (el local en traspaso, sin Decorar).
 import { client, fail } from '../../social/services/community';
+import { cumplirMision } from '../misionesDia';
 import { anfitrion } from './cafePersonaje';
 import { CAFE_MUEBLES, cabe, deCasa, medidas } from './cafeCatalogo';
 import { encargoDe } from './cafeTaller';
@@ -224,6 +225,7 @@ export async function servirCliente(dia, cliente, receta, encaja, libro = null) 
   const sb = await client();
   const { data, error } = await sb.rpc('cafe_servir', { dia, cliente, receta, encaja: encaja ?? null, libro: libro ?? null });
   fail(error);
+  cumplirMision('cafe'); // 1.171: misión del día
   return conDia(data);
 }
 
@@ -238,6 +240,7 @@ export async function entregarCliente(dia, cliente, receta, libro = null, libroO
   const { data, error } = await sb.rpc('cafe_entregar', { dia, cliente, receta, libro: libro ?? null, libro_ok: ok });
   if (sinMigracion(error)) return servirCliente(dia, cliente, receta, libro ? ok[0] : null, libro);
   fail(error);
+  cumplirMision('cafe'); // 1.171: misión del día
   return conDia(data);
 }
 
@@ -258,6 +261,7 @@ export async function entregarInfluencer(dia, nivel, receta, libro = null, libro
   const ok = libro ? [0, 1, 2].map((k) => Boolean(libroOk?.[k])) : null;
   const { data, error } = await sb.rpc('cafe_influencer_entregar', { dia, nivel, receta, libro: libro ?? null, libro_ok: ok });
   fail(error);
+  cumplirMision('cafe'); // 1.171: misión del día
   return conDia(data);
 }
 

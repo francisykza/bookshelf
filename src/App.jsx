@@ -42,6 +42,7 @@ import { GuardianCard } from './features/social/components/GuardianCard';
 import { InviteHandler } from './features/social/components/InviteHandler';
 import { LlaveHandler } from './features/edificio/LlaveHandler';
 import { AmigosSync } from './features/social/amigos/AmigosSync';
+import { MisionesSync } from './features/edificio/MisionesSync';
 import { LibraryProvider, useLibrary } from './state/useLibrary';
 
 // La comunidad se descarga solo al abrirla (SPEC §25.13)
@@ -246,6 +247,7 @@ function Sanctuary() {
         modalRoot(),
       )}
       <AmigosSync />
+      <MisionesSync />
       <PerfProfiler id="library">
       <ShelfView
         phase={phase}

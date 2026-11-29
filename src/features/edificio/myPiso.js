@@ -12,9 +12,9 @@ export { cachedMyPiso, rememberMyPiso };
 let queue = Promise.resolve();
 
 /** Guarda tu piso, en orden: un guardado no adelanta al anterior aunque vengan de vistas distintas. */
-export function saveMyPiso(userId, room) {
+export function saveMyPiso(userId, room, opciones) {
   rememberMyPiso(userId, { room });
-  const job = queue.then(() => savePiso(userId, room));
+  const job = queue.then(() => savePiso(userId, room, opciones));
   queue = job.catch(() => {});
   return job;
 }
@@ -31,7 +31,7 @@ export function adoptMyPiso(userId, data) {
   if (known) me.room = known;
   else if (!me.room) {
     me.room = starterRoom();
-    saveMyPiso(userId, me.room).catch(() => {});
+    saveMyPiso(userId, me.room, { mision: false }).catch(() => {});
   }
   rememberMyPiso(userId, { edificio: data.edificio, puerta: data.puerta, room: me.room });
   return data;

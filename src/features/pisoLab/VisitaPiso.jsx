@@ -27,6 +27,7 @@ import { VecinoMesa } from '../edificio/VecinoMesa';
 import { regaloHechoHoy } from '../edificio/regaloDiario';
 import { FACADE_HORA } from '../edificio/facade';
 import { useAtras } from '../../hooks/useAtras';
+import { cumplirMision } from '../edificio/misionesDia';
 
 const VACIA = { cover: null, rows: [[], [], []], hidden: [], placed: 0 };
 const nada = () => {};
@@ -88,6 +89,10 @@ function PostItBlanco({ usado }) {
 export default function VisitaPiso({ vecino, edificio, onVolver, onSin3d, regalo = null }) {
   const community = useCommunity();
   const corner = useReaderCorner(vecino.user_id, community);
+  // 1.171: visitar el piso de otro lector es una misión del día
+  useEffect(() => {
+    if (vecino.user_id && vecino.user_id !== community.userId) cumplirMision('visita');
+  }, [vecino.user_id, community.userId]);
   const yawMemory = useRef(0);
   const [biblioteca, setBiblioteca] = useState(false);
   const [ficha, setFicha] = useState(null);

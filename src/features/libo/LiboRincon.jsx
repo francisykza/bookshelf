@@ -36,7 +36,8 @@ function pedirPoses() {
 const llegadas = new Set();
 // Cómo estaba tu lectura la última vez que Libo la miró. Fuera del componente: al apuntar una lectura, la hoja tapa la esquina
 // y Libo se desmonta; al volver tiene que saber qué ha cambiado para celebrarlo
-const memoria = { lectura: null, desde: Date.now() };
+// `anuncios`: los que ya ha contado (1.171, la pieza de la miniatura), para no repetirlos al volver a montarse
+const memoria = { lectura: null, desde: Date.now(), anuncios: new Set() };
 
 /** El corazón del bocadillo del logo, en píxeles. */
 function Corazon() {
@@ -541,7 +542,7 @@ const SITIOS = ['edificio', 'cafe', 'hotel'];
  * `saldo` (1.161, Libocoins bloque 2): la moneda con tu saldo a su lado, con la comunidad activa (no en la cabecera de los
  * cuadernos ni en el telefonillo, que ya van llenos).
  */
-export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = true, espera = null, respiro = 600, raiz = null, onAjustes, variante = 'barra', hub = false, avisos = SIN_AVISOS, amigos = null, onIr = null, cargarHoy = null, saldo = true }) {
+export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = true, espera = null, respiro = 600, raiz = null, onAjustes, variante = 'barra', hub = false, avisos = SIN_AVISOS, amigos = null, onIr = null, cargarHoy = null, saldo = true, anuncio = null, onAnuncio = null }) {
   const { state, actions } = useLibrary();
   const community = useCommunity();
   const { tickets, ganado } = useSaldoLibo(saldo && variante !== 'cabecera' && lugar !== 'telefonillo' && community.status === 'ready' && community.member);
@@ -720,6 +721,22 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
   useAtras(abierto, () => setAbierto(false));
   useAtras(Boolean(pasos), terminar);
 
+  // 1.171 · Un anuncio de algo que acaba de pasar (la pieza de la librería en miniatura): abre su bocadillo una vez, sin sonido,
+  // en cuanto la escena está lista y no hay guía; se cierra como el bocadillo de siempre
+  const [anunciando, setAnunciando] = useState(null);
+  useEffect(() => {
+    if (!anuncio || memoria.anuncios.has(anuncio.id) || !listo || !hayEscena || !visible || pasos) return undefined;
+    const id = setTimeout(() => {
+      memoria.anuncios.add(anuncio.id);
+      setAnunciando(anuncio);
+      setAbierto(true);
+    }, 400);
+    return () => clearTimeout(id);
+  }, [anuncio, listo, hayEscena, visible, pasos]);
+  useEffect(() => {
+    if (!abierto) setAnunciando(null);
+  }, [abierto]);
+
   // El bocadillo se cierra tocando fuera o con Escape (sin cerrar el panel de la escena)
   useEffect(() => {
     if (!abierto) return undefined;
@@ -801,7 +818,7 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
     if (r && Date.now() - memoria.desde > 4000) reaccionar(r);
   }, [lectura, reaccionar]);
   // Con todo hecho, se echa la siesta mientras te lo cuenta
-  const hablando = todoHecho ? 'duerme' : hub ? poseAlHablar({ avisos, sugerencia: idea ?? deHoy }) : 'saluda';
+  const hablando = anunciando ? 'celebra' : todoHecho ? 'duerme' : hub ? poseAlHablar({ avisos, sugerencia: idea ?? deHoy }) : 'saluda';
   const pose = abierto ? hablando : llega ? 'corre' : (reaccion ?? (reducido ? (modo === 'llamar' ? 'lee' : 'de-pie') : poseEnReposo({ modo, quieto, gatito })));
 
   // En calma (de pie o leyendo, sin hablar ni reaccionar), de vez en cuando un gesto pequeño: un saltito o mirar al otro lado
@@ -845,8 +862,33 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
         data-escape-local={abierto ? 'open' : undefined}
       >
         {abierto && (
-          <div ref={bocadillo} className="libo-bocadillo" role="dialog" aria-label={hub ? 'Libo: lo de hoy' : 'Libo'} data-hub={hub || undefined} data-todo-hecho={todoHecho || undefined}>
-            {hub ? (
+          <div ref={bocadillo} className="libo-bocadillo" role="dialog" aria-label={anunciando ? 'Libo' : hub ? 'Libo: lo de hoy' : 'Libo'} data-hub={(hub && !anunciando) || undefined} data-anuncio={anunciando ? true : undefined} data-todo-hecho={todoHecho || undefined}>
+            {anunciando ? (
+              <>
+                <p>
+                  <Corazon />
+                  <Partes partes={anunciando.partes} />
+                </p>
+                {anunciando.gracia && <p className="libo-bocadillo__gracia">{anunciando.gracia}</p>}
+                <div className="libo-bocadillo__acciones">
+                  {anunciando.boton && onAnuncio && (
+                    <button
+                      type="button"
+                      className="libo-btn libo-btn--principal"
+                      onClick={() => {
+                        setAbierto(false);
+                        onAnuncio();
+                      }}
+                    >
+                      {anunciando.boton}
+                    </button>
+                  )}
+                  <button type="button" className="libo-btn" onClick={() => setAbierto(false)}>
+                    ¡Qué bien!
+                  </button>
+                </div>
+              </>
+            ) : hub ? (
               <LoDeHoy
                 saludo={(() => {
                   const s = saludoDeHoy({ pendientes: pendientesHoy.length, hechas: mirando ? 0 : hechasHoy.length });

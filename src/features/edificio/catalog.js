@@ -179,6 +179,15 @@ export const CATALOG = [
   // ── Premios (1.79): la placa de quien ha decorado la suite de la semana del Gran Hotel ──
   { id: 'placa-suite', rareza: 'especial', nombre: 'Placa de la suite', cat: 'pared', capa: 'pared', w: 1, tonos: [ORO], guino: 'Por decorar cuatro semanas la suite del Gran Hotel' },
 
+  // ── La librería en miniatura (1.171, docs/qa/miniatura-libreria.md): se monta leyendo, una pieza por cada día en que apuntas
+  // lectura. Una fila por fase (`miniatura`: las piezas montadas); el servidor cambia tu copia por la siguiente con cada pieza ──
+  { id: 'libreria-miniatura-uno', rareza: 'especial', miniatura: 1, nombre: 'Librería en miniatura, 1 de 6', cat: 'detalles', capa: 'encima', w: 1, d: 1, tonos: [MUSGO, AZUL, GRANATE], guino: 'Se monta leyendo: una pieza por cada día que apuntas lectura' },
+  { id: 'libreria-miniatura-dos', rareza: 'especial', miniatura: 2, nombre: 'Librería en miniatura, 2 de 6', cat: 'detalles', capa: 'encima', w: 1, d: 1, tonos: [MUSGO, AZUL, GRANATE], guino: 'Se monta leyendo: una pieza por cada día que apuntas lectura' },
+  { id: 'libreria-miniatura-tres', rareza: 'especial', miniatura: 3, nombre: 'Librería en miniatura, 3 de 6', cat: 'detalles', capa: 'encima', w: 1, d: 1, luz: [0.5, 0.66, 0.45], tonos: [MUSGO, AZUL, GRANATE], guino: 'Se monta leyendo: una pieza por cada día que apuntas lectura' },
+  { id: 'libreria-miniatura-cuatro', rareza: 'especial', miniatura: 4, nombre: 'Librería en miniatura, 4 de 6', cat: 'detalles', capa: 'encima', w: 1, d: 1, luz: [0.5, 0.66, 0.45], tonos: [MUSGO, AZUL, GRANATE], guino: 'Se monta leyendo: una pieza por cada día que apuntas lectura' },
+  { id: 'libreria-miniatura-cinco', rareza: 'especial', miniatura: 5, nombre: 'Librería en miniatura, 5 de 6', cat: 'detalles', capa: 'encima', w: 1, d: 1, luz: [0.5, 0.66, 0.45], tonos: [MUSGO, AZUL, GRANATE], guino: 'Se monta leyendo: una pieza por cada día que apuntas lectura' },
+  { id: 'libreria-miniatura', rareza: 'especial', miniatura: 6, nombre: 'Librería en miniatura', cat: 'detalles', capa: 'encima', w: 1, d: 1, luz: [0.5, 0.66, 0.45], tonos: [MUSGO, AZUL, GRANATE], guino: 'Se monta leyendo: una pieza por cada día que apuntas lectura' },
+
   // ── La caja del casino (1.80, `casino: true`): se cambian por fichas, se tienen una vez y no salen en sobres. Los
   // muebles son premios (rareza 'especial') con efectos; los `vivo` llevan encima algo animado (misticos.js). El conejo
   // es un legendario que te acompaña ──

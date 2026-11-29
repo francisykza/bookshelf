@@ -37,6 +37,8 @@ import { expuestosDe, publicarExpuestos } from './expuestos';
 import '../tablon/tablon.css';
 import { PantallaCarga } from '../../ui/PantallaCarga';
 import { Libo } from '../libo/LiboRincon';
+import { oirMisiones } from '../edificio/misionesDia';
+import { faseDe, esMiniatura, miniaturaAlDia, PIEZAS_MINIATURA } from '../edificio/miniatura';
 
 const SAVE_MS = 400;
 const NO_NEWS = { added: [], moved: 0, stored: 0 };
@@ -167,6 +169,8 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
     import('./interior3d')
       .then(({ mountInterior }) => {
         markCode();
+        // Desmontado mientras llegaba el código (p. ej., al volver a montarse con una pieza nueva de la miniatura): nada que montar
+        if (gone || !host.current) return null;
         return mountInterior(host.current, { room, piso, ventanas: ventanasDe(piso, room), book: tableData(reading), shelfBooks: shelfScene(shelfBooks), hora, startYaw: yawMemory.current, onBook: () => handlers.current.onBook(), onShelf: (row) => handlers.current.onShelf(row), onShelfTap: () => handlers.current.onShelfTap(), onLost: () => handlers.current.onLost(), onDesk: () => handlers.current.onDesk?.(), onDoor: () => handlers.current.onDoor?.(), onBoard: () => handlers.current.onBoard?.(), onPoint: setPointed });
       })
       .then((v) => {
@@ -383,6 +387,8 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   const inner = useMemo(() => (real ? withDoorAndComputer(room) : room), [real, room]);
   const [saving, setSaving] = useState('');
   const [roomRev, setRoomRev] = useState(0);
+  // 1.171: el interior 3D se vuelve a montar cuando una pieza nueva cambia la miniatura que tienes colocada
+  const [interiorRev, setInteriorRev] = useState(0);
   const isoView = useRef(null);
   const editable = canEdit(piso);
   // 1.135 · La «!» del almacén sobre el monitor: solo en tu piso, con cuenta
@@ -394,6 +400,53 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   const uidLibo = real?.userId ?? null;
   const cargarHoy = useCallback(() => cargarHoyLibo(uidLibo), [uidLibo]);
   const irLibo = useCallback((ir, libro) => onLibo?.(ir, ir === 'misiones' ? uidLibo : libro), [onLibo, uidLibo]);
+  // 1.171 · La librería en miniatura (docs/qa/miniatura-libreria.md): cada 90 Plumas de las misiones del día, una pieza. Al
+  // llegar, tu piso pasa a la fase nueva al momento (el servidor ya la ha cambiado en el tuyo) y Libo lo cuenta. Si llegó sin tu
+  // piso a la vista, lo cuenta al volver
+  const [inventarioNuevo, setInventarioNuevo] = useState(null);
+  const inventario = inventarioNuevo ?? real?.inventory ?? null;
+  const [anuncioLibo, setAnuncioLibo] = useState(null);
+  const alPieza = useRef(null);
+  const pieza = ({ piezas, pieza: mueble, inventario: inv }) => {
+    if (inv) setInventarioNuevo(inv);
+    const colocada = room.items.some((i) => esMiniatura(i.id));
+    const next = miniaturaAlDia(room, mueble);
+    setRoom(next);
+    rememberMyPiso(real.userId, { room: savable(next) });
+    if (pending.current) pending.current = miniaturaAlDia(pending.current, mueble);
+    if (colocada) {
+      setInteriorRev((n) => n + 1);
+      setRoomRev((n) => n + 1);
+    }
+    const fase = faseDe(mueble) || piezas;
+    setAnuncioLibo({
+      id: mueble,
+      partes: [
+        fase >= PIEZAS_MINIATURA
+          ? '¡La sexta pieza! Tu librería en miniatura ya está acabada.'
+          : fase === 1
+            ? '¡90 Plumas! Con tus misiones te ha llegado la caja de una librería en miniatura, con su primera pieza. Pieza 1 de 6.'
+            : `¡90 Plumas! Pieza ${fase} de ${PIEZAS_MINIATURA} de tu librería en miniatura.`,
+      ],
+      gracia: colocada ? 'Ya la he montado donde la tenías.' : 'Está en tu balda de Decorar: ponla encima de una mesa.',
+      boton: colocada ? null : 'Decorar',
+    });
+  };
+  useEffect(() => {
+    alPieza.current = pieza;
+  });
+  const recibe = Boolean(home && real && editable);
+  useEffect(() => {
+    if (!recibe) return undefined;
+    return oirMisiones(
+      ({ armario }) => {
+        if (!armario?.pieza) return undefined;
+        alPieza.current?.(armario);
+        return 'pieza';
+      },
+      { piezas: true },
+    );
+  }, [recibe]);
   // Un visitante nunca llega al editor, aunque el historial lo pida
   const listing = select === 'toda' && editable;
   // Tu piso abre la biblioteca actual; la de siempre queda solo para quien no tiene piso que mostrar
@@ -589,7 +642,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
       </div>
       {iso ? (
         <>
-          <VistaActual key={roomRev} piso={piso} room={room} editable={view === 'decorar'} evening={hora !== 'dia'} inventory={real?.inventory ?? null} onChange={onChange} onView={(v) => (isoView.current = v)} />
+          <VistaActual key={roomRev} piso={piso} room={room} editable={view === 'decorar'} evening={hora !== 'dia'} inventory={inventario} onChange={onChange} onView={(v) => (isoView.current = v)} />
           {real && view === 'decorar' && (
             <p className="ed-saving plab-saving" role="status" aria-live="polite">
               {saving}
@@ -631,6 +684,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
       ) : (
         <>
           <Interior
+            key={interiorRev}
             piso={piso}
             room={inner}
             hora={hora}
@@ -723,7 +777,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             </div>
             {!editable && <p className="plab-note">Puedes mirar y salir por la puerta; lo demás no se toca.</p>}
             {/* Libo vive en la esquina de tu piso de inicio; la primera vez, la bienvenida */}
-            {home && real && editable && !select && <Libo lugar="piso" capitulo="bienvenida" contexto={{ leyendo: Boolean(reading) }} listo={boardReady > 0} raiz={raiz} onAjustes={() => onSelect('abrir:libo')} hub avisos={avisosLibo} amigos={amigosLibo} onIr={irLibo} cargarHoy={cargarHoy} />}
+            {home && real && editable && !select && <Libo lugar="piso" capitulo="bienvenida" contexto={{ leyendo: Boolean(reading) }} listo={boardReady > 0} raiz={raiz} onAjustes={() => onSelect('abrir:libo')} hub avisos={avisosLibo} amigos={amigosLibo} onIr={irLibo} cargarHoy={cargarHoy} anuncio={anuncioLibo} onAnuncio={() => onSelect('decorar')} />}
             {/* Biblioteca de demostración en este navegador: se dice, y se puede volver a la tuya (la nube está apagada mientras tanto) */}
             {editable && demoLibraryActive() && (
               <p className="plab-note">

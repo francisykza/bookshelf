@@ -4,7 +4,7 @@ import { avisosDeLibo, hoyDeLibo, saludoDeHoy } from '../sugerencias';
 import { ICONOS, TINTA, trazos } from '../iconos';
 
 const HOY = '2026-11-22';
-const MISIONES = ['sentarse', 'color', 'pasear'];
+const MISIONES = ['leer', 'cafe', 'tablon'];
 // Lo mismo que en las sugerencias: nada de rachas, prisas ni pago
 const PROHIBIDO = /racha|te lo est[aá]s perdiendo|[uú]ltima oportunidad|date prisa|quedan \d+ (horas|minutos)|compra|pago|ticket|sobre|figura/i;
 
@@ -55,7 +55,7 @@ describe('Lo de hoy · lo que dice el servidor', () => {
 
   it('las misiones cuentan solo las tres de hoy, y con las tres hechas pasan a lo hecho', () => {
     const una = hoyDeLibo({
-      armario: { hechas: ['color', 'mover'] },
+      armario: { hechas: ['cafe', 'casino'] },
       misiones: MISIONES,
     }).pendientes[0];
     expect(una).toEqual(
@@ -69,10 +69,13 @@ describe('Lo de hoy · lo que dice el servidor', () => {
     );
     expect(
       hoyDeLibo({
-        armario: { hechas: ['sentarse', 'color'] },
+        armario: { hechas: ['leer', 'cafe'] },
         misiones: MISIONES,
       }).pendientes[0].gracia,
-    ).toBe('La última te espera sentada');
+    ).toBe('Te queda la última');
+    // 1.171: con las Plumas, cuánto falta para la próxima pieza (y nada más con la miniatura acabada)
+    expect(hoyDeLibo({ armario: { hechas: ['leer'], plumas: 40, piezas: 2 }, misiones: MISIONES }).pendientes[0].gracia).toBe('Te quedan dos · 40 de 90 Plumas');
+    expect(hoyDeLibo({ armario: { hechas: [], plumas: 40, piezas: 6 }, misiones: MISIONES }).pendientes[0].gracia).toBe('Una lectura y dos cosas por la app');
     const todas = hoyDeLibo({
       armario: { hechas: MISIONES },
       misiones: MISIONES,

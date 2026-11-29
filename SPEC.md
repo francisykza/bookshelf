@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.170.0 · 2026-11-28 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.171.0 · 2026-11-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -9422,3 +9422,48 @@ a «sonidos propios y sintetizados», solo para estos.
   el café (pasos, molinillo sin amontonarse, taza en la mesa y cobrar), la chimenea del café en el nivel 3, Libo, las cartas del
   casino y la chimenea de la sala de lectura; `window.__lumina` (solo en desarrollo) apunta lo que ha sonado. El WebKit de
   Playwright en Windows no trae Web Audio: ahí solo se mira que nada falle. Emulación, sin móviles reales.
+
+## 171. La librería en miniatura, por piezas, y las Plumas de las misiones del día (1.171.0)
+
+Encargo de Francisco del 29-11-2026: pasó la foto de un kit de miniatura de una tienda con plantas («es una miniatura lo que quiero
+que recrees») y, entre mueble especial o montarla por piezas, «Sí, por piezas». Después ligó las piezas a las misiones: «Y si lo
+ligamos a las misiones para que se incentive el uso de todas las funciones de la app y que esos puntos usen esta moneda que te
+paso. Que haciendo todas misiones puedas tener una pieza cada 3 dias» (eligió las cuatro recomendadas). Plan en
+`docs/qa/miniatura-libreria.md`. Del kit solo se toma el género (tiendecita con arcos de abanico, columnas, hiedra, macetas, silla
+y pizarra): nunca su nombre, sus placas, su buzón, su gato ni su decorado.
+
+- **El adorno** (`src/features/edificio/miniaturaLibreria.js`): de «encima» (sobre una mesa, una cómoda o una balda), 1 × 1, en
+  verde, azul o granate, dibujado con cajas como el resto de muebles. Seis fases: 1) el zócalo y la acera, con la caja de cartón
+  del kit al lado; 2) paredes de estuco, tejado de tejas, cornisa y chimenea; 3) el frente pintado, las columnas y la puerta y el
+  escaparate con su arco de abanico (se encienden de tarde); 4) las baldas de libros del escaparate, la maceta, la enredadera y el
+  farolillo; 5) la hiedra, la jardinera, la maceta de la puerta y el estante de macetitas; 6) la silla con su librito y la pizarra:
+  acabada, ya sin la caja.
+- **Las misiones del día, por toda la app** (`dailyMissions.js`; sustituyen a las de la habitación de la §70): tres al día, iguales
+  para todo el mundo, la primera siempre «Apunta una lectura» (`leer`) y las otras dos de siete que rotan (`cafe`, `casino`,
+  `albaran`, `tablon`, `visita`, `decorar`, `armario`), cada una con dónde se hace. El premio de las tres no cambia (la prenda
+  siguiente o 5 Libocoins, §79).
+- **Las Plumas** (la moneda de Olmo; `public/assets/libo/plumas-*.webp`, recortada de su imagen con `scripts/libocoin.mjs`): 10 por
+  misión, una vez. **A las 90, una pieza** (una cada 3 días con las tres del día; la librería entera en 18). Nunca se compran, no
+  se cambian por Libocoins ni pasan entre cuentas; acabada la librería, se guardan.
+- **Una fila del catálogo por fase** (`libreria-miniatura-uno` a `-cinco` y `libreria-miniatura`; el catálogo solo admite letras y
+  guiones), con `miniatura: n` y el nombre «Librería en miniatura, n de 6» hasta la acabada. Tienes una sola copia, la de tu fase:
+  así las visitas, `piso_valido` y la comprobación de copias funcionan sin cambios, y quien te visita la ve tal como va. Es
+  **especial**: no se compra, no sale en sobres, no se regala ni se recicla.
+- **Servidor**, migración `supabase/migrations/20270105120000_miniatura_libreria.sql` (aditiva y re-ejecutable; **la aplica
+  Francisco**): las seis filas de `piso_catalogo`, `piso_cuentas.plumas` y `.miniatura`, `piso_miniatura_avanzar(me)` (cerrada a
+  los clientes: gasta 90 en una pieza, cambia tu copia y la del piso, colocada o aparcada en `ocultos`) y, con las mismas firmas,
+  `piso_diarias_del_dia`, `piso_mi_armario` (con `plumas` y `piezas`) y `piso_mision_diaria` (+10 Plumas por misión nueva y la
+  pieza; devuelve `pieza` e `inventario`). Lo hecho hoy con las misiones de antes se queda en `piso_diarias` sin contar.
+- **En la app**: `misionesDia.js` (`cumplirMision`, sin dependencias) lo llaman los sitios de cada misión (`cafeService.js`,
+  `repartirCasino`, `almacenSellar`, `tablon/service.js`, `VisitaPiso.jsx`, `savePiso` y `savePersonaje`; el piso de partida que
+  se guarda solo no cuenta). `MisionesSync.jsx` (montado en `App.jsx`) mira la de leer, cuenta las de hoy una vez por sesión y
+  reparte el armario que vuelve: `EdificioPanel` marca la misión y avisa «+10 Plumas»; la hoja «Hoy» dice dónde se hace cada una
+  y cuántas Plumas llevas; «Lo de hoy» de Libo, «… · 40 de 90 Plumas»; y en tu piso (`PisoLabPanel.jsx`) la pieza nueva cambia la
+  fase al momento (el interior se vuelve a montar si estaba colocada) y **Libo lo cuenta** en su bocadillo, sin sonido: «¡90
+  Plumas! Pieza 3 de 6…», con «Decorar» si aún no la has colocado, y «¡La sexta pieza!» al acabarla. Si llega sin tu piso a la
+  vista, lo cuenta al volver. Sin la migración, el servidor de antes no conoce las misiones nuevas y la app deja de preguntar.
+- Comprobación: Vitest `miniatura.rls.test.js` (11), `diarias.rls.test.js` (5), `miniatura.test.js` (2) y `loDeHoy.test.js` (11),
+  con PGlite y todas las migraciones; E2E `e2e-community/v1171-miniatura.spec.js` (Chromium 360 y 390: el recorrido grabado, sin
+  la migración no pasa nada y las seis fases) y `v170-diarias.spec.js` (la hoja con dónde y las Plumas, decorar y vestirse de
+  verdad, las de otros sitios con el gancho de desarrollo `window.__misiones`, la prenda y los 5 Libocoins). Regresión:
+  `libo-avisos`, `v1158`, `v1162`, `v1166`, `tablon`, `v180-casino`, `v199-almacen`, `v1164-visita-vecino`, `v177-armario` y `libo-edificio` pasan (53); fallan `v163-edificio` (busca la pestaña «Plantas» de Decorar, que ya no existe) y dos de `v186-tablon` (la Lonja: espera 6 talleres y hay 11), ajenas a este bloque. Vitest de edificio, Libo, piso y tablón: 792 pasan y falla solo el «reparto» del café, conocido (`lonja.rls` se pasa de tiempo en el lote y sola pasa 24/24). Emulación, sin móviles reales.

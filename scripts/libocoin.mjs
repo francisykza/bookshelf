@@ -1,12 +1,15 @@
 // La moneda de los Libocoins (Francisco, 27-11-2026; docs/qa/libocoins.md): la dibujó él (Libo leyendo un libro verde, con su
 // bufanda, estrellas y libritos alrededor). El original está fuera del repositorio, en `libotown-marca/libocoin.webp` (fondo
 // transparente); este script solo lo recorta al borde de la moneda y lo reduce a los tamaños de la app. Nunca se redibuja.
-// Uso: node scripts/libocoin.mjs [moneda]
+// 1.171: también la de las Plumas, la de Olmo (`libotown-marca/olmocoin.webp`, también suya): node scripts/libocoin.mjs
+// ../libotown-marca/olmocoin.webp plumas
+// Uso: node scripts/libocoin.mjs [moneda] [nombre]
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 
 const ORIGEN = process.argv[2] ?? '../libotown-marca/libocoin.webp';
+const NOMBRE = process.argv[3] ?? 'libocoin';
 const DESTINO = join('public', 'assets', 'libo');
 // Del icono pequeño junto a una cifra (24 px a 1×, 48 a 2×) a la moneda grande de las celebraciones (96 y 192)
 const TAMANOS = [24, 48, 96, 192];
@@ -34,7 +37,7 @@ const recorte = await sharp(ORIGEN)
   .png()
   .toBuffer();
 for (const n of TAMANOS) {
-  const ruta = join(DESTINO, `libocoin-${n}.webp`);
+  const ruta = join(DESTINO, `${NOMBRE}-${n}.webp`);
   await sharp(recorte)
     .resize(n, n, { kernel: 'lanczos3', fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
     .webp({ quality: 90, alphaQuality: 100 })

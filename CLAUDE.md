@@ -149,6 +149,22 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     - primero regalar y cambiar entre vecinos, y el mercado abierto solo después.
     - Lo colocado hoy pasa a ser de cada uno. Inventario y tickets, en el servidor.
     - Se hace por fases, con capturas entre una y otra. Hasta que cada fase esté hecha sigue valiendo «catálogo gratis».
+  - **Librería en miniatura, por piezas** (Francisco, 29-11-2026: le pasó la foto de un kit de miniatura de tienda con plantas,
+    «es una miniatura lo que quiero que recrees» y, entre mueble especial o montarla por piezas, «Sí, por piezas»; plan en
+    `docs/qa/miniatura-libreria.md`). Un adorno de «encima» (`miniaturaLibreria.js`) que se monta en 6 piezas. Se puede
+    colocar a medio montar y se ve tal como va (también a quien te visita). Es «especial»: no se compra, no sale en sobres,
+    no se regala ni se recicla. Es un contador aparte, sin tocar las reglas de recompensas, piezas, cajas y pity de las
+    figuras. Del kit, solo el género (tiendecita con arcos de abanico, columnas, hiedra, macetas, silla y pizarra): nunca su
+    nombre, sus placas, su buzón, su gato ni su decorado.
+    **Las piezas salen de las misiones del día, con Plumas** (Francisco, 29-11-2026: «Y si lo ligamos a las misiones para que
+    se incentive el uso de todas las funciones de la app y que esos puntos usen esta moneda que te paso. Que haciendo todas
+    misiones puedas tener una pieza cada 3 dias»; eligió las cuatro recomendadas; sustituye a «una pieza por cada día en que
+    apuntas lectura»): **las misiones del día se rehacen por toda la app** (tres al día; **una de ellas siempre es apuntar una
+    lectura** y las otras dos rotan entre el café, el hotel, la Comunidad, el tablón y tu piso); **cada misión da 10 Plumas** y
+    **una pieza cuesta 90** (las tres del día, una pieza cada 3 días). **El premio de hoy se queda**: hechas las tres, la prenda
+    (o los 5 Libocoins con el armario completo), y además las Plumas. **Las Plumas** son la moneda de Olmo, para las piezas de
+    todas las miniaturas (también las que vengan); su moneda es el dibujo que pasó él (`../libotown-marca/olmocoin.webp`,
+    recortado de su material, nunca redibujado); nunca se compran ni se cambian por Libocoins ni pasan entre cuentas.
   - **Sobres de la tienda** (1.67, «tipo gacha», decisión de Francisco del 1-11-2026): sobres de 1 y de 5 (el de 5
     con al menos un poco común), probabilidades visibles, pity y sorteo en el servidor. Animaciones con emoción pero
     honestas: sin falsos «casi», sin cuentas atrás, sin presión para seguir abriendo; con movimiento reducido, directo

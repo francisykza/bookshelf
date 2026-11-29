@@ -1032,20 +1032,46 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       cerrar(abierta, suyo > 21 || tu > suyo ? 'ganada' : tu === suyo ? 'empate' : 'perdida');
       return json(estado());
     }
+    // 1.171: el inventario como lo devuelve piso_mi_inventario (para la misión que trae una pieza)
+    const inventarioDe = (uid) => {
+      const c = db.piso_cuentas?.[uid] ?? {};
+      const reclamadas = (db.piso_reclamos ?? []).filter((k) => k.startsWith(`${uid}:`)).map((k) => `mision:${k.split(':').slice(1).join(':')}`).sort();
+      return { inicio_elegido: c.inicio_elegido ?? true, tickets: c.tickets ?? 0, sin_raro: c.sin_raro ?? 0, acabados: db.piso_acabados?.[uid] ?? {}, reclamadas, copias: db.piso_inventario?.[uid] ?? {} };
+    };
     // 1.70 (SPEC §70): armario y misiones del día, como la migración (solo si la prueba lo pide con db.diarias)
     if (['rpc/piso_mi_armario', 'rpc/piso_mision_diaria'].includes(table)) {
       if (!db.diarias) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function in the schema cache' }) });
       const body = req.postDataJSON();
       const mine = (db.diarias[userId] ??= { prendas: [], dias: {} });
-      const armario = (dia, nueva = null, tickets = 0) => ({ prendas: [...mine.prendas], hechas: [...(mine.dias[dia] ?? [])], nueva, tickets });
+      mine.plumas ??= 0;
+      mine.piezas ??= 0;
+      // 1.171: también tus Plumas y tus piezas de la librería en miniatura (20270105120000_miniatura_libreria.sql)
+      const armario = (dia, nueva = null, tickets = 0, pieza = null) => ({ prendas: [...mine.prendas], hechas: [...(mine.dias[dia] ?? [])], nueva, tickets, plumas: mine.plumas, piezas: mine.piezas, pieza, ...(pieza ? { inventario: inventarioDe(userId) } : {}) });
       if (table === 'rpc/piso_mi_armario') return json(armario(body.dia));
       const hoy = missionsOf(body.dia).map((m) => m.id);
       if (!hoy.includes(body.mision)) return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message: 'Esa no es una misión de ese día.' }) });
       const hechas = (mine.dias[body.dia] ??= []);
       let nueva = null;
       let tickets = 0;
+      let pieza = null;
       if (!hechas.includes(body.mision)) {
         hechas.push(body.mision);
+        // 10 Plumas por misión; a las 90, la pieza siguiente (tu copia y la del piso, colocada o aparcada, pasan a la fase nueva)
+        mine.plumas += 10;
+        if (mine.piezas < 6 && mine.plumas >= 90) {
+          const fase = (n) => (n >= 6 ? 'libreria-miniatura' : n >= 1 ? `libreria-miniatura-${['uno', 'dos', 'tres', 'cuatro', 'cinco'][n - 1]}` : null);
+          const viejo = fase(mine.piezas);
+          mine.plumas -= 90;
+          mine.piezas += 1;
+          pieza = fase(mine.piezas);
+          db.piso_inventario ??= {};
+          const inv = (db.piso_inventario[userId] ??= {});
+          if (viejo) inv[viejo] = 0;
+          inv[pieza] = (inv[pieza] ?? 0) + 1;
+          const p = db.pisos.find((x) => x.user_id === userId);
+          const cambia = (l) => (Array.isArray(l) ? l.map((i) => (viejo && i.id === viejo ? { ...i, id: pieza } : i)) : l);
+          if (p && viejo) p.layout = { ...p.layout, items: cambia(p.layout.items), ...(p.layout.ocultos ? { ocultos: cambia(p.layout.ocultos) } : {}) };
+        }
         if (hoy.every((m) => hechas.includes(m))) {
           nueva = PRENDAS.find((p) => !mine.prendas.includes(p)) ?? null;
           if (nueva) mine.prendas.push(nueva);
@@ -1057,7 +1083,7 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
           }
         }
       }
-      return json(armario(body.dia, nueva, tickets));
+      return json(armario(body.dia, nueva, tickets, pieza));
     }
     // 1.66 (SPEC §66): inventario de muebles, como la migración (solo si la prueba lo pide con `db.piso_cuentas`)
     // 1.67 (SPEC §67): tickets, tienda y sobres. El sorteo del mock es fijo: la prueba pone los premios en `db.piso_sorteo`.

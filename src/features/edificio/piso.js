@@ -13,7 +13,7 @@
 // lista «En el piso» elige cualquier cosa sin tocar el dibujo.
 import './edificio.css';
 import { createSfx } from '../minigames/libreria-puerto/audio';
-import { DIARIA_TICKETS } from './dailyMissions';
+import { DIARIA_TICKETS, PLUMAS_MISION, PLUMAS_PIEZA } from './dailyMissions';
 import { CATALOG, CATEGORIES, COMPANEROS, PAREDES, SETS, SUELOS, ZONAS, ZONA_PAREDES, catalogItem, zonaOf } from './catalog';
 import { createCompanion, misticoThumb } from './misticos';
 import { acabadoOf } from './acabados';
@@ -80,8 +80,8 @@ const nameOf = (item) => catalogItem(item.id).nombre;
  * `avatar`: el aspecto del personaje (§69). En tu piso siempre hay uno (el de serie si aún no lo has cambiado) y
  * `onAvatarChange(avatar)` avisa al cambiarlo; en el de un vecino solo aparece si lo tiene guardado.
  * Misiones del día (§70): `prendas` (las ganadas; null: sin la migración, y lo que se gana no sale en el armario),
- * `missions` ({ items: [{ id, texto, hecha }], proxima } o null) y `onEvent(tipo)` al hacer algo que puede ser una
- * misión ('sentarse', 'mover', 'color', 'tarde', 'pasear', 'nuevo', 'armario').
+ * `missions` ({ items: [{ id, texto, donde, hecha }], proxima, plumas, piezas } o null) y `onEvent(tipo)` al hacer algo en la
+ * habitación ('sentarse', 'mover', 'color'…; desde la 1.171 ya no son misiones: las cuenta misionesDia.js).
  * Vecinos (§71): `likes` ({ megusta: { uid: n }, mios: [uid] } o null) y `onLike(uid, si)`: en el piso de un vecino,
  * al tocar un mueble sale «Me gusta»; en el tuyo, el aviso dice cuántos tiene.
  * `placeId` (1.76): un mueble recién sacado de un sobre; el piso se abre decorando con él ya puesto y elegido, para
@@ -693,8 +693,22 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     const won = today.ganada ? el('p', { class: 'ep-today__won' }, el('img', { class: 'ep-today__won-img', alt: '', width: 33, height: 33, src: actorThumb(wearing(today.ganada), 'head') }), el('span', { text: `Nueva: ${prendaNombre(today.ganada)}` })) : null;
     todayCard.replaceChildren(
       el('h3', { class: 'ep-today__title', text: 'Hoy' }),
-      el('ul', { class: 'ep-today__list' }, ...today.items.map((m) => el('li', { class: m.hecha ? 'is-done' : null }, el('span', { class: 'ep-today__check', 'aria-hidden': 'true' }), el('span', { text: m.texto }), el('span', { class: 'px-sr', text: m.hecha ? ' (hecha)' : ' (pendiente)' })))),
+      // 1.171: las misiones van por toda la app, así que cada una dice dónde se hace
+      el('ul', { class: 'ep-today__list' }, ...today.items.map((m) => el('li', { class: m.hecha ? 'is-done' : null }, el('span', { class: 'ep-today__check', 'aria-hidden': 'true' }), el('span', {}, el('span', { text: m.texto }), m.donde && !m.hecha ? el('small', { class: 'ep-today__donde', text: m.donde }) : null), el('span', { class: 'px-sr', text: m.hecha ? ' (hecha)' : ' (pendiente)' })))),
+      plumasLine(),
       won ?? foot,
+    );
+  }
+
+  // 1.171 · Tus Plumas (la moneda de Olmo): cada misión da 10 y a las 90 llega una pieza de la librería en miniatura
+  function plumasLine() {
+    if (!Number.isInteger(today.plumas)) return null;
+    const acabada = (today.piezas ?? 0) >= 6;
+    return el(
+      'p',
+      { class: 'ep-today__plumas' },
+      el('span', { class: 'ep-today__pluma', 'aria-hidden': 'true' }),
+      el('span', { text: acabada ? `${today.plumas} Plumas · librería en miniatura acabada` : `${today.plumas} de ${PLUMAS_PIEZA} Plumas · +${PLUMAS_MISION} por misión` }),
     );
   }
 

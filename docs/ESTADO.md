@@ -6,7 +6,14 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **Publicada en producción: 1.170.0, los sonidos de Lumina SFX** (28-11-2026; Francisco, al elegir qué seguir: «Sonidos de
+- **Publicada en producción: 1.171.0, la librería en miniatura por piezas, con las Plumas de las misiones** (29-11-2026; Francisco:
+  «Sí, por piezas» y «Y si lo ligamos a las misiones…»; SPEC §171 y `docs/qa/miniatura-libreria.md`). Un adorno especial de
+  «encima» que se monta en seis piezas; las misiones del día pasan a ser de toda la app (leer siempre y dos de siete), cada una
+  da 10 Plumas y a las 90 llega una pieza; Libo avisa de cada pieza. **Migración aplicada** el 29-11-2026 (SQL Editor, Francisco pulsó «Run»):
+  `supabase/migrations/20270105120000_miniatura_libreria.sql` (11.039 B, SHA-256 `e18b35a31ba3107d2b30890fa16866b711d43e758fc4446338d097b60090ddfb`). Comprobada con la clave pública: `piso_mision_diaria`, `piso_mi_armario`, `piso_miniatura_avanzar` y `piso_miniatura_id` dan 42501 al anónimo y
+  `piso_miniatura_pieza` (la que ya no existe) PGRST202. Evidencias en `qa-report/v1171-miniatura/`, aprobadas («Aprobada, migración»).
+  Commit y publicación a petición suya («Commit y publicar»), en la rama y en `main`.
+- **Publicada antes: 1.170.0, los sonidos de Lumina SFX** (28-11-2026; Francisco, al elegir qué seguir: «Sonidos de
   Lumina»; SPEC §170). Los 14 aprobados el 27-11 (todos menos la lluvia), en MP3 pequeños con el volumen del sonido al que
   sustituyen: la barra y la librería del café, los pasos en la madera, tocar algo del local, la caja del mostrador, Libo, las
   cartas del casino y la chimenea (café desde el nivel 3 y sala de lectura). Sin migración. Si un archivo no llega, suena el
@@ -354,6 +361,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 | Versión | Qué | SPEC |
 | --- | --- | --- |
+| 1.171.0 | La librería en miniatura, por piezas, y las Plumas de las misiones del día | §171 |
 | 1.170.0 | Los sonidos de Lumina SFX (publicada; sin migración) | §170 |
 | 1.169.0 | Los avisos del ordenador, donde estaba Amigos (publicada; sin migración) | §169 |
 | 1.168.0 | El buscador de gente: «me gusta» en las reseñas y «Descubre lectores» (publicada; migración aplicada) | §168 |
@@ -422,6 +430,17 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 | 1.41.x | Reflejos de la habitación sin guías; ajustes de Mi diario | §32–33 |
 
 ### Pendiente (por orden de prioridad aproximada)
+
+- **Encargos de Francisco del 29-11-2026 «para más tarde»** (después de la librería en miniatura, la 1.171):
+  1. **Sonidos activados por defecto** (los efectos; hoy empiezan apagados). Sigue valiendo «nada de sonido antes de una
+     interacción».
+  2. **Libo sin maullido**: «quites el sonido del gato, solo que suene algo cozy cuando lo presiones» (hoy suena `libo` de Lumina
+     o el maullido sintetizado, `src/features/libo/maullido.js`). Proponerle el sonido nuevo (muestra) antes de cambiarlo.
+  3. **Las monedas tapan a Libo**: «muy frecuentemente pulsas las monedas en lugar de a libo y da a error». Revisar la zona de
+     toque de la moneda del saldo junto a su pata (`Monedero`, `LiboRincon.jsx`) y qué error sale al tocarla.
+  4. **Dos miniaturas más**, como la librería: una inspirada en «El tutor» de Robin Schone (época victoriana) y otra en un anime,
+     por ejemplo One Piece, «solo inspiradas, que recuerden a ellas con toque cozy». Solo guiños y género: nunca personajes,
+     logos, escenas ni su parecido.
 
 - **Borrar la versión antigua de la app** (Francisco, 26-11-2026: «quiero que se borre la versión antigua de la aplicación porque
   sigue saliendo cuando la gente se mete en la web para instalar la app»). Para después del commit y la publicación de la 1.151 a
@@ -706,6 +725,40 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-11-29 · 1.171.0, la librería en miniatura por piezas, con las Plumas de las misiones, publicada (Claude)
+
+- Francisco pasó la foto de un kit de miniatura (tienda con plantas): «Podrías intentar recrearlo en la app, para ver como se
+  vería?». Se probó primero como fachada del café y corrigió: «pero es una miniatura lo que quiero que recrees». Hecha como
+  adorno de «encima» (capturas enviadas), preguntó si mueble especial o por piezas y eligió **«Sí, por piezas»**. Regla nueva en
+  CLAUDE.md (Economía de muebles) y plan en `docs/qa/miniatura-libreria.md`.
+- Con la primera versión hecha (una pieza por día de lectura; evidencias enviadas), cambió cómo se gana: «Y si lo ligamos a las
+  misiones para que se incentive el uso de todas las funciones de la app y que esos puntos usen esta moneda que te paso. Que
+  haciendo todas misiones puedas tener una pieza cada 3 dias», con la imagen de la moneda de Olmo. Eligió las cuatro
+  recomendadas: leer siempre es una; misiones nuevas por toda la app; el premio de las tres se queda y suman monedas; «Plumas».
+  10 por misión y 90 por pieza. CLAUDE.md al día.
+- **Hecho** (SPEC §171): el dibujo en seis fases (`miniaturaLibreria.js`, enchufado en `furniture.js`), seis filas especiales en
+  `catalog.js`, la migración `20270105120000_miniatura_libreria.sql` (reescrita: Plumas y piezas en `piso_cuentas`,
+  `piso_miniatura_avanzar` y las tres funciones de las misiones redefinidas; ya no hay tabla de días), `dailyMissions.js` (leer y
+  siete que rotan, con dónde), `misionesDia.js` y `MisionesSync.jsx` (el bus de las misiones), los avisos en cada sitio
+  (`service.js`, `cafeService.js`, `tablon/service.js`, `VisitaPiso.jsx`), la hoja «Hoy» con dónde y las Plumas (`piso.js`,
+  `edificio.css`), «Lo de hoy» de Libo con las Plumas (`sugerencias.js`), `PisoLabPanel.jsx` (la pieza por el bus, el piso y el
+  inventario al día y el anuncio de Libo) y la moneda (`plumas-*.webp`, con `scripts/libocoin.mjs`). Fuera:
+  `useMiniaturaPiezas.js` y `pedirPiezaMiniatura`. El piso de partida que se guarda solo ya no cuenta como «Cambia algo de tu
+  piso». El simulador de las e2e da las Plumas y la pieza como la migración; `window.__misiones` (solo en desarrollo) dice qué
+  misión avisa cada sitio y deja cumplir una a mano.
+- De paso: `Interior` ya no intenta montarse si se desmonta mientras llega su código (daba un error en consola al volver a montar).
+- Pruebas: Vitest `miniatura.rls` 11/11, `diarias.rls` 5/5, `miniatura` 2/2 y `loDeHoy` 11/11. E2E `v1171-miniatura` a 360 y 390
+  y `v170-diarias` a 390 (Chromium) pasan. Regresión a 390: `libo-avisos`, `v1158`, `v1162`, `v1166`, `tablon`, `v180-casino`, `v199-almacen`, `v1164-visita-vecino`, `v177-armario` y `libo-edificio` pasan (53); fallan `v163-edificio` (busca la pestaña «Plantas» de Decorar, que ya no existe) y dos de `v186-tablon` (la Lonja: espera 6 talleres y hay 11), ajenas a este bloque. Vitest de edificio, Libo, piso y tablón: 792 pasan y falla solo el «reparto» del café, conocido (`lonja.rls` se pasa de tiempo en el lote y sola pasa 24/24). Build sin errores; oxlint sin errores en lo tocado
+  (los de `src/vendor/pixelfx` ya estaban).
+- Francisco aprobó las evidencias («Aprobada, migración»). **Migración aplicada** el 29-11-2026: pegada en el SQL Editor con el
+  SHA-256 comprobado (`e18b35a3…0ddfb`, 11.039 B) y él pulsó «Run» (Success). Con la clave pública: las cuatro funciones nuevas o
+  redefinidas dan 42501 al anónimo y `piso_miniatura_pieza` PGRST202.
+- Francisco: «Commit y publicar». Archivos nuevos con Prettier (`--single-quote --print-width 200`); commit en
+  `1.90-escritorio-puerto` y publicada en `main`. Sin probar en móviles reales.
+- Para más tarde (Francisco, 29-11-2026), en «Pendiente»: sonidos activados por defecto, Libo sin el maullido (algo cozy), las
+  monedas que se pulsan en lugar de Libo y dos miniaturas más («El tutor» de Robin Schone y una de anime tipo One Piece, solo
+  inspiradas).
 
 ### 2026-11-28 · 1.170.0, los sonidos de Lumina SFX, publicada (Claude)
 
