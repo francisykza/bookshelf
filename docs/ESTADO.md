@@ -6,6 +6,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.179.1, las monedas ya no tapan a Libo** (SPEC §179.1; **publicada** el 30-11-2026, «Sí, publicar», en la rama y en `main`;
+  sin migración): la zona de toque de Libo cubre todo su dibujo y la moneda del saldo queda a su
+  lado sin pisarle. Evidencias en `qa-report/v11791-moneda-libo/`.
+
 - **1.179.0, don Celestino da las misiones** (SPEC §179; **publicada** el 30-11-2026, «Sí, publicar», en la rama y en `main`;
   sin migración): sus 22 poses recortadas de su hoja; «Los encargos de don Celestino», su hoja de papel con él al lado (los tres
   encargos con su sello o «Ir», y las Plumas hacia la pieza), desde el Menú de tu piso y desde «Lo de hoy» de Libo; los avisos de
@@ -476,7 +480,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
     (solo `.claude/`, que nunca se sube). **No hay migraciones sin aplicar.**
   - **Nada a medias.** Lo siguiente lo elige Francisco; si no dice nada, proponerle por este orden (cada uno, con su visto bueno
     a las evidencias antes de publicar):
-    1. **Las monedas tapan a Libo** (29-11-2026): «muy frecuentemente pulsas las monedas en lugar de a libo y da a error». Mirar
+    1. **Hecho y publicado en la 1.179.1** (30-11-2026; ver la bitácora). **Las monedas tapan a Libo** (29-11-2026): «muy frecuentemente pulsas las monedas en lugar de a libo y da a error». Mirar
        la zona de toque del `Monedero` en `LiboRincon.jsx` y qué error sale. Es un fallo que le molesta: el primero.
     2. **Libo sin maullido**: «quites el sonido del gato, solo que suene algo cozy cuando lo presiones». Mandarle antes una
        muestra del sonido nuevo (como se hizo con Lumina).
@@ -487,6 +491,20 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
     de «Lo de hoy»; nada de la 1.179 se ha probado en un móvil real.
   - **Don Celestino, decisiones que no se deshacen** (en CLAUDE.md): sus imágenes se recortan de su material; **Libo es el único
     personaje fijo** en tu piso; Celestino solo se asoma por el borde izquierdo cuando tiene algo que decir.
+- **Encargos de Francisco del 30-11-2026 «para más tarde»** (llegaron mientras se arreglaban las monedas que tapan a Libo; sin
+  empezar, cada uno con plan o propuesta antes de hacerlo):
+  1. **La app, más intuitiva de punta a punta**: «Necesito que la experiencia de la aplicación sea más intuitiva desde añadir
+     amigos a utilizar las distintas herramientas que ofrece la app». Primero, un repaso de los recorridos (añadir un amigo, la
+     llave, el telefonillo, Comunidad, el ordenador, el café, el almacén…) con lo que confunde en cada uno, y proponerle qué
+     cambiar por orden.
+  2. **Don Celestino, en otro sitio de la pantalla**: «me gusta pero todavía le buscaría otro lugar en la pantalla para que
+     tenerlo sea divertido pero ni sature ni quede poco orgánico». Sustituye a «se asoma por el borde izquierdo» (1.179) cuando
+     él elija la propuesta; Libo sigue siendo el protagonista. Enseñarle opciones con capturas antes de cambiarlo.
+  3. **La visita: el post-it y el regalo, opciones de verdad, y notas y dibujos con más mimo**: «cuando visitas a otra persona
+     las opciones de post-it y regalo tienen que ser opciones reales no ser imágenes pegadas en sus habitaciones. Además querría
+     algo más de mimo en cómo se visualizan los menús de dejarle una nota o dibujo para que sea más intuitivo y bonito». Hoy
+     (1.164, `docs/qa/comunidad-visita.md`) son una caja de regalo y un post-it en blanco dibujados junto a la puerta que abren
+     una nota de papel; proponerle cómo hacerlos controles claros y rediseñar las hojas de nota y dibujo (con maqueta).
 - **Las misiones con don Celestino** (plan aprobado el 30-11-2026, «Sí, así»): **hecho en la 1.179.0** (SPEC §179) y **publicado**
   el 30-11-2026 («Sí, publicar», sin migración); se asoma en tu piso por el borde izquierdo, Libo es el único fijo.
 - **Moverse con el dedo y tu habitación libre** (Francisco, 30-11-2026): **hecho en la 1.178.0** (SPEC §178) y **publicado**
@@ -784,6 +802,29 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-11-30 · 1.179.1, las monedas ya no tapan a Libo (Claude, publicada)
+
+- Francisco: «Vamos a seguir por donde se ha quedado la otra cuenta» → el punto 1 del traspaso. **Causa**, medida en la 1.179.0: el
+  dibujo de Libo va 9 px a la izquierda de su botón (1.147) y la moneda del saldo (1.161) se puso encima de sus patas; en tu piso,
+  59 de 126 puntos de su dibujo abrían la moneda (en el portal, 55 de 104). No salía ningún error de la app: «da a error» era
+  abrir la nota de los Libocoins en vez de a Libo.
+- **Hecho** (SPEC §179.1): la zona de toque de Libo se alarga a la izquierda hasta cubrir su dibujo (más con las poses anchas,
+  por `data-pose`) y queda por encima; la moneda acaba donde empieza esa zona, con la cifra sobre la propia moneda; en tu piso del
+  edificio la fila Luz · Armario · Decorar se corre 44 px a la izquierda si está la moneda. Sin servidor ni migración.
+- Pruebas: e2e nueva `v11791-moneda-libo` (píxel a píxel en tu piso, el portal, tu piso del edificio y el café) en verde a 360 y
+  390 en Chromium y a 390 en WebKit; evidencias en `qa-report/v11791-moneda-libo/` (antes y después de las zonas de toque y
+  vídeos). Regresión a 360 y 390 (`v1162-libocoins-fiesta`, `libo`, `libo-poses`, `libo-interfaz`, `v1158-libo-lo-de-hoy`,
+  `v1179-celestino`, `libo-edificio`, `libo-avisos`): en verde (tres se cortaron una vez y pasaron al repetirlas).
+  **`v1161-libocoins-saldo` falla en el paso de Atrás, igual en la 1.179.0 publicada** (comprobado en una copia limpia de
+  `3e76856`): la app sí cierra la nota y se queda en tu piso con la escena lista, pero la prueba no encuentra
+  `.plab-stage[data-ready]` justo después; es de la prueba, sin investigar más. Build sin errores; oxlint sin errores en lo
+  tocado. Sin probar en móviles reales.
+- Mientras tanto, Francisco dejó **tres encargos para más tarde** (anotados en «Pendiente»): la app más intuitiva de punta a punta,
+  otro sitio para don Celestino y, en la visita, el post-it y el regalo como opciones de verdad con las hojas de nota y dibujo más
+  cuidadas.
+- **Publicada**: Francisco vio las evidencias y dijo «Sí, publicar» (30-11-2026). Commit en `1.90-escritorio-puerto`, subido a la
+  rama y a `main` sin forzar; sin migración.
 
 ### 2026-11-30 · Traspaso a la otra cuenta tras la 1.179.0 (Claude, solo documentos)
 

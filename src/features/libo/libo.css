@@ -372,6 +372,38 @@
 /* Bloque 3 · Tiene algo que contarte: el corazón del logo junto a su oreja, quieto (sin latir ni parpadear: nada de presión) */
 .libo-rincon__gato {
   position: relative;
+  z-index: 1;
+}
+
+/* 1.179.1 · Tocar a Libo es tocar a Libo: su dibujo va 9 px a la izquierda del botón (ver «Las poses de Libo») y ese trozo se
+   quedaba sin tocar o, peor, bajo la moneda del saldo. La zona de toque se alarga a la izquierda hasta cubrir su dibujo de pie
+   (de -9,4 a 39,4 px en el botón de 48) y queda por encima de la moneda; la moneda empieza donde acaba esta zona. */
+.libo-rincon__gato::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0 0 calc(-1 * var(--libo-toque-izq, 11px));
+}
+
+/* Las poses más anchas se salen más a la izquierda (medido en su lienzo de 420 × 400): ahí la zona de Libo pasa por encima de
+   la moneda, que sigue en su sitio y se toca por lo que asoma de ella */
+.libo-rincon__gato:is([data-pose='carino'], [data-pose='sorpresa']) {
+  --libo-toque-izq: 14px;
+}
+
+.libo-rincon__gato[data-pose='corre'] {
+  --libo-toque-izq: 18px;
+}
+
+.libo-rincon__gato:is([data-pose='duerme'], [data-pose='gatito']) {
+  --libo-toque-izq: 23px;
+}
+
+.libo-rincon[data-variante='arriba'] .libo-rincon__gato:is([data-pose='corre'], [data-pose='carino'], [data-pose='sorpresa']) {
+  --libo-toque-izq: 10px;
+}
+
+.libo-rincon[data-variante='arriba'] .libo-rincon__gato:is([data-pose='duerme'], [data-pose='gatito']) {
+  --libo-toque-izq: 13px;
 }
 
 .libo-rincon__nota {
@@ -886,10 +918,12 @@
 /* 1.161 · Libocoins, bloque 2 (docs/qa/libocoins.md; Francisco eligió «Junto a su pata»): tu saldo junto a Libo. Su moneda,
    pegada a la pata de Libo y un poco por delante de él, como si la sujetara; la cifra en la letra de píxel de la casa, con
    contorno y sin caja, en la esquina de la moneda (como el número de un objeto en un juego de píxel). Todo se toca en 44 px. */
+/* 1.179.1 (Francisco, 29-11-2026: «muy frecuentemente pulsas las monedas en lugar de a libo»): la moneda sigue junto a su pata, pero
+   su zona de toque acaba donde empieza la de Libo (sin pisarle) y la cifra va sobre la propia moneda, no sobre sus patas. */
 .libo-saldo {
   position: absolute;
-  z-index: 1;
-  right: calc(100% - 20px);
+  z-index: 0;
+  right: calc(100% + var(--libo-toque-izq, 11px));
   bottom: 0;
   width: 44px;
   height: 44px;
@@ -901,14 +935,9 @@
   touch-action: manipulation;
 }
 
-/* En tu piso del edificio, a su izquierda están Decorar y el armario: la moneda, más metida en Libo (a 360 px el hueco es justo) */
-.libo-rincon[data-lugar='tu-piso'] .libo-saldo {
-  right: calc(100% - 30px);
-}
-
-/* Arriba (el café), Libo es más pequeño: la moneda a su pata, abajo a la izquierda */
-.libo-rincon[data-variante='arriba'] .libo-saldo {
-  right: calc(100% - 16px);
+/* Arriba (el café) Libo es más pequeño (44 px) y su dibujo, con el mismo desvío de 9 px, empieza unos 3 px fuera del botón */
+.libo-rincon[data-variante='arriba'] {
+  --libo-toque-izq: 5px;
 }
 
 .libo-saldo__placa {
@@ -919,7 +948,7 @@
 
 .libo-saldo .libocoin {
   position: absolute;
-  left: 0;
+  right: 0;
   bottom: 4px;
   filter: drop-shadow(0 2px 0 rgb(48 37 31 / 0.35));
   animation: libo-respira 4.2s ease-in-out infinite;
@@ -1009,7 +1038,7 @@
    arriba, en el café, de abajo), la moneda bota con cada una y «+N» sube y se va. Con movimiento reducido no hay nada de esto. */
 .libo-saldo__lluvia {
   position: absolute;
-  left: 4px;
+  right: 4px;
   bottom: 8px;
   width: 22px;
   height: 22px;

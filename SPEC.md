@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.179.0 · 2026-11-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.179.1 · 2026-11-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -9807,3 +9807,24 @@ cambiar cifras y sin migración: las misiones, las Plumas y los premios son los 
 - Comprobación: la e2e nueva `v1179-celestino` (el Menú, la hoja que saluda y vuelve a lo suyo, el aviso, «Lo de hoy», «Ir» a la
   Comunidad y Atrás de vuelta a la hoja, cómo se asoma al entrar (y una sola vez al día) y al hacer un encargo, tocarle mientras está, los sellos al momento, los tres con su premio y la hoja al volver a abrirla) pasa a 360 y
   390, con vídeo y capturas en `qa-report/v1179-celestino/`; Vitest de `celestino` (9) en verde. `v1158-libo-lo-de-hoy` cambia una comprobación (la fila de las misiones abre ahora la hoja de don Celestino). Regresión a 360 y 390: `v1158-libo-lo-de-hoy`, `v170-diarias`, `libo-avisos`, `libo`, `v1171-miniatura` y `v1172-caja` en verde (y, con el asomo, `v1173-decorar3d` y `v1178-andar`) (una recarga de `libo` «sin cuenta» se cortó una vez y pasó al repetirla), y `v1133-cafe-taller` (nivel 3) a 390 con el nuevo don Celestino. Vitest de `libo` y `edificio`: fallan tres que ya fallan igual en la 1.178 publicada (dependen de la fecha de hoy: el resumen de las misiones de «Lo de hoy», el tope semanal del casino y el reparto del café). Build sin errores. Sin probar en móviles reales.
+
+### 179.1. Las monedas ya no tapan a Libo (1.179.1)
+
+Francisco, 29-11-2026: «muy frecuentemente pulsas las monedas en lugar de a libo y da a error». Medido en la 1.179.0: el dibujo
+de Libo va 9 px a la izquierda de su botón (desde la 1.147, para que las poses anchas no se corten en la esquina) y la moneda del
+saldo (1.161) se pegó justo ahí, con su zona de toque de 44 px sobre sus patas y su bufanda. En tu piso, 59 de 126 puntos de su
+dibujo abrían la moneda; en el portal, 55 de 104. Sin servidor, cifras ni migración.
+
+- **La zona de toque de Libo cubre su dibujo** (`libo.css`, `.libo-rincon__gato::before`): se alarga 11 px a la izquierda (5 px
+  arriba, en el café, donde Libo mide 44) y queda por encima de la moneda. Con las poses más anchas (cariño, sorpresa, corre,
+  dormido, con el gatito) se alarga lo que piden (medido en su lienzo de 420 × 400); el botón lleva `data-pose` para eso.
+- **La moneda, junto a su pata pero sin pisarle**: su caja acaba donde empieza la zona de Libo, la moneda va a la derecha de su
+  caja (pegada a Libo) y la cifra, sobre la parte baja de la propia moneda; las monedas de la fiesta (1.162) caen en ella. Se sigue
+  tocando en 44 px. Fuera los desvíos por sitio de la 1.161 (`tu-piso` y `arriba`).
+- **Tu piso del edificio** (la vista isométrica): con la moneda a la vista, la fila Luz · Armario · Decorar se corre 44 px a la
+  izquierda (`edificio.css`, con `:has`), porque a 360 px Decorar llegaba hasta la pata de Libo.
+- Comprobación: la e2e nueva `v11791-moneda-libo` mide a Libo píxel a píxel (su dibujo opaco, cada 4 px) en tu piso, el portal, tu
+  piso del edificio y el café: ningún punto abre la moneda ni se va a otra cosa, la moneda mide 44 px, no pisa ningún otro control,
+  queda pegada a Libo y a la altura de sus pies, y tocar sus patas abre su tarjeta. Pasa a 360 y 390 en Chromium y a 390 en WebKit,
+  con capturas de las zonas de toque (antes y después) en `qa-report/v11791-moneda-libo/`. `v1161-libocoins-saldo` cambia su
+  comprobación de «pegada a su pata» (ya no entra en Libo). Sin probar en móviles reales.

@@ -1009,6 +1009,7 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
           aria-describedby={hayAlgo && !abierto ? 'libo-nota' : undefined}
           data-nota={(hayAlgo && !abierto) || undefined}
           data-gesto={(enCalma && gesto) || undefined}
+          data-pose={pose}
           onClick={() => {
             // Muchos toques seguidos: se enfada un momento y enseguida se le pasa (sin abrir ni cerrar nada más)
             const ahora = Date.now();

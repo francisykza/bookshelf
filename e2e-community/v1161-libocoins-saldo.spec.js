@@ -39,11 +39,12 @@ async function sinTapar(page, sels) {
   expect(placa.x + placa.width).toBeLessThanOrEqual(vp.width + 1);
   expect(placa.y + placa.height).toBeLessThanOrEqual(vp.height + 1);
   expect((await moneda(page).boundingBox()).height).toBeGreaterThanOrEqual(44);
-  // Pegada a su pata: la moneda toca a Libo por abajo a la izquierda, sin taparle más que el borde
+  // Pegada a su pata: la moneda, a la izquierda de Libo por abajo, a menos de 12 px de su botón (desde la 1.179.1 ya no entra en
+  // él: su dibujo va 9 px a la izquierda del botón y su zona de toque lo cubre; lo detalla v11791-moneda-libo)
   const coin = await page.locator('.libo-saldo__placa .libocoin').boundingBox();
   const libo = await page.locator('.libo-rincon__gato').boundingBox();
-  expect(coin.x + coin.width - libo.x, 'cuánto entra en Libo').toBeGreaterThanOrEqual(0);
-  expect(coin.x + coin.width - libo.x, 'cuánto entra en Libo').toBeLessThanOrEqual(libo.width * 0.4);
+  expect(libo.x - (coin.x + coin.width), 'hueco hasta Libo').toBeGreaterThanOrEqual(0);
+  expect(libo.x - (coin.x + coin.width), 'hueco hasta Libo').toBeLessThanOrEqual(12);
   expect(coin.y + coin.height).toBeGreaterThanOrEqual(libo.y + libo.height - 12);
   for (const sel of sels) for (const b of await page.locator(sel).all()) if (await b.isVisible()) expect(corta(placa, await b.boundingBox()), sel).toBe(false);
 }
