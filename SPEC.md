@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.179.1 · 2026-11-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.180.0 · 2026-11-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -9828,3 +9828,36 @@ dibujo abrían la moneda; en el portal, 55 de 104. Sin servidor, cifras ni migra
   queda pegada a Libo y a la altura de sus pies, y tocar sus patas abre su tarjeta. Pasa a 360 y 390 en Chromium y a 390 en WebKit,
   con capturas de las zonas de toque (antes y después) en `qa-report/v11791-moneda-libo/`. `v1161-libocoins-saldo` cambia su
   comprobación de «pegada a su pata» (ya no entra en Libo). Sin probar en móviles reales.
+
+## 180. Todo lo que se toca suena (1.180.0)
+
+Francisco, 30-11-2026: «Sigue con el sonido de Libo, y además noto falto de sonidos la app, quiero que todo cuando lo toques
+suene, incluso si es un sonido global para no sobrecargar de tantos sonidos diferentes la app». De las muestras
+(`qa-report/sonido-toques/`) eligió «Madera y kalimba»: el toque global, de madera; Libo, la kalimba (sin gato). Se suma el
+pendiente «sonidos activados por defecto». Sin servidor, cifras ni migración.
+
+- **El toque de madera** (`src/audio/toqueGlobal.js`, receta `toque` en `uiSounds.js`): cada control que se toca (botones,
+  enlaces, pestañas, casillas, opciones y lo que tiene rol de control; no los campos de texto) suena. Lo que ya tenía su sonido
+  suena con el suyo; lo demás, con la madera, suave y corta (70 ms). **Un toque, un solo sonido**: la madera solo suena si, desde
+  que el dedo bajó, no ha arrancado ningún otro sonido en la app. Para saberlo se apunta la hora de cada fuente de Web Audio que
+  arranca (`AudioScheduledSourceNode.prototype.start`), venga del motor que venga (los de la interfaz, Lumina, el café, la caja,
+  el albarán, el ambiente…), y de los `<audio>` que empiezan a sonar; así un sonido nuevo cuenta solo. La madera tiene la
+  prioridad más baja del árbitro de `uiSounds`. Un control que no deba sonar lleva `data-sin-toque` (él o un antepasado). Respeta
+  «Sonidos táctiles», su volumen y el silencio, y nunca suena sin un toque.
+- **Libo, con la kalimba** (`src/features/libo/sonidoLibo.js`; fuera `maullido.js` y el gato de Lumina, cuyo archivo se queda sin
+  usar): dos notas pulsadas que suben (re y la) con un poco de sala, por el bus de «Sonidos táctiles». Si le tocas muy seguido no se
+  amontona (350 ms), y su botón lleva `data-sin-toque`: suena con lo suyo o nada, nunca con la madera.
+- **Los efectos, encendidos de entrada** (`audioController.js`): sin preferencias guardadas, el sonido empieza activado con los
+  efectos al 25 % y sin ambiente ni música (antes empezaba todo en silencio hasta «Activar sonido», que elegía la música «Tarde en
+  el puerto»). Quien ya tenía preferencias sin decidir pasa a activado; quien lo apagó a propósito sigue en silencio. Nada suena ni
+  se descarga antes del primer toque.
+- Límites: lo que se toca dentro de un lienzo 3D (el suelo, los muebles) no es un control y no lleva la madera; suena lo que la
+  escena ya hacía. Un sonido que una pantalla dispare más tarde que el propio toque (tras una espera) podría coincidir con la
+  madera.
+- Comprobación: la e2e nueva `v1180-toques` (efectos encendidos y nada antes del primer toque; el Menú suena con lo suyo, una opción
+  sin sonido con la madera, Libo con la kalimba, la «×» de su bocadillo y la balda, un sonido cada uno; dos toques seguidos a Libo,
+  una kalimba) pasa a 360 y 390 en Chromium y a 390 en WebKit (sin Web Audio en Windows, ahí Libo no suena), con vídeo con sonido y
+  capturas en `qa-report/v1180-toques/`. Vitest nuevo `toqueGlobal` (4). Cambian `v190-comprobaciones` (los efectos de entrada, ya
+  sin «Activar sonido»), `fase1-audio`, `pixel-final`, `pixel-v4` y `v190-evidencias` (eligen la música en vez de «Activar
+  sonido»), `libo` (graba la kalimba en `qa-report/libo/sonido-libo.wav`) y `v1170-lumina` (Libo, con la kalimba). Sin probar en
+  móviles reales.

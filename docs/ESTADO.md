@@ -6,6 +6,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.180.0, todo lo que se toca suena** (SPEC §180; **publicada** el 30-11-2026, «Sí, publicar», en la rama y en `main`; sin
+  migración): el toque de madera en todo control que no tenía sonido (un toque, un solo sonido), Libo con la kalimba en vez del
+  gato y los efectos activados de entrada (sin ambiente ni música). Evidencias en `qa-report/v1180-toques/` y la kalimba en
+  `qa-report/libo/sonido-libo.wav`.
+
 - **1.179.1, las monedas ya no tapan a Libo** (SPEC §179.1; **publicada** el 30-11-2026, «Sí, publicar», en la rama y en `main`;
   sin migración): la zona de toque de Libo cubre todo su dibujo y la moneda del saldo queda a su
   lado sin pisarle. Evidencias en `qa-report/v11791-moneda-libo/`.
@@ -482,9 +487,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
     a las evidencias antes de publicar):
     1. **Hecho y publicado en la 1.179.1** (30-11-2026; ver la bitácora). **Las monedas tapan a Libo** (29-11-2026): «muy frecuentemente pulsas las monedas en lugar de a libo y da a error». Mirar
        la zona de toque del `Monedero` en `LiboRincon.jsx` y qué error sale. Es un fallo que le molesta: el primero.
-    2. **Libo sin maullido**: «quites el sonido del gato, solo que suene algo cozy cuando lo presiones». Mandarle antes una
-       muestra del sonido nuevo (como se hizo con Lumina).
-    3. **Sonidos activados por defecto** (los efectos), sin sonar nada antes de la primera interacción.
+    2. **Hecho y publicado en la 1.180.0**: **Libo sin maullido** (eligió la kalimba de las muestras).
+    3. **Hecho y publicado en la 1.180.0**: **Sonidos activados por defecto** (los efectos), sin sonar nada antes del primer toque.
     4. **El correo de contacto** de las páginas legales, cuando él diga cuál; después, el bloque 3 de la Play Store.
   - **Sin verificar o que ya fallaban** (no son de la 1.179): tres Vitest que dependen de la fecha de hoy (`loDeHoy`,
     `casino.rls` y `cafe-libreria.rls`; fallan igual en la 1.178); las 23 e2e antiguas de SPEC §157.9; en WebKit, las negritas
@@ -510,9 +514,9 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 - **Moverse con el dedo y tu habitación libre** (Francisco, 30-11-2026): **hecho en la 1.178.0** (SPEC §178) y **publicado**
   el 30-11-2026 («Me gusta, publicar»).
 - **Encargos de Francisco del 29-11-2026 «para más tarde»** (después de la librería en miniatura, la 1.171):
-  1. **Sonidos activados por defecto** (los efectos; hoy empiezan apagados). Sigue valiendo «nada de sonido antes de una
+  1. **Hecho y publicado en la 1.180.0**. **Sonidos activados por defecto** (los efectos; hasta la 1.179 empezaban apagados). Sigue valiendo «nada de sonido antes de una
      interacción».
-  2. **Libo sin maullido**: «quites el sonido del gato, solo que suene algo cozy cuando lo presiones» (hoy suena `libo` de Lumina
+  2. **Hecho y publicado en la 1.180.0**. **Libo sin maullido**: «quites el sonido del gato, solo que suene algo cozy cuando lo presiones» (sonaba `libo` de Lumina
      o el maullido sintetizado, `src/features/libo/maullido.js`). Proponerle el sonido nuevo (muestra) antes de cambiarlo.
   3. **Las monedas tapan a Libo**: «muy frecuentemente pulsas las monedas en lugar de a libo y da a error». Revisar la zona de
      toque de la moneda del saldo junto a su pata (`Monedero`, `LiboRincon.jsx`) y qué error sale al tocarla.
@@ -802,6 +806,42 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-11-30 · 1.180.0, todo lo que se toca suena (Claude, publicada)
+
+- Francisco eligió de las muestras **«Madera y kalimba»**: el toque global, de madera; Libo, la kalimba (sin gato). Se suma el
+  pendiente «sonidos activados por defecto». Anotado en CLAUDE.md («Todo lo que se toca suena»).
+- **Hecho** (SPEC §180): `src/audio/toqueGlobal.js` (instalado en `main.jsx`) apunta la hora de cada fuente de Web Audio que
+  arranca y de cada `<audio>` que suena; al soltar un control (botón, enlace, pestaña, casilla…, no los campos de texto), si desde
+  que bajó el dedo no ha sonado nada, suena `toque` (receta nueva de `uiSounds.js`, prioridad 0). `data-sin-toque` lo calla.
+  Libo: `src/features/libo/sonidoLibo.js` (dos notas de kalimba con sala, por el bus de «Sonidos táctiles»; 350 ms entre una y
+  otra) y su botón con `data-sin-toque`; fuera `maullido.js` (el `libo.mp3` de Lumina se queda sin usar). `audioController.js`:
+  sin preferencias, sonido activado con efectos al 25 % y sin ambiente ni música; las guardadas sin decidir pasan a activado y
+  quien lo apagó sigue en silencio. Sin servidor ni migración.
+- Pruebas: e2e nueva `v1180-toques` en verde a 360 y 390 en Chromium y a 390 en WebKit (allí sin Web Audio, Libo no suena), con
+  vídeo con sonido en `qa-report/v1180-toques/`; Vitest nuevo `toqueGlobal` (4) en verde. Cambiadas y en verde a 390:
+  `v190-comprobaciones` (sonido de entrada, sin «Activar sonido»), `fase1-audio`, `libo` (graba `qa-report/libo/sonido-libo.wav`),
+  `v1170-lumina` (Libo con la kalimba), `v11791-moneda-libo`, `v1126-cafe-sonido`, `pixel-final` y `pixel-v4` (su calendario se cortó una vez y pasó al repetirlo). **Fallan y ya fallaban igual
+  en la 1.179.1** (comprobado en una copia limpia de `e7c75c1`): `v1126-cafe-sonido` «jornadas de prueba» (busca la frase de
+  Pilar y a las cuentas de prueba les habla Olmo con otra) y `v190-evidencias` «recorrido principal» (se pasa de tiempo en el menú tras el ordenador, mucho después del paso de la música). Vitest: fallan siete ajenos al sonido (Goodreads CSV,
+  `loDeHoy` y las de PGlite del café, el casino y la sala; dependen de la fecha o ya fallaban). Build sin errores. Sin probar en
+  móviles reales.
+- Límites: lo que se toca dentro de un lienzo 3D no lleva la madera (suena lo que la escena ya hacía); un sonido que una pantalla
+  dispare más tarde que el toque podría coincidir con ella.
+- **Publicada**: Francisco vio las evidencias y dijo «Sí, publicar» (30-11-2026). Commit en `1.90-escritorio-puerto`, subido a la
+  rama y a `main` sin forzar; sin migración.
+
+### 2026-11-30 · Muestras del toque global y del sonido de Libo (Claude, sin cambios en la app)
+
+- Francisco: «Sigue con el sonido de Libo, y además noto falto de sonidos la app, quiero que todo cuando lo toques suene, incluso si
+  es un sonido global para no sobrecargar de tantos sonidos diferentes la app». Regla nueva en CLAUDE.md («Todo lo que se toca
+  suena», junto a «Efectos»). Hoy solo suenan los sitios con sonido propio (unas 60 llamadas a `playUiSound` y los de Lumina, el
+  café y la caja), y **sin preferencias guardadas la app empieza en silencio** (`BASE.on = false` en `audioController.js`), también
+  los efectos: es el pendiente «sonidos activados por defecto».
+- Muestras en `qa-report/sonido-toques/` (fuera de git), sintetizadas con las mismas primitivas de `uiSounds.js` por
+  `muestras-toque.cjs` (en la carpeta temporal): el toque global, tres candidatos (madera, papel, gota; cada uno suelto y cuatro
+  veces seguidas) y Libo sin gato, tres (kalimba de dos notas, campanilla de latón, cojín con brillo). Enviadas al chat; espera a
+  que elija. Sin cambios en la app.
 
 ### 2026-11-30 · 1.179.1, las monedas ya no tapan a Libo (Claude, publicada)
 

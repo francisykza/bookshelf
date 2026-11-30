@@ -63,7 +63,7 @@ test('recorrido principal', async ({ browser }) => {
   await pausa(page, 2200);
   await page.getByRole('button', { name: 'Sonido' }).click();
   await pausa(page, 2500);
-  await page.getByRole('button', { name: 'Activar sonido' }).click();
+  await page.getByLabel('Tarde en el puerto').check(); // 1.180: el sonido ya viene encendido; «Activar sonido» elegía esta música
   await expect.poll(() => page.evaluate(() => window.__portAudio().musica), { timeout: 15000 }).toBe('tarde');
   await pausa(page, 6000);
   await page.getByRole('button', { name: 'Cerrar Sonido' }).click();
@@ -127,7 +127,7 @@ test('muestra de escucha', async ({ browser }) => {
   await abrirCasa(page);
   await menu(page).click();
   await page.getByRole('button', { name: 'Sonido' }).click();
-  await page.getByRole('button', { name: 'Activar sonido' }).click();
+  await page.getByLabel('Tarde en el puerto').check(); // 1.180: el sonido ya viene encendido; «Activar sonido» elegía esta música
   await expect.poll(() => page.evaluate(() => window.__portAudio().musica), { timeout: 15000 }).toBe('tarde');
   const t0 = await page.evaluate(() => window.__recEpoch);
   const marcas = [];

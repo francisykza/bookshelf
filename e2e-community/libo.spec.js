@@ -146,18 +146,18 @@ test('la primera vez, la bienvenida de Libo; luego vive en su esquina y se ajust
   expect(errores).toEqual([]);
 });
 
-test('el maullido, grabado aparte (los vídeos no llevan sonido)', async ({ page }, info) => {
+test('la kalimba de Libo, grabada aparte (1.180; sustituye al maullido)', async ({ page }, info) => {
   test.skip(info.project.name !== 'chromium-390x844', 'una vez basta');
   await page.goto('/');
-  // La misma síntesis que suena en la app, en un contexto sin conexión, con el volumen por defecto de los efectos (25 %)
+  // La misma síntesis que suena en la app al tocar a Libo, en un contexto sin conexión, con el volumen por defecto de los efectos (25 %)
   const wav = await page.evaluate(async () => {
-    const { dibujarMaullido } = await import('/src/features/libo/maullido.js');
+    const { dibujarSonidoLibo } = await import('/src/features/libo/sonidoLibo.js');
     const rate = 44100;
-    const ctx = new OfflineAudioContext(1, rate * 1.2, rate);
+    const ctx = new OfflineAudioContext(1, Math.round(rate * 1.6), rate);
     const bus = ctx.createGain();
     bus.gain.value = 0.25 * 2.5;
     bus.connect(ctx.destination);
-    dibujarMaullido(ctx, bus, 0.2);
+    dibujarSonidoLibo(ctx, bus, 0.2);
     const data = (await ctx.startRendering()).getChannelData(0);
     const buf = new ArrayBuffer(44 + data.length * 2);
     const v = new DataView(buf);
@@ -187,7 +187,7 @@ test('el maullido, grabado aparte (los vídeos no llevan sonido)', async ({ page
   expect(wav.pico).toBeGreaterThan(0.02);
   expect(wav.pico).toBeLessThan(0.9);
   const { writeFileSync } = await import('node:fs');
-  writeFileSync(join(DIR, 'maullido-libo.wav'), Buffer.from(wav.b64, 'base64'));
+  writeFileSync(join(DIR, 'sonido-libo.wav'), Buffer.from(wav.b64, 'base64'));
 });
 
 test('sin cuenta: Libo saluda en la esquina y explica qué falta', async ({ page }, info) => {

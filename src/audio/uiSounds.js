@@ -7,7 +7,7 @@ import { bell, sfxEnabled, sharedAudio } from './ambientAudio';
 const MIN_GAP_MS = 100;
 /** Un toque, un sonido: dentro de esta ventana solo pasa lo más importante (lo confirmado, luego navegar, luego el clic). */
 const ARBITER_MS = 100;
-const PRIORITY = { save: 3, pageLeaves: 3, noteSave: 3, 'save-success': 3, 'save-error': 3, 'computer-open': 2, 'panel-open': 2, 'panel-close': 2, computerOn: 2, libraryOpen: 2, bookOpen: 2, bookClose: 2, atticOpen: 2, close: 2, visit: 2, envelope: 2 };
+const PRIORITY = { toque: 0, save: 3, pageLeaves: 3, noteSave: 3, 'save-success': 3, 'save-error': 3, 'computer-open': 2, 'panel-open': 2, 'panel-close': 2, computerOn: 2, libraryOpen: 2, bookOpen: 2, bookClose: 2, atticOpen: 2, close: 2, visit: 2, envelope: 2 };
 /** Los efectos de la 1.90 nacen a 0,08 como máximo; aquí se compensa para que los controles den un nivel que se oiga. */
 const SOFT_TRIM = 2.5;
 /** El ruido filtrado pierde casi toda su energía en el filtro: medido en la salida, necesita más para igualar a los tonos. */
@@ -142,6 +142,16 @@ const softly = (draw) => (c, t) => {
 
 /** Recetas por evento (SPEC §17.5, §35.4): material, nivel normalizado y duración objetivo (ms). */
 const RECIPES = {
+  // 1.180 · El toque global (toqueGlobal.js), elegido por Francisco entre tres muestras («Madera»): un golpecito seco y cálido de
+  // madera para todo lo que se toca y no tiene sonido propio. Es lo menos importante: cualquier otro sonido del mismo toque gana.
+  toque: {
+    ms: 70,
+    play: (c, t) => {
+      tone(c, t, { freq: 460, peak: 0.32, attack: 0.002, release: 0.06, glide: 0.88 });
+      tone(c, t, { freq: 1180, peak: 0.05, attack: 0.002, release: 0.025 });
+      noise(c, t, { freq: 1300, q: 1.6, peak: 0.12, attack: 0.002, release: 0.02 });
+    },
+  },
   // 1.90 · Madera y papel, un golpe seco
   'ui-press': { ms: 35, play: softly((c, t) => noise(c, t, { freq: 1400, q: 1, peak: 0.07, attack: 0.003, release: 0.032 })) },
   // 1.90 · Roce leve de papel, de 900 a 2400 Hz

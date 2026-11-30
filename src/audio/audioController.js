@@ -24,7 +24,10 @@ export const MUSICS = [
 /** El ambiente sintetizado de siempre, que solo se ofrece a quien ya lo tenía. */
 export const SCENE_AMBIENCE = { id: 'escena', label: 'Ambiente de la habitación' };
 
-const BASE = { v: 1, on: false, decided: false, legacy: false, effects: 25, ambience: 15, music: 12, master: 70, ambienceId: 'none', musicId: 'none', lastAmbience: 'none', lastMusic: 'tarde' };
+// 1.180 · Los efectos, activados de entrada (pendiente de Francisco del 29-11-2026, «Sonidos activados por defecto», y su regla del
+// 30-11-2026, «todo lo que se toca suena»): sin preferencias, el sonido está encendido con los efectos y sin ambiente ni música
+// (eso se elige en Sonido). Sigue sin sonar nada antes del primer toque: el AudioContext nace con él.
+const BASE = { v: 1, on: true, decided: true, legacy: false, effects: 25, ambience: 15, music: 12, master: 70, ambienceId: 'none', musicId: 'none', lastAmbience: 'none', lastMusic: 'tarde' };
 const CROSSFADE = 0.8;
 const OFF_FADE = 0.12;
 /** Margen de los canales sobre los controles: los valores de la especificación se quedaban casi inaudibles en altavoz. */
@@ -38,7 +41,9 @@ const clamp = (v) => Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
 function readPrefs() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    if (saved?.v === 1) return { ...BASE, ...saved };
+    // Quien nunca eligió nada tenía guardado el silencio de antes de la 1.180 («sin decidir»): pasa a lo de ahora. Quien lo apagó
+    // (decidido), se queda como lo dejó.
+    if (saved?.v === 1) return saved.decided ? { ...BASE, ...saved } : { ...BASE, ...saved, on: true, decided: true };
     // Instalación con biblioteca de antes: su elección sigue valiendo
     const settings = JSON.parse(localStorage.getItem(LIBRARY_KEY) ?? 'null')?.settings;
     if (settings) {

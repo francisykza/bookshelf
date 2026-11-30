@@ -792,6 +792,14 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
   contenido dinámico y controles reales.
 - **Efectos**: solo respuestas discretas (presión, sonido breve por acción); respetar silencio, volumen y movimiento
   reducido; nada de sonido antes de una interacción.
+  **Todo lo que se toca suena** (Francisco, 30-11-2026: «noto falto de sonidos la app, quiero que todo cuando lo toques suene,
+  incluso si es un sonido global para no sobrecargar de tantos sonidos diferentes la app»): cada control que se toca da un sonido;
+  lo que ya tiene uno propio suena con el suyo y todo lo demás, con **un mismo sonido global** suave (no uno distinto por botón).
+  Un toque, un solo sonido. **Libo sin maullido** (29-11-2026): al tocarle, algo cozy que no sea un gato. De las muestras,
+  Francisco eligió **«Madera y kalimba»** (30-11-2026): el toque global es de madera (`toque` en `uiSounds.js`, puesto por
+  `src/audio/toqueGlobal.js`) y Libo suena con una kalimba de dos notas (`src/features/libo/sonidoLibo.js`). La madera solo suena
+  si, desde que bajó el dedo, no ha arrancado ningún otro sonido; un control que no deba llevarla, `data-sin-toque`. **Los efectos
+  vienen activados de entrada** (sin ambiente ni música; quien apagó el sonido sigue en silencio). Hecho en la 1.180.0 (SPEC §180).
 - **Sonidos de lumina-sfx** (https://github.com/LuminaBench/lumina-sfx; Francisco, 27-11-2026, tras escuchar las muestras de
   `qa-report/lumina-muestras/`: «Ponlos todos menos el de la lluvia, pero vamos a dejar anotado este tema para más adelante»):
   **aprobados los 14 del vídeo** (lista en «Pendiente» de `docs/ESTADO.md`); la lluvia sigue siendo la de hoy. Es una excepción

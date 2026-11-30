@@ -126,7 +126,7 @@ test('sin red: menú, calendario y radio responden, y la música avisa sin bloqu
   await context.setOffline(true);
   await menu(page).click();
   await page.getByRole('button', { name: 'Sonido' }).click();
-  await page.getByRole('button', { name: 'Activar sonido' }).click();
+  await page.getByLabel('Tarde en el puerto').check(); // 1.180: el sonido ya viene encendido; «Activar sonido» elegía esta música
   await expect(page.locator('.port-note')).toContainText('No se ha podido cargar', { timeout: 15000 });
   await page.screenshot({ path: join(DIR, 'sin-red-radio.png') });
   // Sin marcos descargados, el ambiente elegido se sigue leyendo sobre su verde

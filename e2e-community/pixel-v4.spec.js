@@ -48,7 +48,7 @@ for (const [ancho, alto] of TAMANOS) {
     await foto('menu');
     await page.getByRole('button', { name: 'Sonido' }).click();
     await expect(page.getByRole('heading', { name: 'Radio del puerto' })).toBeVisible();
-    await page.getByRole('button', { name: 'Activar sonido' }).click();
+    await page.getByLabel('Tarde en el puerto').check(); // 1.180: el sonido ya viene encendido; «Activar sonido» elegía esta música
     await pausa(page, 300);
     const cuerpo = page.locator('.pp-radio .port-sheet__body');
     expect(await sinDesborde(cuerpo)).toBe(true);
@@ -71,7 +71,7 @@ test('radio: controles reales, silencio por canal y sin imagen en su lugar', asy
   await abrirCasa(page);
   await menu(page).click();
   await page.getByRole('button', { name: 'Sonido' }).click();
-  await page.getByRole('button', { name: 'Activar sonido' }).click();
+  await page.getByLabel('Tarde en el puerto').check(); // 1.180: el sonido ya viene encendido; «Activar sonido» elegía esta música
   const efectos = page.getByRole('slider', { name: /Efectos/ });
   await efectos.focus();
   await page.keyboard.press('ArrowRight');
@@ -145,7 +145,7 @@ test('vídeo: menú, radio y calendario de día y de noche', async ({ browser })
   await pausa(page, 2800);
   await page.getByRole('button', { name: 'Sonido' }).click();
   await pausa(page, 1800);
-  await page.getByRole('button', { name: 'Activar sonido' }).click();
+  await page.getByLabel('Tarde en el puerto').check(); // 1.180: el sonido ya viene encendido; «Activar sonido» elegía esta música
   await pausa(page, 2500);
   await page.locator('.pp-board').scrollIntoViewIfNeeded();
   await page.locator('#sonido-music').fill('35');

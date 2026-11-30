@@ -40,7 +40,7 @@ test('recorrido con audio real', async ({ browser }, info) => {
   await abrirCasa(page);
   await menu(page).click();
   await page.getByRole('button', { name: 'Sonido' }).click();
-  await page.getByRole('button', { name: 'Activar sonido' }).click();
+  await page.getByLabel('Tarde en el puerto').check(); // 1.180: el sonido ya viene encendido; «Activar sonido» elegía esta música
   await page.getByLabel('Luz de escritorio', { exact: true }).check();
   await page.waitForTimeout(3000);
   const inicio = await estado(page);

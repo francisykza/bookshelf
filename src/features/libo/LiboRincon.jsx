@@ -10,7 +10,7 @@ import { CAPITULOS, SALUDOS, abrePorSuCuenta, estaVisible, haVisto, liboDe, marc
 import { asomoAqui, callar, debeAsomar, fijarDia, hoyDeLibo, ideaAhora, marcarAsomoAqui, saludoDeHoy, sugerenciaDelDia, sugerencias } from './sugerencias';
 import { trazos } from './iconos';
 import { DURA, DURA_GESTO, ESPERA_GESTO, POSES, REPOSO, gestoEnCalma, muchosToques, poseAlHablar, poseDelPaso, poseEnReposo, poseUrl, reaccionALectura } from './poses';
-import { maullar, prepararMaullido } from './maullido';
+import { sonarLibo } from './sonidoLibo';
 import { useAtras } from '../../hooks/useAtras';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useCommunity } from '../social/hooks/useCommunity';
@@ -625,9 +625,6 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
     return true;
   }, [guia, contenedor]);
 
-  // 1.170: su sonido de Lumina, pedido en cuanto aparece (solo con los sonidos activos)
-  useEffect(() => prepararMaullido(), []);
-
   // Lo que la escena tiene que tener a la vista antes de que Libo diga nada (se mira cada poco, sin observar el DOM entero)
   useEffect(() => {
     if (!espera || hayEscena) return undefined;
@@ -677,7 +674,7 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
     [settings, hoy, deHoy, actions],
   );
   ultimo.current.fijar = fijar;
-  // Una vez al día, al llegar a tu piso, el bocadillo asoma solo si tiene algo que decir (sin maullido: nunca suena sin un toque).
+  // Una vez al día, al llegar a tu piso, el bocadillo asoma solo si tiene algo que decir (sin sonido: nunca suena sin un toque).
   // Nunca el mismo día que la bienvenida ni encima de una guía
   const bienvenidaVista = haVisto(settings, 'bienvenida') || presentadoAqui('bienvenida');
   const asoma = hub && listo && hayEscena && visible && !pasos && bienvenidaVista && debeAsomar(settings, { hoy, hayAlgo, aqui: asomoAqui(hoy) });
@@ -1010,6 +1007,8 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
           data-nota={(hayAlgo && !abierto) || undefined}
           data-gesto={(enCalma && gesto) || undefined}
           data-pose={pose}
+          // 1.180 · Libo suena con lo suyo, la kalimba (o nada si le tocas muy seguido), nunca con la madera de los demás controles
+          data-sin-toque=""
           onClick={() => {
             // Muchos toques seguidos: se enfada un momento y enseguida se le pasa (sin abrir ni cerrar nada más)
             const ahora = Date.now();
@@ -1021,7 +1020,7 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
               return;
             }
             if (!abierto) {
-              maullar();
+              sonarLibo();
               setIdea(null);
               if (hub) fijar(false);
             }

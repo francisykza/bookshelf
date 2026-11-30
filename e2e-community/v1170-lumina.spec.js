@@ -1,6 +1,6 @@
 // 1.170 · Los sonidos de Lumina SFX en la app (Francisco, 27-11-2026, tras escuchar las muestras: «Ponlos todos menos el de la
 // lluvia»). Con el sonido activado, el café suena con los de Lumina (los pasos en la madera, el molinillo, la taza en la mesa,
-// cobrar…), la chimenea crepita desde el nivel 3, Libo se acomoda al tocarle, las cartas se reparten en el casino y la chimenea
+// cobrar…), la chimenea crepita desde el nivel 3, las cartas se reparten en el casino y la chimenea
 // de la sala de lectura crepita. `window.__lumina` (solo en desarrollo) apunta lo que ha sonado de Lumina. Supabase simulado y
 // cuentas de prueba. El WebKit de Playwright en Windows no trae Web Audio: ahí solo se mira que nada falle. Emulación: no
 // equivale a un móvil real. Capturas y vídeos con sonido en qa-report/v1170-lumina/.
@@ -193,7 +193,8 @@ test('desde el nivel 3, la chimenea del café crepita; al salir, se apaga', asyn
   await guardar(page, info, 'chimenea-cafe', t0, conSonido);
 });
 
-test('Libo, al tocarle, se acomoda como un gato en el regazo', async ({ page }, info) => {
+// 1.180: Libo ya no suena con el gato de Lumina, sino con la kalimba que eligió Francisco (src/features/libo/sonidoLibo.js)
+test('Libo, al tocarle, suena la kalimba (ya no el gato de Lumina)', async ({ page }, info) => {
   test.setTimeout(120000);
   const t0 = Date.now();
   const conSonido = /chromium-390x844/.test(info.project.name);
@@ -206,10 +207,14 @@ test('Libo, al tocarle, se acomoda como un gato en el regazo', async ({ page }, 
   await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 30000 });
   const libo = page.locator('.libo-rincon__gato').first();
   await expect(libo).toBeVisible({ timeout: 15000 });
-  if (await hayAudio(page)) await expect.poll(async () => (await pedidos(page)).includes('libo.mp3'), { timeout: 10000 }).toBe(true);
   await page.waitForTimeout(500);
   await libo.click();
-  if (await hayAudio(page)) await expect.poll(async () => (await lumina(page)).includes('libo')).toBe(true);
+  if (await hayAudio(page)) {
+    await expect.poll(() => page.evaluate(() => (window.__uiSoundLog ?? []).map((e) => e.event))).toContain('libo');
+    // Ni el gato de Lumina ni el toque global encima: un toque, un sonido
+    expect(await lumina(page)).not.toContain('libo');
+    expect(await page.evaluate(() => (window.__uiSoundLog ?? []).map((e) => e.event))).not.toContain('toque');
+  }
   await page.waitForTimeout(3200);
   await page.screenshot({ path: join(DIR, `libo-${tam(info)}.png`) });
   expect(errores).toEqual([]);

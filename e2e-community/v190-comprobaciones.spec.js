@@ -35,24 +35,26 @@ test.beforeEach(({}, info) => {
   test.skip(!/390x844/.test(info.project.name), 'estas comprobaciones, a 390');
 });
 
-test('sonido: silencio inicial, activación, canales, continuidad y persistencia', async ({ page }) => {
+// 1.180: sin preferencias, los efectos ya vienen encendidos (y nada de ambiente ni música); nada suena ni se descarga antes del
+// primer toque. La música se elige en Sonido (antes, «Activar sonido» la ponía de entrada).
+test('sonido: efectos de entrada, nada antes del primer toque, música elegida, canales, continuidad y persistencia', async ({ page }) => {
   test.setTimeout(150000);
   const pedidos = [];
   page.on('request', (r) => r.url().includes('/media/sonido/') && pedidos.push(r.url()));
   await abrirCasa(page);
   let a = await audio(page);
-  expect(a.prefs.decided).toBe(false);
-  expect(a.prefs.on).toBe(false);
+  expect(a.prefs).toMatchObject({ on: true, decided: true, effects: 25, ambienceId: 'none', musicId: 'none' });
+  expect(a.unlocked, 'nada antes del primer toque').toBe(false);
+  expect(await page.evaluate(() => window.__uiSoundLog ?? []), 'nada suena sin un toque').toHaveLength(0);
   await menu(page).click();
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
-  a = await audio(page);
-  expect(a.unlocked, 'abrir un menú no activa el sonido').toBe(false);
-  expect(pedidos, 'sin descargas antes de activar').toHaveLength(0);
-  expect(await page.evaluate(() => window.__uiSoundLog ?? [])).toHaveLength(0);
+  expect(pedidos, 'sin música elegida no se descarga nada').toHaveLength(0);
+  expect((await page.evaluate(() => window.__uiSoundLog ?? [])).length, 'tocar el menú suena').toBeGreaterThan(0);
 
   await abrirSonido(page);
-  await page.getByRole('button', { name: 'Activar sonido' }).click();
+  await expect(page.getByRole('button', { name: 'Activar sonido' })).toHaveCount(0);
+  await page.getByLabel('Tarde en el puerto').check();
   await expect.poll(async () => (await audio(page)).musica, { timeout: 15000 }).toBe('tarde');
   await expect.poll(async () => (await audio(page)).ambiente, { timeout: 15000 }).toBeFalsy();
   a = await audio(page);
@@ -126,7 +128,7 @@ test('sonido: un archivo que falla no bloquea, se avisa y no se reintenta solo',
   });
   await abrirCasa(page);
   await abrirSonido(page);
-  await page.getByRole('button', { name: 'Activar sonido' }).click();
+  await page.getByLabel('Tarde en el puerto').check();
   await expect.poll(async () => (await audio(page)).musica, { timeout: 15000 }).toBe('tarde');
   await page.getByLabel('Lluvia').check();
   await expect(page.locator('.port-note')).toContainText('Lluvia');
@@ -143,7 +145,7 @@ test('registro: confirmado, recarga, doble toque, error, deshacer y fin de libro
   test.setTimeout(120000);
   await abrirCasa(page);
   await abrirSonido(page);
-  await page.getByRole('button', { name: 'Activar sonido' }).click();
+  await page.getByLabel('Tarde en el puerto').check();
   await expect.poll(async () => (await audio(page)).musica, { timeout: 15000 }).toBe('tarde');
   await cerrarSonido(page);
   await page.evaluate(() => (window.__uiSoundLog = []));

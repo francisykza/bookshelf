@@ -2,6 +2,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import { instalarToqueGlobal } from './audio/toqueGlobal'
+import { playUiSound } from './audio/uiSounds'
 import { showDiagnostics } from './diag'
 import { seedPilotLibrary } from './features/pisoLab/sampleLibrary'
 import { RedDeSeguridad } from './ui/RedDeSeguridad'
@@ -23,6 +25,9 @@ if (location.search.includes('piloto=')) {
 window.addEventListener('vite:preloadError', (event) => {
   if (recargarUnaVez()) event.preventDefault()
 })
+
+// 1.180: todo lo que se toca suena (lo que no tiene sonido propio, con el toque de madera)
+instalarToqueGlobal(() => playUiSound('toque'))
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
