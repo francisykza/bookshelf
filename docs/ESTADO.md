@@ -6,6 +6,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.182.0, el regalo y la nota de la visita, opciones de verdad** (SPEC §182; **publicada** el 30-11-2026, «Sí, publicar», en la rama y en `main`;
+  sin migración): fuera la caja y el post-it de la escena; abajo, la barra «Un regalo», «Una nota» y «Tablón», y cada
+  una abre su hoja de papel (la nota con Escribir y Dibujar sobre corcho; el regalo, envuelto antes de dejarlo). Evidencias en
+  `qa-report/v1182-visita/`.
+
 - **1.181.0, don Celestino de visita** (SPEC §181; **publicada** el 30-11-2026, «Sí, publicar», en la rama y en `main`; sin
   migración): entra andando por el suelo de tu piso, se para a decir lo suyo y se va andando de espaldas, en vez de asomarse tras un
   poste. Evidencias en `qa-report/v1181-celestino-visita/`.
@@ -508,7 +513,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   2. **Hecho y publicado en la 1.181.0** (eligió «De visita», la A de tres maquetas). **Don Celestino, en otro sitio de la pantalla**: «me gusta pero todavía le buscaría otro lugar en la pantalla para que
      tenerlo sea divertido pero ni sature ni quede poco orgánico». Sustituye a «se asoma por el borde izquierdo» (1.179) cuando
      él elija la propuesta; Libo sigue siendo el protagonista. Enseñarle opciones con capturas antes de cambiarlo.
-  3. **La visita: el post-it y el regalo, opciones de verdad, y notas y dibujos con más mimo**: «cuando visitas a otra persona
+  3. **Hecho y publicado en la 1.182.0** (aprobó la maqueta: «Sí, así»). **La visita: el post-it y el regalo, opciones de verdad, y notas y dibujos con más mimo**: «cuando visitas a otra persona
      las opciones de post-it y regalo tienen que ser opciones reales no ser imágenes pegadas en sus habitaciones. Además querría
      algo más de mimo en cómo se visualizan los menús de dejarle una nota o dibujo para que sea más intuitivo y bonito». Hoy
      (1.164, `docs/qa/comunidad-visita.md`) son una caja de regalo y un post-it en blanco dibujados junto a la puerta que abren
@@ -810,6 +815,38 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-11-30 · 1.182.0, el regalo y la nota de la visita, opciones de verdad (Claude, publicada)
+
+- Francisco vio la maqueta (entrada siguiente) y dijo **«Sí, así»**. Anotado en CLAUDE.md (sustituye a la caja y el post-it de la
+  escena de la 1.164).
+- **Hecho** (SPEC §182): `VisitaPiso.jsx` sin los objetos de la escena ni el código que los pegaba a la puerta; barra
+  `.vh-barra` («Un regalo», «Una nota» o «Firmar», «Tablón»), con lo hecho hoy, y hoja de papel desde abajo con velo
+  (`visitaHojas.css`). Nota: `PostItForm`, `DibujoForm` y `Dibujar` con `aspecto="visita"` (el tablón propio y la mesa del
+  portal siguen igual), las dos pestañas montadas para no perder lo escrito. Regalo: `RegaloVisita.jsx` (con `giftable`,
+  `REGALABLES` y `TODAY_GIFT` exportados de `VecinoMesa.jsx`) y `CajaRegalo.jsx`. Sin servidor ni migración.
+- Pruebas: e2e nueva `v1182-visita-opciones` en verde a 320, 360, 390 y 430 en Chromium, 390 en WebKit y escritorio, con vídeo
+  y capturas en `qa-report/v1182-visita/`; `v1164-visita-vecino`, `v1166-regalos` y `v171-vecinos` adaptadas y en verde, salvo
+  `v171-vecinos` «en tu piso: el buzón…» (390, WebKit y escritorio), que **ya fallaba igual en la 1.181.0** (comprobado en una
+  copia limpia de `898ffb9`: `screenOfItem(1)` devuelve null en la vista isométrica de tu piso). Vitest de `tablon` y `edificio`:
+  694 en verde; fallan las seis de PGlite del café, el casino, la sala y la lonja, ajenas a esto (ya fallaban). Build sin errores.
+  Sin probar en móviles reales.
+- **Publicada**: Francisco vio las evidencias y dijo «Sí, publicar» (30-11-2026). Commit en `1.90-escritorio-puerto`, subido a la
+  rama y a `main` sin forzar; sin migración.
+
+### 2026-11-30 · Propuesta: el regalo y la nota de la visita, opciones de verdad (Claude, sin cambios en la app)
+
+- Francisco: «Vamos con lo de la visita, el post-it y el regalo» (encargo del 30-11-2026 «para más tarde»). Hoy (1.164) son una
+  caja y un post-it pequeños dibujados junto a la puerta (la etiqueta solo sale al llegar); la hoja del post-it es un formulario
+  corriente y la del dibujo queda apretada, con un recuadro oscuro encima.
+- **Maqueta** sobre la visita real al piso de un vecino de prueba (`qa-report/visita-propuesta/`, a 360 y 390, con vídeo):
+  1) fuera la caja y el post-it de la escena; abajo, una barra como la de tu piso con «Un regalo», «Una nota» y «Tablón», que
+  dice lo ya dejado hoy («Regalado · Mañana, otro»); 2) «Una nota para …», con pestañas Escribir y Dibujar: lo que escribes es el
+  propio post-it en grande sobre corcho, con su chincheta, los cuatro colores como post-its pequeños, «Tiene spoiler», «Puede
+  enseñarla en su tablón público» y «Pegarla en su tablón»; 3) Dibujar: la hoja clavada en el corcho, cinco lápices, Deshacer,
+  Borrar y la forma (Hoja o Recortada); 4) «Un regalo para …»: lo que tienes repetido en papel de estraza (lo que no se puede, en
+  gris) y el elegido, envuelto, con «Envolverlo y dejárselo». Las reglas no cambian (uno al día, hasta «raro», solo repetidos;
+  nota o dibujo comparten cupo; paleta cerrada). Sin cambios en la app: espera su respuesta. **Respuesta: «Sí, así»** (1.182.0).
 
 ### 2026-11-30 · 1.181.0, don Celestino de visita (Claude, publicada)
 

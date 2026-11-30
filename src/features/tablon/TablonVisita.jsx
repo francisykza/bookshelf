@@ -8,8 +8,14 @@ import { sendDrawing, sendNote } from './service';
 import { Dibujar } from './Dibujar';
 import './tablon.css';
 
-/** Dejar un post-it. La clave no cambia hasta que el envío termina: un doble toque o un reintento no crea otro. */
-export function PostItForm({ destino, alias, visit, onSent }) {
+// Cuánto ocupa la letra en el post-it de la visita: cuanto más escribes, más pequeña, como en un papel de verdad
+const tamLetra = (n) => (n <= 60 ? 'grande' : n <= 120 ? 'media' : 'chica');
+
+/**
+ * Dejar un post-it. La clave no cambia hasta que el envío termina: un doble toque o un reintento no crea otro.
+ * `aspecto="visita"` (1.182): en la hoja de la visita, el post-it en grande, clavado en un corcho, y se escribe en él.
+ */
+export function PostItForm({ destino, alias, visit, onSent, aspecto = null }) {
   const [text, setText] = useState('');
   const [paper, setPaper] = useState('crema');
   const [spoiler, setSpoiler] = useState(false);
@@ -17,7 +23,9 @@ export function PostItForm({ destino, alias, visit, onSent }) {
   const [state, setState] = useState('');
   const key = useRef(uid());
   const busy = useRef(false);
-  if (!visit?.acepta) return <p className="tb-note">{alias} no recibe post-its ahora mismo.</p>;
+  const enVisita = aspecto === 'visita';
+  if (!visit?.acepta) return <p className={enVisita ? 'vh-aviso' : 'tb-note'}>{alias} no recibe {enVisita ? 'notas' : 'post-its'} ahora mismo.</p>;
+  if (enVisita && (visit.enviada_hoy || state === 'sent')) return <Pegada sent={state === 'sent'} genero="a" proximo={visit.proximo} />;
   if (visit.enviada_hoy || state === 'sent') return <p className="tb-note" role="status">{state === 'sent' ? 'Post-it enviado. ' : 'Ya le has dejado un post-it o un dibujo hoy. '}Podrás dejar otro el {nextSendLabel(visit.proximo)}.</p>;
   const send = async (e) => {
     e.preventDefault();
@@ -34,6 +42,49 @@ export function PostItForm({ destino, alias, visit, onSent }) {
       busy.current = false;
     }
   };
+  if (enVisita) {
+    return (
+      <form className="vh-form" onSubmit={send}>
+        <p className="vh-ayuda">Se pega en su tablón. Solo la ve {alias} hasta que la clave. Una nota al día.</p>
+        <div className="vh-corcho">
+          <label className="vh-postit" style={{ '--papel': PAPERS[paper] }} data-letra={tamLetra(text.length)}>
+            <span className="vh-chincheta" aria-hidden="true" />
+            <textarea value={text} maxLength={MAX_NOTE} rows={5} placeholder="Escribe aquí…" aria-label={`Tu nota para ${alias}`} onChange={(e) => setText(e.target.value)} />
+            <small>
+              {text.length} / {MAX_NOTE}
+            </small>
+          </label>
+        </div>
+        <fieldset className="vh-colores">
+          <legend className="vh-oculto">Color del papel</legend>
+          <span aria-hidden="true">Color</span>
+          {Object.entries(PAPERS).map(([id, color]) => (
+            <label key={id} style={{ '--c': color }} title={PAPER_NAMES[id]}>
+              <input type="radio" name="vh-papel" checked={paper === id} aria-label={PAPER_NAMES[id]} onChange={() => setPaper(id)} />
+              <i aria-hidden="true" />
+            </label>
+          ))}
+        </fieldset>
+        <label className="vh-check">
+          <input type="checkbox" checked={spoiler} onChange={(e) => setSpoiler(e.target.checked)} />
+          <span>Tiene spoiler</span>
+        </label>
+        <label className="vh-check">
+          <input type="checkbox" checked={allow} onChange={(e) => setAllow(e.target.checked)} />
+          <span>Puede enseñarla en su tablón público</span>
+        </label>
+        {state && state !== 'sending' && (
+          <p className="vh-error" role="alert">
+            {state}
+          </p>
+        )}
+        <button type="submit" className="vh-boton" disabled={!text.trim() || state === 'sending'}>
+          <PortIcon name="chincheta" size={24} />
+          {state === 'sending' ? 'Pegándola…' : 'Pegarla en su tablón'}
+        </button>
+      </form>
+    );
+  }
   return (
     <form className="tb-form" onSubmit={send}>
       <label className="tb-field">
@@ -50,13 +101,30 @@ export function PostItForm({ destino, alias, visit, onSent }) {
   );
 }
 
-/** Dejar un dibujo: mismas reglas y mismo cupo que el post-it. */
-export function DibujoForm({ destino, alias, visit, onSent }) {
+/** Lo que queda en la hoja de la visita cuando ya le has dejado tu nota (o tu dibujo) de hoy. */
+function Pegada({ sent, genero, proximo }) {
+  return (
+    <div className="vh-pegada" role="status">
+      <span className="vh-pegada__marca" aria-hidden="true">
+        <PortIcon name="check" size={24} />
+      </span>
+      <p>
+        {sent ? `${genero === 'o' ? 'Pegado' : 'Pegada'} en su tablón. ` : 'Ya le has dejado una nota hoy. '}
+        Podrás dejarle otra el {nextSendLabel(proximo)}.
+      </p>
+    </div>
+  );
+}
+
+/** Dejar un dibujo: mismas reglas y mismo cupo que el post-it. `aspecto="visita"`, como en PostItForm. */
+export function DibujoForm({ destino, alias, visit, onSent, aspecto = null }) {
   const [allow, setAllow] = useState(false);
   const [state, setState] = useState('');
   const key = useRef(uid());
   const busy = useRef(false);
-  if (!visit?.acepta) return <p className="tb-note">{alias} no recibe dibujos ahora mismo.</p>;
+  const enVisita = aspecto === 'visita';
+  if (!visit?.acepta) return <p className={enVisita ? 'vh-aviso' : 'tb-note'}>{alias} no recibe {enVisita ? 'notas' : 'dibujos'} ahora mismo.</p>;
+  if (enVisita && (visit.enviada_hoy || state === 'sent')) return <Pegada sent={state === 'sent'} genero="o" proximo={visit.proximo} />;
   if (visit.enviada_hoy || state === 'sent') return <p className="tb-note" role="status">{state === 'sent' ? 'Dibujo enviado. ' : 'Ya le has dejado un post-it o un dibujo hoy. '}Podrás dejar otro el {nextSendLabel(visit.proximo)}.</p>;
   const send = async ({ dibujo, recortado }) => {
     if (busy.current) return;
@@ -72,6 +140,21 @@ export function DibujoForm({ destino, alias, visit, onSent }) {
       busy.current = false;
     }
   };
+  if (enVisita) {
+    return (
+      <Dibujar aspecto="visita" submitLabel="Pegarlo en su tablón" sending={state === 'sending'} onSubmit={send}>
+        <label className="vh-check">
+          <input type="checkbox" checked={allow} onChange={(e) => setAllow(e.target.checked)} />
+          <span>Puede enseñarlo en su tablón público</span>
+        </label>
+        {state && state !== 'sending' && (
+          <p className="vh-error" role="alert">
+            {state}
+          </p>
+        )}
+      </Dibujar>
+    );
+  }
   return (
     <Dibujar submitLabel="Dejar el dibujo" sending={state === 'sending'} onSubmit={send}>
       <label className="tb-check"><input type="checkbox" checked={allow} onChange={(e) => setAllow(e.target.checked)} /> Permitir que lo exponga en su tablón público</label>

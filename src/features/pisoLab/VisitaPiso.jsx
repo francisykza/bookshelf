@@ -8,6 +8,11 @@
 // tablón, sus notas; la puerta, volver. Junto a la puerta, una caja de regalo con lazo (en el suelo) y un post-it en blanco
 // (en el marco) abren una nota de papel pequeña, nunca una hoja que tape la habitación. Fuera la tarjeta de datos, los grupos
 // de baldas, «Ver de noche» y el botón del tablón.
+// 1.182 (Francisco, 30-11-2026: «las opciones de post-it y regalo tienen que ser opciones reales no ser imágenes pegadas en sus
+// habitaciones. Además querría algo más de mimo en cómo se visualizan los menús de dejarle una nota o dibujo»; «Sí, así» a la
+// maqueta): fuera la caja y el post-it de la escena. Abajo, una barra con «Un regalo», «Una nota» (o «Firmar», sin el tablón) y
+// «Tablón», que dicen lo que ya has dejado hoy; el regalo y la nota se abren en una hoja de papel desde abajo (RegaloVisita.jsx y
+// el aspecto «visita» de los formularios del tablón).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCommunity } from '../social/hooks/useCommunity';
 import { useReaderCorner } from '../social/hooks/useReaderCorner';
@@ -25,6 +30,9 @@ import { drawBoard } from '../tablon/drawBoard';
 import TablonVisita, { DibujoForm, PostItForm } from '../tablon/TablonVisita';
 import { VecinoMesa } from '../edificio/VecinoMesa';
 import { regaloHechoHoy } from '../edificio/regaloDiario';
+import { PortIcon } from '../../ui/PortIcon';
+import { RegaloVisita } from './RegaloVisita';
+import './visitaHojas.css';
 import { FACADE_HORA } from '../edificio/facade';
 import { useAtras } from '../../hooks/useAtras';
 import { cumplirMision } from '../edificio/misionesDia';
@@ -36,56 +44,6 @@ import { VitrinaVista } from './VitrinaVista';
 const VACIA = { cover: null, rows: [[], [], []], hidden: [], placed: 0 };
 const nada = () => {};
 const SIN_COLOCAR = new Set();
-// Lejos de los bordes y de la franja de arriba (volver y su nombre)
-const MARGEN = 30;
-const ARRIBA = 76;
-// Al llegar, el nombre de cada objeto asoma unos segundos para que se sepa qué es; luego, solo los objetos
-const ETIQUETAS_MS = 4200;
-
-/** La caja de regalo de píxel: cuerpo, tapa, cinta y lazo; cerrada y con su etiqueta si ya regalaste hoy. */
-function CajaRegalo({ cerrada }) {
-  return (
-    <svg viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
-      <rect x="2" y="7" width="12" height="8" fill="#9c3d34" />
-      <rect x="2" y="14" width="12" height="1" fill="#6e2a24" />
-      <rect x="1" y="5" width="14" height="3" fill="#c0564a" />
-      <rect x="1" y="7" width="14" height="1" fill="#8a352e" />
-      <rect x="7" y="5" width="2" height="10" fill="#e6c25c" />
-      <rect x="7" y="5" width="1" height="10" fill="#f5dc8c" />
-      {cerrada ? (
-        <>
-          <rect x="5" y="3" width="6" height="2" fill="#e6c25c" />
-          <rect x="12" y="9" width="3" height="3" fill="#f3e4bd" />
-          <rect x="11" y="9" width="1" height="1" fill="#3a2412" />
-        </>
-      ) : (
-        <>
-          <rect x="4" y="2" width="3" height="3" fill="#e6c25c" />
-          <rect x="9" y="2" width="3" height="3" fill="#e6c25c" />
-          <rect x="5" y="3" width="1" height="1" fill="#9c3d34" />
-          <rect x="10" y="3" width="1" height="1" fill="#9c3d34" />
-          <rect x="7" y="4" width="2" height="1" fill="#f5dc8c" />
-        </>
-      )}
-    </svg>
-  );
-}
-
-/** El post-it en blanco, pegado por arriba, con la esquina de abajo levantada. */
-function PostItBlanco({ usado }) {
-  return (
-    <svg viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
-      <rect x="2" y="2" width="12" height="12" fill={usado ? '#d9c98f' : '#f2d36b'} />
-      <rect x="2" y="2" width="12" height="2" fill={usado ? '#c8b67a' : '#e2bd4f'} />
-      <rect x="11" y="13" width="1" height="1" fill="#b8963a" />
-      <rect x="12" y="12" width="1" height="1" fill="#b8963a" />
-      <rect x="13" y="12" width="1" height="2" fill="#7a5c24" opacity="0.35" />
-      {usado && <rect x="4" y="7" width="7" height="1" fill="#7a6a40" />}
-      {usado && <rect x="4" y="9" width="5" height="1" fill="#7a6a40" />}
-    </svg>
-  );
-}
-
 /**
  * `regalo`: `{ social, inventory, myRoom, myId, today, onFirmar, onRegalar }`, lo mismo que la mesa del vecino (VecinoMesa.jsx);
  * desde la 1.166 también desde la Comunidad a un amigo (`amigo: true`, sin libro de visitas). Null si no se le puede regalar.
@@ -109,10 +67,7 @@ export default function VisitaPiso({ vecino, edificio, onVolver, onSin3d, regalo
   const [nota, setNota] = useState(null);
   const [dibujo, setDibujo] = useState(false);
   const [regalado, setRegalado] = useState(() => Boolean(regalo && regaloHechoHoy(regalo.myId)));
-  const [etiquetas, setEtiquetas] = useState(true);
   const apiRef = useRef(null);
-  const regaloRef = useRef(null);
-  const postitRef = useRef(null);
   const ultimoObjeto = useRef(null);
   // Solo en desarrollo: al salir, las pruebas vuelven a ver tu habitación, que sigue montada debajo
   const previo = useRef(import.meta.env.DEV ? window.__pisoLab : null);
@@ -184,44 +139,11 @@ export default function VisitaPiso({ vecino, edificio, onVolver, onSin3d, regalo
       off = true;
     };
   }, [listo3d, visitaTablon]);
-  useEffect(() => {
-    if (!listo3d) return undefined;
-    const t = setTimeout(() => setEtiquetas(false), ETIQUETAS_MS);
-    return () => clearTimeout(t);
-  }, [listo3d]);
-
-  // Hay post-it si el tablón lo acepta (o, sin su migración, el libro de visitas de siempre); hay caja si se viene del portal
-  // 1.166: desde Comunidad, a un amigo, no hay libro de visitas: el post-it, solo con el tablón
+  // Hay nota si el tablón lo acepta (o, sin su migración, el libro de visitas de siempre); hay regalo si se viene del portal
+  // 1.166: desde Comunidad, a un amigo, no hay libro de visitas: la nota, solo con el tablón
   const conPostit = Boolean(visitaTablon || (regalo?.social && !regalo.amigo));
   const conRegalo = Boolean(regalo?.social && regalo.inventory && regalo.myRoom);
   const postitUsado = Boolean(visitaTablon?.enviada_hoy);
-
-  // La caja y el post-it siguen a la puerta al girar, sin pasar por React; si la puerta queda fuera, esperan en el borde más
-  // cercano (nunca se pierden)
-  useEffect(() => {
-    if (!listo3d) return undefined;
-    const api = apiRef.current;
-    if (!api?.doorAnchors) return undefined;
-    const poner = (el, p, w, h) => {
-      if (!el) return;
-      const x = p.delante ? p.x : p.x < w / 2 ? w - MARGEN : MARGEN;
-      const y = p.delante ? p.y : h - MARGEN;
-      const cx = Math.round(Math.max(MARGEN, Math.min(w - MARGEN, x)));
-      const cy = Math.round(Math.max(ARRIBA, Math.min(h - MARGEN, y)));
-      el.dataset.borde = cx !== Math.round(x) || cy !== Math.round(y) || !p.delante ? 'si' : 'no';
-      el.style.transform = `translate(${cx}px, ${cy}px) translate(-50%, -50%)`;
-    };
-    const place = () => {
-      const at = apiRef.current?.doorAnchors();
-      if (!at) return;
-      poner(regaloRef.current, at.regalo, at.width, at.height);
-      poner(postitRef.current, at.postit, at.width, at.height);
-      for (const el of [regaloRef.current, postitRef.current]) if (el) el.hidden = at.cerca;
-    };
-    place();
-    api.onFrame(place, 'visita-puerta');
-    return () => apiRef.current?.onFrame(null, 'visita-puerta');
-  }, [listo3d, conRegalo, conPostit]);
 
   const abrirNota = (que, desde = null) => {
     ultimoObjeto.current = desde;
@@ -231,6 +153,14 @@ export default function VisitaPiso({ vecino, edificio, onVolver, onSin3d, regalo
   const cerrarNota = () => {
     setNota(null);
     setDibujo(false);
+    requestAnimationFrame(() => ultimoObjeto.current?.focus({ preventScroll: true }));
+  };
+  const verTablon = (e) => {
+    ultimoObjeto.current = e.currentTarget;
+    setTablon(true);
+  };
+  const cerrarTablon = () => {
+    setTablon(false);
     requestAnimationFrame(() => ultimoObjeto.current?.focus({ preventScroll: true }));
   };
   // Atrás del móvil y Escape cierran de uno en uno (la ficha, la biblioteca, la nota) sin llegar al panel del edificio
@@ -272,21 +202,54 @@ export default function VisitaPiso({ vecino, edificio, onVolver, onSin3d, regalo
   let tituloNota = '';
   if (nota === 'regalo') {
     tituloNota = `Un regalo para ${nombre}`;
-    contenidoNota = <VecinoMesa vecino={vecino} social={regalo.social} inventory={regalo.inventory} myRoom={regalo.myRoom} myId={regalo.myId} today={regalo.today} onFirmar={regalo.onFirmar} onRegalar={regalo.onRegalar} solo="regalar" onHecho={() => setRegalado(true)} />;
+    contenidoNota = <RegaloVisita alias={nombre} inventory={regalo.inventory} myRoom={regalo.myRoom} myId={regalo.myId} onRegalar={regalo.onRegalar} onHecho={() => setRegalado(true)} />;
   } else if (nota === 'postit') {
-    tituloNota = dibujo ? `Un dibujo para ${nombre}` : visitaTablon ? `Un post-it para ${nombre}` : `Su libro de visitas`;
-    contenidoNota = visitaTablon ? (
-      <>
-        {dibujo ? <DibujoForm destino={vecino.user_id} alias={nombre} visit={visitaTablon} onSent={leerTablon} /> : <PostItForm destino={vecino.user_id} alias={nombre} visit={visitaTablon} onSent={leerTablon} />}
-        {visitaTablon.acepta && !visitaTablon.enviada_hoy && (
-          <button type="button" className="ed-visita3d__cambiar" onClick={() => setDibujo((d) => !d)}>
-            {dibujo ? 'Mejor, un post-it' : 'O déjale un dibujo'}
-          </button>
-        )}
-      </>
-    ) : (
-      <VecinoMesa vecino={vecino} social={regalo.social} inventory={regalo.inventory} myRoom={regalo.myRoom} myId={regalo.myId} today={regalo.today} onFirmar={regalo.onFirmar} onRegalar={regalo.onRegalar} solo="libro" />
-    );
+    if (visitaTablon) {
+      // Escribir o dibujar: dos pestañas mientras aún se le puede dejar algo hoy
+      const abierta = visitaTablon.acepta && !visitaTablon.enviada_hoy;
+      const pestana = (de) => ({
+        role: 'tab',
+        type: 'button',
+        id: `vh-pest-${de}`,
+        'aria-selected': dibujo === (de === 'dibujar'),
+        'aria-controls': `vh-pestana-${de}`,
+        tabIndex: dibujo === (de === 'dibujar') ? 0 : -1,
+        onClick: () => setDibujo(de === 'dibujar'),
+        onKeyDown: (e) => {
+          if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+          e.preventDefault();
+          setDibujo((d) => !d);
+          requestAnimationFrame(() => document.getElementById(`vh-pest-${de === 'dibujar' ? 'escribir' : 'dibujar'}`)?.focus());
+        },
+      });
+      tituloNota = `Una nota para ${nombre}`;
+      contenidoNota = (
+        <>
+          {abierta && (
+            <div className="vh-pestanas" role="tablist" aria-label="Cómo se la dejas">
+              <button {...pestana('escribir')}>
+                <PortIcon name="lapiz" size={24} />
+                Escribir
+              </button>
+              <button {...pestana('dibujar')}>
+                <PortIcon name="pincel" size={24} />
+                Dibujar
+              </button>
+            </div>
+          )}
+          {/* Las dos montadas: pasar a dibujar y volver no borra lo que llevabas escrito */}
+          <div id="vh-pestana-escribir" role={abierta ? 'tabpanel' : undefined} aria-labelledby={abierta ? 'vh-pest-escribir' : undefined} hidden={dibujo}>
+            <PostItForm aspecto="visita" destino={vecino.user_id} alias={nombre} visit={visitaTablon} onSent={leerTablon} />
+          </div>
+          <div id="vh-pestana-dibujar" role={abierta ? 'tabpanel' : undefined} aria-labelledby={abierta ? 'vh-pest-dibujar' : undefined} hidden={!dibujo}>
+            <DibujoForm aspecto="visita" destino={vecino.user_id} alias={nombre} visit={visitaTablon} onSent={leerTablon} />
+          </div>
+        </>
+      );
+    } else {
+      tituloNota = 'Su libro de visitas';
+      contenidoNota = <VecinoMesa vecino={vecino} social={regalo.social} inventory={regalo.inventory} myRoom={regalo.myRoom} myId={regalo.myId} today={regalo.today} onFirmar={regalo.onFirmar} onRegalar={regalo.onRegalar} solo="libro" />;
+    }
   } else if (nota === 'lectura') {
     tituloNota = 'En su mesa';
     contenidoNota = <p className="ed-visita3d__texto">{titulo ? <>Está leyendo «{titulo}».</> : 'No comparte su lectura actual.'}</p>;
@@ -311,28 +274,37 @@ export default function VisitaPiso({ vecino, edificio, onVolver, onSin3d, regalo
     <div className="ed-visita3d" data-visita={vecino.user_id}>
       {minis === null && <PantallaCarga mensaje={`Entrando en el piso de ${nombre}…`} />}
       {minis !== null && <Interior onBoard={() => visitaTablon && setTablon(true)} onVitrina={() => setVitrina(true)} onReady={() => setListo3d(true)} piso={piso} room={room} hora={FACADE_HORA} reading={lectura} balda={null} covered={false} leaning={false} listing={false} yawMemory={yawMemory} hint={null} shelfBooks={shelf} onBook={() => abrirNota('lectura')} onShelf={onShelf} onOpenBook={nada} onLost={onSin3d} onApi={onApi} onDesk={nada} onDoor={onVolver} cargando={`Entrando en el piso de ${nombre}…`} />}
-      {listo3d && (conRegalo || conPostit) && (
-        <div className={`ed-visita3d__objetos${etiquetas ? ' is-llegando' : ''}`} inert={nota || biblioteca || tablon ? true : undefined}>
+      {listo3d && (conRegalo || conPostit || visitaTablon) && (
+        <nav className="vh-barra" aria-label={`Para ${nombre}`} inert={nota || biblioteca || tablon || vitrina ? true : undefined}>
           {conRegalo && (
-            <button ref={regaloRef} type="button" className={`ed-visita3d__obj ed-visita3d__obj--regalo${regalado ? ' is-hecho' : ''}`} aria-label={regalado ? `Ya le has hecho tu regalo de hoy a ${nombre}; mañana, otro` : `Dejarle un regalo a ${nombre}`} onClick={(e) => abrirNota('regalo', e.currentTarget)}>
-              <CajaRegalo cerrada={regalado} />
-              <span className="ed-visita3d__etiqueta" aria-hidden="true">
-                {regalado ? 'Mañana, otro' : 'Un regalo'}
+            <button type="button" className={`vh-op${regalado ? ' is-hecho' : ''}`} aria-label={regalado ? `Ya le has hecho tu regalo de hoy a ${nombre}; mañana, otro` : `Dejarle un regalo a ${nombre}`} onClick={(e) => abrirNota('regalo', e.currentTarget)}>
+              <PortIcon name={regalado ? 'check' : 'regalo'} size={24} />
+              <span aria-hidden="true">
+                <b>{regalado ? 'Regalado' : 'Un regalo'}</b>
+                <small>{regalado ? 'Mañana, otro' : 'Para su piso'}</small>
               </span>
             </button>
           )}
           {conPostit && (
-            <button ref={postitRef} type="button" className={`ed-visita3d__obj ed-visita3d__obj--postit${postitUsado ? ' is-hecho' : ''}`} aria-label={visitaTablon ? `Dejarle un post-it a ${nombre}` : `Firmar el libro de visitas de ${nombre}`} onClick={(e) => abrirNota('postit', e.currentTarget)}>
-              <PostItBlanco usado={postitUsado} />
-              <span className="ed-visita3d__etiqueta" aria-hidden="true">
-                {visitaTablon ? 'Un post-it' : 'Firmar'}
+            <button type="button" className={`vh-op${postitUsado ? ' is-hecho' : ''}`} aria-label={!visitaTablon ? `Firmar el libro de visitas de ${nombre}` : postitUsado ? `Ya le has dejado tu nota de hoy a ${nombre}; mañana, otra` : `Dejarle una nota a ${nombre}`} onClick={(e) => abrirNota('postit', e.currentTarget)}>
+              <PortIcon name={postitUsado ? 'check' : visitaTablon ? 'nota' : 'lapiz'} size={24} />
+              <span aria-hidden="true">
+                <b>{!visitaTablon ? 'Firmar' : postitUsado ? 'Pegada' : 'Una nota'}</b>
+                <small>{!visitaTablon ? 'Su libro de visitas' : postitUsado ? 'Mañana, otra' : 'Escrita o dibujada'}</small>
               </span>
             </button>
           )}
-        </div>
+          {visitaTablon && (
+            <button type="button" className="vh-tablon" aria-label={`Ver el tablón de ${nombre}`} onClick={verTablon}>
+              <PortIcon name="chincheta" size={24} />
+              <span aria-hidden="true">Tablón</span>
+            </button>
+          )}
+        </nav>
       )}
+      {(nota === 'regalo' || nota === 'postit') && <div className="vh-velo" aria-hidden="true" onClick={cerrarNota} />}
       {nota && (
-        <section className="ed-visita3d__nota" role="dialog" aria-label={tituloNota} data-nota={nota} data-escape-local="open">
+        <section className={`ed-visita3d__nota${nota === 'regalo' || nota === 'postit' ? ' vh-hoja' : ''}`} role="dialog" aria-label={tituloNota} data-nota={nota} data-escape-local="open">
           <header>
             <h3>{tituloNota}</h3>
             <button type="button" className="ed-visita3d__cerrar" onClick={cerrarNota} aria-label="Cerrar la nota">
@@ -345,7 +317,7 @@ export default function VisitaPiso({ vecino, edificio, onVolver, onSin3d, regalo
         </section>
       )}
       {vitrina && <VitrinaVista de={nombre} onCerrar={() => setVitrina(false)} />}
-      {tablon && visitaTablon && <TablonVisita ownerId={vecino.user_id} alias={nombre} visit={visitaTablon} onClose={() => setTablon(false)} onSent={leerTablon} />}
+      {tablon && visitaTablon && <TablonVisita ownerId={vecino.user_id} alias={nombre} visit={visitaTablon} onClose={cerrarTablon} onSent={leerTablon} />}
       {biblioteca && (
         <div className="reader-visit ed-visita3d__biblioteca" data-escape-local="open">
           <div className="ed-visita3d__lista" inert={ficha ? true : undefined}>

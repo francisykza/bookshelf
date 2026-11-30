@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.181.0 · 2026-11-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.182.0 · 2026-11-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -9881,3 +9881,39 @@ edificio». Eligió la A. Sin servidor, cifras ni migración.
   espaldas con «camina» mirando a la izquierda) y una prueba nueva, con movimiento reducido, que aparece y se va sin andar. Pasan a
   360 y 390, con `libo-avisos`, `v1158-libo-lo-de-hoy` y `v170-diarias`; Vitest de `celestino` (9) en verde. Evidencias en
   `qa-report/v1181-celestino-visita/`. Sin probar en móviles reales.
+
+## 182. El regalo y la nota de la visita, opciones de verdad (1.182.0)
+
+Francisco, 30-11-2026: «cuando visitas a otra persona las opciones de post-it y regalo tienen que ser opciones reales no ser
+imágenes pegadas en sus habitaciones. Además querría algo más de mimo en cómo se visualizan los menús de dejarle una nota o
+dibujo para que sea más intuitivo y bonito». Vio la maqueta (`qa-report/visita-propuesta/`) y dijo «Sí, así». Sustituye a la
+caja de regalo y el post-it en blanco junto a la puerta de la 1.164. Sin servidor, cifras ni migración: las reglas son las de
+siempre.
+
+- **La barra de abajo** (`VisitaPiso.jsx`, `visitaHojas.css`): en la visita, abajo, «Un regalo · Para su piso», «Una nota ·
+  Escrita o dibujada» y «Tablón». Sin el tablón (sin su migración) la nota es «Firmar · Su libro de visitas» y no hay «Tablón»;
+  a quien no se le puede regalar, no sale «Un regalo». Lo hecho hoy se ve en la barra: «Regalado · Mañana, otro» y «Pegada ·
+  Mañana, otra», con la marca verde. «Tablón» abre su tablón como el tablón de la escena. Al cerrar cualquier cosa, el foco vuelve
+  al botón de la barra. Fuera la caja y el post-it de la escena, sus etiquetas al llegar y el código que los pegaba a la puerta.
+- **La hoja de papel**: el regalo y la nota se abren desde abajo en papel punteado, con un velo sobre la habitación que la cierra
+  al tocarlo (también Escape y Atrás). En escritorio, centrada y con su marco.
+- **Una nota**, con dos pestañas («Escribir» y «Dibujar»; con el teclado, flechas). Las dos quedan montadas: pasar a dibujar y
+  volver no borra lo escrito.
+  - *Escribir* (`PostItForm` con `aspecto="visita"`): el post-it en grande, clavado con su chincheta en un corcho, y se escribe en
+    él con letra de mano; la letra se encoge al llenarlo (hasta 60, 120 y 200 caracteres), con su contador. Debajo, el color del
+    papel (los cuatro de siempre), «Tiene spoiler», «Puede enseñarla en su tablón público» y «Pegarla en su tablón».
+  - *Dibujar* (`Dibujar` con `aspecto="visita"`): la hoja clavada en el corcho, cinco lápices de píxel, Deshacer y Borrar con sus
+    iconos y la forma («La hoja» o «Recortada», con su dibujo); sin la vista previa aparte de antes (el recuadro oscuro).
+    «Pegarlo en su tablón».
+  - Hecho: «Pegada (o Pegado) en su tablón. Podrás dejarle otra el …», con la marca verde, y ya sin pestañas.
+- **Un regalo** (`RegaloVisita.jsx`, con `giftable` de `VecinoMesa.jsx`): lo que tienes repetido en tarjetas de papel de estraza
+  con su miniatura y cuántos te sobran; hasta tres de lo que tienes una sola vez, apagados, para que se entienda qué no se
+  regala. Al elegir uno, aparece ya envuelto («Puf, ya envuelto. Te quedará uno.») y «Envolverlo y dejárselo». Hecho, la caja
+  cerrada con lo de siempre («Le has regalado: puf. Le llegará envuelto a su piso. Mañana podrás regalar otro.»).
+- Lo demás de la visita no cambia: la estantería, el libro de su mesa y el tablón de la escena siguen abriendo lo suyo, y el
+  tablón propio y la mesa del vecino del portal (`VecinoMesa`) siguen con su aspecto.
+- Comprobación: e2e nueva `v1182-visita-opciones` (la barra dentro de la pantalla y sin objetos en la escena; escribir, el color,
+  dibujar, volver sin perder lo escrito, pegarla; el regalo con lo apagado, envuelto y dejado; el velo, Escape, el foco y el
+  tablón; sin tablón, «Firmar»), a 360 y 390 en Chromium, 390 en WebKit y escritorio, con vídeo y capturas en
+  `qa-report/v1182-visita/`. Cambian `v1164-visita-vecino`, `v1166-regalos` y `v171-vecinos` (la barra en vez de la caja y el
+  post-it). Sin probar en móviles reales.

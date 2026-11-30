@@ -519,6 +519,14 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
       telefonillo; sin personaje, un retrato neutro de Libo. El aspecto del personaje lo puede ver cualquiera de la comunidad
       (migración nueva, la aplica él); el `avatar_id` de antes se queda en el servidor sin borrar. **Hecho y publicado en la
       1.165.0** (y la visita desde Comunidad con la franja fina, en la 1.165.1).
+      **El regalo y la nota, opciones de verdad** (Francisco, 30-11-2026: «cuando visitas a otra persona las opciones de post-it y
+      regalo tienen que ser opciones reales no ser imágenes pegadas en sus habitaciones. Además querría algo más de mimo en cómo se
+      visualizan los menús de dejarle una nota o dibujo para que sea más intuitivo y bonito»; «Sí, así», tras ver la maqueta de
+      `qa-report/visita-propuesta/`). **Sustituye a la caja y el post-it en la escena de la 1.164**: abajo, una barra con «Un
+      regalo», «Una nota» (o «Firmar», sin el tablón) y «Tablón», que dicen lo que ya has dejado hoy. Cada una abre una hoja de
+      papel desde abajo: la nota con dos pestañas, «Escribir» (el post-it, en grande, clavado en un corcho, con su color) y
+      «Dibujar» (la hoja clavada, lápices, Deshacer, Borrar y la forma); el regalo, con lo que tienes repetido en tarjetas y el
+      elegido ya envuelto antes de dejarlo. Mismas reglas de servidor (uno al día, hasta «raro», texto ≤ 200, permisos).
     - **Regalos que se ven y Comunidad con Amigos dentro** (Francisco, 28-11-2026, tras la 1.165.1: «no veo la opción de dejar
       regalos y que luego se vea el regalo como me enseñaste en la habitación de la otra persona envuelto y que le des y salga el
       objeto»; «me gusta la opción de abrir amigos pero le quita funcionalidades a comunidad. Quiero que traslades lo de amigos a

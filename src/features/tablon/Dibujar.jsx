@@ -1,5 +1,8 @@
 // La hoja para dibujar: unos lápices, Deshacer y Empezar de nuevo, y elegir si se deja la hoja o la forma recortada.
+// 1.182 · `aspecto="visita"`: en la hoja de la visita, la hoja clavada en un corcho (sin la vista previa aparte), lápices de
+// píxel, Deshacer y Borrar con sus iconos y la forma con su dibujo.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { PortIcon } from '../../ui/PortIcon';
 import { COLOR_NOMBRES, COLORES, dibujoUrl, LADO, MAX_PUNTOS, MAX_TRAZOS, pintar, puntosDe } from './dibujo';
 
 const ESCALA = 4;
@@ -22,7 +25,7 @@ export function ElegirForma({ value, onChange }) {
   );
 }
 
-export function Dibujar({ submitLabel, sending = false, disabled = false, children, onSubmit }) {
+export function Dibujar({ submitLabel, sending = false, disabled = false, children, onSubmit, aspecto = null }) {
   const [trazos, setTrazos] = useState([]);
   const [color, setColor] = useState(0);
   const [forma, setForma] = useState(false);
@@ -65,9 +68,63 @@ export function Dibujar({ submitLabel, sending = false, disabled = false, childr
     setTrazos((t) => [...t, k]);
   };
 
+  const hoja = <canvas ref={canvas} className={aspecto === 'visita' ? 'vh-lamina__lienzo' : 'tb-dib__hoja'} width={LADO * ESCALA} height={LADO * ESCALA} role="img" aria-label="Hoja para dibujar con el dedo" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />;
+  if (aspecto === 'visita') {
+    return (
+      <div className="vh-form vh-dib">
+        <p className="vh-ayuda">Dibuja con el dedo. Comparte cupo con la nota escrita: una al día.</p>
+        <div className="vh-corcho">
+          <div className="vh-lamina" data-forma={forma ? 'recortada' : 'hoja'}>
+            <span className="vh-chincheta" aria-hidden="true" />
+            {hoja}
+          </div>
+        </div>
+        <div className="vh-util">
+          <div className="vh-lapices" role="group" aria-label="Lápiz">
+            {COLORES.map((c, i) => (
+              <button key={c} type="button" className="vh-lapiz" style={{ '--c': c }} aria-label={COLOR_NOMBRES[i]} aria-pressed={color === i} onClick={() => setColor(i)} />
+            ))}
+          </div>
+          <button type="button" className="vh-herr" disabled={!trazos.length} onClick={() => setTrazos((t) => t.slice(0, -1))}>
+            <PortIcon name="deshacer" size={24} />
+            Deshacer
+          </button>
+          <button type="button" className="vh-herr" disabled={!trazos.length} aria-label="Borrar todo el dibujo" onClick={() => setTrazos([])}>
+            <PortIcon name="papelera" size={24} />
+            Borrar
+          </button>
+        </div>
+        {lleno && (
+          <p className="vh-aviso" role="status">
+            La hoja está llena. Deshaz algún trazo para seguir.
+          </p>
+        )}
+        <div className="vh-forma" role="group" aria-label="Cómo se deja">
+          <span aria-hidden="true">Forma</span>
+          <button type="button" aria-pressed={!forma} onClick={() => setForma(false)}>
+            <svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="true" focusable="false">
+              <rect x="3" y="2" width="24" height="22" fill="#fffaf0" stroke="currentColor" strokeWidth="2" />
+            </svg>
+            La hoja
+          </button>
+          <button type="button" aria-pressed={forma} onClick={() => setForma(true)}>
+            <svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="true" focusable="false">
+              <path d="M6 22 L6 5 L11 10 L19 10 L24 5 L24 22 Q15 28 6 22Z" fill="#fffaf0" stroke="currentColor" strokeWidth="2" />
+            </svg>
+            Recortada
+          </button>
+        </div>
+        {children}
+        <button type="button" className="vh-boton" disabled={!trazos.length || sending || disabled} onClick={() => onSubmit({ dibujo, recortado: forma })}>
+          <PortIcon name="chincheta" size={24} />
+          {sending ? 'Pegándolo…' : submitLabel}
+        </button>
+      </div>
+    );
+  }
   return (
     <div className="tb-form tb-dib">
-      <canvas ref={canvas} className="tb-dib__hoja" width={LADO * ESCALA} height={LADO * ESCALA} role="img" aria-label="Hoja para dibujar con el dedo" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
+      {hoja}
       <div className="tb-dib__util">
         <div className="tb-dib__colores" role="group" aria-label="Lápiz">
           {COLORES.map((c, i) => <button key={c} type="button" className="tb-dot" style={{ background: c }} aria-label={COLOR_NOMBRES[i]} aria-pressed={color === i} onClick={() => setColor(i)} />)}

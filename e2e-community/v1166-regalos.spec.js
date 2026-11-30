@@ -50,7 +50,7 @@ function semilla({ regaloPendiente = false } = {}) {
   return mock;
 }
 
-test('regalar a un amigo desde Comunidad: la caja junto a su puerta y le llega envuelto', async ({ page }, info) => {
+test('regalar a un amigo desde Comunidad: «Un regalo» en la barra y le llega envuelto', async ({ page }, info) => {
   test.setTimeout(150000);
   const errores = [];
   page.on('pageerror', (e) => errores.push(String(e)));
@@ -65,7 +65,7 @@ test('regalar a un amigo desde Comunidad: la caja junto a su puerta y le llega e
   await page.getByRole('button', { name: 'Visitar el piso de Bruno' }).click({ timeout: 20000 });
   const piso = page.getByRole('dialog', { name: 'Piso de Bruno' });
   await expect(piso.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 30000 });
-  // Vive en otro edificio, pero es tu amigo: la caja de regalo está junto a su puerta
+  // Vive en otro edificio, pero es tu amigo: «Un regalo» está en la barra (1.182; antes, una caja junto a su puerta)
   const caja = piso.getByRole('button', { name: 'Dejarle un regalo a Bruno' });
   await expect(caja).toBeVisible({ timeout: 10000 });
   const vp = page.viewportSize();
@@ -80,7 +80,7 @@ test('regalar a un amigo desde Comunidad: la caja junto a su puerta y le llega e
   await nota.getByRole('button', { name: /^Puf/ }).click();
   await page.waitForTimeout(300);
   await shot(page, info, '2-elegir');
-  await nota.getByRole('button', { name: 'Regalar puf a Bruno' }).click();
+  await nota.getByRole('button', { name: 'Envolverlo y dejárselo' }).click();
   await expect(nota.getByText('Le has regalado: puf. Le llegará envuelto a su piso. Mañana podrás regalar otro.')).toBeVisible();
   // Le llega envuelto: es suyo, pero aún sin abrir
   expect(mock.db.piso_inventario[BRUNO.id].puf).toBe(1);
@@ -90,7 +90,7 @@ test('regalar a un amigo desde Comunidad: la caja junto a su puerta y le llega e
   expect(errores).toEqual([]);
 });
 
-test('a quien no es tu amigo no se le ve la caja', async ({ page }) => {
+test('a quien no es tu amigo no se le puede regalar', async ({ page }) => {
   test.setTimeout(120000);
   const mock = semilla();
   // Ana sigue a Bruno, pero Bruno no a Ana

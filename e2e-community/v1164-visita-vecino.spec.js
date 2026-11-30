@@ -1,8 +1,8 @@
 // 1.164 · La visita a un vecino, la habitación protagonista (Francisco, 28-11-2026: «hay demasiados menús que afean la
 // experiencia. Querría que se viese su piso y que estuviesen las opciones bien integradas y organicas de dejar un regalo y un
 // post it»; docs/qa/comunidad-visita.md, bloque 2). Su piso de borde a borde con una franja fina arriba (volver y su nombre),
-// sin tarjeta de datos, «Ver de noche», cabecera ni pestañas; junto a la puerta, una caja de regalo y un post-it en blanco que
-// abren una nota de papel pequeña. Supabase simulado y cuentas de prueba. Emulación: no equivale a un iPhone real.
+// sin tarjeta de datos, «Ver de noche», cabecera ni pestañas. Desde la 1.182, el regalo y la nota van en la barra de abajo
+// (v1182-visita-opciones.spec.js), no junto a la puerta. Supabase simulado y cuentas de prueba. Emulación: no equivale a un iPhone real.
 import { expect, test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -69,11 +69,11 @@ async function alPisoDeBruno(page) {
   return { mock, tablon, piso };
 }
 
-test('la visita: su piso de borde a borde, el regalo y el post-it junto a la puerta', async ({ page }, info) => {
+test('la visita: su piso de borde a borde, con el regalo y la nota en la barra', async ({ page }, info) => {
   test.setTimeout(150000);
   const errores = [];
   page.on('pageerror', (e) => errores.push(String(e)));
-  const { mock, tablon, piso } = await alPisoDeBruno(page);
+  const { piso } = await alPisoDeBruno(page);
   const vp = page.viewportSize();
 
   // Fuera los menús: ni cabecera, ni tarjeta de datos, ni «Ver de noche», ni pestañas, ni cambiar de vista
@@ -91,60 +91,12 @@ test('la visita: su piso de borde a borde, el regalo y el post-it junto a la pue
   const lienzo = await piso.locator('.plab-stage').boundingBox();
   expect(lienzo.height).toBeGreaterThan(vp.height * 0.9);
 
-  // Junto a la puerta, la caja de regalo y el post-it, dentro de la pantalla, con su nombre al llegar
-  const caja = piso.getByRole('button', { name: 'Dejarle un regalo a Bruno' });
-  const postit = piso.getByRole('button', { name: 'Dejarle un post-it a Bruno' });
-  await expect(caja).toBeVisible();
-  await expect(postit).toBeVisible();
-  for (const b of [await caja.boundingBox(), await postit.boundingBox()]) {
-    expect(b.x).toBeGreaterThanOrEqual(0);
-    expect(b.x + b.width).toBeLessThanOrEqual(vp.width);
-    expect(b.y + b.height).toBeLessThanOrEqual(vp.height);
-    expect(b.width).toBeGreaterThanOrEqual(44);
-  }
+  // 1.182: el regalo y la nota ya no están en la escena, sino en la barra de abajo (v1182-visita-opciones lo prueba entero)
+  await expect(piso.locator('.ed-visita3d__objetos')).toHaveCount(0);
+  await expect(piso.getByRole('navigation', { name: 'Para Bruno' }).getByRole('button', { name: 'Dejarle un regalo a Bruno' })).toBeVisible();
+  await expect(piso.getByRole('navigation', { name: 'Para Bruno' }).getByRole('button', { name: 'Dejarle una nota a Bruno' })).toBeVisible();
   await page.waitForTimeout(900);
-  await shot(page, info, '1-llegada');
-  await expect(piso.locator('.ed-visita3d__objetos')).not.toHaveClass(/is-llegando/, { timeout: 8000 });
-  await page.waitForTimeout(500);
   await shot(page, info, '2-su-piso');
-
-  // La caja: una nota pequeña con lo que te sobra; se regala y la caja se cierra con su etiqueta
-  await caja.click();
-  const nota = piso.getByRole('dialog', { name: 'Un regalo para Bruno' });
-  await expect(nota).toBeVisible();
-  const n = await nota.boundingBox();
-  expect(n.height).toBeLessThan(vp.height * 0.62);
-  await expect(nota.getByRole('group', { name: 'Elige qué regalarle' }).getByRole('button')).toHaveText(['Puf×2']);
-  await nota.getByRole('button', { name: /^Puf/ }).click();
-  await page.waitForTimeout(300);
-  await shot(page, info, '3-regalo');
-  await nota.getByRole('button', { name: 'Regalar puf a Bruno' }).click();
-  await expect(nota.getByText('Le has regalado: puf. Le llegará envuelto a su piso. Mañana podrás regalar otro.')).toBeVisible();
-  expect(mock.db.piso_inventario[BRUNO.id].puf).toBe(1);
-  expect(mock.db.piso_inventario[ANA.id].puf).toBe(1);
-  await nota.getByRole('button', { name: 'Cerrar la nota' }).click();
-  await expect(nota).toHaveCount(0);
-  const hecha = piso.getByRole('button', { name: 'Ya le has hecho tu regalo de hoy a Bruno; mañana, otro' });
-  await expect(hecha).toHaveClass(/is-hecho/);
-  await expect(hecha).toBeFocused();
-
-  // El post-it: la misma nota pequeña con el post-it de siempre; también se puede dejar un dibujo
-  await postit.click();
-  const np = piso.getByRole('dialog', { name: 'Un post-it para Bruno' });
-  await expect(np).toBeVisible();
-  await expect(np.getByRole('button', { name: 'O déjale un dibujo' })).toBeVisible();
-  await np.getByLabel('Tu post-it para Bruno').fill('¡Qué estantería más bonita! Te dejo un puf para leer.');
-  await page.waitForTimeout(300);
-  await shot(page, info, '4-postit');
-  await np.getByRole('button', { name: 'Dejar el post-it' }).click();
-  await expect(np.getByText(/Post-it enviado/)).toBeVisible();
-  expect(tablon.nota?.p_texto ?? tablon.nota?.texto ?? JSON.stringify(tablon.nota)).toContain('estantería');
-  await page.waitForTimeout(300);
-  await shot(page, info, '5-postit-enviado');
-  // Escape cierra la nota y no saca del piso
-  await page.keyboard.press('Escape');
-  await expect(np).toHaveCount(0);
-  await expect(piso.locator('.plab-stage[data-ready]')).toBeVisible();
 
   // Su estantería: sin libros compartidos, una nota que lo dice
   // Se busca en pantalla un punto que dé en la estantería (la de su sala se ve a la derecha)

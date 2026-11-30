@@ -57,7 +57,7 @@ test('en el piso de un vecino: libro de visitas y regalo', async ({ page }, info
   // 1.155: la visita es en 3D, sin los «me gusta» por mueble de la vista isométrica
   await expect(page.locator('.ed-visita3d .plab-stage[data-ready]')).toBeVisible({ timeout: 30000 });
   await expect(bruno.getByRole('button', { name: /^Me gusta/ })).toHaveCount(0);
-  // 1.164: sin pestañas; el libro de visitas (sin la migración del tablón) y el regalo están junto a la puerta
+  // 1.164: sin pestañas; 1.182: el libro de visitas (sin la migración del tablón) y el regalo, en la barra de abajo
   await expect(bruno.getByRole('tablist')).toHaveCount(0);
 
   // Libro de visitas: una frase cerrada
@@ -76,7 +76,7 @@ test('en el piso de un vecino: libro de visitas y regalo', async ({ page }, info
   await expect(bruno.getByRole('group', { name: 'Elige qué regalarle' }).getByRole('button')).toHaveText(['Puf×2']);
   await bruno.getByRole('button', { name: 'Puf (tienes 2 libres)' }).click();
   await shot(page, info, 'v171-regalar');
-  await bruno.getByRole('button', { name: 'Regalar puf a Bruno' }).click();
+  await bruno.getByRole('button', { name: 'Envolverlo y dejárselo' }).click();
   await expect(bruno.getByText('Le has regalado: puf. Le llegará envuelto a su piso. Mañana podrás regalar otro.')).toBeVisible();
   await expect(bruno.getByRole('group', { name: 'Elige qué regalarle' })).toHaveCount(0);
   expect(mock.db.piso_inventario[BRUNO.id].puf).toBe(1);
@@ -140,7 +140,7 @@ test('sin la migración de vecinos: el piso del vecino solo se mira', async ({ p
   await expect(bruno.locator('.ed-sellos')).toHaveCount(0);
   await expect(bruno.getByRole('tablist', { name: 'Qué hacer' })).toHaveCount(0);
   await expect(bruno.getByRole('button', { name: /^Me gusta/ })).toHaveCount(0);
-  // 1.164: ni caja de regalo ni post-it
-  await expect(bruno.locator('.ed-visita3d__obj')).toHaveCount(0);
+  // 1.164: ni caja de regalo ni post-it; 1.182: ni la barra de abajo
+  await expect(bruno.locator('.ed-visita3d__obj, .vh-barra')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

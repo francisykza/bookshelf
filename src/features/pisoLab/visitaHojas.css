@@ -1,0 +1,654 @@
+/* 1.182 · La visita con el regalo y la nota como opciones de verdad (VisitaPiso.jsx, RegaloVisita.jsx y el aspecto «visita» de
+   TablonVisita.jsx y Dibujar.jsx). Papel punteado, tinta marrón, corcho y un solo botón verde por hoja: la maqueta aprobada
+   (qa-report/visita-propuesta/). */
+.ed-visita3d {
+  --vh-tinta: #3b2a1f;
+  --vh-borde: #49372b;
+  --vh-suave: #6a5640;
+  --vh-papel: #fbf3df;
+  --vh-punto: rgb(227 207 166 / 0.55);
+  --vh-verde: #485a40;
+  --vh-corcho: #b07a4e;
+  --vh-sombra: rgb(48 37 31 / 0.35);
+}
+
+/* La barra de abajo: lo que puedes dejarle y su tablón */
+.vh-barra {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  display: flex;
+  gap: 8px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 8px max(8px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+  border-top: 2px solid var(--vh-borde);
+  background: #f3e6c8;
+  color: var(--vh-tinta);
+  font-family: var(--port-sans);
+}
+@media (min-width: 576px) {
+  .vh-barra {
+    bottom: 12px;
+    border: 2px solid var(--vh-borde);
+    box-shadow: 3px 3px 0 var(--vh-sombra);
+  }
+}
+.vh-op {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 6px 10px;
+  border: 2px solid var(--vh-borde);
+  background-color: var(--vh-papel);
+  background-image: radial-gradient(var(--vh-punto) 1px, transparent 1.2px);
+  background-size: 6px 6px;
+  box-shadow: 2px 2px 0 var(--vh-sombra);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  --port-icon-accent: #a8432f;
+}
+.vh-op > svg {
+  flex: none;
+}
+.vh-op > span {
+  min-width: 0;
+}
+.vh-op b {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.vh-op small {
+  display: block;
+  overflow: hidden;
+  color: var(--vh-suave);
+  font-size: 11.5px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vh-op:active {
+  translate: 1px 1px;
+  box-shadow: 1px 1px 0 var(--vh-sombra);
+}
+.vh-op.is-hecho {
+  background-color: #e7dcc0;
+  background-image: none;
+  box-shadow: none;
+  --port-icon-accent: #3f6b3a;
+}
+.vh-op.is-hecho b {
+  color: #3f6b3a;
+}
+.vh-tablon {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 56px;
+  min-height: 58px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  --port-icon-accent: #a8432f;
+}
+.vh-op:focus-visible,
+.vh-tablon:focus-visible {
+  outline: 3px solid #b98b2f;
+  outline-offset: 2px;
+}
+
+/* La hoja: papel desde abajo, con un velo sobre la habitación que la cierra al tocarlo */
+.vh-velo {
+  position: absolute;
+  inset: 0;
+  z-index: 29;
+  background: rgb(30 20 14 / 0.35);
+}
+.ed-visita3d__nota.vh-hoja {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  max-width: 560px;
+  max-height: 78%;
+  padding: 10px 14px 0;
+  border: 0;
+  border-top: 2px solid var(--vh-borde);
+  border-image: none;
+  background-color: var(--vh-papel);
+  background-image: radial-gradient(var(--vh-punto) 1px, transparent 1.2px);
+  background-size: 6px 6px;
+  box-shadow: 0 -3px 0 rgb(48 37 31 / 0.25);
+  color: var(--vh-tinta);
+  font: 400 14px/1.4 var(--port-sans);
+  image-rendering: auto;
+}
+@media (min-width: 576px) {
+  .ed-visita3d__nota.vh-hoja {
+    bottom: 12px;
+    border: 2px solid var(--vh-borde);
+    box-shadow: 3px 3px 0 var(--vh-sombra);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ed-visita3d__nota.vh-hoja {
+    animation: vh-sube 0.2s ease-out;
+  }
+  .vh-velo {
+    animation: vh-aparece 0.2s ease-out;
+  }
+}
+@keyframes vh-sube {
+  from {
+    translate: 0 24px;
+    opacity: 0;
+  }
+}
+@keyframes vh-aparece {
+  from {
+    opacity: 0;
+  }
+}
+.vh-hoja > header {
+  padding: 0;
+}
+.vh-hoja h3 {
+  color: var(--vh-tinta);
+}
+.vh-hoja .ed-visita3d__cerrar {
+  color: var(--vh-tinta);
+}
+.vh-hoja .ed-visita3d__notacuerpo {
+  padding: 0 0 calc(14px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Escribir / Dibujar */
+.vh-pestanas {
+  display: flex;
+  gap: 6px;
+  margin: 2px 0 10px;
+  border-bottom: 2px solid var(--vh-borde);
+}
+.vh-pestanas [role='tab'] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-bottom: -2px;
+  padding: 4px 14px 2px;
+  border: 2px solid var(--vh-borde);
+  border-bottom: 0;
+  background: #e9dcbd;
+  color: var(--vh-tinta);
+  font: 400 14px/1 var(--port-sans);
+  cursor: pointer;
+  --port-icon-accent: #a8432f;
+}
+.vh-pestanas [role='tab'][aria-selected='true'] {
+  background: var(--vh-papel);
+  font-weight: 600;
+}
+.vh-pestanas [role='tab']:focus-visible {
+  outline: 3px solid #b98b2f;
+  outline-offset: -5px;
+}
+.vh-pestanas svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Lo común a las tres hojas */
+.vh-form,
+.vh-regalo {
+  display: flex;
+  flex-direction: column;
+}
+.vh-ayuda {
+  margin: 0 0 10px;
+  color: var(--vh-suave);
+  font-size: 13px;
+}
+.vh-aviso,
+.vh-error,
+.vh-vacio {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+}
+.vh-error {
+  color: #8a2f22;
+}
+.vh-boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  margin-top: 12px;
+  border: 2px solid #2f3a28;
+  background: var(--vh-verde);
+  box-shadow: 2px 3px 0 var(--vh-sombra);
+  color: #f6efdc;
+  font: 600 16px/1.1 var(--port-sans);
+  cursor: pointer;
+  --port-icon-accent: #e0a08c;
+}
+.vh-boton:active:not(:disabled) {
+  translate: 1px 1px;
+  box-shadow: 1px 2px 0 var(--vh-sombra);
+}
+.vh-boton:disabled {
+  border-color: #8a7d68;
+  background: #b9b09c;
+  box-shadow: none;
+  color: #f4eedf;
+  cursor: default;
+}
+.vh-boton:focus-visible {
+  outline: 3px solid #b98b2f;
+  outline-offset: 2px;
+}
+.vh-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.vh-check input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: #3f6b3a;
+}
+
+/* El corcho donde se clava lo que escribes o dibujas */
+.vh-corcho {
+  display: grid;
+  place-items: center;
+  padding: 16px 10px 12px;
+  border: 2px solid var(--vh-borde);
+  background-color: var(--vh-corcho);
+  background-image: radial-gradient(rgb(255 230 190 / 0.18) 1px, transparent 1.4px);
+  background-size: 5px 5px;
+}
+.vh-chincheta {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--vh-borde);
+  background: #a8432f;
+  box-shadow: 1px 2px 0 rgb(0 0 0 / 0.3);
+  translate: -50% 0;
+}
+
+/* El post-it: se escribe en él; la letra se encoge al llenarlo */
+.vh-postit {
+  --lh: 32px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(240px, 100%);
+  height: 206px;
+  padding: 18px 14px 8px;
+  background-color: var(--papel);
+  background-image: repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px), rgb(80 60 40 / 0.13) calc(var(--lh) - 1px) var(--lh));
+  background-position: 0 18px;
+  box-shadow: 3px 4px 0 var(--vh-sombra);
+  rotate: -1.6deg;
+  cursor: text;
+}
+.vh-postit[data-letra='media'] {
+  --lh: 26px;
+}
+.vh-postit[data-letra='chica'] {
+  --lh: 22px;
+}
+.vh-postit textarea {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: #2f2a25;
+  font: 600 calc(var(--lh) * 0.78) / var(--lh) var(--font-hand, 'Caveat', cursive);
+  resize: none;
+}
+.vh-postit textarea::placeholder {
+  color: rgb(47 42 37 / 0.45);
+}
+.vh-postit:focus-within {
+  outline: 3px solid #f3e4bd;
+  outline-offset: 3px;
+}
+.vh-postit small {
+  align-self: flex-end;
+  color: var(--vh-suave);
+  font-size: 12px;
+}
+
+/* Los colores del papel */
+.vh-colores {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 4px;
+  padding: 0;
+  border: 0;
+}
+.vh-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.vh-colores > span {
+  min-width: 52px;
+  color: var(--vh-suave);
+  font-size: 13px;
+}
+.vh-colores label {
+  position: relative;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  cursor: pointer;
+}
+.vh-colores input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.vh-colores i {
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--vh-borde);
+  background: var(--c);
+  box-shadow: 2px 2px 0 rgb(48 37 31 / 0.3);
+  transition: translate 0.12s;
+}
+.vh-colores input:checked + i {
+  outline: 2px solid var(--vh-tinta);
+  outline-offset: 2px;
+  translate: 0 -3px;
+}
+.vh-colores input:focus-visible + i {
+  outline: 3px solid #b98b2f;
+  outline-offset: 2px;
+}
+
+/* El dibujo: la hoja clavada, los lápices y la forma */
+.vh-lamina__lienzo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+.vh-lamina {
+  position: relative;
+  width: min(220px, 100%);
+  aspect-ratio: 1;
+  background: #fffaf0;
+  box-shadow: 3px 4px 0 var(--vh-sombra);
+}
+.vh-corcho .vh-lamina[data-forma='recortada'] {
+  outline: 2px dashed rgb(255 250 240 / 0.9);
+  outline-offset: 4px;
+}
+.vh-util {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  margin-top: 12px;
+}
+.vh-lapices {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 2px;
+}
+.vh-lapiz {
+  position: relative;
+  width: 30px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.vh-lapiz::before {
+  position: absolute;
+  bottom: 0;
+  left: 6px;
+  width: 18px;
+  height: 36px;
+  border: 2px solid var(--vh-borde);
+  background: var(--c);
+  content: '';
+}
+.vh-lapiz::after {
+  position: absolute;
+  bottom: 34px;
+  left: 4px;
+  width: 22px;
+  height: 12px;
+  background: linear-gradient(var(--c) 0 30%, #e7c99a 30%);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  content: '';
+}
+.vh-lapiz[aria-pressed='true']::before,
+.vh-lapiz[aria-pressed='true']::after {
+  translate: 0 -8px;
+}
+.vh-lapiz:focus-visible {
+  outline: 3px solid #b98b2f;
+  outline-offset: 0;
+}
+.vh-herr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 56px;
+  min-height: 52px;
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: var(--vh-tinta);
+  font: 400 11.5px/1.1 var(--port-sans);
+  cursor: pointer;
+  --port-icon-accent: #a8432f;
+}
+.vh-herr:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.vh-herr:focus-visible {
+  outline: 3px solid #b98b2f;
+  outline-offset: 0;
+}
+.vh-forma {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+.vh-forma > span {
+  min-width: 52px;
+  color: var(--vh-suave);
+  font-size: 13px;
+}
+.vh-forma button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 76px;
+  min-height: 56px;
+  padding: 4px 8px;
+  border: 2px solid transparent;
+  background: none;
+  color: var(--vh-tinta);
+  font: 400 12px/1.1 var(--port-sans);
+  cursor: pointer;
+}
+.vh-forma button[aria-pressed='true'] {
+  border-color: var(--vh-borde);
+  background: #efe2c4;
+  font-weight: 600;
+}
+.vh-forma button:focus-visible {
+  outline: 3px solid #b98b2f;
+  outline-offset: 0;
+}
+
+/* Ya está: la marca verde y cuándo podrás otra */
+.vh-pegada,
+.vh-regalo--hecho {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0 4px;
+}
+.vh-pegada p,
+.vh-regalo--hecho p {
+  margin: 0;
+  font-size: 14px;
+}
+.vh-pegada__marca {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--vh-borde);
+  background: #e3ebd2;
+  color: #3f6b3a;
+  --port-icon-accent: #3f6b3a;
+}
+
+/* El regalo: tarjetas de papel de estraza y el elegido, envuelto */
+.vh-muebles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.vh-mueble {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 4px 8px;
+  border: 2px solid #7a5a36;
+  background-color: #d8bd8c;
+  background-image: repeating-linear-gradient(115deg, rgb(255 255 255 / 0.05) 0 3px, transparent 3px 7px);
+  box-shadow: 2px 2px 0 rgb(48 37 31 / 0.3);
+  color: var(--vh-tinta);
+  font: 400 13px/1.2 var(--port-sans);
+  cursor: pointer;
+}
+.vh-mueble img {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+.vh-mueble > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vh-mueble b {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font: 400 11px/1 var(--pp-title, ui-monospace, monospace);
+}
+.vh-mueble[aria-pressed='true'] {
+  border-color: var(--vh-borde);
+  outline: 3px solid #c69845;
+  background-color: #e6cf9f;
+}
+.vh-mueble:focus-visible {
+  outline: 3px solid #b98b2f;
+  outline-offset: 2px;
+}
+.vh-mueble.is-no {
+  opacity: 0.45;
+  box-shadow: none;
+  cursor: default;
+}
+.vh-envuelto {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 10px;
+  border: 2px dashed #7a5a36;
+  background: #f4e7c8;
+}
+.vh-envuelto p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.3;
+}
+.vh-caja {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+}
+.vh-caja svg {
+  width: 56px;
+  height: 56px;
+  image-rendering: pixelated;
+}
+.vh-envuelto:not(.is-listo) .vh-caja {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+.vh-caja--grande,
+.vh-caja--grande svg {
+  width: 64px;
+  height: 64px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Al elegirlo, la caja da un saltito: ya está envuelto */
+  .vh-envuelto.is-listo .vh-caja svg {
+    animation: vh-envolver 0.36s steps(3, end);
+  }
+}
+@keyframes vh-envolver {
+  50% {
+    translate: 0 -5px;
+  }
+}

@@ -12,13 +12,13 @@ import { PostItForm } from '../tablon/TablonVisita';
 import { loadVisit } from '../tablon/service';
 
 const firmaText = (id) => FIRMAS.find((f) => f.id === id)?.texto ?? '';
-const REGALABLES = new Set(['comun', 'poco-comun', 'raro']);
+export const REGALABLES = new Set(['comun', 'poco-comun', 'raro']);
 import { DAY_MS, lastGift, markGift } from './regaloDiario';
 
-const TODAY_GIFT = 'Ya has hecho tu regalo de hoy; mañana, otro.';
+export const TODAY_GIFT = 'Ya has hecho tu regalo de hoy; mañana, otro.';
 
 /** Lo que puedes regalar: hasta «raro», sin sagas, y solo si tienes más de una copia y alguna sin colocar. */
-function giftable(inventory, room) {
+export function giftable(inventory, room) {
   return CATALOG.filter((c) => !c.set && REGALABLES.has(c.rareza ?? 'comun'))
     .flatMap((c) => [null, ...Object.keys(acabadosDe(inventory, c.id))].map((acabado) => ({ c, acabado, owned: ownedCopies(inventory, c.id), n: freeCopies(inventory, room, c.id, acabado) })))
     .filter((x) => x.owned !== Infinity && x.owned > 1 && x.n > 0)
