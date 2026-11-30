@@ -469,6 +469,24 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
+- **Traspaso a la otra cuenta (30-11-2026, tras publicar la 1.179.0).** Francisco: «prepara lo que quede pendiente para que siga
+  la otra cuenta». Sustituye a los traspasos anteriores (el del 19-11, más abajo, ya está cumplido).
+  - **Dónde**: carpeta `BookShelf-piso-lab`, rama `1.90-escritorio-puerto`. HEAD = `origin/main` = producción, con la 1.179.0
+    (don Celestino da las misiones; libotown.es sirve `v1.179.0`) más el commit de este traspaso (solo documentos). Árbol limpio
+    (solo `.claude/`, que nunca se sube). **No hay migraciones sin aplicar.**
+  - **Nada a medias.** Lo siguiente lo elige Francisco; si no dice nada, proponerle por este orden (cada uno, con su visto bueno
+    a las evidencias antes de publicar):
+    1. **Las monedas tapan a Libo** (29-11-2026): «muy frecuentemente pulsas las monedas en lugar de a libo y da a error». Mirar
+       la zona de toque del `Monedero` en `LiboRincon.jsx` y qué error sale. Es un fallo que le molesta: el primero.
+    2. **Libo sin maullido**: «quites el sonido del gato, solo que suene algo cozy cuando lo presiones». Mandarle antes una
+       muestra del sonido nuevo (como se hizo con Lumina).
+    3. **Sonidos activados por defecto** (los efectos), sin sonar nada antes de la primera interacción.
+    4. **El correo de contacto** de las páginas legales, cuando él diga cuál; después, el bloque 3 de la Play Store.
+  - **Sin verificar o que ya fallaban** (no son de la 1.179): tres Vitest que dependen de la fecha de hoy (`loDeHoy`,
+    `casino.rls` y `cafe-libreria.rls`; fallan igual en la 1.178); las 23 e2e antiguas de SPEC §157.9; en WebKit, las negritas
+    de «Lo de hoy»; nada de la 1.179 se ha probado en un móvil real.
+  - **Don Celestino, decisiones que no se deshacen** (en CLAUDE.md): sus imágenes se recortan de su material; **Libo es el único
+    personaje fijo** en tu piso; Celestino solo se asoma por el borde izquierdo cuando tiene algo que decir.
 - **Las misiones con don Celestino** (plan aprobado el 30-11-2026, «Sí, así»): **hecho en la 1.179.0** (SPEC §179) y **publicado**
   el 30-11-2026 («Sí, publicar», sin migración); se asoma en tu piso por el borde izquierdo, Libo es el único fijo.
 - **Moverse con el dedo y tu habitación libre** (Francisco, 30-11-2026): **hecho en la 1.178.0** (SPEC §178) y **publicado**
@@ -480,9 +498,9 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
      o el maullido sintetizado, `src/features/libo/maullido.js`). Proponerle el sonido nuevo (muestra) antes de cambiarlo.
   3. **Las monedas tapan a Libo**: «muy frecuentemente pulsas las monedas en lugar de a libo y da a error». Revisar la zona de
      toque de la moneda del saldo junto a su pata (`Monedero`, `LiboRincon.jsx`) y qué error sale al tocarla.
-  4. ~~Dos miniaturas más~~: **hechas en la 1.172** (la casa victoriana y el barco en botella, en cola; sin commit todavía).
+  4. ~~Dos miniaturas más~~: **hechas en la 1.172** (la casa victoriana y el barco en botella, en cola) y publicadas.
 
-- **Borrar la versión antigua de la app** (Francisco, 26-11-2026: «quiero que se borre la versión antigua de la aplicación porque
+- ~~Borrar la versión antigua de la app~~: **hecho y publicado en la 1.157.0** (bloques 1 y 2; lo de abajo es su historia) (Francisco, 26-11-2026: «quiero que se borre la versión antigua de la aplicación porque
   sigue saliendo cuando la gente se mete en la web para instalar la app»). Para después del commit y la publicación de la 1.151 a
   la 1.155. **Antes de borrar nada**: investigar qué es exactamente lo que sale (en libotown.es, al instalar) y enseñarle qué se
   quitaría, para que lo confirme.
@@ -543,7 +561,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 - **El correo de contacto de las páginas legales** (la 1.145.1 ya está publicada, 25-11-2026): cuando Francisco diga cuál (uno de
   `libotown.es`), sustituir `[correo de contacto pendiente]` en las cuatro páginas de `public/legal/` (y quitar su comentario de
   BORRADOR) y publicar. Después, el bloque 3 de la Play Store (moderación), cuando lo pida.
-- **Traspaso a la otra cuenta (19-11-2026): el obrador (vender comida), a mitad.** Francisco: «Lo que quede lo va a hacer la
+- **Traspaso a la otra cuenta (19-11-2026): el obrador (vender comida), a mitad.** **Ya cumplido** (el obrador se publicó en la
+  1.143.0 y la 1.144.0); queda solo como historia. Francisco: «Lo que quede lo va a hacer la
   otra cuenta, apunta lo que reste». Sustituye al traspaso del 14-11 (más abajo, solo como historia y por cómo se pegan las
   migraciones). Plan aprobado en `cafe-libreria.md` §18, con las decisiones de Francisco en §18.13 y en `CLAUDE.md`.
   - **Dónde**:
@@ -765,6 +784,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-11-30 · Traspaso a la otra cuenta tras la 1.179.0 (Claude, solo documentos)
+
+- Francisco: «prepara lo que quede pendiente para que siga la otra cuenta». Nuevo traspaso arriba de «Pendiente» (dónde está todo,
+  lo siguiente por orden, lo que falta verificar y las decisiones de don Celestino). Limpiado lo desfasado: el traspaso del 19-11
+  (cumplido), las dos miniaturas (publicadas) y borrar la versión antigua (hecho en la 1.157.0). Sin cambios en la app.
 
 ### 2026-11-30 · 1.179.0, don Celestino da las misiones (Claude)
 
