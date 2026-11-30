@@ -6,6 +6,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.181.0, don Celestino de visita** (SPEC §181; **publicada** el 30-11-2026, «Sí, publicar», en la rama y en `main`; sin
+  migración): entra andando por el suelo de tu piso, se para a decir lo suyo y se va andando de espaldas, en vez de asomarse tras un
+  poste. Evidencias en `qa-report/v1181-celestino-visita/`.
+
 - **1.180.0, todo lo que se toca suena** (SPEC §180; **publicada** el 30-11-2026, «Sí, publicar», en la rama y en `main`; sin
   migración): el toque de madera en todo control que no tenía sonido (un toque, un solo sonido), Libo con la kalimba en vez del
   gato y los efectos activados de entrada (sin ambiente ni música). Evidencias en `qa-report/v1180-toques/` y la kalimba en
@@ -501,7 +505,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
      amigos a utilizar las distintas herramientas que ofrece la app». Primero, un repaso de los recorridos (añadir un amigo, la
      llave, el telefonillo, Comunidad, el ordenador, el café, el almacén…) con lo que confunde en cada uno, y proponerle qué
      cambiar por orden.
-  2. **Don Celestino, en otro sitio de la pantalla**: «me gusta pero todavía le buscaría otro lugar en la pantalla para que
+  2. **Hecho y publicado en la 1.181.0** (eligió «De visita», la A de tres maquetas). **Don Celestino, en otro sitio de la pantalla**: «me gusta pero todavía le buscaría otro lugar en la pantalla para que
      tenerlo sea divertido pero ni sature ni quede poco orgánico». Sustituye a «se asoma por el borde izquierdo» (1.179) cuando
      él elija la propuesta; Libo sigue siendo el protagonista. Enseñarle opciones con capturas antes de cambiarlo.
   3. **La visita: el post-it y el regalo, opciones de verdad, y notas y dibujos con más mimo**: «cuando visitas a otra persona
@@ -806,6 +810,19 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-11-30 · 1.181.0, don Celestino de visita (Claude, publicada)
+
+- Francisco: «Vamos con lo de don Celestino en otro sitio» (el encargo del 30-11-2026 «para más tarde»). Se le enseñaron tres
+  maquetas sobre tu piso con sus poses tal cual (`qa-report/celestino-sitio/`, con vídeo): A, de visita (entra andando); B, tras
+  la barra de abajo; C, tras el cartel «Al edificio». **Eligió la A** (anotado en CLAUDE.md).
+- **Hecho** (SPEC §181): entra andando por el suelo desde la izquierda, se para con la pose del momento y su bocadillo, y se va
+  andando de espaldas; con movimiento reducido, sin andar. Mismos momentos y tocándole, sus encargos. Sin servidor ni migración.
+- Pruebas: `v1179-celestino` (adaptada, más una de movimiento reducido), `libo-avisos`, `v1158-libo-lo-de-hoy` y `v170-diarias` en
+  verde a 360 y 390; Vitest de `celestino` (9) en verde; build sin errores. Evidencias en `qa-report/v1181-celestino-visita/`. Sin
+  probar en móviles reales.
+- **Publicada**: Francisco vio las evidencias y dijo «Sí, publicar» (30-11-2026). Commit en `1.90-escritorio-puerto`, subido a la
+  rama y a `main` sin forzar; sin migración.
 
 ### 2026-11-30 · 1.180.0, todo lo que se toca suena (Claude, publicada)
 

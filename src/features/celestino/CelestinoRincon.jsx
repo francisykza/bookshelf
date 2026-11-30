@@ -6,6 +6,9 @@
 //   arriba (AvisoCelestino.jsx) no baja.
 // Tocándole mientras está, sus encargos. Con movimiento reducido aparece y se va sin deslizarse. Sin la migración de las misiones,
 // no sale.
+// 1.181 · «De visita» (Francisco, 30-11-2026: «le buscaría otro lugar en la pantalla para que tenerlo sea divertido pero ni sature
+// ni quede poco orgánico»; de tres maquetas eligió la A): ya no se asoma tras un poste; entra andando por el suelo de tu piso desde
+// la izquierda (su pose «camina»), se para con la pose del momento y su bocadillo, y se va andando de espaldas por donde vino.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { missionsOf, todayKey } from '../edificio/dailyMissions';
 import { oirMisiones } from '../edificio/misionesDia';
@@ -14,9 +17,11 @@ import { AVISO_MS, celestinoEnEsquina, textoDelAviso } from './aviso';
 import { poseCelestinoUrl, poseDelAviso, saludoDelAsomo } from './poses';
 import './encargos.css';
 
-/** Cuánto se queda asomado al saludar (ms) y cuánto tarda en irse. */
+/** Cuánto se queda parado al saludar (ms), cuánto tarda en llegar andando y cuánto en irse. */
 export const ASOMO_MS = 6500;
-const SALIDA_MS = 450;
+export const LLEGA_MS = 1300;
+export const VA_MS = 1100;
+const reducido = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CLAVE_ASOMO = 'bookshelf:celestino-asomo';
 
 const leerAsomo = () => {
@@ -44,22 +49,36 @@ export function CelestinoRincon({ onAbrir, cargar = loadArmario }) {
   const [armario, setArmario] = useState(() => (recordado?.dia === dia ? recordado.armario : undefined));
   // Lo que está diciendo ahora (null: no está a la vista)
   const [vista, setVista] = useState(null);
-  const [saliendo, setSaliendo] = useState(false);
+  // Por dónde va la visita: 'llega' (andando), 'esta' (parado, con su bocadillo) o 'va' (andando de vuelta)
+  const [fase, setFase] = useState(null);
+  const faseActual = useRef(null);
   const relojes = useRef([]);
 
   const asomarse = useCallback((v, ms) => {
     relojes.current.forEach(clearTimeout);
-    setSaliendo(false);
+    const cambia = (f) => {
+      faseActual.current = f;
+      setFase(f);
+    };
+    // Si ya está aquí parado (otro aviso seguido), no vuelve a entrar: solo cambia lo que dice
+    const llega = reducido() || faseActual.current === 'esta' || faseActual.current === 'llega' ? 0 : LLEGA_MS;
+    const va = reducido() ? 160 : VA_MS;
     setVista({ ...v, id: Date.now() });
+    cambia(llega ? 'llega' : 'esta');
     relojes.current = [
-      setTimeout(() => setSaliendo(true), ms - SALIDA_MS),
+      ...(llega ? [setTimeout(() => cambia('esta'), llega)] : []),
+      setTimeout(() => cambia('va'), llega + ms),
       setTimeout(() => {
         setVista(null);
-        setSaliendo(false);
-      }, ms),
+        cambia(null);
+      }, llega + ms + va),
     ];
   }, []);
   useEffect(() => () => relojes.current.forEach(clearTimeout), []);
+  // Las poses de la visita, ya cargadas: al pararse no se queda un instante en blanco
+  useEffect(() => {
+    for (const p of ['camina', 'saluda', 'celebra', 'salta']) new Image().src = poseCelestinoUrl(p);
+  }, []);
 
   useEffect(() => {
     let vivo = true;
@@ -86,7 +105,7 @@ export function CelestinoRincon({ onAbrir, cargar = loadArmario }) {
     if (!pendientes || (leerAsomo() ?? '') >= dia) return undefined;
     const t = setTimeout(() => {
       apuntarAsomo(dia);
-      asomarse({ tipo: 'saludo', pose: 'asoma', texto: saludoDelAsomo({ quedan, total: misiones.length }) }, ASOMO_MS);
+      asomarse({ tipo: 'saludo', pose: 'saluda', texto: saludoDelAsomo({ quedan, total: misiones.length }) }, ASOMO_MS);
     }, 1200);
     return () => clearTimeout(t);
     // Solo al saberse por primera vez que hay pendientes
@@ -112,15 +131,19 @@ export function CelestinoRincon({ onAbrir, cargar = loadArmario }) {
     };
   }, [dia, asomarse]);
 
-  if (!armario || !vista) return null;
+  if (!armario || !vista || !fase) return null;
+  // Andando, su pose «camina» (de vuelta, de espaldas: la misma, mirando a la izquierda); parado, la del momento
+  const pose = fase === 'esta' ? vista.pose : 'camina';
   return (
-    <div className="cel-rincon" data-pose={vista.pose} data-tipo={vista.tipo} data-sale={saliendo || undefined}>
-      <p key={vista.id} className="cel-rincon__bocadillo" role="status" aria-live="polite">
-        {vista.titulo && <strong>{vista.titulo}</strong>}
-        <span>{vista.texto}</span>
-      </p>
+    <div className="cel-rincon" data-pose={vista.pose} data-tipo={vista.tipo} data-fase={fase} data-sale={fase === 'va' || undefined}>
+      {fase !== 'llega' && (
+        <p key={vista.id} className="cel-rincon__bocadillo" role="status" aria-live="polite">
+          {vista.titulo && <strong>{vista.titulo}</strong>}
+          <span>{vista.texto}</span>
+        </p>
+      )}
       <button type="button" className="cel-rincon__el" onClick={onAbrir} aria-label={quedan > 0 ? `Don Celestino: tus encargos de hoy (quedan ${quedan})` : 'Don Celestino: tus encargos de hoy (hechos los tres)'}>
-        <img key={vista.id} src={poseCelestinoUrl(vista.pose)} alt="" width={124} height={100} draggable={false} />
+        <img key={`${vista.id}-${pose}`} src={poseCelestinoUrl(pose)} data-pose={pose} alt="" width={124} height={100} draggable={false} />
       </button>
     </div>
   );

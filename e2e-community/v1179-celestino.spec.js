@@ -92,13 +92,13 @@ async function avisoQuieto(page) {
   await page.waitForTimeout(650);
 }
 
-/** Ya asomado del todo: entrado desde el borde y con su bocadillo opaco; y sus imágenes, cargadas. */
+/** Ya llegado del todo (1.181: entra andando y se para) y con su bocadillo opaco; y sus imágenes, cargadas. */
 async function asomado(page) {
   await page.waitForFunction(() => {
-    const el = document.querySelector('.cel-rincon__el');
+    const r = document.querySelector('.cel-rincon');
     const b = document.querySelector('.cel-rincon__bocadillo');
-    if (!el || !b) return false;
-    return getComputedStyle(el).translate.startsWith('0') && getComputedStyle(b).opacity === '1';
+    if (!r || !b) return false;
+    return r.dataset.fase === 'esta' && getComputedStyle(b).opacity === '1';
   });
   await page.waitForFunction(() => [...document.querySelectorAll('.cel-rincon img, .libo-rincon img')].every((i) => i.complete && i.naturalWidth > 0));
   await page.waitForTimeout(700);
@@ -122,12 +122,21 @@ test('los encargos de don Celestino: se asoma en tu piso, desde el Menú y desde
   const mock = await casa(page);
   const hoy = missionsOf(todayKey());
 
-  // 0 · Al entrar con los tres pendientes, se asoma tras su poste por el borde izquierdo (Libo, a lo suyo a la derecha)
+  // 0 · Al entrar con los tres pendientes, viene de visita (1.181): entra andando por el suelo desde la izquierda, se para y saluda
+  // (Libo, a lo suyo a la derecha)
   const asomo = page.locator('.cel-rincon');
   const el = page.getByRole('button', { name: 'Don Celestino: tus encargos de hoy (quedan 3)' });
   await expect(el).toBeVisible({ timeout: 15000 });
+  await expect(asomo).toHaveAttribute('data-fase', 'llega');
+  await expect(asomo.locator('img')).toHaveAttribute('data-pose', 'camina');
+  await page.waitForTimeout(650);
+  await shot(page, info, '00-llega-andando');
+  // Andando todavía no habla
+  await expect(asomo.locator('.cel-rincon__bocadillo')).toHaveCount(0);
+  await expect(asomo).toHaveAttribute('data-fase', 'esta');
+  await expect(asomo.locator('img')).toHaveAttribute('data-pose', 'saluda');
   await expect(asomo).toHaveAttribute('data-tipo', 'saludo');
-  await expect(asomo).toHaveAttribute('data-pose', 'asoma');
+  await expect(asomo).toHaveAttribute('data-pose', 'saluda');
   await expect(asomo.locator('.cel-rincon__bocadillo')).toContainText('Te he apuntado tres encargos para hoy. Tócame y te los enseño.');
   expect(await page.evaluate(() => localStorage.getItem('bookshelf:celestino-asomo'))).toBe(todayKey());
   await asomado(page);
@@ -194,6 +203,10 @@ test('los encargos de don Celestino: se asoma en tu piso, desde el Menú y desde
   expect(await bocadillo.evaluate((a) => getComputedStyle(a).pointerEvents)).toBe('none');
   await asomado(page);
   await shot(page, info, '04-se-asoma-encargo-hecho');
+  // Se va andando de espaldas por donde vino (la misma pose, mirando a la izquierda) y sin bocadillo que tocar
+  await expect(asomo).toHaveAttribute('data-fase', 'va', { timeout: 10000 });
+  await expect(asomo.locator('img')).toHaveAttribute('data-pose', 'camina');
+  expect(await asomo.locator('img').evaluate((i) => getComputedStyle(i).scale)).toBe('-1 1');
   await expect(asomo).toHaveCount(0, { timeout: 10000 });
 
   // 3 · Desde «Lo de hoy» de Libo, la fila de las misiones abre la misma hoja: la primera, con su sello de «Hecho»
@@ -255,4 +268,18 @@ test('los encargos de don Celestino: se asoma en tu piso, desde el Menú y desde
   await page.waitForTimeout(2500);
   await expect(asomo).toHaveCount(0);
   expect(errores).toEqual([]);
+});
+
+// 1.181 · Con movimiento reducido no anda: aparece ya parado, con su pose y su bocadillo, y se va sin andar
+test('con movimiento reducido, la visita de don Celestino aparece y se va sin andar', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await casa(page);
+  const visita = page.locator('.cel-rincon');
+  await expect(visita).toBeVisible({ timeout: 15000 });
+  await expect(visita).toHaveAttribute('data-fase', 'esta');
+  await expect(visita.locator('img')).toHaveAttribute('data-pose', 'saluda');
+  await expect(visita.locator('.cel-rincon__bocadillo')).toBeVisible();
+  expect(await visita.locator('.cel-rincon__el').evaluate((b) => getComputedStyle(b).animationName)).toBe('none');
+  await expect(visita).toHaveCount(0, { timeout: 12000 });
 });

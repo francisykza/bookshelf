@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.180.0 · 2026-11-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.181.0 · 2026-11-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -9861,3 +9861,23 @@ pendiente «sonidos activados por defecto». Sin servidor, cifras ni migración.
   sin «Activar sonido»), `fase1-audio`, `pixel-final`, `pixel-v4` y `v190-evidencias` (eligen la música en vez de «Activar
   sonido»), `libo` (graba la kalimba en `qa-report/libo/sonido-libo.wav`) y `v1170-lumina` (Libo, con la kalimba). Sin probar en
   móviles reales.
+
+## 181. Don Celestino, de visita (1.181.0)
+
+Francisco, 30-11-2026: «Don celestino me gusta pero todavía le buscaría otro lugar en la pantalla para que tenerlo sea divertido
+pero ni sature ni quede poco orgánico». Se le enseñaron tres maquetas sobre tu piso de verdad, con sus poses tal cual
+(`qa-report/celestino-sitio/`): A, entra andando de visita; B, se asoma tras la barra de abajo; C, se asoma tras el cartel «Al
+edificio». Eligió la A. Sin servidor, cifras ni migración.
+
+- **De visita** (`CelestinoRincon.jsx`, `encargos.css`): ya no se asoma tras un poste. Entra andando por el suelo de tu piso desde
+  el borde izquierdo (su pose «camina», con un saltito a cada zancada; 1,3 s), se para y habla con la pose del momento (saluda al
+  entrar con encargos; se alegra o salta con un encargo hecho) y su bocadillo, y se va andando de espaldas por donde vino (la misma
+  pose, mirando a la izquierda; 1,1 s). Andando no habla; de vuelta no se le puede tocar. Si llega otro aviso mientras está, no
+  vuelve a entrar: cambia lo que dice. Las poses de la visita se precargan para que al pararse no parpadee.
+- Mismos momentos que en la 1.179 (al entrar con encargos, una vez al día en el dispositivo, y al hacer uno), tocándole mientras
+  está se abren sus encargos, y Libo sigue siendo el único fijo.
+- Con movimiento reducido no anda: aparece parado con su pose y su bocadillo y se va sin andar.
+- Comprobación: `v1179-celestino` comprueba ahora la visita (entra con «camina» y sin bocadillo, se para con «saluda», se va de
+  espaldas con «camina» mirando a la izquierda) y una prueba nueva, con movimiento reducido, que aparece y se va sin andar. Pasan a
+  360 y 390, con `libo-avisos`, `v1158-libo-lo-de-hoy` y `v170-diarias`; Vitest de `celestino` (9) en verde. Evidencias en
+  `qa-report/v1181-celestino-visita/`. Sin probar en móviles reales.
