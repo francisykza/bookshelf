@@ -29,7 +29,8 @@ function Item({ item, onChoose }) {
     return (
       <li className="pp-menu__wide">
         <button type="button" className="pp-btn pp-menu__plaque" onClick={() => onChoose(item)}>
-          <PortIcon name={item.icon} />
+          {/* 1.179 · Una placa puede llevar un retrato (don Celestino) en lugar de un icono */}
+          {item.img ? <img className="pp-menu__retrato" src={item.img} alt="" width={40} height={32} draggable={false} /> : <PortIcon name={item.icon} />}
           <span>{item.name}</span>
         </button>
       </li>

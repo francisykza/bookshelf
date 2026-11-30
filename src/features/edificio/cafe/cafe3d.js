@@ -4376,124 +4376,135 @@ const VISTA_ENTRADA = { p: [62.45, 3.3, 1.6], m: [61.7, 0.5, 1.0] };
 /** Donde queda el libro dentro de la prensa (su esquina, como `LIBRO_BANCO`) y lo que sube su base sobre el banco. */
 const LIBRO_PRENSA = { x: PRENSA_TALLER.x - LIBRO_TALLER.ancho / 2, y: PRENSA_TALLER.y - LIBRO_TALLER.hondo / 2, z: 0.06 };
 /**
- * Don Celestino, hecho a mano y no con la figura de los clientes (Francisco, tras ver la 1.133: «que se vea mucho más único»):
- * calvo, con la herradura de pelo blanco, los tufos sobre las orejas y la visera verde de encuadernador; cejas pobladas, bigote de
- * morsa, gafas de media luna de latón por las que mira por encima y la nariz colorada; la camisa remangada con ligas negras, la
- * pajarita granate, el chaleco verde botella con la cadena del reloj, el mandil de cuero con remaches y su bolsillo (la plegadera
- * de hueso y un lápiz), pantalón de pana con el bajo vuelto y zapatos color sangre de toro. Un lápiz detrás de la oreja y la
- * espalda un poco cargada, de tantos años inclinado sobre el banco. Mismo marco que `actorBoxes`: el frente mira a +y.
+ * Don Celestino, hecho a mano y no con la figura de los clientes (Francisco, tras ver la 1.133: «que se vea mucho más único»).
+ * Desde la 1.179, igual que su dibujo (`libotown-marca/celestino.webp`; Francisco, 30-11-2026, «Sí, así»): el pelo blanco
+ * alborotado con la cinta verde, gafas enteras de alambre dorado, cejas y barba blancas con bigote, mejillas sonrosadas y la nariz
+ * colorada; camisa crema de manga larga con un brazalete marrón, pajarita granate, chaleco verde con tres botones dorados, el mandil
+ * marrón con su bolsillo y dos lápices, pantalón y zapatos marrones, y su libro verde con el corazón dorado bajo la mano. La espalda,
+ * un poco cargada, de tantos años inclinado sobre el banco. Mismo marco que `actorBoxes`: el frente mira a +y.
  */
 function celestinoKit(luz) {
   const s = kit();
   const b = (x0, y0, z0, x1, y1, z1, c) => pushBox(s, [x0, y0, z0, x1, y1, z1], c, { g: luz });
   const piel = PIELES[1].color;
-  const oreja = [222, 172, 134];
-  const canas = [238, 234, 226];
-  const canasS = [206, 200, 190];
-  const camisa = [238, 234, 222];
-  const puno = [222, 216, 198];
-  const chaleco = [46, 88, 66];
-  const chalecoD = [30, 62, 46];
-  const pana = [118, 88, 60];
-  const panaD = [92, 66, 44];
-  const zapato = [104, 36, 34];
-  const granate = [132, 34, 50];
-  const visera = [96, 170, 112];
-  const viseraD = [48, 108, 68];
-  const negro = [38, 32, 34];
-  const tinta = [44, 30, 26];
-  const cristal = [214, 228, 232];
-  const lapiz = [226, 182, 58];
-  const goma = [222, 140, 150];
-  // Zapatos con la puntera brillante, la pana con sus rayas y el bajo vuelto
+  const mano = [232, 186, 148];
+  const canas = [240, 232, 210];
+  const canasS = [214, 204, 180];
+  const camisa = [240, 230, 206];
+  const camisaS = [222, 208, 180];
+  const chaleco = [52, 110, 62];
+  const chalecoD = [36, 82, 46];
+  const marron = [132, 76, 44];
+  const marronD = [102, 56, 32];
+  const mandil = [150, 90, 52];
+  const mandilD = [118, 68, 38];
+  const zapato = [96, 56, 36];
+  const granate = [150, 36, 42];
+  const cinta = [56, 124, 70];
+  const cintaD = [40, 96, 52];
+  const tinta = [40, 28, 24];
+  const alambre = [176, 136, 70];
+  const cristal = [246, 222, 198];
+  const lapiz = [232, 186, 70];
+  const libro = [48, 104, 60];
+  const hojas = [244, 232, 204];
+  // Zapatos marrones y el pantalón, con el bajo vuelto
   for (const [x0, x1] of [
     [-0.2, -0.03],
     [0.03, 0.2],
   ]) {
     b(x0 - 0.01, -0.09, 0, x1 + 0.01, 0.15, 0.1, zapato);
-    b(x0, 0.15, 0.03, x1, 0.158, 0.08, [140, 58, 50]);
-    b(x0, -0.09, 0.1, x1, 0.09, 0.72, pana);
-    b(x0 - 0.008, -0.098, 0.1, x1 + 0.008, 0.098, 0.15, panaD);
-    for (const x of [x0 + 0.035, x0 + 0.08, x0 + 0.125]) b(x, 0.09, 0.16, x + 0.012, 0.096, 0.42, panaD);
+    b(x0, 0.15, 0.03, x1, 0.158, 0.08, [124, 76, 50]);
+    b(x0, -0.09, 0.1, x1, 0.09, 0.72, marron);
+    b(x0 - 0.008, -0.098, 0.1, x1 + 0.008, 0.098, 0.16, marronD);
   }
-  // La cintura, el chaleco verde botella (con algo de tripa por delante y la chepa por detrás)
-  b(-0.25, -0.13, 0.7, 0.25, 0.13, 0.86, pana);
+  // La cintura con su cinturón y la hebilla, el chaleco verde (con algo de tripa por delante y la chepa por detrás)
+  b(-0.25, -0.13, 0.7, 0.25, 0.13, 0.86, marron);
   b(-0.26, -0.14, 0.82, 0.26, 0.14, 1.4, chaleco);
   b(-0.2, 0.14, 0.86, 0.2, 0.172, 1.1, chaleco);
   b(-0.22, -0.172, 1.16, 0.22, -0.14, 1.38, chaleco);
-  // La camisa en el pico del chaleco, los botones de latón, el bolsillo del reloj y la cadena hasta el ojal
+  // La camisa en el pico del chaleco, los tres botones dorados y el bolsillo de abajo
   b(-0.075, 0.14, 1.27, 0.075, 0.152, 1.4, camisa);
   b(-0.04, 0.14, 1.17, 0.04, 0.152, 1.27, camisa);
-  for (const z of [0.95, 1.04]) b(-0.02, 0.172, z, 0.02, 0.186, z + 0.035, LATON_T);
-  b(-0.02, 0.152, 1.125, 0.02, 0.164, 1.16, LATON_T);
-  b(-0.2, 0.172, 1.03, -0.1, 0.18, 1.045, chalecoD);
-  b(-0.16, 0.174, 0.99, -0.09, 0.186, 1.003, LATON_T);
-  b(-0.09, 0.174, 0.978, -0.03, 0.186, 0.991, LATON_T);
-  // El mandil de cuero, de la cintura a las rodillas: la correa con su hebilla, el bolsillo con remaches, la plegadera y el lápiz
-  b(-0.265, -0.15, 0.86, 0.265, 0.19, 0.92, CUERO_D);
-  b(0.11, 0.19, 0.866, 0.165, 0.2, 0.914, LATON_T);
-  b(-0.22, 0.17, 0.4, 0.22, 0.2, 0.88, CUERO);
-  b(-0.222, 0.172, 0.4, 0.222, 0.202, 0.43, CUERO_D);
-  b(-0.16, 0.2, 0.55, 0.06, 0.212, 0.72, [104, 66, 40]);
-  b(-0.16, 0.2, 0.705, 0.06, 0.214, 0.72, CUERO_D);
-  for (const x of [-0.16, 0.035]) b(x, 0.212, 0.69, x + 0.025, 0.222, 0.715, LATON_T);
-  b(-0.13, 0.204, 0.64, -0.1, 0.216, 0.8, HUESO);
-  b(-0.06, 0.204, 0.64, -0.04, 0.216, 0.78, lapiz);
-  b(-0.06, 0.204, 0.78, -0.04, 0.216, 0.8, goma);
-  // Los brazos, un poco adelantados: camisa remangada, ligas negras, el puño vuelto, los antebrazos y las manos
-  for (const [x0, x1] of [
-    [-0.37, -0.26],
-    [0.26, 0.37],
+  for (const z of [0.93, 1.02, 1.11]) b(-0.022, 0.172, z, 0.022, 0.188, z + 0.04, LATON_T);
+  b(0.08, 0.172, 0.95, 0.2, 0.18, 0.975, chalecoD);
+  // El mandil marrón, de la cintura a las rodillas: el cinturón con su hebilla, el bolsillo y los dos lápices
+  b(-0.265, -0.15, 0.84, 0.265, 0.19, 0.9, marronD);
+  b(-0.04, 0.19, 0.846, 0.04, 0.2, 0.894, LATON_T);
+  b(-0.016, 0.2, 0.856, 0.016, 0.204, 0.884, marronD);
+  b(-0.22, 0.17, 0.4, 0.22, 0.2, 0.86, mandil);
+  b(-0.222, 0.172, 0.4, 0.222, 0.202, 0.43, mandilD);
+  b(-0.04, 0.2, 0.5, 0.16, 0.212, 0.7, mandilD);
+  b(-0.04, 0.2, 0.69, 0.16, 0.214, 0.705, [96, 54, 30]);
+  b(0.0, 0.204, 0.6, 0.022, 0.218, 0.78, lapiz);
+  b(0.05, 0.204, 0.62, 0.07, 0.218, 0.76, lapiz);
+  for (const x of [0.0, 0.05]) b(x, 0.204, 0.76 + (x ? 0 : 0.02), x + 0.02, 0.218, 0.78 + (x ? 0 : 0.02), [70, 56, 46]);
+  // Los brazos: manga larga crema hasta la muñeca, el brazalete marrón en la derecha y las manos
+  for (const [x0, x1, brazal] of [
+    [-0.37, -0.26, false],
+    [0.26, 0.37, true],
   ]) {
-    b(x0, -0.07, 1.04, x1, 0.13, 1.4, camisa);
-    b(x0 - 0.006, -0.076, 1.2, x1 + 0.006, 0.136, 1.245, negro);
-    b(x0 - 0.008, -0.078, 0.97, x1 + 0.008, 0.138, 1.05, puno);
-    b(x0 + 0.01, -0.05, 0.86, x1 - 0.01, 0.13, 0.97, piel);
-    b(x0 + 0.008, -0.04, 0.74, x1 - 0.008, 0.12, 0.86, oreja);
+    b(x0, -0.07, 0.86, x1, 0.13, 1.4, camisa);
+    b(x0 - 0.004, -0.074, 0.86, x1 + 0.004, 0.134, 0.9, camisaS);
+    if (brazal) b(x0 - 0.008, -0.078, 1.2, x1 + 0.008, 0.138, 1.245, marronD);
+    b(x0 + 0.008, -0.04, 0.74, x1 - 0.008, 0.12, 0.86, mano);
   }
+  // Su libro verde, bajo la mano izquierda, con el corazón dorado en la tapa y los cantos de las hojas
+  b(-0.44, -0.02, 0.68, -0.37, 0.26, 1.02, libro);
+  b(-0.432, 0.0, 0.7, -0.375, 0.26, 1.0, hojas);
+  b(-0.44, -0.02, 0.68, -0.37, 0.0, 1.02, [36, 80, 46]);
+  b(-0.446, 0.05, 0.71, -0.44, 0.23, 0.99, [196, 160, 92]);
+  b(-0.448, 0.1, 0.8, -0.444, 0.18, 0.9, libro);
+  b(-0.452, 0.12, 0.83, -0.446, 0.16, 0.87, LATON_T);
+  b(-0.452, 0.11, 0.85, -0.446, 0.17, 0.88, LATON_T);
   // El cuello de la camisa y la pajarita granate
   b(-0.1, -0.03, 1.38, 0.1, 0.15, 1.47, piel);
   b(-0.17, -0.1, 1.38, 0.17, 0.16, 1.455, camisa);
-  b(-0.11, 0.16, 1.37, -0.025, 0.178, 1.44, granate);
-  b(0.025, 0.16, 1.37, 0.11, 0.178, 1.44, granate);
-  b(-0.03, 0.16, 1.385, 0.03, 0.19, 1.43, [98, 22, 36]);
-  // La cabeza, adelantada: la calva, la herradura de canas, las orejas, los tufos y el lápiz detrás de la oreja
+  b(-0.13, 0.16, 1.34, -0.025, 0.19, 1.43, granate);
+  b(0.025, 0.16, 1.34, 0.13, 0.19, 1.43, granate);
+  b(-0.035, 0.16, 1.36, 0.035, 0.204, 1.415, [116, 26, 32]);
+  // La cabeza, adelantada: las orejas y el pelo blanco alborotado por arriba, a los lados y por detrás
   const y = 0.05;
   b(-0.24, -0.21 + y, 1.45, 0.24, 0.23 + y, 1.93, piel);
-  b(-0.27, -0.24 + y, 1.52, -0.24, 0.1 + y, 1.8, canas);
-  b(0.24, -0.24 + y, 1.52, 0.27, 0.1 + y, 1.8, canas);
-  b(-0.27, -0.24 + y, 1.52, 0.27, -0.21 + y, 1.8, canas);
-  b(-0.3, 0.0 + y, 1.6, -0.27, 0.08 + y, 1.72, oreja);
-  b(0.27, 0.0 + y, 1.6, 0.3, 0.08 + y, 1.72, oreja);
-  b(-0.31, -0.08 + y, 1.72, -0.26, 0.07 + y, 1.82, canas);
-  b(0.262, -0.08 + y, 1.75, 0.305, 0.07 + y, 1.82, canas);
-  b(0.268, -0.12 + y, 1.72, 0.3, 0.14 + y, 1.748, lapiz);
-  b(0.272, 0.14 + y, 1.724, 0.296, 0.175 + y, 1.744, [70, 56, 46]);
-  b(0.268, -0.15 + y, 1.72, 0.3, -0.12 + y, 1.748, goma);
-  // La visera verde: la cinta alrededor de la cabeza y el ala, en dos escalones hacia abajo, con el canto oscuro
-  b(-0.255, -0.225 + y, 1.78, 0.255, 0.235 + y, 1.835, viseraD);
-  b(-0.25, 0.235 + y, 1.8, 0.25, 0.33 + y, 1.83, visera);
-  b(-0.24, 0.33 + y, 1.775, 0.24, 0.405 + y, 1.805, visera);
-  b(-0.24, 0.405 + y, 1.768, 0.24, 0.415 + y, 1.8, viseraD);
-  // La cara: cejas pobladas (caídas por fuera), los ojos por encima de las gafas de media luna, mejillas, nariz y bigote de morsa
+  b(-0.3, 0.0 + y, 1.6, -0.27, 0.08 + y, 1.72, piel);
+  b(0.27, 0.0 + y, 1.6, 0.3, 0.08 + y, 1.72, piel);
+  b(-0.275, -0.25 + y, 1.55, -0.24, 0.1 + y, 1.9, canas);
+  b(0.24, -0.25 + y, 1.55, 0.275, 0.1 + y, 1.9, canas);
+  b(-0.275, -0.25 + y, 1.5, 0.275, -0.21 + y, 1.95, canas);
+  b(-0.27, -0.25 + y, 1.86, 0.27, 0.25 + y, 1.99, canas);
+  b(-0.2, 0.18 + y, 1.86, 0.2, 0.262 + y, 1.97, canas);
+  b(-0.29, -0.16 + y, 1.88, -0.2, 0.14 + y, 1.98, canasS);
+  b(0.2, -0.18 + y, 1.88, 0.29, 0.12 + y, 1.97, canasS);
+  b(-0.14, -0.06 + y, 1.98, 0.04, 0.16 + y, 2.04, canas);
+  b(0.06, -0.12 + y, 1.98, 0.2, 0.08 + y, 2.02, canasS);
+  b(-0.05, 0.08 + y, 2.02, 0.05, 0.2 + y, 2.06, canas);
+  [-0.25, -0.15, -0.04, 0.07, 0.17].forEach((x, i) => b(x, 0.2 + y, 1.855, x + 0.09, 0.295 + y, 1.925 + (i % 2 ? 0.035 : 0), i % 2 ? canasS : canas));
+  [-0.2, -0.06, 0.1].forEach((x, i) => b(x, 0.12 + y, 1.97, x + 0.11, 0.27 + y, 2.04 + (i === 1 ? 0.03 : 0), i === 1 ? canasS : canas));
+  for (const sx of [-1, 1]) {
+    b(sx > 0 ? 0.26 : -0.33, -0.12 + y, 1.82, sx > 0 ? 0.33 : -0.26, 0.1 + y, 1.94, canasS);
+    b(sx > 0 ? 0.27 : -0.31, -0.2 + y, 1.9, sx > 0 ? 0.31 : -0.27, 0.0 + y, 2.0, canas);
+  }
+  // La cinta verde alrededor de la frente, con su canto
+  b(-0.262, -0.232 + y, 1.8, 0.262, 0.266 + y, 1.865, cinta);
+  b(-0.263, -0.233 + y, 1.8, 0.263, 0.267 + y, 1.812, cintaD);
+  // La cara: cejas blancas, gafas enteras de alambre con los ojos dentro, mejillas, nariz colorada, bigote y barba blancos
   for (const sx of [-1, 1]) {
     const x = sx * 0.11;
-    b(x - 0.075, 0.22 + y, 1.72, x + 0.075, 0.268 + y, 1.765, canas);
-    b(sx > 0 ? x + 0.055 : x - 0.1, 0.22 + y, 1.695, sx > 0 ? x + 0.1 : x - 0.055, 0.264 + y, 1.725, canas);
-    b(x - 0.022, 0.23 + y, 1.665, x + 0.022, 0.245 + y, 1.705, tinta);
-    b(x - 0.08, 0.23 + y, 1.6, x + 0.08, 0.25 + y, 1.66, LATON_T);
-    b(x - 0.065, 0.23 + y, 1.61, x + 0.065, 0.256 + y, 1.65, cristal);
-    b(Math.min(sx * 0.19, sx * 0.245), 0.23 + y, 1.645, Math.max(sx * 0.19, sx * 0.245), 0.244 + y, 1.658, LATON_TD);
-    b(Math.min(sx * 0.24, sx * 0.252), 0.1 + y, 1.645, Math.max(sx * 0.24, sx * 0.252), 0.24 + y, 1.658, LATON_TD);
-    b(x - 0.035, 0.23 + y, 1.56, x + 0.035, 0.242 + y, 1.6, [232, 150, 130]);
+    b(x - 0.08, 0.22 + y, 1.74, x + 0.08, 0.27 + y, 1.785, canas);
+    b(x - 0.088, 0.23 + y, 1.595, x + 0.088, 0.248 + y, 1.73, alambre);
+    b(x - 0.072, 0.23 + y, 1.61, x + 0.072, 0.252 + y, 1.715, cristal);
+    b(x - 0.024, 0.23 + y, 1.645, x + 0.024, 0.258 + y, 1.695, tinta);
+    b(Math.min(sx * 0.198, sx * 0.245), 0.23 + y, 1.69, Math.max(sx * 0.198, sx * 0.245), 0.244 + y, 1.704, alambre);
+    b(Math.min(sx * 0.24, sx * 0.252), 0.1 + y, 1.69, Math.max(sx * 0.24, sx * 0.252), 0.24 + y, 1.704, alambre);
+    b(x - 0.035, 0.23 + y, 1.54, x + 0.045, 0.242 + y, 1.585, [236, 150, 140]);
+    b(sx > 0 ? 0.17 : -0.245, 0.15 + y, 1.45, sx > 0 ? 0.245 : -0.17, 0.262 + y, 1.62, canas);
   }
-  b(-0.03, 0.23 + y, 1.64, 0.03, 0.252 + y, 1.655, LATON_T);
-  b(-0.04, 0.23 + y, 1.555, 0.04, 0.29 + y, 1.635, [216, 140, 116]);
-  b(-0.02, 0.29 + y, 1.6, 0.005, 0.296 + y, 1.62, [238, 172, 150]);
-  b(-0.15, 0.23 + y, 1.5, 0.15, 0.285 + y, 1.562, canas);
-  b(-0.13, 0.23 + y, 1.49, 0.13, 0.27 + y, 1.5, canasS);
-  b(-0.175, 0.23 + y, 1.455, -0.11, 0.28 + y, 1.52, canas);
-  b(0.11, 0.23 + y, 1.455, 0.175, 0.28 + y, 1.52, canas);
+  b(-0.024, 0.23 + y, 1.66, 0.024, 0.252 + y, 1.676, alambre);
+  b(-0.042, 0.23 + y, 1.55, 0.042, 0.292 + y, 1.63, [228, 132, 116]);
+  b(-0.02, 0.292 + y, 1.595, 0.006, 0.298 + y, 1.615, [242, 168, 150]);
+  b(-0.15, 0.23 + y, 1.5, 0.15, 0.285 + y, 1.56, canas);
+  b(-0.19, 0.22 + y, 1.455, 0.19, 0.272 + y, 1.515, canas);
+  b(-0.12, 0.22 + y, 1.445, 0.12, 0.266 + y, 1.465, canasS);
   return s;
 }
 

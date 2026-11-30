@@ -6,6 +6,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.179.0, don Celestino da las misiones** (SPEC §179; **publicada** el 30-11-2026, «Sí, publicar», en la rama y en `main`;
+  sin migración): sus 22 poses recortadas de su hoja; «Los encargos de don Celestino», su hoja de papel con él al lado (los tres
+  encargos con su sello o «Ir», y las Plumas hacia la pieza), desde el Menú de tu piso y desde «Lo de hoy» de Libo; los avisos de
+  las misiones, con su pose; su 3D del taller, igual que su dibujo; y, tras ver la primera entrega, **se asoma en tu piso** por el
+  borde izquierdo cuando tiene algo que decir (Libo, el único fijo). Evidencias en `qa-report/v1179-celestino/`.
 - **1.178.0, donde toques vayas y tu habitación libre** (SPEC §178; **publicada** el 30-11-2026, «Me gusta, publicar»;
   sin migración): en el almacén, el casino y la sala de lectura un toque lleva justo ahí (rodeando los muebles; tocar un mueble
   lleva a su pie); en tu habitación, la vuelta entera, andar tocando el suelo y volver al sillón. Evidencias en
@@ -35,7 +40,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   momento en Decorar, lo colgado va en las cuatro paredes (Decorar quita la de delante al girar) y, en el almacén, el pie de las
   escaleras arreglado y los toques con el dedo que llevan por los pasillos. **Migración aplicada**:
   `supabase/migrations/20270107120000_paredes_de_delante.sql` (5.777 B, SHA-256 `6e95de4cc9d55fa699f3ca2e0a8e56382b90aba5eb5d2e113ec56b2c6b17e19e`); aplicada el 29-11-2026 (SQL Editor, Francisco pulsó «Run»; «Success»). Comprobada con la clave pública (`piso_valido` da 42501 al anónimo y una función inexistente PGRST202) y, en el SQL Editor, con una consulta de solo lectura: un cuadro en `frente` y otro en `der`, `true`; una pared `techo`, `false`. Evidencias en `qa-report/v1175-colores/`, `qa-report/v1175-paredes/` y `qa-report/v1175-almacen/`, enviadas al chat. **Sigue pendiente de este encargo** (CLAUDE.md, «Tras ver la 1.172»): **las misiones con don
-  Celestino**, a la espera de que Francisco guarde sus imágenes en `../libotown-marca/` (las pegó en el chat y no llegan como archivo).
+  Celestino**: sus imágenes ya están en `../libotown-marca/` (`celestino.webp` y `celestino-poses.webp`, 30-11-2026); hecho en la 1.179.0 (publicada el 30-11-2026).
 - **Publicada en producción: 1.171.0, la librería en miniatura por piezas, con las Plumas de las misiones** (29-11-2026; Francisco:
   «Sí, por piezas» y «Y si lo ligamos a las misiones…»; SPEC §171 y `docs/qa/miniatura-libreria.md`). Un adorno especial de
   «encima» que se monta en seis piezas; las misiones del día pasan a ser de toda la app (leer siempre y dos de siete), cada una
@@ -391,6 +396,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 | Versión | Qué | SPEC |
 | --- | --- | --- |
+| 1.179.0 | Don Celestino da las misiones: sus poses, su hoja de encargos, sus avisos y su 3D (publicada) | §179 |
 | 1.178.0 | Donde toques vayas (almacén, casino, sala de lectura) y tu habitación libre (publicada) | §178 |
 | 1.177.0 | La torre del dragón y el bar del sótano, en la cola de miniaturas (publicada; migración aplicada) | §177 |
 | 1.171.0 | La librería en miniatura, por piezas, y las Plumas de las misiones del día | §171 |
@@ -463,6 +469,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
+- **Las misiones con don Celestino** (plan aprobado el 30-11-2026, «Sí, así»): **hecho en la 1.179.0** (SPEC §179) y **publicado**
+  el 30-11-2026 («Sí, publicar», sin migración); se asoma en tu piso por el borde izquierdo, Libo es el único fijo.
 - **Moverse con el dedo y tu habitación libre** (Francisco, 30-11-2026): **hecho en la 1.178.0** (SPEC §178) y **publicado**
   el 30-11-2026 («Me gusta, publicar»).
 - **Encargos de Francisco del 29-11-2026 «para más tarde»** (después de la librería en miniatura, la 1.171):
@@ -757,6 +765,49 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-11-30 · 1.179.0, don Celestino da las misiones (Claude)
+
+- Francisco aprobó el plan («Sí, así»). **Hecho** (SPEC §179), sin servidor nuevo, cifras ni migración:
+  `scripts/celestino-poses.mjs` recorta sus **22** poses (la entrada anterior decía 24 por error) y su retrato a
+  `public/assets/celestino/`; `src/features/celestino/` (`poses.js`, `aviso.js`, `EncargosCelestino.jsx`, `AvisoCelestino.jsx`,
+  `encargos.css`); la hoja se abre desde el Menú de tu piso y desde la fila de las misiones de «Lo de hoy» (`PisoLabPanel.jsx`,
+  `ENCARGO_IR`, y rutas nuevas en `App.jsx`); el aviso de misión del edificio se quita (`EdificioPanel.jsx`): lo da él en toda
+  la app, y Libo sigue con las piezas y las cajas; `celestinoKit` (`cafe3d.js`) rehecho como su dibujo (tras la primera captura,
+  pelo alborotado y barba más corta para que se vea la pajarita).
+- Dos cosas que salieron al probar: la hoja se actualiza sola al contarse un encargo con ella abierta, y al volver con Atrás desde
+  «Ir» la tapaba la escena del piso (se monta antes en `#modal-root` con el mismo z-index): su capa va a 1001.
+- Pruebas: la e2e nueva `v1179-celestino` pasa a 360 y 390, con vídeos y capturas en `qa-report/v1179-celestino/`; Vitest de
+  `celestino` (7) en verde. `v1158-libo-lo-de-hoy` cambia una comprobación (la fila de misiones abre la hoja de Celestino).
+  Regresión a 360 y 390: `v1158`, `v170-diarias`, `libo-avisos`, `libo` (una recarga «sin cuenta» se cortó y pasó al repetirla),
+  `v1171-miniatura` y `v1172-caja` en verde; `v1133-cafe-taller` (nivel 3) a 390 en verde. Vitest de `libo` y `edificio`: tres
+  fallan **igual en la 1.178 publicada** (comprobado en una copia limpia de `d89269d`; dependen de la fecha de hoy):
+  `loDeHoy` (el resumen de las misiones), `casino.rls` (tope semanal) y `cafe-libreria.rls` (el reparto). Build sin errores;
+  oxlint sin errores en lo tocado. Sin probar en móviles reales.
+- Francisco vio la primera entrega: «pero me gustaria que don celestino apareciera fuer como libo». Le pregunté dónde y cómo y
+  eligió las dos recomendadas: en tu piso, en la esquina de abajo a la izquierda, y los avisos desde su esquina. **Hecho**
+  (`CelestinoRincon.jsx`; en `aviso.js`, `celestinoEnEsquina` para que el papelito de arriba no baje mientras está a la vista; en
+  `poses.js`, `poseDelRincon`). La e2e `v1179-celestino` lo prueba (su sitio frente a Libo, el papelito, tocarle, el aviso desde
+  la esquina y los tres hechos) a 360 y 390; Vitest de `celestino` (9) en verde.
+- Al verlo: «Me gusta el concepto, pero siento que así pierde importancia libo, y, se satura un poco la vista». Le propuse
+  opciones y eligió **«Que se asome»**: Libo es el único fijo; don Celestino sale por el borde izquierdo (pose «asoma», tras su
+  poste) solo al entrar en tu piso con encargos pendientes, una vez al día, y al contarse uno, unos segundos con su bocadillo, y se
+  va; tocándole mientras está, sus encargos. **Hecho**: `CelestinoRincon.jsx` ya no está fijo (fuera la esquina, el papelito con el
+  número y `poseDelRincon`; dentro `saludoDelAsomo` en `poses.js`); el simulador da por visto el asomo del día
+  (`bookshelf:celestino-asomo`, como el de Libo) y `v1179-celestino` lo quita para probarlo: se asoma al entrar y apunta el día,
+  tocarle abre sus encargos, al cerrar queda solo Libo, al hacer uno se asoma alegrándose y se va solo, y con los tres hechos no
+  sale. Pasa a 360 y 390; regresión (`v1158-libo-lo-de-hoy`, `libo-avisos`, `libo`, `v1171-miniatura`, `v1172-caja`,
+  `v1173-decorar3d`, `v1178-andar`), build y oxlint: en verde (49 de la regresión; oxlint sin errores en lo tocado).
+- **Publicada**: Francisco vio las evidencias del asomo y dijo «Sí, publicar» (30-11-2026). Commit en `1.90-escritorio-puerto`,
+  subido a la rama y a `main` sin forzar; sin migración.
+
+### 2026-11-30 · Las imágenes de don Celestino, guardadas (Claude, sin cambios en la app)
+
+- Francisco: «Te las pase por el chat guardalas tu». En el historial no había ninguna suya (solo las monedas de Libo y Olmo, el kit
+  de la tienda y capturas del café): se lo dije y las volvió a pegar. Guardadas tal cual, sin tocarlas (mismo SHA-256 que lo
+  recibido), en `../libotown-marca/celestino.webp` (1228 × 1281, de cuerpo entero con un libro) y
+  `../libotown-marca/celestino-poses.webp` (1536 × 1024, 24 poses). La hoja trae el cuadriculado del fondo pintado (no es
+  transparencia): al recortarla hay que quitarlo desde los bordes. Anotado en CLAUDE.md. Siguiente: el plan de las misiones con él.
 
 ### 2026-11-30 · 1.178.0, donde toques vayas y tu habitación libre (Claude)
 

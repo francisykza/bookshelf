@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.178.0 · 2026-11-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.179.0 · 2026-11-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -9756,3 +9756,54 @@ migración.
   al sentarte miras al frente, como siempre. Lo de siempre se sigue tocando igual (el libro, la estantería, el ordenador, el
   tablón, la puerta, la vitrina, la caja de la pieza). Con movimiento reducido, directo. También en la visita a un vecino.
 - Comprobación: la e2e nueva `v1178-andar` (almacén con sus dos plantas, el Gabinete y la estantería; casino desde el rellano; sala de lectura; tu habitación: la vuelta entera, andar, no quedarse mirando la pared y «Volver al sillón») pasa a 360 y 390 (8), con vídeo y capturas en `qa-report/v1178-andar/`; Vitest de `andarLibre` (6) en verde. Regresión a 360 y 390: `v1175-almacen` (ajustada), `v1176-gabinete`, `v199-almacen`, `v1107-casino3d`, `v1116-sala3d`, `v1172-miniaturas`, `v1172-caja`, `v1177-dragon-bar`, `tablon` y `v1892-camara-sillon` en verde; fallan solo los ya conocidos de antes: dos de `v186-tablon` (el sofá retirado y los 11 talleres) y tres de `v188-habitacion-real` (el número de muebles en Decorar, «Cuenta y copias» y «Volver a la experiencia anterior», retirada). Build sin errores; oxlint sin errores en lo tocado (queda el aviso de antes de `itemsOn`). Sin probar en móviles reales.
+
+## 179. Don Celestino da las misiones (1.179.0)
+
+Francisco, 29-11-2026 («las misiones, con apartado propio y reconocible: don Celestino, como Libo, es quien te da las misiones»)
+y, con sus imágenes guardadas en `../libotown-marca/`, el plan aprobado el 30-11-2026 («Sí, así»). Sin servidor nuevo, sin
+cambiar cifras y sin migración: las misiones, las Plumas y los premios son los de la 1.171.
+
+- **Sus poses** (`scripts/celestino-poses.mjs`, como las de Libo y Olmo): recorta las 22 poses de su hoja y su retrato de cuerpo
+  entero y los deja en `public/assets/celestino/` (las poses, en un lienzo común de 330 × 267, a la misma escala y apoyadas abajo;
+  el retrato, a 640 y 320 de alto). La hoja trae el cuadriculado del fondo pintado: se quita desde los bordes (lo claro y sin color
+  unido al borde) y en los huecos cerrados que tienen sus dos tonos; cada píxel que queda es el del original. Los adornos sueltos
+  (la «!», la «zZ», los corazones…) van con el cuerpo más cercano de su fila. Unos 380 KB en total.
+- **Cuál, según el momento** (`src/features/celestino/poses.js`): al abrir su hoja saluda (1,8 s) y vuelve a lo suyo: con su café
+  por la mañana (antes de las 11), leyendo si quedan encargos y dormido de noche (de 23 a 6); con los tres hechos, salta. En el
+  aviso, se alegra con cada encargo y salta con el último. Con movimiento reducido no saluda ni cambia solo.
+- **«Los encargos de don Celestino»** (`EncargosCelestino.jsx`, `encargos.css`): una hoja de papel de píxel sobre madera, de la
+  familia de «Lo de hoy» de Libo, con el verde de su chaleco: él al lado con su bocadillo, los tres encargos del día numerados
+  (qué y dónde) con su sello rojo de «Hecho» o un botón «Ir» que lleva a donde se hace, la línea del premio («Cada encargo, +10
+  Plumas. Con los tres, …» la prenda que toca o los 5 Libocoins; con los tres hechos, «El premio de los tres de hoy ya es tuyo.»)
+  y, abajo, las Plumas con la moneda de Olmo: «N de 90 Plumas» y nueve plumillas hacia la pieza siguiente (con todas las
+  miniaturas acabadas, las Plumas guardadas). Pregunta al servidor con `piso_mi_armario` al abrirse y **se actualiza sola** si se
+  cuenta un encargo con ella abierta. Sin la migración de las misiones, lo dice y no enseña lista.
+- **Desde dónde se abre**: el Menú de tu piso (grupo «Misiones del día», con su retrato en la placa) y la fila de las misiones de
+  «Lo de hoy» de Libo (antes llevaba al piso del edificio con la hoja «Hoy en tu piso», que se queda allí). Es una hoja encima de tu
+  piso: Atrás la cierra y, al volver con Atrás desde «Ir», vuelve a estar.
+- **«Ir»** (`ENCARGO_IR` en `PisoLabPanel.jsx`): apuntar una lectura → registrar; el café → el café; el casino → el casino; el
+  albarán → el almacén del hotel; el tablón → el tablón; visitar a otro lector → la Comunidad; cambiar algo del piso → Decorar;
+  cambiarte de ropa → el armario del piso del edificio. Rutas nuevas en `App.jsx` (`almacen-hotel`, `tablon`, `comunidad`,
+  `decorar`).
+- **Se asoma en tu piso** (`CelestinoRincon.jsx`). Francisco, tras ver la primera entrega: «me gustaria que don celestino
+  apareciera fuera como libo»; lo probamos fijo en la esquina de abajo a la izquierda y, al verlo, «siento que así pierde
+  importancia libo, y, se satura un poco la vista»: eligió «Que se asome». **Libo es el único fijo.** Don Celestino sale por el
+  borde izquierdo, sobre la barra, solo cuando tiene algo que decir, y se vuelve a ir deslizándose:
+  - al entrar en tu piso con encargos pendientes, **una vez al día** (en este dispositivo, `bookshelf:celestino-asomo`), tras su
+    poste (pose «asoma»): «Psst… Te he apuntado tres encargos para hoy. Tócame y te los enseño.» (o los que queden; 6,5 s);
+  - al contarse una misión: alegrándose (o saltando, con la última) con el bocadillo del aviso (4,8 s).
+  Tocándole mientras está, sus encargos. Solo en tu piso y sin hojas abiertas (como Libo); con los tres hechos no se asoma; sin
+  la migración de las misiones, no sale. Con movimiento reducido aparece y se va sin deslizarse.
+- **Los avisos de las misiones los da él** (`AvisoCelestino.jsx`, montado una vez en la app; **en tu piso, asomándose**: se
+  alegra o salta con su bocadillo, y arriba no baja nada): cuando el servidor cuenta una misión
+  de hoy, estés donde estés, baja arriba un papelito con su pose, el título («¡Encargo hecho!» o «¡Los tres encargos de hoy!») y
+  lo hecho con sus Plumas o el premio del día. No se toca ni tapa toques, se va solo (4,8 s) y no suena. Sustituye al aviso de
+  misión del panel del edificio; **Libo sigue con las piezas de la miniatura y las cajas**.
+- **Su 3D del taller, como su dibujo** (`celestinoKit` en `cafe3d.js`): el pelo blanco alborotado con la cinta verde, gafas
+  enteras de alambre dorado con los ojos dentro, cejas y barba blancas (corta, que deja ver la pajarita) con bigote, mejillas
+  sonrosadas y nariz colorada; camisa crema de manga larga con un brazalete marrón, pajarita granate, chaleco verde con tres
+  botones dorados, mandil marrón con bolsillo y dos lápices, cinturón con hebilla, pantalón y zapatos marrones, y su libro verde
+  con el corazón dorado bajo la mano. Mismo sitio y mismos gestos.
+- Comprobación: la e2e nueva `v1179-celestino` (el Menú, la hoja que saluda y vuelve a lo suyo, el aviso, «Lo de hoy», «Ir» a la
+  Comunidad y Atrás de vuelta a la hoja, cómo se asoma al entrar (y una sola vez al día) y al hacer un encargo, tocarle mientras está, los sellos al momento, los tres con su premio y la hoja al volver a abrirla) pasa a 360 y
+  390, con vídeo y capturas en `qa-report/v1179-celestino/`; Vitest de `celestino` (9) en verde. `v1158-libo-lo-de-hoy` cambia una comprobación (la fila de las misiones abre ahora la hoja de don Celestino). Regresión a 360 y 390: `v1158-libo-lo-de-hoy`, `v170-diarias`, `libo-avisos`, `libo`, `v1171-miniatura` y `v1172-caja` en verde (y, con el asomo, `v1173-decorar3d` y `v1178-andar`) (una recarga de `libo` «sin cuenta» se cortó una vez y pasó al repetirla), y `v1133-cafe-taller` (nivel 3) a 390 con el nuevo don Celestino. Vitest de `libo` y `edificio`: fallan tres que ya fallan igual en la 1.178 publicada (dependen de la fecha de hoy: el resumen de las misiones de «Lo de hoy», el tope semanal del casino y el reparto del café). Build sin errores. Sin probar en móviles reales.

@@ -43,6 +43,7 @@ import { InviteHandler } from './features/social/components/InviteHandler';
 import { LlaveHandler } from './features/edificio/LlaveHandler';
 import { AmigosSync } from './features/social/amigos/AmigosSync';
 import { MisionesSync } from './features/edificio/MisionesSync';
+import { AvisoCelestino } from './features/celestino/AvisoCelestino';
 import { LibraryProvider, useLibrary } from './state/useLibrary';
 
 // La comunidad se descarga solo al abrirla (SPEC §25.13)
@@ -248,6 +249,8 @@ function Sanctuary() {
       )}
       <AmigosSync />
       <MisionesSync />
+      {/* 1.179 · Don Celestino avisa de cada misión del día, estés donde estés */}
+      <AvisoCelestino />
       <PerfProfiler id="library">
       <ShelfView
         phase={phase}
@@ -385,6 +388,11 @@ function Sanctuary() {
               // 1.158 · Lo de hoy: el casino del sótano del hotel y tu piso del edificio, donde están las misiones del día
               else if (ir === 'casino') openPanel({ type: 'edificio', id: 'hotel', section: 'casino' });
               else if (ir === 'misiones' && libro) openPanel({ type: 'edificio', id: libro });
+              // 1.179 · El «Ir» de los encargos de don Celestino: el almacén del hotel, tu tablón, la Comunidad y Decorar
+              else if (ir === 'almacen-hotel') openPanel({ type: 'edificio', id: 'hotel', section: 'lonja' });
+              else if (ir === 'tablon') aqui('tablon');
+              else if (ir === 'comunidad') openPanel({ type: 'social' });
+              else if (ir === 'decorar') aqui('decorar');
               else if (ir === 'edificio') openPanel({ type: 'edificio' });
               else if (ir === 'resena' && libro) openPanel({ type: 'review', id: libro, tab: 'piso', select: panel.id });
               else if (ir === 'ficha' && libro) openPanel({ type: 'book', id: libro });

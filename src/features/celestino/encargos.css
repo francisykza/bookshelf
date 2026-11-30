@@ -1,0 +1,635 @@
+/* 1.179 · «Los encargos de don Celestino»: papel de píxel sobre madera, de la familia de «Lo de hoy» de Libo, con el verde de su
+   chaleco y el granate de su pajarita. Todo cabe a 360 px sin desplazarse; los toques, de 44 px como poco. */
+.panel.panel--port-sheet:has(.cel-encargos) {
+  border: 0;
+  border-radius: 0;
+  background: #3b2618;
+  padding: 4px;
+  clip-path: var(--cel-esquinas);
+}
+
+/* Siempre por encima de tu piso: al volver con Atrás desde «Ir», la hoja se monta en #modal-root antes que la escena del piso
+   y, con el mismo z-index, la escena la tapaba */
+.panel-veil:has(.cel-encargos) {
+  z-index: 1001;
+}
+
+.cel-encargos {
+  --cel-papel: #fbf3df;
+  --cel-raya: #e3cfa6;
+  --cel-tinta: #3b2618;
+  --cel-suave: #7a5a40;
+  --cel-verde: #3f6b3a;
+  --cel-verde-osc: #2f5230;
+  --cel-granate: #9c2f2a;
+  --cel-esquinas: polygon(
+    0 6px,
+    3px 6px,
+    3px 3px,
+    6px 3px,
+    6px 0,
+    calc(100% - 6px) 0,
+    calc(100% - 6px) 3px,
+    calc(100% - 3px) 3px,
+    calc(100% - 3px) 6px,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 3px) calc(100% - 6px),
+    calc(100% - 3px) calc(100% - 3px),
+    calc(100% - 6px) calc(100% - 3px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    6px calc(100% - 3px),
+    3px calc(100% - 3px),
+    3px calc(100% - 6px),
+    0 calc(100% - 6px)
+  );
+  --cel-esquinas-p: polygon(
+    0 4px,
+    2px 4px,
+    2px 2px,
+    4px 2px,
+    4px 0,
+    calc(100% - 4px) 0,
+    calc(100% - 4px) 2px,
+    calc(100% - 2px) 2px,
+    calc(100% - 2px) 4px,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 2px) calc(100% - 4px),
+    calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 4px) calc(100% - 2px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    4px calc(100% - 2px),
+    2px calc(100% - 2px),
+    2px calc(100% - 4px),
+    0 calc(100% - 4px)
+  );
+  display: flex;
+  flex-direction: column;
+  max-height: calc(90dvh - 12px);
+  padding: 10px 12px 12px;
+  overflow-y: auto;
+  background-color: var(--cel-papel);
+  background-image: radial-gradient(rgb(227 207 166 / 0.55) 1px, transparent 1.2px);
+  background-size: 6px 6px;
+  color: var(--cel-tinta);
+  font-family: var(--port-sans, system-ui, sans-serif);
+  clip-path: var(--cel-esquinas);
+}
+
+.panel.panel--port-sheet:has(.cel-encargos) {
+  --cel-esquinas: polygon(
+    0 6px,
+    3px 6px,
+    3px 3px,
+    6px 3px,
+    6px 0,
+    calc(100% - 6px) 0,
+    calc(100% - 6px) 3px,
+    calc(100% - 3px) 3px,
+    calc(100% - 3px) 6px,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 3px) calc(100% - 6px),
+    calc(100% - 3px) calc(100% - 3px),
+    calc(100% - 6px) calc(100% - 3px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    6px calc(100% - 3px),
+    3px calc(100% - 3px),
+    3px calc(100% - 6px),
+    0 calc(100% - 6px)
+  );
+}
+
+.cel-encargos__cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+}
+
+.cel-encargos__pestana {
+  margin: 0;
+  padding: 6px 10px 5px;
+  background: var(--cel-verde);
+  box-shadow: inset 0 -3px 0 var(--cel-verde-osc);
+  color: #fffaf0;
+  font: 13px/1.1 var(--pp-title, PuertoPixel, ui-monospace, monospace);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  clip-path: var(--cel-esquinas-p);
+}
+
+.cel-encargos__cerrar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -6px -6px -6px auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Él, a la izquierda, con su bocadillo */
+.cel-encargos__el {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  margin: 4px 0 2px;
+}
+
+.cel-encargos__pose {
+  flex: none;
+  width: 132px;
+  height: auto;
+  margin: -6px -10px -2px -14px;
+  image-rendering: pixelated;
+  animation: cel-respira 3.2s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
+.cel-encargos__bocadillo {
+  position: relative;
+  flex: 1;
+  margin: 0 0 22px;
+  padding: 9px 11px;
+  background: #fffaf0;
+  box-shadow:
+    inset 0 -3px 0 var(--cel-raya),
+    0 0 0 2px var(--cel-tinta);
+  font-size: 14px;
+  line-height: 1.35;
+  clip-path: var(--cel-esquinas-p);
+}
+
+.cel-encargos__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cel-encargo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 6px 2px;
+  border-top: 2px dashed var(--cel-raya);
+}
+
+.cel-encargo:first-child {
+  border-top: 0;
+}
+
+.cel-encargo__num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: #f3e6c8;
+  box-shadow: inset 0 -3px 0 var(--cel-raya);
+  color: var(--cel-suave);
+  font: 15px/1 var(--pp-title, PuertoPixel, ui-monospace, monospace);
+  clip-path: var(--cel-esquinas-p);
+}
+
+.cel-encargo__texto {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cel-encargo__texto strong {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.cel-encargo__texto small {
+  color: var(--cel-suave);
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.cel-encargo[data-hecha] .cel-encargo__texto strong {
+  color: var(--cel-suave);
+  text-decoration: line-through 2px rgb(122 90 64 / 0.55);
+}
+
+.cel-encargo__ir {
+  flex: none;
+  min-width: 56px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: var(--cel-verde);
+  box-shadow: inset 0 -4px 0 var(--cel-verde-osc);
+  color: #fffaf0;
+  font: 15px/1 var(--pp-title, PuertoPixel, ui-monospace, monospace);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  clip-path: var(--cel-esquinas-p);
+  touch-action: manipulation;
+}
+
+.cel-encargo__ir:active {
+  box-shadow: inset 0 -1px 0 var(--cel-verde-osc);
+  transform: translateY(2px);
+}
+
+/* El sello de «hecho», de tinta granate y algo torcido, como estampado a mano */
+.cel-encargo__sello {
+  flex: none;
+  padding: 5px 8px 4px;
+  border: 2px solid var(--cel-granate);
+  color: var(--cel-granate);
+  font: 13px/1 var(--pp-title, PuertoPixel, ui-monospace, monospace);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  transform: rotate(-8deg);
+  opacity: 0.88;
+  animation: cel-sello 260ms steps(3) both;
+}
+
+.cel-encargos__premio {
+  margin: 6px 0 8px;
+  color: var(--cel-suave);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.cel-encargos__premio strong {
+  color: var(--cel-tinta);
+}
+
+.cel-encargos__plumas {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: #f3e6c8;
+  box-shadow: inset 0 -3px 0 var(--cel-raya);
+  clip-path: var(--cel-esquinas-p);
+}
+
+.cel-encargos__plumas img {
+  flex: none;
+  image-rendering: pixelated;
+}
+
+.cel-encargos__plumas > span {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+}
+
+.cel-encargos__plumas strong {
+  font: 14px/1.1 var(--pp-title, PuertoPixel, ui-monospace, monospace);
+  letter-spacing: 0.5px;
+  font-weight: normal;
+}
+
+.cel-encargos__plumas small {
+  color: var(--cel-suave);
+  font-size: 12px;
+}
+
+.cel-plumillas {
+  display: flex;
+  gap: 3px;
+  margin-top: 2px;
+}
+
+.cel-plumillas i {
+  flex: 1;
+  height: 7px;
+  background: rgb(122 90 64 / 0.22);
+}
+
+.cel-plumillas i[data-llena] {
+  background: #c98a2b;
+  box-shadow: inset 0 -2px 0 #9a6520;
+}
+
+@keyframes cel-respira {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.012, 0.985);
+  }
+}
+
+@keyframes cel-sello {
+  from {
+    transform: rotate(-8deg) scale(1.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cel-encargos__pose,
+  .cel-encargo__sello {
+    animation: none;
+  }
+}
+
+/* 1.179 · Su aviso al contar una misión: un papelito arriba, con su pose, que se va solo. Los toques pasan a través */
+.cel-aviso {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 64px);
+  left: 50%;
+  z-index: 2147483000;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  width: min(calc(100% - 24px), 360px);
+  padding: 6px 12px 8px 4px;
+  background-color: #fbf3df;
+  background-image: radial-gradient(rgb(227 207 166 / 0.55) 1px, transparent 1.2px);
+  background-size: 6px 6px;
+  box-shadow:
+    inset 0 -3px 0 #e3cfa6,
+    inset 0 0 0 2px #3b2618;
+  color: #3b2618;
+  font-family: var(--port-sans, system-ui, sans-serif);
+  pointer-events: none;
+  transform: translateX(-50%);
+  clip-path: polygon(
+    0 4px,
+    2px 4px,
+    2px 2px,
+    4px 2px,
+    4px 0,
+    calc(100% - 4px) 0,
+    calc(100% - 4px) 2px,
+    calc(100% - 2px) 2px,
+    calc(100% - 2px) 4px,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 2px) calc(100% - 4px),
+    calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 4px) calc(100% - 2px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    4px calc(100% - 2px),
+    2px calc(100% - 2px),
+    2px calc(100% - 4px),
+    0 calc(100% - 4px)
+  );
+  animation: cel-aviso 4.8s steps(1) both;
+}
+
+.cel-aviso__pose {
+  flex: none;
+  width: 74px;
+  height: auto;
+  margin: -4px -4px -6px 0;
+  image-rendering: pixelated;
+  animation: cel-brinco 600ms steps(4) 1;
+  transform-origin: 50% 100%;
+}
+
+.cel-aviso p {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+}
+
+.cel-aviso strong {
+  color: #3f6b3a;
+  font: 13px/1.15 var(--pp-title, PuertoPixel, ui-monospace, monospace);
+  font-weight: normal;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.cel-aviso span {
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.cel-aviso small {
+  color: #7a5a40;
+  font-size: 11px;
+  font-style: italic;
+}
+
+/* Baja a escalones de píxel, se queda y se va del mismo modo */
+@keyframes cel-aviso {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+  4% {
+    opacity: 1;
+    transform: translate(-50%, -6px);
+  }
+  8%,
+  92% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  96% {
+    opacity: 1;
+    transform: translate(-50%, -6px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+}
+
+@keyframes cel-brinco {
+  25% {
+    transform: translateY(-6px);
+  }
+  50% {
+    transform: translateY(0);
+  }
+  75% {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cel-aviso,
+  .cel-aviso__pose {
+    animation: none;
+  }
+}
+
+/* 1.179 · Don Celestino se asoma en tu piso (CelestinoRincon.jsx): Libo es el único fijo; él sale por el borde izquierdo, sobre la
+   barra, solo cuando tiene algo que decir, y se vuelve a ir. El botón es lo que ocupa él (64 × 88, más que los 44 px de toque); su
+   lienzo, más ancho, sobresale sin tapar toques. Con «asoma», el poste del dibujo queda justo en el borde de la pantalla. */
+.cel-rincon {
+  position: absolute;
+  z-index: 5;
+  left: env(safe-area-inset-left);
+  bottom: calc(100% - 3px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.cel-rincon__el {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 64px;
+  height: 88px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  animation: cel-entra 420ms steps(6) both;
+}
+
+.cel-rincon[data-sale] .cel-rincon__el {
+  animation: cel-sale 420ms steps(6) both;
+  pointer-events: none;
+}
+
+.cel-rincon__el img {
+  flex: none;
+  width: 124px;
+  height: 100px;
+  object-fit: contain;
+  object-position: bottom;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 2px 0 rgb(48 37 31 / 0.35));
+  pointer-events: none;
+  user-select: none;
+}
+
+.cel-rincon[data-tipo='aviso'] .cel-rincon__el img {
+  animation: cel-brinco 600ms steps(4) 420ms 1;
+}
+
+.cel-rincon__el:focus-visible {
+  outline: 3px solid #f2c46d;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.cel-rincon__el:active img {
+  translate: 0 1px;
+  animation: none;
+}
+
+/* Su bocadillo: sale de él hacia arriba en cuanto se ha asomado y se va con él; no tapa toques */
+.cel-rincon__bocadillo {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 8px;
+  display: grid;
+  gap: 2px;
+  width: min(250px, calc(100vw - 130px));
+  margin: 0;
+  padding: 8px 10px 9px;
+  border: 2px solid #49372b;
+  background-color: #fbf3df;
+  background-image: radial-gradient(rgb(227 207 166 / 0.55) 1px, transparent 1.2px);
+  background-size: 6px 6px;
+  box-shadow: 2px 2px 0 rgb(48 37 31 / 0.3);
+  color: #3b2a1f;
+  animation: cel-dice 200ms steps(2) 360ms both;
+  pointer-events: none;
+}
+
+.cel-rincon[data-sale] .cel-rincon__bocadillo {
+  animation: cel-calla 160ms steps(2) both;
+}
+
+.cel-rincon__bocadillo::after {
+  position: absolute;
+  bottom: -9px;
+  left: 26px;
+  width: 14px;
+  height: 9px;
+  background: #49372b;
+  clip-path: polygon(0 0, 100% 0, 30% 100%);
+  content: '';
+}
+
+.cel-rincon__bocadillo strong {
+  color: #3f6b3a;
+  font: 12px/1.15 var(--pp-title, PuertoPixel, ui-monospace, monospace);
+  font-weight: normal;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.cel-rincon__bocadillo span {
+  font-family: var(--port-sans, system-ui, sans-serif);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+@keyframes cel-entra {
+  from {
+    translate: -110px 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+@keyframes cel-sale {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: -110px 0;
+  }
+}
+
+@keyframes cel-dice {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes cel-calla {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Con movimiento reducido, aparece y se va sin deslizarse */
+@media (prefers-reduced-motion: reduce) {
+  .cel-rincon__el,
+  .cel-rincon[data-sale] .cel-rincon__el,
+  .cel-rincon[data-tipo='aviso'] .cel-rincon__el img,
+  .cel-rincon__bocadillo,
+  .cel-rincon[data-sale] .cel-rincon__bocadillo {
+    animation: none;
+  }
+}

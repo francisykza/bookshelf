@@ -1,0 +1,35 @@
+// 1.179 · Lo que dice don Celestino al contar una misión del día (AvisoCelestino.jsx). Reglas puras, sin React.
+import { prendaNombre } from '../edificio/actor';
+import { PLUMAS_MISION, missionsOf } from '../edificio/dailyMissions';
+
+/** Cuánto se queda a la vista (ms). */
+export const AVISO_MS = 4800;
+
+/** Lo que dice al contar una misión: la de ahora y, con las tres, el premio del día. */
+export function textoDelAviso({ mision, dia, armario }) {
+  const misiones = missionsOf(dia);
+  const m = misiones.find((x) => x.id === mision);
+  const hechas = misiones.filter((x) => armario?.hechas?.includes(x.id)).length;
+  if (armario?.nueva) return { titulo: '¡Los tres encargos de hoy!', texto: `Prenda nueva en tu armario: ${prendaNombre(armario.nueva)}.`, hechas, total: misiones.length };
+  if (armario?.tickets) return { titulo: '¡Los tres encargos de hoy!', texto: `Ya tienes toda la ropa: +${armario.tickets} Libocoins.`, hechas, total: misiones.length };
+  if (!m) return null;
+  return { titulo: hechas >= misiones.length ? '¡Los tres encargos de hoy!' : '¡Encargo hecho!', texto: `${m.texto} · +${PLUMAS_MISION} Plumas`, hechas, total: misiones.length };
+}
+
+// Mientras estás en tu piso, donde don Celestino se asoma (CelestinoRincon.jsx), los avisos los da él asomándose y no baja el
+// papelito de arriba (AvisoCelestino.jsx). Se cuenta, por si se monta más de una vez.
+let esquinas = 0;
+
+/** Tu piso avisa de que él puede asomarse; devuelve con qué decir que ya no. */
+export function celestinoEnEsquina() {
+  esquinas += 1;
+  let puesta = true;
+  return () => {
+    if (!puesta) return;
+    puesta = false;
+    esquinas -= 1;
+  };
+}
+
+/** ¿Estás en tu piso, donde los avisos los da él asomándose? */
+export const hayCelestinoEnEsquina = () => esquinas > 0;

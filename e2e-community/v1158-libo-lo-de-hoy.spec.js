@@ -242,7 +242,7 @@ test('con cosas por hacer: los avisos, el casino, las misiones y la ruleta; cada
   });
   await shot(page, info, '3-casino');
 
-  // 4 · Atrás vuelve a tu piso; las misiones llevan a tu piso del edificio, con la hoja «Hoy en tu piso»
+  // 4 · Atrás vuelve a tu piso; las misiones abren «Los encargos de don Celestino» (1.179; antes, la hoja «Hoy en tu piso» del edificio)
   await page.goBack();
   await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({
     timeout: 30000,
@@ -252,7 +252,7 @@ test('con cosas por hacer: los avisos, el casino, las misiones y la ruleta; cada
     timeout: 10000,
   });
   await page.locator('[data-aviso="misiones"] button').click();
-  await expect(page.getByRole('button', { name: /^Hoy en tu piso \(0 de 3\)/ })).toBeVisible({ timeout: 30000 });
+  await expect(page.getByRole('dialog', { name: 'Los encargos de don Celestino' }).getByRole('list', { name: 'Encargos de hoy, 0 de 3 hechos' })).toBeVisible({ timeout: 30000 });
   await shot(page, info, '4-misiones');
   expect(errores).toEqual([]);
 });

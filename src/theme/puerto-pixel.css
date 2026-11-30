@@ -1090,6 +1090,15 @@
   min-height: 48px;
 }
 
+/* 1.179 · El retrato de una placa (don Celestino, en sus encargos), nítido y sin estirarse */
+.pp-menu__retrato {
+  flex: none;
+  width: 40px;
+  height: 32px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
 .pp-menu__primary {
   min-height: 64px;
   gap: 12px;

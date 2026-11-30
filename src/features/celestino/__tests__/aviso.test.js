@@ -1,0 +1,36 @@
+// 1.179 · Lo que dice don Celestino al contar una misión del día.
+import { describe, expect, it } from 'vitest';
+import { missionsOf } from '../../edificio/dailyMissions';
+import { celestinoEnEsquina, hayCelestinoEnEsquina, textoDelAviso } from '../aviso';
+
+const dia = '2026-11-30';
+const [a, b, c] = missionsOf(dia).map((m) => m.id);
+
+describe('el aviso de don Celestino', () => {
+  it('una misión: cuál y sus 10 Plumas', () => {
+    const t = textoDelAviso({ mision: a, dia, armario: { hechas: [a] } });
+    expect(t.titulo).toBe('¡Encargo hecho!');
+    expect(t.texto).toMatch(/\+10 Plumas$/);
+    expect(t.hechas).toBe(1);
+  });
+
+  it('con las tres, el premio del día: la prenda o, con toda la ropa, los Libocoins', () => {
+    expect(textoDelAviso({ mision: c, dia, armario: { hechas: [a, b, c], nueva: 'boina' } }).titulo).toBe('¡Los tres encargos de hoy!');
+    expect(textoDelAviso({ mision: c, dia, armario: { hechas: [a, b, c], tickets: 5 } }).texto).toMatch(/\+5 Libocoins/);
+  });
+
+  it('mientras está en su esquina, los avisos los da él (y soltar dos veces no descuenta de más)', () => {
+    expect(hayCelestinoEnEsquina()).toBe(false);
+    const a = celestinoEnEsquina();
+    const b = celestinoEnEsquina();
+    a();
+    a();
+    expect(hayCelestinoEnEsquina()).toBe(true);
+    b();
+    expect(hayCelestinoEnEsquina()).toBe(false);
+  });
+
+  it('lo que no es de hoy no se cuenta', () => {
+    expect(textoDelAviso({ mision: 'nada', dia, armario: { hechas: [] } })).toBeNull();
+  });
+});

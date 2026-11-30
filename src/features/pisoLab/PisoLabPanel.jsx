@@ -44,6 +44,12 @@ import { abrirCaja, cajasPorAbrir, fasesALaVista, llegaPieza, pasoDe } from '../
 import { VitrinaVista } from './VitrinaVista';
 import { CajaMiniatura } from './CajaMiniatura';
 import { crearDecorar3d } from './decorar3d';
+import { EncargosCelestino } from '../celestino/EncargosCelestino';
+import { CelestinoRincon } from '../celestino/CelestinoRincon';
+import { poseCelestinoUrl } from '../celestino/poses';
+
+/** 1.179 · Adónde lleva el «Ir» de cada encargo de don Celestino (lo que entiende `onLibo`). */
+const ENCARGO_IR = { leer: 'registrar', cafe: 'cafe', casino: 'casino', albaran: 'almacen-hotel', tablon: 'tablon', visita: 'comunidad', decorar: 'decorar', armario: 'misiones' };
 
 const SAVE_MS = 400;
 const NO_NEWS = { added: [], moved: 0, stored: 0 };
@@ -426,7 +432,10 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   // 1.158 · Lo de hoy: lo que Libo pregunta al servidor al abrir su tarjeta, y las misiones, en tu piso del edificio
   const uidLibo = real?.userId ?? null;
   const cargarHoy = useCallback(() => cargarHoyLibo(uidLibo), [uidLibo]);
-  const irLibo = useCallback((ir, libro) => onLibo?.(ir, ir === 'misiones' ? uidLibo : libro), [onLibo, uidLibo]);
+  // 1.179 · Las misiones de «Lo de hoy» abren los encargos de don Celestino, aquí encima
+  const irLibo = useCallback((ir, libro) => (ir === 'misiones' && uidLibo ? onSelect('encargos') : onLibo?.(ir, ir === 'misiones' ? uidLibo : libro)), [onLibo, onSelect, uidLibo]);
+  // Cada encargo lleva a donde se hace; el armario está en tu piso del edificio. Atrás vuelve a los encargos
+  const irEncargo = useCallback((mision) => onLibo?.(ENCARGO_IR[mision] ?? 'edificio', mision === 'armario' ? uidLibo : null), [onLibo, uidLibo]);
   // 1.171 · La librería en miniatura (docs/qa/miniatura-libreria.md): cada 90 Plumas de las misiones del día, una pieza. Al
   // llegar, tu piso pasa a la fase nueva al momento (el servidor ya la ha cambiado en el tuyo) y Libo lo cuenta. Si llegó sin tu
   // piso a la vista, lo cuenta al volver
@@ -529,7 +538,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   const view = select === 'decorar' && !editable ? 'actual' : shelfView || listing ? 'balda' : select;
   const iso = view === 'decorar' || view === 'actual';
   // Lo que se abre encima, con el interior montado debajo
-  const overlay = /^registro/.test(select ?? '') || /^(ficha:|ordenador|tablon|abrir:)/.test(select ?? '');
+  const overlay = /^registro/.test(select ?? '') || /^(ficha:|ordenador|tablon|abrir:|encargos)/.test(select ?? '');
   // Se entra a la hora de la fachada, el atardecer; el botón deja ver las otras
   const [hora, setHora] = useState(FACADE_HORA);
   // El tema de la interfaz sigue a la hora elegida aquí: no hay un segundo selector. La escena no usa estos colores
@@ -853,6 +862,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
                             { name: 'Mi diario', icon: 'cuaderno', small: true, run: () => (playUiSound('computer-open'), onSelect('ordenador:calendar:today')) },
                           ],
                         },
+                        ...(home && real ? [{ title: 'Misiones del día', items: [{ name: 'Los encargos de don Celestino', img: poseCelestinoUrl('saluda'), run: () => onSelect('encargos') }] }] : []),
                         {
                           title: 'Esta habitación',
                           items: [{ name: SIGUE[hora].label, icon: SIGUE[hora].hora === 'noche' ? 'luna' : 'sol', run: () => setHora(SIGUE[hora].hora) }],
@@ -864,6 +874,10 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
               />
             </div>
             {!editable && <p className="plab-note">Puedes mirar y salir por la puerta; lo demás no se toca.</p>}
+            {/* 1.179 · Los encargos de don Celestino, encima de tu piso (Atrás o la «×» vuelven a él) */}
+            {select === 'encargos' && home && real && editable && <EncargosCelestino onClose={onBack} onIr={irEncargo} />}
+            {/* 1.179 · Don Celestino se asoma por el borde izquierdo cuando tiene algo que decir (Libo es el único fijo): tocándole, sus encargos */}
+            {home && real && editable && !select && <CelestinoRincon onAbrir={() => onSelect('encargos')} />}
             {/* Libo vive en la esquina de tu piso de inicio; la primera vez, la bienvenida */}
             {home && real && editable && !select && <Libo lugar="piso" capitulo="bienvenida" contexto={{ leyendo: Boolean(reading) }} listo={boardReady > 0} raiz={raiz} onAjustes={() => onSelect('abrir:libo')} hub avisos={avisosLibo} amigos={amigosLibo} onIr={irLibo} cargarHoy={cargarHoy} anuncio={anuncioLibo} onAnuncio={() => (anuncioLibo?.tipo === 'paquete' ? setAbrirCajaYa((n) => n + 1) : onSelect('decorar'))} fiesta={fiestaLibo} />}
             {/* Biblioteca de demostración en este navegador: se dice, y se puede volver a la tuya (la nube está apagada mientras tanto) */}
