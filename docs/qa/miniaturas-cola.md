@@ -114,3 +114,19 @@ Francisco, 29-11-2026, tras ver las vitrinas: «la notificación de libo [...] s
   tiene sitio. La cámara la sigue por la habitación, encaja y Libo lo celebra.
 - **Pruebas**: Vitest `paquetesMiniatura.test.js`; E2E `v1172-caja.spec.js` (y `v1172-miniaturas` y `v1171-miniatura`, con la
   caja). Emulación, sin móviles reales.
+
+## 8. La torre del dragón y el bar del sótano (1.177)
+
+Francisco, 29-11-2026: «una inspirada en alas de sangre que sea espectacular pero sin perder ese toque cozy y otra que sea el bar
+iconico de como conoci a vuestra madre»; plan aprobado («Sí, así»), rehechas tras verlas en dibujo (el dragón más grande, 2 × 1, y
+el bar con más volumen) y montadas («Sí, móntalas»).
+
+- Detrás del barco: **la torre del dragón** (piezas 19 a 24) y **el bar del sótano** (25 a 30); `PIEZAS_TOTALES` = 30.
+- Pasos: la torre, «El risco y la base», «La torre de piedra», «El estudio, el balcón y la chimenea», «El dragón dormido», «Las
+  alas y los cuernos», «Las brasas, los farolillos y el banco»; el bar, «La base y la tarima», «Las paredes de ladrillo y la
+  escalera», «La barra y las botellas», «El reservado y la mesa del grupo», «El letrero y las lámparas», «Las pintas, el paraguas
+  y la diana».
+- Servidor: `20270108120000_miniaturas_dragon_bar.sql` (doce filas de `piso_catalogo`, el límite en 30, `piso_miniatura_id` y
+  `piso_miniatura_avanzar`).
+- Expositores: la vitrina, tres baldas (librería y casa; barco y bar; la torre sola arriba); el aparador, con un cuerpo alto para
+  la torre y el bar; la torre, cinco pisos. El Gabinete, con la urna más larga. Detalle en SPEC §177.

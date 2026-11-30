@@ -1058,10 +1058,11 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
         hechas.push(body.mision);
         // 10 Plumas por misión; a las 90, la pieza siguiente (tu copia y la del piso, colocada o aparcada, pasan a la fase nueva)
         mine.plumas += 10;
-        // 1.172: en cola (20270106120000_miniaturas_cola.sql): de 1 a 6 la librería, de 7 a 12 la casa, de 13 a 18 el barco;
+        // 1.172: en cola (20270106120000_miniaturas_cola.sql): de 1 a 6 la librería, de 7 a 12 la casa, de 13 a 18 el barco y,
+        // desde la 1.177 (20270108120000_miniaturas_dragon_bar.sql), de 19 a 24 la torre del dragón y de 25 a 30 el bar;
         // la primera de cada una llega sola y la acabada de antes se queda
-        if (mine.piezas < 18 && mine.plumas >= 90) {
-          const fase = (n) => (n < 1 || n > 18 ? null : ['libreria-miniatura', 'casa-victoriana-miniatura', 'barco-botella-miniatura'][Math.floor((n - 1) / 6)] + ((n - 1) % 6 === 5 ? '' : `-${['uno', 'dos', 'tres', 'cuatro', 'cinco'][(n - 1) % 6]}`));
+        if (mine.piezas < 30 && mine.plumas >= 90) {
+          const fase = (n) => (n < 1 || n > 30 ? null : ['libreria-miniatura', 'casa-victoriana-miniatura', 'barco-botella-miniatura', 'torre-dragon-miniatura', 'bar-sotano-miniatura'][Math.floor((n - 1) / 6)] + ((n - 1) % 6 === 5 ? '' : `-${['uno', 'dos', 'tres', 'cuatro', 'cinco'][(n - 1) % 6]}`));
           const viejo = mine.piezas % 6 === 0 ? null : fase(mine.piezas);
           mine.plumas -= 90;
           mine.piezas += 1;

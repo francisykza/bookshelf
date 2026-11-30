@@ -214,8 +214,23 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     **Dos miniaturas más** (Francisco, 29-11-2026, en el mismo mensaje): «una inspirada en alas de sangre que sea espectacular
     pero sin perder ese toque cozy y otra que sea el bar iconico de como conoci a vuestra madre». Como siempre con referencias,
     solo el género y el ambiente (dragones y academia de jinetes; el bar de barrio de Nueva York de una comedia de amigos), sin
-    nombres, logotipos, escudos ni decorados reconocibles. Van a la cola de miniaturas detrás del barco (con su migración);
-    primero, un plan para su visto bueno.
+    nombres, logotipos, escudos ni decorados reconocibles. Van a la cola de miniaturas detrás del barco (con su migración).
+    **Plan aprobado** («Sí, así», 29-11-2026): la de dragones, la torre de piedra de una academia de jinetes con un dragón
+    grande dormido enroscado alrededor (alas medio plegadas, la cola rodeando la base), un estudio con chimenea y libros arriba
+    y una ventana encendida; en la última pieza, el brillo de brasas en el pecho del dragón. La del bar, un bar de barrio de
+    Nueva York en un semisótano: escaleras de bajada con barandilla, ladrillo visto, la barra de madera, el reservado de cuero
+    rojo con la mesa del grupo, cuadros y la luz cálida del letrero (con un nombre inventado). Antes de montar las seis piezas
+    de cada una, se le enseñan en dibujo. **Tras verlas en dibujo** (Francisco: «quiero que la del dragon sea mucho más
+    espectacular e incluso de mas tamaño, y la del bar que tenga algo más de dimension»): la torre del dragón pasa a ocupar dos
+    celdas (2 × 1) y el bar gana paredes altas, vigas, lámparas colgadas y un entresuelo. **Montaje aprobado** («Sí, móntalas»):
+    van en la cola detrás del barco (30 piezas en total), con sitio en los tres expositores y en la urna del Gabinete; migración
+    `20270108120000_miniaturas_dragon_bar.sql` (la aplica él). Hecho en la 1.177.0.
+    **Moverse con el dedo y tu habitación libre** (Francisco, 30-11-2026, para después de la 1.177: «quiero que hagas la navegación
+    en el almacen y todos los sitios más comoda para el dedo, que donde toques vayas porque hay zonas donde es muy complicado
+    moverse, y, que en tu habitación se pueda girar toda la camara y andar por la habitación libremente si quieres ver otras zonas
+    de la mimsa»): en el almacén y en todas las escenas 3D por las que se anda, **tocar un punto lleva ahí** (sin zonas donde cueste
+    moverse); y en tu habitación, **la cámara gira entera y se puede andar libremente** por ella para ver otras zonas, además del
+    sillón de siempre.
   - **Sobres de la tienda** (1.67, «tipo gacha», decisión de Francisco del 1-11-2026): sobres de 1 y de 5 (el de 5
     con al menos un poco común), probabilidades visibles, pity y sorteo en el servidor. Animaciones con emoción pero
     honestas: sin falsos «casi», sin cuentas atrás, sin presión para seguir abriendo; con movimiento reducido, directo

@@ -190,17 +190,17 @@ test('en cola: tras la librería acabada llega la casa (la librería se queda), 
   expect(yo(mock)).toMatchObject({ plumas: 0, piezas: 18 });
   await page.waitForTimeout(800);
   await shot(page, info, '5-todas');
-  await abrirElPaquete(page, 'Montarla en su sitio', { nota: 'Ya tienes todas las miniaturas.' });
+  await abrirElPaquete(page, 'Montarla en su sitio', { nota: 'Con ella, tu barco en botella queda acabado.' });
   await mirar(page, info, '5-barco-acabado-vista', 'barco-botella-miniatura');
 
-  // 5 · Con las 18, las Plumas de otra misión se guardan y no llega nada más
+  // 5 · Con el barco acabado (18), desde la 1.177 la siguiente pieza empieza la torre del dragón; el barco se queda
   const tercera = missionsOf(todayKey()).find((m) => !hechasHoy(mock).includes(m.id));
   yo(mock).plumas = 80;
   await page.evaluate((id) => window.__misiones.cumplir(id), tercera.id);
-  await expect.poll(() => yo(mock).plumas, { timeout: 10000 }).toBe(90);
-  await page.waitForTimeout(1500);
-  expect(yo(mock).piezas).toBe(18);
-  await expect(bocadillo(page)).toHaveCount(0);
+  await expect(bocadillo(page)).toContainText('ya son una miniatura nueva: una torre del dragón', { timeout: 15000 });
+  expect(yo(mock)).toMatchObject({ plumas: 0, piezas: 19 });
+  expect(mock.db.piso_inventario[ANA.id]).toMatchObject({ 'barco-botella-miniatura': 1, 'torre-dragon-miniatura-uno': 1 });
+  expect(enPiso(mock)).toEqual(['barco-botella-miniatura', 'casa-victoriana-miniatura']);
   expect(errores).toEqual([]);
 });
 

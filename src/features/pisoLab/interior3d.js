@@ -17,7 +17,7 @@ import { bookDims, wrapTitle } from './bookLayout';
 import { paintExterior } from './exterior';
 import { LAYERS, WATER_FRAMES, WATER_MS, PX_PER_CELL, layerMargins, layerPlane, rowOf } from './exteriorLayout';
 import { BALDA, furnitureSkinTexture, baldaShadowTexture, bookTexture, contactShadowTexture, floorTexture, footShadowTexture, grainTexture, lampTexture, pixelBook, pixelLamp, pixelTable, pixelWindow, shelfTexture, sillShadowTexture, tableTexture, upholsteredArmchair, upholsteryTexture, wallPlates, wallTexture, windowTexture, woodShelf, computerTexture, doorTexture, drawerTexture, pixelComputer, pixelDoor } from './materials';
-import { claveVitrina, colocacionEnVitrina, esVitrina } from '../edificio/vitrinaMiniaturas';
+import { aBalda, claveVitrina, colocacionEnVitrina, esVitrina } from '../edificio/vitrinaMiniaturas';
 import { serieDe } from '../edificio/miniatura';
 import { CAJA, crearCaja } from './caja3d';
 import { crearDecor } from './decorEscena';
@@ -2128,11 +2128,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     } else if (item && esVitrina(item.id)) {
       const vcat = catalogItem(item.id);
       const en = colocacionEnVitrina(item.id, serieDe(id));
-      boxes = boxes.map((box) => {
-        const [x0, y0, z0, x1, y1, z1] = box.b;
-        const b = [en.cx + (x0 - 0.5) * en.s, en.cy + (y0 - 0.5) * en.s, en.z + z0 * en.s, en.cx + (x1 - 0.5) * en.s, en.cy + (y1 - 0.5) * en.s, en.z + z1 * en.s];
-        return { ...box, b: turned(vcat, item.rot ?? 0, b) };
-      });
+      boxes = boxes.map((box) => ({ ...box, b: turned(vcat, item.rot ?? 0, aBalda(box, en).b) }));
       pos = new Vector3(item.x, heightOf(room, item), item.y);
     }
     const geometry = geometryOf(boxes);

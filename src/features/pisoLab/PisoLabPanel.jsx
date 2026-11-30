@@ -39,7 +39,7 @@ import { PantallaCarga } from '../../ui/PantallaCarga';
 import { Libo } from '../libo/LiboRincon';
 import { oirMisiones } from '../edificio/misionesDia';
 import { colaDe, COLA, faseDe, miniaturaAlDia, miniaturasDe, PIEZAS_MINIATURA, serieDe } from '../edificio/miniatura';
-import { esVitrina, sitioEnVitrina, vitrinaALaVista } from '../edificio/vitrinaMiniaturas';
+import { anchoMiniatura, esVitrina, sitioEnVitrina, vitrinaALaVista } from '../edificio/vitrinaMiniaturas';
 import { abrirCaja, cajasPorAbrir, fasesALaVista, llegaPieza, pasoDe } from '../edificio/paquetesMiniatura';
 import { VitrinaVista } from './VitrinaVista';
 import { CajaMiniatura } from './CajaMiniatura';
@@ -479,7 +479,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   /** Dónde se coloca la pieza de una caja: en la miniatura colocada de su serie o, si no la tienes puesta, en tu vitrina. */
   const destinoDe = (caja) => {
     const puesta = inner.items.find((i) => serieDe(i.id) === caja.serie);
-    if (puesta) return { uid: puesta.uid, local: [0.5, 0.5, 0.34], distancia: 1.2, donde: 'sitio', nombre: 'su sitio' };
+    if (puesta) return { uid: puesta.uid, local: [anchoMiniatura(caja.serie) / 2, 0.5, 0.34], distancia: anchoMiniatura(caja.serie) > 1 ? 1.6 : 1.2, donde: 'sitio', nombre: 'su sitio' };
     const v = inner.items.find((i) => esVitrina(i.id));
     if (!v) return null;
     const nombre = { 'vitrina-miniaturas': 'la vitrina', 'aparador-miniaturas': 'el aparador', 'torre-miniaturas': 'la torre' }[v.id];

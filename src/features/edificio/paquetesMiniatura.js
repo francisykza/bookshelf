@@ -19,6 +19,9 @@ export const PASOS = Object.freeze({
     'El banco y el paquete del escalón',
   ],
   barco: ['La peana de latón', 'La botella y el corcho', 'El mar y el casco', 'Los mástiles y las velas', 'La bandera y los farolillos', 'El tesoro y el sombrero de paja'],
+  // 1.177 · Las dos de después del barco
+  dragon: ['El risco y la base', 'La torre de piedra', 'El estudio, el balcón y la chimenea', 'El dragón dormido', 'Las alas y los cuernos', 'Las brasas, los farolillos y el banco'],
+  bar: ['La base y la tarima', 'Las paredes de ladrillo y la escalera', 'La barra y las botellas', 'El reservado y la mesa del grupo', 'El letrero y las lámparas', 'Las pintas, el paraguas y la diana'],
 });
 /** El paso de la pieza `id` («Los mástiles y las velas»), o null. */
 export const pasoDe = (id) => PASOS[serieDe(id)]?.[faseDe(id) - 1] ?? null;

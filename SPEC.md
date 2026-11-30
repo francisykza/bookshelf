@@ -9691,3 +9691,37 @@ Directorio. Aprobó el plan con «Sí, así». Sin migración.
   fichas, el Directorio y comprar), en Chromium 360 y 390; `v1134-almacen-ordenador` con 42 en «Todo»; sin cambios
   `v199-almacen`, `v1101-habitaciones`, `v1149-colecciones` y `v1175-almacen`. Emulación, sin móviles reales. Evidencias en
   `qa-report/v1176-gabinete/`.
+
+## 177. La torre del dragón y el bar del sótano, en la cola (1.177.0)
+
+Francisco, 29-11-2026, con la 1.176: «una inspirada en alas de sangre que sea espectacular pero sin perder ese toque cozy y otra
+que sea el bar iconico de como conoci a vuestra madre». Plan aprobado («Sí, así»); tras verlas en dibujo, «quiero que la del dragon
+sea mucho más espectacular e incluso de mas tamaño, y la del bar que tenga algo más de dimension»; rehechas, montaje aprobado
+(«Sí, móntalas»). Solo el género y el ambiente: ni nombres, ni logotipos, ni escudos, ni decorados reconocibles (del bar, un
+único guiño: un paraguas amarillo en el paragüero). Migración `20270108120000_miniaturas_dragon_bar.sql` (la aplica Francisco).
+
+- **Las dos miniaturas** (seis fases cada una, como las de antes): **la torre del dragón** (`miniaturaDragon.js`,
+  `torreDragonMiniatura`; **2 × 1**, la primera que ocupa dos celdas: cabe en la mesa baja, el escritorio, la mesa y la cómoda):
+  un risco, la torre de piedra de una academia de jinetes con su estudio, balcón y chimenea, y un dragón enorme dormido enroscado
+  con la cola en espiral, un ala abierta como un dosel sobre la torre y la cabeza apoyada al frente; al acabarla, brasas en el
+  pecho, humo, chispas, hiedra, una guirnalda de farolillos y un banco con manta, libros y té. **El bar del sótano**
+  (`miniaturaBar.js`, `barSotanoMiniatura`): un semisótano de ladrillo visto con la escalera de bajada, la barra con su espejo y
+  sus botellas, el reservado de cuero en L con la mesa del grupo, vigas con lámparas colgadas, un entresuelo con sofá, el letrero
+  encendido (letras abstractas, sin nombre real), cuadros, pintas, diana y pizarra. Sus pasos, en `PASOS` (`paquetesMiniatura.js`).
+- **La cola** (`COLA` en `miniatura.js`, con `el`, el nombre con su artículo): librería, casa victoriana, barco, **torre del
+  dragón** y **bar del sótano**; `PIEZAS_TOTALES` = 30. En el servidor, `piso_cuentas.miniatura` de 0 a 30 (de 19 a 24 la torre,
+  de 25 a 30 el bar), `piso_miniatura_id` con las cinco series y `piso_miniatura_avanzar` con el tope en 30; doce filas nuevas en
+  `piso_catalogo` (la torre con `w = 2`). Nadie pierde nada: con el barco acabado (18), la pieza siguiente es la primera de la
+  torre y el barco se queda.
+- **Los expositores** (`vitrinaMiniaturas.js`): una tabla de sitios (`sitiosDe`) que comparten el dibujo, la cámara
+  (`sitioEnVitrina`) y la pieza que vuela de su caja (`colocacionEnVitrina` + `aBalda`, también en `interior3d.js`). Cada
+  miniatura se encoge lo justo para caber en su hueco (`cabe`, con la altura de la acabada) y la torre se centra a lo ancho
+  (`anchoMiniatura`). **La vitrina de cristal** sigue con tres baldas e igual de alta: abajo, la librería y la casa; en medio, el
+  barco y el bar; arriba, sola, la torre del dragón. **El aparador** gana un cuerpo alto de vitrina sobre la urna de las tres
+  primeras, con la torre y el bar. **La torre** pasa a cinco pisos, uno por miniatura (más baja cada uno; 3,86 de alto, con la
+  pared en 4,2). Lo que aún no has empezado espera tapado con su paño, también a lo ancho de dos celdas.
+- **El Gabinete del almacén**: la urna del centro, más larga (`GABINETE.urna`, de y 15,3 a 18,9, sin tocar el paseo de
+  alrededor), con las cinco en fila y la torre el doble de ancha; los tres expositores, con las cinco.
+- **Textos**: la ficha de la vitrina dice «cuando acabes el barco en botella» (con su artículo); Libo, «una torre del dragón» y
+  «tu bar del sótano»; la última caja de todas («Ya tienes todas las miniaturas») es la del bar.
+- Comprobación: unitarias `miniatura.test.js` (las 30 piezas y una nueva: cada expositor tiene sitio para las cinco y caben sin salirse ni montarse), `miniaturas-cola.rls.test.js` en PGlite con todas las migraciones (la cola de cinco igual en el servidor y en `catalog.js`, la torre con `w = 2`, del barco a la torre colocada en la mesa baja, de la torre al bar y el tope en 30), `paquetesMiniatura.test.js` y `miniatura.rls.test.js`, todas bien (en todo `edificio/__tests__` solo falla «el reparto (1.139)» de `cafe-libreria.rls`, ya anotado desde la 1.142; `lonja.rls` y `sala-lectura.rls` se quedan sin tiempo con todas a la vez y pasan solas). E2E `v1177-dragon-bar` (nueva: la cola del barco a la torre, que vuela a la vitrina, y del bar ya no llega nada; los tres expositores con las cinco y con las dos nuevas tapadas, de día y de noche, y de cerca; la urna del Gabinete), `v1172-miniaturas` y `v1172-caja` (ajustadas: con el barco acabado llega la torre y la última de todas es la del bar), `v1171-miniatura` y `v1176-gabinete`, 32/32 en Chromium 360 y 390. Build limpio. Emulación, sin móviles reales. Evidencias en `qa-report/v1177-dragon-bar/` (vídeos en `videos/`).

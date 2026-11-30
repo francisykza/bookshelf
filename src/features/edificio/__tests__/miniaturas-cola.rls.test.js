@@ -1,7 +1,7 @@
 // 1.172 · Las miniaturas en cola (docs/qa/miniaturas-cola.md), en un Postgres real (PGlite) con todas las migraciones: después
 // de la librería, la casa victoriana y después el barco en botella, con las mismas Plumas (90 por pieza). La primera pieza de
 // cada una llega sola (la acabada de antes se queda), las demás cambian la fase anterior de la misma miniatura, también en el
-// piso, y con las 18 ya no llegan más.
+// piso, y con las 18 ya no llegan más. Desde la 1.177, detrás del barco, la torre del dragón (2 × 1) y el bar del sótano: 30 piezas.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { as, createDatabase, createUsers, rejects } from '../../social/__tests__/supabaseHarness';
 import { CATALOG, isEspecial } from '../catalog';
@@ -38,14 +38,14 @@ beforeAll(async () => {
 }, 60000);
 
 describe('la cola', () => {
-  it('tres miniaturas de seis fases, las mismas en el servidor y en catalog.js, todas especiales', async () => {
-    expect(COLA.map((c) => c.serie)).toEqual(['libreria', 'victoriana', 'barco']);
-    expect(PIEZAS_TOTALES).toBe(18);
-    const { rows } = await db.query('select n, piso_miniatura_id(n) as id from generate_series(0, 19) as n');
+  it('cinco miniaturas de seis fases, las mismas en el servidor y en catalog.js, todas especiales', async () => {
+    expect(COLA.map((c) => c.serie)).toEqual(['libreria', 'victoriana', 'barco', 'dragon', 'bar']);
+    expect(PIEZAS_TOTALES).toBe(30);
+    const { rows } = await db.query('select n, piso_miniatura_id(n) as id from generate_series(0, 31) as n');
     const ids = rows.map((r) => r.id);
     expect(ids[0]).toBeNull();
-    expect(ids[19]).toBeNull();
-    for (let n = 1; n <= 18; n += 1) {
+    expect(ids[31]).toBeNull();
+    for (let n = 1; n <= 30; n += 1) {
       const serie = COLA[Math.floor((n - 1) / 6)].serie;
       const fase = ((n - 1) % 6) + 1;
       expect(ids[n]).toBe(idMiniatura(fase, serie));
@@ -57,6 +57,13 @@ describe('la cola', () => {
       "select count(*)::integer as n from piso_catalogo where (id like 'casa-victoriana-miniatura%' or id like 'barco-botella-miniatura%') and rareza = 'especial' and capa = 'encima'",
     );
     expect(cat[0].n).toBe(12);
+    // 1.177 · La torre del dragón ocupa dos celdas, en el servidor como en catalog.js; el bar, una
+    const { rows: nuevas } = await db.query("select id, w, d from piso_catalogo where id like 'torre-dragon-miniatura%' or id like 'bar-sotano-miniatura%' order by id");
+    expect(nuevas).toHaveLength(12);
+    for (const r of nuevas) {
+      expect(r.w).toBe(r.id.startsWith('torre-dragon') ? 2 : 1);
+      expect(CATALOG.find((c) => c.id === r.id)).toMatchObject({ w: r.w, d: r.d });
+    }
   });
 
   it('con la librería acabada, la siguiente pieza es la primera de la casa y la librería se queda colocada', async () => {
@@ -96,10 +103,42 @@ describe('la cola', () => {
     expect(await copias(A)).toEqual({ 'libreria-miniatura': 1, 'casa-victoriana-miniatura': 1, 'barco-botella-miniatura': 1 });
   });
 
-  it('con las 18, ya no llegan más: las Plumas se guardan', async () => {
-    const r = await siguiente(A, 18);
-    expect(r).toMatchObject({ plumas: PLUMAS_PIEZA, piezas: 18, pieza: null });
-    expect(await rejects(db.query('update piso_cuentas set miniatura = 19 where user_id = $1', [A]))).toMatch(/piso_cuentas_miniatura_check/);
+  it('1.177 · del barco acabado a la torre del dragón (el barco se queda), y de la torre acabada al bar', async () => {
+    let r = await siguiente(A, 18);
+    expect(r).toMatchObject({ plumas: 0, piezas: 19, pieza: 'torre-dragon-miniatura-uno' });
+    expect(await copias(A)).toEqual({ 'libreria-miniatura': 1, 'casa-victoriana-miniatura': 1, 'barco-botella-miniatura': 1, 'torre-dragon-miniatura-uno': 1 });
+    // La torre, colocada en la mesa baja (2 × 1), pasa a la fase siguiente en su sitio
+    const layout = await piso(A);
+    const mesa = layout.items.find((i) => i.id === 'mesa-baja');
+    // (sin la tetera, que está en esa mesa: la torre ocupa toda la mesa baja)
+    layout.items = layout.items.filter((i) => i.uid !== 99 && i.id !== 'tetera');
+    layout.items.push({ uid: 97, id: 'torre-dragon-miniatura-uno', x: mesa.x, y: mesa.y, rot: 2, tono: 0 });
+    await as(db, A, (q) => q('update pisos set layout = $1::jsonb where user_id = $2', [JSON.stringify(layout), A]));
+    r = await siguiente(A, 19);
+    expect(r).toMatchObject({ piezas: 20, pieza: 'torre-dragon-miniatura-dos' });
+    expect((await piso(A)).items.find((i) => i.uid === 97).id).toBe('torre-dragon-miniatura-dos');
+    await db.query("update piso_inventario set copias = 0 where user_id = $1 and mueble like 'torre-dragon-miniatura%'", [A]);
+    await darFase(A, 'torre-dragon-miniatura');
+    r = await siguiente(A, 24);
+    expect(r).toMatchObject({ piezas: 25, pieza: 'bar-sotano-miniatura-uno' });
+    expect(await copias(A)).toMatchObject({ 'torre-dragon-miniatura': 1, 'bar-sotano-miniatura-uno': 1 });
+    await db.query("update piso_inventario set copias = 0 where user_id = $1 and mueble like 'bar-sotano-miniatura%'", [A]);
+    await darFase(A, 'bar-sotano-miniatura-cinco');
+    r = await siguiente(A, 29);
+    expect(r).toMatchObject({ piezas: 30, pieza: 'bar-sotano-miniatura' });
+    expect(await copias(A)).toEqual({
+      'libreria-miniatura': 1,
+      'casa-victoriana-miniatura': 1,
+      'barco-botella-miniatura': 1,
+      'torre-dragon-miniatura': 1,
+      'bar-sotano-miniatura': 1,
+    });
+  });
+
+  it('con las 30, ya no llegan más: las Plumas se guardan', async () => {
+    const r = await siguiente(A, 30);
+    expect(r).toMatchObject({ plumas: PLUMAS_PIEZA, piezas: 30, pieza: null });
+    expect(await rejects(db.query('update piso_cuentas set miniatura = 31 where user_id = $1', [A]))).toMatch(/piso_cuentas_miniatura_check/);
   });
 });
 
@@ -136,6 +175,6 @@ describe('las vitrinas', () => {
     await as(db, C, (q) => q('select asignar_edificio()'));
     await db.query('insert into follows (follower, followed) values ($1, $2)', [C, A]);
     const v = await call(C, 'select piso_visita($1)', [A]);
-    expect(v).toMatchObject({ user_id: A, miniaturas: 18 });
+    expect(v).toMatchObject({ user_id: A, miniaturas: 30 });
   });
 });

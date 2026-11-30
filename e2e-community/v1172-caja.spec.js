@@ -213,7 +213,8 @@ test('en la vitrina: hasta abrir la caja enseña la pieza de antes, y la última
   await page.mouse.click(p.x, p.y);
   const nota = page.getByRole('dialog', { name: 'Tus miniaturas' });
   await expect(nota).toBeVisible({ timeout: 10000 });
-  await nota.getByRole('button', { name: 'La anterior' }).click();
+  // (desde la 1.177, detrás del barco van la torre del dragón y el bar: el barco es la tercera)
+  for (const _ of [1, 2]) await nota.getByRole('button', { name: 'La siguiente' }).click();
   await expect(nota.getByRole('heading')).toHaveText('Barco en botella');
   await expect(nota).toContainText('Pieza 5 de 6');
   await page.keyboard.press('Escape');
@@ -224,7 +225,9 @@ test('en la vitrina: hasta abrir la caja enseña la pieza de antes, y la última
   await cajaSuelo(page).click();
   const mesa = await abrirLaCaja(page, { alPaso: (paso) => paso === 'pieza' && shot(page, info, 'vitrina-pieza') });
   await expect(mesa.getByRole('heading')).toHaveText('El tesoro y el sombrero de paja');
-  await expect(mesa.locator('.caja-mini__ficha')).toContainText('Ya tienes todas las miniaturas.');
+  // (desde la 1.177 el barco ya no es la última: la última de todas es la del bar)
+  await expect(mesa.locator('.caja-mini__ficha')).toContainText('Con ella, tu barco en botella queda acabado.');
+  await expect(mesa.locator('.caja-mini__ficha')).not.toContainText('Ya tienes todas las miniaturas.');
   await mesa.getByRole('button', { name: 'Ponerla en la vitrina' }).click();
   await page.waitForTimeout(600);
   await shot(page, info, 'vitrina-vuela');
@@ -239,7 +242,8 @@ test('en la vitrina: hasta abrir la caja enseña la pieza de antes, y la última
   const q = await probe(page, 'vitrina-miniaturas');
   await page.mouse.click(q.x, q.y);
   await expect(nota).toBeVisible({ timeout: 10000 });
-  await nota.getByRole('button', { name: 'La anterior' }).click();
+  for (const _ of [1, 2]) await nota.getByRole('button', { name: 'La siguiente' }).click();
+  await expect(nota.getByRole('heading')).toHaveText('Barco en botella');
   await expect(nota).toContainText('Acabado');
   await shot(page, info, 'vitrina-despues-de-cerca');
   expect(errores).toEqual([]);

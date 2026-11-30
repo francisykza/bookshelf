@@ -82,7 +82,7 @@ function thumbOf(id, tono = 0, size = 44) {
   const key = `${id}:${tono}:${size}`;
   if (!thumbs.has(key)) {
     try {
-      // 1.176 · Los expositores de las miniaturas, con las tres acabadas (como en el Gabinete)
+      // 1.176 · Los expositores de las miniaturas, con todas las acabadas (como en el Gabinete)
       const dibujo = () => renderThumb(id, tono, size);
       thumbs.set(key, (esVitrina(id) ? comoEscaparate(dibujo) : dibujo()).toDataURL());
     } catch {

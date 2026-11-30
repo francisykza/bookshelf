@@ -20,7 +20,7 @@ import { catalogItem } from '../catalog';
 import { shapeOf } from '../furniture';
 import { AD, AH, AMBIENTES, AW, BAJO, CAJA, DIRECTORIO, ESCALERA, EXPOSITORES, EYE, GABINETE, HAB, HABITACIONES, INICIO, PLAZA, ISLA, MUELLE, MURO, NODOS, PASO, PROBADOR, PUERTA, RACKS, RINCON, TRAMOS, dentro, enPuertaGabinete, ladoDeX, onNet, plantaDe, route, zEscalera } from './almacenLayout';
 import { COLA } from '../miniatura';
-import { comoEscaparate, esVitrina, miniaturaAcabada } from '../vitrinaMiniaturas';
+import { anchoMiniatura, comoEscaparate, esVitrina, miniaturaAcabada } from '../vitrinaMiniaturas';
 import { ESCAPARATE, ZONAS_ROPA } from './plantaRopa';
 
 const ART_W = 320;
@@ -674,7 +674,7 @@ function itemBoxes(id, tono) {
   const cat = catalogItem(id);
   let boxes = [];
   try {
-    // 1.176 · Los expositores de las miniaturas enseñan aquí las tres acabadas, tengas las que tengas
+    // 1.176 · Los expositores de las miniaturas enseñan aquí todas las acabadas, tengas las que tengas
     const forma = () => shapeOf(id, cat.tonos[tono] ?? cat.tonos[0]);
     boxes = esVitrina(id) ? comoEscaparate(forma) : forma();
   } catch {
@@ -1361,8 +1361,9 @@ function buildGabinete() {
 }
 
 /**
- * 1.176 · La vitrina grande del centro del Gabinete: un mueble bajo de nogal y, encima, una urna de cristal con las tres
- * miniaturas acabadas en fila (la librería, la casa victoriana y el barco en botella), cada una en su peana y con su placa.
+ * 1.176 · La vitrina grande del centro del Gabinete: un mueble bajo de nogal y, encima, una urna de cristal con las miniaturas
+ * acabadas en fila (la librería, la casa victoriana, el barco en botella y, desde la 1.177, la torre del dragón, el doble de
+ * ancha, y el bar del sótano), cada una en su peana y con su placa.
  * `s`, lo de madera y latón; `v`, los cristales (transparentes).
  */
 function buildUrnaGabinete() {
@@ -1382,20 +1383,26 @@ function buildUrnaGabinete() {
   pushBox(s, [x0 - 0.02, y0 - 0.02, 0.6, x1 + 0.02, y1 + 0.02, 0.64], BRASS);
   pushBox(s, [x0 - 0.04, y0 - 0.04, 0.64, x1 + 0.04, y1 + 0.04, 0.7], shade3(NOGAL_G, 1.08));
   pushBox(s, [x0 + 0.04, y0 + 0.04, 0.7, x1 - 0.04, y1 - 0.04, 0.72], TER);
-  // Las tres miniaturas en fila, de frente a la puerta (giradas: su frente, y = 1 en su celda, mira a −x), cada una en su
-  // peana y con su placa delante y detrás
-  const S = 0.62;
+  // Las miniaturas en fila, de frente a la puerta (giradas: su frente, y = 1 en su celda, mira a −x), cada una en su peana y
+  // con su placa delante y detrás. Cada celda ocupa `paso` a lo largo de la urna (la torre del dragón, dos)
+  const S = 0.5;
   const zb = 0.78;
-  for (const [k, c] of COLA.entries()) {
-    const my = y0 + 0.45 + k * 0.85;
-    pushBox(s, [cx - 0.3, my - 0.3, 0.72, cx + 0.3, my + 0.3, zb - 0.02], shade3(NOGAL_G, 1.1));
-    pushBox(s, [cx - 0.31, my - 0.31, zb - 0.02, cx + 0.31, my + 0.31, zb], BRASS);
+  const celdas = COLA.reduce((n, c) => n + anchoMiniatura(c.serie), 0);
+  const paso = (y1 - y0 - 0.12) / celdas;
+  let hecho = 0;
+  for (const c of COLA) {
+    const w = anchoMiniatura(c.serie);
+    const my = y0 + 0.06 + (hecho + w / 2) * paso;
+    hecho += w;
+    const r = (w - 1) * paso * 0.5 + 0.26;
+    pushBox(s, [cx - 0.26, my - r, 0.72, cx + 0.26, my + r, zb - 0.02], shade3(NOGAL_G, 1.1));
+    pushBox(s, [cx - 0.27, my - r - 0.01, zb - 0.02, cx + 0.27, my + r + 0.01, zb], BRASS);
     const g = glowAt(cx, my, 1.1);
     for (const bx of miniaturaAcabada(c.serie)) {
       const [a0, b0, c0, a1, b1, c1] = bx.b;
-      pushBox(s, [cx + (0.5 - b1) * S, my + (a0 - 0.5) * S, zb + c0 * S, cx + (0.5 - b0) * S, my + (a1 - 0.5) * S, zb + c1 * S], bx.c, { glow: Boolean(bx.glow), g });
+      pushBox(s, [cx + (0.5 - b1) * S, my + (a0 - w / 2) * S, zb + c0 * S, cx + (0.5 - b0) * S, my + (a1 - w / 2) * S, zb + c1 * S], bx.c, { glow: Boolean(bx.glow), g });
     }
-    for (const xp of [x0 - 0.025, x1 + 0.015]) pushBox(s, [xp, my - 0.15, 0.34, xp + 0.01, my + 0.15, 0.42], BRASS);
+    for (const xp of [x0 - 0.025, x1 + 0.015]) pushBox(s, [xp, my - 0.13, 0.34, xp + 0.01, my + 0.13, 0.42], BRASS);
   }
   // La urna: montantes de latón, el marco de arriba, la tira de luz y la cornisa
   const zt = 1.62;

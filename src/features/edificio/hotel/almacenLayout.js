@@ -259,7 +259,7 @@ export const PLAZA = { y0: 15.6, y1: 18.6, cx: 23.5, cy: 17.1 };
  * 1.176 · El Gabinete de las Miniaturas (Francisco, 29-11-2026: «una zona muy señorial que sea donde se ven los expositores y se
  * puedan comprar en el almacen y puedas ver todas las miniaturas puestas»; aprobó el plan con «Sí, así»). Una sala de
  * coleccionista pasada la pared del fondo de la sala, con su puerta de dos hojas en arco desde la placita (`puerta`: de y0 a y1,
- * recta hasta `alto` y con medio punto encima). En el centro, la vitrina grande (`urna`) con las tres miniaturas acabadas.
+ * recta hasta `alto` y con medio punto encima). En el centro, la vitrina grande (`urna`) con todas las miniaturas acabadas (desde la 1.177, cinco: más larga, sin tocar el paseo de alrededor).
  */
 export const GABINETE = {
   x0: HAB.x1,
@@ -268,7 +268,7 @@ export const GABINETE = {
   y1: 21.0,
   alto: 4.6,
   puerta: { y0: 16.35, y1: 17.85, alto: 2.5 },
-  urna: { x0: 32.55, x1: 34.05, y0: 15.8, y1: 18.4 },
+  urna: { x0: 32.55, x1: 34.05, y0: 15.3, y1: 18.9 },
 };
 /** ¿Cae (a lo largo de la pared, a la altura `b`) en el hueco de la puerta del Gabinete? */
 export function enPuertaGabinete(y, b = 0) {
@@ -416,7 +416,7 @@ const BASE = [
   E('biblioteca-escalera', 0, 25.95, 22.5, SUR, 'alanueva', { seccion: 'medianoche', sobre: 0 }),
   E('candelabro-pie', 0, 27.05, 22.46, OESTE, 'alanueva', { seccion: 'medianoche', sobre: 0.02 }),
   E('globo-celeste', 0, 25.65, 24.6, OESTE, 'alanueva', { seccion: 'medianoche', sobre: 0.02 }),
-  // 1.176 · El Gabinete de las Miniaturas: cada expositor en su peana de nogal (`sobre`), con las tres miniaturas acabadas. La
+  // 1.176 · El Gabinete de las Miniaturas: cada expositor en su peana de nogal (`sobre`), con todas las miniaturas acabadas. La
   // vitrina de cristal no se vende (llega gratis con tu primera miniatura): se enseña y su ficha lo dice (`regalo`)
   // La vitrina contra la pared de la izquierda, el aparador al fondo (entre las dos ventanas) y la torre a la derecha
   E('vitrina-miniaturas', 0, 33.3, 13.82, SUR, 'gabinete', { seccion: 'gabinete', sobre: 0.12, regalo: true }),

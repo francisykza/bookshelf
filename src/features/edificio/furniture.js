@@ -9,6 +9,8 @@ import { SHAPES_COLECCIONES, TALLERES_COLECCIONES } from './furnitureColecciones
 import { FASES_MINIATURA, libreriaMiniatura } from './miniaturaLibreria';
 import { casaVictorianaMiniatura } from './miniaturaVictoriana';
 import { barcoBotellaMiniatura } from './miniaturaBarco';
+import { torreDragonMiniatura } from './miniaturaDragon';
+import { barSotanoMiniatura } from './miniaturaBar';
 import { SHAPES_VITRINAS } from './vitrinaMiniaturas';
 
 const WOOD = [150, 98, 60];
@@ -1050,6 +1052,9 @@ SHAPES['libreria-miniatura'] = (T) => libreriaMiniatura(T, FASES_MINIATURA);
 for (const [base, dibujo] of [
   ['casa-victoriana-miniatura', casaVictorianaMiniatura],
   ['barco-botella-miniatura', barcoBotellaMiniatura],
+  // 1.177 · La torre del dragón y el bar del sótano (miniaturaDragon.js y miniaturaBar.js)
+  ['torre-dragon-miniatura', torreDragonMiniatura],
+  ['bar-sotano-miniatura', barSotanoMiniatura],
 ]) {
   for (const [k, nombre] of ['uno', 'dos', 'tres', 'cuatro', 'cinco'].entries()) SHAPES[`${base}-${nombre}`] = (T) => dibujo(T, k + 1);
   SHAPES[base] = (T) => dibujo(T);

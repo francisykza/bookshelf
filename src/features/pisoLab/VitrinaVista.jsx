@@ -53,7 +53,7 @@ export function VitrinaVista({ de = null, onCerrar }) {
       const estado = !id
         ? i === 0
           ? 'Llega con las Plumas de las misiones del día.'
-          : `Llega con las Plumas, cuando ${de ? 'acabe' : 'acabes'} la ${antes.nombre}.`
+          : `Llega con las Plumas, cuando ${de ? 'acabe' : 'acabes'} ${antes.el}.`
         : fase >= PIEZAS_MINIATURA
           ? c.acabada === 'acabado'
             ? 'Acabado'

@@ -6,6 +6,9 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.177.0, la torre del dragón y el bar del sótano en la cola** (SPEC §177; **publicada en producción**: Francisco, «Publica la 1.177», 30-11-2026, en la rama y en `main`): detrás del barco,
+  dos miniaturas más de seis piezas (30 en total), con sitio en la vitrina, el aparador, la torre y la urna del Gabinete. Su
+  migración `20270108120000_miniaturas_dragon_bar.sql`, **aplicada** el 30-11-2026. Evidencias en `qa-report/v1177-dragon-bar/` y, de las láminas, `qa-report/v1177-miniaturas-nuevas/`.
 - **Publicada en producción la 1.176.0, el Gabinete de las Miniaturas** (SPEC §176, sin migración; Francisco, al ver las evidencias: «Me gusta, publicar», 29-11-2026, en la rama y en `main`): una sala señorial del almacén pasada la
   puerta en arco de la placita, con la vitrina grande de las tres miniaturas acabadas en el centro y los tres expositores; el
   aparador y la torre se compran, la vitrina de cristal se enseña de regalo, y el Directorio tiene su sección. Evidencias en
@@ -384,6 +387,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 | Versión | Qué | SPEC |
 | --- | --- | --- |
+| 1.177.0 | La torre del dragón y el bar del sótano, en la cola de miniaturas (publicada; migración aplicada) | §177 |
 | 1.171.0 | La librería en miniatura, por piezas, y las Plumas de las misiones del día | §171 |
 | 1.170.0 | Los sonidos de Lumina SFX (publicada; sin migración) | §170 |
 | 1.169.0 | Los avisos del ordenador, donde estaba Amigos (publicada; sin migración) | §169 |
@@ -454,6 +458,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
+- **Moverse con el dedo y tu habitación libre** (Francisco, 30-11-2026, para después de la 1.177; ya en CLAUDE.md): «quiero que
+  hagas la navegación en el almacen y todos los sitios más comoda para el dedo, que donde toques vayas porque hay zonas donde es
+  muy complicado moverse, y, que en tu habitación se pueda girar toda la camara y andar por la habitación libremente si quieres
+  ver otras zonas de la mimsa».
 - **Encargos de Francisco del 29-11-2026 «para más tarde»** (después de la librería en miniatura, la 1.171):
   1. **Sonidos activados por defecto** (los efectos; hoy empiezan apagados). Sigue valiendo «nada de sonido antes de una
      interacción».
@@ -746,6 +754,44 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-11-30 · 1.177.0, la torre del dragón y el bar del sótano en la cola (Claude, publicada)
+
+- Francisco, al ver las láminas rehechas: «Sí, móntalas». **Hecho** (SPEC §177): `COLA` con las cinco (`miniatura.js`, con
+  `el`); `PASOS` de las dos (`paquetesMiniatura.js`); `vitrinaMiniaturas.js` (`anchoMiniatura`, `aBalda`, `sitiosDe`, la
+  vitrina con dos por balda y la torre arriba, el aparador con su cuerpo alto, la torre de cinco pisos); `interior3d.js` (la pieza
+  vuela con `aBalda`); el Gabinete (`almacenLayout.js` `GABINETE.urna` más larga, `almacen3d.js` con las cinco);
+  `PisoLabPanel.jsx` y `VitrinaVista.jsx` (el sitio de la torre de 2 × 1 y «cuando acabes el barco en botella»); migración
+  `20270108120000_miniaturas_dragon_bar.sql` (aplicada el 30-11-2026); el simulador de las e2e cuenta hasta 30.
+- Pruebas: unitarias `miniatura.test.js` (las 30 piezas y una nueva: cada expositor tiene sitio para las cinco y caben sin salirse ni montarse), `miniaturas-cola.rls.test.js` en PGlite con todas las migraciones (la cola de cinco igual en el servidor y en `catalog.js`, la torre con `w = 2`, del barco a la torre colocada en la mesa baja, de la torre al bar y el tope en 30), `paquetesMiniatura.test.js` y `miniatura.rls.test.js`, todas bien (en todo `edificio/__tests__` solo falla «el reparto (1.139)» de `cafe-libreria.rls`, ya anotado desde la 1.142; `lonja.rls` y `sala-lectura.rls` se quedan sin tiempo con todas a la vez y pasan solas). E2E `v1177-dragon-bar` (nueva: la cola del barco a la torre, que vuela a la vitrina, y del bar ya no llega nada; los tres expositores con las cinco y con las dos nuevas tapadas, de día y de noche, y de cerca; la urna del Gabinete), `v1172-miniaturas` y `v1172-caja` (ajustadas: con el barco acabado llega la torre y la última de todas es la del bar), `v1171-miniatura` y `v1176-gabinete`, 32/32 en Chromium 360 y 390. Build limpio. Emulación, sin móviles reales. Evidencias en `qa-report/v1177-dragon-bar/` (vídeos en `videos/`).
+- Borrada la sonda temporal `_probe-v1177-laminas.spec.js`.
+- Francisco, al ver las evidencias: «Migración y commit». **Migración aplicada** el 30-11-2026 (SQL Editor; SHA-256 comprobado con
+  el archivo, Francisco pulsó «Run»: «Success. No rows returned»). Comprobada con la clave pública: `piso_miniatura_id` y
+  `piso_miniatura_avanzar` dan 42501 al anónimo y `piso_catalogo` también (no «not found»). Commit de la 1.177.0;
+  después, Francisco: «Publica la 1.177». Publicada en la rama y en `main`.
+- En el mismo turno, encargo nuevo para después (ya en CLAUDE.md y en «Pendiente»): moverse con el dedo «donde toques vayas» en
+  el almacén y en todas partes, y en tu habitación girar toda la cámara y andar libremente.
+
+### 2026-11-29 · Dos miniaturas nuevas, en dibujo (Claude, sin commit)
+
+- Francisco aprobó el plan con «Sí, así» (ya en CLAUDE.md): la torre del dragón (género de Alas de sangre) y el bar del sótano
+  (género de la comedia de amigos de Nueva York), detrás del barco en la cola.
+- **Dibujadas, a la espera de su visto bueno**: `miniaturaDragon.js` (`torreDragonMiniatura`, tonos del dragón granate,
+  obsidiana y musgo) y `miniaturaBar.js` (`barSotanoMiniatura`, tonos del cuero granate, azul y musgo), seis fases cada una;
+  filas en `catalog.js` (series `dragon` y `bar`) y formas en `furniture.js`. **Todavía no** están en `COLA` (`miniatura.js`),
+  ni en las vitrinas ni en el Gabinete, ni tienen migración (`piso_catalogo` y el contador de piezas hasta 30): la prueba de
+  paridad del catálogo fallará hasta esa migración. Del bar, un único guiño: el paraguas amarillo en el paragüero (quitarlo si
+  no lo quiere).
+- Tras la primera lámina, Francisco: «De las dos la que mas me gusta es el bar, quiero que la del dragon sea mucho más
+  espectacular e incluso de mas tamaño, y la del bar que tenga algo más de dimension». Rehechas: **el dragón ocupa 2 × 1**
+  (`w: 2` en el catálogo; cabe en la mesa baja, el escritorio, la mesa y la cómoda), un risco con la torre más alta, el dragón
+  enorme con la cola en espiral hasta el estudio, una ala abierta detrás de la torre como un dosel, la cabeza apoyada mirando al
+  frente, un balconcito y, al acabarla, una guirnalda de farolillos y un banco con manta; **el bar**, con las paredes más altas,
+  vigas vistas, lámparas colgadas (la de cristal de colores sobre la mesa) y un entresuelo con sofá en el rincón del fondo.
+  **Ojo al montarlo**: las vitrinas y el Gabinete encogen cada miniatura como si fuera de 1 × 1 (`enBalda`); el dragón, de 2 × 1,
+  necesitará su sitio y su escala.
+- Láminas en `qa-report/v1177-miniaturas-nuevas/` (dibujo y piso), sacadas con la sonda temporal
+  `e2e-community/_probe-v1177-laminas.spec.js` (borrarla antes del commit).
 
 ### 2026-11-29 · 1.176.0, el Gabinete de las Miniaturas (Claude, publicada)
 
