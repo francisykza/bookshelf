@@ -169,6 +169,8 @@ function Tool({ icon, name, short, onClick }) {
 export function Interior({ piso, room, hora, reading, balda, covered, leaning, listing, yawMemory, hint, shelfBooks, onBook, onShelf, onOpenBook, onLost, onApi, onDesk, onDoor, onBoard, onVitrina = null, onReady, aviso = false, cargando = null }) {
   const [picked, setPicked] = useState(null);
   const [pointed, setPointed] = useState(null);
+  // 1.178 · De pie en tu habitación ('sillon' o 'sitio': adónde vuelve el botón) o null, sentado
+  const [dePie, setDePie] = useState(null);
   const host = useRef(null);
   const api = useRef(null);
   const [ready, setReady] = useState(false);
@@ -188,13 +190,14 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
   useEffect(() => {
     let gone = false;
     let view = null;
+    setDePie(null);
     beginMount();
     import('./interior3d')
       .then(({ mountInterior }) => {
         markCode();
         // Desmontado mientras llegaba el código (p. ej., al volver a montarse con una pieza nueva de la miniatura): nada que montar
         if (gone || !host.current) return null;
-        return mountInterior(host.current, { room, piso, ventanas: ventanasDe(piso, room), book: tableData(reading), shelfBooks: shelfScene(shelfBooks), hora, startYaw: yawMemory.current, onBook: () => handlers.current.onBook(), onShelf: (row) => handlers.current.onShelf(row), onShelfTap: () => handlers.current.onShelfTap(), onLost: () => handlers.current.onLost(), onDesk: () => handlers.current.onDesk?.(), onDoor: () => handlers.current.onDoor?.(), onBoard: () => handlers.current.onBoard?.(), onVitrina: () => handlers.current.onVitrina?.(), onPoint: setPointed });
+        return mountInterior(host.current, { room, piso, ventanas: ventanasDe(piso, room), book: tableData(reading), shelfBooks: shelfScene(shelfBooks), hora, startYaw: yawMemory.current, onPie: setDePie, onBook: () => handlers.current.onBook(), onShelf: (row) => handlers.current.onShelf(row), onShelfTap: () => handlers.current.onShelfTap(), onLost: () => handlers.current.onLost(), onDesk: () => handlers.current.onDesk?.(), onDoor: () => handlers.current.onDoor?.(), onBoard: () => handlers.current.onBoard?.(), onVitrina: () => handlers.current.onVitrina?.(), onPoint: setPointed });
       })
       .then((v) => {
         if (gone) return v?.destroy();
@@ -329,6 +332,11 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
         </span>
       )}
       {!ready && <PantallaCarga mensaje={cargando ?? (piso.propio ? 'Abriendo tu piso…' : 'Entrando en el piso…')} />}
+      {ready && dePie && !slots && (
+        <button type="button" className="px-btn plab-sillon" onClick={() => api.current?.alSillon()}>
+          {dePie === 'sillon' ? 'Volver al sillón' : 'Volver al sitio'}
+        </button>
+      )}
       {/* El acceso de verdad es el botón de abajo: esto solo lo señala */}
       {ready && hint && (
         <span ref={hintRef} className="plab-hint" aria-hidden="true" hidden>

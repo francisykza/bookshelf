@@ -230,7 +230,8 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     moverse, y, que en tu habitación se pueda girar toda la camara y andar por la habitación libremente si quieres ver otras zonas
     de la mimsa»): en el almacén y en todas las escenas 3D por las que se anda, **tocar un punto lleva ahí** (sin zonas donde cueste
     moverse); y en tu habitación, **la cámara gira entera y se puede andar libremente** por ella para ver otras zonas, además del
-    sillón de siempre.
+    sillón de siempre. **Hecho en la 1.178.0** (SPEC §178): `andarLibre.js` en el almacén, el casino y la sala de lectura (el café
+    ya iba así); en tu habitación, la vuelta entera, andar tocando el suelo y «Volver al sillón».
   - **Sobres de la tienda** (1.67, «tipo gacha», decisión de Francisco del 1-11-2026): sobres de 1 y de 5 (el de 5
     con al menos un poco común), probabilidades visibles, pity y sorteo en el servidor. Animaciones con emoción pero
     honestas: sin falsos «casi», sin cuentas atrás, sin presión para seguir abriendo; con movimiento reducido, directo

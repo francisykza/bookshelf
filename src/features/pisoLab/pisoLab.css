@@ -191,6 +191,17 @@
   cursor: pointer;
 }
 
+/* 1.178 · De pie en tu habitación: volver al sillón, abajo en el centro, sin tapar la escena */
+.plab-sillon {
+  position: absolute;
+  z-index: 3;
+  bottom: 12px;
+  left: 50%;
+  min-height: 44px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
 .plab-pick {
   position: absolute;
   z-index: 3;

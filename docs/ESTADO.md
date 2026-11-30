@@ -6,6 +6,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.178.0, donde toques vayas y tu habitación libre** (SPEC §178; **publicada** el 30-11-2026, «Me gusta, publicar»;
+  sin migración): en el almacén, el casino y la sala de lectura un toque lleva justo ahí (rodeando los muebles; tocar un mueble
+  lleva a su pie); en tu habitación, la vuelta entera, andar tocando el suelo y volver al sillón. Evidencias en
+  `qa-report/v1178-andar/`.
 - **1.177.0, la torre del dragón y el bar del sótano en la cola** (SPEC §177; **publicada en producción**: Francisco, «Publica la 1.177», 30-11-2026, en la rama y en `main`): detrás del barco,
   dos miniaturas más de seis piezas (30 en total), con sitio en la vitrina, el aparador, la torre y la urna del Gabinete. Su
   migración `20270108120000_miniaturas_dragon_bar.sql`, **aplicada** el 30-11-2026. Evidencias en `qa-report/v1177-dragon-bar/` y, de las láminas, `qa-report/v1177-miniaturas-nuevas/`.
@@ -387,6 +391,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 | Versión | Qué | SPEC |
 | --- | --- | --- |
+| 1.178.0 | Donde toques vayas (almacén, casino, sala de lectura) y tu habitación libre (publicada) | §178 |
 | 1.177.0 | La torre del dragón y el bar del sótano, en la cola de miniaturas (publicada; migración aplicada) | §177 |
 | 1.171.0 | La librería en miniatura, por piezas, y las Plumas de las misiones del día | §171 |
 | 1.170.0 | Los sonidos de Lumina SFX (publicada; sin migración) | §170 |
@@ -458,10 +463,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- **Moverse con el dedo y tu habitación libre** (Francisco, 30-11-2026, para después de la 1.177; ya en CLAUDE.md): «quiero que
-  hagas la navegación en el almacen y todos los sitios más comoda para el dedo, que donde toques vayas porque hay zonas donde es
-  muy complicado moverse, y, que en tu habitación se pueda girar toda la camara y andar por la habitación libremente si quieres
-  ver otras zonas de la mimsa».
+- **Moverse con el dedo y tu habitación libre** (Francisco, 30-11-2026): **hecho en la 1.178.0** (SPEC §178) y **publicado**
+  el 30-11-2026 («Me gusta, publicar»).
 - **Encargos de Francisco del 29-11-2026 «para más tarde»** (después de la librería en miniatura, la 1.171):
   1. **Sonidos activados por defecto** (los efectos; hoy empiezan apagados). Sigue valiendo «nada de sonido antes de una
      interacción».
@@ -754,6 +757,17 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-11-30 · 1.178.0, donde toques vayas y tu habitación libre (Claude)
+
+- Francisco, tras publicar la 1.177: «Sí, empieza» con el encargo de moverse con el dedo. **Hecho** (SPEC §178): `andarLibre.js`
+  (el plano de lo que se pisa y el camino por él); el almacén (las dos plantas, las escaleras mecánicas, `planoForTest`), el
+  casino y la sala de lectura van justo adonde tocas y tocar un mueble lleva a su pie; tu habitación gira entera y se anda
+  tocando el suelo, con «Volver al sillón». El café ya iba así (1.133.1); la calle y el vestíbulo son paseos guiados.
+- Pruebas: la e2e nueva `v1178-andar` (almacén con sus dos plantas, el Gabinete y la estantería; casino desde el rellano; sala de lectura; tu habitación: la vuelta entera, andar, no quedarse mirando la pared y «Volver al sillón») pasa a 360 y 390 (8), con vídeo y capturas en `qa-report/v1178-andar/`; Vitest de `andarLibre` (6) en verde. Regresión a 360 y 390: `v1175-almacen` (ajustada), `v1176-gabinete`, `v199-almacen`, `v1107-casino3d`, `v1116-sala3d`, `v1172-miniaturas`, `v1172-caja`, `v1177-dragon-bar`, `tablon` y `v1892-camara-sillon` en verde; fallan solo los ya conocidos de antes: dos de `v186-tablon` (el sofá retirado y los 11 talleres) y tres de `v188-habitacion-real` (el número de muebles en Decorar, «Cuenta y copias» y «Volver a la experiencia anterior», retirada). Build sin errores; oxlint sin errores en lo tocado (queda el aviso de antes de `itemsOn`). Sin probar en móviles reales.
+- `v1175-almacen` cambia una comprobación: el punto del pasillo que tocaba lo tapa en pantalla un perchero de la zona de
+  fiesta; ahora el dedo cae en el perchero y se llega a su pie (sin abrir la zona), como pide la regla nueva. Por lo mismo, para abrir la zona se toca el borde de su moqueta que se ve desde el pie de las escaleras (la de más adentro la tapan los percheros).
+- Francisco vio los vídeos y las capturas: «Me gusta, publicar». Commit, subida de la rama y fusión con `main` (despliegue en producción). Sin migración.
 
 ### 2026-11-30 · 1.177.0, la torre del dragón y el bar del sótano en la cola (Claude, publicada)
 

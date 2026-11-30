@@ -13,6 +13,7 @@
 import { vigilarContexto } from '../contexto3d';
 import { BoxGeometry, BufferGeometry, CanvasTexture, Color, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, NearestFilter, PerspectiveCamera, Plane, PlaneGeometry, Raycaster, SRGBColorSpace, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
 import { createRaster, hash, rgb } from '../../minigames/libreria-puerto/raster';
+import { cajasDeEscena, camino, crearPlano, golpeFijo, libreEn, taparCajas } from '../andarLibre';
 import { DEFAULT_AVATAR, actorBoxes } from '../actor';
 import { ARANAS, BARRA, CAJA, CD, CH, CHISTERAS, COLUMNAS, CW, ESCALERA, EYE, INICIO, MESA, NODOS, RELLANO, RULETA as RUEDA, SITIOS, VITRINA, dentro, onNet, route } from './casinoLayout';
 import { CASILLA_RARA, RULETA, anguloFinal, casillaEn, frenada } from './ruleta';
@@ -1320,6 +1321,15 @@ export function mountCasino(container, { onPick = () => {}, onFrame = () => {}, 
   scene.add(new Mesh(own(geometryOf(buildRuleta())), flat));
   scene.add(new Mesh(own(geometryOf(buildChisteras())), flat));
   scene.add(new Mesh(own(geometryOf(buildCaja())), flat));
+  // 1.178 · «Donde toques vayas»: lo fijo de la sala (las mesas, la ruleta, la barra, la caja…) estorba al andar y para el dedo
+  const fijos = cajasDeEscena(scene);
+  let planoLibre = null;
+  const plano = () => {
+    if (planoLibre) return planoLibre;
+    planoLibre = crearPlano({ x0: 0, y0: 0, x1: CW, y1: CD, paso: 0.2, radio: 0.3, pisa: (x, y) => dentro(x, y) });
+    taparCajas(planoLibre, fijos.cajas);
+    return planoLibre;
+  };
 
   // ── 1.111 · Lo de la vitrina: cada premio en su hueco (lo ganado, encendido; lo que falta, bajo su paño) ──
   const vitrinaGrupo = new Group();
@@ -2016,12 +2026,25 @@ export function mountCasino(container, { onPick = () => {}, onFrame = () => {}, 
     return ray.intersectObjects(pickers, false)[0]?.object.userData.id ?? null;
   }
 
-  /** Ir andando por los pasillos hasta el punto de la red más cercano a (x, y); `face`, adónde mirar al llegar. */
+  /**
+   * Ir andando hasta (x, y); `face`, adónde mirar al llegar. 1.178: en la sala, derecho por lo libre esquivando lo que haya
+   * (si allí hay un mueble, al sitio libre más cercano); desde el rellano, por la escalera y, abajo, por lo libre. Lo que no
+   * está en el suelo de la sala (el rellano, la salida), por la red de pasillos de siempre.
+   */
   function walkTo(x, y, { face = null } = {}) {
     return new Promise((done) => {
       const from = onNet(px, py);
       const to = onNet(x, y);
-      const pts = Math.hypot(from.x - px, from.y - py) > 0.02 ? [[from.x, from.y, from.z], ...route(from, to)] : route(from, to);
+      let pts = Math.hypot(from.x - px, from.y - py) > 0.02 ? [[from.x, from.y, from.z], ...route(from, to)] : route(from, to);
+      if (dentro(x, y)) {
+        const aqui = pz < 0.05 ? camino(plano(), [px, py], [x, y]) : null;
+        if (aqui) pts = aqui.pts.map(([a, b]) => [a, b, 0]);
+        else {
+          const k = pts.findIndex((p) => (p[2] ?? 0) < 0.05);
+          const r = k >= 0 && camino(plano(), [pts[k][0], pts[k][1]], [x, y]);
+          if (r) pts = [...pts.slice(0, k + 1), ...r.pts.map(([a, b]) => [a, b, 0])];
+        }
+      }
       if (reduced() || !pts.length) {
         [px, py, pz] = pts.length ? pts.at(-1) : [px, py, pz];
         if (face) yaw = Math.atan2(face[0] - px, face[1] - py);
@@ -2085,7 +2108,10 @@ export function mountCasino(container, { onPick = () => {}, onFrame = () => {}, 
       return;
     }
     rayAt(e.clientX, e.clientY);
-    if (ray.ray.intersectPlane(floorPlane, hit) && dentro(hit.x, hit.z)) walkTo(hit.x, hit.z);
+    // 1.178 · Justo adonde tocas: el suelo bajo el dedo o, si antes hay un mueble, su pie (y al llegar se le mira)
+    const suelo = ray.ray.intersectPlane(floorPlane, hit) ? { x: hit.x, y: hit.z, d: ray.ray.origin.distanceTo(hit) } : null;
+    const p = (pz < 0.05 && golpeFijo(ray, fijos.mallas, { lejos: suelo?.d ?? Infinity })) || (suelo && dentro(suelo.x, suelo.y) ? suelo : null);
+    if (p) walkTo(p.x, p.y, { face: libreEn(plano(), p.x, p.y) ? null : [p.x, p.y] });
   };
   canvas.addEventListener('pointerup', release, on);
   canvas.addEventListener('pointercancel', release, on);
@@ -2279,7 +2305,8 @@ export function mountCasino(container, { onPick = () => {}, onFrame = () => {}, 
     /** Ponerse en un sitio de golpe (para las pruebas y las capturas). */
     place(x, y, yawTo = yaw) {
       walk = null;
-      const p = onNet(x, y);
+      // 1.178 · Justo ahí si está libre (se anda por todo el suelo); si no, en el pasillo más cercano
+      const p = libreEn(plano(), x, y) ? { x, y, z: 0 } : onNet(x, y);
       px = p.x;
       py = p.y;
       pz = p.z;
@@ -2288,6 +2315,14 @@ export function mountCasino(container, { onPick = () => {}, onFrame = () => {}, 
       invalidate();
     },
     /** Dónde cae en la pantalla un sitio (para las pruebas). */
+    /** 1.178 · Dónde cae en la pantalla un punto del mundo, y si ahí se puede estar (para las pruebas). */
+    screenOf(x, y, z = 0) {
+      aim(performance.now());
+      const p = project(x, y, z);
+      const rect = canvas.getBoundingClientRect();
+      return { x: rect.left + p.x, y: rect.top + p.y };
+    },
+    libreForTest: (x, y) => libreEn(plano(), x, y),
     onScreen(id) {
       aim(performance.now());
       const b = SITIOS[id].box;

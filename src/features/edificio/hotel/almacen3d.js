@@ -20,6 +20,7 @@ import { catalogItem } from '../catalog';
 import { shapeOf } from '../furniture';
 import { AD, AH, AMBIENTES, AW, BAJO, CAJA, DIRECTORIO, ESCALERA, EXPOSITORES, EYE, GABINETE, HAB, HABITACIONES, INICIO, PLAZA, ISLA, MUELLE, MURO, NODOS, PASO, PROBADOR, PUERTA, RACKS, RINCON, TRAMOS, dentro, enPuertaGabinete, ladoDeX, onNet, plantaDe, route, zEscalera } from './almacenLayout';
 import { COLA } from '../miniatura';
+import { cajasDeEscena, cajasDeKit, camino, crearPlano, libreEn, taparCajas, taparRect } from '../andarLibre';
 import { anchoMiniatura, comoEscaparate, esVitrina, miniaturaAcabada } from '../vitrinaMiniaturas';
 import { ESCAPARATE, ZONAS_ROPA } from './plantaRopa';
 
@@ -2503,9 +2504,14 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
   }
   {
     const { s: e, v } = buildEscaleras();
-    scene.add(new Mesh(own(geometryOf(e)), flat));
+    const esc = new Mesh(own(geometryOf(e)), flat);
+    esc.userData.sinPlano = true;
+    scene.add(esc);
     scene.add(new Mesh(own(geometryOf(v)), own(new MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.3, depthWrite: false }))));
   }
+  // 1.178 · «Donde toques vayas». Lo fijo dibujado hasta aquí (la nave, las habitaciones, el Gabinete, la caja, la planta de
+  // abajo…) son cajas: las que quedan a la altura del cuerpo estorban al andar y paran el dedo al tocar
+  const { cajas: cajasFijas, mallas: fijos } = cajasDeEscena(scene);
   // Los peldaños: uno solo, repetido, que avanza mientras se dibuja (en la de bajada hacia el fondo; en la otra, al revés)
   const PELDANOS = Math.ceil((ESCALERA.y1 - ESCALERA.y0) / PELDANO) + 1;
   const peldanos = (() => {
@@ -2884,7 +2890,11 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
     if (zonas[z]) return zonas[z];
     const group = new Group();
     const items = [];
-    if (z === 'fondo') group.add(new Mesh(own(geometryOf(buildRacks())), flat));
+    if (z === 'fondo') {
+      const racks = new Mesh(own(geometryOf(buildRacks())), flat);
+      racks.userData.obstaculo = true;
+      group.add(racks);
+    }
     // 1.176 · La vitrina grande del Gabinete, con sus cristales
     if (z === 'gabinete') {
       const { s: u, v } = buildUrnaGabinete();
@@ -3275,6 +3285,15 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
   function destinoDelToque() {
     const nivel = planta();
     const p = sueloBajoElDedo();
+    // 1.178 · Si antes del suelo el dedo da en algo fijo (un mueble, un tabique, una estantería), se va hasta su pie
+    const racks = zonas.fondo?.group.visible ? zonas.fondo.group.children.filter((m) => m.userData.obstaculo) : [];
+    const lejosSuelo = p ? ray.ray.origin.distanceTo(hit.set(p.x, nivel, p.y)) : Infinity;
+    for (const h of ray.intersectObjects([...fijos, ...racks], false)) {
+      if (h.distance >= lejosSuelo - 0.05) break;
+      const alto = h.point.y - nivel;
+      if (alto < 0.08 || alto > 3.2) continue;
+      return { x: h.point.x, y: h.point.z };
+    }
     if (p && dentro(p.x, p.y, nivel)) return p;
     const d = ray.ray.direction;
     const L = Math.hypot(d.x, d.z);
@@ -3290,8 +3309,64 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
   }
 
   /**
-   * Ir andando por los pasillos hasta el punto de la red más cercano a (x, y) en la planta de la altura `z` (la nave, si no
-   * se dice); `face`, adónde mirar al llegar. Si se va en la escalera mecánica, primero se llega a su final. Para bajar a
+   * 1.178 · El plano de lo que se pisa en cada planta (`andarLibre.js`), una vez y al primer paso: el suelo de `dentro`, menos
+   * lo fijo a la altura del cuerpo, las estanterías del fondo, los expositores (con su tarima), la pared entre la nave y la
+   * sala (salvo su paso) y el hueco de las escaleras mecánicas.
+   */
+  const planosLibres = {};
+  function planoDe(nivel) {
+    if (planosLibres[nivel]) return planosLibres[nivel];
+    const abajo = nivel === BAJO.z;
+    const p = crearPlano({ x0: 0, y0: 0, x1: abajo ? AW : GABINETE.x1, y1: AD, paso: 0.2, radio: 0.3, pisa: (x, y) => dentro(x, y, nivel) });
+    taparCajas(p, cajasFijas, { suelo: nivel });
+    if (!abajo) {
+      taparCajas(p, cajasDeKit(buildRacks().pos));
+      const m = new Matrix4();
+      for (const e of EXPOSITORES) {
+        m.makeRotationY(Math.atan2(e.n[0], e.n[1])).setPosition(e.x, 0, e.y);
+        taparCajas(p, cajasDeKit(itemKit(e, e.tono).kit.pos, m.elements));
+      }
+      taparRect(p, AW - 0.05, 0, AW + 0.05, PASO.y0);
+      taparRect(p, AW - 0.05, PASO.y1, AW + 0.05, AD);
+      taparRect(p, ESCALERA.x0, ESCALERA.y0, ESCALERA.x1, ESCALERA.y1, 0.15);
+    }
+    planosLibres[nivel] = p;
+    return p;
+  }
+  /** El camino por lo libre de (ax, ay) a (bx, by) en la planta `nivel`, en puntos de `walk`; o null. */
+  function caminoLibre(ax, ay, bx, by, nivel) {
+    const r = camino(planoDe(nivel), [ax, ay], [bx, by]);
+    return r && { pts: r.pts.map(([x, y]) => [x, y, nivel, false]), exacto: r.exacto };
+  }
+  /**
+   * 1.178 · Los puntos para ir de donde estás a (x, y) en la planta `nivel`: en la misma planta, derecho por lo libre,
+   * esquivando los muebles; a la otra, por lo libre hasta la escalera mecánica que toca, en ella y, abajo (o arriba), por lo
+   * libre otra vez. Si el plano no da camino, por la red de pasillos de siempre.
+   */
+  function puntosHasta(x, y, nivel) {
+    const aqui = planta();
+    if (aqui === nivel) {
+      const r = caminoLibre(px, py, x, y, nivel);
+      if (r) return r.pts;
+    } else {
+      const red = route(onNet(px, py, pz), onNet(x, y, nivel));
+      const k = red.findIndex((p) => p[3]);
+      let m = red.length - 1;
+      while (m >= 0 && !red[m][3]) m -= 1;
+      if (k > 0 && m >= k) {
+        const ent = red[k - 1];
+        const a = caminoLibre(px, py, ent[0], ent[1], aqui);
+        const b = caminoLibre(red[m][0], red[m][1], x, y, nivel);
+        if (a && b) return [...a.pts, [ent[0], ent[1], ent[2], false], ...red.slice(k, m + 1), ...b.pts];
+      }
+    }
+    const from = onNet(px, py, pz);
+    const to = onNet(x, y, nivel);
+    return Math.hypot(from.x - px, from.y - py, from.z - pz) > 0.02 ? [[from.x, from.y, from.z, false], ...route(from, to)] : route(from, to);
+  }
+  /**
+   * Ir andando hasta (x, y) en la planta de la altura `z` (la nave, si no se dice); `face`, adónde mirar al llegar. Si en
+   * (x, y) hay un mueble, al sitio libre más cercano. Si se va en la escalera mecánica, primero se llega a su final. Para bajar a
    * la planta de abajo con muebles en el carrito hay que pasar antes por caja (`puedeBajar`): se para en lo alto de la
    * escalera y avisa (`onBloqueo`).
    */
@@ -3305,9 +3380,7 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
       });
     }
     return new Promise((done) => {
-      const from = onNet(px, py, pz);
-      const to = onNet(x, y, z);
-      let pts = Math.hypot(from.x - px, from.y - py, from.z - pz) > 0.02 ? [[from.x, from.y, from.z, false], ...route(from, to)] : route(from, to);
+      let pts = puntosHasta(x, y, plantaDe(z));
       let arrive = done;
       if (planta() === 0 && pts.some((p) => plantaDe(p[2]) !== 0) && !puedeBajar()) {
         const k = pts.findIndex((p) => p[3]);
@@ -3391,10 +3464,9 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
     rayAt(e.clientX, e.clientY);
     const p = destinoDelToque();
     if (!p) return;
-    // 1.175 · Si lo tocado queda a un lado del pasillo (una zona, un rincón), al llegar se mira hacia allí
-    const red = onNet(p.x, p.y, planta());
-    const aUnLado = Math.hypot(red.x - p.x, red.y - p.y) > 1.0;
-    walkTo(p.x, p.y, { z: planta(), face: aUnLado ? [p.x, p.y] : null });
+    // 1.178 · Se va justo adonde has tocado; si allí hay un mueble, al sitio libre más cercano, y al llegar se le mira
+    const libre = libreEn(planoDe(planta()), p.x, p.y);
+    walkTo(p.x, p.y, { z: planta(), face: libre ? null : [p.x, p.y] });
   };
   canvas.addEventListener('pointerup', release, on);
   canvas.addEventListener('pointercancel', release, on);
@@ -3432,6 +3504,10 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
   container.append(canvas);
   stream();
   resize();
+  // 1.178 · El plano de esta planta, en un rato libre (para que el primer toque no espere a sacarlo)
+  (window.requestIdleCallback ?? ((f) => setTimeout(f, 400)))(() => {
+    if (!destroyed) planoDe(planta());
+  });
 
   const api = {
     canvas,
@@ -3629,6 +3705,26 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
       stream();
       invalidate();
     },
+    /**
+     * 1.178 · El plano de lo que se pisa en la planta `nivel` (para las pruebas): `libre(x, y)`, `camino(a, b)` y `mapa()`,
+     * un dibujo en texto (# tapado, . libre) de una celda por medio metro.
+     */
+    planoForTest(nivel = 0) {
+      const p = planoDe(nivel);
+      return {
+        libre: (x, y) => libreEn(p, x, y),
+        camino: (a, b) => camino(p, a, b),
+        mapa: () => {
+          const filas = [];
+          for (let y = p.y0 + 0.25; y < p.y1; y += 0.5) {
+            let f = '';
+            for (let x = p.x0 + 0.25; x < p.x1; x += 0.5) f += libreEn(p, x, y) ? '.' : '#';
+            filas.push(f);
+          }
+          return filas.join('\n');
+        },
+      };
+    },
     /** 1.175 · Dónde cae en la pantalla un punto del mundo (para las pruebas). */
     screenOf(x, y, z) {
       aim(performance.now());
@@ -3642,7 +3738,8 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
       seq = [];
       step = null;
       fixed = null;
-      const p = onNet(x, y, z);
+      // 1.178 · Justo ahí si está libre (se anda por todo el suelo); si no, en el pasillo más cercano
+      const p = libreEn(planoDe(plantaDe(z)), x, y) ? { x, y, z: plantaDe(z) } : onNet(x, y, z);
       px = p.x;
       py = p.y;
       pz = p.z;

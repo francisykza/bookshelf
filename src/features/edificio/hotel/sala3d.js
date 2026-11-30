@@ -43,6 +43,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { createRaster, hash, noise, rgb } from '../../minigames/libreria-puerto/raster';
+import { cajasDeEscena, camino, crearPlano, golpeFijo, libreEn, taparCajas } from '../andarLibre';
 import { DEFAULT_AVATAR, actorBoxes } from '../actor';
 import { MAPACHE, poseMapache } from '../mapache3d';
 import { misticoOf, misticoSprite } from '../misticos';
@@ -1274,6 +1275,15 @@ export function mountSala(container, { onPick = () => {}, onLomo = () => {}, onF
     gato(s);
     scene.add(new Mesh(own(geometryOf(s)), flat));
   }
+  // 1.178 · «Donde toques vayas»: lo fijo de la sala (los sillones, las mesitas, el sofá, el globo…) estorba al andar y para el dedo
+  const fijos = cajasDeEscena(scene);
+  let planoLibre = null;
+  const plano = () => {
+    if (planoLibre) return planoLibre;
+    planoLibre = crearPlano({ x0: 0, y0: 0, x1: SW, y1: SD, paso: 0.2, radio: 0.3, pisa: (x, y) => dentro(x, y) });
+    taparCajas(planoLibre, fijos.cajas);
+    return planoLibre;
+  };
 
   // ── Los haces de la luna: de los tres ventanucos altos bajan en diagonal hasta el suelo, con motas de polvo ──
   const HAZ = { dz: -0.72, z0: GALERIA.z + 0.62, z1: GALERIA.z + 3.0, ancho: 0.72 };
@@ -1949,12 +1959,16 @@ export function mountSala(container, { onPick = () => {}, onLomo = () => {}, onF
     return ray.intersectObjects(pickers, false)[0]?.object.userData.id ?? null;
   }
 
-  /** Ir andando por los pasillos hasta el punto de la red más cercano a (x, y); `face`, adónde mirar al llegar. */
+  /**
+   * Ir andando hasta (x, y); `face`, adónde mirar al llegar. 1.178: derecho por lo libre, esquivando lo que haya (si allí hay
+   * un mueble, al sitio libre más cercano); sin camino, por la red de pasillos de siempre.
+   */
   function walkTo(x, y, { face = null } = {}) {
     return new Promise((done) => {
+      const libre = camino(plano(), [px, py], [x, y]);
       const from = onNet(px, py);
       const to = onNet(x, y);
-      const pts = Math.hypot(from.x - px, from.y - py) > 0.02 ? [[from.x, from.y, 0], ...route(from, to)] : route(from, to);
+      const pts = libre ? libre.pts.map(([a, b]) => [a, b, 0]) : Math.hypot(from.x - px, from.y - py) > 0.02 ? [[from.x, from.y, 0], ...route(from, to)] : route(from, to);
       if (reduced() || !pts.length) {
         [px, py] = pts.length ? pts.at(-1) : [px, py];
         if (face) yaw = Math.atan2(face[0] - px, face[1] - py);
@@ -2012,7 +2026,10 @@ export function mountSala(container, { onPick = () => {}, onLomo = () => {}, onF
       return;
     }
     rayAt(e.clientX, e.clientY);
-    if (ray.ray.intersectPlane(floorPlane, hit) && dentro(hit.x, hit.z)) walkTo(hit.x, hit.z);
+    // 1.178 · Justo adonde tocas: el suelo bajo el dedo o, si antes hay un mueble, su pie (y al llegar se le mira)
+    const suelo = ray.ray.intersectPlane(floorPlane, hit) ? { x: hit.x, y: hit.z, d: ray.ray.origin.distanceTo(hit) } : null;
+    const p = golpeFijo(ray, fijos.mallas, { lejos: suelo?.d ?? Infinity, alto: 2.6 }) || (suelo && dentro(suelo.x, suelo.y) ? suelo : null);
+    if (p) walkTo(p.x, p.y, { face: libreEn(plano(), p.x, p.y) ? null : [p.x, p.y] });
   };
   canvas.addEventListener('pointerup', release, on);
   canvas.addEventListener('pointercancel', release, on);
@@ -2112,7 +2129,8 @@ export function mountSala(container, { onPick = () => {}, onLomo = () => {}, onF
     /** Ponerse en un sitio de golpe (para las pruebas y las capturas). */
     place(x, y, yawTo = yaw) {
       walk = null;
-      const p = onNet(x, y);
+      // 1.178 · Justo ahí si está libre (se anda por todo el suelo); si no, en el pasillo más cercano
+      const p = libreEn(plano(), x, y) ? { x, y } : onNet(x, y);
       px = p.x;
       py = p.y;
       yaw = yawTo;
@@ -2120,6 +2138,14 @@ export function mountSala(container, { onPick = () => {}, onLomo = () => {}, onF
       invalidate();
     },
     /** Dónde cae en la pantalla un sitio (para las pruebas). */
+    /** 1.178 · Dónde cae en la pantalla un punto del mundo, y si ahí se puede estar (para las pruebas). */
+    screenOf(x, y, z = 0) {
+      aim(performance.now());
+      const p = project(x, y, z);
+      const rect = canvas.getBoundingClientRect();
+      return { x: rect.left + p.x, y: rect.top + p.y };
+    },
+    libreForTest: (x, y) => libreEn(plano(), x, y),
     onScreen(id) {
       aim(performance.now());
       const b = SITIOS[id].box;

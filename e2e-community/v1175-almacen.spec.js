@@ -55,14 +55,18 @@ test('con el dedo: el pasillo de detrás de una zona lleva por el pasillo, y la 
   const lejos = await pantalla(page, 11.5, 15.5, BZ);
   await page.touchscreen.tap(lejos.x, lejos.y);
   await settled(page);
-  // Antes, la caja invisible de la zona (casi 3 m) se tragaba el toque y abría «Fiesta y faena»
+  // Antes, la caja invisible de la zona (casi 3 m) se tragaba el toque y abría «Fiesta y faena». Desde la 1.178, ese punto del
+  // suelo lo tapa en la pantalla un perchero de la zona: el dedo cae en él y lleva hasta su pie (sin abrir la zona)
   await expect(alm.locator('.alm-card--ropa')).toHaveCount(0);
   const p = await pose(page);
-  expect(Math.abs(p.x - 11.5)).toBeLessThan(0.2);
-  expect(Math.abs(p.y - 15.5)).toBeLessThan(0.3);
+  expect(p.x).toBeLessThan(16);
+  expect(p.y).toBeGreaterThan(10);
+  expect(await page.evaluate(([x, y]) => window.__almacen3d.planoForTest(-4.6).libre(x, y), [p.x, p.y])).toBe(true);
   await foto(page, info, '6-en-el-pasillo');
-  // Tocar el suelo de una zona (su moqueta) sigue abriéndola
-  const moqueta = await pantalla(page, 14.2, 13.0, BZ);
+  // Tocar el suelo de una zona (su moqueta) sigue abriéndola. Desde la 1.178 se toca la moqueta que se ve (su borde, desde el
+  // pie de las escaleras): la de más adentro la tapan los percheros, y tocar un perchero lleva hasta él
+  await abajo(page, 17.0, 9.0, -Math.PI / 2 + 0.7);
+  const moqueta = await pantalla(page, 13.8, 11.2, BZ);
   await page.touchscreen.tap(moqueta.x, moqueta.y);
   await expect(alm.locator('.alm-card--ropa')).toBeVisible();
   await settled(page);

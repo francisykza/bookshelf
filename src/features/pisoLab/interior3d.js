@@ -3,7 +3,7 @@
 // mismas coordenadas, giros y colores del `layout` que dibuja `render.js`, así que lo que mueves en el editor es lo que
 // ves aquí. La geometría de cada pieza del catálogo se comparte entre pisos; lo demás (materiales, texturas, luces y el
 // lienzo) es de cada montaje y `destroy()` lo libera. Solo se dibuja cuando algo cambia.
-import { Sprite, SpriteMaterial, AmbientLight, Box3, BoxGeometry, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, Float32BufferAttribute, Group, HemisphereLight, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NearestFilter, PerspectiveCamera, PlaneGeometry, PointLight, Raycaster, RepeatWrapping, SRGBColorSpace, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
+import { Sprite, SpriteMaterial, AmbientLight, Box3, BoxGeometry, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, Float32BufferAttribute, Group, HemisphereLight, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NearestFilter, PerspectiveCamera, Plane, PlaneGeometry, PointLight, Raycaster, RepeatWrapping, SRGBColorSpace, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
 import { PAREDES, catalogItem } from '../edificio/catalog';
 import { SILLON_CAPA_BASE, shapeOf } from '../edificio/furniture';
 import { tintar } from '../edificio/acabados';
@@ -20,6 +20,7 @@ import { BALDA, furnitureSkinTexture, baldaShadowTexture, bookTexture, contactSh
 import { aBalda, claveVitrina, colocacionEnVitrina, esVitrina } from '../edificio/vitrinaMiniaturas';
 import { serieDe } from '../edificio/miniatura';
 import { CAJA, crearCaja } from './caja3d';
+import { camino, crearPlano, taparRect } from '../edificio/andarLibre';
 import { crearDecor } from './decorEscena';
 
 /** Ojos de una persona sentada: un poco por encima del respaldo del sillón (1,75 celdas, furniture.js). */
@@ -84,6 +85,10 @@ const ROW_FLOOR = [0.14, 1.24, BALDA.z1];
 const TWEEN_MS = 680;
 /** Un toque: el dedo apenas se mueve y se levanta pronto. Lo demás es girar o una pulsación que no pide nada. */
 const TAP_SLOP = 8;
+/** 1.178 · De pie: los ojos, algo más altos que sentado; la mirada, un poco hacia abajo; y el paso, sin prisa. */
+const EYE_PIE = 2.1;
+const PIE_PITCH = 0.2;
+const PIE_VEL = 1.7;
 const TAP_MS = 450;
 const PULL = 0.15;
 const COVER_TURN = -0.2;
@@ -343,7 +348,7 @@ function coverCanvas(image, width, height) {
  * { id, title, color, thickness, height, coverLoad }; en un piso ajeno, null). Avisa con `onBook()`, `onShelf(balda)`, `onShelfTap()` (de cerca, fuera de un libro) y `onLost()` (se ha perdido la GPU).
  * Lanza un error si no se puede crear WebGL: quien monta ofrece entonces la salida en HTML.
  */
-export async function mountInterior(container, { room, piso, ventanas, book = null, shelfBooks = null, hora: startHora = 'tarde', startYaw = 0, onBook = () => {}, onShelf = () => {}, onShelfTap = () => {}, onLost = () => {}, onDesk = null, onDoor = null, onBoard = null, onVitrina = null, onPoint = null, arriba = false }) {
+export async function mountInterior(container, { room, piso, ventanas, book = null, shelfBooks = null, hora: startHora = 'tarde', startYaw = 0, onPie = () => {}, onBook = () => {}, onShelf = () => {}, onShelfTap = () => {}, onLost = () => {}, onDesk = null, onDoor = null, onBoard = null, onVitrina = null, onPoint = null, arriba = false }) {
   const renderer = new WebGLRenderer({ antialias: false, powerPreference: 'low-power' });
   const canvas = renderer.domElement;
   canvas.className = 'plab-canvas';
@@ -393,15 +398,13 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     const flat = Math.hypot(home.dir.x, home.dir.z) || 1;
     home.dir.set(home.dir.x / flat, -Math.tan(seatPitch), home.dir.z / flat);
   }
-  const yawRange = essentialItems(room).reduce(
-    ([low, high], item) => {
-      const a = Math.max(-YAW_REACH, Math.min(YAW_REACH, headingTo(placeOf(item))));
-      return [Math.min(low, a), Math.max(high, a)];
-    },
-    [-YAW_MAX, YAW_MAX],
-  );
-  const clampYaw = (value) => Math.max(yawRange[0], Math.min(yawRange[1], value));
+  // 1.178 · Francisco, 30-11-2026: «que en tu habitación se pueda girar toda la camara y andar por la habitación libremente si
+  // quieres ver otras zonas de la mimsa». La vuelta entera, sentado o de pie (antes, el giro llegaba solo hasta los esenciales)
+  const yawRange = [-Math.PI, Math.PI];
+  const clampYaw = (value) => Math.atan2(Math.sin(value), Math.cos(value));
   let yaw = clampYaw(startYaw);
+  // 1.178 · De pie: dónde estás ({ x, z } y `k`, de 0 sentado a 1 de pie, para levantarse y sentarse sin saltos); null, sentado
+  let pie = null;
   let fullFov = FOV;
   let zoomRow = null;
   let veiled = [];
@@ -1700,10 +1703,20 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   }
 
   function aim() {
-    if (seatMesh) seatMesh.visible = Boolean(zoom) || bookOnSeat;
+    if (seatMesh) seatMesh.visible = Boolean(zoom) || bookOnSeat || Boolean(pie);
     if (zoom) {
       camera.position.copy(zoom.pos);
       camera.lookAt(zoom.target);
+      return;
+    }
+    // 1.178 · De pie, donde estés: los ojos más altos y la mirada algo más baja, poco a poco al levantarte
+    if (pie) {
+      camera.position.set(pie.x, EYE + (EYE_PIE - EYE) * pie.k, pie.z);
+      const d = home.dir.clone().applyAxisAngle(new Vector3(0, 1, 0), -yaw);
+      const h = Math.hypot(d.x, d.z) || 1;
+      const sentado = Math.atan2(-home.dir.y, Math.hypot(home.dir.x, home.dir.z));
+      d.y = -Math.tan(sentado + (PIE_PITCH - sentado) * pie.k) * h;
+      camera.lookAt(camera.position.clone().add(d));
       return;
     }
     // Los ojos se mueven lo justo: más allá del giro de siempre solo gira la mirada, y el exterior ya está comprobado desde ahí
@@ -1845,6 +1858,134 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     return null;
   }
 
+  // ── 1.178 · Andar por tu habitación: tocar el suelo (o un mueble) lleva hasta allí, esquivando los muebles; tocar tu sillón,
+  // de pie, te vuelve a sentar ──
+  let planoPiso = null;
+  /** Lo que se pisa: el suelo entre las paredes, menos los muebles de suelo (las alfombras y lo de encima no estorban). */
+  function planoDelPiso() {
+    if (planoPiso) return planoPiso;
+    // Las paredes, a algo más de un paso: pegado a una, la vista solo es pared
+    const m = 0.9;
+    const p = crearPlano({ x0: 0, y0: 0, x1: ROOM.w, y1: ROOM.d, paso: 0.15, radio: 0.3, pisa: (x, y) => x > m && x < ROOM.w - m && y > m && y < ROOM.d - m });
+    for (const item of room.items) {
+      if (catalogItem(item.id)?.capa !== 'suelo') continue;
+      const r = rectOf(item);
+      taparRect(p, r.x0, r.y0, r.x1, r.y1);
+    }
+    planoPiso = p;
+    return p;
+  }
+  const rumbo0 = Math.atan2(home.dir.x, home.dir.z);
+  /** El giro con el que se mira en la dirección (dx, dz). */
+  const giroHacia = (dx, dz) => clampYaw(rumbo0 - Math.atan2(dx, dz));
+  /** Al llegar a un punto del suelo con la pared justo delante, se mira hacia el centro de la habitación (no a la pared). */
+  function miradaAlLlegar(x, z, giro) {
+    const r = rumbo0 - giro;
+    const ux = Math.sin(r);
+    const uz = Math.cos(r);
+    const tx = ux > 1e-6 ? (ROOM.w - x) / ux : ux < -1e-6 ? -x / ux : Infinity;
+    const tz = uz > 1e-6 ? (ROOM.d - z) / uz : uz < -1e-6 ? -z / uz : Infinity;
+    const cx = ROOM.w / 2 - x;
+    const cz = ROOM.d / 2 - z;
+    if (Math.min(tx, tz) >= 2.6 || Math.hypot(cx, cz) < 0.5) return giro;
+    return giroHacia(cx, cz);
+  }
+  let andando = null;
+  function sentarseYa() {
+    pie = null;
+    yaw = 0;
+    onPie(null);
+    draw();
+  }
+  /**
+   * Andar hasta (x, z) por lo libre; si allí hay un mueble, hasta el sitio libre más cercano, y al llegar se le mira. Con
+   * `sentarse`, se acaba en tu sitio de siempre (el sillón) y te sientas mirando al frente. Con movimiento reducido, directo.
+   */
+  function andarA(x, z, { sentarse = false } = {}) {
+    const desde = pie ? [pie.x, pie.z] : [home.pos.x, home.pos.z];
+    const r = camino(planoDelPiso(), desde, [x, z]);
+    if (!r && !sentarse) return false;
+    const pts = r ? r.pts.map(([a, b]) => [a, b]) : [];
+    if (sentarse) pts.push([home.pos.x, home.pos.z]);
+    const mira = !sentarse && !r.exacto ? [x, z] : null;
+    if (andando) cancelAnimationFrame(andando.raf);
+    andando = null;
+    if (!pie) {
+      pie = { x: desde[0], z: desde[1], k: 0 };
+      onPie(seat ? 'sillon' : 'sitio');
+    }
+    if (reduced()) {
+      const [lx, lz] = pts.at(-1) ?? desde;
+      pie.x = lx;
+      pie.z = lz;
+      pie.k = 1;
+      if (mira) yaw = giroHacia(mira[0] - lx, mira[1] - lz);
+      else if (!sentarse) yaw = miradaAlLlegar(lx, lz, pts.length ? giroHacia(lx - desde[0], lz - desde[1]) : yaw);
+      if (sentarse) sentarseYa();
+      else draw();
+      return true;
+    }
+    const a = { pts, mira, sentarse, last: performance.now(), raf: 0 };
+    andando = a;
+    const paso = (now) => {
+      if (andando !== a || destroyed) return;
+      const dt = Math.min(0.05, (now - a.last) / 1000);
+      a.last = now;
+      // Levantarse al echar a andar; sentarse al llegar al sillón
+      pie.k += ((a.sentarse && !a.pts.length ? 0 : 1) - pie.k) * Math.min(1, dt * 6);
+      let t = dt;
+      while (t > 0 && a.pts.length) {
+        const [tx, tz] = a.pts[0];
+        const dx = tx - pie.x;
+        const dz = tz - pie.z;
+        const d = Math.hypot(dx, dz);
+        if (d > 0.03) yaw = clampYaw(yaw + clampYaw(giroHacia(dx, dz) - yaw) * Math.min(1, dt * 6));
+        if (d <= PIE_VEL * t) {
+          pie.x = tx;
+          pie.z = tz;
+          t -= d / PIE_VEL;
+          a.pts.shift();
+        } else {
+          pie.x += (dx / d) * PIE_VEL * t;
+          pie.z += (dz / d) * PIE_VEL * t;
+          t = 0;
+        }
+      }
+      let quieto = !a.pts.length;
+      if (quieto) {
+        const quiere = a.sentarse ? 0 : a.mira ? giroHacia(a.mira[0] - pie.x, a.mira[1] - pie.z) : (a.final ??= miradaAlLlegar(pie.x, pie.z, yaw));
+        const delta = clampYaw(quiere - yaw);
+        if (Math.abs(delta) > 0.01 || (a.sentarse && pie.k > 0.02) || (!a.sentarse && pie.k < 0.98)) {
+          yaw = clampYaw(yaw + delta * Math.min(1, dt * 7));
+          quieto = false;
+        } else yaw = quiere;
+      }
+      draw();
+      if (!quieto) {
+        a.raf = requestAnimationFrame(paso);
+        return;
+      }
+      andando = null;
+      if (a.sentarse) sentarseYa();
+    };
+    a.raf = requestAnimationFrame(paso);
+    return true;
+  }
+  const sueloPlano = new Plane(new Vector3(0, 1, 0), 0);
+  /** Adónde lleva un toque que no es de nada que se use: el pie del mueble tocado, el suelo, o hacia la pared tocada; o 'sillon'. */
+  function destinoDelToque(x, y) {
+    const rect = canvas.getBoundingClientRect();
+    ray.setFromCamera(new Vector2(((x - rect.left) / rect.width) * 2 - 1, -((y - rect.top) / rect.height) * 2 + 1), camera);
+    const h = ray.intersectObjects(meshes.filter((m) => m.visible), false)[0];
+    const suelo = ray.ray.intersectPlane(sueloPlano, new Vector3());
+    if (h && (!suelo || h.distance < ray.ray.origin.distanceTo(suelo))) {
+      if (pie && seatMesh && h.object === seatMesh) return 'sillon';
+      if (h.point.y < 3.2) return { x: h.point.x, z: h.point.z };
+    }
+    if (!suelo) return null;
+    return { x: Math.max(0.3, Math.min(ROOM.w - 0.3, suelo.x)), z: Math.max(0.3, Math.min(ROOM.d - 0.3, suelo.z)) };
+  }
+
   // Tocar y mirar. Un solo AbortController se lleva todos los oyentes al salir
   const stop = new AbortController();
   const on = { signal: stop.signal };
@@ -1914,6 +2055,12 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       else if (hit === 'tablon') onBoard?.();
       else if (esVitrina(hit)) onVitrina?.();
       else if (hit === 'estanteria') onShelf(found.point.y - heightOf(room, shelf) < 1.17 ? 0 : found.point.y - heightOf(room, shelf) < 2.27 ? 1 : 2);
+      else if (!found) {
+        // 1.178 · Lo demás: andar hasta allí (o, de pie y tocando tu sillón, volver a sentarte)
+        const d = destinoDelToque(e.clientX, e.clientY);
+        if (d === 'sillon') andarA(home.pos.x, home.pos.z, { sentarse: true });
+        else if (d) andarA(d.x, d.z);
+      }
     },
     on,
   );
@@ -2393,6 +2540,32 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       return { x, y, hit: usableAt(x, y)?.object.userData.id ?? null };
     },
     hitAt: (x, y) => usableAt(x, y)?.object.userData.id ?? null,
+    /** 1.178 · Volver a tu sitio (el sillón) andando, si estás de pie. */
+    alSillon() {
+      if (pie) andarA(home.pos.x, home.pos.z, { sentarse: true });
+    },
+    /** 1.178 · Para las pruebas: dónde estás de pie (o null, sentado), si aún andas, y andar hasta (x, z) como con un toque. */
+    pieForTest: () => (pie ? { x: pie.x, z: pie.z, k: pie.k, andando: Boolean(andando) } : null),
+    /** De pie, mirar hacia tu sillón (o tu sitio). */
+    mirarAlSillonForTest() {
+      if (!pie) return;
+      yaw = giroHacia(home.pos.x - pie.x, home.pos.z - pie.z);
+      draw();
+    },
+    andarForTest: (x, z) => andarA(x, z),
+    destinoForTest: (x, y) => {
+      aim();
+      camera.updateMatrixWorld();
+      const d = destinoDelToque(x, y);
+      const h = ray.intersectObjects(meshes.filter((m) => m.visible), false)[0];
+      return { d, obj: h ? h.object.userData.id ?? h.object.name ?? '?' : null };
+    },
+    libreForTest: (x, z) => {
+      const p = planoDelPiso();
+      const i = Math.floor(x / p.paso);
+      const j = Math.floor(z / p.paso);
+      return i >= 0 && j >= 0 && i < p.cols && j < p.rows && p.libre[j * p.cols + i] === 1;
+    },
     setYawForTest(value) {
       yaw = clampYaw(value);
       invalidate();
@@ -2740,6 +2913,12 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     screenOf(what) {
       aim();
       camera.updateMatrixWorld();
+      // 1.178 · Un punto cualquiera de la habitación, [x, y, z] (z arriba): para tocar el suelo en las pruebas
+      if (Array.isArray(what)) {
+        const q = new Vector3(what[0], what[2] ?? 0, what[1]).project(camera);
+        const r = canvas.getBoundingClientRect();
+        return { x: r.left + ((q.x + 1) / 2) * r.width, y: r.top + ((1 - q.y) / 2) * r.height, front: q.z < 1 && Math.abs(q.x) < 0.85 && q.y > -0.85 && q.y < 0.85 };
+      }
       const rowOf = /^balda:([0-2])$/.exec(what);
       if (rowOf) {
         const row = Number(rowOf[1]);

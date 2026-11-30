@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.176.0 · 2026-11-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.178.0 · 2026-11-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -9725,3 +9725,34 @@ sea mucho más espectacular e incluso de mas tamaño, y la del bar que tenga alg
 - **Textos**: la ficha de la vitrina dice «cuando acabes el barco en botella» (con su artículo); Libo, «una torre del dragón» y
   «tu bar del sótano»; la última caja de todas («Ya tienes todas las miniaturas») es la del bar.
 - Comprobación: unitarias `miniatura.test.js` (las 30 piezas y una nueva: cada expositor tiene sitio para las cinco y caben sin salirse ni montarse), `miniaturas-cola.rls.test.js` en PGlite con todas las migraciones (la cola de cinco igual en el servidor y en `catalog.js`, la torre con `w = 2`, del barco a la torre colocada en la mesa baja, de la torre al bar y el tope en 30), `paquetesMiniatura.test.js` y `miniatura.rls.test.js`, todas bien (en todo `edificio/__tests__` solo falla «el reparto (1.139)» de `cafe-libreria.rls`, ya anotado desde la 1.142; `lonja.rls` y `sala-lectura.rls` se quedan sin tiempo con todas a la vez y pasan solas). E2E `v1177-dragon-bar` (nueva: la cola del barco a la torre, que vuela a la vitrina, y del bar ya no llega nada; los tres expositores con las cinco y con las dos nuevas tapadas, de día y de noche, y de cerca; la urna del Gabinete), `v1172-miniaturas` y `v1172-caja` (ajustadas: con el barco acabado llega la torre y la última de todas es la del bar), `v1171-miniatura` y `v1176-gabinete`, 32/32 en Chromium 360 y 390. Build limpio. Emulación, sin móviles reales. Evidencias en `qa-report/v1177-dragon-bar/` (vídeos en `videos/`).
+
+## 178. Donde toques vayas, y tu habitación libre (1.178.0)
+
+Francisco, 30-11-2026, para después de la 1.177 («Sí, empieza» al publicarla): «quiero que hagas la navegación en el almacen y
+todos los sitios más comoda para el dedo, que donde toques vayas porque hay zonas donde es muy complicado moverse, y, que en tu
+habitación se pueda girar toda la camara y andar por la habitación libremente si quieres ver otras zonas de la mimsa». Sin
+migración.
+
+- **Andar libre** (`src/features/edificio/andarLibre.js`, nuevo): un plano fino de lo que se pisa (celdas de 0,2 m) sacado de las
+  mismas cajas con las que se dibuja cada escena (`cajasDeEscena`, `cajasDeKit`): lo que queda a la altura del cuerpo estorba,
+  las alfombras y lo que cuelga del techo no. Un camino por él (`camino`, A* en ocho direcciones sin cortar esquinas y tirando del
+  hilo) que esquiva los muebles y **llega justo al punto tocado**; si allí hay un mueble o una pared, al sitio libre más cercano
+  de tu lado, y al llegar se le mira. **Tocar un mueble, un tabique o una estantería** (lo primero fijo bajo el dedo,
+  `golpeFijo`) lleva hasta su pie, no al suelo que hay detrás. Si el plano no da camino, la red de pasillos de siempre.
+- **El almacén** (`almacen3d.js`): un plano por planta (arriba, la nave, la sala de las habitaciones y el Gabinete; abajo, la de
+  ropa), con los expositores y su tarima, las estanterías del fondo, la pared de la sala salvo su paso y el hueco de las
+  escaleras mecánicas. Se anda por todo el suelo: entre los pasillos, dentro de las habitaciones montadas, alrededor de la urna
+  del Gabinete. **Para cambiar de planta**, por lo libre hasta la escalera que toca, en ella y por lo libre otra vez; bajar con
+  muebles en el carrito sigue pidiendo pasar por caja. El plano se saca en un rato libre al entrar (unos 0,2 s, una vez).
+  `place` deja justo en el punto si está libre.
+- **El casino y la sala de lectura** (`casino3d.js`, `sala3d.js`): lo mismo en su suelo; en el casino, desde el rellano se baja
+  la escalera y abajo se sigue por lo libre. **El café** ya iba así desde la 1.133.1 (rodea lo que hay y va al pie de lo tocado);
+  la calle y el vestíbulo del hotel no se recorren a pie libre (son paseos guiados): sin cambios.
+- **Tu habitación** (`src/features/pisoLab/interior3d.js`, `PisoLabPanel.jsx`): **la vuelta entera** con el dedo, sentado o de
+  pie (antes el giro llegaba solo hasta los esenciales). **Tocar el suelo o un mueble lleva hasta allí andando**, esquivando los
+  muebles de suelo y sin pegarte a las paredes: te levantas (los ojos algo más altos y la mirada un poco más baja, poco a poco)
+  y al llegar miras lo tocado; si lo tocado es el suelo y te queda una pared justo delante, te giras hacia la habitación.
+  **Tocar tu sillón, de pie, te vuelve a sentar**, y abajo sale «Volver al sillón» (en un piso sin sillón, «Volver al sitio»);
+  al sentarte miras al frente, como siempre. Lo de siempre se sigue tocando igual (el libro, la estantería, el ordenador, el
+  tablón, la puerta, la vitrina, la caja de la pieza). Con movimiento reducido, directo. También en la visita a un vecino.
+- Comprobación: la e2e nueva `v1178-andar` (almacén con sus dos plantas, el Gabinete y la estantería; casino desde el rellano; sala de lectura; tu habitación: la vuelta entera, andar, no quedarse mirando la pared y «Volver al sillón») pasa a 360 y 390 (8), con vídeo y capturas en `qa-report/v1178-andar/`; Vitest de `andarLibre` (6) en verde. Regresión a 360 y 390: `v1175-almacen` (ajustada), `v1176-gabinete`, `v199-almacen`, `v1107-casino3d`, `v1116-sala3d`, `v1172-miniaturas`, `v1172-caja`, `v1177-dragon-bar`, `tablon` y `v1892-camara-sillon` en verde; fallan solo los ya conocidos de antes: dos de `v186-tablon` (el sofá retirado y los 11 talleres) y tres de `v188-habitacion-real` (el número de muebles en Decorar, «Cuenta y copias» y «Volver a la experiencia anterior», retirada). Build sin errores; oxlint sin errores en lo tocado (queda el aviso de antes de `itemsOn`). Sin probar en móviles reales.
