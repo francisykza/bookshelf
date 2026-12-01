@@ -34,6 +34,8 @@ import { ShelfView } from './components/shelf/ShelfView';
 import { PerfProfiler } from './perf/PerfProfiler';
 import { useReadingTimer } from './hooks/useReadingTimer';
 import { useAppNavigation } from './hooks/useAppNavigation';
+import { ViajeProvider } from './features/mapa/viaje';
+import { useViajeRaiz } from './features/mapa/viajeEstado';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { ENTERING, SHELF, useShelfTransition } from './hooks/useShelfTransition';
 import { CloudProvider } from './state/cloudSync';
@@ -77,6 +79,8 @@ function Sanctuary() {
   // Ubicación con historial real (SPEC §13.3): vista y panel salen del historial; Atrás vuelve al destino
   // interno anterior antes de abandonar BookShelf
   const { location, nav } = useAppNavigation();
+  // 1.188 · El mapa de Libotown (features/mapa): el viaje directo a los seis sitios, con su telón
+  const viaje = useViajeRaiz({ nav, location });
   const panel = useMemo(() => {
     const p = location.panel;
     if (!p) return null;
@@ -229,6 +233,7 @@ function Sanctuary() {
   const openBook = (book) => openPanel({ type: 'book', id: book.id });
 
   return (
+    <ViajeProvider viaje={viaje}>
     <main className="sanctuary" data-view={view} data-phase={phase} data-home-3d={home || undefined} inert={panel ? true : undefined}>
       <h1 className="sr-only-focus">Libotown, tu santuario de lectura junto al mar</h1>
       {/* Hasta que llega tu piso, solo este aviso (1.89.1; desde la 1.157 no hay nada debajo) */}
@@ -500,6 +505,8 @@ function Sanctuary() {
       {panel?.type === 'edificio' && (
         <Suspense fallback={<PantallaCarga mensaje={mensajeLlegada(panel.id ?? null, panel.section ?? null)} />}>
           <EdificioPanel
+            // 1.188: cada viaje por el mapa llega a una escena nueva (sin la sala, el armario o la cámara de la de antes)
+            key={viaje.saltos}
             pisoId={panel.id ?? null}
             sala={panel.section ?? null}
             mueble={panel.select ?? null}
@@ -548,6 +555,7 @@ function Sanctuary() {
       {panel?.type === 'librarian' && <LibrarianPanel onClose={close} onOpenBook={(book) => switchPanel({ type: 'book', id: book.id })} />}
       {panel?.type === 'add' && <AddBookCard onClose={close} onAdded={() => nav.replace({ view: 'shelf', panel: null })} />}
     </main>
+    </ViajeProvider>
   );
 }
 

@@ -58,6 +58,7 @@ import { sceneMusicOut, setMusicBlocked } from '../../../audio/audioController';
 import './cafe.css';
 import { PantallaCarga } from '../../../ui/PantallaCarga';
 import { guardarCafeLibo } from '../../libo/sugerencias';
+import { apuntarNombreCafe } from '../../mapa/nombreCafe';
 import { pulsarAtras, useAtras } from '../../../hooks/useAtras';
 import { CurrencyPill } from '../../../components/ui';
 
@@ -225,6 +226,11 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
   useEffect(() => {
     if (abierto && dia && userId) guardarCafeLibo(userId, { pendientes: pendientes.length, hucha });
   }, [abierto, dia, userId, pendientes.length, hucha]);
+  // 1.188 · Su nombre, para el cartel del mapa de Libotown (features/mapa/nombreCafe.js)
+  const nombreLocal = local?.nombre ?? null;
+  useEffect(() => {
+    if (abierto && userId) apuntarNombreCafe(userId, nombreLocal);
+  }, [abierto, userId, nombreLocal]);
   // La carta abierta (bloque 4a): el chocolate y la nata, según la reputación
   const reputacion = local?.reputacion ?? 0;
   const carta = useMemo(() => cartaDe(reputacion), [reputacion]);

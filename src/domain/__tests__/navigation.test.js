@@ -222,3 +222,96 @@ describe('1.157 · una capa que sale del historial mientras se navega (WebKit)',
     expect(history.length).toBe(2);
   });
 });
+
+describe('1.188 · el salto del mapa de Libotown', () => {
+  const PISO = { view: 'room', panel: { type: 'pisoLab', id: 'mio' } };
+  const CALLE = { view: 'room', panel: { type: 'edificio' } };
+  const HOTEL = { view: 'room', panel: { type: 'edificio', id: 'hotel' } };
+  const CASINO = { view: 'room', panel: { type: 'edificio', id: 'hotel', section: 'casino', from: 'mapa' } };
+  const CAFE = { view: 'room', panel: { type: 'edificio', id: 'tienda' } };
+
+  it('desde tu piso apila el camino de siempre y solo pinta el destino', () => {
+    const { history, nav, seen } = setup();
+    nav.go(PISO, { replace: true });
+    seen.length = 0;
+    nav.saltar([CALLE, HOTEL, CASINO], PISO);
+    expect(seen).toEqual([CASINO]);
+    expect(history.stack.map((s) => s.bookshelf.loc)).toEqual([PISO, CALLE, HOTEL, CASINO]);
+    // Volver deshace el camino paso a paso, como si se hubiera ido andando
+    nav.back();
+    expect(nav.current()).toEqual(HOTEL);
+    nav.back();
+    expect(nav.current()).toEqual(CALLE);
+    nav.back();
+    expect(nav.current()).toEqual(PISO);
+  });
+
+  it('desde otra escena vuelve primero a la base (con sus capas) sin pintarla y quita el camino de antes', () => {
+    const { history, nav, seen } = setup();
+    nav.go(PISO, { replace: true });
+    nav.go(CALLE);
+    nav.go(CAFE);
+    // Una capa abierta dentro del café
+    history.pushState({ ...history.state, capas: ['c1'] });
+    seen.length = 0;
+    nav.saltar([CALLE, HOTEL], PISO);
+    expect(seen).toEqual([HOTEL]);
+    expect(history.stack.map((s) => s.bookshelf.loc)).toEqual([PISO, CALLE, HOTEL]);
+    expect(history.stack.some((s) => s.capas)).toBe(false);
+    expect(nav.depth()).toBe(2);
+  });
+
+  it('avisa al apilar justo antes de pintar el destino (la llave de la escena cambia a la vez que la ubicación)', () => {
+    const { nav, seen } = setup();
+    nav.go(PISO, { replace: true });
+    nav.go(CALLE);
+    nav.go(CAFE);
+    const orden = [];
+    seen.length = 0;
+    nav.saltar([CALLE, CASINO], PISO, () => orden.push(['apilado', seen.length]));
+    expect(orden).toEqual([['apilado', 0]]);
+    expect(seen).toEqual([CASINO]);
+  });
+
+  it('a tu piso: solo vuelve a la base y la pinta', () => {
+    const { history, nav, seen } = setup();
+    nav.go(PISO, { replace: true });
+    nav.go(CALLE);
+    nav.go(HOTEL);
+    seen.length = 0;
+    nav.saltar([], PISO);
+    expect(seen).toEqual([PISO]);
+    expect(history.index).toBe(0);
+    expect(nav.depth()).toBe(0);
+  });
+
+  it('una base que no es tu piso (se recargó dentro del café) pasa a serlo', () => {
+    const history = fakeHistory();
+    history.stack = [{ bookshelf: { loc: CAFE, depth: 0, parent: null } }];
+    const nav = createNavigator(history);
+    history.onpop = (state) => nav.pop(state);
+    nav.saltar([CALLE], PISO);
+    expect(history.stack.map((s) => s.bookshelf.loc)).toEqual([PISO, CALLE]);
+    nav.back();
+    expect(nav.current()).toEqual(PISO);
+  });
+
+  it('lo que se pide mientras vuelve a la base espera al salto', () => {
+    const history = fakeHistory();
+    const nav = createNavigator(history);
+    history.onpop = (state) => nav.pop(state);
+    nav.go(PISO, { replace: true });
+    nav.go(CALLE);
+    let pendiente = null;
+    const go = history.go;
+    history.go = (n) => {
+      pendiente = () => go(n);
+    };
+    nav.saltar([CALLE, CAFE], PISO);
+    nav.go(HOTEL);
+    expect(nav.current()).toEqual(CALLE);
+    pendiente();
+    expect(nav.current()).toEqual(HOTEL);
+    expect(history.stack.map((s) => s.bookshelf.loc)).toEqual([PISO, CALLE, CAFE, HOTEL]);
+  });
+});

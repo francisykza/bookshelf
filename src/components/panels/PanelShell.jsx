@@ -5,6 +5,7 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { modalRoot } from './modalRoot';
+import { modales } from '../ui/modalesAbiertos.js';
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
@@ -52,6 +53,8 @@ export function PanelShell({ onClose, label, variant, children }) {
     const onKey = (event) => {
       // Con otra capa encima (p. ej. el lector EPUB), este panel queda inerte y no atiende el teclado
       if (node?.closest('[inert]')) return;
+      // 1.188 · Con un diálogo del sistema abierto encima (ModalShell: el mapa de Libotown), su Escape y su Tab son de él
+      if (modales.hayAbierto()) return;
       if (event.key === 'Escape') {
         // Un menú desplegable abierto dentro del panel (p. ej. «Más opciones») atiende su propio Escape
         if (node?.querySelector('[data-escape-local="open"]')) return;

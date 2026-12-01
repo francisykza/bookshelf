@@ -21,7 +21,11 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
 export function canHotel3d() {
   try {
     const c = document.createElement('canvas');
-    return Boolean(c.getContext('webgl2') || c.getContext('webgl'));
+    const gl = c.getContext('webgl2') || c.getContext('webgl');
+    // 1.188 · Solo era para preguntar: el contexto se suelta ya (antes seguía vivo hasta que lo recogía la basura, y contaba entre
+    // los contextos WebGL abiertos al lado del de la escena)
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return Boolean(gl);
   } catch {
     return false;
   }

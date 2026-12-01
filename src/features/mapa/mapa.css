@@ -1,0 +1,290 @@
+/* Mapa de Libotown (1.188, docs/qa/mapa/). Solo tokens del Design System (src/theme/tokens.css) y las piezas `lt-*`. */
+
+/* ── El botón del HUD: Libo en pequeño con su mapa, al lado de volver ───────────────────────────────────────────────────── */
+/* Sin caja de botón: solo la figura (56 px, se toca en toda ella), con una sombra dura de tinta para que se lea sobre cualquier
+   escena. Arriba, a la altura de volver; baja un poco por debajo de la fila sin hacer la barra más alta */
+.mapa-boton {
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 44px;
+  margin: -4px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mapa-boton__libo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 56px;
+  height: 56px;
+  filter: drop-shadow(2px 2px 0 var(--line-ui));
+  transition: transform 120ms ease-out;
+}
+
+@media (hover: hover) {
+  .mapa-boton:hover .mapa-boton__libo {
+    transform: translateY(-2px);
+  }
+}
+
+.mapa-boton:active .mapa-boton__libo {
+  transform: translate(1px, 1px);
+  filter: none;
+}
+
+.mapa-boton:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+/* En el casino, con sus dos divisas, Libo no cabe en la fila en un móvil estrecho: baja debajo de volver, y el «Plano» del casino
+   (casino3d.css) se aparta a su lado */
+@media (max-width: 419px) {
+  /* (la sala de lectura y la lonja también llevan .gh-casino: el casino es el que tiene sus divisas) */
+  .panel--edificio:has(.gh-casino__divisas) > .ed-hud > .mapa-boton {
+    position: absolute;
+    top: var(--hud-alto);
+    left: var(--safe-left);
+    margin: 0;
+  }
+
+  .panel--edificio:has(> .ed-hud > .mapa-boton) .cs3-plano {
+    left: calc(var(--safe-left) + 68px);
+  }
+}
+
+/* El aviso: un punto terracota en la esquina, con borde de tinta (se ve sobre el crema y sobre la escena) */
+.mapa-boton__punto {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+  background: var(--accent-terracotta);
+  box-shadow: var(--edge-px);
+}
+
+.mapa-pin__punto {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 10px;
+  height: 10px;
+  background: var(--accent-terracotta);
+  box-shadow: var(--edge-px);
+}
+
+/* ── El diálogo ───────────────────────────────────────────────────────────────────────────────────────────────────────── */
+/* Los paneles de la app (tu piso, el edificio) viven en #modal-root, en la capa 1000 (panels.css): el mapa y su telón van por
+   encima de ellos, con el mismo orden de capas del sistema (--z-modal, --z-transition) */
+.lt-modal-capa:has(> .mapa-modal) {
+  z-index: calc(1000 + var(--z-modal));
+}
+
+.lt-modal.mapa-modal .lt-modal__cuerpo {
+  padding: 12px;
+}
+
+/* El lienzo: proporción fija (el dibujo de 160 × 168 de scripts/mapa-plano.mjs: la misma que 120 × 126) y, como mucho, lo que deje la pantalla de alto */
+.mapa-lienzo {
+  position: relative;
+  width: min(100%, calc((90dvh - 210px) * 120 / 126));
+  min-width: min(100%, 260px);
+  margin-inline: auto;
+  aspect-ratio: 120 / 126;
+  background: #1d1838;
+  box-shadow: var(--edge-px);
+  container-type: inline-size;
+}
+
+.mapa-plano {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+  user-select: none;
+}
+
+.mapa-pines {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada sitio, centrado en su punto; el cartel no pasa del 44 % del lienzo (cada edificio tiene su mitad) */
+.mapa-pin__sitio {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  display: flex;
+  width: 44%;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* El cartel de papel: el mismo borde de píxel que un botón, más pequeño, con la letra de píxel */
+.mapa-pin {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  min-height: 30px;
+  align-items: center;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg-cream);
+  color: var(--ink-primary);
+  font: 400 clamp(11px, 4cqi, 14px) / 1.1 var(--font-ui-display);
+  letter-spacing: 0;
+  box-shadow: var(--edge-px), var(--drop-px-sm);
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Que se toque en 44 px aunque el cartel se dibuje en 30 */
+.mapa-pin::after {
+  content: '';
+  position: absolute;
+  inset: -7px -2px;
+}
+
+.mapa-pin__nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Donde estás: el cartel en verde bosque */
+.mapa-pin[data-aqui] {
+  background: var(--accent-forest);
+  color: var(--ink-on-accent);
+}
+
+/* El elegido: el borde doble y la sombra dura más larga, un poco levantado */
+.mapa-pin[aria-pressed='true'] {
+  box-shadow:
+    var(--edge-px),
+    0 0 0 4px var(--bg-cream),
+    0 0 0 6px var(--line-ui),
+    var(--drop-px-md);
+  transform: translate(-1px, -1px);
+}
+
+.mapa-pin[data-aqui][aria-pressed='true'] {
+  box-shadow:
+    var(--edge-px),
+    0 0 0 4px var(--accent-forest),
+    0 0 0 6px var(--line-ui),
+    var(--drop-px-md);
+}
+
+.mapa-pin:active {
+  transform: translate(1px, 1px);
+}
+
+.mapa-pin:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 8px;
+}
+
+/* ── El pie: el sitio elegido e «Ir ahora» ────────────────────────────────────────────────────────────────────────────── */
+.mapa-pie {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mapa-pie__texto {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mapa-pie__nombre {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink-primary);
+  font: 400 17px / 1.2 var(--font-ui-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mapa-pie__linea {
+  margin: 4px 0 0;
+  color: var(--ink-secondary);
+  font: 400 var(--text-body) / 1.35 var(--font-ui-body);
+}
+
+.mapa-pie .lt-btn {
+  flex: none;
+  margin-block: 2px 6px;
+}
+
+/* ── El telón del viaje: un fundido rápido a madera oscura, por encima de todo ───────────────────────────────────────── */
+.mapa-telon {
+  position: fixed;
+  z-index: calc(1000 + var(--z-transition));
+  inset: 0;
+  background: var(--bg-wood-dark);
+  opacity: 0;
+  pointer-events: auto;
+  transition: opacity 250ms ease-in-out;
+}
+
+.mapa-telon[data-fase='entra'] {
+  animation: mapa-telon-entra 250ms ease-in-out forwards;
+}
+
+.mapa-telon[data-fase='tapado'] {
+  opacity: 1;
+}
+
+.mapa-telon[data-fase='sale'] {
+  opacity: 1;
+  animation: mapa-telon-sale 250ms ease-in-out forwards;
+}
+
+@keyframes mapa-telon-entra {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mapa-telon-sale {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mapa-telon {
+    display: none;
+  }
+
+  .mapa-pin[aria-pressed='true'],
+  .mapa-pin:active {
+    transform: none;
+  }
+}

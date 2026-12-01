@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.187.0 · 2026-12-01 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.188.0 · 2026-12-01 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -10111,3 +10111,77 @@ Biblioteca, la Ficha del libro, Comunidad y el regalo y la nota de la visita, co
   roles y las flechas, «Más acciones», el Atrás que cierra solo lo último, los botones del sistema y Escape en la nota; `ds-fase2`
   comprueba además el «Plano» del casino y de la sala. Las e2e de antes, al día con los nombres nuevos. Capturas y vídeos en
   `qa-report/design-system/fase3/`. Sin probar en móviles reales.
+
+## 188. Mapa de Libotown: ir directamente a los seis sitios (1.188.0)
+
+Francisco, 1-12-2026, con su especificación y una imagen de referencia (`docs/qa/mapa/`) y, tras la propuesta de archivos, «Si
+adelante» a las cinco decisiones recomendadas (anotadas en `CLAUDE.md`). Con las piezas y los tokens del Design System. Sin
+migración ni servidor.
+
+- **El botón del mapa** (`src/features/mapa/BotonMapa.jsx`): **Libo en pequeño con el mapa abierto** (el dibujo de Francisco; ver «Cambios
+  pedidos al verlo», abajo; antes, un `Button` crema con la palabra «Mapa»), al lado de volver en tu
+  piso (en la vista de siempre: no decorando ni con la estantería o una ficha abiertas) y en las escenas del edificio (la calle, el
+  café, el hotel y sus salas, la visita a un vecino), nunca con el armario abierto ni eligiendo los muebles del principio. Un punto
+  terracota si hay algo pendiente en **otro** sitio. En el móvil (hasta 519 px), dentro del hotel y del café, solo el icono en 44 ×
+  44 (con las divisas o el Directorio a la derecha no cabe la etiqueta; **ya no**: ahora es siempre Libo, ver abajo); en el casino
+  estrecho (hasta 419 px) no cabe junto a sus dos divisas: baja debajo de volver y el «Plano» del casino se aparta a su lado.
+- **El diálogo** (`MapaLibotown.jsx`, `ModalShell` «Mapa de Libotown»): el lienzo de proporción fija (120 × 126) con el plano del
+  barrio (`PlanoBarrio.jsx`, **dibujo provisional de píxel** hasta el de Francisco, rehecho más rico (abajo): tu edificio mostaza con el café en el bajo y el
+  Gran Hotel Art Déco con el casino en el sótano, en corte, al atardecer; sin texto dentro) y los seis carteles colocados por
+  porcentaje: Tu piso, Vecinos, tu café (con el nombre que le pusiste, en cuanto hayas entrado en él en este aparato; antes, «Tu
+  café»), Gran Hotel, Almacén y Casino. Donde estás, en verde bosque (`aria-current="location"`); el elegido, con el borde doble y
+  la sombra dura más larga; lo pendiente, con su punto terracota (y su texto para el lector de pantalla). Tocar un cartel lo elige
+  (no viaja); abajo, su nombre, una línea que lo describe («Estás aquí ahora mismo» si es donde estás) e «Ir ahora» (desactivado
+  donde estás). Al abrir se elige lo primero pendiente de otro sitio. Escape, la «×», el velo y el Atrás del móvil lo cierran.
+- **Los sitios** (`lugares.js`): id, nombre, descripción, coordenadas y su **camino**: las entradas del historial desde tu piso,
+  las mismas que se apilarían yendo andando. `dondeEstoy` dice en cuál estás (con la sala del hotel; el café de otro lector y el
+  piso de un vecino no están en el mapa). `lugaresConAviso`, con lo que ya sabe la app, lo mismo que cuenta Libo: el buzón del
+  portal (Vecinos), el almacén y el café (`useAvisosLibo`), y el casino, la ruleta y los encargos de don Celestino que quedan hoy
+  (`cargarHoyLibo`, que se pregunta al abrir el mapa con su caché de un minuto; las misiones van al sitio donde se hace cada una).
+- **El viaje** (`viajeEstado.js`, `viaje.jsx`): «Ir ahora» cierra el mapa, funde a madera oscura (`--bg-wood-dark`, 250 ms, en
+  la capa de transición) y **salta**: `navigation.js` `saltar(pasos, base)` vuelve a la entrada de tu piso (quitando las capas
+  abiertas) y apila de golpe el camino; solo se avisa del destino, así que **las escenas de en medio no se montan**. Al ponerse la
+  escena, el telón se abre. Con «reducir movimiento», sin fundido. La pantalla de carga entera solo si hay que descargar la escena
+  («Bajando al casino…», nuevo).
+- **Volver es como si hubieras ido andando**: del casino, «A la calle» lleva a la plaza del hotel, «Al puerto» a la calle y «A tu
+  piso» a casa; el Atrás del móvil, igual. Llegar por el mapa no es el modo «directo» de Libo o del ordenador (`from: 'mapa'`), y
+  al hotel se llega a la plaza sin la limusina (`GranHotel` `sinViaje`). Las salas no tienen entrada propia: son una capa del
+  hotel (`useAtras`), como al bajar en el ascensor.
+- **Estado limpio y sin fugas**: solo hay una escena montada a la vez y cada escena 3D libera su renderer y su contexto WebGL al
+  desmontarse; cada viaje monta el panel del edificio de nuevo (`key`, que cambia a la vez que la ubicación), sin la sala, el
+  armario, la cámara ni lo abierto de la escena de antes. Arreglado por el camino: la pregunta «¿hay WebGL?» del hotel
+  (`canHotel3d`) dejaba vivo su contexto de prueba; ahora lo suelta.
+- **Capas**: los paneles de la app viven en `#modal-root` en la capa 1000; el mapa y su telón van por encima (1000 + `--z-modal`
+  y 1000 + `--z-transition`). Con un `ModalShell` abierto, `PanelShell` deja su Escape y su Tab al diálogo.
+- Comprobación: Vitest `src/features/mapa/__tests__/lugares.test.js` (los seis, los caminos, dónde estás, los avisos, la elección
+  inicial, el nombre del café) y `navigation.test.js` (el salto: 6 pruebas). E2e nueva `e2e-community/mapa.spec.js` (4 pruebas a
+  360 y 390 en Chromium y 390 en WebKit): se abre y se cierra en las seis escenas sin etiquetas del mundo visibles detrás, el
+  botón junto a volver sin pisar nada, los carteles dentro del lienzo sin pisarse ni cortarse (también a 375), volver y el Atrás
+  después de un salto, y diez viajes con fundido con **un solo contexto WebGL vivo** tras cada uno. `ds-fase2` sigue pasando.
+  Capturas y vídeos en `qa-report/mapa/`. Sin probar en móviles reales.
+
+### 188.1 Cambios pedidos al verlo (1-12-2026)
+
+Francisco, con su dibujo de Libo sentado en una tabla con un mapa abierto: «en lugar de poner mapa como boton en fondo blanco
+aparezca esta versión de libo en chiquitito indicando el mapa, que el icono que hay al lado [...] desaparezca, y que hagas mucho
+más atractivo el mapa de libotown se ve demasiado plano y simple».
+
+- **El botón es Libo**: `scripts/libo-mapa.mjs` quita el damero pegado de su imagen (`../libotown-marca/libo-mapa.webp`, fuera del
+  repositorio) y saca `public/assets/libo/libo-mapa-{64,128,192}.webp`. `BotonMapa` es solo la figura (56 px, se toca en toda ella;
+  sin caja ni fondo), con una sombra dura de tinta para leerse sobre cualquier escena, sube 2 px al pasar por encima y se hunde al
+  pulsar. Se llama «Mapa» para el lector de pantalla; el punto terracota del aviso, en su esquina. Arriba, a la altura de volver
+  (4 px por encima de la fila como mucho); en el casino estrecho, debajo de volver, con el «Plano» a 68 px.
+- **Fuera el cuadradito**: el botón compacto de solo icono (hotel y café en el móvil) desaparece con la variante `compacto`.
+- **El mapa, más atractivo**: `scripts/mapa-plano.mjs` lo pinta píxel a píxel (160 × 168, la misma proporción que antes; no sale
+  de ninguna imagen) y lo guarda a 3× y 6× con vecino más cercano en `public/assets/mapa/plano-barrio-{480,960}.webp`;
+  `PlanoBarrio.jsx` es ahora esa imagen (`image-rendering: pixelated`). El atardecer en franjas tramadas con estrellas, luna
+  creciente, nubes y los dos focos del hotel; el mar del puerto con la costa lejana, reflejos, un barco amarrado y el muelle; **los
+  dos edificios en corte, como casas de muñecas**: tu piso (la estantería, el sillón, la lámpara, la ventana), el pasillo de los
+  vecinos con tres puertas, el café del bajo con su toldo, libros, pizarra, barra y cafetera; el Gran Hotel con su corona, el
+  almacén (estanterías, sofá, armario, cajas), la marquesina con bombillas y el vestíbulo (araña, mostrador, ascensor de latón);
+  la calle con farolas y su luz derramada, y bajo tierra la bodega de tu edificio y el casino (ruleta, mesa de cartas,
+  tragaperras). Sin texto dentro. Los carteles se recolocan sobre cada planta (`lugares.js`: columnas a 24 % y 76 %).
+- **Comprobado**: Vitest `mapa` y `navigation` (33 pasan); `e2e-community/mapa.spec.js` en Chromium 360 y 390 y WebKit 390 (12
+  pasan; la fila de volver admite que Libo suba hasta 4 px); `ds-fase2` en 360 y WebKit (pasa; la sala de lectura en WebKit falló
+  una vez y pasó al repetirla). Build y oxlint bien. Capturas, láminas y vídeos nuevos en `qa-report/mapa/`. Sin probar en
+  móviles reales.

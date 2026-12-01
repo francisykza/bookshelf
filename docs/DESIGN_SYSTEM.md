@@ -102,6 +102,14 @@ Todas suenan con el toque de madera global al tocarlas (1.180), sin sonido propi
    «Plano»/«Levantarse» del casino y la sala (`Button`). Estilos en `src/styles/ds-fase3.css` (la última de `index.css`): solo
    quitan la piel de antes y colocan las piezas.
 
+## Después de las fases
+
+- **El mapa de Libotown** (1.188.0, SPEC §188): el botón del mapa (`src/features/mapa/BotonMapa.jsx`) es **Libo en pequeño con el mapa**
+  (una figura de 56 px sin caja, con la sombra dura de tinta; no un `Button`: lo pidió Francisco) y va **al lado de volver** en la
+  fila del HUD, solo donde se ve volver. Su diálogo es un `ModalShell`. **Un `ModalShell` dentro de la app** tiene que ir por
+  encima de los paneles, que viven en `#modal-root` en la capa 1000 (`panels.css`): el del mapa lo sube a 1000 + `--z-modal`, y su
+  telón a 1000 + `--z-transition`. Con un `ModalShell` abierto, `PanelShell` le deja Escape y Tab.
+
 ## Comprobación
 
 - E2e: `e2e-community/ds-fase3.spec.js` sobre los diálogos y las listas (la cabecera, las filas de filtros, los roles y las flechas,

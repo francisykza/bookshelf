@@ -6,6 +6,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.188.0, Mapa de Libotown** (SPEC §188; **aprobado** por Francisco el 1-12-2026, «Sí, lo apruebo», tras los cambios de §188.1; **pendiente de publicar**; sin commit ni
+  migración): Libo con el mapa (su dibujo) junto a volver (tu piso y las escenas del edificio) y el diálogo con el barrio y seis sitios para ir
+  directamente, con un fundido a madera oscura; volver y el Atrás deshacen después el camino de siempre (`saltar` en
+  `navigation.js`). El plano es un dibujo provisional mío, hasta el suyo (rehecho más rico tras verlo: §188.1). Código en `src/features/mapa/`. Evidencias en
+  `qa-report/mapa/`.
+
 - **1.187.0, Libotown Design System, Fase 3: diálogos y listas** (SPEC §187; aprobada el 1-12-2026, «Sí, la apruebo», y **publicada** ese día, «Sí, publicar», junto con la
   1.185 y la 1.186, en la rama y en `main`; sin migración): Comunidad, la Ficha del libro, la Biblioteca, el
   ordenador y el regalo y la nota de la visita con la cabecera verde (`ModalCabecera`), las filas de filtros (`FilterBar` con
@@ -846,6 +852,28 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-01 · 1.188.0, Mapa de Libotown (Claude, sin commit)
+
+- Francisco, su especificación con la imagen de referencia (`docs/qa/mapa/`) y, tras la propuesta de archivos, «Si adelante» a las
+  cinco decisiones (anotadas en `CLAUDE.md`). Hecho (SPEC §188): `src/features/mapa/` (los sitios y sus caminos, el botón, el
+  diálogo, el plano provisional de píxel, el viaje con su telón y el nombre de tu café apuntado en el aparato), `saltar` en
+  `navigation.js` (con `alApilar`, para que la llave de la escena cambie a la vez que la ubicación), el botón en `PisoLabPanel` y
+  `EdificioPanel`, `GranHotel` `sinViaje` (a la plaza sin la limusina) y «Bajando al casino…».
+- **Añadido al verlo en las pruebas** (para que lo confirme): en el móvil, dentro del hotel y del café, el botón es solo el icono
+  (con la etiqueta no cabe junto a las divisas o el Directorio); en el casino estrecho baja debajo de volver y el «Plano» se aparta.
+  El mapa va por encima de los paneles (capa 1000) y `PanelShell` le deja Escape y Tab. `canHotel3d` no soltaba su contexto de
+  prueba: ahora lo suelta (sin eso quedaban dos contextos WebGL vivos).
+- **Pruebas**: Vitest `mapa` y `navigation` (33 pasan). E2e nueva `mapa` (4 × 360, 390 y WebKit: 12 pasan; diez viajes, un solo
+  contexto WebGL vivo tras cada uno) y `ds-fase2` (360 y WebKit: pasan), `libo-avisos`, `v1158-libo-lo-de-hoy` y
+  `v11622-3d-vuelve` (360: pasan). Vitest de `edificio`, `libo`, `components` y `domain`: bien salvo lo que no depende de esto
+  (`loDeHoy`, la fecha, ya anotado; `cafe-libreria.rls` «el reparto», que no importa nada de lo cambiado). Build bien; oxlint sin
+  avisos nuevos. Sin probar en móviles reales.
+- **Cambios pedidos al verlo** (§188.1): el botón es **Libo en pequeño con el mapa** (su dibujo sin el damero,
+  `scripts/libo-mapa.mjs`), sin caja; fuera el botón compacto de solo icono (el «cuadradito» que él creía del Plano); y el plano,
+  **rehecho** píxel a píxel con `scripts/mapa-plano.mjs` (atardecer, mar del puerto, los dos edificios en corte con sus
+  interiores, la calle y el sótano), con los carteles recolocados. Pruebas: `mapa` (12 pasan), Vitest (33), `ds-fase2` (pasa;
+  la sala de lectura en WebKit, a la segunda). Evidencias nuevas en `qa-report/mapa/`. **Aprobado**: «Sí, lo apruebo». Falta publicar.
 
 ### 2026-12-01 · 1.187.0, Libotown Design System, Fase 3 (Claude, sin commit)
 

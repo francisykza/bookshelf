@@ -27,6 +27,8 @@ export function useAppNavigation() {
       go: (to, options) => core.navigator.go(to, options),
       back: () => core.navigator.back(),
       replace: (to) => core.navigator.go(to, { replace: true }),
+      // Mapa de Libotown (1.188): ir directamente con el historial del camino de siempre (domain/navigation.js)
+      saltar: (pasos, base, alApilar) => core.navigator.saltar(pasos, base, alApilar),
     }),
     [core],
   );

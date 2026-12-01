@@ -64,6 +64,9 @@ export function createNavigator(history, onChange = () => {}) {
   let retirando = 0;
   let espera = [];
   let reloj = null;
+  // Un salto del mapa en vuelo: lo que hay que apilar al llegar a la base
+  let saltando = null;
+  let relojSalto = null;
   const soltar = () => {
     retirando = 0;
     clearTimeout(reloj);
@@ -88,7 +91,7 @@ export function createNavigator(history, onChange = () => {}) {
     depth: () => cur.depth,
     /** Ir a un destino interno. Si ya es el padre de la entrada actual, equivale a Atrás. */
     go(to, { replace = false } = {}) {
-      if (retirando) {
+      if (retirando || saltando) {
         espera.push(['go', [to, { replace }]]);
         return;
       }
@@ -106,7 +109,7 @@ export function createNavigator(history, onChange = () => {}) {
     },
     /** Volver: por el historial si hay una entrada interna anterior; si no, reemplazando por el destino seguro. */
     back() {
-      if (retirando) {
+      if (retirando || saltando) {
         espera.push(['back', []]);
         return;
       }
@@ -121,8 +124,57 @@ export function createNavigator(history, onChange = () => {}) {
       cur = next[KEY];
       onChange(cur.loc);
     },
+    /**
+     * Mapa de Libotown (1.188, docs/qa/mapa/): ir directamente a un sitio con el historial del camino de siempre, como si se
+     * hubiera ido andando. Se vuelve a la base (la entrada de profundidad 0, que pasa a ser `base`: tu piso), quitando de paso las
+     * capas abiertas, y se apilan de golpe las entradas de `pasos` (de la base al destino, sin la base); solo se avisa del destino,
+     * así que las escenas de en medio no se montan. Atrás y volver deshacen después ese camino paso a paso. `alApilar` se llama justo
+     * antes de avisar del destino (en el mismo momento: la app cambia a la vez la llave de la escena y la ubicación).
+     */
+    saltar(pasos, base = ROOT, alApilar = null) {
+      if (retirando || saltando) {
+        espera.push(['saltar', [pasos, base, alApilar]]);
+        return;
+      }
+      const lista = pasos.map(normalizeLocation);
+      const raiz = normalizeLocation(base);
+      const apilar = () => {
+        // La base, sin capas encima (las de la escena que se deja se van con ella)
+        const { capas: _capas, ...resto } = history.state ?? {};
+        history.replaceState({ ...resto, ...entry(raiz, 0, null) }, '');
+        let padre = raiz;
+        lista.forEach((loc, i) => {
+          history.pushState(entry(loc, i + 1, padre), '');
+          padre = loc;
+        });
+        cur = readEntry(history.state);
+        alApilar?.();
+        onChange(cur.loc);
+      };
+      const bajar = cur.depth + (Array.isArray(history.state?.capas) ? history.state.capas.length : 0);
+      if (!bajar) {
+        apilar();
+        return;
+      }
+      saltando = apilar;
+      // Por si el popstate no llega nunca: se apila igualmente
+      clearTimeout(relojSalto);
+      relojSalto = setTimeout(() => saltando === apilar && (saltando = null, apilar(), soltar()), 800);
+      history.go(-bajar);
+    },
     /** `popstate`: restaura el destino de la entrada sin apilar nada. */
     pop(state) {
+      if (saltando) {
+        // La vuelta a la base de un salto: no se pinta (la escena de destino llega enseguida)
+        const seguir = saltando;
+        saltando = null;
+        clearTimeout(relojSalto);
+        cur = readEntry(state) ?? entry(ROOT, 0, null)[KEY];
+        seguir();
+        if (retirando && --retirando === 0) soltar();
+        else if (!retirando && espera.length) soltar();
+        return;
+      }
       const antes = cur.loc;
       cur = readEntry(state) ?? entry(ROOT, 0, null)[KEY];
       // Atrás sobre una capa de la escena (hooks/useAtras.js) no cambia de sitio: no hace falta repintar la app

@@ -33,6 +33,8 @@ import { Libo } from '../libo/LiboRincon';
 import { useAtras } from '../../hooks/useAtras';
 import { Telefonillo } from './Telefonillo';
 import { Button, SceneBackButton } from '../../components/ui';
+import { BotonMapa } from '../mapa/BotonMapa';
+import { dondeEstoy } from '../mapa/lugares';
 // La visita en primera persona trae Three.js: solo se descarga si se entra
 const VisitaPiso = lazy(() => import('../pisoLab/VisitaPiso'));
 const VisitaCafe = lazy(() => import('./cafe/VisitaCafe'));
@@ -230,7 +232,7 @@ export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde
   // Desde el ordenador (1.134): el almacén con ese mueble delante, y la barra vuelve al ordenador
   const delOrdenador = desde === 'ordenador' && pisoId === HOTEL_ID && sala === 'lonja';
   // 1.158 · Desde «Lo de hoy» de Libo, directamente en el casino: Atrás y la barra vuelven a tu piso, como el almacén al ordenador
-  const deLibo = pisoId === HOTEL_ID && sala === 'casino';
+  const deLibo = pisoId === HOTEL_ID && sala === 'casino' && desde !== 'mapa';
   const directo = (delOrdenador && hotelRoom === 'lonja') || (deLibo && hotelRoom === 'casino');
   const [hotelDir, setHotelDir] = useState(false);
   // El armario de tu piso abierto (1.77): la barra dice «← Al piso» y «Armario»
@@ -577,7 +579,7 @@ export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde
   } else if (!data) {
     body = <PantallaCarga mensaje={mensajeLlegada(pisoId, sala)} />;
   } else if (inHotel) {
-    body = <GranHotel room={hotelRoom} onRoom={setHotelRoom} directory={hotelDir} onDirectory={setHotelDir} soundOn={soundOn} timer={reloj} askPages={askPages} onPagesDone={onPagesDone} onOpenCalendar={onOpenCalendar} onInventory={setInventory} destino={delOrdenador ? mueble : null} />;
+    body = <GranHotel room={hotelRoom} onRoom={setHotelRoom} directory={hotelDir} onDirectory={setHotelDir} soundOn={soundOn} timer={reloj} askPages={askPages} onPagesDone={onPagesDone} onOpenCalendar={onOpenCalendar} onInventory={setInventory} destino={delOrdenador ? mueble : null} sinViaje={desde === 'mapa'} />;
   } else if (inShop) {
     // 1.119 (docs/qa/cafe-libreria.md, bloque 1): el bajo en traspaso, que será tu café-librería. Sobres, muebles y
     // reciclar ya no se ven aquí (la tienda isométrica, Tienda.jsx, se retiró en la 1.155; el servidor y tus datos no cambian)
@@ -711,6 +713,9 @@ export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde
   // Design System, Fase 2: en la calle, el hotel (y sus salas) y el café, la barra es el HUD: sin fondo, encima de la escena, con
   // volver a la izquierda y lo demás a la derecha, a 12 px de la zona segura (edificio.css, «El HUD de las escenas»)
   const hud = !error && Boolean(data) && (inHotel || inShop || !pisoId);
+  // 1.188 · El mapa de Libotown, al lado de volver; no mientras eliges muebles o con el armario abierto (hay cambios a medias)
+  const conMapa = Boolean(ready) && Boolean(data) && !error && !dressing && !choosing;
+  const dondeMapa = dondeEstoy({ panel: { type: 'edificio', id: pisoId ?? undefined } }, { salaHotel: hotelRoom, cafeAjeno: Boolean(cafeVisita) });
   return (
     <PanelShell onClose={onClose} label={inHotel ? 'El Gran Hotel del Puerto' : inShop ? (cafeVisita ? `${cafeVisita.cafe}, el café de ${cafeVisita.alias}` : 'El café-librería del bajo') : pisoId && open ? (mine ? 'Tu piso' : `Piso de ${open.alias}`) : 'El edificio del puerto'} variant="edificio">
       <div className={hud ? 'ed-bar ed-hud' : 'ed-bar'}>
@@ -725,6 +730,7 @@ export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde
             A tu piso
           </SceneBackButton>
         )}
+        {conMapa && <BotonMapa donde={dondeMapa} className="ed-bar__mapa" />}
         {dressing && <p className="ed-bar__title">Armario</p>}
         {/* En la fachada del hotel, el Directorio de las plantas (1.77) */}
         {inHotel && !hotelRoom && (

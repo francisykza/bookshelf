@@ -214,12 +214,13 @@ function HotelFacade({ onEnter, directory, onDirectory, arrive = false }) {
  * `timer`, `askPages`, `onPagesDone` y `onOpenCalendar`: el temporizador de la app, para la sala de lectura.
  * `onInventory`: la Lonja avisa al edificio de que tu inventario ha cambiado.
  * `destino` (1.134): el mueble del almacén delante del que se aparece (al llegar desde el ordenador del piso).
+ * `sinViaje` (1.188): se llega por el mapa de Libotown, directamente a la plaza, sin la limusina ni bajar de ella.
  */
-export function GranHotel({ room = null, onRoom = () => {}, directory = false, onDirectory = () => {}, soundOn = false, timer = null, askPages = false, onPagesDone, onOpenCalendar, onInventory = () => {}, destino = null }) {
+export function GranHotel({ room = null, onRoom = () => {}, directory = false, onDirectory = () => {}, soundOn = false, timer = null, askPages = false, onPagesDone, onOpenCalendar, onInventory = () => {}, destino = null, sinViaje = false }) {
   // Si se llega ya a una sala (el aviso de la mesa para dos), sin el viaje
   // Con el hotel en 3D no hay viaje: bajas de la limusina en la plaza (la primera vez que se ve la fachada)
-  const [riding, setRiding] = useState(() => !reducedMotion() && !room && !hotel3d());
-  const [arrive, setArrive] = useState(() => !room && !reducedMotion());
+  const [riding, setRiding] = useState(() => !sinViaje && !reducedMotion() && !room && !hotel3d());
+  const [arrive, setArrive] = useState(() => !sinViaje && !room && !reducedMotion());
   const toRoom = (r) => {
     setArrive(false);
     onRoom(r);

@@ -587,7 +587,27 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     verde; **el regalo y la nota de la visita**, hoja desde abajo con la cabecera del sistema, «Escribir» / «Dibujar» como filtros
     y el botón final del sistema; y **«Plano» y «Levantarse»** del casino y la sala de lectura, `Button`. El Atrás del móvil cierra
     solo lo último abierto, nunca dos cosas de golpe. **Fase 3 hecha en la 1.187.0** (SPEC §187) y **aprobada** («Sí, la apruebo», 1-12-2026), con el reparto de las pestañas
-    (las de Comunidad caben a 360 px) y **el borde por el que una fila de filtros sigue, desvanecido**.
+    (las de Comunidad caben a 360 px) y **el borde por el que una fila de filtros sigue, desvanecido**. **Publicadas las tres
+    fases** el 1-12-2026 («Sí, publicar»).
+  - **Mapa de Libotown, viaje rápido** (Francisco, 1-12-2026, con su especificación y una imagen de referencia en
+    `docs/qa/mapa/`): un botón «Mapa» en el HUD junto a volver que abre un diálogo (`ModalShell`) con el barrio y seis sitios (tu
+    piso, el café, el Gran Hotel, el casino, el almacén y los vecinos) para ir directamente a cualquiera, con un fundido rápido,
+    el sitio actual marcado y un punto terracota donde hay algo pendiente. Con los tokens y las piezas del Design System. **Antes
+    de escribir código, revisar el gestor de escenas y proponerle los archivos** (sin fugas de memoria en los lienzos 3D).
+    **Propuesta aprobada** (Francisco, 1-12-2026, «Sí, adelante», las cinco recomendadas): 1) **volver tras un salto es como si
+    hubieras ido andando** (p. ej., casino → la calle del hotel → la calle → tu piso), y el Atrás del móvil igual: el salto rehace el
+    historial con el camino de siempre (`saltar` en `navigation.js`) sin montar las escenas de en medio; 2) **el dibujo del mapa,
+    provisional y de píxel**, con los dos edificios en corte como su referencia y sin textos dentro, hasta que él pase el
+    definitivo; 3) **lo que no cuadra con la app manda la app**: el café, en el bajo de tu edificio y con el nombre que elegiste
+    (no hay faro); el casino, en el sótano del hotel; sin «Azotea»; sin la sala de lectura (no está entre sus seis); 4) se llama
+    **«Mapa de Libotown»** (el hotel ya tiene un «Directorio»); 5) **el botón «Mapa» solo se ve cuando se ve volver** (nunca a
+    mitad de un gesto o con cambios sin guardar). Los puntos de aviso, solo de cosas de verdad que ya sabe la app (como Libo).
+    **Hecho en la 1.188.0** (SPEC §188), pendiente de que vea las evidencias (`qa-report/mapa/`) y lo apruebe.
+    **Cambios pedidos al verlo** (1-12-2026): 1) **el botón es Libo en pequeño con el mapa** (su dibujo,
+    `libotown-marca/libo-mapa.webp`, sin el damero: `scripts/libo-mapa.mjs`), no un botón crema con la palabra «Mapa»; 2) fuera
+    el cuadradito del icono que salía al lado de volver (él creía que era del Plano: era el botón compacto); 3) **el mapa, mucho
+    más atractivo**: «se ve demasiado plano y simple». **Hecho** (SPEC §188.1): Libo como botón, sin el compacto, y el plano
+    rehecho con `scripts/mapa-plano.mjs` (`public/assets/mapa/`); **aprobado** («Sí, lo apruebo», 1-12-2026); falta publicar (cuando lo pida).
     - **Después, borrar la versión antigua de la app** (Francisco, 26-11-2026: «quiero que se borre la versión antigua de la
       aplicación porque sigue saliendo cuando la gente se mete en la web para instalar la app»). Antes de borrar nada,
       investigar qué sale exactamente y enseñarle qué se quitaría para que lo confirme; sin borrar datos de usuarios.

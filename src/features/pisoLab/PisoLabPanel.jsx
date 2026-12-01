@@ -51,6 +51,7 @@ import { crearDecorar3d } from './decorar3d';
 import { EncargosCelestino } from '../celestino/EncargosCelestino';
 import { CelestinoRincon } from '../celestino/CelestinoRincon';
 import { poseCelestinoUrl } from '../celestino/poses';
+import { BotonMapa } from '../mapa/BotonMapa';
 
 /** 1.179 · Adónde lleva el «Ir» de cada encargo de don Celestino (lo que entiende `onLibo`). */
 const ENCARGO_IR = { leer: 'registrar', cafe: 'cafe', casino: 'casino', albaran: 'almacen-hotel', tablon: 'tablon', visita: 'comunidad', decorar: 'decorar', armario: 'misiones' };
@@ -753,6 +754,8 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
         <SceneBackButton enEsquina={false} onClick={leave}>
           {view === 'decorar' || view === 'balda' ? (editable ? 'Volver al sillón' : 'Volver a la sala') : view === 'actual' ? 'Volver' : home ? 'Al edificio' : 'Al portal'}
         </SceneBackButton>
+        {/* 1.188 · El mapa de Libotown: en tu piso, en la vista de siempre (no decorando ni con la estantería abierta) */}
+        {home && editable && !select && <BotonMapa donde="piso" className="plab-bar__mapa" />}
         {piso.propio ? (
           <h2 className="plab-title plab-title--quiet">{title}</h2>
         ) : (
