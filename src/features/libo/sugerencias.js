@@ -186,6 +186,17 @@ export function sugerenciasDeAmigos(amigos, books = [], hoy = dayKey()) {
       ],
     });
   }
+  // 1.183 · Quien te ha añadido (sin los «Ahora no»: los quita useAmigosLibo)
+  for (const p of (amigos.solicitudes ?? []).slice(0, 1)) {
+    lista.push({
+      id: `amigo-quiere:${p.user_id}`,
+      partes: [`${alias(p)} quiere ser tu amigo. Si le añades, veréis qué leéis y os podréis regalar cosas.`],
+      acciones: [
+        { ir: 'amigos', boton: 'Abrir Amigos' },
+        { ir: 'callar', boton: 'Ahora no' },
+      ],
+    });
+  }
   for (const r of (amigos.recomendaciones ?? []).filter((x) => !x.vista).slice(0, 1)) {
     lista.push({ id: `amigo-recomienda:${r.id}`, partes: [`${alias(r)} te ha recomendado `, { titulo: r.titulo }, '. ¿Le echas un vistazo?'], acciones: [{ ir: 'amigos', boton: 'Ver la recomendación' }] });
   }

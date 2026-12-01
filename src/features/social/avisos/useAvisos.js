@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useCommunity } from '../hooks/useCommunity';
 import { avisosDe } from './avisos';
+import { ahoraNo } from '../amigos/anadir';
 
 const FRESCO_MS = 20000;
 let cache = null; // { uid, t, avisos }
@@ -19,7 +20,7 @@ async function pedir(uid) {
   const [{ regalosPorAbrir }, { loadBoard }, { loadAmigos }] = await Promise.all([import('../../edificio/service'), import('../../tablon/service'), import('../services/amigos')]);
   const nada = () => null;
   const [regalos, tablon, amigos] = await Promise.all([regalosPorAbrir().catch(nada), loadBoard(uid).catch(nada), loadAmigos().catch(nada)]);
-  const lista = avisosDe({ regalos, recibidas: tablon && !tablon.local ? tablon.recibidas : null, amigos });
+  const lista = avisosDe({ regalos, recibidas: tablon && !tablon.local ? tablon.recibidas : null, amigos, ahoraNo: ahoraNo(uid) });
   // Lo recibido en el tablón no trae el retrato de quien lo deja: se piden juntos los que falten (con la caché de perfiles)
   const faltan = [...new Set(lista.filter((a) => a.de && !a.avatar_id).map((a) => a.de))];
   if (!faltan.length) return lista;

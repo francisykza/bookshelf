@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.182.0 · 2026-11-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.183.0 · 2026-12-01 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -9917,3 +9917,47 @@ siempre.
   tablón; sin tablón, «Firmar»), a 360 y 390 en Chromium, 390 en WebKit y escritorio, con vídeo y capturas en
   `qa-report/v1182-visita/`. Cambian `v1164-visita-vecino`, `v1166-regalos` y `v171-vecinos` (la barra en vez de la caja y el
   post-it). Sin probar en móviles reales.
+
+## 183. Amigos en un sitio y con un verbo (1.183.0)
+
+Francisco, 30-11-2026: «Necesito que la experiencia de la aplicación sea más intuitiva desde añadir amigos a utilizar las
+distintas herramientas que ofrece la app». De la propuesta (`docs/qa/app-intuitiva.md`) eligió empezar por los amigos («Sí,
+amigos primero») y, tras ver la maqueta (`qa-report/amigos-propuesta/`), «Sí, así», con «Seguir» solo en Lectores para las
+reseñas de desconocidos. Antes, añadir un amigo eran cuatro pasos y tres palabras (seguir, amigo y vecino). Sin servidor, cifras
+ni migración: por dentro, ser amigos sigue siendo seguirse los dos.
+
+- **«Amigos» en el Menú de tu rincón** (`PisoLabPanel.jsx`, `PisoMenu.jsx`): ocupa el hueco de «Edificio» (que ya está arriba,
+  «Al edificio»), con el icono de la comunidad y un sello rojo con cuántas personas quieren ser tus amigos («Amigos, 1 persona
+  quiere ser tu amigo» para el lector de pantalla). Abre la Comunidad en Amigos. Desde el ordenador, Comunidad también abre en
+  Amigos (`PisoDesktop.jsx`; antes, en Lectores).
+- **Arriba, «Añadir un amigo»** (`AmigosApp.jsx`, `amigos.css`): una frase que dice qué es ser amigos («Cuando os añadís los dos,
+  sois amigos: veis qué leéis, os regaláis cosas y podéis vivir en el mismo edificio»), el buscador «Su alias o su código» (el
+  código, con o sin guion y en minúsculas), tu código y «Compartir mi enlace». Cada resultado dice qué es para ti: «Añadir»,
+  «Esperando a que te añada. Le ha llegado un aviso.», «Te ha añadido: añádele y seréis amigos.» o «Ya sois amigos». Fuera «Te
+  siguen» con «Seguir también», el carné del código al final y «Buscar en Lectores».
+- **El verbo es «Añadir»** (seguir, por dentro). Si ya te había añadido: «Ya sois amigos Dani y tú.»; si no: «Has añadido a Elena.
+  Le ha llegado un aviso: cuando te añada, seréis amigos.». Abajo, «Esperando a que te añadan». En Lectores no cambia nada: busca
+  por alias o código y «Seguir» se queda allí.
+- **«Quiere ser tu amigo»** (quien te ha añadido y tú aún no): «Añadir» o «Ahora no». «Ahora no» se guarda solo en el dispositivo
+  y por cuenta (`anadir.js`), sin tocar el servidor: deja de salir aquí, en el Menú, en Avisos y en Libo, y se le sigue
+  encontrando arriba.
+- **Cada amigo, dos botones** a la vista: «Visitar su piso» e «Invitar a tu edificio» (darle la llave: «Has invitado a Carla a tu
+  edificio: le llega tu llave en sus avisos.»). Recomendar un libro, leer el mismo y leer juntos en la sala van en «Más cosas
+  juntos», que se despliega (`aria-expanded`).
+- **El aviso** (`avisos.js`): «Dani quiere ser tu amigo.», el primero de la lista (espera respuesta, como las llaves), lleva a
+  Amigos. **Libo** lo cuenta en sus sugerencias, con «Abrir Amigos» y «Ahora no» (`sugerencias.js`). La caché de `amigos_panel`
+  que comparten Libo, el Menú y Amigos (`amigosCache.js`) se pone al día al añadir o contestar.
+- **El enlace** `libotown.es/#amigo=CÓDIGO` (`AmigoHandler.jsx`, en el arranque, como el de la llave): «Compartir mi enlace» lo
+  comparte («Añádeme en Libotown (mi código es ANAK-7Q2M):») o lo copia. Al abrirlo, el código sale de la barra de direcciones y
+  sube una hoja de papel (`HojaAmigo.jsx`, que se carga aparte) con su retrato: «Elena te invita a ser amigos», «Añadir a Elena» y
+  «Ahora no». Hecho: «Ver mis amigos». Sin cuenta o sin comunidad, dice qué falta y se guarda 7 días en el dispositivo; tu propio
+  enlace, quien ya es tu amigo o a quien ya esperas, lo dice sin preguntar.
+- **Sin amigos todavía**: la tarjeta de añadir y «Aún no tienes amigos aquí. Pásale tu enlace a quien quieras: con un toque, os
+  añadís.».
+- Comprobación: Vitest nueva `anadir.domain.test.js` (qué es cada persona para ti, «Ahora no», el enlace, el aviso y Libo); e2e
+  nueva `v1183-amigos` (el Menú con su número, Comunidad desde el ordenador, el aviso, buscar y añadir por código, «Ahora no»,
+  añadir a quien te ha añadido, las fichas y «Más cosas juntos», invitar a tu edificio, el enlace con su hoja, tu propio enlace y
+  sin amigos, con «Compartir mi enlace»), a 360 y 390 en Chromium y 390 en WebKit, con vídeo y capturas en
+  `qa-report/v1183-amigos/`. Cambian `v1167-comunidad-amigos` (el código arriba, «Más cosas juntos», «Invitar a tu edificio» y
+  Dani con «Añadir»), `v1169-avisos` (el texto de lo que llega) y `fase1-audio` (al edificio por «Al edificio», ya que el Menú no
+  tiene «Edificio»). Sin probar en móviles reales.

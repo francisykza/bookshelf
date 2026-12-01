@@ -544,6 +544,15 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
       migración); los avisos traen **regalos, post-its, dibujos, recomendaciones, propuestas de leer juntos y llaves** (sigue sin
       haber chat libre); orden: **1) regalos, 2) Amigos dentro de Comunidad, 3) buscador de gente, 4) avisos**. **Hecho y
       publicado** de la 1.166.0 a la 1.169.0 (28-11-2026, con sus dos migraciones aplicadas; SPEC §166 a §169).
+    - **Amigos en un sitio y con un verbo** (Francisco, 30-11-2026: «Necesito que la experiencia de la aplicación sea más intuitiva
+      desde añadir amigos a utilizar las distintas herramientas que ofrece la app»; propuesta en `docs/qa/app-intuitiva.md`, por
+      bloques con maqueta; «Sí, amigos primero» y, tras la maqueta, «Sí, así»): «Amigos» en el Menú de tu rincón (en el hueco de
+      «Edificio»), que abre Comunidad en Amigos, también desde el ordenador; arriba, «Añadir un amigo» (alias o código, tu código y
+      tu enlace `#amigo=`); el verbo es **«Añadir»** («Seguir» se queda solo en Lectores, para las reseñas de desconocidos);
+      «Quiere ser tu amigo» con «Añadir» y «Ahora no», y su aviso; cada amigo con «Visitar su piso», «Invitar a tu edificio» (la
+      llave) y «Más cosas juntos». Por dentro sigue siendo seguirse los dos, sin servidor ni migración. **Hecho en la 1.183.0**
+      (SPEC §183; el enlace lo lee `AmigoHandler.jsx`). Siguen, por orden, los
+      bloques 2 a 5 de la propuesta.
     - **Después, borrar la versión antigua de la app** (Francisco, 26-11-2026: «quiero que se borre la versión antigua de la
       aplicación porque sigue saliendo cuando la gente se mete en la web para instalar la app»). Antes de borrar nada,
       investigar qué sale exactamente y enseñarle qué se quitaría para que lo confirme; sin borrar datos de usuarios.

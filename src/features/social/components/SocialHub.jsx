@@ -244,12 +244,9 @@ function BlockedList() {
 // 1.167 (docs/qa/comunidad-amigos.md, bloque 2; Francisco, 28-11-2026: «traslades lo de amigos a comunidad manteniendo el nombre
 // de comunidad»): Amigos es la primera de cuatro pestañas, con todo lo de la agenda que había en el ordenador; «Lo que ven tus
 // amigos», desde tu avatar. Al abrir la Comunidad se sigue empezando en Lectores.
+// 1.183 (docs/qa/app-intuitiva.md §5): Amigos tiene su propio «Añadir un amigo»; ya no manda a buscar a Lectores.
 function AmigosTab({ onVisit, onSala, onGo }) {
-  const buscar = () => {
-    onGo('lectores');
-    setTimeout(() => document.querySelector('.readers-search input')?.focus(), 60);
-  };
-  return <AmigosApp onVisitar={onVisit} onSala={onSala} onBuscar={buscar} onPerfil={() => onGo('perfil', true)} />;
+  return <AmigosApp onVisitar={onVisit} onSala={onSala} onPerfil={() => onGo('perfil', true)} />;
 }
 const AmigosVen = ({ onGo }) => <AmigosAjustes onPerfil={() => onGo('perfil', true)} />;
 

@@ -237,7 +237,7 @@ test('sin nada nuevo, y en un servidor sin esas migraciones, lo dice sin romper 
   const errores = [];
   page.on('pageerror', (e) => errores.push(String(e)));
   await ordenador(page, semilla({ nada: true }));
-  await expect(tarjeta(page)).toContainText('Nada nuevo. Aquí te llegarán regalos, post-its, dibujos, recomendaciones, propuestas para leer a la vez y llaves.', { timeout: 15000 });
+  await expect(tarjeta(page)).toContainText('Nada nuevo. Aquí te llegarán regalos, post-its, dibujos, recomendaciones, propuestas para leer a la vez, llaves y quien quiere ser tu amigo.', { timeout: 15000 });
   await expect(tarjeta(page).locator('.pp-av-nuevos')).toHaveCount(0);
   await tarjeta(page).evaluate((n) => n.scrollIntoView({ block: 'center' }));
   await shot(page, info, '7-nada-nuevo');

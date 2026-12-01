@@ -705,3 +705,132 @@
 .am .libo-rincon[data-variante='cabecera'] .libo-bocadillo::after {
   right: 18px;
 }
+
+/* ── 1.183 · Amigos en un sitio y con un verbo (docs/qa/app-intuitiva.md §5) ─────────────────────────────────────────────
+   Arriba, la tarjeta «Añadir un amigo» (con su filo de salvia) y «Quiere ser tu amigo» (de latón); en cada ficha, dos botones y
+   «Más cosas juntos», que se despliega. Con el papel de píxel de la Comunidad. */
+.am-anadir,
+.am-quieren {
+  margin: 0 0 14px;
+  padding: 12px 12px 14px;
+  border: 2px solid var(--am-verde);
+  border-radius: 6px;
+  background: #fffdf6;
+}
+.am-anadir .am-titulo,
+.am-quieren .am-titulo {
+  margin: 0 0 4px;
+}
+.am-anadir > .am-nota {
+  margin: 0 0 10px;
+}
+.am-anadir__busca {
+  display: flex;
+}
+.am .am-anadir__busca input[type='search'] {
+  min-height: 44px;
+}
+.am-anadir__res {
+  margin-top: 10px;
+}
+.am-anadir__res .am-lista li > b {
+  white-space: normal;
+}
+.am-anadir__espera {
+  display: block;
+  color: var(--am-tinta-clara);
+  font-weight: 400;
+  font-style: italic;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.am-anadir__codigo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #c9b791;
+}
+.am-anadir__codigo small {
+  display: block;
+  color: var(--am-tinta-clara);
+  font-size: 12.5px;
+}
+.am-anadir__cod {
+  font: 400 20px/1.2 var(--pp-title, monospace);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+.am-quieren {
+  border-color: #c69845;
+  background: #fbefd2;
+}
+.am-quieren .am-lista li {
+  gap: 8px;
+}
+.am-quieren .am-lista .am-btn {
+  flex: none;
+  padding: 4px 10px;
+}
+.am-vacio-nota {
+  margin: 6px 0 0;
+  text-align: center;
+}
+.am-ficha__mas {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.am-ficha__flecha {
+  width: 0;
+  height: 0;
+  border: 5px solid transparent;
+  border-top-color: currentColor;
+  border-bottom: 0;
+  transition: transform 0.15s ease;
+}
+.am-ficha__mas[aria-expanded='true'] .am-ficha__flecha {
+  transform: rotate(180deg);
+}
+.am-ficha__juntos {
+  margin-top: 6px;
+}
+.am-ficha__juntos[hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .am-ficha__flecha {
+    transition: none;
+  }
+}
+
+.comunidad-px .am--comunidad :is(.am-anadir, .am-quieren) {
+  border: 0;
+  border-radius: 0;
+  clip-path: var(--cx-esq-p);
+}
+.comunidad-px .am--comunidad .am-anadir {
+  background: var(--cx-claro);
+  box-shadow: inset 0 0 0 2px var(--cx-salvia);
+}
+.comunidad-px .am--comunidad .am-quieren {
+  background: #fbefd2;
+  box-shadow: inset 0 0 0 2px #d7b56a;
+}
+.comunidad-px .am--comunidad .am-anadir .am-titulo {
+  color: var(--cx-salvia-osc);
+}
+.comunidad-px .am--comunidad .am-anadir__busca input[type='search'] {
+  border-radius: 0;
+  border-color: var(--cx-raya);
+  background: #fff;
+}
+.comunidad-px .am--comunidad .am-anadir__codigo {
+  border-top-color: var(--cx-raya);
+}
+.comunidad-px .am--comunidad .am-anadir__cod {
+  color: var(--cx-tinta);
+}

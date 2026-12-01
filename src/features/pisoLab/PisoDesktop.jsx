@@ -17,7 +17,8 @@ const MAIN = (open, go) => [
   { name: 'Estadísticas', icon: 'estadisticas', run: () => open('stats') },
   { name: 'Biblioteca', icon: 'biblioteca', run: () => go.library() },
   { name: 'Sesiones', icon: 'sesiones', run: () => open('sessions') },
-  { name: 'Comunidad', icon: 'comunidad', run: () => go.community() },
+  // 1.183 · Comunidad abre en Amigos (docs/qa/app-intuitiva.md §5); Lectores, Salón y Clubes, a una pestaña
+  { name: 'Comunidad', icon: 'comunidad', run: () => go.community('amigos') },
 ];
 
 const GROUPS = (open, tool, go) => [

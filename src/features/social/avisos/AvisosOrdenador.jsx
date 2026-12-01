@@ -11,8 +11,8 @@ import { BOTONES, cuandoDe, cuantosDe, fraseDe } from './avisos';
 import { olvidarAvisos, useAvisos } from './useAvisos';
 import './avisos.css';
 
-const ICONO = { regalo: 'regalo', postit: 'chincheta', dibujo: 'lapiz', recomendacion: 'libro', juntos: 'amigos', llave: 'llave' };
-const QUE = 'regalos, post-its, dibujos, recomendaciones, propuestas para leer a la vez y llaves';
+const ICONO = { regalo: 'regalo', postit: 'chincheta', dibujo: 'lapiz', recomendacion: 'libro', juntos: 'amigos', llave: 'llave', amigo: 'amigos' };
+const QUE = 'regalos, post-its, dibujos, recomendaciones, propuestas para leer a la vez, llaves y quien quiere ser tu amigo';
 
 function Cara({ a }) {
   return (

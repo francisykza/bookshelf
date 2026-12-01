@@ -3,23 +3,26 @@
 // funcionalidades a comunidad. Quiero que traslades lo de amigos a comunidad manteniendo el nombre de comunidad»). Es la pestaña
 // «Amigos» de la Comunidad, en una sola hoja: lo que te ha llegado (llaves, propuestas y recomendaciones), lo que leéis a la vez,
 // una ficha por amigo (qué lee, visitar, recomendar, leer el mismo, la sala y la llave), quién te sigue y tu código de amigo.
-// Buscar (por alias o por código) es el buscador de Lectores, uno solo; «Lo que ven tus amigos» se abre desde tu avatar
-// (`AmigosAjustes`).
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+// «Lo que ven tus amigos» se abre desde tu avatar (`AmigosAjustes`).
+// 1.183 · Amigos en un sitio y con un verbo (docs/qa/app-intuitiva.md §5; Francisco, 30-11-2026, «Sí, así»): arriba, «Añadir un
+// amigo» (buscar por alias o código, tu código y tu enlace) y «Quiere ser tu amigo» (con «Añadir» y «Ahora no»); el verbo es
+// «Añadir» (por dentro, seguir: «Seguir» se queda solo en Lectores, para las reseñas de desconocidos); cada amigo, con «Visitar su
+// piso», «Invitar a tu edificio» (la llave) y lo demás en «Más cosas juntos»; abajo, a quién esperas.
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ReaderAvatar } from '../../../components/avatars/ReaderAvatar';
 import { percentRead } from '../../../domain/books';
 import { useAtras } from '../../../hooks/useAtras';
 import { useLibrary } from '../../../state/useLibrary';
-import { llaveBonita, mudarse } from '../../edificio/llave';
+import { mudarse } from '../../edificio/llave';
 import { salaCitaInvitar } from '../../edificio/service';
 import { useCommunity } from '../hooks/useCommunity';
 import { FRASES, FRASES_IDS, activarAmigos, diaCorto, guardarJuntos, libroDe } from '../amigosLectura';
-import { darLlaveAmigo, dejarJuntos, guardarAjustes, loadAmigos, proponerJuntos, publicarLectura, recomendacionesVistas, recomendar, responderJuntos } from '../services/amigos';
+import { buscarCodigo, darLlaveAmigo, dejarJuntos, guardarAjustes, loadAmigos, proponerJuntos, publicarLectura, recomendacionesVistas, recomendar, responderJuntos } from '../services/amigos';
+import { searchProfiles } from '../services/community';
+import { CODIGO_AMIGO, codigoBonito, codigoLimpio, decirAhoraNo, enlaceAmigo, quierenSer, relacionCon, textoEnlace } from './anadir';
+import { guardarAmigos } from './amigosCache';
 import './amigos.css';
-
-/** Tu código de amigo, como se comparte. */
-const textoCodigo = (codigo) => `Mi código de amigo en Libotown: ${llaveBonita(codigo)}`;
 
 function Avatar({ p, size = 'list' }) {
   return <ReaderAvatar userId={p?.user_id ?? p?.uid} avatarId={p?.avatar_id} alias={p?.alias ?? ''} size={size} decorative />;
@@ -50,6 +53,8 @@ function useAmigos({ publicar = false } = {}) {
       setD(datos);
       setFase('listo');
       guardarJuntos(uid, datos.juntos);
+      // El Menú de tu rincón y Libo, al día (quien quiere ser tu amigo)
+      guardarAmigos(uid, datos);
       return datos;
     } catch (e) {
       setFase(e.code === 'unavailable' ? 'sin-servidor' : 'error');
@@ -124,16 +129,21 @@ function Espera({ a, onPerfil }) {
 }
 
 /**
- * La pestaña «Amigos» de la Comunidad. `onVisitar(id)`: su piso; `onSala`: la sala del hotel; `onBuscar`: el buscador de
- * Lectores; `onPerfil`: tu perfil (para activar la comunidad).
+ * La pestaña «Amigos» de la Comunidad. `onVisitar(id)`: su piso; `onSala`: la sala del hotel; `onPerfil`: tu perfil (para
+ * activar la comunidad).
  */
-export function AmigosApp({ onVisitar, onSala, onBuscar, onPerfil }) {
+export function AmigosApp({ onVisitar, onSala, onPerfil }) {
   const a = useAmigos({ publicar: true });
   const { state, actions } = useLibrary();
   const [hoja, setHoja] = useState(null); // { tipo: 'recomendar' | 'juntos' | 'mudarse', amigo?, llave? }
+  const [noVistos, setNoVistos] = useState(0); // cambia con cada «Ahora no» (se guarda en el dispositivo)
   const { d, aviso, ocupado, hacer, setAviso } = a;
+  const uid = a.community.userId;
+  const setFollow = a.community.setFollow;
   const books = state.books;
   useAtras(Boolean(hoja), () => setHoja(null));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const quieren = useMemo(() => quierenSer(d?.solicitudes, uid), [d, uid, noVistos]);
 
   // Lo que te ha llegado, al verlo, da por vistas las recomendaciones
   useEffect(() => {
@@ -142,15 +152,27 @@ export function AmigosApp({ onVisitar, onSala, onBuscar, onPerfil }) {
 
   if (!d || a.fase !== 'listo') return <Espera a={a} onPerfil={onPerfil} />;
 
+  // «Añadir» es seguir: si ya te había añadido, sois amigos; si no, le llega el aviso de que quieres serlo
+  const anadir = (p) => {
+    const ya = relacionCon(d, p.user_id, uid) === 'quiere';
+    return hacer(() => setFollow(p.user_id, true), ya ? `Ya sois amigos ${p.alias} y tú.` : `Has añadido a ${p.alias}. Le ha llegado un aviso: cuando te añada, seréis amigos.`);
+  };
+  const ahoraNo = (p) => {
+    decirAhoraNo(uid, p.user_id);
+    setNoVistos((n) => n + 1);
+    setAviso(`Vale. ${p.alias} ya no sale aquí; si cambias de idea, búscale arriba.`);
+  };
+
   return (
     <div className="am am--comunidad">
       <p className="am-aviso" role="status" aria-live="polite">
         {aviso}
       </p>
+      <Anadir d={d} uid={uid} ocupado={ocupado} anadir={anadir} setAviso={setAviso} />
+      <Quieren lista={quieren} ocupado={ocupado} anadir={anadir} ahoraNo={ahoraNo} />
       <Llegado d={d} books={books} actions={actions} ocupado={ocupado} hacer={hacer} setHoja={setHoja} setAviso={setAviso} />
-      <VistaAmigos d={d} books={books} ocupado={ocupado} hacer={hacer} setHoja={setHoja} onVisitar={onVisitar} onSala={onSala} onBuscar={onBuscar} />
-      <Seguidores d={d} ocupado={ocupado} hacer={hacer} />
-      <Carnet d={d} setAviso={setAviso} />
+      <VistaAmigos d={d} books={books} ocupado={ocupado} hacer={hacer} setHoja={setHoja} onVisitar={onVisitar} onSala={onSala} />
+      <Esperando d={d} />
       {hoja && <Hoja hoja={hoja} books={books} ocupado={ocupado} hacer={hacer} onClose={() => setHoja(null)} />}
     </div>
   );
@@ -183,21 +205,12 @@ function Vacia({ titulo, texto, children }) {
 }
 
 // ── Tus amigos ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-function VistaAmigos({ d, books, ocupado, hacer, setHoja, onVisitar, onSala, onBuscar }) {
+function VistaAmigos({ d, books, ocupado, hacer, setHoja, onVisitar, onSala }) {
   const activas = d.juntos.filter((j) => j.estado === 'activa');
   const esperan = d.juntos.filter((j) => j.estado === 'invitada' && j.propuse);
   if (!d.amigos.length) {
-    return (
-      <div className="am-vacio">
-        <h3 className="am-titulo">Aún no tienes amigos aquí</h3>
-        <p>Amigos son quienes os seguís los dos. Busca a alguien por su alias o su código de amigo, o pásale el tuyo.</p>
-        {onBuscar && (
-          <button type="button" className="am-btn am-btn--tinta" onClick={onBuscar}>
-            Buscar en Lectores
-          </button>
-        )}
-      </div>
-    );
+    // 1.183: lo de añadir ya está arriba; aquí, solo qué hacer
+    return <p className="am-nota am-vacio-nota">Aún no tienes amigos aquí. Pásale tu enlace a quien quieras: con un toque, os añadís.</p>;
   }
   return (
     <>
@@ -275,6 +288,8 @@ function Juntos({ j, books, ocupado, hacer }) {
 
 function Ficha({ a, i, d, ocupado, hacer, setHoja, onVisitar, onSala }) {
   const tieneLlave = d.llavesDadas.includes(a.user_id);
+  const [mas, setMas] = useState(false);
+  const masId = useId();
   const leyendo = a.leyendo?.[0];
   const terminado = a.terminados?.[0];
   return (
@@ -305,10 +320,27 @@ function Ficha({ a, i, d, ocupado, hacer, setHoja, onVisitar, onSala }) {
           )}
         </dd>
       </dl>
+      {/* 1.183 · Dos botones a la vista (visitar e invitar a tu edificio, que es darle la llave); lo demás, en «Más cosas juntos» */}
       <div className="am-ficha__acciones">
         <button type="button" className="am-btn" onClick={() => onVisitar?.(a.user_id)}>
           Visitar su piso
         </button>
+        {!a.vecino && !tieneLlave && (
+          <button
+            type="button"
+            className="am-btn am-btn--llave"
+            disabled={ocupado}
+            onClick={() => hacer(() => darLlaveAmigo(a.user_id), `Has invitado a ${a.alias} a tu edificio: le llega tu llave en sus avisos.`)}
+          >
+            Invitar a tu edificio
+          </button>
+        )}
+        <button type="button" className="am-btn am-btn--papel am-ficha__mas" aria-expanded={mas} aria-controls={masId} onClick={() => setMas((v) => !v)}>
+          Más cosas juntos
+          <span className="am-ficha__flecha" aria-hidden="true" />
+        </button>
+      </div>
+      <div className="am-ficha__acciones am-ficha__juntos" id={masId} hidden={!mas}>
         <button type="button" className="am-btn" onClick={() => setHoja({ tipo: 'recomendar', amigo: a })}>
           Recomendar un libro
         </button>
@@ -325,93 +357,159 @@ function Ficha({ a, i, d, ocupado, hacer, setHoja, onVisitar, onSala }) {
         >
           Leer juntos en la sala
         </button>
-        {!a.vecino && !tieneLlave && (
-          <button
-            type="button"
-            className="am-btn am-btn--llave"
-            disabled={ocupado}
-            onClick={() => hacer(() => darLlaveAmigo(a.user_id), `Le has dado la llave de tu edificio a ${a.alias}: le llegará a su Comunidad, en Amigos.`)}
-          >
-            Darle la llave
-          </button>
-        )}
       </div>
     </li>
   );
 }
 
-// ── Quién te sigue ─────────────────────────────────────────────────────────────────────────────────────────────────────
-function Seguidores({ d, ocupado, hacer }) {
-  const community = useCommunity();
-  const seguir = (p) => hacer(() => community.setFollow(p.user_id, true), `Ya sois amigos ${p.alias} y tú.`);
-  return (
-    <>
-      <section aria-labelledby="am-sol-t">
-        <h3 className="am-titulo" id="am-sol-t">
-          Te siguen
-        </h3>
-        {d.solicitudes.length === 0 ? (
-          <p className="am-nada">Nadie nuevo.</p>
-        ) : (
-          <ul className="am-lista">
-            {d.solicitudes.map((p) => (
-              <li key={p.user_id}>
-                <Avatar p={p} />
-                <b>{p.alias}</b>
-                <button type="button" className="am-btn am-btn--tinta" disabled={ocupado} onClick={() => seguir(p)}>
-                  Seguir también
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-      {d.esperando.length > 0 && (
-        <section aria-labelledby="am-esp-t">
-          <h3 className="am-titulo" id="am-esp-t">
-            Esperando a que te sigan
-          </h3>
-          <ul className="am-lista">
-            {d.esperando.map((p) => (
-              <li key={p.user_id}>
-                <Avatar p={p} />
-                <b>{p.alias}</b>
-                <span className="am-sello am-sello--gris">Le sigues</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-    </>
-  );
-}
+// ── 1.183 · Añadir un amigo ────────────────────────────────────────────────────────────────────────────────────────────
+// Un buscador (alias, o código de amigo con o sin guion), tu código y tu enlace. Cada resultado dice qué es para ti: «Añadir»,
+// esperando a que te añada, o ya sois amigos.
+function Anadir({ d, uid, ocupado, anadir, setAviso }) {
+  const [q, setQ] = useState('');
+  const [found, setFound] = useState(null);
+  const term = q.trim();
+  const codigo = codigoLimpio(term);
+  const porCodigo = CODIGO_AMIGO.test(codigo);
 
-// ── Tu código de amigo ─────────────────────────────────────────────────────────────────────────────────────────────────
-function Carnet({ d, setAviso }) {
+  // A partir de dos letras, con una pausa breve; una respuesta tardía no pisa la última
+  useEffect(() => {
+    if (term.length < 2) {
+      setFound(null);
+      return undefined;
+    }
+    setFound(null);
+    let vivo = true;
+    const id = setTimeout(() => {
+      (porCodigo ? buscarCodigo(codigo).then((p) => (p ? [p] : []), () => searchProfiles(term, uid)) : searchProfiles(term, uid))
+        .then((rows) => vivo && setFound((rows ?? []).filter((p) => p?.user_id && p.user_id !== uid)))
+        .catch((e) => vivo && setFound({ error: e.message || 'No se ha podido buscar ahora.' }));
+    }, 250);
+    return () => {
+      vivo = false;
+      clearTimeout(id);
+    };
+  }, [term, codigo, porCodigo, uid]);
+
   const compartir = async () => {
-    const t = textoCodigo(d.codigo);
+    const url = enlaceAmigo(d.codigo);
+    const texto = textoEnlace(d.codigo);
     try {
-      if (navigator.share) await navigator.share({ text: t });
+      if (navigator.share) await navigator.share({ text: texto, url });
       else {
-        await navigator.clipboard.writeText(t);
-        setAviso('Código copiado.');
+        await navigator.clipboard.writeText(`${texto} ${url}`);
+        setAviso('Enlace copiado: pégaselo a quien quieras.');
       }
     } catch {
       // Compartir cancelado
     }
   };
+
   return (
-    <section className="am-carnet" aria-labelledby="am-carnet-t">
-      <h3 className="am-titulo" id="am-carnet-t">
-        Tu código de amigo
+    <section className="am-anadir" aria-labelledby="am-anadir-t">
+      <h3 className="am-titulo" id="am-anadir-t">
+        Añadir un amigo
       </h3>
-      <p className="am-carnet__codigo" aria-label={`Tu código: ${d.codigo.split('').join(' ')}`}>
-        {llaveBonita(d.codigo)}
-      </p>
-      <p className="am-nota">Pásaselo a quien quieras: escribiéndolo en el buscador de Lectores te encuentra sin saber tu alias.</p>
-      <button type="button" className="am-btn am-btn--tinta" onClick={compartir}>
-        Compartir mi código
-      </button>
+      <p className="am-nota">Cuando os añadís los dos, sois amigos: veis qué leéis, os regaláis cosas y podéis vivir en el mismo edificio.</p>
+      <div className="am-anadir__busca" role="search">
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Su alias o su código" aria-label="Buscar por alias o código de amigo" autoComplete="off" enterKeyHint="search" />
+      </div>
+      {term.length >= 2 && (
+        <div className="am-anadir__res" aria-label="Resultados" role="region">
+          {found === null && <p className="am-nota">Buscando…</p>}
+          {found?.error && (
+            <p className="am-nota" role="alert">
+              {found.error}
+            </p>
+          )}
+          {Array.isArray(found) && found.length === 0 && <p className="am-nota">{porCodigo ? 'Ese código no es de nadie que puedas ver.' : 'Nadie con ese alias (o su perfil no es público).'}</p>}
+          {Array.isArray(found) && found.length > 0 && (
+            <ul className="am-lista">
+              {found.slice(0, 8).map((p) => {
+                const rel = relacionCon(d, p.user_id, uid);
+                return (
+                  <li key={p.user_id}>
+                    <Avatar p={p} />
+                    <b>
+                      {p.alias}
+                      {rel === 'esperando' && <small className="am-anadir__espera">Esperando a que te añada. Le ha llegado un aviso.</small>}
+                      {rel === 'quiere' && <small className="am-anadir__espera">Te ha añadido: añádele y seréis amigos.</small>}
+                    </b>
+                    {rel === 'amigo' ? (
+                      <span className="am-sello">Ya sois amigos</span>
+                    ) : rel === 'esperando' ? (
+                      <span className="am-sello am-sello--gris">Esperando</span>
+                    ) : (
+                      <button type="button" className="am-btn am-btn--tinta" disabled={ocupado} aria-label={`Añadir a ${p.alias}`} onClick={() => anadir(p)}>
+                        Añadir
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
+      <div className="am-anadir__codigo">
+        <span>
+          <small>Tu código</small>
+          <b className="am-anadir__cod" aria-label={`Tu código: ${String(d.codigo ?? '').split('').join(' ')}`}>
+            {codigoBonito(d.codigo)}
+          </b>
+        </span>
+        <button type="button" className="am-btn am-btn--tinta" onClick={compartir}>
+          Compartir mi enlace
+        </button>
+      </div>
+    </section>
+  );
+}
+
+// ── 1.183 · Quiere ser tu amigo (te ha añadido y tú aún no) ─────────────────────────────────────────────────────────────
+function Quieren({ lista, ocupado, anadir, ahoraNo }) {
+  if (!lista.length) return null;
+  return (
+    <section className="am-quieren" aria-labelledby="am-quieren-t">
+      <h3 className="am-titulo" id="am-quieren-t">
+        {lista.length === 1 ? 'Quiere ser tu amigo' : 'Quieren ser tus amigos'}
+      </h3>
+      <ul className="am-lista">
+        {lista.map((p) => (
+          <li key={p.user_id}>
+            <Avatar p={p} />
+            <b>{p.alias}</b>
+            <button type="button" className="am-btn am-btn--tinta" disabled={ocupado} aria-label={`Añadir a ${p.alias}`} onClick={() => anadir(p)}>
+              Añadir
+            </button>
+            <button type="button" className="am-btn am-btn--papel" disabled={ocupado} aria-label={`Ahora no, ${p.alias}`} onClick={() => ahoraNo(p)}>
+              Ahora no
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+// ── 1.183 · A quién esperas (le has añadido y aún no te ha añadido) ────────────────────────────────────────────────────
+function Esperando({ d }) {
+  if (!d.esperando.length) return null;
+  return (
+    <section aria-labelledby="am-esp-t">
+      <h3 className="am-titulo" id="am-esp-t">
+        Esperando a que te añadan
+      </h3>
+      <p className="am-nota">Les ha llegado un aviso. Cuando te añadan, seréis amigos.</p>
+      <ul className="am-lista">
+        {d.esperando.map((p) => (
+          <li key={p.user_id}>
+            <Avatar p={p} />
+            <b>{p.alias}</b>
+            <span className="am-sello am-sello--gris">Esperando</span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

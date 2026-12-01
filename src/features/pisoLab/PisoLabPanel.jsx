@@ -845,7 +845,16 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
                         { name: 'Ordenador', icon: 'ordenador', main: true, run: openDesk },
                         { name: 'Mi biblioteca', icon: 'estanteria', run: () => onSelect('toda') },
                         ...(hasBoard ? [{ name: 'Tablón', icon: 'chincheta', plain: true, run: openBoard }] : []),
-                        home ? { name: 'Edificio', icon: 'edificio', run: onEdificio } : { name: 'Salir al portal', icon: 'edificio', run: () => (select ? onExit() : onBack()) },
+                        // 1.183 · «Amigos» en el hueco de «Edificio» (que ya está arriba, «Al edificio»), con quien quiere ser tu amigo
+                        home
+                          ? {
+                              name: 'Amigos',
+                              icon: 'comunidad',
+                              num: amigosLibo?.solicitudes?.length || 0,
+                              numLabel: amigosLibo?.solicitudes?.length === 1 ? '1 persona quiere ser tu amigo' : `${amigosLibo?.solicitudes?.length ?? 0} personas quieren ser tus amigos`,
+                              run: () => irLibo('amigos'),
+                            }
+                          : { name: 'Salir al portal', icon: 'edificio', run: () => (select ? onExit() : onBack()) },
                         { name: 'Sonido', icon: 'altavoz', sound: true, run: () => onSelect('abrir:sonido') },
                         { name: 'Decorar', icon: 'pincel', run: () => onSelect('decorar') },
                         { name: 'Ajustes', icon: 'ajustes', run: () => onSelect('abrir:account') },

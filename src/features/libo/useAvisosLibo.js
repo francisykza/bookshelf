@@ -9,6 +9,8 @@ import { missionsOf, todayKey } from '../edificio/dailyMissions';
 import { correoLeido, correoSinLeer } from '../edificio/correo';
 import { avisosDeLibo, leerCafeLibo } from './sugerencias';
 import { loadAmigos } from '../social/services/amigos';
+import { quierenSer } from '../social/amigos/anadir';
+import { amigosGuardados, guardarAmigos } from '../social/amigos/amigosCache';
 
 const FRESCO_MS = 5 * 60000;
 let correoCache = null; // { uid, t, social }
@@ -70,26 +72,28 @@ export function olvidarHoyLibo() {
 
 // 1.154 · Tu agenda de amigos, para las sugerencias de Libo (docs/qa/amigos-vecinos.md, bloque 4): la misma consulta que la app
 // Amigos, como mucho cada cinco minutos. Sin la migración o sin red, null: Libo no habla de amigos.
-let amigosCache = null; // { uid, t, amigos }
-
+// 1.183: la caché es compartida con la pestaña Amigos (amigosCache.js), que la pone al día al añadir o contestar
 export function useAmigosLibo(activo, userId) {
-  const [amigos, setAmigos] = useState(() => (amigosCache?.uid === userId ? amigosCache.amigos : null));
+  const [amigos, setAmigos] = useState(() => amigosGuardados(userId)?.amigos ?? null);
   useEffect(() => {
     if (!activo || !userId) return undefined;
-    if (amigosCache?.uid === userId && Date.now() - amigosCache.t < FRESCO_MS) return undefined;
+    const ya = amigosGuardados(userId);
+    if (ya && Date.now() - ya.t < FRESCO_MS) return undefined;
     let vivo = true;
     loadAmigos().then(
       (a) => {
-        amigosCache = { uid: userId, t: Date.now(), amigos: a };
+        guardarAmigos(userId, a);
         if (vivo) setAmigos(a);
       },
       () => {
-        amigosCache = { uid: userId, t: Date.now(), amigos: null };
+        guardarAmigos(userId, null);
       },
     );
     return () => {
       vivo = false;
     };
   }, [activo, userId]);
-  return activo && amigosCache?.uid === userId ? amigos : null;
+  // 1.183 · Sin quien te ha añadido y le has dicho «Ahora no» (en este dispositivo)
+  const vistos = activo && amigosGuardados(userId) ? amigos : null;
+  return useMemo(() => (vistos ? { ...vistos, solicitudes: quierenSer(vistos.solicitudes, userId) } : null), [vistos, userId]);
 }

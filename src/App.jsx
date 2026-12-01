@@ -41,6 +41,7 @@ import { CommunityProvider } from './features/social/hooks/useCommunity';
 import { GuardianCard } from './features/social/components/GuardianCard';
 import { InviteHandler } from './features/social/components/InviteHandler';
 import { LlaveHandler } from './features/edificio/LlaveHandler';
+import { AmigoHandler } from './features/social/amigos/AmigoHandler';
 import { AmigosSync } from './features/social/amigos/AmigosSync';
 import { MisionesSync } from './features/edificio/MisionesSync';
 import { AvisoCelestino } from './features/celestino/AvisoCelestino';
@@ -244,6 +245,8 @@ function Sanctuary() {
         <>
           <InviteHandler onJoined={(clubId) => openPanel({ type: 'social', tab: 'club', id: clubId })} />
           <LlaveHandler onIrAlEdificio={() => openPanel({ type: 'edificio' })} />
+          {/* 1.183 · El enlace de amigo (#amigo=): «Ana te invita a ser amigos» */}
+          <AmigoHandler onAbrirAmigos={() => openPanel({ type: 'social', tab: 'amigos' })} />
         </>,
         modalRoot(),
       )}

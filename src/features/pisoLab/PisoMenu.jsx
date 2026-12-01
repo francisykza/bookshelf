@@ -9,7 +9,7 @@ import { PortIcon } from '../../ui/PortIcon';
 const CLOSE_MS = 120;
 
 // Qué objeto del atlas corresponde a cada acceso; los que no tienen objeto se dibujan como una placa ancha
-const ART = { ordenador: 'ordenador', estanteria: 'biblioteca', edificio: 'edificio', altavoz: 'sonido', pincel: 'decorar', ajustes: 'ajustes', calendario: 'calendario', cuaderno: 'diario' };
+const ART = { ordenador: 'ordenador', estanteria: 'biblioteca', edificio: 'edificio', comunidad: 'comunidad', altavoz: 'sonido', pincel: 'decorar', ajustes: 'ajustes', calendario: 'calendario', cuaderno: 'diario' };
 
 function Item({ item, onChoose }) {
   const art = !item.plain && ART[item.icon];
@@ -37,8 +37,20 @@ function Item({ item, onChoose }) {
     );
   return (
     <li>
-      <button type="button" className="pp-slot" data-small={item.small || undefined} onClick={() => onChoose(item)}>
+      <button
+        type="button"
+        className="pp-slot"
+        data-small={item.small || undefined}
+        // 1.183 · Un número en el hueco (quien quiere ser tu amigo): se lee también con el lector de pantalla
+        aria-label={item.num ? `${item.name}, ${item.numLabel ?? item.num}` : undefined}
+        onClick={() => onChoose(item)}
+      >
         <PixelIcon name={art} size={item.small ? 48 : 88} />
+        {item.num ? (
+          <span className="pp-slot__num" aria-hidden="true">
+            {item.num > 9 ? '9+' : item.num}
+          </span>
+        ) : null}
         <span className="pp-plate">
           {item.name}
           {item.status && <small>{item.status}</small>}

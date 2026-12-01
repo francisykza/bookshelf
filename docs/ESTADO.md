@@ -6,6 +6,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.183.0, amigos en un sitio y con un verbo** (SPEC §183; **publicada** el 1-12-2026, «Sí, publicar», en la rama y en `main`; sin
+  migración ni cambios de servidor): «Amigos» en el Menú de tu rincón (con el número de quien quiere ser tu amigo) y en el
+  ordenador; arriba de Amigos, «Añadir un amigo» (alias o código, tu código y «Compartir mi enlace» `#amigo=`); «Quiere ser tu
+  amigo» con «Añadir» y «Ahora no», su aviso y Libo; fichas con «Visitar su piso», «Invitar a tu edificio» y «Más cosas juntos»;
+  la hoja «X te invita a ser amigos» al abrir un enlace. Evidencias en `qa-report/v1183-amigos/`.
+
 - **1.182.0, el regalo y la nota de la visita, opciones de verdad** (SPEC §182; **publicada** el 30-11-2026, «Sí, publicar», en la rama y en `main`;
   sin migración): fuera la caja y el post-it de la escena; abajo, la barra «Un regalo», «Una nota» y «Tablón», y cada
   una abre su hoja de papel (la nota con Escribir y Dibujar sobre corcho; el regalo, envuelto antes de dejarlo). Evidencias en
@@ -506,7 +512,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
     personaje fijo** en tu piso; Celestino solo se asoma por el borde izquierdo cuando tiene algo que decir.
 - **Encargos de Francisco del 30-11-2026 «para más tarde»** (llegaron mientras se arreglaban las monedas que tapan a Libo; sin
   empezar, cada uno con plan o propuesta antes de hacerlo):
-  1. **La app, más intuitiva de punta a punta**: «Necesito que la experiencia de la aplicación sea más intuitiva desde añadir
+  1. **En marcha: propuesta en `docs/qa/app-intuitiva.md`; bloque 1 (amigos) hecho y publicado en la 1.183.0; siguen los bloques 2 a 5.** **La app, más intuitiva de punta a punta**: «Necesito que la experiencia de la aplicación sea más intuitiva desde añadir
      amigos a utilizar las distintas herramientas que ofrece la app». Primero, un repaso de los recorridos (añadir un amigo, la
      llave, el telefonillo, Comunidad, el ordenador, el café, el almacén…) con lo que confunde en cada uno, y proponerle qué
      cambiar por orden.
@@ -815,6 +821,46 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-01 · 1.183.0, amigos en un sitio y con un verbo (Claude, publicada)
+
+- Francisco: «continua» (tras «Sí, así» a la maqueta y «para, vamos a seguir mañana»). Hecho todo el bloque 1 de
+  `docs/qa/app-intuitiva.md` §5, sin servidor ni migración («Añadir» es seguir; «Quiere ser tu amigo» sale de `solicitudes`):
+  - **Nuevos**: `src/features/social/amigos/anadir.js` (reglas), `amigosCache.js` (la caché de `amigos_panel` que comparten
+    Libo, el Menú y Amigos), `AmigoHandler.jsx` (el enlace `#amigo=`, en `App.jsx` tras `LlaveHandler`; sin cuenta o sin
+    comunidad se guarda 7 días), `HojaAmigo.jsx` y `hojaAmigo.css` (la hoja, cargada aparte).
+  - **Cambiados**: `AmigosApp.jsx` y `amigos.css` (Añadir un amigo, Quiere ser tu amigo, fichas con «Más cosas juntos»,
+    Esperando abajo; fuera «Te siguen», el carné y «Buscar en Lectores»), `SocialHub.jsx`, `PisoMenu.jsx` y `puerto-pixel.css`
+    (el número rojo del Menú), `PisoLabPanel.jsx` (Amigos en el hueco de Edificio en tu piso), `PisoDesktop.jsx`, `useAvisosLibo.js`,
+    `avisos.js`, `useAvisos.js`, `AvisosOrdenador.jsx` y `libo/sugerencias.js`.
+- **Pruebas**: Vitest `anadir.domain.test.js` (7) más las de avisos y sugerencias (31 en total, bien); e2e nueva
+  `e2e-community/v1183-amigos.spec.js` (6) y adaptadas `v1167-comunidad-amigos` (código arriba, «Más cosas juntos», «Invitar a tu
+  edificio», búsqueda con «Añadir a Dani»), `v1169-avisos` (el texto de «Nada nuevo…») y `fase1-audio` (al edificio por su botón,
+  no por Menú → Edificio): 38 bien y 4 saltadas a 360, 390 y WebKit; v1169, v1154 y v1134 bien a 390. Build bien; lint solo con
+  avisos del mismo tipo que el código de antes. Sin probar en móviles reales.
+- Francisco vio las láminas y los vídeos de `qa-report/v1183-amigos/` y dijo **«Sí, publicar»**.
+
+### 2026-11-30 · Maqueta del bloque 1: amigos en un sitio y con un verbo (Claude, sin cambios en la app)
+
+- Francisco: **«Sí, amigos primero»** (el orden de la propuesta, empezando por el bloque 1). Maqueta sobre la app real a 360 y
+  390 (Supabase simulado, la siembra de la v1167), con DOM y estilos inyectados por una prueba temporal ya borrada: capturas en
+  `qa-report/amigos-propuesta/` (láminas `amigos-390x844.png`, `amigos-360x800.png` y `antes-despues-390.png`; lo de hoy, en
+  `antes/`). Diseño en `docs/qa/app-intuitiva.md` §5.
+- Sin servidor ni migración: «Añadir» es seguir; «Quiere ser tu amigo» sale de `solicitudes`; el enlace `#amigo=CÓDIGO`, como
+  `#llave=`; «Invitar a tu edificio» es dar la llave. Espera su visto bueno y la decisión de «Seguir» (recomendado: «Añadir» para
+  amigos y «Seguir» solo en las reseñas de desconocidos). Sin commit: `docs/ESTADO.md` y `docs/qa/app-intuitiva.md`.
+
+### 2026-11-30 · Propuesta: la app más intuitiva (Claude, sin cambios en la app)
+
+- Francisco: «Vamos con lo de la app más intuitiva» (encargo del 30-11-2026 «para más tarde»). Repaso de la 1.182.0 a 390 como
+  alguien nuevo (tu piso, Menú, ordenador y Aplicaciones, Comunidad, edificio, telefonillo, hotel, biblioteca y Libo), con
+  capturas en `qa-report/recorrido-intuitivo/` (lámina `recorrido-390.png`).
+- Lo que confunde y la propuesta por orden, en `docs/qa/app-intuitiva.md`: 1) amigos en un sitio y con un verbo («Añadir», en el
+  Menú, con aviso a la otra persona e «Invitar a tu edificio»); 2) la primera vez en tu piso (vista, «Arrastra para mirar», libros
+  de ejemplo avisados); 3) un nombre y un sitio para cada cosa (Menú sin repetir, ordenador sin la segunda capa de
+  «Aplicaciones»); 4) Libo, «¿Cómo hago…?»; 5) el edificio legible (telefonillo y buzón). Pendiente de comprobar: en la prueba,
+  una cuenta recién creada no vio la bienvenida de Libo. Espera su respuesta (orden y si «Seguir» se queda para las reseñas).
+  **Respuesta: «Sí, amigos primero»** (maqueta en la entrada anterior).
 
 ### 2026-11-30 · 1.182.0, el regalo y la nota de la visita, opciones de verdad (Claude, publicada)
 

@@ -6,7 +6,8 @@
 // propuesta, hasta responderla; la llave, mientras sigue viva. Cada uno lleva a su sitio (`destino`).
 
 /** Adónde lleva cada aviso: tu piso (el regalo envuelto), tu tablón (Recibidas) o la Comunidad (Amigos). */
-export const DESTINOS = { regalo: 'piso', postit: 'tablon', dibujo: 'tablon', recomendacion: 'amigos', juntos: 'amigos', llave: 'amigos' };
+// 1.183 · «Quiere ser tu amigo» (quien te ha añadido y tú aún no; docs/qa/app-intuitiva.md §5), también a Amigos
+export const DESTINOS = { regalo: 'piso', postit: 'tablon', dibujo: 'tablon', recomendacion: 'amigos', juntos: 'amigos', llave: 'amigos', amigo: 'amigos' };
 
 /** El botón de cada aviso. */
 export const BOTONES = { piso: 'Abrirlo en tu piso', tablon: 'Verlo en tu tablón', amigos: 'Verlo en Amigos' };
@@ -32,6 +33,8 @@ export function fraseDe(a) {
       return a.titulo ? `te propone leer «${a.titulo}» a la vez.` : 'te propone leer un libro a la vez.';
     case 'llave':
       return 'te ha dado la llave de su edificio.';
+    case 'amigo':
+      return 'quiere ser tu amigo.';
     default:
       return '';
   }
@@ -41,7 +44,7 @@ export function fraseDe(a) {
  * La lista de avisos, lo más reciente primero (lo que no trae fecha, como las llaves y las propuestas, va delante: suele ser lo
  * más importante y no caduca solo). Cada fuente puede faltar (null): sin su migración, o si no se ha podido pedir.
  */
-export function avisosDe({ regalos = null, recibidas = null, amigos = null } = {}) {
+export function avisosDe({ regalos = null, recibidas = null, amigos = null, ahoraNo = null } = {}) {
   const lista = [];
   for (const r of regalos ?? []) {
     lista.push({ id: `regalo:${r.id}`, tipo: 'regalo', de: r.de ?? null, alias: quien(r), avatar_id: r.avatar_id ?? null, cuando: fecha(r.creado) });
@@ -52,6 +55,12 @@ export function avisosDe({ regalos = null, recibidas = null, amigos = null } = {
     lista.push({ id: `${tipo}:${n.id}`, tipo, de: n.sender_id ?? null, alias: quien(n), avatar_id: null, cuando: fecha(n.created_at) });
   }
   if (amigos) {
+    // Quien te ha añadido, mientras no le contestes (ni le digas «Ahora no» en este dispositivo); espera respuesta, como las
+    // llaves y las propuestas: va delante
+    for (const p of amigos.solicitudes ?? []) {
+      if (!p?.user_id || ahoraNo?.has(p.user_id)) continue;
+      lista.push({ id: `amigo:${p.user_id}`, tipo: 'amigo', de: p.user_id, alias: quien(p), avatar_id: p.avatar_id ?? null, cuando: Infinity });
+    }
     for (const k of amigos.llaves ?? []) {
       lista.push({ id: `llave:${k.codigo}`, tipo: 'llave', de: k.de ?? null, alias: quien(k), avatar_id: k.avatar_id ?? null, cuando: Infinity });
     }

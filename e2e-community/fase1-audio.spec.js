@@ -49,8 +49,8 @@ test('recorrido con audio real', async ({ browser }, info) => {
   await page.getByRole('button', { name: 'Cerrar Sonido' }).click();
   await page.waitForTimeout(500);
   for (let vuelta = 0; vuelta < 2; vuelta += 1) {
-    await menu(page).click();
-    await page.getByRole('button', { name: 'Edificio', exact: true }).click();
+    // 1.183: el hueco «Edificio» del Menú es ahora «Amigos»; al edificio, por «Al edificio»
+    await page.getByRole('button', { name: 'Al edificio', exact: true }).click();
     const portal = page.getByRole('dialog', { name: 'El edificio del puerto' });
     await expect(portal).toBeVisible({ timeout: 15000 });
     await page.waitForTimeout(3500);
@@ -77,8 +77,8 @@ test('recorrido con audio real', async ({ browser }, info) => {
   await page.waitForTimeout(900);
   expect((await estado(page)).c.prefs.on).toBe(false);
   await page.getByRole('button', { name: 'Cerrar Sonido' }).click();
-  await menu(page).click();
-  await page.getByRole('button', { name: 'Edificio', exact: true }).click();
+  // 1.183: el hueco «Edificio» del Menú es ahora «Amigos»; al edificio, por «Al edificio»
+  await page.getByRole('button', { name: 'Al edificio', exact: true }).click();
   await page.waitForTimeout(2500);
   const mudo = await estado(page);
   expect(mudo.c.prefs.on).toBe(false);
@@ -108,8 +108,8 @@ test('con «Sin música» el edificio sigue en silencio de música', async ({ br
   const pedidas = [];
   page.on('request', (r) => /\.mp3/.test(r.url()) && pedidas.push(r.url()));
   await abrirCasa(page, { init: () => localStorage.getItem('bookshelf:v1') || localStorage.setItem('bookshelf:v1', JSON.stringify({ settings: { sound: true, sfx: true, uiVolume: 0.25 } })) });
-  await menu(page).click();
-  await page.getByRole('button', { name: 'Edificio', exact: true }).click();
+  // 1.183: el hueco «Edificio» del Menú es ahora «Amigos»; al edificio, por «Al edificio»
+  await page.getByRole('button', { name: 'Al edificio', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'El edificio del puerto' })).toBeVisible({ timeout: 15000 });
   await page.waitForTimeout(3000);
   expect(pedidas.filter((u) => u.includes('dos-balcones'))).toEqual([]);

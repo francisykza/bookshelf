@@ -1,0 +1,65 @@
+/* 1.183 · La hoja del enlace de amigo: papel de la Comunidad que sube desde abajo, sobre un velo. Los botones son los de
+   comunidad-167.css (`.am-velo.comunidad-px .am-btn`). */
+.am-velo.comunidad-px.ha-velo {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  align-items: end;
+  background: rgb(30 20 14 / 0.45);
+}
+.ha-hoja {
+  margin: 0;
+  padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  background: var(--cx-papel);
+  color: var(--cx-tinta);
+  font-family: 'Lora', Georgia, serif;
+  text-align: center;
+  clip-path: polygon(0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px, 100% 100%, 0 100%);
+  box-shadow: inset 0 2px 0 var(--cx-raya);
+  animation: ha-sube 0.22s ease-out;
+}
+.ha-cara {
+  display: block;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 8px;
+}
+.ha-cara > * {
+  width: 72px !important;
+  height: 72px !important;
+}
+.ha-hoja h2 {
+  margin: 0 0 4px;
+  font: 700 19px/1.3 'Lora', Georgia, serif;
+  outline: none;
+}
+.ha-hoja p {
+  margin: 0 0 14px;
+  color: var(--cx-suave);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.ha-hoja .ha-error {
+  color: #a8432f;
+}
+.ha-acciones {
+  display: grid;
+  gap: 8px;
+  max-width: 420px;
+  margin: 0 auto;
+}
+.am-velo.comunidad-px .ha-acciones .am-btn {
+  min-height: 48px;
+  font-size: 14px;
+}
+@keyframes ha-sube {
+  from {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ha-hoja {
+    animation: none;
+  }
+}

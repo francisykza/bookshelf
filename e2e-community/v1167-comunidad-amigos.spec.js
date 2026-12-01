@@ -158,9 +158,10 @@ test('Amigos es la primera de cuatro pestañas: lo que te ha llegado, lo que le�
   expect(mock.db.amigos.llamadas.find((l) => l.rpc === 'amigos_publicar').body.avances).toEqual([{ id: 'j-bruno', pct: 40 }]);
   await subir(page, '.am-junto');
   await shot(page, info, '2-leeis-y-fichas');
-  await subir(page, '.am-carnet');
-  await expect(am(page).locator('.am-carnet__codigo')).toHaveText('ANAK-7Q2M');
-  await shot(page, info, '3-te-siguen-y-codigo');
+  // 1.183: tu código está arriba, en «Añadir un amigo» (ya no hay carné abajo)
+  await subir(page, '.am-anadir');
+  await expect(am(page).locator('.am-anadir__cod')).toHaveText('ANAK-7Q2M');
+  await shot(page, info, '3-anadir-y-codigo');
   expect(errores).toEqual([]);
 });
 
@@ -169,6 +170,8 @@ test('desde cada ficha: recomendar, darle la llave y, con lo que te ha llegado, 
   const mock = seed();
   await comunidad(page, mock);
   const bruno = am(page).locator('.am-ficha', { hasText: 'Bruno' });
+  // 1.183: recomendar, leer el mismo y la sala, en «Más cosas juntos»
+  await bruno.getByRole('button', { name: 'Más cosas juntos' }).click();
   await bruno.getByRole('button', { name: 'Recomendar un libro' }).click();
   // La hoja va encima de la pantalla, no al final de la lista
   const hoja = page.getByRole('dialog', { name: 'Recomendar un libro' });
@@ -179,8 +182,9 @@ test('desde cada ficha: recomendar, darle la llave y, con lo que te ha llegado, 
   await hoja.getByRole('button', { name: 'Recomendárselo' }).click();
   await expect(aviso(page)).toHaveText('Le has recomendado «El nombre del viento» a Bruno.');
   expect(mock.db.amigos.recomendaciones.find((r) => r.para === BRUNO)).toMatchObject({ titulo: 'El nombre del viento', frase: 'no_pude_soltarlo' });
-  await am(page).locator('.am-ficha', { hasText: 'Carla' }).getByRole('button', { name: 'Darle la llave' }).click();
-  await expect(aviso(page)).toContainText('Le has dado la llave de tu edificio a Carla');
+  // 1.183: darle la llave es «Invitar a tu edificio»
+  await am(page).locator('.am-ficha', { hasText: 'Carla' }).getByRole('button', { name: 'Invitar a tu edificio' }).click();
+  await expect(aviso(page)).toHaveText('Has invitado a Carla a tu edificio: le llega tu llave en sus avisos.');
   await expect(am(page).locator('.am-ficha', { hasText: 'Carla' }).locator('.am-sello--llave')).toHaveText('Tiene tu llave');
   expect(mock.db.edificio_llaves.find((l) => l.para === CARLA)).toMatchObject({ de: ANA.id, edificio: 'edificio-ana' });
   // Carla: Rebeca a la vez (Ana ya la tiene en Quiero leer)
@@ -205,17 +209,17 @@ test('desde cada ficha: recomendar, darle la llave y, con lo que te ha llegado, 
   await expect(am(page).locator('.am-ficha', { hasText: 'Bruno' }).locator('.am-sello')).toHaveText('Vive en tu edificio');
 });
 
-test('un solo buscador, el de Lectores: por alias o por código de amigo, y seguir desde los resultados', async ({ page }, info) => {
+// 1.183 (docs/qa/app-intuitiva.md §5): Amigos tiene su propio «Añadir un amigo» y su verbo es «Añadir» (v1183-amigos.spec.js);
+// Lectores sigue buscando por alias o código, y allí «Seguir» se queda para las reseñas de desconocidos
+test('en Lectores se sigue buscando por alias o por código, y «Seguir» se queda allí', async ({ page }, info) => {
   test.setTimeout(120000);
   const mock = seed();
   await comunidad(page, mock);
-  // Dani te sigue: «Seguir también» y ya sois amigos
-  const sol = am(page).locator('section', { has: page.getByRole('heading', { name: 'Te siguen' }) });
-  await sol.getByRole('button', { name: 'Seguir también' }).click();
+  // Dani te ha añadido: «Añadir» y ya sois amigos
+  const quieren = am(page).locator('.am-quieren');
+  await quieren.getByRole('button', { name: 'Añadir a Dani' }).click();
   await expect(aviso(page)).toHaveText('Ya sois amigos Dani y tú.');
   await expect(am(page).locator('.am-ficha', { hasText: 'Dani' })).toBeVisible();
-  // En Amigos ya no hay buscador propio
-  await expect(am(page).getByRole('search')).toHaveCount(0);
   await page.getByRole('tab', { name: 'Lectores' }).click();
   const busca = page.getByRole('searchbox', { name: 'Buscar lectoras y lectores' });
   await expect(busca).toHaveAttribute('placeholder', 'Alias o código de amigo');
