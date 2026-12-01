@@ -561,6 +561,33 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
       alrededor»** solo la primera vez; y **los libros de ejemplo, avisados** en la estantería, con «Empezar con los míos», que
       **quita los de ejemplo** (solo los `source: 'sample'` y lo que se apuntó de ellos, nunca nada tuyo) y lleva a añadir o importar.
       **Hecho en la 1.184.0** (SPEC §184; `PrimeraVez.jsx`, `domain/ejemplos.js`).
+    - **Bloques 3 a 5, aparcados** (Francisco, 1-12-2026: «Vamos a dejar aparcados el resto de bloques por ahora para intentar
+      lo siguiente»): antes va el **Libotown Design System**.
+  - **Libotown Design System** (Francisco, 1-12-2026, con su especificación y una imagen de referencia, guardadas en
+    `docs/qa/design-system/`): **la variedad vive en el 3D; la consistencia, en la interfaz**. Unos tokens comunes (colores,
+    bordes de 2 px, sombras duras, dos familias de letra, nada informativo por debajo de 12 px, escala de capas y zonas seguras) y
+    seis piezas (`Button`, `SceneBackButton`, `CurrencyPill`, `ModalShell`, `FilterBar`/`FilterChip`, `ToastNotification`)
+    que usan todas las escenas; **sin estilos sueltos por escena** (fuera las barras azul marino del hotel, el casino y el almacén y
+    las cabeceras oscuras de Comunidad). Por fases: 1) tokens y piezas, con `docs/DESIGN_SYSTEM.md`; 2) volver y divisas en todas
+    las escenas; 3) Mi Escritorio, Biblioteca, Ficha, Comunidad y Regalos/Notas. **Antes de escribir código, proponer los
+    archivos; y enseñarle cada cambio según se hace** («muéstrame los cambios que vayas haciendo para ver si apruebo la
+    dirección»): nada avanza de fase sin su visto bueno a lo enseñado. **Decisiones del 1-12-2026** («Sí, así» a la propuesta y su
+    maqueta): **esquinas de píxel en escalón**, nunca redondeadas (solo la cápsula de las divisas es redonda); **terracota
+    `#B04E38`** (la `#C65A42` de la especificación no llega a 4,5 con blanco); **PuertoPixel** para títulos, cabeceras y cifras y
+    **Lora** para el texto y los botones (las demás letras se retiran al migrar cada pantalla; Caveat solo para lo escrito a mano
+    dentro del mundo); arriba a la derecha, **la divisa del sitio** (donde está Libo, los Libocoins siguen junto a él); y **versión
+    de noche**. **Regla: interfaz nueva, solo con los tokens de `src/theme/tokens.css` y las piezas de `src/components/ui/`**, sin
+    estilos sueltos por escena (`docs/DESIGN_SYSTEM.md`). **Fase 1 hecha en la 1.185.0** (SPEC §185; escaparate `/?piloto=ui`); **Fase 2 hecha en la 1.186.0** (SPEC §186: volver
+    y las divisas en el HUD de las escenas; lo que una escena ancla arriba, desde `--hud-alto`). **Fase 3, aprobada la maqueta**
+    (Francisco, 1-12-2026, «Sí, así»; `qa-report/design-system/fase3/`): Comunidad con la cabecera verde «Comunidad» (avatar, Libo
+    y la × cuadrada; fuera «ENTRE LECTORES») y sus pestañas como `FilterBar`; **la ficha del libro deja el cuaderno de anillas**
+    y Comunidad su envoltorio de cuaderno: cabecera verde con el título del libro, que también se queda en la página, y
+    Ficha / Diario / Lectores como filtros; **la Biblioteca sigue siendo escena** (la estantería de madera), con «A tu piso» y los
+    filtros en una sola fila; **el ordenador sigue siendo escena**, «Salir» pasa a «A tu piso» y cada app abre con la cabecera
+    verde; **el regalo y la nota de la visita**, hoja desde abajo con la cabecera del sistema, «Escribir» / «Dibujar» como filtros
+    y el botón final del sistema; y **«Plano» y «Levantarse»** del casino y la sala de lectura, `Button`. El Atrás del móvil cierra
+    solo lo último abierto, nunca dos cosas de golpe. **Fase 3 hecha en la 1.187.0** (SPEC §187) y **aprobada** («Sí, la apruebo», 1-12-2026), con el reparto de las pestañas
+    (las de Comunidad caben a 360 px) y **el borde por el que una fila de filtros sigue, desvanecido**.
     - **Después, borrar la versión antigua de la app** (Francisco, 26-11-2026: «quiero que se borre la versión antigua de la
       aplicación porque sigue saliendo cuando la gente se mete en la web para instalar la app»). Antes de borrar nada,
       investigar qué sale exactamente y enseñarle qué se quitaría para que lo confirme; sin borrar datos de usuarios.

@@ -102,7 +102,7 @@ test('la ruleta: lo que ya tienes se cambia por fichas', async ({ page }, info) 
   await expect(casino.locator('.cs3-tocado')).toContainText('Esmoquin de terciopelo: te llevas 40 fichas');
   expect(mock.db.casino.fichas).toBe(70);
   // El marcador del panel se pone al día
-  await expect(casino.getByRole('img', { name: '70 fichas' })).toBeVisible();
+  await expect(casino.locator('.lt-divisa--fichas button')).toHaveAttribute('aria-label', '70 fichas');
   await settled(page);
   await page.waitForTimeout(300);
   await shot(page, info, '11-ruleta-repetido');

@@ -139,8 +139,8 @@ test('la tienda del bajo: sobre, paquete de cinco, comprar y reciclar', async ({
   await expect(wallet(shop)).toHaveText('20');
   await expect(shop.getByRole('button', { name: /^Gato dormido/ })).toHaveCount(0);
 
-  // Volver al portal: la placa del escaparate trae el saldo nuevo
-  await page.getByRole('button', { name: 'Volver al portal' }).click();
+  // Al portal: la placa del escaparate trae el saldo nuevo
+  await page.getByRole('button', { name: 'Al portal' }).click();
   await expect(portal.getByRole('button', { name: 'Entrar en la tienda del bajo' })).toContainText('20 Libocoins');
   expect(errors).toEqual([]);
 });
@@ -193,7 +193,7 @@ test('sin tickets suficientes lo dice y lleva a las misiones; abajo, el nombre d
   expect(b.y + b.height).toBeLessThanOrEqual(g.y + g.height);
   await expect(go).toBeInViewport();
   await page.locator('.ed-bar__back').click();
-  await expect(page.locator('.ed-bar__back')).toHaveText('Volver al portal');
+  await expect(page.locator('.ed-bar__back')).toHaveText('Al portal');
   // Ahora quedan 5: lo dice y ofrece las misiones
   await expect(shop.locator('.ts-note')).toContainText('Te faltan 5 Libocoins.');
   await expect(shop.getByRole('button', { name: /^Abrir 1 · 10/ })).toBeDisabled();

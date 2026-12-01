@@ -131,7 +131,7 @@ test('las placas en la calle 3D: libre, la tuya, un vecino con nombre largo, el 
   // Las acciones de siempre: tu piso, el café y el hotel
   await portal.getByRole('button', { name: /^Entrar en tu piso/ }).click();
   await expect(page.getByRole('dialog', { name: 'Tu piso' })).toBeVisible({ timeout: 15000 });
-  await page.getByRole('button', { name: 'Volver al portal' }).click();
+  await page.getByRole('button', { name: 'Al portal' }).click();
   const limo = portal.getByRole('button', { name: 'Coger la limusina al Gran Hotel' });
   await expect(limo).toBeVisible({ timeout: 15000 });
   await page.waitForTimeout(1200);

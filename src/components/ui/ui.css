@@ -1,0 +1,613 @@
+/* Libotown Design System (Fase 1; docs/DESIGN_SYSTEM.md): las seis piezas. Solo usa los tokens de src/theme/tokens.css.
+   Clases `lt-*`, que no pisan ninguna de las de antes. Esquinas de píxel en escalón: el borde y la sombra se dibujan con
+   --edge-px y --drop-px-* (sombras sin desenfoque), así el toque y el contenido no se recortan. */
+
+/* ── Button ─────────────────────────────────────────────────────────────────────────────────────────────────────────── */
+.lt-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 2px 6px 6px 2px; /* el borde y la sombra van por fuera de la caja: que no se monten en lo de al lado */
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg-cream);
+  color: var(--ink-primary);
+  font: 600 var(--text-button) / 1.2 var(--font-ui-body);
+  letter-spacing: 0;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: var(--edge-px), var(--drop-px-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.lt-btn--primary {
+  background: var(--accent-forest);
+  color: var(--ink-on-accent);
+}
+
+.lt-btn--accent {
+  background: var(--accent-terracotta);
+  color: var(--ink-on-accent);
+}
+
+.lt-btn--ghost {
+  margin: 0;
+  padding-inline: 10px;
+  background: transparent;
+  color: var(--ink-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .lt-btn--primary:hover:not(:disabled) {
+    background: var(--accent-forest-hover);
+  }
+
+  .lt-btn--accent:hover:not(:disabled) {
+    background: var(--accent-terracotta-hover);
+  }
+
+  .lt-btn--secondary:hover:not(:disabled) {
+    background: var(--bg-paper);
+  }
+
+  .lt-btn--ghost:hover:not(:disabled) {
+    text-decoration-thickness: 3px;
+  }
+}
+
+/* Al pulsar: baja 2 px y pierde la sombra (el borde se queda) */
+.lt-btn:active:not(:disabled),
+.lt-btn[data-pulsado] {
+  transform: translate(2px, 2px);
+  box-shadow: var(--edge-px);
+}
+
+.lt-btn--ghost:active:not(:disabled),
+.lt-btn--ghost[data-pulsado] {
+  box-shadow: none;
+}
+
+.lt-btn:focus-visible,
+.lt-chip:focus-visible,
+.lt-divisa__capsula:focus-visible,
+.lt-modal__cerrar:focus-visible,
+.lt-aviso__cerrar:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 5px;
+}
+
+.lt-btn:disabled {
+  background: var(--bg-paper);
+  color: var(--ink-secondary);
+  box-shadow: var(--edge-px);
+  cursor: not-allowed;
+}
+
+.lt-btn--sm {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: var(--text-body);
+}
+
+/* El pequeño se dibuja en 36 px y se toca en 44 */
+.lt-btn--sm::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.lt-btn--lg {
+  min-height: 52px;
+  padding: 10px 24px;
+  font-size: 18px;
+}
+
+.lt-btn--ancho {
+  display: flex;
+  width: calc(100% - 8px);
+}
+
+.lt-btn__icono {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+}
+
+.lt-btn__icono svg {
+  display: block;
+}
+
+/* ── SceneBackButton ────────────────────────────────────────────────────────────────────────────────────────────────── */
+.lt-volver {
+  padding-inline: 14px 18px;
+  /* Siempre empieza una fila arriba a la izquierda: su caja, justo en la zona segura (12 px), como la cápsula de enfrente */
+  margin-block-start: 0;
+  margin-inline-start: 0;
+}
+
+.lt-volver--esquina {
+  position: absolute;
+  z-index: var(--z-hud);
+  top: var(--safe-top);
+  left: var(--safe-left);
+  margin: 0;
+}
+
+/* ── CurrencyPill ───────────────────────────────────────────────────────────────────────────────────────────────────── */
+.lt-divisa {
+  position: relative;
+  display: inline-block;
+}
+
+.lt-divisa--esquina {
+  position: absolute;
+  z-index: var(--z-hud);
+  top: var(--safe-top);
+  right: var(--safe-right);
+}
+
+.lt-divisa__capsula {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0 2px 2px 0;
+  padding: 6px 16px 6px 8px;
+  border: var(--border-ui);
+  border-radius: var(--radius-pill);
+  background: var(--bg-cream);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-hard-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lt-divisa__capsula:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.lt-divisa__capsula[aria-expanded='true'] {
+  background: var(--bg-paper);
+}
+
+.lt-divisa__dibujo {
+  display: block;
+  flex: none;
+  image-rendering: pixelated;
+}
+
+.lt-divisa__cifra {
+  font: 400 18px / 1 var(--font-ui-display);
+  letter-spacing: 0;
+}
+
+/* El punto de millares, sin el hueco que deja detrás en PuertoPixel */
+.lt-divisa__punto {
+  letter-spacing: -0.32em;
+}
+
+/* La estrella de la reputación lleva un aro distinto, para no confundirla con una moneda */
+.lt-divisa--reputacion .lt-divisa__capsula {
+  border-style: dashed;
+}
+
+.lt-divisa__nota {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 12px);
+  right: 0;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 24px));
+  margin: 0;
+  padding: 10px 14px 12px;
+  background: var(--bg-cream);
+  color: var(--ink-primary);
+  font: 400 var(--text-body) / 1.45 var(--font-ui-body);
+  text-align: left;
+  white-space: normal;
+  box-shadow: var(--edge-px), var(--drop-px-sm);
+}
+
+.lt-divisa__nota[hidden] {
+  display: none;
+}
+
+/* El piquito, hacia la cápsula */
+.lt-divisa__nota::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  right: 22px;
+  width: 12px;
+  height: 8px;
+  background: var(--line-ui);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.lt-divisa__nota::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: 24px;
+  width: 8px;
+  height: 6px;
+  background: var(--bg-cream);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.lt-divisa:not(.lt-divisa--esquina) .lt-divisa__nota {
+  right: auto;
+  left: 0;
+}
+
+.lt-divisa:not(.lt-divisa--esquina) .lt-divisa__nota::before {
+  right: auto;
+  left: 22px;
+}
+
+.lt-divisa:not(.lt-divisa--esquina) .lt-divisa__nota::after {
+  right: auto;
+  left: 24px;
+}
+
+/* Varias divisas en la esquina (el casino: fichas y garbanzos), en fila y con la nota alineada a la derecha */
+.lt-divisas {
+  position: absolute;
+  z-index: var(--z-hud);
+  top: var(--safe-top);
+  right: var(--safe-right);
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.lt-divisas .lt-divisa .lt-divisa__nota {
+  right: 0;
+  left: auto;
+}
+
+.lt-divisas .lt-divisa .lt-divisa__nota::before {
+  right: 22px;
+  left: auto;
+}
+
+.lt-divisas .lt-divisa .lt-divisa__nota::after {
+  right: 24px;
+  left: auto;
+}
+
+/* ── ModalShell ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
+.lt-modal-capa {
+  position: fixed;
+  z-index: var(--z-modal);
+  inset: 0;
+  display: grid;
+  /* Una celda del tamaño de la pantalla (menos las zonas seguras): el 100 % del diálogo se mide desde ella */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+
+.lt-velo {
+  position: absolute;
+  z-index: var(--z-modal-backdrop);
+  inset: 0;
+  background: var(--veil-ui);
+}
+
+.lt-modal {
+  position: relative;
+  z-index: var(--z-modal);
+  display: flex;
+  flex-direction: column;
+  width: min(520px, 100% - 8px);
+  max-height: min(90dvh, 100%);
+  margin: 0 6px 6px 0;
+  background: var(--bg-cream);
+  color: var(--ink-primary);
+  font: 400 var(--text-body) / 1.5 var(--font-ui-body);
+  box-shadow: var(--edge-px), var(--drop-px-md);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lt-modal {
+    animation: lt-sube var(--dur-modal) cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+}
+
+/* Opaco desde el primer fotograma: solo se mueve */
+@keyframes lt-sube {
+  from {
+    transform: translateY(24px);
+  }
+}
+
+.lt-modal__cabecera {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 6px 6px 16px;
+  border-bottom: var(--border-ui);
+  background: var(--accent-forest);
+  color: var(--ink-on-accent);
+}
+
+.lt-modal__titulo {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 400 var(--text-title) / 1.2 var(--font-ui-display);
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+
+.lt-modal__cerrar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 4px 4px 0;
+  padding: 0;
+  border: 0;
+  background: var(--bg-cream);
+  color: var(--ink-primary);
+  box-shadow: var(--edge-px), var(--drop-px-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.lt-modal__cerrar:active {
+  transform: translate(2px, 2px);
+  box-shadow: var(--edge-px);
+}
+
+/* Fase 3: otro botón cuadrado de la cabecera (p. ej. «Más acciones»), igual que la «×» */
+.lt-modal__accion {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 4px 4px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg-cream);
+  color: var(--ink-primary);
+  box-shadow: var(--edge-px), var(--drop-px-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.lt-modal__accion:active {
+  transform: translate(2px, 2px);
+  box-shadow: var(--edge-px);
+}
+
+.lt-modal__accion:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 5px;
+}
+
+/* El título de un libro en la cabecera: como mucho dos líneas */
+.lt-modal__titulo--libro {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Fase 3: la franja de filtros o pestañas justo bajo la cabecera */
+.lt-modal__filtros {
+  flex: none;
+  padding: 8px 10px 2px 12px;
+  border-bottom: var(--border-ui);
+  background: var(--bg-paper);
+}
+
+.lt-modal__cuerpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.lt-modal__pie {
+  position: sticky;
+  bottom: 0;
+  flex: none;
+  padding: 12px 16px 14px;
+  border-top: var(--border-ui);
+  background: var(--bg-paper);
+}
+
+/* Mientras hay un diálogo abierto, las etiquetas del mundo (letreros 3D, bocadillos de la escena) se esconden. En la Fase 2 cada
+   escena marca las suyas con la clase o el atributo */
+html[data-modal-abierto] .lt-etiqueta-mundo,
+html[data-modal-abierto] [data-capa='etiquetas-mundo'] {
+  visibility: hidden;
+}
+
+/* La clase, para un letrero suelto encima de la escena, lo pone en su capa. El atributo marca el contenedor de letreros de una
+   escena (Fase 2) y no cambia su capa: dentro de la escena, sus papeles y tarjetas siguen por encima de los letreros */
+.lt-etiqueta-mundo {
+  z-index: var(--z-world-tags);
+}
+
+/* ── FilterBar y FilterChip ─────────────────────────────────────────────────────────────────────────────────────────── */
+.lt-filtros {
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 6px 12px 10px 4px; /* sitio para el borde, la sombra y el toque de 44 px, que la fila recortaría */
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline-start: 6px; /* el relleno y el margen del primero: al encajar no se desplaza al empezar */
+  scrollbar-width: none;
+}
+
+.lt-filtros::-webkit-scrollbar {
+  display: none;
+}
+
+/* La fila sigue fuera de la vista: ese borde se desvanece (sobre madera, papel o crema por igual) */
+.lt-filtros[data-sigue='der'] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+}
+
+.lt-filtros[data-sigue='izq'] {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent);
+}
+
+.lt-filtros[data-sigue='ambos'] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+}
+
+/* Reparto (pestañas): menos relleno y a lo ancho, para que quepan todas sin desplazar */
+.lt-filtros--reparto {
+  gap: 4px;
+  padding-right: 4px;
+}
+
+.lt-filtros--reparto > .lt-chip {
+  flex: 1 0 auto;
+  justify-content: center;
+  padding-inline: 8px;
+}
+
+.lt-chip {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin: 2px 4px 4px 2px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg-cream);
+  color: var(--ink-primary);
+  font: 600 var(--text-body) / 1.2 var(--font-ui-body);
+  white-space: nowrap;
+  box-shadow: var(--edge-px), var(--drop-px-sm);
+  scroll-snap-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lt-chip::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.lt-chip:active {
+  transform: translate(2px, 2px);
+  box-shadow: var(--edge-px);
+}
+
+.lt-chip--activo {
+  background: var(--accent-forest);
+  color: var(--ink-on-accent);
+}
+
+.lt-chip__cuenta {
+  min-width: 20px;
+  padding: 1px 5px;
+  background: var(--bg-paper);
+  color: var(--ink-primary);
+  font: 400 var(--text-min) / 1.3 var(--font-ui-display);
+  text-align: center;
+}
+
+/* ── ToastNotification ──────────────────────────────────────────────────────────────────────────────────────────────── */
+.lt-aviso-zona {
+  position: fixed;
+  z-index: var(--z-toast);
+  top: var(--safe-top);
+  right: var(--safe-right);
+  left: var(--safe-left);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.lt-aviso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(420px, 100%);
+  min-height: 52px;
+  margin: 0 4px 4px 0;
+  padding: 4px 4px 4px 12px;
+  background: var(--bg-cream);
+  color: var(--ink-primary);
+  box-shadow: var(--edge-px), var(--drop-px-sm);
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lt-aviso {
+    animation: lt-baja 200ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+}
+
+@keyframes lt-baja {
+  from {
+    transform: translateY(-16px);
+    opacity: 0;
+  }
+}
+
+.lt-aviso__icono {
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+
+.lt-aviso__texto {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 400 var(--text-body) / 1.4 var(--font-ui-body);
+}
+
+.lt-aviso__cerrar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  touch-action: manipulation;
+}

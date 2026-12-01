@@ -93,7 +93,7 @@ test('el telefonillo: la primera vez, Libo lo enseña botón a botón', async ({
   const errores = [];
   page.on('pageerror', (e) => errores.push(String(e)));
   await preparar(page, mock, { falta: ['telefonillo'] });
-  await page.locator('.plab-bar > .px-btn').click();
+  await page.locator('.plab-bar > .lt-volver').click();
   const portal = page.getByRole('dialog', { name: 'El edificio del puerto' });
   await expect(portal.getByRole('button', { name: /El telefonillo del portal/ })).toBeAttached({ timeout: 20000 });
   await page.waitForTimeout(900);

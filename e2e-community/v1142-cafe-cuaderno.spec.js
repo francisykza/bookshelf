@@ -65,7 +65,7 @@ test('el cuaderno de Pilar: la hucha al entrar, encargar y mejorar, y lo que aú
 
   // La hucha, recogida al entrar
   await expect(cafe.locator('.cf3-dice')).toContainText('He vaciado la hucha de propinas mientras no estabas: 9 granos para ti.', { timeout: 10000 });
-  await expect(cafe.locator('.cf3-monedero')).toHaveAttribute('aria-label', 'Granos: 309');
+  await expect(cafe.locator('.cf3-granos button')).toHaveAttribute('aria-label', '309 granos');
   expect(estado.llamadas.filter((l) => l.rpc === 'cafe_hucha')).toHaveLength(1);
 
   // El cuaderno
@@ -90,7 +90,7 @@ test('el cuaderno de Pilar: la hucha al entrar, encargar y mejorar, y lo que aú
   // El grado siguiente («pide 3 libros más»), a la vista y desde el nivel 4
   await expect(tarea('caja').getByRole('button')).toHaveAccessibleName('Colocar la caja: el siguiente grado se abre en el nivel 4');
   await expect(cuaderno.locator('.cf3-cuaderno__marcador')).toHaveAttribute('aria-label', 'Llevas 2 de 8 encargos');
-  await expect(cafe.locator('.cf3-monedero')).toHaveAttribute('aria-label', 'Granos: 249');
+  await expect(cafe.locator('.cf3-granos button')).toHaveAttribute('aria-label', '249 granos');
   expect(Object.values(estado.lib.libros).reduce((n, b) => n + b.caja, 0)).toBe(0);
   await expect(cafe.getByRole('button', { name: /^Tus libros: 9 en la balda$/ })).toBeVisible();
   // La hucha, al grado 2 no llega (249 < 250): el precio en rojo y el botón apagado

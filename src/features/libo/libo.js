@@ -134,7 +134,7 @@ export const BIENVENIDA = Object.freeze([
   },
   {
     id: 'puerta',
-    ancla: '.plab-bar > .px-btn',
+    ancla: '.plab-bar > .lt-volver',
     titulo: 'Al edificio',
     texto: () => 'Por aquí bajas al portal: tus vecinos, el café del bajo y el Gran Hotel. Es la puerta de tu habitación: también se toca en la escena.',
   },
@@ -193,7 +193,7 @@ export const EDIFICIO = Object.freeze([
     id: 'volver',
     ancla: '.ed-bar__close',
     titulo: 'De vuelta a casa',
-    texto: () => 'Con la cruz vuelves a tu habitación. Y si arrastras la calle, miras alrededor.',
+    texto: () => 'Con «A tu piso» vuelves a casa. Y si arrastras la calle, miras alrededor.',
   },
 ]);
 
@@ -250,7 +250,7 @@ export const CAFE = Object.freeze([
   },
   {
     id: 'granos',
-    ancla: '.cf3-monedero',
+    ancla: '.cf3-granos',
     titulo: 'Los granos',
     texto: () => 'La moneda del café: se ganan atendiendo y solo sirven aquí, para libros y muebles del café.',
   },
@@ -315,25 +315,25 @@ export const COMUNIDAD = Object.freeze([
   },
   {
     id: 'amigos',
-    ancla: '.social-hub__tabs [role="tab"]:nth-child(1)',
+    ancla: '.social-hub__filtros [role="tab"]:nth-child(1)',
     titulo: 'Amigos',
     texto: () => 'Amigos son quienes os seguís los dos. Ves qué leen, les recomiendas libros, leéis a la vez y les das tu llave.',
   },
   {
     id: 'lectores',
-    ancla: '.social-hub__tabs [role="tab"]:nth-child(2)',
+    ancla: '.social-hub__filtros [role="tab"]:nth-child(2)',
     titulo: 'Lectores',
     texto: () => 'Busca a quien quieras por su alias o su código de amigo. Con «Visitar» entras en su piso y miras su biblioteca y su tablón.',
   },
   {
     id: 'salon',
-    ancla: '.social-hub__tabs [role="tab"]:nth-child(3)',
+    ancla: '.social-hub__filtros [role="tab"]:nth-child(3)',
     titulo: 'El salón',
     texto: () => 'Los sillones del salón: quién está leyendo ahora mismo, y la radio para leer con música.',
   },
   {
     id: 'clubes',
-    ancla: '.social-hub__tabs [role="tab"]:nth-child(4)',
+    ancla: '.social-hub__filtros [role="tab"]:nth-child(4)',
     titulo: 'Los clubes',
     texto: () => 'Clubes de lectura: un libro a la vez, comentado con más gente.',
   },

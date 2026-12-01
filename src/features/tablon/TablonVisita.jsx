@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Lienzo } from './Lienzo';
 import { BoardFrame, DetailSheet, Sheet } from './parts';
 import { PortIcon } from '../../ui/PortIcon';
+import { Button } from '../../components/ui';
 import { MAX_NOTE, nextSendLabel, PAPER_NAMES, PAPERS, uid } from './model';
 import { sendDrawing, sendNote } from './service';
 import { Dibujar } from './Dibujar';
@@ -78,10 +79,9 @@ export function PostItForm({ destino, alias, visit, onSent, aspecto = null }) {
             {state}
           </p>
         )}
-        <button type="submit" className="vh-boton" disabled={!text.trim() || state === 'sending'}>
-          <PortIcon name="chincheta" size={24} />
+        <Button type="submit" size="lg" ancho className="vh-accion" icono={<PortIcon name="chincheta" size={24} />} disabled={!text.trim() || state === 'sending'}>
           {state === 'sending' ? 'Pegándola…' : 'Pegarla en su tablón'}
-        </button>
+        </Button>
       </form>
     );
   }

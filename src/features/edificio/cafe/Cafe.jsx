@@ -59,6 +59,7 @@ import './cafe.css';
 import { PantallaCarga } from '../../../ui/PantallaCarga';
 import { guardarCafeLibo } from '../../libo/sugerencias';
 import { pulsarAtras, useAtras } from '../../../hooks/useAtras';
+import { CurrencyPill } from '../../../components/ui';
 
 /** Lo que cuenta Pilar en el traspaso, por orden (frases cerradas). */
 const PILAR_DICE = [
@@ -1215,7 +1216,7 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
         </div>
       )}
       {!sin3d && (
-        <div className="cf3-tags" hidden={decorando}>
+        <div className="cf3-tags" data-capa="etiquetas-mundo" hidden={decorando}>
           {Object.entries(SITIOS)
             .filter(([id]) => (id !== 'taller' || taller) && (id !== 'obrador' || obradorDia))
             .map(([id, s]) => (
@@ -1262,6 +1263,18 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
           ))}
         </div>
       )}
+      {/* Design System, Fase 2: los granos, la divisa del café, en su cápsula arriba a la derecha (Libo, con sus Libocoins, justo
+          debajo; libo.css). Al ganar, «+N» sale debajo de la cápsula */}
+      {abierto && (
+        <div className="lt-divisas cf3-granos" data-decorar={decorando ? 'true' : undefined}>
+          <CurrencyPill divisa="granos" cantidad={local.granos} enEsquina={false} />
+          {ganado > 0 && (
+            <span className="cf3-monedero__mas" aria-hidden="true">
+              +{ganado}
+            </span>
+          )}
+        </div>
+      )}
       {abierto && (
         <div className="cf3-hud" data-decorar={decorando ? 'true' : undefined}>
           <p
@@ -1286,15 +1299,6 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
             </span>
           </p>
           <div className="cf3-hud__der">
-            <p className="cf3-monedero" aria-label={`Granos: ${local.granos}`}>
-              <PixelArt icono={GRANO} />
-              <span aria-hidden="true">{local.granos}</span>
-              {ganado > 0 && (
-                <span className="cf3-monedero__mas" aria-hidden="true">
-                  +{ganado}
-                </span>
-              )}
-            </p>
             {/* 1.145.1: el horno, mientras hay algo dentro, en todo el café menos en el obrador y Decorar. Horneando, la lumbre
                 respira y sube un poco de vaho; con algo listo, la campanilla con su «!» y «¡Listo!» al lado. Se toca para ir al
                 horno; con otra cosa entre manos (un cliente, el taller…), Pilar te lo guarda para cuando acabes */}

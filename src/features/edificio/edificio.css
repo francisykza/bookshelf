@@ -612,31 +612,42 @@
   justify-content: flex-start;
 }
 
-.ed-bar__back,
-.ed-bar__close {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: #4a3626;
-  font: 600 0.95rem/1 'Lora', Georgia, serif;
-  cursor: pointer;
+/* Design System, Fase 2: volver es `SceneBackButton` (src/components/ui), sin estilos propios aquí; `.ed-bar__back` y
+   `.ed-bar__close` quedan como nombres para la guía de Libo y las pruebas.
+   En la calle, el hotel (y sus salas) y el café la barra es el HUD (`.ed-hud`): sin fondo ni franja, encima de la escena (capa
+   del HUD), con volver a la izquierda y lo demás a la derecha, a 12 px de la zona segura. La escena llega hasta arriba. */
+/* En la barra que no flota (tu piso del edificio, el armario…), volver no la hace más alta: su sombra cae sobre lo de debajo */
+.ed-bar > .lt-volver {
+  margin-block-end: 0;
 }
 
-.ed-bar__close {
-  justify-content: center;
-  padding: 0;
+.panel.panel--edificio:has(> .ed-hud) {
+  grid-template-rows: minmax(0, 1fr);
+  padding-top: 0;
 }
 
-.ed-bar__back svg,
-.ed-bar__close svg {
-  width: 22px;
-  height: 22px;
+.panel.panel--edificio > .ed-bar.ed-hud {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: var(--z-hud);
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.panel.panel--edificio > .ed-hud > * {
+  pointer-events: auto;
+}
+
+/* A la derecha de la fila, su caja a 12 px del borde, como una cápsula (la sombra cae en el margen) */
+.panel.panel--edificio > .ed-hud .ed-bar__dir {
+  margin: 0 0 6px auto;
 }
 
 .ed-bar button:focus-visible,
@@ -1190,9 +1201,6 @@
   background: linear-gradient(#2e2850 60%, rgb(46 40 80 / 0));
 }
 
-.panel--edificio:has(.ed-portal) .ed-bar__close {
-  color: #fbf3df;
-}
 
 .ed-portal {
   display: grid;
@@ -2832,9 +2840,9 @@
   z-index: 6;
   display: flex;
   gap: 8px;
-  align-items: center;
-  padding: calc(env(safe-area-inset-top, 0px) + 6px) 8px 14px;
-  background: linear-gradient(rgb(33 26 22 / 0.72), rgb(33 26 22 / 0));
+  align-items: flex-start;
+  /* Design System, Fase 2: sin la franja oscura; volver a 12 px de la zona segura */
+  padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
   pointer-events: none;
 }
 
@@ -2844,7 +2852,6 @@
 
 .visita-lector__bar .ed-bar__back {
   flex: none;
-  color: #fbf3df;
   white-space: nowrap;
 }
 
@@ -3391,11 +3398,12 @@
   position: absolute;
   inset: 0 0 auto;
   z-index: 6;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   margin: 0;
-  padding: calc(env(safe-area-inset-top, 0px) + 6px) 8px 14px;
-  background: linear-gradient(rgb(33 26 22 / 0.72), rgb(33 26 22 / 0));
+  /* Design System, Fase 2: sin la franja oscura; volver a 12 px de la zona segura */
+  padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
+  background: none;
   pointer-events: none;
 }
 .panel--edificio:has(.ed-visita) .ed-bar > * {
@@ -3403,7 +3411,6 @@
 }
 .panel--edificio:has(.ed-visita) .ed-bar__back {
   flex: none;
-  color: #fbf3df;
 }
 /* Su nombre: una etiqueta de papel con su avatar y la puerta, sin acción */
 .ed-bar__quien {

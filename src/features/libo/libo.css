@@ -32,9 +32,9 @@
 
 /* Arriba, a la derecha de la barra del panel (el café: abajo manda Pilar y en medio está la sala) */
 .libo-rincon[data-variante='arriba'] {
-  /* En la franja de la barra del panel: el marcador del café empieza 46 px por debajo */
-  top: calc(1px + env(safe-area-inset-top));
-  right: max(8px, env(safe-area-inset-right));
+  /* Design System, Fase 2: debajo de la fila del HUD (volver y los granos), en la columna derecha del marcador del café */
+  top: calc(var(--hud-alto) + 14px);
+  right: var(--safe-right);
   z-index: 8;
 }
 

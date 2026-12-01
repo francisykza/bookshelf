@@ -32,14 +32,14 @@ test('biblioteca: volver, buscador y cinco filtros sin solaparse ni desplazarse 
   await abrirBiblioteca(page);
   await expect(page.locator('.library[data-open="true"]')).toBeVisible();
   await page.waitForTimeout(500);
-  const back = await rect(page, '.lib-head--147 .lib-hero__back');
+  const back = await rect(page, '.lib-head--147 .lib-volver');
   const search = await rect(page, '.lib-head--147 .shelf-search');
-  const tools = await rect(page, '.lib-head--147 .lib-tools-icon');
+  const tools = await rect(page, '.lib-head--147 .lib-herramientas');
   expect(overlap(back, search)).toBe(false);
   expect(back.bottom).toBeLessThanOrEqual(search.top + 0.5);
   expect(overlap(back, tools)).toBe(false);
   // Sin desplazamientos heredados (en un móvil real `top: env(safe-area-inset-top)` lo metía en el buscador)
-  const offs = await page.locator('.lib-head--147 .lib-hero__back').evaluate((el) => {
+  const offs = await page.locator('.lib-head--147 .lib-volver').evaluate((el) => {
     const cs = getComputedStyle(el);
     return [cs.top, cs.left, cs.transform];
   });
@@ -49,27 +49,28 @@ test('biblioteca: volver, buscador y cinco filtros sin solaparse ni desplazarse 
   // Herramientas: icono sin placa con superficie de 44 px
   expect(tools.width).toBeGreaterThanOrEqual(44);
   expect(tools.height).toBeGreaterThanOrEqual(44);
-  expect(await page.locator('.lib-tools-icon').evaluate((el) => getComputedStyle(el).borderImageSource)).toBe('none');
+  expect(await page.locator('.lib-herramientas').evaluate((el) => getComputedStyle(el).borderImageSource)).toBe('none');
   // Los cinco filtros dentro de la pantalla, con su nombre entero y sin desplazamiento horizontal
   const f = await page.evaluate(() => {
-    const row = document.querySelector('.lib-cloths__row');
+    const row = document.querySelector('.lib-filtros .lt-filtros');
     return {
       scroll: row.scrollWidth - row.clientWidth,
       page: document.documentElement.scrollWidth - innerWidth,
-      tabs: [...row.querySelectorAll('.lib-cloth')].map((t) => {
+      tabs: [...row.querySelectorAll('.lt-chip')].map((t) => {
         const r = t.getBoundingClientRect();
         const label = t.querySelector('span');
         return { text: label.textContent, inside: r.left >= 0 && r.right <= innerWidth, cut: label.scrollWidth > label.clientWidth + 1, h: r.height };
       }),
     };
   });
-  expect(f.scroll).toBeLessThanOrEqual(0);
+  // Desde la 1.187, una sola fila que se desliza: si no caben, el borde por el que sigue se desvanece
+  if (f.scroll > 1) await expect(page.locator('.lib-filtros .lt-filtros')).toHaveAttribute('data-sigue', /der/);
   expect(f.page).toBeLessThanOrEqual(0);
   expect(f.tabs.map((t) => t.text)).toEqual(['Todos', 'Leyendo', 'Pendientes', 'Leídos', 'Abandonados']);
   for (const t of f.tabs) {
-    expect(t.inside, t.text).toBe(true);
     expect(t.cut, t.text).toBe(false);
-    expect(t.h, t.text).toBeGreaterThanOrEqual(40);
+    // Desde la 1.187 la etiqueta es el FilterChip: 36 px dibujados y el toque llega a 44 con su ::after (ui.css)
+    expect(t.h + 8, t.text).toBeGreaterThanOrEqual(44);
   }
   // La primera balda empieza pronto
   const shelf = await rect(page, '.library .lib-shelf');

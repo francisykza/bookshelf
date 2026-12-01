@@ -85,7 +85,7 @@ describe('la bienvenida', () => {
   it('saluda, enseña el libro, el ordenador, la estantería y la puerta, y no habla de las figuras', () => {
     expect(BIENVENIDA.map((p) => p.id)).toEqual(['hola', 'libro', 'ordenador', 'estanteria', 'puerta']);
     expect(BIENVENIDA[0].ancla).toBeNull();
-    expect(BIENVENIDA.at(-1).ancla).toBe('.plab-bar > .px-btn');
+    expect(BIENVENIDA.at(-1).ancla).toBe('.plab-bar > .lt-volver');
     const textos = [...BIENVENIDA.flatMap((p) => ctxs.flatMap((c) => [titulo(p, c), p.texto(c)])), ...Object.values(SALUDOS)].join(' ');
     expect(textos).not.toMatch(/figura|ático|caja sorpresa|guardián|undefined/i);
   });

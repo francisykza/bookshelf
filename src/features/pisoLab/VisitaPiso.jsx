@@ -31,6 +31,7 @@ import TablonVisita, { DibujoForm, PostItForm } from '../tablon/TablonVisita';
 import { VecinoMesa } from '../edificio/VecinoMesa';
 import { regaloHechoHoy } from '../edificio/regaloDiario';
 import { PortIcon } from '../../ui/PortIcon';
+import { FilterBar, ModalCabecera } from '../../components/ui';
 import { RegaloVisita } from './RegaloVisita';
 import './visitaHojas.css';
 import { FACADE_HORA } from '../edificio/facade';
@@ -205,37 +206,14 @@ export default function VisitaPiso({ vecino, edificio, onVolver, onSin3d, regalo
     contenidoNota = <RegaloVisita alias={nombre} inventory={regalo.inventory} myRoom={regalo.myRoom} myId={regalo.myId} onRegalar={regalo.onRegalar} onHecho={() => setRegalado(true)} />;
   } else if (nota === 'postit') {
     if (visitaTablon) {
-      // Escribir o dibujar: dos pestañas mientras aún se le puede dejar algo hoy
+      // Escribir o dibujar: dos pestañas (FilterBar, Design System, Fase 3) mientras aún se le puede dejar algo hoy
       const abierta = visitaTablon.acepta && !visitaTablon.enviada_hoy;
-      const pestana = (de) => ({
-        role: 'tab',
-        type: 'button',
-        id: `vh-pest-${de}`,
-        'aria-selected': dibujo === (de === 'dibujar'),
-        'aria-controls': `vh-pestana-${de}`,
-        tabIndex: dibujo === (de === 'dibujar') ? 0 : -1,
-        onClick: () => setDibujo(de === 'dibujar'),
-        onKeyDown: (e) => {
-          if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-          e.preventDefault();
-          setDibujo((d) => !d);
-          requestAnimationFrame(() => document.getElementById(`vh-pest-${de === 'dibujar' ? 'escribir' : 'dibujar'}`)?.focus());
-        },
-      });
+      const pestana = (de, etiqueta) => ({ id: de, etiqueta, props: { id: `vh-pest-${de}`, 'aria-controls': `vh-pestana-${de}` } });
       tituloNota = `Una nota para ${nombre}`;
       contenidoNota = (
         <>
           {abierta && (
-            <div className="vh-pestanas" role="tablist" aria-label="Cómo se la dejas">
-              <button {...pestana('escribir')}>
-                <PortIcon name="lapiz" size={24} />
-                Escribir
-              </button>
-              <button {...pestana('dibujar')}>
-                <PortIcon name="pincel" size={24} />
-                Dibujar
-              </button>
-            </div>
+            <FilterBar className="vh-filtros" rol="pestanas" reparto etiqueta="Cómo se la dejas" opciones={[pestana('escribir', 'Escribir'), pestana('dibujar', 'Dibujar')]} valor={dibujo ? 'dibujar' : 'escribir'} onCambiar={(de) => setDibujo(de === 'dibujar')} />
           )}
           {/* Las dos montadas: pasar a dibujar y volver no borra lo que llevabas escrito */}
           <div id="vh-pestana-escribir" role={abierta ? 'tabpanel' : undefined} aria-labelledby={abierta ? 'vh-pest-escribir' : undefined} hidden={dibujo}>
@@ -305,14 +283,7 @@ export default function VisitaPiso({ vecino, edificio, onVolver, onSin3d, regalo
       {(nota === 'regalo' || nota === 'postit') && <div className="vh-velo" aria-hidden="true" onClick={cerrarNota} />}
       {nota && (
         <section className={`ed-visita3d__nota${nota === 'regalo' || nota === 'postit' ? ' vh-hoja' : ''}`} role="dialog" aria-label={tituloNota} data-nota={nota} data-escape-local="open">
-          <header>
-            <h3>{tituloNota}</h3>
-            <button type="button" className="ed-visita3d__cerrar" onClick={cerrarNota} aria-label="Cerrar la nota">
-              <svg viewBox="0 0 8 8" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
-                <path d="M1 1h1v1h1v1h2V2h1V1h1v1H6v1H5v2h1v1h1v1H6V6H5V5H3v1H2v1H1V6h1V5h1V3H2V2H1z" fill="currentColor" />
-              </svg>
-            </button>
-          </header>
+          <ModalCabecera nivel={3} titulo={tituloNota} onCerrar={cerrarNota} etiquetaCerrar="Cerrar la nota" />
           <div className="ed-visita3d__notacuerpo">{contenidoNota}</div>
         </section>
       )}

@@ -3,6 +3,7 @@
 // píxel, Deshacer y Borrar con sus iconos y la forma con su dibujo.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PortIcon } from '../../ui/PortIcon';
+import { Button } from '../../components/ui';
 import { COLOR_NOMBRES, COLORES, dibujoUrl, LADO, MAX_PUNTOS, MAX_TRAZOS, pintar, puntosDe } from './dibujo';
 
 const ESCALA = 4;
@@ -115,10 +116,17 @@ export function Dibujar({ submitLabel, sending = false, disabled = false, childr
           </button>
         </div>
         {children}
-        <button type="button" className="vh-boton" disabled={!trazos.length || sending || disabled} onClick={() => onSubmit({ dibujo, recortado: forma })}>
-          <PortIcon name="chincheta" size={24} />
-          {sending ? 'Pegándolo…' : submitLabel}
-        </button>
+        {/* En la hoja de la visita, el botón del sistema (Design System, Fase 3); en tu tablón, el de siempre */}
+        {aspecto === 'visita' ? (
+          <Button size="lg" ancho className="vh-accion" icono={<PortIcon name="chincheta" size={24} />} disabled={!trazos.length || sending || disabled} onClick={() => onSubmit({ dibujo, recortado: forma })}>
+            {sending ? 'Pegándolo…' : submitLabel}
+          </Button>
+        ) : (
+          <button type="button" className="vh-boton" disabled={!trazos.length || sending || disabled} onClick={() => onSubmit({ dibujo, recortado: forma })}>
+            <PortIcon name="chincheta" size={24} />
+            {sending ? 'Pegándolo…' : submitLabel}
+          </button>
+        )}
       </div>
     );
   }

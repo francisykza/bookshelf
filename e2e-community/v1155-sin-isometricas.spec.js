@@ -145,7 +145,7 @@ test('sin 3D, el casino no se dibuja pero se juega igual', async ({ page }, info
   const casino = hotel.getByRole('region', { name: 'El casino del sótano' });
   await expect(casino.locator('.ed-sin3d')).toContainText('No puede dibujar el casino', { timeout: 15000 });
   await expect(casino.locator('.gh-casino__art')).toHaveCount(0);
-  await expect(casino.getByRole('img', { name: '30 fichas' })).toBeVisible();
+  await expect(casino.locator('.lt-divisa--fichas button')).toHaveAttribute('aria-label', '30 fichas');
   await expect(casino.getByRole('group', { name: 'Cómo jugar' })).toBeVisible();
   await shot(page, info, '05-casino-sin-3d');
 });

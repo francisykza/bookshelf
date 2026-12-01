@@ -109,7 +109,7 @@ test('en tu piso: el buzón enseña regalos y firmas, y tus muebles sus «me gus
   await expect(panel.getByRole('button', { name: 'Tu buzón, ya leído' })).toBeVisible();
   await expect(panel.locator('.ed-mailbox__letter')).toHaveCount(0);
   // Tocar fuera cierra la nota
-  await panel.locator('.ed-facade__art').click({ position: { x: 20, y: 20 } });
+  await panel.locator('.ed-facade__art').click({ position: { x: 8, y: 80 } });
   await expect(inbox).toBeHidden();
   await panel.getByRole('button', { name: /^Entrar en tu piso/ }).click();
   const mine = page.getByRole('dialog', { name: 'Tu piso' });
@@ -120,7 +120,7 @@ test('en tu piso: el buzón enseña regalos y firmas, y tus muebles sus «me gus
   // En tu piso no hay «Me gusta» que dar
   await expect(mine.getByRole('button', { name: /^Me gusta/ })).toHaveCount(0);
   // Al salir al portal, el buzón no vuelve a avisar de lo ya leído, ni se queda abierta la nota
-  await mine.getByRole('button', { name: 'Volver al portal' }).click();
+  await mine.getByRole('button', { name: 'Al portal' }).click();
   await expect(panel.getByRole('button', { name: 'Tu buzón, ya leído' })).toBeVisible({ timeout: 15000 });
   await expect(panel.getByRole('region', { name: 'Tu buzón' })).toBeHidden();
   await expect(panel.locator('.ed-mailbox__letter')).toHaveCount(0);

@@ -138,14 +138,14 @@ test('el ranking del edificio y de quien sigues, y la visita al café de una vec
   await quieto(page, 900);
   await page.screenshot({ path: join(DIR, `5-visita-estanteria-${tam(info)}.png`) });
   // Nada de lo tuyo: ni granos, ni Atender, ni Decorar
-  await expect(visita.locator('.cf3-monedero')).toHaveCount(0);
+  await expect(visita.locator('.cf3-granos')).toHaveCount(0);
   await expect(visita.getByRole('button', { name: 'Atender', exact: true })).toHaveCount(0);
   await expect(visita.getByRole('button', { name: 'Decorar' })).toHaveCount(0);
 
   // «A tu café» vuelve al tuyo
   await visita.getByRole('button', { name: 'A tu café' }).click();
   await expect(cafe.locator('.cf3[data-ready="true"]:not([data-visita])')).toBeVisible({ timeout: 20000 });
-  await expect(cafe.getByRole('button', { name: 'Volver al portal' })).toBeVisible();
+  await expect(cafe.getByRole('button', { name: 'Al portal' })).toBeVisible();
   expect(errors).toEqual([]);
   const video = page.video();
   await page.close();

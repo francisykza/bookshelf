@@ -120,7 +120,7 @@ test('Compañía: el dragón marcado se ve junto a tu personaje; volver deja lo 
   // «← Al piso»: todo como estaba (el dragón, el jersey de antes) y nada guardado
   await mine.getByRole('button', { name: 'Al piso' }).click();
   await expect(mine.locator('.ep-dress')).toBeHidden();
-  await expect(mine.getByRole('button', { name: 'Volver al portal' })).toBeVisible();
+  await expect(mine.getByRole('button', { name: 'Al portal' })).toBeVisible();
   expect(await page.evaluate(() => window.__edificioPiso.avatar)).toEqual(DEFAULT_AVATAR);
   expect(mock.db.pisos.find((p) => p.user_id === ANA.id).companero).toBe('dragoncillo');
   expect(mock.db.pisos.find((p) => p.user_id === ANA.id).personaje).toEqual(DEFAULT_AVATAR);
@@ -146,7 +146,7 @@ test('Compañía: el dragón marcado se ve junto a tu personaje; volver deja lo 
   await mine.getByRole('button', { name: 'Listo' }).click();
   await expect(mine.locator('.ep-dress')).toBeHidden();
   await expect.poll(() => mock.db.pisos.find((p) => p.user_id === ANA.id).companero, { timeout: 8000 }).toBe('zorro-bruma');
-  await mine.getByRole('button', { name: 'Volver al portal' }).click();
+  await mine.getByRole('button', { name: 'Al portal' }).click();
   await openWardrobe(page);
   await page.getByRole('tab', { name: 'Compañía' }).click();
   await expect(page.getByRole('group', { name: 'Compañía' }).getByRole('button', { name: ZORRO })).toHaveAttribute('aria-pressed', 'true');

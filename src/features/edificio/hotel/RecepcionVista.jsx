@@ -236,7 +236,7 @@ export function Recepcion3D({ onStreet, onFail, paper }) {
       </h3>
       <div className="rcp-stage" ref={host}>
         {!ready && <PantallaCarga mensaje="Abriendo la puerta giratoria…" />}
-        <div className="rcp-tags">
+        <div className="rcp-tags" data-capa="etiquetas-mundo">
           {Object.keys(RCP_NAMES).map((id) => (
             <button
               key={id}

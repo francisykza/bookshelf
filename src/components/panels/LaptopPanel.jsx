@@ -2,7 +2,6 @@
 // y la hora, una ventana marfil con la app activa y un dock con seis apps. Cerrar la app (✕ de la ventana) vuelve
 // al escritorio con el dock; «Salir» vuelve a la habitación. Las apps abiertas se conservan ocultas al cambiar de una
 // a otra: un formulario a medias no se pierde, y salir con uno escrito pide confirmación.
-import { LogOut, X } from 'lucide-react';
 import { lazy, Suspense, useRef, useState, useLayoutEffect } from 'react';
 import { playUiSound } from '../../audio/uiSounds';
 import { dayKey } from '../../domain/dates';
@@ -15,6 +14,7 @@ import { SectionIcon } from '../SectionIcon';
 import { DailyQuote, dailyQuoteReady } from './DailyQuote';
 import { DiaryApp, DiaryNotebook } from './DiaryApp';
 import { PanelShell } from './PanelShell';
+import { ModalCabecera, SceneBackButton } from '../ui';
 import { SessionsApp } from './ReadingCalendar';
 import { ComputerShell } from '../computer/ComputerShell';
 import { PortCalendar } from '../computer/PortCalendar';
@@ -177,10 +177,9 @@ export function LaptopPanel({ onClose, initialTab = 'calendar', selectDay = null
     <PanelShell onClose={requestExit} label="Ordenador: Mi diario y apps de lectura" variant="laptop">
       <div className="pc" data-app={app ?? 'desktop'}>
         <header className="pc__bar">
-          <button type="button" className="pc__exit" onClick={requestExit} aria-label="Salir del ordenador">
-            <LogOut aria-hidden="true" />
-            <span>Salir</span>
-          </button>
+          <SceneBackButton enEsquina={false} className="pc__volver" onClick={requestExit}>
+            A tu piso
+          </SceneBackButton>
           <span className="pc__brand">Libotown</span>
           <time className="pc__time" dateTime={new Date(now).toISOString()}>
             {new Date(now).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
@@ -222,16 +221,7 @@ export function LaptopPanel({ onClose, initialTab = 'calendar', selectDay = null
           )}
           {TABS.filter((t) => alive.includes(t.id)).map((t) => (
             <section key={t.id} className="pc-win" data-pc-app={t.id} id={`pc-app-${t.id}`} hidden={app !== t.id} aria-labelledby={`pc-title-${t.id}`}>
-              <header className="pc-win__head">
-                <SectionIcon name={t.icon} size={36} className="pc-win__icon" />
-                <h2 className="pc-win__title" id={`pc-title-${t.id}`}>
-                  {t.label}
-                </h2>
-                {t.id === 'goal' && <span className="pc-win__meta">{year}</span>}
-                <button type="button" className="pc-win__close" onClick={closeApp} aria-label={`Cerrar ${t.label}`}>
-                  <X aria-hidden="true" />
-                </button>
-              </header>
+              <ModalCabecera className="pc-win__cabecera" titulo={t.label} tituloId={`pc-title-${t.id}`} onCerrar={closeApp} etiquetaCerrar={`Cerrar ${t.label}`} despues={t.id === 'goal' ? <span className="pc-win__meta">{year}</span> : null} />
               <div className="pc-win__body">
                 {t.id === 'calendar' && <DiaryApp key={diary} initialView={diary} selectDay={selectDay} onComplete={onComplete} onOpenLibrary={onOpenLibrary} onOpenBook={onOpenBook} />}
                 {t.id === 'stats' && <StatsApp />}

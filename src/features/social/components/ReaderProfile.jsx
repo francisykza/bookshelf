@@ -7,6 +7,7 @@ import { Ban, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ReaderAvatar } from '../../../components/avatars/ReaderAvatar';
 import { PanelShell } from '../../../components/panels/PanelShell';
+import { ModalCabecera } from '../../../components/ui';
 import { useFigureCatalog } from '../../../components/figures/figureCatalog';
 import { OptionsMenu } from '../../../components/book/Annotations';
 import { ReaderAdornment } from '../../../components/primitives';
@@ -400,12 +401,7 @@ export function ReaderProfile({ userId, onClose }) {
   return (
     <PanelShell onClose={onClose} label="Perfil de lector" variant="social">
       <div className="social-hub comunidad-px">
-        <div className="social-hub__head">
-          <h2>Rincón de lector</h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Cerrar">
-            ×
-          </button>
-        </div>
+        <ModalCabecera className="social-hub__cabecera" titulo="Rincón de lector" onCerrar={onClose} />
         <div className="social-hub__body">
           <ReaderProfileView userId={userId} onClose={onClose} />
         </div>

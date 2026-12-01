@@ -49,7 +49,7 @@ test.beforeEach(async ({ page }, info) => {
 async function aLaBalda(page) {
   const balda = page.getByRole('button', { name: 'Ver la balda' });
   if (await balda.isVisible()) await balda.click();
-  await expect(page.locator('.plab-bar > .px-btn').first()).toContainText('Volver al sillón');
+  await expect(page.locator('.plab-bar > .lt-volver').first()).toContainText('Volver al sillón');
 }
 
 /** Recarga dejando la pista y el aviso como estaban en la página. */
@@ -136,7 +136,7 @@ test('la primera vez: el escritorio de estreno, Libo enseña la habitación y lu
   await page.waitForTimeout(900);
   t = await tarjeta(page);
   expect(t.texto).toContain('Al edificio');
-  const boton = await page.locator('.plab-bar > .px-btn').first().boundingBox();
+  const boton = await page.locator('.plab-bar > .lt-volver').first().boundingBox();
   expect(Math.abs(t.hueco.x + 6 - boton.x)).toBeLessThan(2);
   await shot(page, info, '5-puerta');
   await page.locator('.libo-tarjeta .libo-btn--principal').click();
@@ -184,7 +184,7 @@ test('los libros de ejemplo: el aviso en la estantería y «Empezar con los mío
   await expect(aviso).toContainText('Son libros de ejemplo');
   // Dentro de la pantalla y debajo de «Volver al sillón»
   const a = await aviso.boundingBox();
-  const volver = await page.locator('.plab-bar > .px-btn').first().boundingBox();
+  const volver = await page.locator('.plab-bar > .lt-volver').first().boundingBox();
   expect(a.y).toBeGreaterThan(volver.y + volver.height);
   expect(a.x).toBeGreaterThanOrEqual(0);
   expect(a.x + a.width).toBeLessThanOrEqual(page.viewportSize().width);

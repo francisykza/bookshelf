@@ -175,7 +175,7 @@ test('safe-area: ni la barra de título ni la de tareas quedan bajo el notch o e
   const cdp = await context.newCDPSession(page);
   await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 45, bottom: 30, left: 0, right: 0 } });
   await ordenador(page);
-  const titulo = await page.locator('.port-computer__head').boundingBox();
+  const titulo = await page.locator('.port-computer__cabecera').boundingBox();
   const barra = await page.locator('.pp-taskbar').boundingBox();
   expect(titulo.y).toBeGreaterThanOrEqual(45);
   expect(barra.y + barra.height).toBeLessThanOrEqual(844 - 30);

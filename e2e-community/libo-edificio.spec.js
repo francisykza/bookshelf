@@ -95,7 +95,7 @@ test('Libo enseña el portal, tu piso, el café y el hotel la primera vez, y lue
   await expect(page.locator('.libo-guia')).toHaveCount(0);
 
   // 1 · Al bajar al edificio por la puerta del piso: el portal
-  await page.locator('.plab-bar > .px-btn').click();
+  await page.locator('.plab-bar > .lt-volver').click();
   const portal = page.getByRole('dialog', { name: 'El edificio del puerto' });
   await expect(portal.locator('.ed-facade')).toBeVisible({ timeout: 20000 });
   const edificio = await recorrer(page, info, 'edificio', 'b2-portal');
@@ -138,7 +138,7 @@ test('Libo enseña el portal, tu piso, el café y el hotel la primera vez, y lue
   await expect(gato).toHaveCount(0);
   await page.getByRole('button', { name: 'Al piso' }).click();
   await expect(gato).toBeVisible();
-  await page.getByRole('button', { name: 'Volver al portal' }).click();
+  await page.getByRole('button', { name: 'Al portal' }).click();
   await expect(portal.locator('.ed-facade')).toBeVisible({ timeout: 20000 });
   await page.waitForTimeout(1600);
   await expect(page.locator('.libo-guia')).toHaveCount(0);
@@ -151,7 +151,7 @@ test('Libo enseña el portal, tu piso, el café y el hotel la primera vez, y lue
   expect(pasosCafe).toEqual(['hola', 'nivel', 'granos', 'pilar', 'fin']);
   await expect(gato).toBeVisible();
   const gc = await gato.boundingBox();
-  for (const sel of ['.cf3-placa', '.cf3-monedero', '.cf3-hud__der button', '.cf3-franja', '.ed-bar__back']) {
+  for (const sel of ['.cf3-placa', '.cf3-granos', '.cf3-hud__der button', '.cf3-franja', '.ed-bar__back']) {
     for (const b of await page.locator(sel).all()) expect(corta(gc, await b.boundingBox()), sel).toBe(false);
   }
   await shot(page, info, 'b2-cafe-esquina');
@@ -162,7 +162,7 @@ test('Libo enseña el portal, tu piso, el café y el hotel la primera vez, y lue
   await shot(page, info, 'b2-cafe-decorar');
   await page.getByRole('button', { name: 'Cancelar' }).click();
   await expect(gato).toBeVisible({ timeout: 10000 });
-  await page.getByRole('button', { name: 'Volver al portal' }).click();
+  await page.getByRole('button', { name: 'Al portal' }).click();
   await expect(portal.locator('.ed-facade')).toBeVisible({ timeout: 20000 });
   await page.waitForTimeout(1600);
 
@@ -209,14 +209,14 @@ test('con la comunidad activada, Libo enseña las hojas del cuaderno una vez', a
   });
   await page.goto('/');
   const cuaderno = page.getByRole('dialog', { name: 'Comunidad' });
-  await expect(cuaderno.locator('.social-hub__tabs')).toBeVisible({ timeout: 30000 });
+  await expect(cuaderno.locator('.social-hub__filtros')).toBeVisible({ timeout: 30000 });
   const pasos = await recorrer(page, info, 'comunidad', 'b2-comunidad');
   expect(pasos).toEqual(['hola', 'amigos', 'lectores', 'salon', 'clubes', 'tuyo']);
   const gato = cuaderno.getByRole('button', { name: 'Libo, el gato guía' });
   await expect(gato).toBeVisible();
   // En la cabecera, sin pisar el título, tu avatar ni cerrar
   const g = await gato.boundingBox();
-  for (const sel of ['.social-hub__head h2', '.social-own__btn', '.social-hub__head .icon-btn']) expect(corta(g, await cuaderno.locator(sel).boundingBox()), sel).toBe(false);
+  for (const sel of ['.social-hub__cabecera .lt-modal__titulo', '.social-own__btn', '.social-hub__cabecera .lt-modal__cerrar']) expect(corta(g, await cuaderno.locator(sel).boundingBox()), sel).toBe(false);
   await gato.click();
   await expect(page.getByRole('dialog', { name: 'Libo' }).getByRole('button', { name: 'Repasar la comunidad' })).toBeVisible();
   await page.waitForTimeout(300);
@@ -227,7 +227,7 @@ test('con la comunidad activada, Libo enseña las hojas del cuaderno una vez', a
   await expect(cuaderno).toBeVisible();
   await expect.poll(() => vistos(page)).toEqual(expect.arrayContaining(['comunidad']));
   await page.reload();
-  await expect(cuaderno.locator('.social-hub__tabs')).toBeVisible({ timeout: 30000 });
+  await expect(cuaderno.locator('.social-hub__filtros')).toBeVisible({ timeout: 30000 });
   await page.waitForTimeout(1500);
   await expect(page.locator('.libo-guia')).toHaveCount(0);
 });

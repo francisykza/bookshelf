@@ -70,7 +70,7 @@ test('la primera vez, la bienvenida de Libo; luego vive en su esquina y se ajust
     ['libro', '.plab-controls .plab-primary'],
     ['ordenador', '.plab-controls .plab-tool[aria-label="Menú de accesos"]'],
     ['estanteria', '.plab-controls .plab-tool[aria-label="Ver la balda"], .plab-controls .plab-tool[aria-label^="Toda la biblioteca"]'],
-    ['puerta', '.plab-bar > .px-btn'],
+    ['puerta', '.plab-bar > .lt-volver'],
   ];
   await page.getByRole('button', { name: 'Enséñame' }).click();
   for (const [i, [paso, ancla]] of pasos.entries()) {

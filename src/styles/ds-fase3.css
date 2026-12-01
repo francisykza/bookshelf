@@ -1,0 +1,180 @@
+/* ── Libotown Design System, Fase 3 (docs/DESIGN_SYSTEM.md; SPEC §187) ─────────────────────────────────────────────────────
+   Diálogos y listas con las piezas: ModalCabecera (la cabecera de ModalShell), FilterBar y Button. Aquí solo se quita la piel
+   de antes (el cuaderno de anillas, la cabecera oscura de Comunidad, las telas y las tejas) para que manden las piezas, y se
+   colocan. Solo tokens de src/theme/tokens.css. Va la última de index.css: manda sobre las hojas de cada pantalla. */
+
+/* ── Comunidad y el rincón de un lector: el papel del sistema, con su borde y su sombra dura ── */
+.comunidad-px.social-notebook > .notebook-shell__page {
+  width: calc(100% - 6px);
+  margin: 0 6px 6px 0;
+  background: var(--bg-cream);
+  box-shadow: var(--edge-px), var(--drop-px-md);
+}
+
+.comunidad-px .social-hub__body,
+.comunidad-px:not(.social-notebook) .social-hub__body {
+  background-color: var(--bg-cream);
+  clip-path: none;
+}
+
+.comunidad-px:not(.social-notebook) > .social-hub__cabecera {
+  margin: 0;
+}
+
+.comunidad-px .social-own__crumb {
+  background: var(--bg-cream);
+}
+
+/* Las cuatro pestañas caben a 360 px sin desplazar (regla de la 1.62): un poco menos de margen a los lados */
+.social-hub > .social-hub__filtros {
+  padding-inline: 8px 6px;
+}
+
+/* Tu retrato en la cabecera verde: su marco oscuro de siempre */
+.social-hub__cabecera .social-own__btn {
+  flex: none;
+}
+
+/* Los botones de Comunidad: el Button del sistema (Lora, borde y sombra dura; el principal en verde bosque) */
+.comunidad-px :is(.social-btn, .follow-row__visit, .profile-save__btn, .reader-person__visit, .share-card__action) {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg-cream);
+  color: var(--ink-primary);
+  font: 600 var(--text-button) / 1.2 var(--font-ui-body);
+  letter-spacing: 0;
+  text-transform: none;
+  clip-path: none;
+  box-shadow: var(--edge-px), var(--drop-px-sm);
+}
+
+.comunidad-px :is(.social-btn--primary, .profile-save__btn, .follow-row__visit, .reader-person__visit) {
+  background: var(--accent-forest);
+  color: var(--ink-on-accent);
+  box-shadow: var(--edge-px), var(--drop-px-sm);
+}
+
+.comunidad-px :is(.social-btn, .follow-row__visit, .profile-save__btn, .reader-person__visit, .share-card__action):active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: var(--edge-px);
+}
+
+.comunidad-px :is(.social-btn, .follow-row__visit, .profile-save__btn, .reader-person__visit, .share-card__action):disabled {
+  background: var(--bg-paper);
+  color: var(--ink-secondary);
+  box-shadow: var(--edge-px);
+  opacity: 1;
+}
+
+/* ── La ficha de la biblioteca: sin el cuaderno de anillas ── */
+.book-sheet.lt-modal--hoja {
+  width: calc(100% - 6px);
+  margin: 0 6px 6px 0;
+  border-radius: 0;
+  background: var(--bg-cream);
+  box-shadow: var(--edge-px), var(--drop-px-md);
+}
+
+.book-sheet.lt-modal--hoja > .lt-modal__filtros.book-sheet__bar {
+  display: block;
+  padding: 8px 10px 2px 12px;
+  border-bottom: var(--border-ui);
+  background: var(--bg-paper);
+}
+
+/* ── La ficha de tu piso: la cabecera del sistema arriba y las secciones como filtros ── */
+.lit-ficha > .lt-modal__cabecera {
+  margin: 0;
+}
+
+.lit-ficha .lit-secciones {
+  margin: 4px -4px 8px;
+}
+
+/* ── La estantería de tu piso ── */
+.plab-library > .lt-modal__cabecera {
+  margin: 0;
+}
+
+.plab-library .plab-library__filtros {
+  margin: 2px -4px 0;
+}
+
+/* ── La biblioteca (la estantería de madera): volver y una sola fila de filtros sobre la madera ── */
+.lib-head__bar > .lib-volver {
+  margin-block-end: 0;
+}
+
+.lib-head__bar > .lib-herramientas {
+  margin: 0 4px 4px 0;
+}
+
+.lib-filtros {
+  padding: 8px 4px 2px 10px;
+}
+
+/* ── El ordenador: la barra de título es la cabecera verde ── */
+.port-computer > .pp-glass > .lt-modal__cabecera,
+.pc-win > .lt-modal__cabecera {
+  margin: 0;
+}
+
+.pc-win {
+  border: 0;
+  border-radius: 0;
+  background: var(--bg-cream);
+  box-shadow: var(--edge-px), var(--drop-px-md);
+}
+
+.pc-win .pc-win__meta {
+  font: 400 var(--text-body) / 1.2 var(--font-ui-display);
+}
+
+.pc__bar > .pc__volver {
+  margin-block-end: 0;
+}
+
+/* ── Las notas de la visita (el regalo, la nota, la lectura y la estantería): la hoja del sistema. Con `.ed-visita3d` delante:
+   edificio.css y visitaHojas.css se cargan con su pantalla, después de esta hoja ── */
+.ed-visita3d .ed-visita3d__nota {
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background: var(--bg-cream);
+  box-shadow: var(--edge-px), var(--drop-px-md);
+  color: var(--ink-primary);
+  image-rendering: auto;
+}
+
+.ed-visita3d .ed-visita3d__nota.vh-hoja {
+  padding: 0;
+  border: 0;
+  background: var(--bg-cream);
+  box-shadow: var(--edge-px), var(--drop-px-md);
+}
+
+.ed-visita3d .ed-visita3d__nota > .lt-modal__cabecera {
+  padding: 6px 6px 6px 16px;
+}
+
+.ed-visita3d .ed-visita3d__nota .lt-modal__titulo {
+  color: var(--ink-on-accent);
+  font: 400 var(--text-title) / 1.2 var(--font-ui-display);
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.ed-visita3d .ed-visita3d__nota .ed-visita3d__notacuerpo,
+.ed-visita3d .vh-hoja .ed-visita3d__notacuerpo {
+  padding: 12px 14px calc(2px + var(--safe-bottom));
+}
+
+.ed-visita3d .vh-hoja .vh-filtros {
+  margin: 0 -4px 8px;
+}
+
+.ed-visita3d .vh-hoja .vh-accion {
+  margin-block: 8px 6px;
+}

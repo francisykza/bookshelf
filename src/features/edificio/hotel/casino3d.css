@@ -68,35 +68,27 @@
 }
 
 /* El plano de la sala: un botón de latón en la esquina y, al abrirlo, los cinco sitios en una tarjeta granate */
-.cs3-plano,
 .cs3-mapa button,
 .cs3-aviso button {
   border: 0;
   cursor: pointer;
   clip-path: polygon(0 var(--cs3-px), var(--cs3-px) var(--cs3-px), var(--cs3-px) 0, calc(100% - var(--cs3-px)) 0, calc(100% - var(--cs3-px)) var(--cs3-px), 100% var(--cs3-px), 100% calc(100% - var(--cs3-px)), calc(100% - var(--cs3-px)) calc(100% - var(--cs3-px)), calc(100% - var(--cs3-px)) 100%, var(--cs3-px) 100%, var(--cs3-px) calc(100% - var(--cs3-px)), 0 calc(100% - var(--cs3-px)));
 }
+/* Design System, Fase 2: lo que el casino ancla arriba empieza debajo de la fila del HUD (--hud-alto, tokens.css); el plano y
+   levantarse, a la izquierda bajo volver (a la derecha están las fichas y los garbanzos) */
+/* Fase 3: el plano y levantarse son el Button del sistema (pequeño: se dibuja en 36 y se toca en 44); aquí solo su sitio */
 .cs3-plano {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: var(--hud-alto);
+  left: var(--safe-left);
   z-index: 4;
-  min-height: 36px;
-  padding: 6px 12px 7px;
-  background: rgb(26 14 12 / 0.82);
-  box-shadow: inset 0 0 0 2px var(--c21-gold-d);
-  color: var(--c21-gold-l);
-  font: 700 0.76rem/1 'Courier Prime', 'Courier New', monospace;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
-.cs3-plano[aria-expanded='true'] { background: var(--c21-red-d); box-shadow: inset 0 0 0 2px var(--c21-gold); }
-.cs3-plano:focus-visible,
 .cs3-mapa button:focus-visible,
 .cs3-aviso button:focus-visible { outline: 2px solid var(--c21-cream); outline-offset: 2px; }
 .cs3-mapa {
   position: absolute;
-  top: 52px;
-  right: 10px;
+  top: calc(var(--hud-alto) + 44px);
+  left: var(--safe-left);
   z-index: 4;
   display: grid;
   gap: 4px;
@@ -159,21 +151,10 @@
 .cs3-sit > * { pointer-events: auto; }
 .cs3-levantarse {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  min-height: 36px;
-  padding: 6px 12px 7px;
-  border: 0;
-  background: rgb(26 14 12 / 0.82);
-  box-shadow: inset 0 0 0 2px var(--c21-gold-d);
-  color: var(--c21-gold-l);
-  font: 700 0.76rem/1 'Courier Prime', 'Courier New', monospace;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
+  top: var(--hud-alto);
+  left: var(--safe-left);
 }
-.cs3-levantarse:focus-visible { outline: 2px solid var(--c21-cream); outline-offset: 2px; }
-.cs3-marcador { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; pointer-events: none; }
+.cs3-marcador { position: absolute; top: var(--hud-alto); right: var(--safe-right); display: flex; gap: 6px; pointer-events: none; }
 .cs3-total {
   display: grid;
   gap: 3px;
@@ -257,10 +238,9 @@
 .cs3-prob li.is-rara span { color: var(--c21-gold-l); }
 .cs3-prob li.is-tocado { background: rgb(232 184 90 / 0.22); box-shadow: 0 0 0 2px rgb(232 184 90 / 0.22); }
 .cs3-prob p { margin: 5px 0 0; color: rgb(255 244 220 / 0.78); text-align: center; }
-.cs3-rul .cs3-cartel.cs3-tocado { bottom: auto; top: 52px; display: grid; gap: 4px; justify-items: center; white-space: normal; text-align: center; max-width: calc(100% - 24px); }
+.cs3-rul .cs3-cartel.cs3-tocado { bottom: auto; top: calc(var(--hud-alto) + 42px); display: grid; gap: 4px; justify-items: center; white-space: normal; text-align: center; max-width: calc(100% - 24px); }
 .cs3-rul .cs3-tocado span { font: 700 0.86rem/1.2 'Courier Prime', 'Courier New', monospace; }
 .cs3-rul .cs3-tocado.is-rara { box-shadow: 0 0 0 3px var(--c21-gold-l), 0 0 18px rgb(255 227 154 / 0.55); }
-.cs3-rul .cs3-levantarse:disabled { opacity: 0.55; cursor: default; }
 @media (orientation: landscape) and (max-height: 500px) {
   .cs3-prob { right: 10px; bottom: 10px; left: auto; width: 300px; margin: 0; }
   .cs3-rul .cs3-acts { right: auto; left: 10px; }
@@ -271,8 +251,8 @@
    en una línea, siempre a la vista. */
 .cs3-chis__marcador {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: var(--hud-alto);
+  right: var(--safe-right);
   display: grid;
   gap: 5px;
   justify-items: end;
@@ -304,14 +284,13 @@
   text-align: center;
   pointer-events: none;
 }
-.cs3-chis .cs3-levantarse:disabled { opacity: 0.55; cursor: default; }
 
 /* 1.111 · Delante de la vitrina: arriba, volver y la cuenta («7 de 31»); debajo, las pestañas de los tres armarios; abajo, la
    ficha del premio que se mira (nombre y si es tuyo o cómo se gana) y, si tienes amigos, ver la vitrina de uno. */
 .cs3-vit__cuenta {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: var(--hud-alto);
+  right: var(--safe-right);
   display: grid;
   gap: 3px;
   justify-items: end;
@@ -326,7 +305,7 @@
   pointer-events: none;
 }
 .cs3-vit__cuenta b { color: var(--c21-cream); font-size: 0.86rem; }
-.cs3-vit__armarios { position: absolute; top: 58px; right: 10px; left: 10px; display: flex; gap: 6px; justify-content: center; }
+.cs3-vit__armarios { position: absolute; top: calc(var(--hud-alto) + 48px); right: var(--safe-right); left: var(--safe-left); display: flex; gap: 6px; justify-content: center; }
 .cs3-vit__armarios button,
 .cs3-vit__amigos button,
 .cs3-vit__ficha button {
@@ -366,8 +345,8 @@
    tuyo, en dorado; lo que aún no llega, con cuántos sellos faltan). */
 .cs3-chis__sellosbtn {
   position: absolute;
-  top: 54px;
-  left: 10px;
+  top: calc(var(--hud-alto) + 44px);
+  left: var(--safe-left);
   min-height: 34px;
   padding: 6px 10px 7px;
   border: 0;

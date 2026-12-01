@@ -74,10 +74,10 @@ test('la Comunidad al día: papel de píxel y el busto del personaje de cada lec
     const visible = await hub.locator(sel).evaluate((el) => getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0).catch(() => false);
     expect(visible).toBe(false);
   }
-  // Las pestañas (desde la 1.167, con Amigos la primera), en la letra del puerto y sin desplazamiento
+  // Las pestañas (desde la 1.167, con Amigos la primera), sin desplazamiento; desde la 1.187, filtros del sistema en Lora
   const tabs = page.getByRole('tablist', { name: 'Secciones de la comunidad' });
   await expect(tabs.getByRole('tab')).toHaveText(['Amigos', 'Lectores', 'Salón', 'Clubes']);
-  expect(await tabs.getByRole('tab').first().evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/PuertoPixel/);
+  expect(await tabs.getByRole('tab').first().evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Lora/);
   expect(await tabs.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
 
   // Los retratos: el busto del personaje (Bruno, Carla y tú) y Libo para quien no tiene (Dani)

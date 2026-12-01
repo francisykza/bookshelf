@@ -41,3 +41,81 @@
   --port-on-danger: #381714;
   --port-overlay: rgba(4, 9, 15, 0.66);
 }
+
+/* ── Libotown Design System (1.185, Fase 1; docs/DESIGN_SYSTEM.md) ───────────────────────────────────────────────────────────
+   La variedad vive en el 3D; la consistencia, en la interfaz. Toda pieza nueva usa estos valores y las de src/components/ui/.
+   Los --port-*, --pp-* y los --color-* de Tailwind siguen hasta que cada pantalla se pase a estos; después se retiran.
+   Decisiones de Francisco (1-12-2026): esquinas de píxel en escalón (las cápsulas de divisas, redondas), terracota #B04E38
+   (con blanco, 5,26 de contraste), PuertoPixel para títulos y cifras y Lora para el texto, y versión de noche. */
+:root {
+  /* Colores */
+  --bg-cream: #f6efe2;
+  --bg-paper: #efe4cf;
+  --bg-wood-dark: #2b1d16;
+  --ink-primary: #3b281e;
+  --ink-secondary: #6b5344;
+  --ink-on-accent: #fffaf0;
+  --accent-forest: #4a6b4e;
+  --accent-forest-hover: #3b573f;
+  --accent-amber: #d99b38;
+  --accent-terracotta: #b04e38;
+  --accent-terracotta-hover: #973f2c;
+  --accent-coffee: #8c5a3c;
+  --line-ui: var(--ink-primary);
+  --focus-ring: #226277;
+  --veil-ui: rgb(43 29 22 / 0.56);
+
+  /* Bordes, radios y sombras. Las piezas dibujan el borde y la sombra con --edge-px y --drop-px-*: el mismo borde de 2 px y
+     la misma sombra dura, pero con las esquinas en escalón de píxel (sin redondear) */
+  --border-ui: 2px solid var(--line-ui);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --shadow-hard-sm: 2px 2px 0 var(--line-ui);
+  --shadow-hard-md: 4px 4px 0 var(--line-ui);
+  --edge-px: 0 -2px 0 0 var(--line-ui), 0 2px 0 0 var(--line-ui), -2px 0 0 0 var(--line-ui), 2px 0 0 0 var(--line-ui);
+  --drop-px-sm: 2px 0 0 0 var(--line-ui), 2px 4px 0 0 var(--line-ui), 0 2px 0 0 var(--line-ui), 4px 2px 0 0 var(--line-ui);
+  --drop-px-md: 4px 2px 0 0 var(--line-ui), 4px 6px 0 0 var(--line-ui), 2px 4px 0 0 var(--line-ui), 6px 4px 0 0 var(--line-ui);
+
+  /* Letra: dos familias. PuertoPixel no tiene ¿ ¡ « » ·: los toma de Lora, la siguiente de la lista */
+  --font-ui-display: PuertoPixel, 'Lora', Georgia, serif;
+  --font-ui-body: 'Lora', Georgia, 'Times New Roman', serif;
+  --text-min: 12px;
+  --text-body: 14px;
+  --text-button: 15px;
+  --text-title: 20px;
+
+  /* Capas */
+  --z-canvas: 0;
+  --z-world-tags: 10;
+  --z-hud: 20;
+  --z-modal-backdrop: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+  --z-transition: 70;
+
+  /* Zonas seguras: toda barra fija, a 12 px del borde útil */
+  --safe-top: calc(env(safe-area-inset-top, 0px) + 12px);
+  --safe-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  --safe-left: calc(env(safe-area-inset-left, 0px) + 12px);
+  --safe-right: calc(env(safe-area-inset-right, 0px) + 12px);
+  /* La fila del HUD (Fase 2): volver y las divisas ocupan de arriba hasta aquí; lo que una escena ancla arriba empieza debajo */
+  --hud-alto: calc(var(--safe-top) + 52px);
+
+  --dur-modal: 200ms;
+}
+
+:root[data-ui-theme='noche'] {
+  --bg-cream: #2d241e;
+  --bg-paper: #241c17;
+  --bg-wood-dark: #140e0b;
+  --ink-primary: #f4ead8;
+  --ink-secondary: #cfbfa9;
+  --accent-forest: #4a6b4e;
+  --accent-forest-hover: #5a7d5e;
+  --accent-coffee: #b07a56;
+  --line-ui: #0f0a08;
+  --focus-ring: #91cbda;
+  --veil-ui: rgb(10 7 5 / 0.66);
+}

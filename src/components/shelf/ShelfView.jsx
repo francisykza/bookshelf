@@ -4,8 +4,9 @@
 // 1.59 (SPEC §59.2): con la biblioteca cerrada no se monta ningún libro; abierta, el escaparate monta solo las filas
 // cercanas a la vista (las demás son baldas vacías con su alto exacto). La búsqueda se aplica un paso por detrás de lo
 // escrito: la tecla se pinta al momento y las baldas (memorizadas) se recalculan después.
-import { ArrowLeft, Book, BookOpen, ChevronDown, CircleCheck, FileUp, Hourglass, Library, Plus, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { BookOpen, ChevronDown, FileUp, Library, Plus, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { SectionIcon } from '../SectionIcon';
+import { FilterBar, SceneBackButton } from '../ui';
 import { WaxSeal } from '../primitives';
 import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { pageRustle } from '../../audio/ambientAudio';
@@ -47,7 +48,7 @@ function groupByStatus(list) {
   return g;
 }
 
-/** Fila textil de la cabecera (SPEC §44): cada etiqueta con su tela, su icono y su nombre como texto real. */
+/** Los estados de la biblioteca (SPEC §44; Design System, Fase 3: un FilterBar en una sola fila; la tela queda como dato). */
 const FILTERS = [
   { id: 'all', label: 'Todos', cloth: 'marfil' },
   { id: 'reading', label: 'Leyendo', cloth: 'terracota' },
@@ -55,7 +56,6 @@ const FILTERS = [
   { id: 'read', label: 'Leídos', cloth: 'salvia' },
   { id: 'abandoned', label: 'Abandonados', cloth: 'malva' },
 ];
-const FILTER_ICON = { all: Sprig, reading: BookOpen, want: Hourglass, read: CircleCheck, abandoned: Book };
 
 /** Ramita del hueco «Añadir un libro». */
 function Sprig(props) {
@@ -595,15 +595,6 @@ export function ShelfView({ phase = 'room', onTransitionEnd, onBack, onOpenBook,
   // «Vista y herramientas»: panel plegable bajo la barra (Escape lo cierra y devuelve el foco)
   const [toolsOpen, setToolsOpen] = useState(false);
   const toolsBtn = useRef(null);
-  // La etiqueta elegida siempre a la vista en la fila textil (que puede desplazarse en horizontal)
-  const filtersRef = useRef(null);
-  useEffect(() => {
-    const row = filtersRef.current;
-    const el = row?.querySelector('[aria-checked="true"]');
-    if (!row || !el) return;
-    if (el.offsetLeft < row.scrollLeft) row.scrollLeft = el.offsetLeft - 8;
-    else if (el.offsetLeft + el.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = el.offsetLeft + el.offsetWidth - row.clientWidth + 8;
-  }, [filter]);
 
   // Al salir se deja lista para la próxima visita desde la habitación: «Todos» y sin búsqueda (el foco al
   // abrir va a «Volver», nunca al buscador)
@@ -814,14 +805,14 @@ export function ShelfView({ phase = 'room', onTransitionEnd, onBack, onOpenBook,
           {/* Franja ilustrada compacta: volver, herramientas y el buscador siempre visible */}
           <div className="lib-head__strip">
             <div className="lib-head__bar">
-              <button ref={backRef} type="button" className="lib-hero__back" onClick={onBack} aria-label="Volver a la cama">
-                <ArrowLeft aria-hidden="true" />
-                <span>Volver al rincón</span>
-              </button>
+              {/* Design System, Fase 3: el volver de las escenas */}
+              <SceneBackButton ref={backRef} enEsquina={false} className="lib-volver" onClick={onBack}>
+                A tu piso
+              </SceneBackButton>
               <button
                 ref={toolsBtn}
                 type="button"
-                className="lib-tools-icon"
+                className="lt-modal__accion lib-herramientas"
                 aria-label="Vista y herramientas"
                 title="Vista y herramientas"
                 aria-expanded={toolsOpen}
@@ -886,19 +877,9 @@ export function ShelfView({ phase = 'room', onTransitionEnd, onBack, onOpenBook,
               <ToolTiles dieFace={dieFace} rolling={rolling} onRoll={roll} onAskLibrarian={onAskLibrarian} onOpenVault={onOpenVault} onImport={onImport} />
             </div>
           )}
-          {/* Fila textil de estados: un único filtro; se desplaza en horizontal si no caben las cinco */}
-          <div className="lib-cloths">
-            <div ref={filtersRef} className="lib-cloths__row" role="radiogroup" aria-label="Qué baldas ver">
-              {FILTERS.map((f) => {
-                const Icon = FILTER_ICON[f.id];
-                return (
-                  <button key={f.id} type="button" role="radio" aria-checked={filter === f.id} data-status={f.id} data-cloth={f.cloth} className="lib-cloth" onClick={() => setFilter(f.id)}>
-                    <Icon aria-hidden="true" className="lib-cloth__icon" />
-                    <span>{f.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+          {/* Los estados, un único filtro en una sola fila que se desliza (Design System, Fase 3) */}
+          <div className="lib-filtros">
+            <FilterBar rol="radio" etiqueta="Qué baldas ver" opciones={FILTERS.map((f) => ({ id: f.id, etiqueta: f.label, props: { 'data-status': f.id } }))} valor={filter} onCambiar={setFilter} />
           </div>
         </header>
 

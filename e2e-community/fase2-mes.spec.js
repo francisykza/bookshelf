@@ -235,10 +235,10 @@ test('una flecha para volver, favorito en la balda y páginas por día', async (
   await expect(page.locator('.port-cal__day[aria-label^="1 de"] .port-cal__pag')).toHaveText('18 p.');
   await irAlMes(page, 1);
   await expect(page.getByRole('button', { name: /^Volver/ })).toHaveCount(1);
-  await expect(page.locator('.port-computer__head h2')).toHaveText('Tu mes en libros');
+  await expect(page.locator('.port-computer .lt-modal__titulo')).toHaveText('Tu mes en libros');
   await page.getByRole('button', { name: 'Volver al calendario' }).click();
   await expect(page.locator('.mb')).toBeHidden();
-  await expect(page.locator('.port-computer__head h2')).toHaveText('Calendario');
+  await expect(page.locator('.port-computer .lt-modal__titulo')).toHaveText('Calendario');
   await page.locator('.port-cal__head').scrollIntoViewIfNeeded();
   await page.screenshot({ path: join(DIR, 'calendario-paginas.png') });
   await context.close();
@@ -256,13 +256,14 @@ test('biblioteca: un botón para cada estado y Añadir a la vista', async ({ bro
   await menu(page).click();
   await page.getByRole('button', { name: 'Mi biblioteca', exact: true }).click();
   await expect(page.locator('.plab-library')).toBeVisible();
-  const colores = await page.locator('.plab-filter').evaluateAll((l) => l.map((n) => getComputedStyle(n).backgroundColor));
-  expect(new Set(colores).size).toBe(5);
+  // Desde la 1.187 (Design System, Fase 3), los cinco en una sola fila de filtros del sistema: el elegido, en verde bosque
+  await expect(page.locator('.plab-library__filtros .lt-chip')).toHaveCount(5);
+  await expect(page.locator('.plab-library__filtros .lt-chip--activo')).toHaveCount(1);
   const add = page.getByRole('button', { name: 'Añadir libro' });
   await expect(add).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: join(DIR, `${info.project.name}-biblioteca.png`) });
-  await page.locator('.plab-filter[data-filtro="abandoned"]').click();
-  await expect(page.locator('.plab-filter[data-filtro="abandoned"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.plab-library__filtros .lt-chip[data-filtro="abandoned"]').click();
+  await expect(page.locator('.plab-library__filtros .lt-chip[data-filtro="abandoned"]')).toHaveAttribute('aria-pressed', 'true');
   await add.click();
   await expect(page.getByRole('dialog').or(page.locator('.add-book, .search-sheet')).first()).toBeVisible({ timeout: 8000 });
   await page.screenshot({ path: join(DIR, `${info.project.name}-anadir.png`) });

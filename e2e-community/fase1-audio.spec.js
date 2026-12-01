@@ -57,7 +57,7 @@ test('recorrido con audio real', async ({ browser }, info) => {
     let s = await estado(page);
     expect(s.c.musica).toBe('luz');
     expect(s.e.playing).toBe(false);
-    await page.getByRole('button', { name: 'Cerrar el edificio' }).click();
+    await page.getByRole('button', { name: 'A tu piso' }).click();
     await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 20000 });
     await page.waitForTimeout(3000);
     s = await estado(page);

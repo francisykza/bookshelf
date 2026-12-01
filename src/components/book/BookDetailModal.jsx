@@ -17,11 +17,12 @@ import { LogUndoToast, UNDO_MS } from '../panels/ReadingLogSheet';
 import { PixelChevron, PixelControl } from '../../ui/PixelIcon';
 import { RatingInput } from './Rating';
 import { Journal, useConfirmedSave } from './Annotations';
-import { NotebookShell, WaxSeal } from '../primitives';
+import { WaxSeal } from '../primitives';
 import { draftDiffers } from '../../features/reviews/opinion';
 import { useLibrary } from '../../state/useLibrary';
 import { modalRoot } from '../panels/modalRoot';
 import { PanelShell } from '../panels/PanelShell';
+import { FilterBar, ModalCabecera } from '../ui';
 
 const ReviewExport = lazy(() => import('../../features/reviews/ReviewExport').then((m) => ({ default: m.ReviewExport })));
 import { Cover, PhysicalBook } from '../shelf/BookItem';
@@ -559,15 +560,19 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
     return (
       <PanelShell onClose={onClose} label={`${book.title}, de ${book.author}`} variant="sheet">
         <div className="lit-ficha bs-literary" data-edition={visualEdition(book)}>
-          <div className="lit-cabecera">
-            <button type="button" className="lit-boton" onClick={onClose} aria-label="Volver">
-              <PixelControl name="back" />
-            </button>
-            <h2>Ficha del libro</h2>
-            <button type="button" className="lit-boton" aria-label="Más acciones" aria-haspopup="true" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>
-              <MoreHorizontal aria-hidden="true" width="20" height="20" />
-            </button>
-          </div>
+          {/* Design System, Fase 3: la cabecera verde con el título del libro, «Más acciones» y la «×» (vuelve a tu piso) */}
+          <ModalCabecera
+            className="lit-ficha__cabecera"
+            titulo={book.title}
+            claseTitulo="lt-modal__titulo--libro"
+            onCerrar={onClose}
+            etiquetaCerrar="Volver"
+            despues={
+              <button type="button" className="lt-modal__accion" aria-label="Más acciones" aria-haspopup="true" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>
+                <MoreHorizontal aria-hidden="true" width="20" height="20" />
+              </button>
+            }
+          />
           {menuOpen && (
             <div className="lit-menu">
               <button
@@ -660,13 +665,15 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
                 {exhibitNote}
               </p>
             )}
-            <div className="lit-tabs" role="tablist" aria-label="Secciones de la ficha">
-              {LIT_TABS.map((t) => (
-                <button key={t.id} type="button" role="tab" id={`${uid}-lit-${t.id}`} aria-controls={`${uid}-litp-${t.id}`} aria-selected={litTab === t.id} className="color-tab" data-tone={t.tone} onClick={() => goLit(t.id)}>
-                  {t.label}
-                </button>
-              ))}
-            </div>
+            <FilterBar
+              className="lit-secciones"
+              rol="pestanas"
+              reparto
+              etiqueta="Secciones de la ficha"
+              opciones={LIT_TABS.map((t) => ({ id: t.id, etiqueta: t.label, props: { id: `${uid}-lit-${t.id}`, 'aria-controls': `${uid}-litp-${t.id}` } }))}
+              valor={litTab}
+              onCambiar={goLit}
+            />
             {/* Las tres siguen montadas: un borrador de reseña o de nota no se pierde al cambiar de pestaña */}
             <div role="tabpanel" id={`${uid}-litp-lectura`} aria-labelledby={`${uid}-lit-lectura`} hidden={litTab !== 'lectura'} className="diary-panel">
               <Recorrido book={book} log={state.progress.readingLog} />
@@ -755,18 +762,18 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
 
   return (
     <PanelShell onClose={onClose} label={`${book.title}, de ${book.author}`} variant="sheet">
-      <NotebookShell className="book-sheet" data-page={page} data-edition={visualEdition(book)}>
-        <div className="book-sheet__bar">
-          <div className="book-sheet__tabs" role="tablist" aria-label="Páginas del libro">
-            {TABS.map((t) => (
-              <button key={t.id} type="button" role="tab" data-readers={t.id === 'readers' || undefined} aria-selected={page === t.id} onClick={() => goTo(t.id)}>
-                {t.label}
-              </button>
-            ))}
-          </div>
-          <button type="button" className="book-sheet__close" onClick={onClose} aria-label="Cerrar">
-            <X aria-hidden="true" />
-          </button>
+      {/* Design System, Fase 3: sin el cuaderno de anillas; la cabecera verde con el título y las páginas como filtros */}
+      <div className="book-sheet lt-modal--hoja" data-page={page} data-edition={visualEdition(book)}>
+        <ModalCabecera className="book-sheet__cabecera" titulo={book.title} claseTitulo="lt-modal__titulo--libro" onCerrar={onClose} />
+        <div className="lt-modal__filtros book-sheet__bar">
+          <FilterBar
+            rol="pestanas"
+            reparto
+            etiqueta="Páginas del libro"
+            opciones={TABS.map((t) => ({ id: t.id, etiqueta: t.label, props: t.id === 'readers' ? { 'data-readers': true } : undefined }))}
+            valor={page}
+            onCambiar={goTo}
+          />
         </div>
 
         <div ref={scrollRef} className="book-sheet__scroll">
@@ -986,7 +993,7 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
             </section>
           )}
         </div>
-      </NotebookShell>
+      </div>
       {shownQuote && (
         <QuoteViewer
           quote={shownQuote}

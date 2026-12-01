@@ -71,19 +71,19 @@ test('la melodía del edificio: una sola, sigue en los pisos (más baja) y se va
   await page.screenshot({ path: join(dir, 'v173-piso.png') });
 
   // De vuelta en la fachada, el volumen de antes
-  await page.getByRole('button', { name: 'Volver al portal' }).click();
+  await page.getByRole('button', { name: 'Al portal' }).click();
   await expect.poll(() => music(page).then((m) => m.inside)).toBe(false);
   expect((await music(page)).level).toBeCloseTo(portal.level, 5);
   expect((await music(page)).starts).toBe(1);
 
   // Salir: se desvanece y se detiene
-  await page.getByRole('button', { name: 'Cerrar el edificio' }).click();
+  await page.getByRole('button', { name: 'A tu piso' }).click();
   await expect.poll(() => music(page).then((m) => m.playing), { timeout: 5000 }).toBe(false);
 
   // Entrar dos veces seguidas no superpone dos reproducciones
   await openEdificio(page);
   await expect.poll(() => music(page).then((m) => m.playing), { timeout: 10000 }).toBe(true);
-  await page.getByRole('button', { name: 'Cerrar el edificio' }).click();
+  await page.getByRole('button', { name: 'A tu piso' }).click();
   await openEdificio(page);
   await page.waitForTimeout(2000);
   const twice = await music(page);

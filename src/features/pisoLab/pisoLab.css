@@ -559,7 +559,8 @@
   top: 0;
   right: 0;
   left: 0;
-  padding: calc(6px + env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+  /* Design System, Fase 2: volver a 12 px de la zona segura, como en todas las escenas */
+  padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
   justify-content: flex-start;
   background: none;
   box-shadow: none;

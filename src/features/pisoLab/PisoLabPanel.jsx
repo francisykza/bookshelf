@@ -3,6 +3,7 @@
 // historial (`panel.id`: piso; `panel.select`: 'decorar', 'actual', 'registro', 'balda:N', 'toda', 'ficha:N:libro', 'ordenador…' o 'abrir:herramienta'), así que Atrás
 // funciona. La ficha y el registro se abren encima con el interior montado: al cerrarlos sigues con el mismo encuadre.
 import { ArrowLeft } from 'lucide-react';
+import { SceneBackButton } from '../../components/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PanelShell } from '../../components/panels/PanelShell';
 import { currentBook } from '../../domain/books';
@@ -748,9 +749,10 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   return (
     <div ref={raiz} className="ed-room ed-inside plab-room">
       <div className="ed-bar plab-bar" inert={listing}>
-        <button type="button" className="px-btn" onClick={leave}>
-          <ArrowLeft aria-hidden="true" /> {view === 'decorar' || view === 'balda' ? (editable ? 'Volver al sillón' : 'Volver a la sala') : view === 'actual' ? 'Volver' : home ? 'Al edificio' : 'Al portal'}
-        </button>
+        {/* Design System, Fase 2: volver, el mismo botón que en todas las escenas */}
+        <SceneBackButton enEsquina={false} onClick={leave}>
+          {view === 'decorar' || view === 'balda' ? (editable ? 'Volver al sillón' : 'Volver a la sala') : view === 'actual' ? 'Volver' : home ? 'Al edificio' : 'Al portal'}
+        </SceneBackButton>
         {piso.propio ? (
           <h2 className="plab-title plab-title--quiet">{title}</h2>
         ) : (
@@ -981,9 +983,9 @@ function HomePiso({ onOpenLibrary, onEdificio, onOpenAccount, onOpenProfile, onL
   return (
     <div ref={raiz} className="ed-room ed-inside plab-room plab-home" data-estado={mine.state}>
       <div className="ed-bar plab-bar">
-        <button type="button" className="px-btn" onClick={onEdificio}>
-          <ArrowLeft aria-hidden="true" /> Al edificio
-        </button>
+        <SceneBackButton enEsquina={false} onClick={onEdificio}>
+          Al edificio
+        </SceneBackButton>
         <h2 className="plab-title plab-title--quiet">Tu piso</h2>
       </div>
       <div className="plab-fallback plab-gate" role="alert">

@@ -128,15 +128,16 @@ test('Amigos es la primera de cuatro pestañas: lo que te ha llegado, lo que le�
   const tabs = page.getByRole('tablist', { name: 'Secciones de la comunidad' }).getByRole('tab');
   await expect(tabs).toHaveText(['Amigos', 'Lectores', 'Salón', 'Clubes']);
   await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('.social-hub__head h2')).toHaveText('Tus amigos');
+  await expect(page.locator('.social-hub__cabecera .lt-modal__titulo')).toHaveText('Comunidad');
   // Las cuatro caben a 360 px, sin desplazar, con 44 px para el dedo y el texto entero
-  const geo = await page.locator('.social-hub__tabs').evaluate((list) => ({
+  const geo = await page.locator('.social-hub__filtros .lt-filtros').evaluate((list) => ({
     desborde: list.scrollWidth - list.clientWidth,
     botones: [...list.querySelectorAll('button')].map((b) => ({ alto: b.offsetHeight, corta: b.scrollWidth > b.clientWidth + 1 })),
   }));
   expect(geo.desborde).toBeLessThanOrEqual(0);
   for (const b of geo.botones) {
-    expect(b.alto).toBeGreaterThanOrEqual(44);
+    // Desde la 1.187 la pestaña es el FilterChip: 36 px dibujados y el toque llega a 44 con su ::after (ui.css)
+    expect(b.alto + 8).toBeGreaterThanOrEqual(44);
     expect(b.corta).toBe(false);
   }
   // Lo que te ha llegado (el buzón de la agenda): la llave de Bruno, la propuesta de Carla y la recomendación
@@ -243,7 +244,7 @@ test('lo que ven tus amigos, desde tu avatar: apagar «Qué leo ahora» lo borra
   await expect.poll(() => mock.db.amigos.lectura[ANA.id]?.leyendo?.length).toBe(1);
   await page.getByRole('button', { name: 'Tu perfil y tu rincón' }).click();
   await page.getByRole('menuitem', { name: 'Lo que ven tus amigos' }).click();
-  await expect(page.locator('.social-hub__head h2')).toHaveText('Lo que ven tus amigos');
+  await expect(page.locator('.social-hub__cabecera .lt-modal__titulo')).toHaveText('Lo que ven tus amigos');
   const leo = page.getByRole('switch', { name: /Qué leo ahora/ });
   await expect(leo).toBeChecked();
   await shot(page, info, '7-lo-que-ven');

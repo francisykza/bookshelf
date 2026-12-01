@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
@@ -9,6 +9,7 @@ import { seedPilotLibrary } from './features/pisoLab/sampleLibrary'
 import { RedDeSeguridad } from './ui/RedDeSeguridad'
 import { recargarUnaVez } from './ui/recarga'
 import { vigilarVersion } from './ui/versionNueva'
+import { esProduccion } from './domain/direcciones'
 
 // Piloto: la biblioteca de prueba se prepara antes de que la app lea el almacenamiento
 if (location.search.includes('piloto=')) {
@@ -29,10 +30,20 @@ window.addEventListener('vite:preloadError', (event) => {
 // 1.180: todo lo que se toca suena (lo que no tiene sonido propio, con el toque de madera)
 instalarToqueGlobal(() => playUiSound('toque'))
 
+// 1.185 · El escaparate del Libotown Design System (docs/DESIGN_SYSTEM.md): /?piloto=ui enseña las piezas, solo fuera de producción
+const escaparate = new URLSearchParams(location.search).get('piloto') === 'ui' && !esProduccion(location.hostname)
+const Escaparate = escaparate ? lazy(() => import('./components/ui/escaparate/Escaparate.jsx')) : null
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <RedDeSeguridad>
-      <App />
+      {Escaparate ? (
+        <Suspense fallback={null}>
+          <Escaparate />
+        </Suspense>
+      ) : (
+        <App />
+      )}
     </RedDeSeguridad>
   </StrictMode>,
 )

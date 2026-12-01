@@ -79,7 +79,7 @@ test('el casino: repartir, plantarse y ganar fichas sin apostar nada', async ({ 
   await expect(floor).toContainText('Abierto · entrar');
   await floor.click();
   const casino = hotel.getByRole('region', { name: 'El casino del sótano' });
-  await expect(casino.getByRole('img', { name: '30 fichas' })).toBeVisible();
+  await expect(casino.locator('.lt-divisa--fichas button')).toHaveAttribute('aria-label', '30 fichas');
   await expect(casino).toContainText('Semana 30/150');
   await expect(casino.locator('.cs3-dice')).toContainText('¿Repartimos?');
   await expect(casino.getByRole('list', { name: 'Tus manos de hoy' })).toContainText('Mano 1: por jugar');
@@ -99,7 +99,7 @@ test('el casino: repartir, plantarse y ganar fichas sin apostar nada', async ({ 
   // Plantarse: el crupier pide (15 + rey = 25) y se pasa
   await casino.getByRole('button', { name: 'Plantarse' }).click();
   await expect(casino.getByRole('status').last()).toContainText('Ganas la mano: +8 fichas.');
-  await expect(casino.getByRole('img', { name: '38 fichas' })).toBeVisible();
+  await expect(casino.locator('.lt-divisa--fichas button')).toHaveAttribute('aria-label', '38 fichas');
   await expect(casino.locator('.gh-21__banner')).toContainText('¡Ganas la mano!');
   await expect(casino.getByRole('list', { name: 'Cartas del crupier: 25' })).toBeVisible();
   await expect(casino.getByRole('button', { name: 'Repartir la mano 2 de 3' })).toBeVisible();
@@ -130,7 +130,7 @@ test('pedir y pasarse da 2 fichas; tras tres manos, a mañana; la «S» del asce
   await expect(casino.getByRole('status').last()).toContainText('Gana el crupier: +2 fichas.');
   await expect(casino).toContainText('Hoy ya has jugado tus tres manos');
   await expect(casino.getByRole('button', { name: /Repartir/ })).toHaveCount(0);
-  await expect(casino.getByRole('img', { name: '18 fichas' })).toBeVisible();
+  await expect(casino.locator('.lt-divisa--fichas button')).toHaveAttribute('aria-label', '18 fichas');
   await expect(casino.locator('.gh-21__banner')).toContainText('Gana la casa');
   await shot(page, info, 'v180-casino-perdida');
   // La ventanilla de la sala abre la caja (desde la 1.107, en la sala 3D: se va hasta ella con el plano; desde la 1.108,
@@ -183,7 +183,7 @@ test('la caja: el conejo arriba, cambiar fichas por ropa, el sobre y lo que falt
   expect(mock.db.casino.caja).toContain('jersey:16');
   await reveal.getByRole('button', { name: 'Volver a la caja' }).click();
   await expect(lista.getByRole('listitem').filter({ hasText: 'Vestido de lentejuelas' })).toContainText('Ya es tuyo');
-  await expect(casino.getByRole('img', { name: '130 fichas' }).first()).toBeVisible();
+  await expect(casino.locator('.lt-divisa--fichas button')).toHaveAttribute('aria-label', '130 fichas');
 
   // El sobre: se abre y enseña lo que traía (se puede cambiar más de una vez)
   const sobre = lista.getByRole('listitem').filter({ hasText: 'Sobre del casino' });
@@ -269,7 +269,7 @@ test('la mesa para dos: aceptar la invitación, jugar, esperar al amigo y llevar
   await expect(casino.locator('.cs3-dice')).toContainText('Bea lectora te espera en la mesa para dos');
   // 1.107 · El crupier solo habla de cerca; quien te espera se dice al llegar, en el aviso de la sala
   await expect(casino.locator('.cs3-aviso')).toContainText('Bea lectora te espera en la mesa para dos.');
-  await expect(casino.getByRole('img', { name: '100 garbanzos' })).toBeVisible();
+  await expect(casino.locator('.lt-divisa--garbanzos button')).toHaveAttribute('aria-label', '100 garbanzos');
   const conAmigo = casino.getByRole('button', { name: /Con un amigo/ });
   await expect(conAmigo).toContainText('1');
   await conAmigo.click();
@@ -282,8 +282,8 @@ test('la mesa para dos: aceptar la invitación, jugar, esperar al amigo y llevar
   await expect(casino.getByRole('list', { name: 'Cartas de Bea lectora: 2, boca abajo' }).getByLabel('Carta tapada')).toHaveCount(2);
   await expect(casino.locator('.gh-21__pot')).toContainText('20 fichas y 100 garbanzos');
   // Lo apostado ya está apartado (30 − 10; 100 + 20 del día − 50)
-  await expect(casino.getByRole('img', { name: '20 fichas' })).toBeVisible();
-  await expect(casino.getByRole('img', { name: '70 garbanzos' })).toBeVisible();
+  await expect(casino.locator('.lt-divisa--fichas button')).toHaveAttribute('aria-label', '20 fichas');
+  await expect(casino.locator('.lt-divisa--garbanzos button')).toHaveAttribute('aria-label', '70 garbanzos');
   await expect(casino.getByRole('list', { name: 'Tus manos de hoy' })).toContainText('Mano 1 con Bea lectora: en juego');
   await shot(page, info, 'v180-mesa-jugando');
 
@@ -300,8 +300,8 @@ test('la mesa para dos: aceptar la invitación, jugar, esperar al amigo y llevar
   await expect(casino.getByRole('status').last()).toContainText('Ganas la mano: +10 fichas. Te llevas el bote: 20 fichas y 100 garbanzos.');
   await expect(casino.getByRole('list', { name: 'Cartas de Bea lectora: 26' }).getByRole('listitem')).toHaveCount(3);
   await expect(casino.getByRole('list', { name: 'Cartas del crupier: 17' })).toBeVisible();
-  await expect(casino.getByRole('img', { name: '50 fichas' })).toBeVisible();
-  await expect(casino.getByRole('img', { name: '170 garbanzos' })).toBeVisible();
+  await expect(casino.locator('.lt-divisa--fichas button')).toHaveAttribute('aria-label', '50 fichas');
+  await expect(casino.locator('.lt-divisa--garbanzos button')).toHaveAttribute('aria-label', '170 garbanzos');
   await shot(page, info, 'v180-mesa-ganada');
 
   await casino.getByRole('button', { name: 'Volver a las mesas para dos' }).click();

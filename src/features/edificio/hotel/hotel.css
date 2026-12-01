@@ -4,13 +4,7 @@
   color: #f6ecd8;
 }
 
-.panel--edificio:has(.gh-wrap) .ed-bar {
-  background: linear-gradient(#0a0c22 60%, rgb(10 12 34 / 0));
-}
-
-.panel--edificio:has(.gh-wrap) .ed-bar__back {
-  color: #f6ecd8;
-}
+/* Design System, Fase 2: sin la franja azul marino; la barra es el HUD de la escena (edificio.css, `.ed-hud`) */
 
 /* De borde a borde, como el portal del edificio */
 .gh-wrap {
@@ -163,7 +157,7 @@
 .gh-card {
   position: absolute;
   z-index: 3;
-  top: 8px;
+  top: var(--hud-alto);
   left: 50%;
   width: min(300px, calc(100% - 24px));
   box-sizing: border-box;
@@ -559,19 +553,8 @@
 }
 
 /* ── 1.77 (maqueta de Francisco): el hotel entero, de la aguja a la limusina, por encima de una cartela crema al pie; en
-   la barra, «Al puerto» y «Directorio». El alto disponible (--gh-h) y el de la cartela (--gh-foot) los mide
+   la barra, «Al puerto» y «Directorio» (desde la Fase 2 del Design System, el HUD con sus piezas). El alto disponible (--gh-h) y el de la cartela (--gh-foot) los mide
    GranHotel.jsx; --gh-entry es hasta dónde baja la entrada en el dibujo (hotelArt.js) ── */
-.panel--edificio:has(.gh-wrap) .ed-bar__dir {
-  margin-left: auto;
-  min-height: 40px;
-  padding-inline: 14px;
-  font:
-    600 1.05rem/1 'Lora',
-    Georgia,
-    serif;
-  color: #2c1e14;
-}
-
 .gh {
   position: relative;
   height: var(--gh-h, calc(100dvh - 60px));
@@ -702,11 +685,11 @@
 .gh-dir {
   position: absolute;
   z-index: 5;
-  top: 6px;
+  top: var(--hud-alto);
   right: 8px;
   width: min(320px, calc(100% - 16px));
   box-sizing: border-box;
-  max-height: calc(100% - var(--gh-foot, 150px) - 20px);
+  max-height: calc(100% - var(--gh-foot, 150px) - var(--hud-alto) - 14px);
   overflow: auto;
   padding: 4px 10px 8px;
   border: 6px solid transparent;
@@ -1051,7 +1034,8 @@
 /* El marcador: fichas, semana y las tres manos */
 .gh-21__hud {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  /* Design System, Fase 2: las fichas y los garbanzos se fueron a sus cápsulas de arriba; aquí, la semana y las manos */
+  grid-template-columns: 1fr auto;
   align-items: center;
   gap: 10px;
   margin: 4px 0 10px;

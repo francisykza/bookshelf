@@ -115,18 +115,20 @@ test('biblioteca: filtros, orden, vistas y regreso con posición', async ({ brow
   await expect(page.getByRole('heading', { name: 'Biblioteca' })).toBeVisible();
   await expect(page.locator('.plab-library').getByRole('button', { name: /^Volver/ })).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Añadir libro' })).toBeInViewport({ ratio: 1 });
-  await expect(page.locator('.plab-filter')).toHaveCount(5);
-  for (const f of await page.locator('.plab-filter').all()) await expect(f).toBeInViewport({ ratio: 1 });
-  expect(new Set(await page.locator('.plab-filter').evaluateAll((l) => l.map((n) => getComputedStyle(n).backgroundColor))).size).toBe(5);
+  await expect(page.locator('.plab-library__filtros .lt-chip')).toHaveCount(5);
+  // Desde la 1.187, una sola fila que se desliza (antes, dos filas): el borde por el que sigue se desvanece
+  await expect(page.locator('.plab-library__filtros')).toHaveAttribute('data-sigue', /der/);
+  // Desde la 1.187 (Design System, Fase 3), filtros del sistema: uno solo elegido, en verde bosque
+  await expect(page.locator('.plab-library__filtros .lt-chip--activo')).toHaveCount(1);
   const anchos = await page.locator('.lit-libro').evaluateAll((l) => l.slice(0, 3).map((n) => n.getBoundingClientRect().width));
   expect(anchos[0]).toBeGreaterThan(100);
   await page.screenshot({ path: join(DIR, `${info.project.name}-biblioteca-dia.png`) });
   // Cada filtro cuenta lo suyo
   for (const [id, cuantos] of [['reading', 5], ['want', 5], ['read', 10], ['abandoned', 4]]) {
-    await page.locator(`.plab-filter[data-filtro="${id}"]`).click();
+    await page.locator(`.plab-library__filtros .lt-chip[data-filtro="${id}"]`).click();
     await expect(page.locator('.plab-library__count')).toContainText(String(cuantos));
   }
-  await page.locator('.plab-filter[data-filtro="all"]').click();
+  await page.locator('.plab-library__filtros .lt-chip[data-filtro="all"]').click();
   // Búsqueda
   await page.locator('.plab-library__search input').fill('prueba 07');
   await expect(page.locator('.lit-libro')).toHaveCount(1, { timeout: 4000 });
@@ -146,8 +148,8 @@ test('biblioteca: filtros, orden, vistas y regreso con posición', async ({ brow
   await page.screenshot({ path: join(DIR, `${info.project.name}-biblioteca-lista.png`) });
   await page.getByRole('button', { name: 'Ver portadas' }).click();
   // Abrir ficha y volver a la misma posición, con el mismo filtro
-  await page.locator('.plab-filter[data-filtro="read"]').click();
-  await page.locator('.plab-filter[data-filtro="all"]').click();
+  await page.locator('.plab-library__filtros .lt-chip[data-filtro="read"]').click();
+  await page.locator('.plab-library__filtros .lt-chip[data-filtro="all"]').click();
   await page.waitForTimeout(200);
   await lista(page).evaluate((n) => n.scrollTo(0, 320));
   await page.waitForTimeout(400);
@@ -181,7 +183,7 @@ for (const [n, nombre] of [[0, 'vacia'], [1, 'uno'], [5000, 'cinco-mil']]) {
       await lista(page).evaluate((b) => b.scrollTo(0, 3000));
       await page.waitForTimeout(500);
       expect(await page.locator('.lit-libro').count()).toBeLessThanOrEqual(36);
-      await page.locator('.plab-filter[data-filtro="read"]').click();
+      await page.locator('.plab-library__filtros .lt-chip[data-filtro="read"]').click();
       await page.getByRole('button', { name: 'Ver lista' }).click();
       await page.waitForTimeout(400);
       expect(await page.locator('.plab-row').count()).toBeLessThanOrEqual(40);
@@ -208,7 +210,7 @@ test('biblioteca a 320, escritorio, noche y texto al 200 %', async ({ browser },
   await noche(s.page);
   await biblioteca(s.page);
   await s.page.screenshot({ path: join(DIR, 'biblioteca-noche.png') });
-  const contrastes = await s.page.locator('.plab-filter').evaluateAll((l) => {
+  const contrastes = await s.page.locator('.plab-library__filtros .lt-chip').evaluateAll((l) => {
     const rgb = (t) => t.match(/[\d.]+/g).slice(0, 3).map(Number);
     const lum = (c) => {
       const [r, g, b] = c.map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
@@ -217,9 +219,9 @@ test('biblioteca a 320, escritorio, noche y texto al 200 %', async ({ browser },
     return l.map((n) => { const a = lum(rgb(getComputedStyle(n).color)); const b = lum(rgb(getComputedStyle(n).backgroundColor)); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); });
   });
   expect(Math.min(...contrastes)).toBeGreaterThanOrEqual(4.5);
-  await s.page.addStyleTag({ content: 'html{font-size:200%} .bs-literary, .bs-literary *{font-size:calc(1em * 1.0)} .bs-literary .color-tab, .bs-literary p{font-size:30px !important; line-height:1.4 !important}' });
+  await s.page.addStyleTag({ content: 'html{font-size:200%} .bs-literary, .bs-literary *{font-size:calc(1em * 1.0)} .bs-literary .lt-chip, .bs-literary p{font-size:30px !important; line-height:1.4 !important}' });
   await s.page.waitForTimeout(300);
-  for (const f of await s.page.locator('.plab-filter').all()) expect(await f.evaluate((n) => n.scrollWidth <= n.clientWidth + 1)).toBe(true);
+  for (const f of await s.page.locator('.plab-library__filtros .lt-chip').all()) expect(await f.evaluate((n) => n.scrollWidth <= n.clientWidth + 1)).toBe(true);
   expect(await sinDesborde(s.page.locator('.plab-library'))).toBe(true);
   await s.page.screenshot({ path: join(DIR, 'biblioteca-texto200.png') });
   await s.context.close();

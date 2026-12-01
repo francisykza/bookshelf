@@ -192,7 +192,7 @@ test('tocar a Libo es tocar a Libo, y la moneda sigue a mano junto a su pata', a
   await expect(nota(page)).toHaveCount(0);
 
   // 2 · El portal
-  await page.locator('.plab-bar > .px-btn').click();
+  await page.locator('.plab-bar > .lt-volver').click();
   const portal = page.getByRole('dialog', { name: 'El edificio del puerto' });
   await expect(portal.locator('.ed-facade')).toBeVisible({ timeout: 20000 });
   await expect(portal.locator('.ed-facade')).not.toHaveClass(/is-arriving/, { timeout: 8000 });
@@ -211,7 +211,7 @@ test('tocar a Libo es tocar a Libo, y la moneda sigue a mano junto a su pata', a
     expect(bb.x + bb.width, 'Decorar y el armario quedan fuera de la moneda').toBeLessThanOrEqual(p.saldo.x + 0.5);
   }
   await shot('4-tu-piso');
-  await page.getByRole('button', { name: 'Volver al portal' }).click();
+  await page.getByRole('button', { name: 'Al portal' }).click();
   await expect(portal.locator('.ed-facade')).toBeVisible({ timeout: 20000 });
 
   // 4 · El café, con Libo arriba

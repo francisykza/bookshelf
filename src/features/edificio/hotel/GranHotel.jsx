@@ -166,7 +166,7 @@ function HotelFacade({ onEnter, directory, onDirectory, arrive = false }) {
   return (
     <div className={is3d ? 'gh gh--3d' : 'gh'} ref={box}>
       <div className="gh-art" ref={host}>
-        <ul className="gh-zones" aria-label="Plantas del hotel">
+        <ul className="gh-zones" data-capa="etiquetas-mundo" aria-label="Plantas del hotel">
           {zones.map((z) => (
             <li key={z.id}>
               <button

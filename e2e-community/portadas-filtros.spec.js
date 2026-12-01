@@ -112,7 +112,7 @@ test('las portadas ya mostradas no vuelven a placeholders y no se piden otra vez
   await page.getByRole('button', { name: 'Menú de accesos' }).click();
   await page.getByRole('button', { name: 'Mi biblioteca', exact: true }).click();
   await expect(page.locator('.plab-library')).toBeVisible();
-  const filtro = (id) => page.locator(`.plab-filter[data-filtro="${id}"]`);
+  const filtro = (id) => page.locator(`.plab-library__filtros .lt-chip[data-filtro="${id}"]`);
   await expect(filtro('all')).toBeVisible({ timeout: 30000 });
 
   // Primera pasada: cada filtro carga lo suyo una vez

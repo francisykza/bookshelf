@@ -11,6 +11,7 @@
 // 1.118 (bloque c): los gestos cerrados (`gestos.js`) entre quienes leen a la vez y con tu amigo en la cita, y la placa
 // del sofá por pareja, sin rachas: se ve en el respaldo y, al terminar un libro leyendo juntos, se puede apuntar en ella.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Button } from '../../../components/ui';
 import { SessionReport } from '../../../components/panels/PomodoroTray';
 import { currentBook, spineColor } from '../../../domain/books';
 import { useLibrary } from '../../../state/useLibrary';
@@ -723,7 +724,7 @@ export function SalaLectura({ onStreet, timer, askPages = false, onPagesDone = (
           <div className="sl3-stage" ref={host}>
             {!ready && <PantallaCarga mensaje="Entrando en la sala de lectura…" />}
           </div>
-          <div className="sl3-tags">
+          <div className="sl3-tags" data-capa="etiquetas-mundo">
             <button type="button" className="sl3-tag" ref={(el) => (tagEls.current.sillon = el)} data-off="true" onClick={() => pick.current('sillon')}>
               {mio != null && ofrecido === mio ? 'Tu sillón' : 'Un sillón libre'}
             </button>
@@ -746,9 +747,9 @@ export function SalaLectura({ onStreet, timer, askPages = false, onPagesDone = (
             ))}
           </div>
           {ready && sentado3d == null && !enLibreria && (
-            <button type="button" className="sl3-plano" aria-expanded={plano} onClick={() => setPlano((v) => !v)}>
+            <Button variant={plano ? 'primary' : 'secondary'} size="sm" className="sl3-plano" aria-expanded={plano} onClick={() => setPlano((v) => !v)}>
               Plano
-            </button>
+            </Button>
           )}
           {plano && (
             <nav className="sl3-mapa" aria-label="Plano de la sala">
@@ -771,9 +772,9 @@ export function SalaLectura({ onStreet, timer, askPages = false, onPagesDone = (
           )}
           {arriba && (
             <div className="sl3-sit">
-              <button type="button" className="sl3-levantarse" data-atras disabled={busy} onClick={levantarCamara}>
+              <Button variant="secondary" size="sm" className="sl3-levantarse" data-atras disabled={busy} onClick={levantarCamara}>
                 {enSofa ? 'Levantarte del sofá' : 'Levantarte del sillón'}
-              </button>
+              </Button>
               <div className="sl3-sit__panel gh-21">
                 {/* Quien te saluda puede estar a tu lado, fuera de la vista: también se dice aquí (el aviso de verdad va en el panel) */}
                 {fraseGesto && (
@@ -788,9 +789,9 @@ export function SalaLectura({ onStreet, timer, askPages = false, onPagesDone = (
           )}
           {enLibreria && (
             <div className="sl3-sit sl3-lib">
-              <button type="button" className="sl3-levantarse" data-atras onClick={dejarLibreria}>
+              <Button variant="secondary" size="sm" className="sl3-levantarse" data-atras onClick={dejarLibreria}>
                 Volver
-              </button>
+              </Button>
               <div className="sl3-lib__nota" role="status">
                 {lomoElegido ? (
                   <>

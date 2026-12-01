@@ -223,7 +223,7 @@ test('un día en el café: dos clientes, el excéntrico y un habitual, de la bar
   await expect(cafe.locator('.cf3-repaso li[data-ok="false"]')).toHaveCount(0);
   await expect(cafe.locator('.cf3-repaso li').last()).toContainText('✓ Se lleva «');
   await expect(cafe.locator('.cf3-repaso li').last()).toContainText('que lo recomiendas tú');
-  await expect(cafe.locator('.cf3-monedero')).toContainText('11');
+  await expect(cafe.locator('.cf3-granos')).toContainText('11');
   await page.screenshot({ path: join(DIR, `3-servido-${tam(info)}.png`) });
   // 1.122: con el primer cliente, el cartel del primer día (los 10 tickets del nivel 1 y el del día)
   const logro = await despedir(page, cafe);
@@ -273,7 +273,7 @@ test('un día en el café: dos clientes, el excéntrico y un habitual, de la bar
   // Todo el mundo atendido
   await expect(cafe.locator('.cf3-dice')).toContainText('Hoy ya está todo el mundo atendido');
   await expect(cafe.locator('.cf3-tag--cliente')).toHaveCount(0);
-  await expect(cafe.locator('.cf3-monedero')).toContainText(String(11 + 2 + 21 + 11));
+  await expect(cafe.locator('.cf3-granos')).toContainText(String(11 + 2 + 21 + 11));
   // Los tres libros del género que pedían se los han llevado: quedan 9 en la balda
   expect(Object.values(estado.lib.libros).reduce((s, b) => s + b.balda, 0)).toBe(9);
   await expect(cafe.getByRole('button', { name: /^Tus libros: 9 en la balda/ })).toBeVisible();
@@ -301,7 +301,7 @@ test('un día en el café: dos clientes, el excéntrico y un habitual, de la bar
   }
 
   // Al volver a entrar, los atendidos siguen leyendo y nadie espera
-  await cafe.getByRole('button', { name: 'Volver al portal' }).click();
+  await cafe.getByRole('button', { name: 'Al portal' }).click();
   const cafe2 = await entrar(page, portal);
   await expect(cafe2.locator('.cf3-dice')).toContainText('Hoy ya está todo el mundo atendido');
   await expect.poll(() => page.evaluate(() => window.__cafe3d.clientes())).toBe(4);
@@ -430,7 +430,7 @@ test('libros en cajas: la bienvenida, arrastrar a la balda, la distribuidora y r
   // Vuelve a la caja, con los cinco recién llegados (y el devuelto)
   await expect(panel.getByRole('tab', { name: /^La caja/ })).toHaveAttribute('aria-selected', 'true');
   await expect(caja.locator('.cf3-lomo')).toHaveCount(6);
-  await expect(cafe.locator('.cf3-monedero')).toContainText('20');
+  await expect(cafe.locator('.cf3-granos')).toContainText('20');
   await page.waitForTimeout(300);
   await page.screenshot({ path: join(DIR, `15-caja-comprada-${tam(info)}.png`) });
   const compra = estado.llamadas.find((l) => l.rpc === 'cafe_comprar_caja').body;
@@ -440,7 +440,7 @@ test('libros en cajas: la bienvenida, arrastrar a la balda, la distribuidora y r
   await panel.getByRole('radio', { name: 'Fantasía' }).click();
   await panel.getByRole('button', { name: '3 ejemplares de «El dragón del muelle» por 9 granos' }).click();
   await expect(caja.locator('.cf3-lomo')).toHaveCount(9);
-  await expect(cafe.locator('.cf3-monedero')).toContainText('11');
+  await expect(cafe.locator('.cf3-granos')).toContainText('11');
   // Con 11 granos ya no llega a una caja de género (10 sí; 2 cajas no)
   await panel.getByRole('button', { name: 'Llenar la balda (5)' }).click();
   await expect(panel.locator('.cf3-libros__cuenta')).toHaveText('12 / 12');

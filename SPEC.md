@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.184.0 · 2026-12-01 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.187.0 · 2026-12-01 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -10004,3 +10004,110 @@ ejemplo sin que nada lo dijera; la bienvenida de Libo señalaba solo botones. Si
   biblioteca»), a 360 y 390 en Chromium y 390 en WebKit, con vídeo y capturas en `qa-report/v1184-primera-vez/`. Cambia
   `libo.spec` (los pasos nuevos; en el piso de esa prueba el libro no se ve desde el sillón y se señala el botón). El simulador
   (`mockSupabase.js`) da por vistas la pista y el aviso, como a Libo. Sin probar en móviles reales.
+
+## 185. Libotown Design System, Fase 1: los valores y las piezas (1.185.0)
+
+Francisco, 1-12-2026, con su especificación y una imagen de referencia (`docs/qa/design-system/`): «la variedad vive en el 3D; la
+consistencia, en la interfaz». Tras ver la revisión de los estilos y la maqueta, «Sí, así» a la propuesta de la Fase 1 y a las
+cinco decisiones: esquinas de píxel en escalón, terracota `#B04E38`, PuertoPixel y Lora, la divisa del sitio arriba a la derecha
+(los Libocoins junto a Libo donde está él) y versión de noche. **No cambia ninguna pantalla**: crea la base que usarán las fases
+2 (el HUD de las escenas) y 3 (diálogos y listas). Reglas para el futuro en `docs/DESIGN_SYSTEM.md`. Sin migración.
+
+- **Los valores** (`src/theme/tokens.css`, bloque nuevo): los colores de la especificación con los nombres de la especificación
+  (`--bg-cream`, `--ink-primary`, `--accent-forest`…), el borde de 2 px, las sombras duras y, para las esquinas de píxel,
+  `--edge-px` y `--drop-px-sm/md` (sombras sin desenfoque: la esquina queda en escalón sin recortar ni el contenido ni el toque);
+  las dos letras como `--font-ui-display` (PuertoPixel, que toma de Lora los signos que no tiene) y `--font-ui-body` (Lora), porque
+  `--font-display` ya es Cormorant en unos 130 sitios; los tamaños (12 mínimo, 14, 15 y 20); la escala de capas (0 a 70); las
+  zonas seguras (`--safe-*`, 12 px más el área segura); y la noche con `data-ui-theme="noche"`. Los sistemas de antes siguen.
+- **Las seis piezas** (`src/components/ui/`, clases `lt-*` en `ui.css`): `Button` (primary, secondary, accent, ghost; sm, md,
+  lg; al pulsar baja 2 px y pierde la sombra; el pequeño se toca en 44), `SceneBackButton` (crema con la flecha de píxel, arriba a
+  la izquierda, con `data-atras`), `CurrencyPill` (la cápsula con su dibujo y la cifra en PuertoPixel; al tocarla, la nota de una
+  línea de `divisas.js`), `ModalShell` (crema opaca, cabecera verde, «×» cuadrada, 90dvh, pie fijo opcional, sube en 200 ms; foco
+  dentro y de vuelta, Escape, Atrás, «×» y velo; `modalesAbiertos.js` pone `<html data-modal-abierto>` y esconde las etiquetas
+  del mundo), `FilterBar`/`FilterChip` (una fila que se desliza) y `ToastNotification` (arriba, se cierra solo en 4 s, no se
+  lleva el foco y, con un diálogo abierto, espera a que se cierre).
+- **Las divisas** (`divisas.js`): Libocoins y Plumas con los dibujos de Francisco; el grano, el del café; la estrella de la
+  reputación (con el aro de la cápsula a trazos), la ficha, el garbanzo y el sello, dibujos propios de píxel. Cifras con punto
+  de millares desde 1.000.
+- **El escaparate** `/?piloto=ui` (`src/components/ui/escaparate/`, se carga aparte desde `main.jsx` y nunca en producción):
+  todas las piezas y sus estados, de día y de noche.
+- Comprobación: Vitest nueva `src/components/ui/__tests__/ui.test.js` (9: las divisas, sus dibujos y cifras, y el registro de
+  diálogos). E2e nueva `ds-fase1` (6 pruebas: nada por debajo de 12 px, toques de 44, contraste de día y de noche, pulsado, volver
+  y la divisa en su esquina, la nota de las siete divisas, los filtros en una fila, el diálogo con foco, tabulador, Escape, Atrás,
+  «×», velo y 90dvh, el aviso que se cierra solo y espera al diálogo, y movimiento reducido), a 360 y 390 en Chromium y 390 en
+  WebKit, con vídeo y capturas en `qa-report/design-system/fase1/`. Sin probar en móviles reales.
+
+## 186. Libotown Design System, Fase 2: el HUD de las escenas (1.186.0)
+
+Francisco, 1-12-2026, «Sí, Fase 2» tras ver la Fase 1 (§185). Volver y la divisa del sitio son las mismas piezas en todas las
+escenas (`docs/DESIGN_SYSTEM.md`); fuera las franjas azul marino y oscuras. Sin migración.
+
+- **Volver** (`SceneBackButton`): en tu piso («Al edificio»), la calle («A tu piso»; antes, una cruz), el café-librería («Al
+  portal»; antes «Volver al portal»), el hotel («Al puerto») y sus salas («A la calle»: vestíbulo, sala de lectura, almacén y
+  casino), y en las visitas a pisos de otros lectores. Su caja, a 12 px de arriba y de la izquierda; el Atrás del móvil lo pulsa
+  igual que antes. La guía de Libo de la calle lo nombra («Con «A tu piso» vuelves a casa»).
+- **La barra es el HUD** (`.ed-hud` en `edificio.css`): en la calle, el hotel y sus salas y el café, sin fondo, encima de la
+  escena (capa 20) y con la escena hasta arriba. «Directorio» del hotel, un `Button` crema a la derecha de la fila. Tu piso y las
+  visitas ya flotaban: solo cambian el botón y la zona segura.
+- **La divisa del sitio, arriba a la derecha** (`CurrencyPill`): los granos en el café (Libo, con sus Libocoins, justo debajo, y
+  «+N» al ganar, bajo la cápsula); las fichas y los garbanzos en el casino (grupo nuevo `.lt-divisas`; ya no se repiten en el
+  marcador de abajo, que se queda con la semana y las manos); los Libocoins en el almacén. En tu piso, la calle y el hotel, los
+  Libocoins siguen con Libo.
+- **Lo que cada sala ancla arriba, debajo de la fila** (token nuevo `--hud-alto`: 12 px + 52): el plano y «Levantarse» del casino
+  y de la sala de lectura (ahora a la izquierda, bajo volver), el marcador de la mesa, la ruleta, las chisteras y la vitrina, el
+  aviso de la sala, los avisos del almacén, la tarjeta y el directorio del hotel, y el marcador del café.
+- **Etiquetas del mundo** marcadas con `data-capa="etiquetas-mundo"`: los letreros de la fachada, las plantas del hotel y los de
+  café, vestíbulo, sala, almacén y casino. Se esconderán con los diálogos de la Fase 3; el atributo no cambia su capa.
+- **Piezas**: la cifra con punto de millares sin el hueco de PuertoPixel («6.313»); con la nota abierta, Escape la cierra solo a
+  ella (antes sacaba de la sala); volver empieza la fila sin margen, a 12 px justos, y en una barra que no flota no la hace más
+  alta.
+- **La guía de Libo** señala lo nuevo: «Al edificio» de tu piso (`.plab-bar > .lt-volver`) y los granos del café (`.cf3-granos`).
+- Comprobación: e2e nueva `ds-fase2` (5 pruebas a 360 y 390 en Chromium y 390 en WebKit: 15 pasan) con la posición y los 44 px de
+  volver, las cápsulas a 12 px, nada encima de ellas, la barra sin fondo, lo de cada sala debajo de la fila, las etiquetas
+  marcadas, la nota con Escape y volver a donde dice. Las e2e de antes, al día con los nombres nuevos (unos 30 archivos). Capturas y vídeos en
+  `qa-report/design-system/fase2/`. Sin probar en móviles reales.
+
+## 187. Libotown Design System, Fase 3: diálogos y listas con las piezas (1.187.0)
+
+Francisco, 1-12-2026, «Sí, así» a la maqueta dibujada sobre la app a 390 px (`qa-report/design-system/fase3/`). Mi Escritorio, la
+Biblioteca, la Ficha del libro, Comunidad y el regalo y la nota de la visita, con la cabecera de `ModalShell`, `FilterBar` y
+`Button` (`docs/DESIGN_SYSTEM.md`). Sin migración ni servidor.
+
+- **Pieza nueva, `ModalCabecera`** (en `ModalShell.jsx`; `ModalShell` la usa): la cabecera verde sola, con el título en PuertoPixel
+  y la «×» cuadrada de 44 px, para las pantallas que ya llevan su Atrás, Escape y navegación (`PanelShell`, la hoja de la visita):
+  el mismo aspecto sin apuntar el Atrás dos veces. `antes` (un avatar, una flecha) va a la izquierda del título, `despues` (Libo,
+  «Más acciones») entre el título y la «×»; `claseTitulo="lt-modal__titulo--libro"` deja el título en dos líneas como mucho.
+  Clases de apoyo en `ui.css`: `.lt-modal__accion` (el botón cuadrado crema de la cabecera) y `.lt-modal__filtros` (la franja de
+  filtros bajo la cabecera).
+- **`FilterBar` con `rol`**: 'filtros' (botones con `aria-pressed`, como hasta ahora), 'pestanas' (`tablist`/`tab`/`aria-selected`)
+  o 'radio' (`radiogroup`/`radio`/`aria-checked`); en las dos últimas, las flechas pasan a la de al lado y la eligen. Cada opción
+  acepta `props` (un id, `aria-controls`, un `data-`). **`reparto`**: para pestañas cortas, menos relleno y a lo ancho, para que
+  quepan todas sin desplazar (las cuatro de Comunidad, a 360 px, como pide la regla de la 1.62). **Cuando la fila sigue fuera de
+  la vista, ese borde se desvanece** (`data-sigue`), sobre madera, papel o crema: se ve que hay más sin cortar ningún nombre.
+- **Comunidad**: cabecera verde «Comunidad» con tu retrato, Libo y la «×» (las hojas tuyas, con su nombre: «Tu perfil lector»,
+  «Lo que ven tus amigos»); fuera la franja oscura y «Entre lectores». Amigos / Lectores / Salón / Clubes, como pestañas del
+  sistema. El papel es el crema del sistema con su borde y su sombra dura, sin el envoltorio de cuaderno; los botones (Visitar
+  piso, Seguir, Guardar…), con el aspecto de `Button` (Lora, el principal en verde bosque). El rincón de un lector, con la misma
+  cabecera.
+- **La ficha del libro**: deja el cuaderno de anillas. En la biblioteca (`book-sheet`), hoja crema con la cabecera verde y el
+  título del libro (que sigue también en la página), y Ficha / Diario / Lectores como pestañas. En tu piso (`lit-ficha`), la
+  misma cabecera con «Más acciones» y la «×» «Volver», y Mi lectura / Reseña / Notas como pestañas.
+- **La Biblioteca sigue siendo escena**: en la estantería de madera, «A tu piso» (`SceneBackButton`; antes «Volver al rincón») y los
+  cinco filtros en una sola fila (`rol="radio"`; antes, telas con icono); las herramientas, el botón cuadrado. En la estantería de
+  tu piso, cabecera verde «Biblioteca» y los cinco filtros en una fila (antes, dos filas de colores).
+- **El ordenador sigue siendo escena**: «Salir» pasa a «A tu piso» y cada app abre con la cabecera verde (la ventana, cuadrada y
+  crema). En el de tu piso, «Mi escritorio» y cada app con la misma cabecera, ← «Volver al escritorio» y la «×» «Salir del
+  ordenador».
+- **El regalo y la nota de la visita**: la hoja desde abajo, crema, con la cabecera del sistema (sin el papel punteado ni el
+  marco); «Escribir» / «Dibujar» como pestañas; «Envolverlo y dejárselo», «Pegarla en su tablón» y «Pegarlo en su tablón», el
+  `Button` grande del sistema. Escape cierra solo la nota.
+- **«Plano» y «Levantarse»** del casino y de la sala de lectura (y «Volver a la sala», «Volver»): `Button` pequeño; el plano
+  abierto, en verde bosque. Sus hojas (`casino3d.css`, `sala3d.css`) solo los colocan.
+- **El Atrás del móvil cierra solo lo último abierto**: la ficha de tu piso y queda la estantería; la nota y queda la visita.
+- Estilos de la fase en `src/styles/ds-fase3.css` (la última de `index.css`): solo quitan la piel de antes y colocan las piezas,
+  con los tokens. Lo que se carga con su pantalla (las hojas de la visita) se pisa con `.ed-visita3d` delante.
+- Comprobación: e2e nueva `ds-fase3` (4 pruebas a 360 y 390 en Chromium y 390 en WebKit) con la cabecera (verde bosque, PuertoPixel,
+  «×» de 44 px), las filas de filtros (una línea, nada cortado, las pestañas sin desplazar y el borde que sigue, desvanecido), los
+  roles y las flechas, «Más acciones», el Atrás que cierra solo lo último, los botones del sistema y Escape en la nota; `ds-fase2`
+  comprueba además el «Plano» del casino y de la sala. Las e2e de antes, al día con los nombres nuevos. Capturas y vídeos en
+  `qa-report/design-system/fase3/`. Sin probar en móviles reales.

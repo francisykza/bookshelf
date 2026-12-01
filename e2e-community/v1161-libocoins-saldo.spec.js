@@ -105,7 +105,7 @@ test('el saldo junto a Libo en tu piso, el portal, tu piso del edificio y el caf
   // 3 · Lo ganado en otro sitio llega al cambiar de escena (el servidor manda): en el portal ya dice 75
   mock.db.piso_cuentas[ANA.id].tickets = 75;
   await page.waitForTimeout(10500);
-  await page.locator('.plab-bar > .px-btn').click();
+  await page.locator('.plab-bar > .lt-volver').click();
   const portal = page.getByRole('dialog', { name: 'El edificio del puerto' });
   await expect(portal.locator('.ed-facade')).toBeVisible({ timeout: 20000 });
   await expect(portal.locator('.ed-facade')).not.toHaveClass(/is-arriving/, { timeout: 8000 });
@@ -128,7 +128,7 @@ test('el saldo junto a Libo en tu piso, el portal, tu piso del edificio y el caf
   await expect(moneda(page)).toHaveCount(0);
   await page.getByRole('button', { name: 'Al piso' }).click();
   await expect(moneda(page)).toBeVisible();
-  await page.getByRole('button', { name: 'Volver al portal' }).click();
+  await page.getByRole('button', { name: 'Al portal' }).click();
   await expect(portal.locator('.ed-facade')).toBeVisible({ timeout: 20000 });
 
   // 5 · El café, arriba junto a Libo, sin tapar el marcador ni los granos
@@ -137,7 +137,7 @@ test('el saldo junto a Libo en tu piso, el portal, tu piso del edificio y el caf
   await expect(cafe.locator('.cf3[data-ready="true"]')).toBeVisible({ timeout: 25000 });
   await expect(moneda(page)).toBeVisible();
   await page.waitForTimeout(800);
-  await sinTapar(page, ['.cf3-placa', '.cf3-monedero', '.cf3-hud__der button', '.cf3-franja', '.ed-bar__back']);
+  await sinTapar(page, ['.cf3-placa', '.cf3-granos', '.cf3-hud__der button', '.cf3-franja', '.ed-bar__back']);
   await shot(page, info, '5-cafe');
   await moneda(page).click();
   await expect(nota(page)).toBeVisible();

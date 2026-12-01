@@ -139,7 +139,7 @@ test('vídeo 1: biblioteca, ficha, pestañas y regreso', async ({ browser }, inf
   await biblioteca(page);
   await page.waitForTimeout(3200);
   for (const f of ['reading', 'want', 'read', 'abandoned', 'all']) {
-    await page.locator(`.plab-filter[data-filtro="${f}"]`).click();
+    await page.locator(`.plab-library__filtros .lt-chip[data-filtro="${f}"]`).click();
     await page.waitForTimeout(1500);
   }
   await page.getByRole('button', { name: 'Filtros y orden' }).click();

@@ -8,6 +8,7 @@ import { NotebookShell } from '../../../components/primitives';
 import { ReaderAvatar } from '../../../components/avatars/ReaderAvatar';
 import { AVATARS } from '../../../domain/avatars';
 import { PanelShell } from '../../../components/panels/PanelShell';
+import { FilterBar, ModalCabecera } from '../../../components/ui';
 import { ALIAS_MAX, aliasError } from '../../reviews/opinion';
 import { useCommunity } from '../hooks/useCommunity';
 import { fetchMyBlocks, unblockUser } from '../services/community';
@@ -354,20 +355,16 @@ export function SocialHub({ onClose, initialTab = 'lectores', timer = null, open
   return (
     <PanelShell onClose={onClose} label="Comunidad" variant="social">
       <NotebookShell className="social-hub social-notebook comunidad-px" data-tab={tab}>
-        <div className="social-hub__head">
-          <OwnMenu onOpen={(id) => go(id, true)} />
-          <h2>{current.title}</h2>
-          {socio && <Libo lugar="comunidad" capitulo="comunidad" espera=".social-hub__tabs" variante="cabecera" />}
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Cerrar">
-            ×
-          </button>
-        </div>
-        <div className="social-hub__tabs" role="tablist" aria-label="Secciones de la comunidad">
-          {TABS.map((t) => (
-            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => go(t.id)}>
-              {t.label}
-            </button>
-          ))}
+        {/* Design System, Fase 3: la cabecera verde del sistema (tu retrato, «Comunidad», Libo y la «×») y las pestañas como filtros */}
+        <ModalCabecera
+          className="social-hub__cabecera"
+          titulo={own ? current.title : 'Comunidad'}
+          onCerrar={onClose}
+          antes={<OwnMenu onOpen={(id) => go(id, true)} />}
+          despues={socio ? <Libo lugar="comunidad" capitulo="comunidad" espera=".social-hub__filtros" variante="cabecera" /> : null}
+        />
+        <div className="lt-modal__filtros social-hub__filtros">
+          <FilterBar rol="pestanas" reparto etiqueta="Secciones de la comunidad" opciones={TABS.map((t) => ({ id: t.id, etiqueta: t.label }))} valor={own ? null : tab} onCambiar={(id) => go(id)} />
         </div>
         {own && (
           <p className="social-own__crumb">

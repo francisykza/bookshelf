@@ -211,10 +211,10 @@ test('búsqueda y filtros sobre toda la colección; la ficha devuelve a la misma
   await expect(page.locator('.library [data-book-id="syn-1499"]')).toBeVisible();
   await page.locator('#shelf-search-input').fill('');
   // Filtro: la cantidad de la balda es la real
-  await page.locator('.lib-cloth[data-status="read"]').click();
+  await page.locator('.lib-filtros .lt-chip[data-status="read"]').click();
   const reads = syntheticBooks(1500).filter((b) => b.status === 'read').length;
   await expect(page.locator('.shelf-row[data-row="read"] .shelf-row__count')).toHaveText(`· ${reads}`);
-  await page.locator('.lib-cloth[data-status="all"]').click();
+  await page.locator('.lib-filtros .lt-chip[data-status="all"]').click();
   // Posición: bajar, abrir una ficha y volver
   await page.evaluate(() => (document.querySelector('.library__shelves').scrollTop = 9000));
   await frames(page);

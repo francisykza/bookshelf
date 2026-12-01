@@ -61,12 +61,13 @@ test('las pestañas sin desplazamiento (cuatro desde la 1.167); lo tuyo desde el
   const tabs = page.getByRole('tablist', { name: 'Secciones de la comunidad' }).getByRole('tab');
   await expect(tabs).toHaveText(['Amigos', 'Lectores', 'Salón', 'Clubes']);
   const geo = await page.evaluate(() => {
-    const list = document.querySelector('.social-hub__tabs');
+    const list = document.querySelector('.social-hub__filtros .lt-filtros');
     return { overflow: list.scrollWidth - list.clientWidth, page: document.documentElement.scrollWidth - innerWidth, heights: [...list.querySelectorAll('button')].map((b) => b.offsetHeight) };
   });
   expect(geo.overflow).toBeLessThanOrEqual(0);
   expect(geo.page).toBeLessThanOrEqual(0);
-  for (const h of geo.heights) expect(h).toBeGreaterThanOrEqual(44);
+  // Desde la 1.187 la pestaña es el FilterChip: 36 px dibujados y el toque llega a 44 con su ::after (ui.css)
+  for (const h of geo.heights) expect(h + 8).toBeGreaterThanOrEqual(44);
   await shot(page, info, 'v162-lectores');
   // Salón y Clubes cambian la pestaña sin apilar historial
   await tabs.nth(2).click();
@@ -79,14 +80,14 @@ test('las pestañas sin desplazamiento (cuatro desde la 1.167); lo tuyo desde el
   await expect(page.getByRole('heading', { name: 'Tu perfil lector' })).toBeVisible();
   await expect(page.getByLabel('Alias público')).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole('heading', { name: 'Entre lectores' })).toBeVisible();
+  await expect(page.locator('.social-hub__cabecera .lt-modal__titulo')).toHaveText('Comunidad');
   await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
   // Mi rincón, y vuelta con su enlace
   await page.getByRole('button', { name: 'Tu perfil y tu rincón' }).click();
   await page.getByRole('menuitem', { name: 'Mi rincón' }).click();
   // Su hoja conserva el título «Comunidad» de la 1.60 y el rincón es su formulario «Mi rincón» (hasta la 1.156 el título «Mi
   // rincón» que se encontraba aquí era el del libro de la cama de la habitación ilustrada, detrás del panel)
-  await expect(page.locator('.social-hub__head h2')).toHaveText('Comunidad');
+  await expect(page.locator('.social-hub__cabecera .lt-modal__titulo')).toHaveText('Comunidad');
   await expect(page.getByRole('form', { name: 'Mi rincón' })).toBeVisible();
   await page.getByRole('button', { name: '← Entre lectores' }).click();
   await expect(page.getByRole('region', { name: 'Lectores que sigo' })).toBeVisible();

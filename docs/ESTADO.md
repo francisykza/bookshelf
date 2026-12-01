@@ -6,6 +6,23 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.187.0, Libotown Design System, Fase 3: diálogos y listas** (SPEC §187; aprobada el 1-12-2026, «Sí, la apruebo», y **publicada** ese día, «Sí, publicar», junto con la
+  1.185 y la 1.186, en la rama y en `main`; sin migración): Comunidad, la Ficha del libro, la Biblioteca, el
+  ordenador y el regalo y la nota de la visita con la cabecera verde (`ModalCabecera`), las filas de filtros (`FilterBar` con
+  `rol` y `reparto`) y los botones del sistema; «Plano» y «Levantarse» del casino y la sala, `Button`. Estilos en
+  `src/styles/ds-fase3.css`. Evidencias en `qa-report/design-system/fase3/`.
+
+- **1.186.0, Libotown Design System, Fase 2: el HUD de las escenas** (SPEC §186; **publicada** el 1-12-2026 con la 1.187, «Sí,
+  publicar»; sin migración): volver (`SceneBackButton`) en tu piso, la calle, el café, el
+  hotel y sus salas y las visitas; los granos, las fichas y los garbanzos y los Libocoins en su cápsula arriba a la derecha; fuera
+  las franjas azul marino y oscuras; lo de cada sala, debajo de la fila (`--hud-alto`). Evidencias en
+  `qa-report/design-system/fase2/`.
+
+- **1.185.0, Libotown Design System, Fase 1** (SPEC §185, `docs/DESIGN_SYSTEM.md`; **publicada** el 1-12-2026 con la 1.187, «Sí,
+  publicar»; sin migración): los tokens nuevos en `src/theme/tokens.css` y las seis piezas en
+  `src/components/ui/` (`Button`, `SceneBackButton`, `CurrencyPill`, `ModalShell`, `FilterBar`/`FilterChip`,
+  `ToastNotification`), con el escaparate `/?piloto=ui`. No cambia ninguna pantalla. Evidencias en `qa-report/design-system/fase1/`.
+
 - **1.184.0, la primera vez en tu piso** (SPEC §184; **publicada** el 1-12-2026, «Sí, publicar», en la rama y en `main`;
   sin migración ni cambios de servidor): la habitación de estreno trae un escritorio con el ordenador y el tablón; Libo enseña la
   habitación en cuatro sitios (el libro en la mesa, el ordenador y el tablón, la estantería con la cámara y «Al edificio»);
@@ -520,7 +537,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
     personaje fijo** en tu piso; Celestino solo se asoma por el borde izquierdo cuando tiene algo que decir.
 - **Encargos de Francisco del 30-11-2026 «para más tarde»** (llegaron mientras se arreglaban las monedas que tapan a Libo; sin
   empezar, cada uno con plan o propuesta antes de hacerlo):
-  1. **En marcha: propuesta en `docs/qa/app-intuitiva.md`; bloque 1 (amigos) hecho y publicado en la 1.183.0; bloque 2 (la primera vez en tu piso) hecho y publicado en la 1.184.0; siguen el 3 al 5.** **La app, más intuitiva de punta a punta**: «Necesito que la experiencia de la aplicación sea más intuitiva desde añadir
+  1. **Aparcado (1-12-2026, antes va el Libotown Design System): propuesta en `docs/qa/app-intuitiva.md`; bloque 1 (amigos) hecho y publicado en la 1.183.0; bloque 2 (la primera vez en tu piso) hecho y publicado en la 1.184.0; quedan el 3 al 5.** **La app, más intuitiva de punta a punta**: «Necesito que la experiencia de la aplicación sea más intuitiva desde añadir
      amigos a utilizar las distintas herramientas que ofrece la app». Primero, un repaso de los recorridos (añadir un amigo, la
      llave, el telefonillo, Comunidad, el ordenador, el café, el almacén…) con lo que confunde en cada uno, y proponerle qué
      cambiar por orden.
@@ -829,6 +846,63 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-01 · 1.187.0, Libotown Design System, Fase 3 (Claude, sin commit)
+
+- Francisco, «Sí, sigue a la 3» y, tras la maqueta dibujada sobre la app a 390 px, «Sí, así» (decisiones anotadas en `CLAUDE.md`).
+  Hecho (SPEC §187): pieza nueva `ModalCabecera` (la cabecera de `ModalShell` sola, para lo que ya lleva su Atrás: `PanelShell` y
+  la hoja de la visita); `FilterBar` con `rol` ('filtros', 'pestanas', 'radio'; flechas), `props` por opción y `reparto`;
+  Comunidad (cabecera «Comunidad», fuera la franja oscura y «Entre lectores»), las dos fichas del libro sin el cuaderno de anillas,
+  la estantería de madera («A tu piso» y una fila de filtros) y la de tu piso, los dos ordenadores, el regalo y la nota de la
+  visita, y «Plano»/«Levantarse» del casino y la sala como `Button`.
+- **Añadido al verlo en las pruebas** (para que lo confirme): las cuatro pestañas de Comunidad no cabían a 360 px (la regla de la
+  1.62 lo pide): `reparto` aprieta el relleno y caben. Los cinco filtros de la biblioteca no caben en una fila a 390 (antes iban en
+  dos): la fila se desliza y **el borde por el que sigue se desvanece** (`data-sigue`), para que se vea que hay «Abandonados».
+- **Pruebas**: e2e nueva `ds-fase3` (4 × 360, 390 y WebKit: 12 pasan) y `ds-fase2` con el «Plano» (15 pasan). E2e de antes al
+  día (`fase3`, `fase2-mes`, `acabado-v4`, `portadas-filtros`, `libo-edificio`, `v1165`, `v1167`, `v162`, `v148`, `v159`,
+  `v128`, `pixel-v3`): pasan a 360 y 390 salvo lo que ya fallaba: `v162` «Visitar/Ver el rincón…» (retirado en la 1.162) y, en
+  `e2e/`, el formulario de lectura (`v148` «Registrarás 10 páginas», `v128` «✓ Guardado», `v159` «Porcentaje»; no se ha tocado).
+  Vitest: `libo` bien salvo `loDeHoy` (la fecha, ya anotado). Build bien; oxlint, solo lo de `src/vendor/pixelfx`. Sin probar en
+  móviles reales.
+- **Aprobada** (Francisco, 1-12-2026, «Sí, la apruebo», tras ver las láminas y los vídeos): con el reparto de las pestañas y el borde que se desvanece. Borrada la maqueta temporal (`ds-fase3-maqueta.spec.js`). Las hojas viejas (`notebook*.css`,
+  `social-16x.css`, las telas de la biblioteca) siguen cargadas pero ya no pintan estas pantallas.
+- **Publicado** (Francisco, «Sí, publicar», 1-12-2026): las Fases 1, 2 y 3 en un solo commit (1.185.0 a 1.187.0), en la rama y en `main`.
+
+### 2026-12-01 · 1.186.0, Libotown Design System, Fase 2 (Claude, sin commit)
+
+- Francisco, «Sí, Fase 2» a lo enseñado de la Fase 1. Hecho el HUD de las escenas (SPEC §186; `docs/DESIGN_SYSTEM.md`, regla 9 y
+  `--hud-alto`): volver en las ocho escenas y las visitas, las cápsulas de granos, fichas y garbanzos y Libocoins, sin franjas, lo
+  de cada sala debajo de la fila y las etiquetas del mundo marcadas. Nombres nuevos: «A tu piso» en la calle (antes, una cruz) y
+  «Al portal» en el café (antes «Volver al portal»).
+- **Arreglos por el camino**: la nota de la cápsula, con Escape, sacaba del almacén (las salas escuchan Escape en el documento):
+  ahora lo atiende antes que nadie; la guía de Libo señalaba «Al edificio» y los granos por sus clases viejas (`libo.js`).
+- **Pruebas**: e2e nueva `ds-fase2` (5 × 360, 390 y WebKit: 15 pasan) y `ds-fase1` otra vez (18 pasan). Unos 30 e2e de antes al
+  día con los nombres nuevos; a 390 pasan `libo-edificio` (también en WebKit), `libo-atras-salas`, `v1161-libocoins-saldo`,
+  `v180-casino`, `v1107`, `v1109`, `v1155`, los del café (`v1119`, `v1121`, `v1128`, `v1141`, `v1142`), `v1164`, `calle3d` y otros.
+  **Fallan también en la 1.184 limpia** (comprobado en una copia aparte, ya borrada): `v171-vecinos` «en tu piso: el buzón…»
+  (`screenOfItem(1)` da null) y las dos de `visita-directa` que entran por Comunidad (ahora abre «Tus amigos», 1.183). Vitest:
+  `ui` y `libo` bien; fallan `loDeHoy` (la fecha) y `cafe-libreria.rls` (desde la 1.142), ya anotados, y `sala-lectura.rls` y
+  `sala-parejas.rls`, que no toca esta versión. Build bien; oxlint sin nada nuevo. Sin probar en móviles reales.
+- **Para decidir**: «Plano» y «Levantarse» del casino y de la sala de lectura siguen con su estilo propio (ahora a la izquierda,
+  bajo volver); pasarlos a `Button` aquí o en la Fase 3.
+- **Sin commit**: las Fases 1 y 2.
+
+### 2026-12-01 · 1.185.0, Libotown Design System, Fase 1 (Claude, sin commit)
+
+- Francisco, «Sí, así» a la propuesta de la Fase 1 y a las cinco decisiones (esquinas de píxel, terracota `#B04E38`, PuertoPixel y
+  Lora, la divisa del sitio y la noche; anotadas en `CLAUDE.md`). Hechos los tokens, las seis piezas, el escaparate `/?piloto=ui`,
+  `docs/DESIGN_SYSTEM.md` y SPEC §185. Vitest `ui.test.js` (9) y e2e `ds-fase1` (6 × 360, 390 y WebKit: 18 pasan); build y
+  oxlint limpios. Evidencias en `qa-report/design-system/fase1/`.
+- **Interpretación mía, para que la confirme**: «el aviso no pisa un diálogo activo» = con un diálogo abierto, el aviso espera a
+  que se cierre y entonces sale con su tiempo entero.
+- **Sin commit**: todo lo de la Fase 1 más los documentos de la revisión (entrada de abajo). Sigue la Fase 2 (el HUD de las
+  escenas) solo con su visto bueno a lo enseñado.
+
+### 2026-12-01 · Libotown Design System: revisión y propuesta de la Fase 1 (Claude, sin cambios en la app)
+
+- Francisco aparca los bloques 3 a 5 de la app intuitiva y pide un sistema de diseño común (especificación e imagen en
+  `docs/qa/design-system/`; resumen y lo que hay hoy en su `README.md`). Revisado el estado de los estilos y propuesta de la Fase
+  1 con maqueta en el chat; espera su visto bueno. Sin commit: `CLAUDE.md`, `docs/ESTADO.md` y `docs/qa/design-system/`.
 
 ### 2026-12-01 · 1.184.0, la primera vez en tu piso (Claude, publicada)
 

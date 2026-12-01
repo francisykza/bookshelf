@@ -2,7 +2,7 @@
 // puertas de tu edificio (el servidor te reparte al azar la primera vez), tu buzón con lo que te dejan tus vecinos, tu
 // piso (se decora y se guarda solo) y el de cada vecino (se mira, se firma su libro y se le regala). Hace falta la
 // comunidad activada. Se carga bajo demanda: nada de esto pesa en la habitación.
-import { ArrowLeft, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { ReaderAvatar } from '../../components/avatars/ReaderAvatar';
 import { PanelShell } from '../../components/panels/PanelShell';
@@ -32,6 +32,7 @@ import { mensajeLlegada } from './llegada';
 import { Libo } from '../libo/LiboRincon';
 import { useAtras } from '../../hooks/useAtras';
 import { Telefonillo } from './Telefonillo';
+import { Button, SceneBackButton } from '../../components/ui';
 // La visita en primera persona trae Three.js: solo se descarga si se entra
 const VisitaPiso = lazy(() => import('../pisoLab/VisitaPiso'));
 const VisitaCafe = lazy(() => import('./cafe/VisitaCafe'));
@@ -707,25 +708,29 @@ export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde
     else if (!pisoId) libo = { lugar: 'edificio', capitulo: 'edificio', espera: '.ed-facade:not(.is-arriving) .ed-window--mine', respiro: 900 };
   }
 
+  // Design System, Fase 2: en la calle, el hotel (y sus salas) y el café, la barra es el HUD: sin fondo, encima de la escena, con
+  // volver a la izquierda y lo demás a la derecha, a 12 px de la zona segura (edificio.css, «El HUD de las escenas»)
+  const hud = !error && Boolean(data) && (inHotel || inShop || !pisoId);
   return (
     <PanelShell onClose={onClose} label={inHotel ? 'El Gran Hotel del Puerto' : inShop ? (cafeVisita ? `${cafeVisita.cafe}, el café de ${cafeVisita.alias}` : 'El café-librería del bajo') : pisoId && open ? (mine ? 'Tu piso' : `Piso de ${open.alias}`) : 'El edificio del puerto'} variant="edificio">
-      <div className="ed-bar">
+      <div className={hud ? 'ed-bar ed-hud' : 'ed-bar'}>
+        {/* Design System, Fase 2 (docs/DESIGN_SYSTEM.md): volver, siempre el mismo botón arriba a la izquierda. En la calle
+            (el portal) vuelve a tu piso; antes era una cruz */}
         {pisoId ? (
-          <button type="button" className="ed-bar__back" onClick={dressing ? () => setCloseDressing((n) => n + 1) : directo ? onClose : inHotel && hotelRoom ? () => setHotelRoom(null) : inShop && cafeVisita ? () => setCafeVisita(null) : onClose}>
-            <ArrowLeft aria-hidden="true" />
-            {dressing ? 'Al piso' : directo ? (deLibo ? 'A tu piso' : 'Al ordenador') : inHotel ? (hotelRoom ? 'A la calle' : 'Al puerto') : inShop && cafeVisita ? 'A tu café' : 'Volver al portal'}
-          </button>
+          <SceneBackButton enEsquina={false} className="ed-bar__back" onClick={dressing ? () => setCloseDressing((n) => n + 1) : directo ? onClose : inHotel && hotelRoom ? () => setHotelRoom(null) : inShop && cafeVisita ? () => setCafeVisita(null) : onClose}>
+            {dressing ? 'Al piso' : directo ? (deLibo ? 'A tu piso' : 'Al ordenador') : inHotel ? (hotelRoom ? 'A la calle' : 'Al puerto') : inShop && cafeVisita ? 'A tu café' : 'Al portal'}
+          </SceneBackButton>
         ) : (
-          <button type="button" className="ed-bar__close" onClick={onClose} aria-label="Cerrar el edificio">
-            <X aria-hidden="true" />
-          </button>
+          <SceneBackButton enEsquina={false} className="ed-bar__close" onClick={onClose}>
+            A tu piso
+          </SceneBackButton>
         )}
         {dressing && <p className="ed-bar__title">Armario</p>}
         {/* En la fachada del hotel, el Directorio de las plantas (1.77) */}
         {inHotel && !hotelRoom && (
-          <button type="button" className="px-btn ed-bar__dir" aria-expanded={hotelDir} onClick={() => setHotelDir((d) => !d)}>
+          <Button variant="secondary" className="ed-bar__dir" aria-expanded={hotelDir} onClick={() => setHotelDir((d) => !d)}>
             Directorio
-          </button>
+          </Button>
         )}
         {startPending && !choosing && (
           <button type="button" className="px-btn ed-bar__start" onClick={() => setChoosing(true)}>

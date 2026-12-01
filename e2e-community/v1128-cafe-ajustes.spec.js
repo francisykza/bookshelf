@@ -117,7 +117,7 @@ const choques = (page) =>
     const centro = { left: cx - 24, right: cx + 24, top: cy - 24, bottom: cy + 24 };
     const corta = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
     const out = [];
-    for (const sel of ['.cf3-comanda', '.cf3-placa', '.cf3-monedero', '.cf3-hud__der', '.cf3-franja--atender', '.ed-bar__back']) {
+    for (const sel of ['.cf3-comanda', '.cf3-placa', '.cf3-granos', '.cf3-hud__der', '.cf3-franja--atender', '.ed-bar__back']) {
       for (const el of document.querySelectorAll(sel)) {
         const b = el.getBoundingClientRect();
         if (!b.width) continue;

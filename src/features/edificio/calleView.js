@@ -146,6 +146,8 @@ export function mountCalleView(container, opts) {
 
   const list = document.createElement('ul');
   list.className = 'ed-facade__flats';
+  // Design System, Fase 2: los letreros de la fachada son etiquetas del mundo (se esconden con un diálogo abierto, ui.css)
+  list.dataset.capa = 'etiquetas-mundo';
   // De arriba abajo, como se lee un edificio (y como se recorren con el tabulador); 1.152: de 3 a 5 plantas
   for (const puerta of puertasDe(plantas)) {
     const f = FLATS.find((x) => x.puerta === puerta);

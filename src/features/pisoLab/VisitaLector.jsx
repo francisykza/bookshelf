@@ -1,7 +1,8 @@
 // «Visitar» desde la Comunidad: abre directamente el piso actual del lector elegido, sin escenas intermedias. Es la misma visita
 // en primera persona que la del edificio (`VisitaPiso`), con una barra para volver al origen y llegar a su perfil. Qué piso se
 // puede ver lo decide el servidor (`piso_visita`): si no se puede, se dice sin inventar nada.
-import { ArrowLeft, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
+import { SceneBackButton } from '../../components/ui';
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { ReaderAvatar } from '../../components/avatars/ReaderAvatar';
 import { PanelShell } from '../../components/panels/PanelShell';
@@ -82,10 +83,9 @@ export default function VisitaLector({ userId, from = null, onBack, onProfile })
         {/* 1.165.1: la misma franja fina que en el edificio (1.164): volver y una ficha de papel con su retrato, su nombre y su
             puerta; aquí la ficha lleva a su perfil */}
         <header className="visita-lector__bar">
-          <button type="button" className="ed-bar__back" onClick={onBack}>
-            <ArrowLeft aria-hidden="true" />
+          <SceneBackButton enEsquina={false} className="ed-bar__back" onClick={onBack}>
             {TEXTO_VOLVER[from] ?? 'Volver'}
-          </button>
+          </SceneBackButton>
           {vecino && (
             <button type="button" className="ed-bar__quien visita-lector__quien" onClick={onProfile} aria-label={`Ver el perfil de ${alias}`}>
               <ReaderAvatar userId={vecino.user_id} avatarId={vecino.avatar_id} alias={alias} size="list" decorative />

@@ -32,6 +32,7 @@ import { catalogItem } from '../catalog';
 import './casino3d.css';
 import { PantallaCarga } from '../../../ui/PantallaCarga';
 import { pulsarAtras, useAtras } from '../../../hooks/useAtras';
+import { CurrencyPill, Button } from '../../../components/ui';
 
 /** 1.107 · Lo que aún no se juega en la sala (los bloques siguientes), dicho tal cual. Desde la 1.111, todo se juega. */
 const PRONTO = {};
@@ -609,12 +610,19 @@ export function Casino({ onStreet, soundOn = false }) {
       <h3 className="px-sr" id="gh-casino-title">
         El casino del sótano
       </h3>
+      {/* Design System, Fase 2: las dos divisas del casino, arriba a la derecha (antes, en el marcador de abajo) */}
+      {status === 'ready' && data && (
+        <div className="lt-divisas gh-casino__divisas">
+          <CurrencyPill divisa="fichas" cantidad={fichas} enEsquina={false} />
+          <CurrencyPill divisa="garbanzos" cantidad={garbanzos} enEsquina={false} />
+        </div>
+      )}
       {!sin3d && (
         <div className={abierta ? 'cs3' : 'cs3 is-off'}>
           <div className="cs3-stage" ref={host}>
             {!ready && <PantallaCarga mensaje="Bajando la escalera del sótano…" />}
           </div>
-          <div className="cs3-tags">
+          <div className="cs3-tags" data-capa="etiquetas-mundo">
             {Object.entries(SITIOS).map(([id, s]) => (
               <button key={id} type="button" className={s.pronto ? 'cs3-tag is-pronto' : 'cs3-tag'} ref={(el) => (tagEls.current[id] = el)} data-off="true" onClick={() => elegir.current(id)}>
                 {s.nombre}
@@ -631,9 +639,9 @@ export function Casino({ onStreet, soundOn = false }) {
             </p>
           </div>
           {ready && !sentado && !enRuleta && !enChisteras && !enVitrina && (
-            <button type="button" className="cs3-plano" aria-expanded={plano} onClick={() => setPlano((v) => !v)}>
+            <Button variant={plano ? 'primary' : 'secondary'} size="sm" className="cs3-plano" aria-expanded={plano} onClick={() => setPlano((v) => !v)}>
               Plano
-            </button>
+            </Button>
           )}
           {plano && (
             <nav className="cs3-mapa" aria-label="Plano de la sala">
@@ -647,9 +655,9 @@ export function Casino({ onStreet, soundOn = false }) {
           )}
           {sentado && abierta && (
             <div className="cs3-sit">
-              <button type="button" className="cs3-levantarse" data-atras onClick={levantarse}>
+              <Button variant="secondary" size="sm" className="cs3-levantarse" data-atras onClick={levantarse}>
                 Levantarse
-              </button>
+              </Button>
               {modo === 'pareja' ? (
                 <p className="cs3-sit__nota">
                   <span>{vista ? `Mesa para dos con ${vista.amigo?.alias ?? 'tu amigo'}` : 'Mesa para dos: elige con quién jugar.'}</span>
@@ -717,9 +725,9 @@ export function Casino({ onStreet, soundOn = false }) {
           )}
           {enRuleta && abierta && (
             <div className="cs3-sit cs3-rul">
-              <button type="button" className="cs3-levantarse" data-atras disabled={girando} onClick={dejarRuleta}>
+              <Button variant="secondary" size="sm" className="cs3-levantarse" data-atras disabled={girando} onClick={dejarRuleta}>
                 Volver a la sala
-              </button>
+              </Button>
               {ruleta && (
                 <section className="cs3-prob" aria-labelledby="cs3-prob-t">
                   <h4 id="cs3-prob-t">Lo que puede tocar</h4>
@@ -778,9 +786,9 @@ export function Casino({ onStreet, soundOn = false }) {
             const quien = deAmigo ? deAmigo.alias ?? 'Tu amigo' : null;
             return (
               <div className="cs3-sit cs3-vit">
-                <button type="button" className="cs3-levantarse" data-atras onClick={dejarVitrina}>
+                <Button variant="secondary" size="sm" className="cs3-levantarse" data-atras onClick={dejarVitrina}>
                   Volver a la sala
-                </button>
+                </Button>
                 <p className="cs3-vit__cuenta">
                   {quien ? `La vitrina de ${quien}` : 'Tu vitrina'}
                   <b>{v ? `${ganados} de ${cuenta.length}` : '—'}</b>
@@ -853,9 +861,9 @@ export function Casino({ onStreet, soundOn = false }) {
           })()}
           {enChisteras && abierta && (
             <div className="cs3-sit cs3-chis">
-              <button type="button" className="cs3-levantarse" data-atras disabled={fase === 'mirando' || fase === 'enseñando'} onClick={dejarChisteras}>
+              <Button variant="secondary" size="sm" className="cs3-levantarse" data-atras disabled={fase === 'mirando' || fase === 'enseñando'} onClick={dejarChisteras}>
                 Volver a la sala
-              </button>
+              </Button>
               {chis && (
                 <div className="cs3-chis__marcador">
                   <p>
@@ -1016,18 +1024,6 @@ export function Casino({ onStreet, soundOn = false }) {
         ) : (
           <>
             <div className="gh-21__hud">
-              <div className="gh-21__purse">
-                <p className="gh-21__chips">
-                  <i aria-hidden="true" />
-                  <PixelNum value={fichas} label={`${data.fichas} fichas`} />
-                  <span aria-hidden="true">fichas</span>
-                </p>
-                <p className="gh-21__chips is-beans">
-                  <i aria-hidden="true" />
-                  <PixelNum value={garbanzos} label={`${data.garbanzos} garbanzos`} />
-                  <span aria-hidden="true">garbanzos</span>
-                </p>
-              </div>
               <div className="gh-21__week">
                 <span>
                   Semana {semana}/{data.tope}

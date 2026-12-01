@@ -1,9 +1,10 @@
 // Toda la biblioteca, desde la estantería: búsqueda y filtros sobre todos los ejemplares, resultados por bloques y solo unas
 // pocas filas montadas a la vez. Las filas miden siempre lo mismo, así que saber cuáles se ven no obliga a medir nada. Una
 // portada solo se pide si su fila sigue montada un momento: pasar de largo no descarga nada.
-import { ArrowLeft, Filter, LayoutGrid, List, X } from 'lucide-react';
+import { Filter, LayoutGrid, List, X } from 'lucide-react';
 import { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Cover, coverLoaded } from '../../components/shelf/BookItem';
+import { FilterBar, ModalCabecera } from '../../components/ui';
 import { STATUS } from '../../domain/books';
 import { normalize } from '../../domain/bookPicker';
 import { LIBRARY_STATUSES, filterLibrary } from '../../domain/library';
@@ -282,14 +283,8 @@ export function PisoLibrary({ books, settings, placed, memory, notice, onBack, o
 
   return (
     <section ref={root} className="plab-library bs-literary" aria-labelledby="plab-library-title">
-      <div className="lit-cabecera">
-        <button type="button" className="lit-boton" onClick={onBack} aria-label={visit?.backLabel ?? 'Volver'}>
-          <ArrowLeft aria-hidden="true" width="20" height="20" />
-        </button>
-        <h2 ref={heading} id="plab-library-title" tabIndex={-1}>
-          {visit?.title ?? 'Biblioteca'}
-        </h2>
-      </div>
+      {/* Design System, Fase 3: la cabecera verde del sistema; la «×» vuelve a la habitación */}
+      <ModalCabecera className="plab-library__cabecera" titulo={visit?.title ?? 'Biblioteca'} tituloId="plab-library-title" tituloRef={heading} onCerrar={onBack} etiquetaCerrar={visit?.backLabel ?? 'Volver'} />
       <header className="plab-library__head">
         <div className="plab-library__buscar">
         <form
@@ -313,13 +308,7 @@ export function PisoLibrary({ books, settings, placed, memory, notice, onBack, o
           </button>
         )}
         </div>
-        {!visit && <div className="plab-library__filters" role="group" aria-label="Filtrar">
-          {FILTERS.map((f) => (
-            <button key={f.id} type="button" className="plab-filter color-tab" data-filtro={f.id} data-tone={f.tone} aria-pressed={status === f.id} onClick={() => setStatus(f.id)}>
-              {f.label}
-            </button>
-          ))}
-        </div>}
+        {!visit && <FilterBar className="plab-library__filtros" etiqueta="Filtrar" opciones={FILTERS.map((f) => ({ id: f.id, etiqueta: f.label, props: { 'data-filtro': f.id } }))} valor={status} onCambiar={setStatus} />}
         <div className="lit-barra">
         <p className="plab-library__count" role="status">
           {notice || (found.length ? `${found.length.toLocaleString('es-ES')} ${found.length === 1 ? 'libro' : 'libros'}${shown < found.length ? `, ${shown.toLocaleString('es-ES')} cargados` : ''}` : sorted.length ? 'Ningún libro coincide' : (visit?.empty ?? 'Aún no hay libros'))}

@@ -34,7 +34,7 @@ async function alCasino(page, { datos = { fichas: 30, semana: 30 }, reduced = tr
   const casino = hotel.getByRole('region', { name: 'El casino del sótano' });
   await expect(casino).toHaveAttribute('data-ready', 'true', { timeout: 15000 });
   await page.waitForFunction(() => window.__casino3d?.renders() > 0);
-  await expect(casino.getByRole('img', { name: '30 fichas' })).toBeVisible();
+  await expect(casino.locator('.lt-divisa--fichas button')).toHaveAttribute('aria-label', '30 fichas');
   return { hotel, casino, mock };
 }
 

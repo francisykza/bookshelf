@@ -32,6 +32,7 @@ import { Marcapaginas } from './Marcapaginas';
 import './almacen.css';
 import { PantallaCarga } from '../../../ui/PantallaCarga';
 import { pulsarAtras, useAtras } from '../../../hooks/useAtras';
+import { CurrencyPill } from '../../../components/ui';
 
 const CARRITO_KEY = 'bookshelf:almacen-carrito';
 const COMPRA_KEY = 'bookshelf:almacen-compra';
@@ -955,6 +956,8 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
       <h3 className="px-sr" id="alm-title">
         El Almacén del Puerto
       </h3>
+      {/* Design System, Fase 2: los Libocoins, la divisa del almacén, arriba a la derecha (Libo no entra en las salas) */}
+      {estado?.tickets != null && <CurrencyPill divisa="libocoins" cantidad={estado.tickets} />}
       <div className="alm-stage" ref={host}>
         {!ready && !sin3d && <PantallaCarga mensaje="Abriendo el portón del almacén…" />}
         {sin3d && (
@@ -965,7 +968,7 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
             </button>
           </div>
         )}
-        <div className="alm-tags">
+        <div className="alm-tags" data-capa="etiquetas-mundo">
           {Object.keys(CARTEL_TEXTO).map((id) => (
             <span key={id} className="alm-cartel" ref={(el) => (tagEls.current[id] = el)} data-off="true" aria-hidden="true">
               {/^Pasillo [0-9] · /.test(CARTEL_TEXTO[id]) ? (

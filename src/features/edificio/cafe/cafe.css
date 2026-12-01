@@ -17,21 +17,7 @@
     height: 100dvh;
   }
 }
-.panel--edificio:has(.cf3) .ed-bar {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 6;
-  margin: 0;
-  padding: 6px 8px;
-  background: linear-gradient(rgb(20 14 20 / 0.75), rgb(20 14 20 / 0));
-  pointer-events: none;
-}
-.panel--edificio:has(.cf3) .ed-bar > * {
-  pointer-events: auto;
-}
-.panel--edificio:has(.cf3) .ed-bar__back {
-  color: #f3e6c8;
-}
+/* Design System, Fase 2: la barra del panel es el HUD de la escena (edificio.css, `.ed-hud`), sin la franja oscura */
 .cf3 {
   --cf3-px: 3px;
   --cf3-cream: #f3e6c8;
@@ -718,9 +704,10 @@
 /* El HUD de arriba: la insignia del nivel, el nombre, la barra de reputación y los granos */
 .cf3-hud {
   position: absolute;
-  top: calc(46px + env(safe-area-inset-top, 0px));
-  right: 10px;
-  left: 10px;
+  /* Debajo de la fila del HUD (volver y los granos) */
+  top: var(--hud-alto);
+  right: var(--safe-right);
+  left: var(--safe-left);
   z-index: 3;
   display: flex;
   gap: 8px;
@@ -1043,12 +1030,14 @@
   }
 }
 
-/* A la derecha del HUD: los granos y, debajo, la pizarra */
+/* A la derecha del HUD: Libo con sus Libocoins (libo.css, variante «arriba») y, debajo, la pizarra. Los granos, desde la Fase 2
+   del Design System, en su cápsula de la fila de arriba (.cf3-granos) */
 .cf3-hud__der {
   display: grid;
   flex: none;
   gap: 6px;
   justify-items: end;
+  padding-top: 62px;
 }
 .cf3-monedero {
   position: relative;

@@ -9,6 +9,7 @@ import { renderThumb } from '../edificio/render';
 import { DAY_MS, lastGift, markGift } from '../edificio/regaloDiario';
 import { giftable, REGALABLES, TODAY_GIFT } from '../edificio/VecinoMesa';
 import { PortIcon } from '../../ui/PortIcon';
+import { Button } from '../../components/ui';
 import { CajaRegalo } from './CajaRegalo';
 
 const LADO = 48;
@@ -123,10 +124,9 @@ export function RegaloVisita({ alias, inventory, myRoom, myId, onRegalar, onHech
         </p>
       )}
       {libres.length > 0 && (
-        <button type="button" className="vh-boton" disabled={!gift || busy} onClick={dejar}>
-          <PortIcon name="regalo" size={24} />
+        <Button size="lg" ancho className="vh-accion" icono={<PortIcon name="regalo" size={24} />} disabled={!gift || busy} onClick={dejar}>
           {busy ? 'Envolviendo…' : 'Envolverlo y dejárselo'}
-        </button>
+        </Button>
       )}
     </div>
   );
