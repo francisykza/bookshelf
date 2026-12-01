@@ -37,6 +37,9 @@ import { expuestosDe, publicarExpuestos } from './expuestos';
 import '../tablon/tablon.css';
 import { PantallaCarga } from '../../ui/PantallaCarga';
 import { Libo } from '../libo/LiboRincon';
+import { estaVisible, haVisto, presentadoAqui } from '../libo/libo';
+import { AvisoEjemplos, HojaEmpezar, PistaMirar } from './PrimeraVez';
+import { cuantosEjemplos, ejemplosDejados, esEjemplo } from '../../domain/ejemplos';
 import { oirMisiones } from '../edificio/misionesDia';
 import { colaDe, COLA, faseDe, miniaturaAlDia, miniaturasDe, PIEZAS_MINIATURA, serieDe } from '../edificio/miniatura';
 import { anchoMiniatura, esVitrina, sitioEnVitrina, vitrinaALaVista } from '../edificio/vitrinaMiniaturas';
@@ -355,7 +358,10 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
         </i>
       )}
       {slots && shelfBooks && slots.map((slot) => {
-        const book = slot.id === shelfBooks.cover.id ? shelfBooks.cover : shelfBooks.rows.flat().find((i) => i.id === slot.id).book;
+        // 1.184: los huecos son de la última vez que se pintó la estantería; si un libro acaba de irse («Empezar con los míos»
+        // con la balda abierta), su hueco se salta hasta el siguiente repintado
+        const book = slot.id === shelfBooks.cover?.id ? shelfBooks.cover : shelfBooks.rows.flat().find((i) => i.id === slot.id)?.book;
+        if (!book) return null;
         return <BookSpot key={slot.id} book={book} slot={slot} selected={picked?.id === book.id} onChoose={(b) => (picked?.id === b.id ? onOpenBook(b, balda) : choose(b))} />;
       })}
       {slots && picked && (
@@ -573,6 +579,41 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   const shelfBooks = useMemo(() => (editable ? shelfRows(books, settings, limit) : null), [books, settings, editable, limit]);
   const [libraryMemory] = useState(emptyLibraryMemory);
   const [notice, setNotice] = useState('');
+  // 1.184 · La primera vez en tu piso (docs/qa/app-intuitiva.md §6): la bienvenida de Libo señala el libro de la mesa y el
+  // escritorio en la escena, y en el paso de la estantería la cámara va a ella (sin cambiar de pantalla) y vuelve al seguir
+  const enEstanteria = useRef(false);
+  const hayEstanteria = inner.items.some((i) => i.id === 'estanteria');
+  const hayOrdenador = inner.items.some((i) => i.id === 'ordenador');
+  const hayLibro = Boolean(reading);
+  const escenaLibo = useMemo(
+    () => ({
+      tiene: (que) => (que === 'libro' ? hayLibro : que === 'ordenador' ? hayOrdenador : que === 'estanteria' ? hayEstanteria : false),
+      recto: (que) => apiRef.current?.rectoEnPantalla?.(que) ?? null,
+      alPaso: (id) => {
+        const api = apiRef.current;
+        if (!api) return;
+        if (id === 'hola') api.mirarAlFrente?.();
+        const quiere = id === 'estanteria' && hayEstanteria;
+        if (quiere === enEstanteria.current) return;
+        enEstanteria.current = quiere;
+        api.zoomShelf?.(quiere ? TOP_ROW : null);
+      },
+    }),
+    [hayLibro, hayOrdenador, hayEstanteria],
+  );
+  const hayEjemplos = useMemo(() => books.some(esEjemplo), [books]);
+  // Los libros de ejemplo, avisados en la estantería hasta «Dejarlos por ahora»; «Empezar con los míos» abre la hoja
+  const [ejemplosFuera, setEjemplosFuera] = useState(ejemplosDejados);
+  const [hojaEmpezar, setHojaEmpezar] = useState(false);
+  const cerrarHoja = useCallback(() => setHojaEmpezar(false), []);
+  const muestraEjemplos = useMemo(() => books.filter(esEjemplo).slice(0, 2).map((b) => b.title), [books]);
+  const empezarConLosMios = (luego) => {
+    actions.quitarEjemplos();
+    setHojaEmpezar(false);
+    // La hoja sale del historial (useAtras) antes de navegar: si no, lo navegado caería en la entrada que se va a quitar
+    setTimeout(luego, 30);
+  };
+  const apiPista = useCallback(() => apiRef.current, []);
   const noticeTimer = useRef(0);
   useEffect(() => () => clearTimeout(noticeTimer.current), []);
   // Exponer solo cambia los ajustes: ni el estado de lectura ni la página del libro
@@ -888,7 +929,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             {/* 1.179 · Don Celestino se asoma por el borde izquierdo cuando tiene algo que decir (Libo es el único fijo): tocándole, sus encargos */}
             {home && real && editable && !select && <CelestinoRincon onAbrir={() => onSelect('encargos')} />}
             {/* Libo vive en la esquina de tu piso de inicio; la primera vez, la bienvenida */}
-            {home && real && editable && !select && <Libo lugar="piso" capitulo="bienvenida" contexto={{ leyendo: Boolean(reading) }} listo={boardReady > 0} raiz={raiz} onAjustes={() => onSelect('abrir:libo')} hub avisos={avisosLibo} amigos={amigosLibo} onIr={irLibo} cargarHoy={cargarHoy} anuncio={anuncioLibo} onAnuncio={() => (anuncioLibo?.tipo === 'paquete' ? setAbrirCajaYa((n) => n + 1) : onSelect('decorar'))} fiesta={fiestaLibo} />}
+            {home && real && editable && !select && <Libo lugar="piso" capitulo="bienvenida" contexto={{ leyendo: Boolean(reading), ejemplo: reading?.source === 'sample', titulo: reading?.title ?? '', hayEjemplos }} escena={escenaLibo} listo={boardReady > 0} raiz={raiz} onAjustes={() => onSelect('abrir:libo')} hub avisos={avisosLibo} amigos={amigosLibo} onIr={irLibo} cargarHoy={cargarHoy} anuncio={anuncioLibo} onAnuncio={() => (anuncioLibo?.tipo === 'paquete' ? setAbrirCajaYa((n) => n + 1) : onSelect('decorar'))} fiesta={fiestaLibo} />}
             {/* Biblioteca de demostración en este navegador: se dice, y se puede volver a la tuya (la nube está apagada mientras tanto) */}
             {editable && demoLibraryActive() && (
               <p className="plab-note">
@@ -907,6 +948,12 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
               </p>
             )}
           </div>
+          {/* 1.184 · La primera vez en tu piso (docs/qa/app-intuitiva.md §6) */}
+          {home && real && editable && !select && boardReady > 0 && (haVisto(settings, 'bienvenida') || presentadoAqui('bienvenida') || !estaVisible(settings)) && <PistaMirar api={apiPista} />}
+          {home && real && editable && view === 'balda' && !listing && !overlay && hayEjemplos && !ejemplosFuera && <AvisoEjemplos onEmpezar={() => setHojaEmpezar(true)} onDejar={() => setEjemplosFuera(true)} />}
+          {home && real && editable && hojaEmpezar && hayEjemplos && (
+            <HojaEmpezar cuantos={cuantosEjemplos(books)} muestra={muestraEjemplos} onAnadir={() => empezarConLosMios(onAddBook)} onTraer={() => empezarConLosMios(() => onSelect('abrir:import'))} onCerrar={cerrarHoja} />
+          )}
           {listing && <PisoLibrary books={books} settings={settings} placed={shelfBooks?.placed ?? new Set()} memory={libraryMemory} notice={notice} onBack={onBack} onOpen={(book) => onOpenBook(book, TOP_ROW)} onToggle={exhibit} onAdd={onAddBook} onImport={() => onSelect('abrir:import')} />}
         </>
       )}

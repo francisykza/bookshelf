@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.183.0 · 2026-12-01 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.184.0 · 2026-12-01 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -9961,3 +9961,46 @@ ni migración: por dentro, ser amigos sigue siendo seguirse los dos.
   `qa-report/v1183-amigos/`. Cambian `v1167-comunidad-amigos` (el código arriba, «Más cosas juntos», «Invitar a tu edificio» y
   Dani con «Añadir»), `v1169-avisos` (el texto de lo que llega) y `fase1-audio` (al edificio por «Al edificio», ya que el Menú no
   tiene «Edificio»). Sin probar en móviles reales.
+
+## 184. La primera vez en tu piso (1.184.0)
+
+Bloque 2 de `docs/qa/app-intuitiva.md` (§6). Francisco, 1-12-2026: «Sí, bloque 2» y, tras la maqueta (`qa-report/primera-vez/`),
+«Sí, así». Una cuenta nueva entraba a una pared vacía, sin ordenador ni tablón en la escena, «leyendo» Circe y con 14 libros de
+ejemplo sin que nada lo dijera; la bienvenida de Libo señalaba solo botones. Sin migración.
+
+- **La habitación de estreno trae un escritorio** (`pisoDeEstreno` en `src/features/edificio/demo.js`, que usa `adoptMyPiso` en
+  `myPiso.js`): el piso inicial de siempre más un escritorio en la pared que se ve desde el sillón, detrás de la mesa con el
+  libro; el ordenador y el tablón van montados en él como siempre. Sin migración: desde la 1.89 un escritorio liso se pone
+  aunque no haya copia en el inventario (es esencial), y no cuenta como copia que se pueda regalar o vender. `starterRoom` no
+  cambia (las pruebas del servidor lo usan con migraciones antiguas). A las cuentas que ya tienen piso no les cambia nada.
+- **Libo enseña la habitación** (`BIENVENIDA` en `libo.js`, `Guia` en `LiboRincon.jsx`): «Hola, soy Libo» (… «Son cuatro
+  sitios») y cuatro pasos: **«Tu libro, en la mesa»** (señala el libro en la escena y dice si es de ejemplo), **«El ordenador y tu
+  tablón»** (el escritorio en la escena), **«Tu estantería»** (la cámara va a ella como con «Balda», sin velo y con la tarjeta
+  abajo; vuelve al seguir) y **«Al edificio»** (el botón de arriba). Un paso con `escena` señala la cosa en 3D
+  (`rectoEnPantalla` de `interior3d.js`, que proyecta su caja a la pantalla); si tu piso no la tiene o no se ve desde el sillón,
+  señala su botón con el texto de antes («Tu lectura», «Tu rincón», «Tus libros»). Al saludar, la cámara mira al frente
+  (`mirarAlFrente`). Atrás, Saltar y Escape, como antes; sale el paso «fin».
+- **«Arrastra para mirar alrededor»** (`PistaMirar` en `PrimeraVez.jsx`, `primeraVez.css`): una nota de papel sobre el suelo, con
+  flechas de píxel y «Toca el suelo para ir andando», después de la bienvenida (o si Libo descansa). Se va al girar la vista o
+  al ir andando y no vuelve en ese dispositivo (`bookshelf:pista-mirar`). Los toques la atraviesan. Con movimiento reducido, las
+  flechas no se mueven.
+- **Los libros de ejemplo, avisados** (`AvisoEjemplos`): en la estantería de tu piso, mientras queden, una nota con celo: «Son
+  libros de ejemplo. Están para que veas cómo queda tu estantería. Cuando quieras, empieza con los tuyos.», con **«Empezar con
+  los míos»** y **«Dejarlos por ahora»** (la esconde en ese dispositivo, `bookshelf:ejemplos-dejados`).
+- **«Empezar con tus libros»** (`HojaEmpezar`): una hoja desde abajo que dice qué se quita («Quito los 14 libros de ejemplo
+  (Circe, Proyecto Hail Mary…) y lo que se apuntó de ellos. Lo que hayas hecho tú no se toca.») y adónde llevar: **«Añadir mi
+  primer libro»** (por título, autor o ISBN) o **«Traer mi biblioteca»** (Goodreads); los dos quitan antes los de ejemplo.
+  «Seguir con los de ejemplo», Atrás y Escape la cierran sin tocar nada. Quitar es la acción `quitarEjemplos` de la biblioteca
+  (`sinEjemplos` en `src/domain/ejemplos.js`): fuera los libros con `source: 'sample'` y sus lecturas del registro; si leías o
+  exponías uno de ellos, deja de estar elegido. Tus libros, tus lecturas y lo demás siguen igual, y la nube guarda la biblioteca
+  entera, así que no vuelven.
+- **Arreglo de paso**: con la balda abierta, quitar libros rompía la escena (los huecos de la última vez buscaban libros que ya
+  no estaban); ahora esos huecos se saltan hasta el siguiente repintado.
+- Comprobación: Vitest nuevas `ejemplos.test.js` (qué se quita y qué no, la acción, «Dejarlos por ahora») y `estreno.rls.test.js`
+  (PGlite con todas las migraciones: la cuenta nueva guarda su piso con el escritorio sin copia en el inventario; un segundo
+  escritorio sí la necesita); cambia `libo.test.js` (los pasos nuevos). E2e nueva `v1184-primera-vez` (el piso de estreno
+  guardado con su escritorio, los cuatro pasos sobre la escena, la pista hasta arrastrar y tras recargar, el aviso, la hoja,
+  «Añadir mi primer libro» con un libro y una lectura propios que se quedan, «Dejarlos por ahora» tras recargar y «Traer mi
+  biblioteca»), a 360 y 390 en Chromium y 390 en WebKit, con vídeo y capturas en `qa-report/v1184-primera-vez/`. Cambia
+  `libo.spec` (los pasos nuevos; en el piso de esa prueba el libro no se ve desde el sillón y se señala el botón). El simulador
+  (`mockSupabase.js`) da por vistas la pista y el aviso, como a Libo. Sin probar en móviles reales.

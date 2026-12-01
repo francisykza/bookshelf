@@ -80,47 +80,63 @@ export const cambiarModo = (settings, modo) => (Object.hasOwn(MODOS, modo) ? { l
 
 /**
  * Capítulo 1, la bienvenida en tu piso de inicio. Cada paso señala un control de la pantalla (`ancla`, un selector); si no está a la
- * vista, el paso se salta; si es una lista, vale el primero que se vea. `texto` puede depender de si estás leyendo algo.
+ * vista, el paso se salta; si es una lista, vale el primero que se vea. `texto` (y `titulo`, si es una función) puede depender de
+ * lo que lees y de si el paso señala la escena.
+ *
+ * 1.184 · La primera vez en tu piso (docs/qa/app-intuitiva.md §6; Francisco, 1-12-2026, «Sí, así»): Libo enseña la habitación, no
+ * solo los botones. Un paso con `escena` señala esa cosa de la escena 3D (el libro de la mesa, el escritorio con el ordenador y el
+ * tablón) o lleva la cámara a ella (la estantería); si tu piso no la tiene, señala su `ancla` y lo dice con otras palabras
+ * (`enEscena` en el contexto). `velo: false`, sin oscurecer la escena; `abajo`, la tarjeta sobre la barra.
  */
 export const BIENVENIDA = Object.freeze([
   {
     id: 'hola',
     ancla: null,
     titulo: 'Hola, soy Libo',
-    texto: () => 'El gato de Libotown. Esta habitación es tu piso del edificio del puerto: aquí lees, guardas tus libros y lo decoras a tu manera. ¿Te enseño lo básico? Son cuatro cosas.',
+    texto: () => 'El gato de Libotown. Esta es tu habitación del edificio del puerto: aquí lees, guardas tus libros y la decoras a tu manera. ¿Te la enseño? Son cuatro sitios.',
   },
   {
-    id: 'lectura',
+    id: 'libro',
+    escena: 'libro',
     ancla: '.plab-controls .plab-primary',
-    titulo: 'Tu lectura',
-    texto: ({ leyendo }) =>
-      leyendo
+    titulo: ({ enEscena }) => (enEscena ? 'Tu libro, en la mesa' : 'Tu lectura'),
+    texto: ({ enEscena, leyendo, ejemplo, titulo }) => {
+      if (enEscena && ejemplo) return `Aquí está lo que lees. ${titulo || 'Este'} es de ejemplo: cuando añadas uno tuyo, lo verás aquí. Con «Registrar lectura», abajo, apuntas por qué página vas.`;
+      if (enEscena) return `Aquí está lo que lees${titulo ? `, ${titulo}` : ''}. Con «Registrar lectura», abajo, apuntas por qué página vas: así se llenan tu calendario y tu diario.`;
+      return leyendo
         ? 'Cuando leas, toca aquí y apunta por qué página vas. Así se llenan tu calendario y tu diario.'
-        : 'Aquí eliges lo que vas a leer. Después, con un toque apuntas por qué página vas.',
+        : 'Aquí eliges lo que vas a leer. Después, con un toque apuntas por qué página vas.';
+    },
   },
   {
-    id: 'balda',
-    ancla: '.plab-controls .plab-tool[aria-label="Ver la balda"], .plab-controls .plab-tool[aria-label^="Toda la biblioteca"]',
-    titulo: 'Tus libros',
-    texto: () => 'Tu estantería. Desde ella llegas a toda tu biblioteca y añades libros nuevos.',
-  },
-  {
-    id: 'menu',
+    id: 'ordenador',
+    escena: 'ordenador',
     ancla: '.plab-controls .plab-tool[aria-label="Menú de accesos"]',
-    titulo: 'Tu rincón',
-    texto: () => 'En el menú están el ordenador, con tu calendario y tu diario, Decorar, el sonido y los ajustes.',
+    titulo: ({ enEscena }) => (enEscena ? 'El ordenador y tu tablón' : 'Tu rincón'),
+    texto: ({ enEscena }) =>
+      enEscena
+        ? 'Toca el ordenador para tu calendario, tu diario, tus amigos y los avisos. Encima, el tablón: tus notas y lo que te dejan quienes te visitan.'
+        : 'En el menú están el ordenador, con tu calendario y tu diario, Decorar, el sonido y los ajustes.',
+  },
+  {
+    id: 'estanteria',
+    escena: 'estanteria',
+    ancla: '.plab-controls .plab-tool[aria-label="Ver la balda"], .plab-controls .plab-tool[aria-label^="Toda la biblioteca"]',
+    velo: false,
+    abajo: true,
+    titulo: ({ enEscena }) => (enEscena ? 'Tu estantería' : 'Tus libros'),
+    texto: ({ enEscena, hayEjemplos }) => {
+      if (!enEscena) return 'Tu estantería. Desde ella llegas a toda tu biblioteca y añades libros nuevos.';
+      return hayEjemplos
+        ? 'Aquí viven tus libros. Los de ahora son de ejemplo, para que veas cómo queda: cuando quieras, empiezas con los tuyos.'
+        : 'Aquí viven tus libros. Con «Balda», abajo, vienes cuando quieras: tocando uno ves su ficha, y desde aquí llegas a toda tu biblioteca.';
+    },
   },
   {
     id: 'puerta',
     ancla: '.plab-bar > .px-btn',
-    titulo: 'El edificio del puerto',
-    texto: () => 'Por aquí bajas al edificio: tus vecinos, el café-librería del bajo y el Gran Hotel, con su limusina en la puerta.',
-  },
-  {
-    id: 'fin',
-    ancla: '.libo-rincon__gato',
-    titulo: 'Aquí me quedo',
-    texto: () => 'Estaré en esta esquina. Tócame cuando quieras repasar algo.',
+    titulo: 'Al edificio',
+    texto: () => 'Por aquí bajas al portal: tus vecinos, el café del bajo y el Gran Hotel. Es la puerta de tu habitación: también se toca en la escena.',
   },
 ]);
 

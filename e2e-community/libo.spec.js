@@ -64,13 +64,13 @@ test('la primera vez, la bienvenida de Libo; luego vive en su esquina y se ajust
   for (const h of t.botones) expect(h).toBeGreaterThanOrEqual(44);
   await shot(page, info, '1-hola');
 
-  // 2 · Paso a paso, cada uno sobre su control
+  // 2 · Paso a paso (1.184: enseña la habitación). El libro y el ordenador se señalan en la escena si están, si no en su botón;
+  // en la estantería la cámara va a ella, sin velo; la puerta es «Al edificio»
   const pasos = [
-    ['lectura', '.plab-controls .plab-primary'],
-    ['balda', '.plab-controls .plab-tool[aria-label="Ver la balda"], .plab-controls .plab-tool[aria-label^="Toda la biblioteca"]'],
-    ['menu', '.plab-controls .plab-tool[aria-label="Menú de accesos"]'],
+    ['libro', '.plab-controls .plab-primary'],
+    ['ordenador', '.plab-controls .plab-tool[aria-label="Menú de accesos"]'],
+    ['estanteria', '.plab-controls .plab-tool[aria-label="Ver la balda"], .plab-controls .plab-tool[aria-label^="Toda la biblioteca"]'],
     ['puerta', '.plab-bar > .px-btn'],
-    ['fin', '.libo-rincon__gato'],
   ];
   await page.getByRole('button', { name: 'Enséñame' }).click();
   for (const [i, [paso, ancla]] of pasos.entries()) {
@@ -79,19 +79,25 @@ test('la primera vez, la bienvenida de Libo; luego vive en su esquina y se ajust
     t = await tarjeta(page);
     expect(t.dentro).toBe(true);
     for (const h of t.botones) expect(h).toBeGreaterThanOrEqual(44);
-    const objetivo = await page.locator(ancla).first().boundingBox();
-    // El hueco rodea el control (6 px de aire por cada lado)
-    expect(Math.abs(t.hueco.x + 6 - objetivo.x)).toBeLessThan(2);
-    expect(Math.abs(t.hueco.y + 6 - objetivo.y)).toBeLessThan(2);
+    // Con estantería, la cámara va a ella y no hay hueco; sin ella, se señala su botón
+    if (!(paso === 'estanteria' && !t.hueco)) {
+      expect(t.hueco.w).toBeGreaterThan(20);
+      const escena = await page.locator('.plab-stage').boundingBox();
+      const objetivo = await page.locator(ancla).first().boundingBox();
+      // El hueco rodea el control (6 px de aire por cada lado) o la cosa de la escena
+      const sobreBoton = Math.abs(t.hueco.x + 6 - objetivo.x) < 2 && Math.abs(t.hueco.y + 6 - objetivo.y) < 2;
+      const enEscena = t.hueco.y + t.hueco.h <= escena.y + escena.height + 8;
+      expect(paso === 'puerta' ? sobreBoton : sobreBoton || enEscena).toBe(true);
+    }
     await shot(page, info, `${i + 2}-${paso}`);
-    if (paso === 'balda') {
+    if (paso === 'estanteria') {
       // Atrás y otra vez adelante
       await page.getByRole('button', { name: 'Atrás' }).click();
-      await expect(page.locator('.libo-tarjeta[data-paso="lectura"]')).toBeVisible();
+      await expect(page.locator('.libo-tarjeta[data-paso="ordenador"]')).toBeVisible();
     }
     await page.locator('.libo-tarjeta .libo-btn--principal').click();
-    if (paso === 'balda') {
-      await expect(page.locator('.libo-tarjeta[data-paso="balda"]')).toBeVisible();
+    if (paso === 'estanteria') {
+      await expect(page.locator('.libo-tarjeta[data-paso="estanteria"]')).toBeVisible();
       await page.locator('.libo-tarjeta .libo-btn--principal').click();
     }
   }

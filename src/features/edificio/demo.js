@@ -31,6 +31,21 @@ export function starterRoom() {
   ]);
 }
 
+/**
+ * 1.184 · El piso con el que estrena su cuenta quien llega ahora: el inicial más un escritorio con el ordenador y el tablón
+ * montados, en la pared que se ve desde el sillón, detrás de la mesa (Francisco, 1-12-2026, «Sí, así»; docs/qa/app-intuitiva.md
+ * §6). Sin migración: desde la 1.89 el servidor deja poner siempre un escritorio (es esencial, como el sillón y la estantería),
+ * aunque no haya copia en el inventario. `starterRoom` sigue siendo el de antes (las pruebas del servidor lo usan con migraciones
+ * anteriores, cuando aún no había escritorio en el catálogo).
+ */
+export function pisoDeEstreno() {
+  const base = starterRoom();
+  const uid = base.items.reduce((m, i) => Math.max(m, i.uid), 0) + 1;
+  const built = validateRoom({ ...base, items: [...base.items, { uid, id: 'escritorio', x: 4, y: 8, rot: 2, tono: 0 }] });
+  if (!built) throw new Error('Piso de estreno no válido');
+  return built;
+}
+
 /** El edificio: tres plantas con dos pisos. `podio`: distinción del ranking de la librería (también inventada). */
 export const NEIGHBOURS = [
   {

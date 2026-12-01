@@ -553,6 +553,14 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
       llave) y «Más cosas juntos». Por dentro sigue siendo seguirse los dos, sin servidor ni migración. **Hecho en la 1.183.0**
       (SPEC §183; el enlace lo lee `AmigoHandler.jsx`). Siguen, por orden, los
       bloques 2 a 5 de la propuesta.
+    - **La primera vez en tu piso** (bloque 2; Francisco, 1-12-2026, «Sí, así» a la maqueta de `docs/qa/app-intuitiva.md` §6):
+      **la habitación de estreno trae un escritorio** con el ordenador y el tablón, en la pared que se ve desde el sillón
+      (`pisoDeEstreno` en `demo.js`; sin migración, porque desde la 1.89 un escritorio liso se pone siempre, como esencial; a las
+      cuentas que ya existen no les cambia nada); **Libo enseña la
+      habitación** (tu libro en la mesa, el ordenador y el tablón, la estantería y «Al edificio»); **«Arrastra para mirar
+      alrededor»** solo la primera vez; y **los libros de ejemplo, avisados** en la estantería, con «Empezar con los míos», que
+      **quita los de ejemplo** (solo los `source: 'sample'` y lo que se apuntó de ellos, nunca nada tuyo) y lleva a añadir o importar.
+      **Hecho en la 1.184.0** (SPEC §184; `PrimeraVez.jsx`, `domain/ejemplos.js`).
     - **Después, borrar la versión antigua de la app** (Francisco, 26-11-2026: «quiero que se borre la versión antigua de la
       aplicación porque sigue saliendo cuando la gente se mete en la web para instalar la app»). Antes de borrar nada,
       investigar qué sale exactamente y enseñarle qué se quitaría para que lo confirme; sin borrar datos de usuarios.

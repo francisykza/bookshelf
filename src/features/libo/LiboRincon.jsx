@@ -423,7 +423,7 @@ export function anclaVisible(cont, ancla) {
  * La guía: un velo suave con un hueco sobre el control del paso y la tarjeta de Libo al lado. `pasos` ya filtrados a los
  * que tienen su control en pantalla (o ninguno, como el saludo). `cont`: el elemento de la escena donde se dibuja.
  */
-function Guia({ pasos, contexto, cont, onFin, onPaso }) {
+function Guia({ pasos, contexto, cont, onFin, onPaso, escena = null }) {
   const [i, setI] = useState(0);
   const [geo, setGeo] = useState(null);
   const tarjeta = useRef(null);
@@ -436,17 +436,37 @@ function Guia({ pasos, contexto, cont, onFin, onPaso }) {
   const medir = useCallback(() => {
     if (!cont || !tarjeta.current) return;
     const caja = cajaDe(cont);
-    const el = paso.ancla ? anclaVisible(cont, paso.ancla) : null;
-    const objetivo = el ? rectEn(caja, el) : null;
+    // 1.184 · Un paso de la escena señala la cosa en 3D (si se ve entera) y, si tu piso no la tiene, su control
+    // (si no se ve desde donde estás, como sin ella; salvo el paso en el que la cámara va a la cosa, que no señala nada)
+    let enEscena = Boolean(paso.escena && escena?.tiene?.(paso.escena));
+    let objetivo = null;
+    if (enEscena) {
+      const r = escena.recto?.(paso.escena);
+      if (r) objetivo = { x: r.x - caja.left, y: r.y - caja.top, w: r.w, h: r.h };
+      else if (paso.velo !== false) enEscena = false;
+    }
+    if (!enEscena) {
+      const el = paso.ancla ? anclaVisible(cont, paso.ancla) : null;
+      objetivo = el ? rectEn(caja, el) : null;
+    }
     const t = { w: Math.min(340, tarjeta.current.offsetWidth || 340), h: tarjeta.current.offsetHeight || 180 };
-    const sitio = colocar(caja, objetivo, t);
+    let sitio = colocar(caja, objetivo, t);
+    if (!objetivo && paso.abajo) sitio = { ...sitio, y: Math.max(MARGEN, caja.h - t.h - 96) };
     // El marco: la parte del contenedor que se ve ahora (si el panel se ha desplazado, la guía va con la vista)
     const marco = { x: cont.scrollLeft, y: cont.scrollTop, w: caja.w, h: caja.h };
     setGeo((g) => {
-      const n = { objetivo, sitio, marco };
+      const n = { objetivo, sitio, marco, enEscena };
       return JSON.stringify(g) === JSON.stringify(n) ? g : n;
     });
-  }, [paso, cont]);
+  }, [paso, cont, escena]);
+
+  // 1.184 · La cámara puede estar llegando (a la estantería, o de vuelta al sillón): mientras el paso es de la escena, se vuelve a
+  // medir cada poco (si nada cambia, no se repinta)
+  useEffect(() => {
+    if (!paso.escena) return undefined;
+    const id = setInterval(medir, 250);
+    return () => clearInterval(id);
+  }, [paso, medir]);
 
   useLayoutEffect(() => {
     medir();
@@ -484,6 +504,7 @@ function Guia({ pasos, contexto, cont, onFin, onPaso }) {
   const s = geo?.sitio;
   const m = geo?.marco;
   const id = `libo-paso-${paso.id}`;
+  const ctx = { ...contexto, enEscena: Boolean(geo?.enEscena) };
   // Saluda al empezar, te acompaña andando y celebra el último paso con él a la vista (en «fin» se señala el de la esquina)
   const poseGato = paso.id === 'hola' ? 'saluda' : poseDelPaso(i, pasos.at(-1)?.id === 'fin' ? pasos.length - 1 : pasos.length);
   return (
@@ -491,7 +512,7 @@ function Guia({ pasos, contexto, cont, onFin, onPaso }) {
       {o ? (
         <span className="libo-guia__hueco" style={{ left: o.x - 6, top: o.y - 6, width: o.w + 12, height: o.h + 12 }} aria-hidden="true" />
       ) : (
-        <span className="libo-guia__velo" aria-hidden="true" />
+        paso.velo !== false && <span className="libo-guia__velo" aria-hidden="true" />
       )}
       <section
         ref={tarjeta}
@@ -512,9 +533,9 @@ function Guia({ pasos, contexto, cont, onFin, onPaso }) {
         )}
         <h2 id={`${id}-t`}>
           <Corazon />
-          {paso.titulo}
+          {typeof paso.titulo === 'function' ? paso.titulo(ctx) : paso.titulo}
         </h2>
-        <p id={`${id}-d`}>{paso.texto(contexto)}</p>
+        <p id={`${id}-d`}>{paso.texto(ctx)}</p>
         <div className="libo-tarjeta__acciones">
           <button ref={principal} type="button" className="libo-btn libo-btn--principal" onClick={() => (ultimo ? onFin() : setI(i + 1))}>
             {i === 0 && pasos.length > 1 ? 'Enséñame' : ultimo ? 'Gracias, Libo' : 'Siguiente'}
@@ -565,7 +586,7 @@ const SITIOS = ['edificio', 'cafe', 'hotel'];
  * `saldo` (1.161, Libocoins bloque 2): la moneda con tu saldo a su lado, con la comunidad activa (no en la cabecera de los
  * cuadernos ni en el telefonillo, que ya van llenos).
  */
-export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = true, espera = null, respiro = 600, raiz = null, onAjustes, variante = 'barra', hub = false, avisos = SIN_AVISOS, amigos = null, onIr = null, cargarHoy = null, saldo = true, anuncio = null, onAnuncio = null, fiesta = 0 }) {
+export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = true, espera = null, respiro = 600, raiz = null, onAjustes, variante = 'barra', hub = false, avisos = SIN_AVISOS, amigos = null, onIr = null, cargarHoy = null, saldo = true, anuncio = null, onAnuncio = null, fiesta = 0, escena = null }) {
   const { state, actions } = useLibrary();
   const community = useCommunity();
   const { tickets, ganado } = useSaldoLibo(saldo && variante !== 'cabecera' && lugar !== 'telefonillo' && community.status === 'ready' && community.member);
@@ -618,12 +639,13 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
   const empezarGuia = useCallback(() => {
     const cont = contenedor();
     if (!guia || !cont) return false;
-    const enPantalla = guia.filter((p) => !p.ancla || anclaVisible(cont, p.ancla));
+    // 1.184 · Los pasos de la escena valen si tu piso tiene esa cosa o, si no, su control está a la vista
+    const enPantalla = guia.filter((p) => (p.escena && escena?.tiene?.(p.escena)) || !p.ancla || anclaVisible(cont, p.ancla));
     if (enPantalla.length < 2) return false;
     setAbierto(false);
     setPasos(enPantalla);
     return true;
-  }, [guia, contenedor]);
+  }, [guia, contenedor, escena]);
 
   // Lo que la escena tiene que tener a la vista antes de que Libo diga nada (se mira cada poco, sin observar el DOM entero)
   useEffect(() => {
@@ -733,10 +755,19 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
 
   const terminar = useCallback(() => {
     setPasos(null);
+    escena?.alPaso?.(null);
     marcar('hola', capitulo);
     marcarPresentadoAqui(['hola', capitulo]);
     requestAnimationFrame(() => boton.current?.focus({ preventScroll: true }));
-  }, [marcar, capitulo]);
+  }, [marcar, capitulo, escena]);
+  // 1.184 · La escena sabe qué paso se ve (para llevar la cámara a la estantería y de vuelta)
+  const alPaso = useCallback(
+    (id) => {
+      setPasoVisto(id);
+      escena?.alPaso?.(id);
+    },
+    [escena],
+  );
   // Bloque 4 (hooks/useAtras.js): Atrás del móvil cierra el bocadillo, o termina la guía (como «Saltar»), antes que la pantalla
   useAtras(abierto, () => setAbierto(false));
   useAtras(Boolean(pasos), terminar);
@@ -1039,7 +1070,7 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
         {/* Su moneda, pegada a su pata y por delante de él */}
         {tickets !== null && <Monedero tickets={tickets} ganado={ganado} reducido={reducido} onCelebra={() => reaccionar('celebra')} />}
       </div>
-      {pasos && cont && createPortal(<Guia pasos={pasos} contexto={contexto} cont={cont} onFin={terminar} onPaso={setPasoVisto} />, cont)}
+      {pasos && cont && createPortal(<Guia pasos={pasos} contexto={contexto} cont={cont} onFin={terminar} onPaso={alPaso} escena={escena} />, cont)}
     </>
   );
 }

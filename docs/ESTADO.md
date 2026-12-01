@@ -6,6 +6,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.184.0, la primera vez en tu piso** (SPEC §184; **publicada** el 1-12-2026, «Sí, publicar», en la rama y en `main`;
+  sin migración ni cambios de servidor): la habitación de estreno trae un escritorio con el ordenador y el tablón; Libo enseña la
+  habitación en cuatro sitios (el libro en la mesa, el ordenador y el tablón, la estantería con la cámara y «Al edificio»);
+  «Arrastra para mirar alrededor» la primera vez; y en la estantería, «Son libros de ejemplo» con «Empezar con los míos» (quita
+  solo los de ejemplo y sus lecturas, y lleva a añadir o a Goodreads) y «Dejarlos por ahora». Evidencias en
+  `qa-report/v1184-primera-vez/`.
+
 - **1.183.0, amigos en un sitio y con un verbo** (SPEC §183; **publicada** el 1-12-2026, «Sí, publicar», en la rama y en `main`; sin
   migración ni cambios de servidor): «Amigos» en el Menú de tu rincón (con el número de quien quiere ser tu amigo) y en el
   ordenador; arriba de Amigos, «Añadir un amigo» (alias o código, tu código y «Compartir mi enlace» `#amigo=`); «Quiere ser tu
@@ -420,6 +427,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 | Versión | Qué | SPEC |
 | --- | --- | --- |
+| 1.184.0 | La primera vez en tu piso: escritorio de estreno, Libo enseña la habitación, «Arrastra» y los libros de ejemplo (publicada) | §184 |
 | 1.179.0 | Don Celestino da las misiones: sus poses, su hoja de encargos, sus avisos y su 3D (publicada) | §179 |
 | 1.178.0 | Donde toques vayas (almacén, casino, sala de lectura) y tu habitación libre (publicada) | §178 |
 | 1.177.0 | La torre del dragón y el bar del sótano, en la cola de miniaturas (publicada; migración aplicada) | §177 |
@@ -512,7 +520,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
     personaje fijo** en tu piso; Celestino solo se asoma por el borde izquierdo cuando tiene algo que decir.
 - **Encargos de Francisco del 30-11-2026 «para más tarde»** (llegaron mientras se arreglaban las monedas que tapan a Libo; sin
   empezar, cada uno con plan o propuesta antes de hacerlo):
-  1. **En marcha: propuesta en `docs/qa/app-intuitiva.md`; bloque 1 (amigos) hecho y publicado en la 1.183.0; siguen los bloques 2 a 5.** **La app, más intuitiva de punta a punta**: «Necesito que la experiencia de la aplicación sea más intuitiva desde añadir
+  1. **En marcha: propuesta en `docs/qa/app-intuitiva.md`; bloque 1 (amigos) hecho y publicado en la 1.183.0; bloque 2 (la primera vez en tu piso) hecho y publicado en la 1.184.0; siguen el 3 al 5.** **La app, más intuitiva de punta a punta**: «Necesito que la experiencia de la aplicación sea más intuitiva desde añadir
      amigos a utilizar las distintas herramientas que ofrece la app». Primero, un repaso de los recorridos (añadir un amigo, la
      llave, el telefonillo, Comunidad, el ordenador, el café, el almacén…) con lo que confunde en cada uno, y proponerle qué
      cambiar por orden.
@@ -821,6 +829,35 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-01 · 1.184.0, la primera vez en tu piso (Claude, publicada)
+
+- Francisco: **«Sí, así»** a la maqueta del bloque 2 (`docs/qa/app-intuitiva.md` §6). Hecho todo, **sin migración**: al
+  probarlo en PGlite con todas las migraciones, el escritorio ya se puede poner sin copia (esencial desde la 1.89), así que la
+  migración que proponía la maqueta sobraba y no se ha escrito.
+  - **Nuevos**: `src/domain/ejemplos.js` (qué es de ejemplo, `sinEjemplos`, «Dejarlos por ahora»), `src/features/pisoLab/PrimeraVez.jsx`
+    y `primeraVez.css` (la pista, el aviso y la hoja).
+  - **Cambiados**: `edificio/demo.js` (`pisoDeEstreno`; `starterRoom` igual) y `myPiso.js`; `libo/libo.js` (la bienvenida en
+    cuatro sitios) y `LiboRincon.jsx` (pasos de la escena: señala la cosa en 3D o, si no se ve, su botón); `pisoLab/interior3d.js`
+    (`rectoEnPantalla`, `mirarAlFrente`, `dePie`); `PisoLabPanel.jsx` (la escena para Libo, la pista, el aviso y la hoja; y un
+    arreglo: con la balda abierta, quitar libros rompía la escena); `state/useLibrary.jsx` (acción `quitarEjemplos`).
+- **Pruebas**: Vitest nuevas `ejemplos.test.js` (5) y `estreno.rls.test.js` (3, PGlite); `libo.test.js` al día: 145 en el lote
+  de Libo, pisoLab, estado y edificio, con una sola que falla, `loDeHoy` (depende de la fecha; ya fallaba). E2e nueva
+  `e2e-community/v1184-primera-vez.spec.js` (3) y `libo.spec` al día: 15 bien y 2 saltadas a 360, 390 y WebKit (una de
+  `libo.spec`, «sin cuenta», se pasó de tiempo al recargar en un lote y pasa sola). Además, bien a 390: `calle3d`,
+  `v1170-lumina` (entran sin piso guardado, ahora con escritorio), `libo-edificio`, `v1183-amigos` y `v1178-andar` (21).
+  El simulador da por vistas la pista y el aviso. Build bien; lint sin avisos nuevos. Sin probar en móviles reales.
+- Francisco vio las láminas y los vídeos de `qa-report/v1184-primera-vez/` y dijo **«Sí, publicar»**.
+
+### 2026-12-01 · Maqueta del bloque 2: la primera vez en tu piso (Claude, sin cambios en la app)
+
+- Francisco: **«Sí, bloque 2»**. Recorrido de una cuenta recién creada y maqueta a 360 y 390 (prueba temporal ya borrada):
+  capturas en `qa-report/primera-vez/`; diseño y lo que falta decidir en `docs/qa/app-intuitiva.md` §6. Hallazgos: la habitación
+  de estreno no tiene escritorio (ni ordenador ni tablón en la escena), la cuenta nueva «lee» Circe de ejemplo y nada dice que los
+  14 libros son de ejemplo; la bienvenida de Libo que faltó el 30-11 era cosa del simulador. Propuesta: escritorio en la
+  habitación de estreno (migración), Libo enseñando la mesa, el ordenador, la estantería y «Al edificio», «Arrastra para mirar»
+  la primera vez y «Son libros de ejemplo» con «Empezar con los míos». Espera su visto bueno. Sin commit: `docs/ESTADO.md` y
+  `docs/qa/app-intuitiva.md`.
 
 ### 2026-12-01 · 1.183.0, amigos en un sitio y con un verbo (Claude, publicada)
 

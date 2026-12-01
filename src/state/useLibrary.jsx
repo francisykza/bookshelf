@@ -3,6 +3,7 @@ import { cleanNote } from '../domain/monthSummary';
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
 import { logPersist, serializeState, warmSerialization } from './serialize';
 import { SAMPLE_EDITIONS, sampleBook, sampleBooks, sampleReadingLog } from '../data/sampleBooks';
+import { sinEjemplos } from '../domain/ejemplos';
 import { clampPage, createBook, newId, normalizeRating, normalizeTotal, percentRead, roundTo, shelfSort, startReread, trackUnit, withPosition, withStatus, withTracking } from '../domain/books';
 import { appendEntry, bookLog, editEntry, isActive, normalizeLog, quickUpdate } from '../domain/reading';
 import { dayKey, timeOfDayByClock, weekKey } from '../domain/dates';
@@ -258,6 +259,9 @@ export function reducer(state, action) {
         ...state,
         progress: { ...state.progress, readingLog: state.progress.readingLog.filter((e) => e.id !== action.sessionId) },
       };
+    // 1.184 · «Empezar con los míos»: fuera los libros de ejemplo y sus lecturas (src/domain/ejemplos.js)
+    case 'quitarEjemplos':
+      return sinEjemplos(state);
     case 'removeBook':
       return {
         ...state,
@@ -471,6 +475,7 @@ export function LibraryProvider({ children }) {
         }
       },
       removeBook: (id) => dispatch({ type: 'removeBook', id }),
+      quitarEjemplos: () => dispatch({ type: 'quitarEjemplos' }),
       moveBook: (id, status, beforeId) => dispatch({ type: 'moveBook', id, status, beforeId }),
       addQuote: (id, quote) => dispatch({ type: 'addQuote', id, quote }),
       updateQuote: (id, quoteId, patch) => dispatch({ type: 'updateQuote', id, quoteId, patch }),

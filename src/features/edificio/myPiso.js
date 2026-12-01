@@ -3,7 +3,7 @@
 // se escribe y el servidor lo valida. Lo último que esta pestaña sabe de él se recuerda en memoria, separado por usuario,
 // para que pasar de una vista a otra no enseñe una versión anterior mientras llega la del servidor. Al cambiar de cuenta
 // o cerrar sesión se olvida (`forgetMyPiso`, desde CommunityProvider). Nada de esto va a localStorage.
-import { starterRoom } from './demo';
+import { pisoDeEstreno } from './demo';
 import { cachedMyPiso, rememberMyPiso } from './myPisoCache';
 import { loadEdificio, savePiso } from './service';
 
@@ -30,7 +30,7 @@ export function adoptMyPiso(userId, data) {
   const known = cachedMyPiso(userId)?.room;
   if (known) me.room = known;
   else if (!me.room) {
-    me.room = starterRoom();
+    me.room = pisoDeEstreno();
     saveMyPiso(userId, me.room, { mision: false }).catch(() => {});
   }
   rememberMyPiso(userId, { edificio: data.edificio, puerta: data.puerta, room: me.room });

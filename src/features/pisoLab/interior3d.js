@@ -2540,6 +2540,14 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       return { x, y, hit: usableAt(x, y)?.object.userData.id ?? null };
     },
     hitAt: (x, y) => usableAt(x, y)?.object.userData.id ?? null,
+    /** 1.184 · Sentado, mirar al frente (como al llegar): la bienvenida de Libo empieza así para señalar la mesa y el escritorio. */
+    mirarAlFrente() {
+      if (pie || zoom) return;
+      yaw = 0;
+      invalidate();
+    },
+    /** 1.184 · Si estás de pie (has ido andando a algún sitio): la pista «Arrastra para mirar alrededor» se va con eso. */
+    dePie: () => Boolean(pie),
     /** 1.178 · Volver a tu sitio (el sillón) andando, si estás de pie. */
     alSillon() {
       if (pie) andarA(home.pos.x, home.pos.z, { sentarse: true });
@@ -2905,6 +2913,43 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         };
         requestAnimationFrame(step);
       });
+    },
+    /**
+     * 1.184 · Lo que Libo señala en su bienvenida (docs/qa/app-intuitiva.md §6), como un rectángulo en px de la ventana: 'libro'
+     * (el de la mesa) u 'ordenador' (el escritorio con el ordenador y el tablón). null si no está o no se ve entero desde aquí.
+     */
+    rectoEnPantalla(what) {
+      aim();
+      camera.updateMatrixWorld();
+      const box = new Box3();
+      if (what === 'libro') {
+        if (!bookGroup) return null;
+        box.setFromObject(bookGroup);
+      } else if (what === 'ordenador') {
+        const partes = meshes.filter((m) => m.visible && ['ordenador', 'tablon', 'escritorio'].includes(m.userData.id));
+        if (!partes.some((m) => m.userData.id === 'ordenador')) return null;
+        for (const m of partes) box.expandByObject(m.parent?.type === 'Group' && m.userData.id === 'tablon' ? m.parent : m);
+      } else return null;
+      if (box.isEmpty()) return null;
+      const r = canvas.getBoundingClientRect();
+      let x0 = Infinity;
+      let y0 = Infinity;
+      let x1 = -Infinity;
+      let y1 = -Infinity;
+      for (const cx of [box.min.x, box.max.x])
+        for (const cy of [box.min.y, box.max.y])
+          for (const cz of [box.min.z, box.max.z]) {
+            const q = new Vector3(cx, cy, cz).project(camera);
+            if (q.z >= 1) return null;
+            const sx = r.left + ((q.x + 1) / 2) * r.width;
+            const sy = r.top + ((1 - q.y) / 2) * r.height;
+            x0 = Math.min(x0, sx);
+            y0 = Math.min(y0, sy);
+            x1 = Math.max(x1, sx);
+            y1 = Math.max(y1, sy);
+          }
+      if (x0 < r.left || x1 > r.right || y0 < r.top || y1 > r.bottom) return null;
+      return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
     },
     /**
      * Dónde tocar (px de la ventana) para alcanzar el libro, la estantería o, con 'balda', la cubierta en ella; con 'balda:N',

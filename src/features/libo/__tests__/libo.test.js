@@ -73,18 +73,36 @@ describe('marca del dispositivo', () => {
 });
 
 describe('la bienvenida', () => {
-  it('empieza saludando, termina en su esquina y no habla de las figuras', () => {
-    expect(BIENVENIDA[0].id).toBe('hola');
+  // 1.184 · La primera vez en tu piso (docs/qa/app-intuitiva.md §6): enseña la habitación en cuatro sitios
+  const ctxs = [
+    { enEscena: true, leyendo: true, ejemplo: true, titulo: 'Circe', hayEjemplos: true },
+    { enEscena: true, leyendo: true, ejemplo: false, titulo: 'Dune', hayEjemplos: false },
+    { enEscena: false, leyendo: true },
+    { enEscena: false, leyendo: false },
+  ];
+  const titulo = (p, c) => (typeof p.titulo === 'function' ? p.titulo(c) : p.titulo);
+
+  it('saluda, enseña el libro, el ordenador, la estantería y la puerta, y no habla de las figuras', () => {
+    expect(BIENVENIDA.map((p) => p.id)).toEqual(['hola', 'libro', 'ordenador', 'estanteria', 'puerta']);
     expect(BIENVENIDA[0].ancla).toBeNull();
-    expect(BIENVENIDA.at(-1).ancla).toBe('.libo-rincon__gato');
-    const textos = [...BIENVENIDA.flatMap((p) => [p.titulo, p.texto({ leyendo: true }), p.texto({ leyendo: false })]), ...Object.values(SALUDOS)].join(' ');
-    expect(textos).not.toMatch(/figura|ático|caja sorpresa|guardián/i);
+    expect(BIENVENIDA.at(-1).ancla).toBe('.plab-bar > .px-btn');
+    const textos = [...BIENVENIDA.flatMap((p) => ctxs.flatMap((c) => [titulo(p, c), p.texto(c)])), ...Object.values(SALUDOS)].join(' ');
+    expect(textos).not.toMatch(/figura|ático|caja sorpresa|guardián|undefined/i);
   });
 
-  it('la lectura cambia según estés leyendo o no', () => {
-    const lectura = BIENVENIDA.find((p) => p.id === 'lectura');
-    expect(lectura.texto({ leyendo: true })).toMatch(/apunta por qué página vas/);
-    expect(lectura.texto({ leyendo: false })).toMatch(/eliges lo que vas a leer/);
+  it('en la escena dice dónde está cada cosa; sin ella, señala el botón con otras palabras', () => {
+    const paso = (id) => BIENVENIDA.find((p) => p.id === id);
+    expect(titulo(paso('libro'), { enEscena: true })).toBe('Tu libro, en la mesa');
+    expect(titulo(paso('libro'), { enEscena: false })).toBe('Tu lectura');
+    expect(titulo(paso('ordenador'), { enEscena: true })).toBe('El ordenador y tu tablón');
+    expect(titulo(paso('estanteria'), { enEscena: true })).toBe('Tu estantería');
+    expect(paso('libro').texto({ enEscena: false, leyendo: true })).toMatch(/apunta por qué página vas/);
+    expect(paso('libro').texto({ enEscena: false, leyendo: false })).toMatch(/eliges lo que vas a leer/);
+    expect(paso('libro').texto(ctxs[0])).toMatch(/Circe es de ejemplo/);
+    expect(paso('libro').texto(ctxs[1])).toMatch(/lees, Dune/);
+    expect(paso('estanteria').texto(ctxs[0])).toMatch(/de ejemplo/);
+    expect(paso('estanteria').texto(ctxs[1])).not.toMatch(/de ejemplo/);
+    expect(paso('estanteria').velo).toBe(false);
   });
 });
 

@@ -90,3 +90,44 @@ Por dentro sigue siendo seguirse los dos: sin servidor ni migración. «Quiere s
 `loadAmigos`; el aviso, del mismo dato en el cliente; el enlace funciona como `#llave=`; «Invitar a tu edificio» es
 `darLlaveAmigo`. El telefonillo conserva «Tengo una llave». Pendiente de decidir: si «Seguir» se queda en Lectores para
 las reseñas de desconocidos (recomendado) o todo pasa a «Añadir».
+
+**Hecho y publicado en la 1.183.0** (1-12-2026), con «Seguir» solo en Lectores.
+
+## 6. Bloque 2, la primera vez en tu piso: la maqueta
+
+Francisco, 1-12-2026: «Sí, bloque 2». Recorrido de la 1.183.0 como una cuenta recién creada (sin Libo visto, con los libros de
+ejemplo y la habitación de estreno, `starterRoom` de `src/features/edificio/demo.js`) y maqueta sobre la app real a 360 y 390
+(DOM y estilos inyectados por una prueba temporal ya borrada). Capturas en `qa-report/primera-vez/` (`antes/`, `maqueta/` y las
+láminas `lamina-chromium-390x844.png` y `lamina-chromium-360x800.png`).
+
+**Lo que se ve hoy:**
+
+- La habitación de estreno no tiene escritorio: **ni el ordenador ni el tablón salen en la escena** (los dos van montados en un
+  escritorio, `ordenadorDe`); solo se llega a ellos por el Menú. Desde el sillón se ve una pared vacía con la mesa baja y el
+  libro; la estantería y la puerta quedan detrás, a la derecha, y muy de lado (girar hacia ellas enseña su costado).
+- La cuenta nueva empieza **«leyendo» Circe**, que es de ejemplo («Registrar lectura · Circe»), con 14 libros de ejemplo en la
+  estantería sin que nada lo diga.
+- La bienvenida de Libo señala solo botones (Registrar lectura, Balda, Menú, Al edificio). Que no saliera en el recorrido del
+  30-11 era del simulador de las pruebas (da a Libo por visto), no de la app: con una cuenta nueva sí sale.
+
+**La propuesta:**
+
+1. **La habitación de estreno trae un escritorio** con el ordenador y el tablón, en la pared que se ve desde el sillón, detrás
+   de la mesa con el libro. Así, al entrar, la vista ya enseña lo principal sin girar. A las cuentas que ya existen no les cambia nada.
+   (La maqueta decía que necesitaba una migración; al hacerlo se vio que no: desde la 1.89 un escritorio liso se pone sin
+   copia en el inventario, como esencial.)
+2. **Libo enseña la habitación, no solo los botones**: «Tu libro, en la mesa», «El ordenador y tu tablón», «Tu estantería» (la
+   cámara va a ella, como con «Balda») y «Al edificio». Cuatro pasos, con Atrás y Saltar como hoy; con movimiento reducido, sin
+   viaje de cámara.
+3. **Después, «Arrastra para mirar alrededor»** (y «Toca el suelo para ir andando») en una nota pequeña sobre el suelo, solo la
+   primera vez y hasta el primer arrastre.
+4. **Los libros de ejemplo, avisados**: en la estantería (mientras queden), «Son libros de ejemplo» con «Empezar con los míos» y
+   «Dejarlos por ahora»; Libo lo dice en sus pasos. «Empezar con los míos» abre una hoja: quita los libros de ejemplo (los de
+   `source: 'sample'`) y lo que se apuntó de ellos, sin tocar nada tuyo, y lleva a «Añadir mi primer libro» o «Traer mi
+   biblioteca» (Goodreads). «Dejarlos por ahora» esconde la nota en ese dispositivo.
+
+**Decisiones que necesita:** si la habitación de estreno trae el escritorio (recomendado) o se
+queda como está y Libo señala el ordenador en el Menú; y si «Empezar con los míos» quita los de ejemplo (recomendado) o solo
+lleva a añadir libros y los deja.
+
+**Elegido** (1-12-2026, «Sí, así»): las dos recomendadas. **Hecho en la 1.184.0** (SPEC §184), sin migración.
