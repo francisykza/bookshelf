@@ -607,7 +607,7 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     `libotown-marca/libo-mapa.webp`, sin el damero: `scripts/libo-mapa.mjs`), no un botón crema con la palabra «Mapa»; 2) fuera
     el cuadradito del icono que salía al lado de volver (él creía que era del Plano: era el botón compacto); 3) **el mapa, mucho
     más atractivo**: «se ve demasiado plano y simple». **Hecho** (SPEC §188.1): Libo como botón, sin el compacto, y el plano
-    rehecho con `scripts/mapa-plano.mjs` (`public/assets/mapa/`); **aprobado** («Sí, lo apruebo», 1-12-2026); falta publicar (cuando lo pida).
+    rehecho con `scripts/mapa-plano.mjs` (`public/assets/mapa/`); **aprobado** («Sí, lo apruebo») y **publicado** el 1-12-2026 (commit `825a0b2` en `main`).
     - **Después, borrar la versión antigua de la app** (Francisco, 26-11-2026: «quiero que se borre la versión antigua de la
       aplicación porque sigue saliendo cuando la gente se mete en la web para instalar la app»). Antes de borrar nada,
       investigar qué sale exactamente y enseñarle qué se quitaría para que lo confirme; sin borrar datos de usuarios.

@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.188.0, Mapa de Libotown** (SPEC §188; **aprobado** por Francisco el 1-12-2026, «Sí, lo apruebo», tras los cambios de §188.1; **pendiente de publicar**; sin commit ni
+- **1.188.0, Mapa de Libotown** (SPEC §188; **aprobado** por Francisco el 1-12-2026, «Sí, lo apruebo», tras los cambios de §188.1; **publicado** el 1-12-2026 con «Sí, publicar», commit `825a0b2` en `main`, y comprobado en libotown.es (sirve la 1.188.0); sin
   migración): Libo con el mapa (su dibujo) junto a volver (tu piso y las escenas del edificio) y el diálogo con el barrio y seis sitios para ir
   directamente, con un fundido a madera oscura; volver y el Atrás deshacen después el camino de siempre (`saltar` en
   `navigation.js`). El plano es un dibujo provisional mío, hasta el suyo (rehecho más rico tras verlo: §188.1). Código en `src/features/mapa/`. Evidencias en
@@ -873,7 +873,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   `scripts/libo-mapa.mjs`), sin caja; fuera el botón compacto de solo icono (el «cuadradito» que él creía del Plano); y el plano,
   **rehecho** píxel a píxel con `scripts/mapa-plano.mjs` (atardecer, mar del puerto, los dos edificios en corte con sus
   interiores, la calle y el sótano), con los carteles recolocados. Pruebas: `mapa` (12 pasan), Vitest (33), `ds-fase2` (pasa;
-  la sala de lectura en WebKit, a la segunda). Evidencias nuevas en `qa-report/mapa/`. **Aprobado**: «Sí, lo apruebo». Falta publicar.
+  la sala de lectura en WebKit, a la segunda). Evidencias nuevas en `qa-report/mapa/`. **Aprobado**: «Sí, lo apruebo». **Publicado** con «Sí, publicar» (commit `825a0b2`, `main`; libotown.es sirve la 1.188.0).
 
 ### 2026-12-01 · 1.187.0, Libotown Design System, Fase 3 (Claude, sin commit)
 
