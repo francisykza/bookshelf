@@ -7,7 +7,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 ## Estado actual
 
 - **1.192.0, cada miniatura en un solo expositor** (SPEC §192; Francisco, 2-12-2026, «Cada una en uno»; **aprobada** al ver las
-  evidencias el 2-12-2026, «Sí, la apruebo»; sin commit ni publicar; migración `supabase/migrations/20270109120000_expositores.sql` **aplicada** el 2-12-2026 en el
+  evidencias el 2-12-2026, «Sí, la apruebo», y **publicada** ese día, «Sí, publicar», commit `a8f2e68` en la rama y en `main`; comprobado en libotown.es (sirve la 1.192.0); migración `supabase/migrations/20270109120000_expositores.sql` **aplicada** el 2-12-2026 en el
   SQL Editor, «Hazlo tú»: Claude la pegó y Francisco pulsó «Run», «Success»): la caja de la pieza ya no puede caer dentro de un mueble (lo que vio su pareja en el iPhone);
   con dos o más expositores, la hoja de la caja pregunta «¿Dónde la enseñas?» y la miniatura vive solo en ese (`room.expositores`,
   `expositores.js`); al encajar, la vista de la pieza en su balda se queda hasta «Seguir», con «Verla de cerca». Sin la
@@ -879,12 +879,16 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 2026-12-02 · 1.192.0, cada miniatura en un solo expositor (Claude, aprobada, sin commit)
+### 2026-12-02 · 1.192.0, cada miniatura en un solo expositor (Claude, publicada)
 
 - Francisco la aprobó al ver las evidencias («Sí, la apruebo»). **Migración aplicada** el mismo día («Hazlo tú»):
   `20270109120000_expositores.sql` (6.597 B, 179 líneas, SHA-256 `011714c3…a6560`, igual en el texto y en el editor que en git),
   pegada con `setValue` de Monaco en el SQL Editor del proyecto `bookshelf`; Francisco pulsó «Run»: «Success». Con la clave
-  pública, `piso_valido` da 42501 al anónimo y una función inexistente PGRST202. Falta commit y publicar.
+  pública, `piso_valido` da 42501 al anónimo y una función inexistente PGRST202. **Publicada** («Sí, publicar»): commit
+  `a8f2e68` en la rama y en `main` (sin forzar); libotown.es sirve la 1.192.0.
+- Pedido después por Francisco: **dos piezas más para su pareja** (para que lo pruebe) y **dónde más usar lo de la caja**
+  (propuestas: lo comprado en el almacén, el regalo de un vecino, el buzón, la prenda de los encargos y un compañero nuevo; a la
+  espera de que elija, con maqueta).
 
 - Francisco eligió, tras la maqueta, «Cada una en uno»: cada miniatura vive en un solo expositor, elegido en la hoja de la caja,
   y la vista de la pieza se queda hasta «Seguir». Anotado en `CLAUDE.md` (sustituye a «cada expositor enseña todas»).
