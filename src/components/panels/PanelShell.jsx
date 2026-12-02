@@ -55,6 +55,8 @@ export function PanelShell({ onClose, label, variant, children }) {
       if (node?.closest('[inert]')) return;
       // 1.188 · Con un diálogo del sistema abierto encima (ModalShell: el mapa de Libotown), su Escape y su Tab son de él
       if (modales.hayAbierto()) return;
+      // 1.190 · Con Libo señalando algo encima (SenalLibo.jsx, fuera del panel), su Escape y su Tab son de él
+      if (document.querySelector('.libo-senal')) return;
       if (event.key === 'Escape') {
         // Un menú desplegable abierto dentro del panel (p. ej. «Más opciones») atiende su propio Escape
         if (node?.querySelector('[data-escape-local="open"]')) return;

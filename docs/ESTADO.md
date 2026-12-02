@@ -6,6 +6,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.190.0, Libo, «¿Cómo hago…?»** (SPEC §190; bloque 4 de `docs/qa/app-intuitiva.md` §8; Francisco, 2-12-2026, «Sí,
+  constrúyelo»; **aprobada** al ver las evidencias el 2-12-2026, «Si»; **sin commit ni publicar** todavía; sin migración): en «Lo de hoy», «¿Cómo hago…?» enseña en la
+  misma tarjeta ocho cosas con el dibujo del botón al que llevan; al elegir una, Libo te la señala en tu piso o te lleva y te la
+  señala al llegar, con «La próxima vez: …» (`SenalLibo.jsx`). Evidencias en `qa-report/v1190-como-hago/`.
+
 - **1.189.0, un nombre y un sitio para cada cosa** (SPEC §189; bloque 3 de `docs/qa/app-intuitiva.md` §7; Francisco, 2-12-2026,
   «Sí, constrúyelo»; **aprobada** al ver las evidencias el 2-12-2026, «Sí, la apruebo», y **publicada** ese día, «Sí, publicar», commit `e4571f4` en la rama y en `main`; comprobado en libotown.es (sirve la 1.189.0); sin migración): el Menú de tu rincón solo con sitios y
   ajustes (Ver de noche en la balda, los encargos de don Celestino al pie); el ordenador en una pantalla, sin el cajón
@@ -859,6 +864,31 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-02 · 1.190.0, Libo, «¿Cómo hago…?» (Claude, sin commit)
+
+- Francisco vio la maqueta del bloque 4 (`qa-report/bloque4-propuesta/`, `docs/qa/app-intuitiva.md` §8) y dijo «Sí,
+  constrúyelo». Hecho (SPEC §190): `src/features/libo/comoHago.js` (la lista), `senal.js` y `SenalLibo.jsx` (la señal, montada
+  en `App.jsx`), `colocar.js` (sacado de `LiboRincon.jsx`, lo comparten la guía y la señal), `ComoHago` en `LiboRincon.jsx`,
+  sus estilos en `libo.css`, destinos `importar` y `ordenador` en `App.jsx` y `PanelShell.jsx` cede Escape y Tab mientras se
+  ve la señal. La prueba temporal de la maqueta, borrada.
+- Pruebas: `v1190-como-hago.spec.js` (nueva) a 360 y 390; `v1158`, `libo`, `libo-atras`, `libo-interfaz`, `v1184`, `v1189` y
+  `v1154` a 390 (18 pasan, 1 saltada por diseño); build bien y oxlint sin errores en lo tocado (los de `src/vendor/pixelfx` ya estaban). **Ya fallaba antes** y no se ha tocado:
+  `src/features/libo/__tests__/loDeHoy.test.js` («las misiones cuentan solo las tres de hoy…»: espera que con 18 piezas no se
+  diga cuánto falta, y la cola de miniaturas ya tiene más; `sugerencias.js` y `miniatura.js` no han cambiado).
+- Detalles por los que pasó: la fachada se acerca al entrar, así que la señal espera a que el control esté quieto y vuelve a
+  medir cada poco; registrarla como diálogo del sistema (`modales`) escondía los letreros del mundo (y el telefonillo), por eso
+  `PanelShell` mira `.libo-senal`. En las e2e, Atrás justo al cerrar la señal se come la entrada que se está retirando: las
+  pruebas esperan 400 ms, como una persona.
+- Francisco vio las evidencias (`lamina-1190-*.png` y los dos vídeos) y la aprobó: «Si». **Pendiente**: commit y publicar, cuando lo diga. Sin verificar en móviles reales.
+
+### 2026-12-02 · Bloque 4 de «La app, más intuitiva»: la maqueta (Claude, sin commit)
+
+- Francisco, «continua» tras publicar la 1.189.0. Lo siguiente es el bloque 4 de `docs/qa/app-intuitiva.md` (Libo, «¿Cómo
+  hago…?»). Hecho: maqueta sobre la app real a 360 y 390 (§8 del documento; `qa-report/bloque4-propuesta/`, fuera de git): el
+  botón en «Lo de hoy», la lista de ocho en la misma tarjeta y Libo señalando en tu piso o tras llevarte. Sin código de la app
+  tocado. **Pendiente de que lo vea** y dé su visto bueno. La prueba temporal `e2e-community/tmp-bloque4-maqueta.spec.js` (sin
+  commit) se borra al decidir.
 
 ### 2026-12-02 · 1.189.0, un nombre y un sitio para cada cosa (Claude, publicada)
 

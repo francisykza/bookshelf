@@ -19,9 +19,15 @@ import { Libocoin } from '../../ui/Libocoin';
 import { useSaldoLibo } from './useSaldoLibo';
 import { tintinear } from './tintineo';
 import { leerSaldo, tomarGanado } from '../edificio/saldo';
+import { MARGEN, colocar } from './colocar';
+import { comoHagoDe } from './comoHago';
+import { pedirSenal } from './senal';
+import { PixelIcon } from '../../ui/PixelIcon';
+import { Pixeles } from '../../components/ui/Pixeles.jsx';
 import './libo.css';
 
-const MARGEN = 12;
+export { colocar };
+
 
 // Las poses se piden una vez por sesión, cuando el navegador está libre: al cambiar de pose no hay hueco mientras llega la imagen
 let posesPedidas = false;
@@ -46,17 +52,6 @@ function Corazon() {
       <path d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z" />
     </svg>
   );
-}
-
-/** Dónde poner la tarjeta de un paso: junto a su control (arriba si cabe, si no debajo), siempre dentro del contenedor. */
-export function colocar(caja, objetivo, tarjeta) {
-  const ancho = Math.min(tarjeta.w, caja.w - MARGEN * 2);
-  if (!objetivo) return { x: (caja.w - ancho) / 2, y: Math.max(MARGEN, (caja.h - tarjeta.h) / 2 - 40), ancho, arriba: true };
-  const cx = objetivo.x + objetivo.w / 2;
-  const x = Math.min(Math.max(MARGEN, cx - ancho / 2), caja.w - ancho - MARGEN);
-  const arriba = objetivo.y - tarjeta.h - 18 >= MARGEN;
-  const y = arriba ? objetivo.y - tarjeta.h - 18 : Math.min(objetivo.y + objetivo.h + 18, caja.h - tarjeta.h - MARGEN);
-  return { x, y, ancho, arriba, flecha: Math.min(Math.max(16, cx - x), ancho - 16) };
 }
 
 /** Un texto de Libo, con los títulos de los libros en cursiva. */
@@ -290,6 +285,60 @@ function Monedero({ tickets, ganado, reducido, onCelebra }) {
 }
 
 const MAX_FILAS = 5;
+const LIBO_MAPA = { base: 'libo-mapa-busto', tamanos: [48, 96, 144] };
+
+/** 1.190 · El dibujo de cada fila de «¿Cómo hago…?»: el del botón al que te lleva (comoHago.js). */
+function DibujoComo({ icono }) {
+  if (icono.atlas) return <PixelIcon name={icono.atlas} size={38} />;
+  if (icono.libo) return <Pixeles icono={LIBO_MAPA} size={38} />;
+  const url = (n) => `/assets/ordenador/${icono.ficha}-${n}.webp`;
+  return <img src={url(64)} srcSet={`${url(64)} 1x, ${url(128)} 2x, ${url(128)} 3x`} width={38} height={38} alt="" aria-hidden="true" draggable="false" decoding="async" />;
+}
+
+/**
+ * 1.190 · «¿Cómo hago…?» (docs/qa/app-intuitiva.md §8): en la misma tarjeta de «Lo de hoy», lo que Libo sabe enseñarte. Cada fila
+ * lleva el dibujo del botón al que te lleva y, debajo, dónde está; al elegir una, te lleva y te lo señala (SenalLibo.jsx).
+ */
+function ComoHago({ lista, onElegir, onVolver, onCerrar }) {
+  return (
+    <div className="libo-hoy libo-como">
+      <div className="libo-hoy__cab">
+        <span className="libo-hoy__pestana">¿Cómo hago…?</span>
+        <button type="button" className="libo-hoy__cerrar" aria-label="Cerrar" onClick={onCerrar}>
+          <svg viewBox="0 0 5 5" aria-hidden="true" shapeRendering="crispEdges">
+            <path d="M0 0h1v1h1v1h1V1h1V0h1v1H4v1H3v1h1v1h1v1H4V4H3V3H2v1H1v1H0V4h1V3h1V2H1V1H0z" />
+          </svg>
+        </button>
+      </div>
+      <div className="libo-hoy__cuerpo">
+        <p className="libo-hoy__saludo">
+          Dime qué quieres hacer y <b>te llevo</b>.
+        </p>
+        <ul className="libo-avisos libo-hoy__lista" aria-label="Lo que Libo te enseña">
+          {lista.map((c) => (
+            <li key={c.id} className="libo-hoy__fila" data-como={c.id}>
+              <button type="button" className="libo-hoy__ir" onClick={() => onElegir(c)}>
+                <span className="libo-hoy__baldosa libo-como__dibujo">
+                  <DibujoComo icono={c.icono} />
+                </span>
+                <span className="libo-hoy__texto">
+                  <strong>{c.nombre}</strong>
+                  <span>{c.ruta}</span>
+                </span>
+                <Flecha />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="libo-bocadillo__acciones">
+        <button type="button" className="libo-btn libo-btn--leve" onClick={onVolver}>
+          ‹ Lo de hoy
+        </button>
+      </div>
+    </div>
+  );
+}
 
 /**
  * 1.158 · «Lo de hoy» (docs/qa/libo-lo-de-hoy.md): lo que Libo tiene para ti en tu piso, en una tarjeta de papel con marco de
@@ -593,6 +642,11 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
   const { settings, books } = state;
   const log = state.progress?.readingLog;
   const [abierto, setAbierto] = useState(false);
+  // 1.190 · «¿Cómo hago…?», en la misma tarjeta (al cerrarla, la próxima vez vuelve a «Lo de hoy»)
+  const [como, setComo] = useState(false);
+  useEffect(() => {
+    if (!abierto) setComo(false);
+  }, [abierto]);
   const [pasos, setPasos] = useState(null);
   const [pasoVisto, setPasoVisto] = useState(null);
   const [hayEscena, setHayEscena] = useState(!espera);
@@ -751,6 +805,25 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
     if (ac.ir !== 'callar') onIr?.(ac.ir, ac.libro);
     // «Ahora no»: se da la vuelta un momento, sin insistir
     else reaccionar('espaldas');
+  };
+
+  // 1.190 · Al elegir algo de «¿Cómo hago…?»: lo de tu piso, te lo señala aquí mismo (con «Otra cosa», que vuelve a la lista);
+  // lo de otro sitio, te lleva y te lo señala al llegar
+  const alComo = (c) => {
+    setAbierto(false);
+    pedirSenal({
+      ancla: c.ancla,
+      titulo: c.nombre,
+      texto: c.texto,
+      camino: c.camino,
+      otra: c.ir
+        ? null
+        : () => {
+            setAbierto(true);
+            setComo(true);
+          },
+    });
+    if (c.ir) onIr?.(c.ir);
   };
 
   const terminar = useCallback(() => {
@@ -947,6 +1020,16 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
                   </button>
                 </div>
               </>
+            ) : hub && como ? (
+              <ComoHago
+                lista={comoHagoDe({ leyendo: Boolean(contexto.leyendo) })}
+                onElegir={alComo}
+                onVolver={() => setComo(false)}
+                onCerrar={() => {
+                  setAbierto(false);
+                  boton.current?.focus({ preventScroll: true });
+                }}
+              />
             ) : hub ? (
               <LoDeHoy
                 saludo={(() => {
@@ -980,6 +1063,9 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
                       ¿Qué hago ahora?
                     </button>
                   )}
+                  <button type="button" className="libo-btn" onClick={() => setComo(true)}>
+                    ¿Cómo hago…?
+                  </button>
                   {guia && (
                     <button type="button" className="libo-btn libo-btn--leve" onClick={() => empezarGuia()}>
                       {cap.repaso}

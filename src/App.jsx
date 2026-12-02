@@ -35,6 +35,7 @@ import { PerfProfiler } from './perf/PerfProfiler';
 import { useReadingTimer } from './hooks/useReadingTimer';
 import { useAppNavigation } from './hooks/useAppNavigation';
 import { ViajeProvider } from './features/mapa/viaje';
+import { SenalLibo } from './features/libo/SenalLibo';
 import { useViajeRaiz } from './features/mapa/viajeEstado';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { ENTERING, SHELF, useShelfTransition } from './hooks/useShelfTransition';
@@ -391,6 +392,9 @@ function Sanctuary() {
               else if (ir === 'registrar') aqui('registro');
               else if (ir === 'biblioteca') aqui('toda');
               else if (ir === 'anadir') aqui('abrir:add');
+              // 1.190 · «¿Cómo hago…?» de Libo: traer tu biblioteca y el ordenador (la pestaña Lectura, la de entrada)
+              else if (ir === 'importar') aqui('abrir:import');
+              else if (ir === 'ordenador') aqui('ordenador');
               else if (ir === 'cafe') openPanel({ type: 'edificio', id: 'tienda' });
               else if (ir === 'hotel') openPanel({ type: 'edificio', id: 'hotel' });
               // 1.158 · Lo de hoy: el casino del sótano del hotel y tu piso del edificio, donde están las misiones del día
@@ -554,6 +558,8 @@ function Sanctuary() {
       )}
       {panel?.type === 'librarian' && <LibrarianPanel onClose={close} onOpenBook={(book) => switchPanel({ type: 'book', id: book.id })} />}
       {panel?.type === 'add' && <AddBookCard onClose={close} onAdded={() => nav.replace({ view: 'shelf', panel: null })} />}
+      {/* 1.190 · Libo te lo señala, encima de la pantalla a la que te ha llevado («¿Cómo hago…?») */}
+      <SenalLibo />
     </main>
     </ViajeProvider>
   );

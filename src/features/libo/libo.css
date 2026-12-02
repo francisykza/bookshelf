@@ -1233,3 +1233,28 @@
     animation: none;
   }
 }
+
+/* 1.190 · «¿Cómo hago…?» (docs/qa/app-intuitiva.md §8): las filas, con el dibujo del botón al que llevan */
+.libo-como__dibujo img,
+.libo-como__dibujo .pp-icon {
+  display: block;
+  image-rendering: pixelated;
+}
+
+/* Libo te lo señala (SenalLibo.jsx): encima de cualquier pantalla, como la guía; el camino de siempre, al pie de su tarjeta */
+.libo-senal {
+  position: fixed;
+  z-index: 3000;
+}
+
+.libo-tarjeta .libo-senal__camino {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 2px dotted rgb(73 55 43 / 0.3);
+  color: var(--port-ink-muted, #665c4e);
+  font-size: 14px;
+}
+
+.libo-senal__camino b {
+  color: var(--port-ink, #302a24);
+}

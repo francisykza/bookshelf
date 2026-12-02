@@ -232,3 +232,26 @@ fila son azules que su opción aparezca azul, y así con las tres secciones, y e
 
 **Construido en la 1.189.0** (Francisco, 2-12-2026: «Sí, constrúyelo», con Sesiones solo en la pestaña Lectura; SPEC §189;
 evidencias en `qa-report/v1189-un-sitio/`). La prueba temporal de la maqueta se ha borrado.
+
+## 8. Bloque 4, Libo, «¿Cómo hago…?»: la maqueta
+
+Francisco, 2-12-2026, «continua» tras publicar la 1.189.0. Maqueta sobre la app real a 360 y 390, con las piezas nuevas puestas
+encima solo para enseñarlas, en `qa-report/bloque4-propuesta/` (láminas `lamina-1-como-hago.png` y `lamina-2-te-lleva.png`;
+capturas en `maqueta-390x844/` y `maqueta-360x800/`).
+
+- **Dónde**: un botón más en «Lo de hoy» de Libo, «¿Cómo hago…?», siempre a la vista (junto a «¿Qué hago ahora?» cuando sale).
+  Al tocarlo, **la misma tarjeta** cambia a la lista (pestaña «¿Cómo hago…?», «Dime qué quieres hacer y te llevo.») y «‹ Lo de hoy»
+  vuelve. No se abre otra capa encima.
+- **Ocho cosas, todas de verdad**: Añadir un amigo, Invitar a tu edificio, Añadir un libro, Traer tu biblioteca (importar),
+  Apuntar lo que has leído, Decorar tu piso, Poner el temporizador e Ir a otro sitio (el mapa). Cada fila lleva **el dibujo del
+  botón al que te lleva** (sus fichas del ordenador, los objetos del escritorio o su Libo con el mapa) y, debajo, **dónde está**
+  («Menú › Amigos», «Abajo, «Decorar»»…).
+- **Te lleva y te lo señala**: lo que está en tu piso (Registrar lectura, Decorar, el mapa) no te mueve: Libo lo señala ahí mismo
+  con el velo y su tarjeta, como en su guía. Lo que está en otro sitio te lleva (Amigos, el ordenador en su pestaña, Añadir un
+  libro, Importar, el telefonillo) y, al llegar, te lo señala. La tarjeta dice qué hacer en una frase y **«La próxima vez: …»**, el
+  camino de siempre, para que la segunda vez no haga falta. «Entendido» la cierra; lo señalado se puede tocar directamente.
+- **Sin servidor ni migración**; solo en tu piso (donde está «Lo de hoy»).
+- **Pendiente de que lo vea**: la lista (si sobra o falta algo) y su visto bueno para construirlo.
+
+**Construido en la 1.190.0** (Francisco, 2-12-2026: «Sí, constrúyelo»; SPEC §190; evidencias en `qa-report/v1190-como-hago/`). La
+prueba temporal de la maqueta se ha borrado.

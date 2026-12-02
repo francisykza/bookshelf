@@ -575,6 +575,10 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
       **una tarjeta con pestañas** (Lectura, Progreso, Libros) y una fila de cuatro, **cada pestaña del color de sus iconos**
       (azul, dorado, rosa). **Sesiones, solo en la pestaña Lectura** (fuera de los objetos de arriba). Construido en la 1.189.0
       (SPEC §189): no volver a poner el cajón «Aplicaciones» ni a repetir en el Menú lo que está en la barra o en el ordenador.
+    - **Bloque 4, Libo, «¿Cómo hago…?»** (Francisco, 2-12-2026, «Sí, constrúyelo» a la maqueta de `docs/qa/app-intuitiva.md` §8):
+      en «Lo de hoy», la lista en la misma tarjeta (no otra capa encima), cada fila con el dibujo del botón al que lleva y dónde
+      está; al elegir, lo de tu piso se señala ahí mismo (con «Otra cosa») y lo de otro sitio te lleva y se señala al llegar, siempre
+      con «La próxima vez: …». Solo cosas de verdad. Hecho en la 1.190.0 (SPEC §190, `SenalLibo.jsx`). Sigue el bloque 5.
   - **Libotown Design System** (Francisco, 1-12-2026, con su especificación y una imagen de referencia, guardadas en
     `docs/qa/design-system/`): **la variedad vive en el 3D; la consistencia, en la interfaz**. Unos tokens comunes (colores,
     bordes de 2 px, sombras duras, dos familias de letra, nada informativo por debajo de 12 px, escala de capas y zonas seguras) y

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.189.0 · 2026-12-02 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.190.0 · 2026-12-02 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -10226,3 +10226,30 @@ cómo se llama.
   `v1179`, `v1184`, `v188-habitacion-real`, `v1882-objetos`, `fase1-scroll`, `pixel-v3-video`, `pixel-v5-capturas` y, en `e2e/`,
   `piso-esenciales`, `piso-usabilidad`, `pixel-v3` y los «Ver tu estantería» de `piso-*`). Evidencias en `qa-report/v1189-un-sitio/`.
   Sin probar en móviles reales.
+
+## 190. Libo, «¿Cómo hago…?» (1.190.0)
+
+Bloque 4 de «La app, más intuitiva» (`docs/qa/app-intuitiva.md` §8). Francisco, 2-12-2026, «Sí, constrúyelo» a la maqueta
+(`qa-report/bloque4-propuesta/`). Sin servidor ni migración.
+
+- **Un botón más en «Lo de hoy»**, «¿Cómo hago…?», siempre a la vista (detrás de «¿Qué hago ahora?» cuando sale). Al tocarlo,
+  **la misma tarjeta** pasa a la lista (pestaña «¿Cómo hago…?», «Dime qué quieres hacer y te llevo.») y «‹ Lo de hoy» vuelve; al
+  cerrarla, la próxima vez abre en «Lo de hoy» (`ComoHago` en `LiboRincon.jsx`).
+- **Ocho cosas, todas de verdad** (`src/features/libo/comoHago.js`): Añadir un amigo, Invitar a tu edificio, Añadir un libro,
+  Traer tu biblioteca, Apuntar lo que has leído (solo con un libro en «Leyendo»), Decorar tu piso, Poner el temporizador e Ir a
+  otro sitio. Cada fila lleva **el dibujo del botón al que te lleva** (los objetos del escritorio, las fichas del ordenador o su Libo
+  con el mapa) y, debajo, dónde está.
+- **Libo te lo señala** (`SenalLibo.jsx`, montado una vez en `App.jsx`; el encargo, en `senal.js`): lo que está en tu piso
+  (Registrar lectura, Decorar, el mapa) no te mueve; lo de otro sitio te lleva (Amigos, el ordenador en Lectura, Añadir un libro,
+  Traer mis libros de Goodreads, el edificio con su telefonillo; destinos nuevos `importar` y `ordenador` en `App.jsx`). Cuando el
+  control se ve **y lleva un momento quieto** (la fachada se acerca al entrar), el velo con su hueco y la tarjeta de Libo, como en
+  su guía (`colocar.js`, compartido con ella): qué hacer en una frase y **«La próxima vez: …»**, el camino de siempre. Tocar lo
+  señalado lo usa (un campo se enfoca); tocar fuera, «Entendido», Escape o Atrás la cierran sin cerrar la pantalla de debajo
+  (`PanelShell` le cede Escape y Tab mientras se ve). En tu piso, **«Otra cosa»** vuelve a la lista. Si el control no aparece en
+  12 s, no sale nada.
+- Comprobación: e2e nueva `e2e-community/v1190-como-hago.spec.js` (2 pruebas a 360 y 390: la lista, sus dibujos y «‹ Lo de hoy»;
+  Decorar, el mapa y Registrar en tu piso, con «Otra cosa», tocar lo señalado y tocar fuera; Amigos con el buscador enfocado, el
+  temporizador con Escape, Añadir un libro con Atrás, Traer tu biblioteca y el telefonillo, cada uno rodeado por el hueco).
+  Pasan también `v1158`, `libo`, `libo-atras`, `libo-interfaz`, `v1184`, `v1189` y `v1154`. Unitarias de Libo: 48 de 49; la que
+  falla (`loDeHoy.test.js`, las misiones con 18 piezas) ya fallaba antes y no toca nada de esto. Evidencias en
+  `qa-report/v1190-como-hago/`. Sin probar en móviles reales.
