@@ -7,7 +7,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 ## Estado actual
 
 - **1.189.0, un nombre y un sitio para cada cosa** (SPEC §189; bloque 3 de `docs/qa/app-intuitiva.md` §7; Francisco, 2-12-2026,
-  «Sí, constrúyelo»; **aprobada** al ver las evidencias el 2-12-2026, «Sí, la apruebo»; sin commit; sin migración): el Menú de tu rincón solo con sitios y
+  «Sí, constrúyelo»; **aprobada** al ver las evidencias el 2-12-2026, «Sí, la apruebo», y **publicada** ese día, «Sí, publicar», commit `e4571f4` en la rama y en `main`; comprobado en libotown.es (sirve la 1.189.0); sin migración): el Menú de tu rincón solo con sitios y
   ajustes (Ver de noche en la balda, los encargos de don Celestino al pie); el ordenador en una pantalla, sin el cajón
   «Aplicaciones», con sus doce fichas en «Herramientas» y una pestaña por grupo del color de sus fichas (Lectura azul, Progreso
   dorado, Libros rosa); «Estantería», «Mi biblioteca», «Encargos de don Celestino», «Misiones de la semana» y «Añadir un libro»; y
@@ -860,7 +860,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 2026-12-02 · 1.189.0, un nombre y un sitio para cada cosa (Claude, sin commit)
+### 2026-12-02 · 1.189.0, un nombre y un sitio para cada cosa (Claude, publicada)
 
 - Francisco eligió en la quinta vuelta las pestañas con el color de sus iconos y aprobó su Libo con el mapa («el mapa me gusta ya
   así»); a la pregunta de Sesiones, «Sí, constrúyelo» (solo en la pestaña Lectura). Hecho (SPEC §189): `PisoMenu` (huecos con
@@ -875,7 +875,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   En `e2e/`, las 9 afectadas pasan a 390; **otras 11 de `piso-lab`, `piso-esenciales` (decorador) y `piso-usabilidad`
   (superpuestos) fallan igual en la 1.188 sin estos cambios** (comprobado en una copia aparte, ya borrada). Sin probar en móviles
   reales.
-- Francisco vio las evidencias (`lamina-1189-*.png` y los vídeos) y la aprobó: «Sí, la apruebo». Falta: commit y publicar cuando lo pida.
+- Francisco vio las evidencias (`lamina-1189-*.png` y los vídeos) y la aprobó: «Sí, la apruebo». Publicada el 2-12-2026 con «Sí, publicar»: commit `e4571f4` en la rama y en `main` (avanzado sin forzar); libotown.es sirve la 1.189.0 y la dirección de antes sigue con su 308.
 
 ### 2026-12-02 · Bloque 3 de «La app, más intuitiva»: la maqueta (Claude, sin commit)
 
