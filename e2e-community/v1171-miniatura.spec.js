@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { missionsOf, todayKey } from '../src/features/edificio/dailyMissions.js';
 import { starterRoom } from '../src/features/edificio/demo.js';
 import { createMockSupabase } from './mockSupabase';
-import { abrirLaCaja } from './cajaMiniatura';
+import { abrirLaCaja, seguirTrasLaPieza } from './cajaMiniatura';
 
 const ANA = { id: '11111111-1111-4111-8111-111111111111', email: 'ana@ejemplo.test' };
 const DIR = join('qa-report', 'v1171-miniatura');
@@ -41,6 +41,7 @@ async function abrirElPaquete(page, boton, { nota = null } = {}) {
   await mesa.getByRole('button', { name: boton }).click();
   await expect(mesa).toHaveCount(0);
   await expect(page.locator('.caja-mini__vuelo')).toHaveCount(0, { timeout: 15000 });
+  if (boton !== 'Colocarla en Decorar') await seguirTrasLaPieza(page);
 }
 /** Gira la vista desde el sillón hasta tener la miniatura en el centro y saca la pantalla y un recorte de cerca. */
 async function mirar(page, info, nombre, id) {

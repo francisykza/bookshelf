@@ -44,6 +44,7 @@ import { cuantosEjemplos, ejemplosDejados, esEjemplo } from '../../domain/ejempl
 import { oirMisiones } from '../edificio/misionesDia';
 import { colaDe, COLA, faseDe, miniaturaAlDia, miniaturasDe, PIEZAS_MINIATURA, serieDe } from '../edificio/miniatura';
 import { anchoMiniatura, esVitrina, sitioEnVitrina, vitrinaALaVista } from '../edificio/vitrinaMiniaturas';
+import { NOMBRE_EXPOSITOR, elegido, expositorDe, expositoresDe, ponerEn } from '../edificio/expositores';
 import { abrirCaja, cajasPorAbrir, fasesALaVista, llegaPieza, pasoDe } from '../edificio/paquetesMiniatura';
 import { VitrinaVista } from './VitrinaVista';
 import { CajaMiniatura } from './CajaMiniatura';
@@ -452,6 +453,8 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   const [anuncioLibo, setAnuncioLibo] = useState(null);
   // 1.172 · Tus miniaturas de cerca, al tocar una vitrina
   const [vitrina, setVitrina] = useState(false);
+  // 1.192 · «Verla de cerca» al acabar de colocar una pieza: tus miniaturas, abiertas en esa
+  const [vitrinaSerie, setVitrinaSerie] = useState(null);
   const alPieza = useRef(null);
   // 1.172 · La caja de cartón de cada pieza (paquetesMiniatura.js, CajaMiniatura.jsx; Francisco: «más artesanal, que puedas abrir
   // una caja de cartón con la pieza dentro y se coloque en el expositor o donde la tengas»): el servidor ya la ha montado, pero
@@ -502,17 +505,31 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
     });
   };
   /** Dónde se coloca la pieza de una caja: en la miniatura colocada de su serie o, si no la tienes puesta, en tu vitrina. */
-  const destinoDe = (caja) => {
+  // 1.192 · Cada miniatura, en un solo expositor (expositores.js): el elegido o, sin elegir, el primero. Con dos o más y ninguno
+  // elegido para esta miniatura, `opciones` para elegirlo en la hoja de la caja; `uid`, el que se ha tocado allí
+  const destinoDe = (caja, uid = null) => {
     const puesta = inner.items.find((i) => serieDe(i.id) === caja.serie);
     if (puesta) return { uid: puesta.uid, local: [anchoMiniatura(caja.serie) / 2, 0.5, 0.34], distancia: anchoMiniatura(caja.serie) > 1 ? 1.6 : 1.2, donde: 'sitio', nombre: 'su sitio' };
-    const v = inner.items.find((i) => esVitrina(i.id));
-    if (!v) return null;
-    const nombre = { 'vitrina-miniaturas': 'la vitrina', 'aparador-miniaturas': 'el aparador', 'torre-miniaturas': 'la torre' }[v.id];
-    return { uid: v.uid, local: sitioEnVitrina(v.id, caja.serie), distancia: v.id === 'aparador-miniaturas' ? 1.5 : 1.75, donde: v.id, nombre };
+    const lista = expositoresDe(inner);
+    if (!lista.length) return null;
+    const v = (uid != null && lista.find((i) => i.uid === uid)) || expositorDe(inner, caja.serie);
+    // Dos del mismo modelo se distinguen por orden de llegada («la torre», «la torre 2»)
+    const nombreDe = (e) => {
+      const iguales = lista.filter((x) => x.id === e.id);
+      return iguales.length > 1 && iguales.indexOf(e) > 0 ? `${NOMBRE_EXPOSITOR[e.id]} ${iguales.indexOf(e) + 1}` : NOMBRE_EXPOSITOR[e.id];
+    };
+    const opciones = lista.length > 1 && !elegido(inner, caja.serie) ? lista.map((e) => ({ uid: e.uid, nombre: nombreDe(e) })) : null;
+    return { uid: v.uid, local: sitioEnVitrina(v.id, caja.serie), distancia: v.id === 'aparador-miniaturas' ? 1.2 : 1.35, donde: v.id, nombre: nombreDe(v), opciones };
   };
   /** Abierta la caja: se apunta y la escena enseña la pieza nueva (la miniatura colocada y las vitrinas), sin volver a montarse. */
-  const alColocar = (caja) => {
+  const alColocar = (caja, expositor = null) => {
     abrirCaja(uidCajas, caja.id);
+    // 1.192 · El expositor elegido en la hoja: se guarda con tu piso y los expositores se rehacen con su reparto
+    if (expositor != null) {
+      const next = ponerEn(room, caja.serie, expositor);
+      onChange(next);
+      apiRef.current?.repartir?.(next.expositores);
+    }
     const quedan = cajasPorAbrir(uidCajas, actualesMini);
     const vista = quedan.length ? fasesALaVista(actualesMini, quedan) : null;
     vitrinaALaVista(vista);
@@ -837,7 +854,15 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             onLost={() => setNoGpu(true)}
           />
           {/* 1.166: lo que te regalan espera envuelto junto a tu puerta hasta que lo abres */}
-          {vitrina && <VitrinaVista onCerrar={() => setVitrina(false)} />}
+          {vitrina && (
+            <VitrinaVista
+              serie={vitrinaSerie}
+              onCerrar={() => {
+                setVitrina(false);
+                setVitrinaSerie(null);
+              }}
+            />
+          )}
           {editable && <RegaloEnvuelto apiRef={apiRef} listo={boardReady > 0} oculto={Boolean(select) || listing} onDecorar={() => onSelect('decorar')} />}
           {uidCajas && (
             <CajaMiniatura
@@ -851,6 +876,10 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
               primeraDeTodas={cajas[0]?.serie === COLA[0].serie && cajas[0]?.fase === 1}
               onDecorar={() => onSelect('decorar')}
               onHecho={() => setFiestaLibo((n) => n + 1)}
+              onVerCerca={(serie) => {
+                setVitrinaSerie(serie);
+                setVitrina(true);
+              }}
             />
           )}
           <div className="plab-controls" inert={listing} data-primary={reading || editable ? undefined : 'no'} style={{ '--tools': (view !== 'balda' || (editable && shelfBooks) ? 1 : 0) + (editable ? 1 : 0) + 1 }}>

@@ -37,6 +37,14 @@ const bocadillo = (page) => page.locator('.libo-bocadillo[data-anuncio="paquete"
 const cajaSuelo = (page) => page.getByRole('button', { name: /^Abrir el paquete del taller de Olmo/ });
 const probe = (page, id) => page.evaluate((m) => window.__pisoLab?.()?.probe(m) ?? null, id);
 const caja3d = (page) => page.evaluate(() => window.__pisoLab?.()?.caja?.visible() ?? false);
+/** 1.192 · La pieza ya en su sitio se queda a la vista hasta «Seguir». */
+async function seguir(page, info = null, nombre = null) {
+  const vista = page.locator('.caja-mini__capa--vista');
+  await expect(vista).toBeVisible({ timeout: 6000 });
+  if (info) await shot(page, info, nombre);
+  await vista.getByRole('button', { name: 'Seguir' }).click();
+  await expect(vista).toHaveCount(0);
+}
 const cajasGuardadas = (page) => page.evaluate((uid) => JSON.parse(localStorage.getItem(`bookshelf:miniatura-cajas:${uid}`) ?? 'null'), ANA.id);
 
 /** Gira la vista desde el sillón hasta tener el mueble en el centro. */
@@ -141,6 +149,8 @@ test('la pieza llega en su caja, se abre a mano y se monta donde tienes la minia
   await shot(page, info, '4-encaja');
   expect(await page.evaluate(() => window.__cajaSonidos)).toContain('encaja');
   await expect(page.locator('.caja-mini__vuelo')).toHaveCount(0, { timeout: 6000 });
+  await expect(page.locator('.caja-mini__capa--vista')).toContainText('Ya en su sitio');
+  await seguir(page, info, '5-a-la-vista');
   await page.waitForTimeout(1200);
   await shot(page, info, '5-de-vuelta');
   await expect(cajaSuelo(page)).toHaveCount(0);
@@ -235,6 +245,8 @@ test('en la vitrina: hasta abrir la caja enseña la pieza de antes, y la última
   await page.waitForTimeout(120);
   await shot(page, info, 'vitrina-encaja');
   await expect(page.locator('.caja-mini__vuelo')).toHaveCount(0, { timeout: 6000 });
+  await expect(page.locator('.caja-mini__capa--vista')).toContainText('Ya en su balda');
+  await seguir(page, info, 'vitrina-a-la-vista');
   await page.waitForTimeout(1200);
 
   // Ahora la vitrina enseña el barco acabado
@@ -262,5 +274,6 @@ test('con movimiento reducido, cada paso es directo y la pieza se monta sin vuel
   await mesa.getByRole('button', { name: 'Montarla en su sitio' }).click();
   await expect.poll(() => probe(page, 'casa-victoriana-miniatura-tres'), { timeout: 3000 }).toBeTruthy();
   await expect(page.locator('.caja-mini__vuelo')).toHaveCount(0, { timeout: 3000 });
+  await seguir(page);
   expect(errores).toEqual([]);
 });

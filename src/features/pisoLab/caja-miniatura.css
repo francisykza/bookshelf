@@ -340,3 +340,62 @@
     animation: none;
   }
 }
+
+/* 1.192 · Con dos o más expositores, se elige en la misma hoja a cuál va la miniatura (FilterBar del sistema, de opción única) */
+.caja-mini__elige {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+}
+.caja-mini__elige > p {
+  margin: 0;
+  color: var(--ink-primary);
+  font: 600 0.95rem/1.3 var(--font-ui-body);
+}
+
+/* 1.192 · La pieza ya en su sitio: la cámara se queda mirándola. Arriba, dónde está; abajo, la hoja con «Verla de cerca» y
+   «Seguir». Lo de la escena (volver, el mapa y Libo) se aparta mientras tanto: no se puede tocar a través de la capa */
+.caja-mini__capa--vista {
+  background: radial-gradient(ellipse 80% 62% at 50% 44%, transparent 60%, rgb(33 26 22 / 0.3));
+}
+body:has(.caja-mini__capa--vista) :is(.lt-volver, .mapa-boton, .libo-rincon) {
+  visibility: hidden;
+}
+.caja-mini__donde {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top));
+  left: 50%;
+  margin: 0;
+  padding: 6px 14px;
+  transform: translateX(-50%);
+  background: var(--bg-cream);
+  box-shadow: var(--edge-px), var(--shadow-hard-sm);
+  color: var(--ink-primary);
+  font: 14px/1.2 var(--font-ui-display);
+  white-space: nowrap;
+}
+.caja-mini__piezas {
+  display: flex;
+  gap: 4px;
+  margin: 6px 0 2px 2px;
+}
+.caja-mini__piezas i {
+  width: 14px;
+  height: 14px;
+  background: var(--bg-paper);
+  box-shadow: 0 0 0 2px var(--ink-primary);
+}
+.caja-mini__piezas i[data-puesta] {
+  background: var(--accent-amber);
+}
+.caja-mini__botones {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+.caja-mini__botones > .lt-btn {
+  flex: 1 1 0;
+  max-width: 200px;
+}

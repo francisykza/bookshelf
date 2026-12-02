@@ -9,7 +9,9 @@
 // colocada o, si no, tu vitrina) y encaja: la miniatura cambia delante de ti, sin volver a montar la habitación. Un toque sin
 // arrastrar (o Intro) hace cada paso solo; con movimiento reducido, todo es directo.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Button, FilterBar } from '../../components/ui';
 import { useAtras } from '../../hooks/useAtras';
+import { PLUMAS_PIEZA } from '../edificio/dailyMissions';
 import { COLA, PIEZAS_MINIATURA, colaDe, idMiniatura } from '../edificio/miniatura';
 import { pasoDe } from '../edificio/paquetesMiniatura';
 import { renderThumb } from '../edificio/render';
@@ -42,9 +44,15 @@ const urlDe = (lienzo) => {
   }
 };
 
-/** La caja abierta a mano en la escena 3D: lo que va encima. `onColocar`, `onCerrar`, `destino`: dónde se va a colocar. */
-function AbrirCaja({ apiRef, caja, quedan, destino, primeraDeTodas, onColocar, onCerrar }) {
+/**
+ * La caja abierta a mano en la escena 3D: lo que va encima. `onColocar(uid)`, `onCerrar`; `destinoDe(caja, uid)`: dónde se va a
+ * colocar (con `opciones` si hay que elegir expositor; `uid`, el elegido, o null para el de siempre).
+ */
+function AbrirCaja({ apiRef, caja, quedan, destinoDe, primeraDeTodas, onColocar, onCerrar }) {
   const [etapa, setEtapa] = useState('cerrada');
+  // 1.192 · El expositor elegido en la hoja (null: el que propone, el primero)
+  const [uid, setUid] = useState(null);
+  const destino = destinoDe(caja, uid);
   const avisoRef = useRef(null);
   const capaRef = useRef(null);
   const cola = colaDe(caja.id) ?? COLA[0];
@@ -106,10 +114,22 @@ function AbrirCaja({ apiRef, caja, quedan, destino, primeraDeTodas, onColocar, o
   const acabada = caja.fase >= PIEZAS_MINIATURA;
   const ultima = acabada && cola === COLA[COLA.length - 1];
   const boton = destino ? (destino.donde === 'sitio' ? 'Montarla en su sitio' : `Ponerla en ${destino.nombre}`) : 'Colocarla en Decorar';
+  // 1.192 · Con dos o más expositores y ninguno elegido para esta miniatura, se elige aquí (Francisco: «Cada una en uno»)
+  const opciones = destino?.opciones ?? null;
+  const elegir = (nuevo) => {
+    const n = Number(nuevo);
+    if (n === destino?.uid) return;
+    setUid(n);
+    apiRef.current?.caja?.destino?.(destinoDe(caja, n));
+  };
   const nota = destino
     ? destino.donde === 'sitio'
       ? 'Encaja en tu miniatura, ahí donde la tienes.'
-      : `Va a su balda, en ${destino.nombre}.`
+      : opciones
+        ? caja.fase === 1
+          ? 'Las seis piezas irán al mismo expositor.'
+          : `Tu ${cola.nombre} entera irá a ese expositor.`
+        : `Va a su balda, en ${destino.nombre}.`
     : primeraDeTodas
       ? 'La caja traía también una vitrina de cristal para enseñarlas: están las dos en tu balda de Decorar.'
       : 'La tienes en tu balda de Decorar: ponla encima de una mesa o coloca una vitrina.';
@@ -164,7 +184,20 @@ function AbrirCaja({ apiRef, caja, quedan, destino, primeraDeTodas, onColocar, o
               </p>
             </div>
           </div>
-          <button type="button" className="px-btn caja-mini__colocar" onClick={onColocar}>
+          {opciones && (
+            <div className="caja-mini__elige">
+              <p id="caja-mini-elige">¿Dónde la enseñas?</p>
+              <FilterBar
+                rol="radio"
+                reparto
+                etiqueta="¿Dónde la enseñas?"
+                opciones={opciones.map((o) => ({ id: String(o.uid), etiqueta: o.nombre.charAt(0).toUpperCase() + o.nombre.slice(1) }))}
+                valor={String(destino.uid)}
+                onCambiar={elegir}
+              />
+            </div>
+          )}
+          <button type="button" className="px-btn caja-mini__colocar" onClick={() => onColocar(destino?.uid ?? null)}>
             {boton}
           </button>
         </div>
@@ -174,20 +207,84 @@ function AbrirCaja({ apiRef, caja, quedan, destino, primeraDeTodas, onColocar, o
 }
 
 /**
+ * 1.192 · La pieza ya en su sitio (Francisco: «que cuando la pieza se mueve al expositor aparezca una vista de la figura o pieza en
+ * el mismo»): la cámara se queda mirándola hasta «Seguir»; «Verla de cerca» abre tus miniaturas en la suya. Atrás, como «Seguir».
+ */
+function VistaPieza({ caja, destino, onSeguir, onVerCerca }) {
+  const cola = colaDe(caja.id) ?? COLA[0];
+  const acabada = caja.fase >= PIEZAS_MINIATURA;
+  const modelo = useMemo(() => {
+    try {
+      return urlDe(renderThumb(caja.id, 0, 56, null, 22));
+    } catch {
+      return null;
+    }
+  }, [caja.id]);
+  const seguirRef = useRef(null);
+  useAtras(true, onSeguir);
+  useEffect(() => seguirRef.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    const tecla = (e) => e.key === 'Escape' && onSeguir();
+    window.addEventListener('keydown', tecla);
+    return () => window.removeEventListener('keydown', tecla);
+  }, [onSeguir]);
+  const sitio = destino.donde === 'sitio';
+  const nombre = cola.nombre.charAt(0).toUpperCase() + cola.nombre.slice(1);
+  return (
+    <section className="caja-mini__capa caja-mini__capa--vista" role="dialog" aria-modal="true" aria-label={`${nombre}, ${sitio ? 'en su sitio' : `en ${destino.nombre}`}`} data-escape-local="open">
+      <p className="caja-mini__donde">{sitio ? 'En su sitio' : `En ${destino.nombre}`}</p>
+      <div className="caja-mini__pie">
+        <div className="caja-mini__ficha" role="status">
+          <div className="caja-mini__hoja" aria-hidden="true">
+            {modelo && <img src={modelo} alt="" width={56} height={56} />}
+            <span>
+              Paso {caja.fase}/{PIEZAS_MINIATURA}
+            </span>
+          </div>
+          <div className="caja-mini__texto">
+            <p className="caja-mini__num">{sitio ? 'Ya en su sitio' : 'Ya en su balda'}</p>
+            <h2>{nombre}</h2>
+            <p>{acabada ? `${cola.acabada.charAt(0).toUpperCase() + cola.acabada.slice(1)}, con sus seis piezas.` : `La siguiente pieza, con ${PLUMAS_PIEZA} Plumas.`}</p>
+            <span className="caja-mini__piezas" role="img" aria-label={`${caja.fase} de ${PIEZAS_MINIATURA} piezas`}>
+              {Array.from({ length: PIEZAS_MINIATURA }, (_, i) => (
+                <i key={i} data-puesta={i < caja.fase ? 'si' : undefined} />
+              ))}
+            </span>
+          </div>
+        </div>
+        <div className="caja-mini__botones">
+          {onVerCerca && (
+            <Button variant="secondary" onClick={onVerCerca}>
+              Verla de cerca
+            </Button>
+          )}
+          <Button variant="secondary" ref={seguirRef} onClick={onSeguir}>
+            Seguir
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/**
  * Las cajas de las piezas en tu piso. `apiRef`: la escena (su `caja`, onFrame, rehacer, canvas); `listo`: dibujada; `oculto`: con
  * algo abierto encima; `cajas`: las que esperan (paquetesMiniatura.js); `abrir`: un número que, al cambiar, abre la primera (el
- * botón de Libo); `destinoDe(caja)`: dónde va ({ uid, local, distancia, donde, nombre } o null); `alColocar(caja)`: la apunta
- * como abierta y cambia la escena; `onDecorar`; `onHecho(caja)`: al acabar (Libo lo celebra).
+ * botón de Libo); `destinoDe(caja)`: dónde va ({ uid, local, distancia, donde, nombre } o null); `alColocar(caja, uid)`: la
+ * apunta como abierta (y, si se eligió, en qué expositor) y cambia la escena; `onDecorar`; `onHecho(caja)`: al acabar (Libo lo
+ * celebra); `onVerCerca(serie)`: tus miniaturas de cerca, en esa.
  */
-export function CajaMiniatura({ apiRef, listo, oculto = false, cajas, abrir = 0, destinoDe, alColocar, onDecorar, onHecho, primeraDeTodas = false }) {
+export function CajaMiniatura({ apiRef, listo, oculto = false, cajas, abrir = 0, destinoDe, alColocar, onDecorar, onHecho, onVerCerca = null, primeraDeTodas = false }) {
   const [abierta, setAbierta] = useState(null);
   const [vuelo, setVuelo] = useState(null);
+  // 1.192 · La pieza ya en su sitio, a la vista hasta «Seguir»: { caja, destino }
+  const [vista, setVista] = useState(null);
   const etiquetaRef = useRef(null);
   const primera = cajas[0] ?? null;
-  const conCaja = Boolean(listo && primera && !oculto && !abierta && !vuelo);
+  const conCaja = Boolean(listo && primera && !oculto && !abierta && !vuelo && !vista);
 
   const abrirla = () => {
-    if (!primera || vuelo) return;
+    if (!primera || vuelo || vista) return;
     setAbierta(primera);
   };
   const abrirlaRef = useRef(abrirla);
@@ -223,7 +320,7 @@ export function CajaMiniatura({ apiRef, listo, oculto = false, cajas, abrir = 0,
 
   // «Abrirlo» en el aviso de Libo: la petición espera a que se pueda (la escena puede estar rehaciéndose con la pieza nueva)
   const [atendida, setAtendida] = useState(abrir);
-  if (abrir !== atendida && listo && primera && !vuelo) {
+  if (abrir !== atendida && listo && primera && !vuelo && !vista) {
     setAtendida(abrir);
     setAbierta(primera);
   }
@@ -233,24 +330,37 @@ export function CajaMiniatura({ apiRef, listo, oculto = false, cajas, abrir = 0,
     apiRef.current?.caja?.cerrar();
   };
 
-  const colocar = async () => {
+  const colocar = async (uid = null) => {
     const caja = abierta;
-    const destino = destinoDe(caja);
+    const destino = destinoDe(caja, uid);
     const api = apiRef.current;
     setAbierta(null);
     setVuelo({ fase: 'vuela' });
     const p = (await api?.caja?.colocar()) ?? null;
-    alColocar(caja);
+    alColocar(caja, destino?.opciones ? destino.uid : null);
     if (destino) sonarCaja('encaja');
     if (p) {
       const r = api?.canvas?.getBoundingClientRect?.() ?? { left: 0, top: 0 };
       setVuelo({ fase: 'encaja', x: r.left + p.x, y: r.top + p.y });
-      await espera(reducido() ? 400 : 1500);
+      await espera(reducido() ? 400 : 1100);
     }
     setVuelo(null);
+    // 1.192 · Con sitio, la vista de la pieza se queda hasta «Seguir»; sin él, a la balda de Decorar como siempre
+    if (destino && p) {
+      setVista({ caja, destino });
+      return;
+    }
     await api?.caja?.terminar();
     if (!destino) onDecorar?.();
     onHecho?.(caja, Boolean(destino));
+  };
+  const seguir = async (cerca = false) => {
+    if (!vista) return;
+    const { caja } = vista;
+    setVista(null);
+    await apiRef.current?.caja?.terminar();
+    onHecho?.(caja, true);
+    if (cerca) onVerCerca?.(caja.serie);
   };
 
   const quedan = cajas.length;
@@ -269,12 +379,13 @@ export function CajaMiniatura({ apiRef, listo, oculto = false, cajas, abrir = 0,
           apiRef={apiRef}
           caja={abierta}
           quedan={quedan}
-          destino={destinoDe(abierta)}
+          destinoDe={destinoDe}
           primeraDeTodas={primeraDeTodas && abierta.fase === 1 && abierta.serie === COLA[0].serie}
           onColocar={colocar}
           onCerrar={cerrar}
         />
       )}
+      {vista && <VistaPieza caja={vista.caja} destino={vista.destino} onSeguir={() => seguir(false)} onVerCerca={onVerCerca ? () => seguir(true) : null} />}
       {vuelo && (
         <div className="caja-mini__vuelo" data-fase={vuelo.fase} aria-hidden="true">
           {vuelo.fase === 'encaja' && (

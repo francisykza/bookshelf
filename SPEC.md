@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.191.0 · 2026-12-02 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.192.0 · 2026-12-02 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -10284,3 +10284,40 @@ nombre» («Construye la A»; `qa-report/bloque5-propuesta/`). Sin servidor ni m
   copia aparte), sin relación con esto: `v1126` (jornadas de prueba del café), `v163` y `v171` (el interior de tu piso),
   `v177-hotel-directorio` (el encaje del hotel sobre la cartela) y `v1881` (Decorar). Evidencias en
   `qa-report/v1191-edificio-legible/`. Sin probar en móviles reales.
+
+## 192. Cada miniatura, en un solo expositor (1.192.0)
+
+La pareja de Francisco abrió la primera pieza de una miniatura y no vio ni la caja ni cómo se abría (capturas del iPhone, 2-12-2026);
+además pidió elegir el expositor y ver la pieza en él al llegar. Maqueta en `qa-report/caja-propuesta/`; Francisco eligió «Cada
+una en uno». **Migración nueva**: `supabase/migrations/20270109120000_expositores.sql`, aplicada el 2-12-2026.
+
+- **La caja, siempre a la vista** (`sitioDeLaCaja` en `interior3d.js`): antes podía caer dentro de un mueble (un sillón delante
+  de la puerta la tapaba entera). Ahora busca, de más cerca a más lejos de la puerta, un hueco del suelo libre y con sitio
+  delante para la cámara; y al bajar la cámara (`despejar`, `caja3d.js`) se ocultan los muebles que quedan entre ella y la caja
+  o la pieza, como ya se hacía con lo que tapa la vista; vuelven al acabar.
+- **Cada miniatura, en un solo expositor** (`src/features/edificio/expositores.js`): el piso guarda a cuál va cada una,
+  `room.expositores = { serie: uid }`. Sin elegir (o si el elegido ya no está), va al primero que llegó al piso (el de uid más
+  bajo). Cada expositor dibuja solo las suyas (`conExpositor` y `repartoDeExpositores` en `vitrinaMiniaturas.js`); los vecinos
+  lo ven igual. Hasta la 1.191 cada expositor enseñaba todas.
+- **Se elige en la hoja de la caja** (`CajaMiniatura.jsx`): con dos o más expositores y la miniatura aún sin el suyo, «¿Dónde la
+  enseñas?» y un `FilterBar` de radio con sus nombres («La torre», «La vitrina»; dos iguales, «la torre 2»). Marcado, el primero;
+  el botón dice adónde va («Ponerla en la vitrina») y la pieza que se ve en 3D cambia de destino. En la primera pieza: «Las seis
+  piezas irán al mismo expositor.»; después ya no pregunta.
+- **La vista de la pieza en su balda** (`VistaPieza`): al encajar, la cámara se queda mirándola con su ficha («Ya en su balda»,
+  el nombre, la siguiente pieza o «acabada, con sus seis piezas», seis casillas con las puestas) hasta **«Seguir»** (Atrás y
+  Escape, igual). **«Verla de cerca»** abre «Tus miniaturas» en esa (`VitrinaVista` con `serie`). Mientras, se ocultan volver,
+  el mapa y el rincón de Libo. También cuando se monta «en su sitio».
+- **Guardado**: `leerPiso` y `empaquetar` (`retirados.js`) leen y guardan el reparto limpio (`limpiarReparto`: solo miniaturas de
+  la cola y expositores del piso, también los apartados). En el servidor, `piso_valido` lo admite desde la migración: objeto,
+  series de la cola y uids enteros de un expositor del piso. Sin la migración, `savePiso` reintenta sin el reparto y este se queda
+  en el dispositivo (`bookshelf:expositores:<usuario>`, lo recupera `adoptMyPiso`).
+- Comprobación: vitest nueva `src/features/edificio/__tests__/expositores.rls.test.js` (6: el reparto en la app, la limpieza,
+  leerPiso y empaquetar, y `piso_valido` en PGlite con todas las migraciones). e2e nueva
+  `e2e-community/v1192-expositores.spec.js` (6 pruebas, pasan 12 de 12 a 360 y 390: elegir en la hoja, la vista hasta «Seguir»,
+  «Verla de cerca», el reparto guardado, la pieza siguiente directa, sin la migración el piso se guarda y el reparto del
+  dispositivo manda al volver, movimiento reducido con Escape, y la caja a la vista con el orejero delante de la puerta).
+  Actualizadas `v1172-caja`, `v1171-miniatura`, `v1172-miniaturas` y `v1177-dragon-bar` (la vista espera a «Seguir» cuando va a
+  su sitio o a un expositor; `seguirTrasLaPieza` en `cajaMiniatura.js`): pasan 28 de 28 a 360 y 390. Escape en la vista: la capa
+  lleva `data-escape-local` para que el panel del piso no se lo quede. Evidencias en `qa-report/v1192-expositores/` y
+  `qa-report/caja-propuesta/`. `cafe-libreria.rls.test.js` (el reparto del café, 1.139) falla y no toca nada de esto: el café
+  ya devuelve `pilar` y la prueba no lo espera; sin relación. Sin probar en móviles reales.

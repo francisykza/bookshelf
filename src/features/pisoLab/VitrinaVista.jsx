@@ -40,9 +40,9 @@ function dibujo(id, lado = 400) {
   return out.toDataURL();
 }
 
-/** `de`: el nombre de quien vive en el piso, en una visita (sin él, son las tuyas); `onCerrar`. */
-export function VitrinaVista({ de = null, onCerrar }) {
-  const [k, setK] = useState(0);
+/** `de`: el nombre de quien vive en el piso, en una visita (sin él, son las tuyas); `serie`: la que se enseña primero; `onCerrar`. */
+export function VitrinaVista({ de = null, serie = null, onCerrar }) {
+  const [k, setK] = useState(() => Math.max(0, COLA.findIndex((c) => c.serie === serie)));
   const fichas = useMemo(() => {
     const tiene = enVitrina();
     return COLA.map((c, i) => {

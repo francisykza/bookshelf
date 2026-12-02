@@ -6,6 +6,14 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.192.0, cada miniatura en un solo expositor** (SPEC §192; Francisco, 2-12-2026, «Cada una en uno»; **aprobada** al ver las
+  evidencias el 2-12-2026, «Sí, la apruebo»; sin commit ni publicar; migración `supabase/migrations/20270109120000_expositores.sql` **aplicada** el 2-12-2026 en el
+  SQL Editor, «Hazlo tú»: Claude la pegó y Francisco pulsó «Run», «Success»): la caja de la pieza ya no puede caer dentro de un mueble (lo que vio su pareja en el iPhone);
+  con dos o más expositores, la hoja de la caja pregunta «¿Dónde la enseñas?» y la miniatura vive solo en ese (`room.expositores`,
+  `expositores.js`); al encajar, la vista de la pieza en su balda se queda hasta «Seguir», con «Verla de cerca». Sin la
+  migración, el reparto se queda en el dispositivo. Evidencias en `qa-report/v1192-expositores/` (capturas y vídeos a 360 y 390).
+  Aún no hay forma de cambiar una miniatura de expositor después (posible siguiente paso, con maqueta).
+
 - **1.191.0, el edificio, legible** (SPEC §191; bloque 5 de `docs/qa/app-intuitiva.md` §9; Francisco, 2-12-2026, «Construye
   la A»; **aprobada** al ver las evidencias el 2-12-2026, «Sí, la apruebo», y **publicada** ese día, «Sí, publicar», commit `8fc1732` en la rama y en `main`; comprobado en libotown.es (sirve la 1.191.0); sin migración): el telefonillo y el buzón una vez y media más
   grandes, con plaquitas «Telefonillo» y «Buzón» en el zócalo que abren lo suyo; el aviso del café, «Se traspasa · Puede ser
@@ -870,6 +878,42 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-02 · 1.192.0, cada miniatura en un solo expositor (Claude, aprobada, sin commit)
+
+- Francisco la aprobó al ver las evidencias («Sí, la apruebo»). **Migración aplicada** el mismo día («Hazlo tú»):
+  `20270109120000_expositores.sql` (6.597 B, 179 líneas, SHA-256 `011714c3…a6560`, igual en el texto y en el editor que en git),
+  pegada con `setValue` de Monaco en el SQL Editor del proyecto `bookshelf`; Francisco pulsó «Run»: «Success». Con la clave
+  pública, `piso_valido` da 42501 al anónimo y una función inexistente PGRST202. Falta commit y publicar.
+
+- Francisco eligió, tras la maqueta, «Cada una en uno»: cada miniatura vive en un solo expositor, elegido en la hoja de la caja,
+  y la vista de la pieza se queda hasta «Seguir». Anotado en `CLAUDE.md` (sustituye a «cada expositor enseña todas»).
+- Hecho (SPEC §192): `expositores.js` (nuevo), el reparto en `retirados.js`, `service.js` (reintento sin él y copia en el
+  dispositivo) y `myPiso.js`; el dibujo por expositor en `vitrinaMiniaturas.js` e `interior3d.js` (`repartir`); la elección y
+  `VistaPieza` en `CajaMiniatura.jsx` (estilos en `caja-miniatura.css`); `destinoDe` y `alColocar` en `PisoLabPanel.jsx`;
+  `VitrinaVista` abre en una serie. Migración `20270109120000_expositores.sql` (`piso_valido` con `expositores`): **sin aplicar**.
+- Pruebas: `expositores.rls.test.js` (nueva, 6) y los tests de `edificio` y `pisoLab` (pasan salvo `cafe-libreria.rls`, ajeno:
+  el reparto del café devuelve `pilar`); `v1192-expositores.spec.js` (nueva) 12/12 y `v1172-caja`, `v1171-miniatura`,
+  `v1172-miniaturas` y `v1177-dragon-bar` 28/28 a 360 y 390; build bien. Pruebas temporales de la maqueta y del fallo, borradas.
+  Sin probar en móviles reales.
+
+### 2026-12-02 · La caja de la miniatura que no se veía (Claude, sin commit)
+
+- Francisco, con tres capturas del iPhone de su pareja (primera pieza de la librería en miniatura): «no se ve la caja ni el
+  proceso de abrirla, solo lo que se ve» (la «!» sobre un mueble). Además pide **elegir a qué expositor va la pieza** y que, al
+  llegar, **se vea la pieza en el expositor**.
+- **Causa**: `sitioDeLaCaja` (`interior3d.js`) solo probaba unos huecos junto a la puerta y, si estaban todos ocupados, ponía la
+  caja delante de la puerta sin mirar los muebles: se quedaba metida dentro de uno. Reproducido a 390 con un orejero delante de
+  la puerta (`e2e-community/tmp-caja-oculta.spec.js`, temporal).
+- **Arreglo, sin commit** (no cambia la interfaz): hueco por todo el suelo, empezando junto a la puerta; también libre el pasillo
+  hasta donde se pone la cámara; nunca dentro de un mueble; y `despejar` aparta (solo oculta) lo que tape la caja al abrirla y la
+  pieza en su expositor, como `clearSight` con la estantería (`caja3d.js`, `aclarar` al volver). `v1172-caja` pasa (8/8, 360 y
+  390); build bien.
+- **Maqueta de lo nuevo, a la espera de su decisión** (`qa-report/caja-propuesta/`, prueba temporal
+  `e2e-community/tmp-caja-maqueta.spec.js`): con dos o más expositores, elegir en la misma hoja («¿Dónde la enseñas?»); y la vista
+  de la pieza en su balda se queda (hoy dura 1,5 s) con «Verla de cerca» y «Seguir». Ojo: hoy **cada expositor enseña todas las
+  miniaturas** (decisión de la 1.172), así que elegir obliga a decidir si cada miniatura pasa a vivir en uno solo.
+- Lo de Olmo con sus poses (nota de «Pendiente después de los 5 bloques») ya estaba hecho en la 1.156.
 
 ### 2026-12-02 · 1.191.0, el edificio, legible (Claude, publicada)
 

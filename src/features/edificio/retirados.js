@@ -9,6 +9,7 @@
 import { acabadoOf } from './acabados';
 import { CATALOG, catalogItem } from './catalog';
 import { ROOM, check, validateRoom } from './room';
+import { limpiarReparto } from './expositores';
 
 /** 1.89: se retiran enteros farol, rosa y búho sobre peana, y el perrito sobre su cojín. */
 const MISTICOS_PLANOS = ['farol-azul', 'rosa-estrellas', 'buho-estrellas', 'perrito'];
@@ -75,7 +76,10 @@ export function repartir(room, aparcados = null) {
 
 /** Lo que llega del servidor: validado y repartido. */
 export function leerPiso(layout) {
-  return repartir(validateRoom(layout), layout?.ocultos);
+  const room = repartir(validateRoom(layout), layout?.ocultos);
+  // 1.192 · A qué expositor va cada miniatura (expositores.js)
+  const reparto = room && limpiarReparto(layout?.expositores, room);
+  return reparto ? { ...room, expositores: reparto } : room;
 }
 
 /** Lo que se guarda: lo visible, más todo lo oculto (en su sitio si cabe; aparcado si no). Nunca una lista filtrada. */
@@ -88,7 +92,9 @@ export function empaquetar(room) {
     if (out.items.length < ROOM.maxItems && check(out, item).ok) out = { ...out, items: [...out.items, item] };
     else aparcados.push(item);
   }
-  return aparcados.length ? { ...out, ocultos: aparcados } : out;
+  const final = aparcados.length ? { ...out, ocultos: aparcados } : out;
+  const reparto = limpiarReparto(room.expositores, final);
+  return reparto ? { ...final, expositores: reparto } : final;
 }
 
 /** Los que ya podrían volver pero tienen ocupado su sitio. */

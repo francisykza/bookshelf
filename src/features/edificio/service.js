@@ -135,9 +135,34 @@ export async function savePiso(userId, room, { mision = true } = {}) {
   if (!layout) throw Object.assign(new Error('Ese piso no es válido.'), { code: 'invalid' });
   const sb = await client();
   const { error } = await sb.from('pisos').upsert({ user_id: userId, layout }, { onConflict: 'user_id' });
-  fail(error);
+  if (error && layout.expositores) {
+    // 1.192 · Sin la migración de los expositores, el servidor no admite el reparto: el piso se guarda sin él y el reparto se
+    // queda en este dispositivo (lo recupera adoptMyPiso)
+    const { expositores: _, ...sin } = layout;
+    const otra = await sb.from('pisos').upsert({ user_id: userId, layout: sin }, { onConflict: 'user_id' });
+    fail(otra.error);
+  } else fail(error);
+  recordarReparto(userId, layout.expositores ?? null);
   // 1.171: misión del día (no el piso de partida que se guarda solo la primera vez)
   if (mision) cumplirMision('decorar');
+}
+
+// 1.192 · A qué expositor va cada miniatura, recordado también en el dispositivo (por si el servidor aún no lo guarda)
+const REPARTO_KEY = (userId) => `bookshelf:expositores:${userId}`;
+function recordarReparto(userId, reparto) {
+  try {
+    if (reparto) localStorage.setItem(REPARTO_KEY(userId), JSON.stringify(reparto));
+    else localStorage.removeItem(REPARTO_KEY(userId));
+  } catch {
+    // Sin almacenamiento: solo el del servidor
+  }
+}
+export function repartoLocal(userId) {
+  try {
+    return JSON.parse(localStorage.getItem(REPARTO_KEY(userId)) ?? 'null');
+  } catch {
+    return null;
+  }
 }
 
 // El personaje (§69) se recuerda también en el dispositivo: así no se pierde si la migración aún no está aplicada

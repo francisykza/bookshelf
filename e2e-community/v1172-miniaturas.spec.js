@@ -10,7 +10,7 @@ import { missionsOf, todayKey } from '../src/features/edificio/dailyMissions.js'
 import { starterRoom } from '../src/features/edificio/demo.js';
 import { createMockSupabase } from './mockSupabase';
 import { alEdificio } from './entrada';
-import { abrirLaCaja } from './cajaMiniatura';
+import { abrirLaCaja, seguirTrasLaPieza } from './cajaMiniatura';
 
 const ANA = { id: '11111111-1111-4111-8111-111111111111', email: 'ana@ejemplo.test' };
 const DIR = join('qa-report', 'v1172-miniaturas');
@@ -42,6 +42,7 @@ async function abrirElPaquete(page, boton, { nota = null } = {}) {
   await mesa.getByRole('button', { name: boton }).click();
   await expect(mesa).toHaveCount(0);
   await expect(page.locator('.caja-mini__vuelo')).toHaveCount(0, { timeout: 15000 });
+  if (boton !== 'Colocarla en Decorar') await seguirTrasLaPieza(page);
 }
 const pisoDe = (mock) => mock.db.pisos.find((x) => x.user_id === ANA.id);
 const enPiso = (mock) =>

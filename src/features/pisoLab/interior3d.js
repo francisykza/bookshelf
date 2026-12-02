@@ -17,7 +17,8 @@ import { bookDims, wrapTitle } from './bookLayout';
 import { paintExterior } from './exterior';
 import { LAYERS, WATER_FRAMES, WATER_MS, PX_PER_CELL, layerMargins, layerPlane, rowOf } from './exteriorLayout';
 import { BALDA, furnitureSkinTexture, baldaShadowTexture, bookTexture, contactShadowTexture, floorTexture, footShadowTexture, grainTexture, lampTexture, pixelBook, pixelLamp, pixelTable, pixelWindow, shelfTexture, sillShadowTexture, tableTexture, upholsteredArmchair, upholsteryTexture, wallPlates, wallTexture, windowTexture, woodShelf, computerTexture, doorTexture, drawerTexture, pixelComputer, pixelDoor } from './materials';
-import { aBalda, claveVitrina, colocacionEnVitrina, esVitrina } from '../edificio/vitrinaMiniaturas';
+import { aBalda, claveExpositor, claveVitrina, colocacionEnVitrina, conExpositor, esVitrina, repartoDeExpositores } from '../edificio/vitrinaMiniaturas';
+import { repartoResuelto } from '../edificio/expositores';
 import { serieDe } from '../edificio/miniatura';
 import { CAJA, crearCaja } from './caja3d';
 import { camino, crearPlano, taparRect } from '../edificio/andarLibre';
@@ -207,13 +208,15 @@ const shared = new Map();
 function catalogGeometry(item, cat, ownBooks = false) {
   const placing = cat.capa === 'pared' ? item.pared : item.rot;
   // 1.172: una vitrina de miniaturas cambia con lo que enseña
-  const key = `${item.id}|${item.tono}|${item.acabado ?? ''}|${placing}|${ownBooks}${esVitrina(item.id) ? `|${claveVitrina()}` : ''}`;
+  const key = `${item.id}|${item.tono}|${item.acabado ?? ''}|${placing}|${ownBooks}${esVitrina(item.id) ? `|${claveVitrina()}|${item.uid}|${claveExpositor(item.uid)}` : ''}`;
   if (!shared.has(key)) {
     // Con acabado, la misma pieza con su piel: cada color pasa por `tintar`, como en render.js (1.88.2)
     const tono = tintar(cat.tonos[item.tono], item.acabado);
     // Una alfombra con dibujo propio (1.112, la de rombos) va con su modelo; las demás, lisas
     const propia = cat.capa === 'alfombra' ? shapeOf(item.id, tono) : null;
-    let boxes = cat.capa === 'alfombra' && !propia.length ? [{ b: [0, 0, 0, cat.w, cat.d, 0.05], c: tono }] : (propia ?? shapeOf(item.id, tono));
+    // 1.192 · Un expositor de miniaturas enseña solo las suyas (vitrinaMiniaturas.js, conExpositor)
+    const forma = () => (esVitrina(item.id) ? conExpositor(item.uid, () => shapeOf(item.id, tono)) : shapeOf(item.id, tono));
+    let boxes = cat.capa === 'alfombra' && !propia.length ? [{ b: [0, 0, 0, cat.w, cat.d, 0.05], c: tono }] : (propia ?? forma());
     if (item.acabado) boxes = boxes.map((box) => ({ ...box, c: tintar(box.c, item.acabado) }));
     // El armazón va aparte, con su madera; en la balda de la lámpara, tus libros en vez de los de adorno
     if (item.id === 'estanteria') boxes = ownBooks ? [] : boxes.slice(SHELF_FRAME);
@@ -551,6 +554,9 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   scene.add(furniture);
   const usedShared = new Set();
   const meshes = [];
+  // 1.192 · Cada miniatura, en un solo expositor: el reparto de este piso, para dibujar sus expositores
+  let reparto = repartoResuelto(room);
+  repartoDeExpositores(reparto);
   const lamps = [];
   for (const item of room.items) {
     const cat = catalogItem(item.id);
@@ -2215,9 +2221,35 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     for (const mesh of veiled) mesh.visible = true;
     veiled = [];
   }
+  /**
+   * 1.192 · Como `clearSight`, para la caja de las miniaturas: lo que tapa los puntos `spots` vistos desde `pos` se aparta (solo
+   * se oculta) hasta `showVeiled`. Nunca las paredes ni el mueble `menos` (el expositor al que llega la pieza).
+   */
+  function despejar(pos, spots, menos = null) {
+    showVeiled();
+    const veil = new Set();
+    const line = new Raycaster();
+    for (const spot of spots) {
+      const dir = spot.clone().sub(pos);
+      const far = dir.length();
+      if (far < 1e-3) continue;
+      line.set(pos, dir.normalize());
+      line.far = far;
+      for (const { object } of line.intersectObjects(meshes, false)) {
+        const u = object.userData;
+        if (!object.visible || u.pared || u.murete || u.id === 'libro' || (menos != null && u.uid === menos)) continue;
+        veil.add(object);
+      }
+    }
+    veiled = [...veil];
+    for (const mesh of veiled) mesh.visible = false;
+    invalidate();
+  }
 
   // 1.172 · La caja de cartón de una pieza de miniatura (caja3d.js): se monta la primera vez que se pide, solo en tu piso
   let caja = null;
+  // 1.192 · La pieza de la caja abierta ({ id, antes }), por si cambia de expositor
+  let cajaAbierta = null;
   /**
    * Un hueco libre en el suelo junto a la puerta, sin pisar muebles ni el regalo de una visita: pegada a la pared a un lado de
    * la puerta o, si la pared está llena, delante de la puerta, un poco hacia dentro. { x, z, ang } (Three).
@@ -2229,28 +2261,41 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     const hondo = door.pared === 'fondo' ? ROOM.d : ROOM.w;
     const solids = room.items.filter((i) => catalogItem(i.id)?.capa === 'suelo').map(rectOf);
     const regalo = door.a + (door.a + 2.5 <= largo ? 2.45 : -0.45);
+    // Un rectángulo en (a lo largo de la pared, hacia dentro): ¿pisa algún mueble?
+    const choca = (s0, s1, f0, f1) => {
+      const [x0, x1, y0, y1] = door.pared === 'fondo' ? [s0, s1, f0, f1] : [f0, f1, s0, s1];
+      return solids.some((r) => x0 < r.x1 && x1 > r.x0 && y0 < r.y1 && y1 > r.y0);
+    };
     const libre = ([s, f]) => {
-      if (s - 0.4 < 0.05 || s + 0.4 > largo - 0.05 || f + 0.35 > hondo - 0.05) return false;
+      if (s - 0.4 < 0.05 || s + 0.4 > largo - 0.05 || f - 0.3 < 0.05 || f + 0.35 > hondo - 0.05) return false;
       // Pegada a la pared, no delante de la puerta ni del regalo
       if (f < 0.8 && s + 0.36 > door.a && s - 0.36 < door.a + 2) return false;
       if (f < 1.2 && Math.abs(s - regalo) < 0.8) return false;
-      const [x0, x1, y0, y1] = door.pared === 'fondo' ? [s - 0.36, s + 0.36, f - 0.3, f + 0.3] : [f - 0.3, f + 0.3, s - 0.36, s + 0.36];
-      return !solids.some((r) => x0 < r.x1 && x1 > r.x0 && y0 < r.y1 && y1 > r.y0);
+      return !choca(s - 0.36, s + 0.36, f - 0.3, f + 0.3);
     };
+    // 1.192 · Y que se vea al abrirla: la cámara se pone un metro hacia dentro (vistaDeApertura, en caja3d.js), así que ese
+    // pasillo también tiene que estar libre. Antes, con la pared de la puerta llena, la caja caía delante de la puerta aunque
+    // hubiera un mueble y se quedaba metida dentro de él (en el iPhone de la pareja de Francisco solo se veía la «!»).
+    const seVe = ([s, f]) => f + 1.2 <= hondo - 0.1 && !choca(s - 0.45, s + 0.45, f + 0.3, f + 1.15);
     const opciones = [
       ...[-0.5, 2.5, -1.3, 3.3].map((d) => [door.a + d, 0.5]),
       ...[0.6, 1.4, 1].map((d) => [door.a + d, 1]),
       ...[-2.1, 4.1, -2.9, 4.9, -3.7, 5.7].map((d) => [door.a + d, 0.5]),
       ...[0.6, 1.4, 1, -0.2, 2.2].flatMap((d) => [1.6, 2.3].map((f) => [door.a + d, f])),
     ];
-    const [x, f] = opciones.find(libre) ?? [door.a + 1, 1];
+    // Si junto a la puerta no hay hueco, el más cercano a ella en todo el suelo; nunca dentro de un mueble
+    const rejilla = [];
+    for (let s = 0.5; s <= largo - 0.45; s += 0.25) for (let f = 0.5; f <= hondo - 0.4; f += 0.25) rejilla.push([s, f]);
+    const lejos = ([s, f]) => Math.hypot(s - (door.a + 1), f);
+    rejilla.sort((p, q) => lejos(p) - lejos(q));
+    const [x, f] = [...opciones, ...rejilla].find((p) => libre(p) && seVe(p)) ?? [...opciones, ...rejilla].find(libre) ?? [door.a + 1, 1];
     return door.pared === 'fondo' ? { x, z: f, ang: 0 } : { x: f, z: x, ang: Math.PI / 2 };
   }
   function cajaLista() {
     if (caja || destroyed) return caja;
     const sitio = sitioDeLaCaja();
     if (!sitio) return null;
-    caja = crearCaja({ scene, camera, container, sitio, geometryOf, mats: [skinMat, glow], tinted, own, fly, aim, invalidate, reduced, home });
+    caja = crearCaja({ scene, camera, container, sitio, geometryOf, mats: [skinMat, glow], tinted, own, fly, aim, invalidate, reduced, home, despejar, aclarar: showVeiled });
     // Con el tinte de la hora, como los muebles
     applyLight();
     return caja;
@@ -2292,7 +2337,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       const distancia = destino.distancia ?? 1.3;
       const vista = { pos: target.clone().addScaledVector(hacia, distancia), target };
       vista.pos.y = target.y + distancia * 0.22;
-      final = { pos, escala: 1, vista };
+      final = { pos, escala: 1, vista, uid: item.uid };
     }
     return { geometry, mats: [skinMat, glow], centro, lado, final };
   }
@@ -2681,7 +2726,12 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       alTocar: (fn) => cajaLista()?.alTocar(fn),
       ancla: () => cajaLista()?.ancla() ?? null,
       visible: () => Boolean(caja?.visible()),
-      abrir: ({ id, antes, destino }, eventos = {}) => cajaLista()?.abrir({ pieza: piezaDeLaCaja(id, antes, destino), ...eventos }),
+      abrir: ({ id, antes, destino }, eventos = {}) => {
+        cajaAbierta = { id, antes };
+        return cajaLista()?.abrir({ pieza: piezaDeLaCaja(id, antes, destino), ...eventos });
+      },
+      /** 1.192 · Otro expositor elegido en la hoja: la pieza que flota pasa a tener la forma y el sitio de ese. */
+      destino: (destino) => cajaAbierta && caja?.cambiarPieza(piezaDeLaCaja(cajaAbierta.id, cajaAbierta.antes, destino)),
       gesto: (tipo, x, y) => caja?.gesto(tipo, x, y),
       auto: () => caja?.auto(),
       aviso: () => caja?.aviso() ?? null,
@@ -2694,6 +2744,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     },
     /** 1.172 · Cambia lo que se dibuja de unos muebles sin volver a montar la habitación: [{ uid, id }] (la fase nueva de una miniatura, o la misma vitrina con lo que enseña ahora). */
     rehacer(cambios) {
+      repartoDeExpositores(reparto);
       for (const { uid, id } of cambios ?? []) {
         const mesh = meshes.find((m) => m.userData.uid === uid);
         const item = room.items.find((i) => i.uid === uid);
@@ -2705,6 +2756,11 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         mesh.userData.id = id;
       }
       invalidate();
+    },
+    /** 1.192 · Otro reparto de las miniaturas en los expositores ("expositores" del piso): rehace solo los expositores. */
+    repartir(expositores) {
+      reparto = repartoResuelto({ ...room, expositores });
+      this.rehacer(room.items.filter((i) => esVitrina(i.id)).map((i) => ({ uid: i.uid, id: i.id })));
     },
     /** 1.135 · Dónde cae la esquina de arriba a la derecha del monitor (px dentro del contenedor): ahí va la «!» del almacén. */
     deskAnchor() {

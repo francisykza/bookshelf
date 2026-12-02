@@ -141,7 +141,7 @@ function brilloTextura() {
  * `own`: los de interior3d, para que tenga la misma piel, el mismo tinte de la hora y se libere al salir. `vista()`: { pos, target }
  * del sillón; `fly`, `aim`, `invalidate`, `reduced`: los de la escena.
  */
-export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, tinted, own, fly, aim, invalidate, reduced, home }) {
+export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, tinted, own, fly, aim, invalidate, reduced, home, despejar = () => {}, aclarar = () => {} }) {
   const raiz = new Group();
   raiz.position.set(sitio.x, 0, sitio.z);
   raiz.rotation.y = sitio.ang;
@@ -763,10 +763,23 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
         pieza = { mesh, ...nueva };
         eje.scale.setScalar(0.001);
       }
-      await fly(vistaDeApertura(), 900);
+      const vista = vistaDeApertura();
+      await fly(vista, 900);
+      // 1.192 · Lo que se interponga entre la cámara y la caja (y el paquete cuando sube) se aparta mientras la abres
+      despejar(vista.pos, [[0, H * 0.5, 0], [-W / 2, H, 0], [W / 2, H, 0], [0, H, -D / 2], [0, H + 0.5, 0]].map(([x, y, z]) => enMundo(new Vector3(x, y, z))));
       st.etapa = 'cinta';
       ponerTodo();
       alEtapa('cinta');
+      invalidate();
+    },
+    /** 1.192 · Otro destino elegido en la hoja (otro expositor): la pieza que flota se rehace con su forma en ese sitio. */
+    cambiarPieza(nueva) {
+      if (!pieza || !nueva) return;
+      pieza.mesh.geometry.dispose();
+      pieza.mesh.geometry = nueva.geometry;
+      pieza.mesh.position.copy(nueva.centro).multiplyScalar(-1);
+      Object.assign(pieza, { geometry: nueva.geometry, centro: nueva.centro, lado: nueva.lado, final: nueva.final });
+      if (st.etapa === 'pieza') eje.scale.setScalar(pieza.lado);
       invalidate();
     },
     gesto,
@@ -796,6 +809,7 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
       const escala1 = final ? final.escala : 0.001;
       const ms = reduced() ? 0 : final ? 1250 : 650;
       const v0 = vistaDeApertura();
+      aclarar();
       if (!final && !reduced()) sonar('seda');
       await new Promise((resolve) => {
         const t0 = performance.now();
@@ -826,7 +840,11 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
         };
         requestAnimationFrame(vuela);
       });
-      if (final) fly(final.vista, 0, true);
+      if (final) {
+        fly(final.vista, 0, true);
+        // Que nada tape la pieza en su sitio (el expositor, nunca)
+        despejar(final.vista.pos, [destino], final.uid ?? null);
+      }
       // Encaja: la pieza que volaba se va y la miniatura (o la vitrina) la enseña ya montada
       eje.visible = false;
       brillo.visible = false;
@@ -843,6 +861,7 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
       reiniciar();
       eje.visible = true;
       raiz.visible = mostrada;
+      aclarar();
       await fly(null, 800);
       saltar();
     },
@@ -852,6 +871,7 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
       rafId = 0;
       reiniciar();
       raiz.visible = mostrada;
+      aclarar();
       await fly(null, 700);
       saltar();
     },

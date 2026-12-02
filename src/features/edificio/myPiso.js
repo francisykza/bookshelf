@@ -5,7 +5,8 @@
 // o cerrar sesión se olvida (`forgetMyPiso`, desde CommunityProvider). Nada de esto va a localStorage.
 import { pisoDeEstreno } from './demo';
 import { cachedMyPiso, rememberMyPiso } from './myPisoCache';
-import { loadEdificio, savePiso } from './service';
+import { loadEdificio, repartoLocal, savePiso } from './service';
+import { limpiarReparto } from './expositores';
 
 export { cachedMyPiso, rememberMyPiso };
 
@@ -29,6 +30,11 @@ export function adoptMyPiso(userId, data) {
   if (!me) return data;
   const known = cachedMyPiso(userId)?.room;
   if (known) me.room = known;
+  else if (me.room && !me.room.expositores) {
+    // 1.192 · El reparto de los expositores que solo se quedó en este dispositivo (sin la migración del servidor)
+    const reparto = limpiarReparto(repartoLocal(userId), me.room);
+    if (reparto) me.room = { ...me.room, expositores: reparto };
+  }
   else if (!me.room) {
     me.room = pisoDeEstreno();
     saveMyPiso(userId, me.room, { mision: false }).catch(() => {});

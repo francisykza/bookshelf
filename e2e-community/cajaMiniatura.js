@@ -89,3 +89,11 @@ export async function abrirLaCaja(page, { gestos = true, alPaso = null } = {}) {
   await alPaso?.('pieza');
   return mesa;
 }
+
+/** 1.192 · La pieza, ya en su sitio, se queda a la vista hasta «Seguir» (la vista de la pieza). */
+export async function seguirTrasLaPieza(page) {
+  const vista = page.locator('.caja-mini__capa--vista');
+  await expect(vista).toBeVisible({ timeout: 6000 });
+  await vista.getByRole('button', { name: 'Seguir' }).click();
+  await expect(vista).toHaveCount(0);
+}

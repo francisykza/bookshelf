@@ -14,6 +14,7 @@ import { barcoBotellaMiniatura } from './miniaturaBarco';
 import { torreDragonMiniatura } from './miniaturaDragon';
 import { barSotanoMiniatura } from './miniaturaBar';
 import { COLA, faseDe, miniaturaActual, serieDe } from './miniatura';
+import { EXPOSITORES } from './expositores';
 
 const B = (x0, y0, z0, x1, y1, z1, c, extra = {}) => ({ b: [x0, y0, z0, x1, y1, z1], c, ...extra });
 const shade = (c, k) => c.map((v) => Math.max(0, Math.min(255, Math.round(v * k))));
@@ -28,7 +29,7 @@ const LUZ = [255, 226, 160];
 const PANO = [214, 200, 176];
 
 /** Los expositores, por id. */
-export const VITRINAS = ['vitrina-miniaturas', 'aparador-miniaturas', 'torre-miniaturas'];
+export const VITRINAS = EXPOSITORES;
 export const esVitrina = (id) => VITRINAS.includes(id);
 
 const DIBUJO = { libreria: libreriaMiniatura, victoriana: casaVictorianaMiniatura, barco: barcoBotellaMiniatura, dragon: torreDragonMiniatura, bar: barSotanoMiniatura };
@@ -74,6 +75,27 @@ export const enVitrina = () => ajenas ?? propias ?? miniaturaActual();
 /** Para la caché de la geometría: cambia cuando cambia lo que enseñan. */
 export const claveVitrina = () => enVitrina().slice().sort().join(',');
 
+// 1.192 · Cada miniatura, en un solo expositor (expositores.js): en el piso que se dibuja, qué expositor enseña cada una (Map
+// serie → uid) y cuál se está dibujando ahora. Sin reparto (el Gabinete, las fichas de Decorar), todos enseñan todo.
+let reparto = null;
+let dibujando = null;
+/** El reparto del piso que se va a dibujar (repartoResuelto de expositores.js); null, todos enseñan todo. */
+export function repartoDeExpositores(mapa) {
+  reparto = mapa instanceof Map && mapa.size ? mapa : null;
+}
+/** Lo que se dibuja dentro de «fn» es el expositor «uid» del piso: solo enseña sus miniaturas. */
+export function conExpositor(uid, fn) {
+  const antes = dibujando;
+  dibujando = uid;
+  try {
+    return fn();
+  } finally {
+    dibujando = antes;
+  }
+}
+/** Para la caché de la geometría: qué miniaturas enseña el expositor «uid». */
+export const claveExpositor = (uid) => (reparto ? COLA.filter((c) => reparto.get(c.serie) === uid).map((c) => c.serie).join('+') || '-' : '*');
+
 /** 1.176 · Las miniaturas acabadas (su última fase), una por serie de la cola: lo que enseña el Gabinete del almacén. */
 export const ACABADAS = COLA.map((c) => CATALOG.find((x) => x.serie === c.serie && x.miniatura === 6)?.id).filter(Boolean);
 /** 1.176 · Lo que se dibuja dentro de `fn` (un expositor, su miniatura de la ficha) enseña todas las miniaturas acabadas. */
@@ -109,6 +131,8 @@ export function fasesDePiezas(piezas) {
 /** Una miniatura de la cola en su sitio de un expositor ({ serie, cx, cy, z, s }); si no la tienes, su peana tapada. */
 function enBalda(out, sitio) {
   const { serie, cx, cy, z, s } = sitio;
+  // 1.192 · Vive en otro expositor: aquí su sitio se queda vacío
+  if (dibujando != null && reparto && reparto.get(serie) !== dibujando) return;
   const w = anchoMiniatura(serie);
   const id = enVitrina().find((x) => serieDe(x) === serie);
   if (!id) {

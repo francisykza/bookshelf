@@ -199,6 +199,12 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     sin caja ni a un aviso de solo texto. **La caja, física en 3D** (Francisco, al ver la primera versión: «Pero la caja querría que
     se viese físicamente en 3D no como una imagen plana»): es un objeto de la escena en el suelo de tu piso, se abre ahí mismo en
     3D (`caja3d.js`) y la pieza vuela en 3D hasta su sitio. No volver a dibujarla ni a abrirla en un lienzo o una imagen plana.
+    **Cada miniatura, en un solo expositor** (Francisco, 2-12-2026, «Cada una en uno», tras la maqueta de `qa-report/caja-propuesta/`
+    y la caja que en el iPhone de su pareja quedaba dentro de un mueble): con dos o más expositores, la hoja de la pieza pregunta
+    «¿Dónde la enseñas?» y las seis piezas de esa miniatura van a ese; los demás expositores ya no la enseñan. Sustituye a «cada
+    expositor enseña solo todas tus miniaturas» (1.172). Lo que no tiene expositor elegido va al primero. Al llegar, **la vista de
+    la pieza en su balda se queda** hasta «Seguir» (con «Verla de cerca»), no 1,5 s. La caja nunca puede quedar dentro de un
+    mueble ni tapada (`sitioDeLaCaja`, `despejar`).
     **Tras ver la 1.174** (Francisco, 29-11-2026, «para cuando esté hecho todo lo que te pedí»; como las misiones esperan a sus
     imágenes, se empiezan ya): **el final de las escaleras del almacén tiene errores**; **en el almacén cuesta moverse por los
     pasillos tocando las zonas con el dedo**: mejorarlo; **al elegir otro color de un mueble no se aplica bien**; y le han pedido
