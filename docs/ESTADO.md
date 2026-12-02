@@ -7,7 +7,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 ## Estado actual
 
 - **1.191.0, el edificio, legible** (SPEC §191; bloque 5 de `docs/qa/app-intuitiva.md` §9; Francisco, 2-12-2026, «Construye
-  la A»; **aprobada** al ver las evidencias el 2-12-2026, «Sí, la apruebo»; sin commit, pendiente de publicar; sin migración): el telefonillo y el buzón una vez y media más
+  la A»; **aprobada** al ver las evidencias el 2-12-2026, «Sí, la apruebo», y **publicada** ese día, «Sí, publicar», commit `8fc1732` en la rama y en `main`; comprobado en libotown.es (sirve la 1.191.0); sin migración): el telefonillo y el buzón una vez y media más
   grandes, con plaquitas «Telefonillo» y «Buzón» en el zócalo que abren lo suyo; el aviso del café, «Se traspasa · Puede ser
   tuyo»; y volver al portal siempre «Al edificio» (de una sala del hotel, «Al Gran Hotel»). Evidencias en
   `qa-report/v1191-edificio-legible/`.
@@ -871,7 +871,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 2026-12-02 · 1.191.0, el edificio, legible (Claude, sin commit)
+### 2026-12-02 · 1.191.0, el edificio, legible (Claude, publicada)
 
 - Francisco eligió la maqueta A del bloque 5 («Construye la A»). Hecho (SPEC §191): `TELEFONILLO` y `BUZON` en `facade.js`
   (más grandes, en las dos vistas), sus zonas táctiles en `calleView.js` y `facadeView.js`, `placaBuzon` y «Telefonillo» en
@@ -889,7 +889,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 - Detalles por los que pasó: la plaquita del telefonillo recibía el toque desde la 1.163 (abre el telefonillo) y se mantiene en
   las dos; la letra mínima de los carteles de la fachada es 12 px (`v1124`); en la fachada 2D el aviso del café cuelga hasta el
   zócalo y la placa del Gran Hotel ocupa la acera bajo el buzón, por eso solo baja la del telefonillo.
-- Francisco vio las evidencias (`lamina-1191-*.png` y el vídeo de la calle) y la aprobó: «Sí, la apruebo». **Pendiente**: publicar.
+- Francisco vio las evidencias (`lamina-1191-*.png` y el vídeo de la calle) y la aprobó: «Sí, la apruebo». Publicada el 2-12-2026 con «Sí, publicar»: commit `8fc1732` en la rama y en `main` (avanzado sin forzar); libotown.es sirve la 1.191.0 y la dirección de antes sigue con su 308. Sin verificar en móviles reales.
 
 ### 2026-12-02 · Bloque 5 de «La app, más intuitiva»: la maqueta (Claude, sin commit)
 
