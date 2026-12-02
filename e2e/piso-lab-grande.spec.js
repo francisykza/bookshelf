@@ -11,7 +11,7 @@ const open = async (page, size = 5000, extra = '') => {
 const debug = (page) => page.evaluate(() => window.__pisoLab().debug());
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('bookshelf:v1')));
 const library = async (page) => {
-  await page.getByRole('button', { name: 'Ver la balda' }).click();
+  await page.getByRole('button', { name: 'Ver tu estantería' }).click();
   await page.waitForFunction(() => window.__pisoLab().debug().zoomed);
   await page.getByRole('button', { name: /Buscar en toda la biblioteca, 5000 libros/ }).click();
   await expect(page.getByRole('heading', { name: 'Biblioteca', exact: true })).toBeVisible();

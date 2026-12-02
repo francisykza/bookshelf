@@ -116,12 +116,8 @@ test('recorrido: seguir y dejar de seguir, la «!» de lo que sigues rebajado y 
   await card.scrollIntoViewIfNeeded();
   await foto('2-escritorio-lo-que-sigues');
 
-  // 3. En «Aplicaciones», lo que sigues rebajado
-  await page.getByRole('button', { name: 'Aplicaciones', exact: true }).click();
-  const fila = page.locator('.pp-apps button[data-name="Almacén"]');
-  await fila.scrollIntoViewIfNeeded();
-  await expect(fila).toContainText('1 que sigues, rebajado');
-  await fila.click();
+  // 3. Al almacén, desde su tarjeta (1.189: el cajón «Aplicaciones», donde se leía «1 que sigues, rebajado», ya no existe)
+  await card.getByRole('button', { name: 'Ver el almacén' }).click();
 
   // 4. La pantalla: «Lo que sigues» primero, la mesa rebajada (con su «!») y el mapa sin oferta
   const app = page.locator('.pp-alm');
@@ -202,7 +198,6 @@ test('recorrido: seguir y dejar de seguir, la «!» de lo que sigues rebajado y 
 
   // 11. De vuelta al piso: la «!» del monitor ya no está
   await page.getByRole('button', { name: 'Volver al escritorio' }).click();
-  await page.locator('.pp-apps').getByRole('button', { name: 'Volver al escritorio' }).click();
   await expect(card.locator('.pp-alm-nuevo')).toHaveCount(0);
   await page.getByRole('button', { name: 'Salir del ordenador' }).click();
   await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 20000 });

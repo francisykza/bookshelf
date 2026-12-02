@@ -12,7 +12,9 @@ const CLOSE_MS = 120;
 const ART = { ordenador: 'ordenador', estanteria: 'biblioteca', edificio: 'edificio', comunidad: 'comunidad', altavoz: 'sonido', pincel: 'decorar', ajustes: 'ajustes', calendario: 'calendario', cuaderno: 'diario' };
 
 function Item({ item, onChoose }) {
-  const art = !item.plain && ART[item.icon];
+  // 1.189 · `port`: un hueco de la balda con el icono de píxel (PortIcon) en grande, para lo que no tiene objeto en el atlas («Ver
+  // de noche», con su luna; docs/qa/app-intuitiva.md §7)
+  const art = !item.plain && (item.port ? 'port' : ART[item.icon]);
   if (item.primary)
     return (
       <li className="pp-menu__wide">
@@ -45,7 +47,13 @@ function Item({ item, onChoose }) {
         aria-label={item.num ? `${item.name}, ${item.numLabel ?? item.num}` : undefined}
         onClick={() => onChoose(item)}
       >
-        <PixelIcon name={art} size={item.small ? 48 : 88} />
+        {art === 'port' ? (
+          <span className="pp-icon pp-icon--port" aria-hidden="true" style={{ '--icon-size': `${item.small ? 48 : 88}px` }}>
+            <PortIcon name={item.icon} size={item.small ? 36 : 64} />
+          </span>
+        ) : (
+          <PixelIcon name={art} size={item.small ? 48 : 88} />
+        )}
         {item.num ? (
           <span className="pp-slot__num" aria-hidden="true">
             {item.num > 9 ? '9+' : item.num}

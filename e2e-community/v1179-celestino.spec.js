@@ -75,7 +75,7 @@ async function casa(page) {
 }
 
 const shot = (page, info, name) => page.screenshot({ path: join(DIR, info.project.name, `${name}.png`) });
-const hoja = (page) => page.getByRole('dialog', { name: 'Los encargos de don Celestino' });
+const hoja = (page) => page.getByRole('dialog', { name: 'Encargos de don Celestino' });
 const aviso = (page) => page.locator('.cel-aviso');
 
 /** Que las imágenes de la hoja (su pose y la moneda) hayan cargado antes de la captura. */
@@ -162,7 +162,7 @@ test('los encargos de don Celestino: se asoma en tu piso, desde el Menú y desde
 
   // 1 · Desde el Menú de tu piso: su placa con su retrato abre la hoja; al abrir, saluda
   await page.getByRole('button', { name: 'Menú de accesos' }).click();
-  const placa = page.getByRole('button', { name: 'Los encargos de don Celestino' });
+  const placa = page.getByRole('button', { name: 'Encargos de don Celestino' });
   await expect(placa.locator('img.pp-menu__retrato')).toBeVisible();
   await shot(page, info, '01-menu');
   await placa.click();
@@ -255,7 +255,7 @@ test('los encargos de don Celestino: se asoma en tu piso, desde el Menú y desde
   await expect(hoja(page)).toBeHidden();
   await expect(page.locator('.plab-stage[data-ready]')).toBeVisible();
   await page.getByRole('button', { name: 'Menú de accesos' }).click();
-  await page.getByRole('button', { name: 'Los encargos de don Celestino' }).click();
+  await page.getByRole('button', { name: 'Encargos de don Celestino' }).click();
   await expect(hoja(page).getByRole('list', { name: 'Encargos de hoy, 3 de 3 hechos' })).toBeVisible({ timeout: 10000 });
   await expect(hoja(page).locator('.cel-encargos')).not.toHaveAttribute('data-pose', 'saluda', { timeout: 5000 });
   await expect(hoja(page).locator('.cel-encargos')).toHaveAttribute('data-pose', 'salta');

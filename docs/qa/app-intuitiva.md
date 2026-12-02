@@ -131,3 +131,104 @@ queda como está y Libo señala el ordenador en el Menú; y si «Empezar con los
 lleva a añadir libros y los deja.
 
 **Elegido** (1-12-2026, «Sí, así»): las dos recomendadas. **Hecho en la 1.184.0** (SPEC §184), sin migración.
+
+## 7. Bloque 3, un nombre y un sitio para cada cosa: la maqueta
+
+Francisco, 2-12-2026: «continua» (los bloques 3 a 5 se aparcaron por el Design System y el mapa, ya publicados). Recorrido de la
+1.188.0 y maqueta sobre la app real a 360 y 390 (DOM cambiado solo en la página de una prueba temporal,
+`e2e-community/tmp-bloque3-maqueta.spec.js`, que se borra al decidir). Capturas en `qa-report/bloque3-propuesta/` (`antes-*/`,
+`maqueta-*/` y las láminas `lamina-1-menu-*.png` y `lamina-2-ordenador-*.png`).
+
+**Lo que se ve hoy:**
+
+- **El Menú de tu rincón repite**: Decorar (ya está en la barra), Registrar lectura (en la barra y en el ordenador), Calendario y
+  Mi diario (en el ordenador). Con todo, a 390 px hay que desplazarlo para llegar a «Ver de noche».
+- **El ordenador tiene dos capas**: seis apps en el escritorio y otras doce tras el botón «Aplicaciones» de abajo, que no se ve
+  a la primera. En el cajón se repiten Avisos (ya es la tarjeta del escritorio) y la cuenta («Cuenta y copias» abre lo mismo que
+  Ajustes), y está el Almacén, que es un sitio del hotel.
+- **Nombres distintos para lo mismo**: «Mi biblioteca» (Menú) y «Biblioteca» (ordenador); «Balda» en la barra para tu
+  estantería; «Misiones» en el ordenador (las de la semana) frente a «Los encargos de don Celestino» (los del día) en el Menú;
+  «Ficha de biblioteca» al añadir un libro, que en el ordenador se llama «Añadir un libro».
+
+**La propuesta:**
+
+1. **El Menú, solo sitios y ajustes, en una sola balda que cabe sin desplazar**: Ordenador y Mi biblioteca; el Tablón; Amigos y
+   Sonido; Ajustes y Ver de noche; y al pie, los encargos de don Celestino. Fuera Decorar, Registrar lectura, Calendario y Mi diario
+   (siguen en la barra y en el ordenador).
+2. **El ordenador, en una sola pantalla**: debajo de las seis apps, «Leyendo ahora» y los avisos, el resto agrupado con la misma
+   tarjeta: **Mi lectura** (Notas, Temporizador, Radio), **Mi progreso** (Reto anual, Encargos de don Celestino, Misiones de la
+   semana, Citas) y **Mis libros** (Añadir un libro, Importar biblioteca, Pedir recomendación, Mapa de sagas). Sin el botón ni el
+   cajón «Aplicaciones». Fuera Avisos (ya es la tarjeta), «Cuenta y copias» (es Ajustes, en el Menú) y el Almacén (se llega por
+   el hotel o con el mapa; la tarjeta de ofertas del escritorio y la «!» del monitor se quedan).
+3. **Un solo nombre para cada cosa**: «Mi biblioteca» también en el ordenador; «Balda» pasa a **«Estantería»** (la de tu piso;
+   la biblioteca es la lista entera); las misiones con su nombre entero (**«Encargos de don Celestino»**, los del día, y
+   **«Misiones de la semana»**, las de siempre); y la hoja de añadir un libro se titula **«Añadir un libro»**.
+
+Nada cambia en el servidor ni en las reglas: solo dónde está cada cosa y cómo se llama. **El icono de «Ver de noche» de la
+maqueta es el de píxel que ya tiene su cartel**, más sencillo que los dibujos de la balda: o se queda así, o me pasas un dibujo
+de la luna como los demás, o «Ver de noche» sigue como cartel ancho al pie.
+
+**Decisiones que necesita:**
+
+- «Balda» → **«Estantería»** (recomendado) o se queda «Balda».
+- Las misiones: **«Encargos de don Celestino» y «Misiones de la semana»**, juntas en Mi progreso (recomendado), o un solo
+  «Misiones» que abra las dos.
+- «Ver de noche»: **en la balda con el icono de píxel** (recomendado, sin esperar a un dibujo), con un dibujo tuyo, o como cartel.
+
+**Respuesta de Francisco** (2-12-2026, al ver las láminas): «todo bien, pero esto no me gusta demasiada información, y muy plana
+y sosa» (con una captura de la lista de herramientas, que en la maqueta seguía en filas), «además me gustaría que el icono de libo
+con el mapa que pusimos lo hicieras un poco más icono». Se entiende que el resto vale, con las tres recomendadas (Estantería, los
+dos nombres de las misiones y Ver de noche en la balda).
+
+**Segunda vuelta** (`maqueta2-*/` y `lamina-3-segunda-vuelta-*.png`):
+
+- **Las herramientas, en fichas**: en vez de once filas con flecha, cada grupo es una tarjeta con sus fichas cuadradas (el icono
+  de píxel grande y un nombre corto debajo), con un color por grupo: **Mi lectura** en salvia (Temporizador, Radio, Notas), **Mi
+  progreso** en mostaza (Reto anual, Encargos con la cara de don Celestino, Misiones, Citas con su punto si hay sobre) y **Mis
+  libros** en terracota clara (Añadir, Importar, Recomendar, Sagas). El nombre entero va en la etiqueta del lector de pantalla.
+  Los iconos son los de píxel que ya usa el ordenador (`PortIcon`), a 40 px; Notas, Añadir y Sagas, con los de lápiz, «+» e hilo.
+- **Libo con el mapa, más icono**: dentro de una ficha cuadrada de 44 px, del alto de volver, con el borde y la sombra dura de
+  píxel. Tres opciones: **A**, ficha de papel; **B**, ficha verde bosque, el color de las cabeceras; **C**, ficha de madera con
+  Libo asomando la cabeza por encima.
+
+**Tercera vuelta, con sus iconos** (Francisco, 2-12-2026: «mira te he preparado iconos para que los uses y también otro mapa»;
+`maqueta3-*/` y `lamina-4-con-tus-iconos.png`). Sus originales, fuera de git: `libotown-marca/herramientas-ordenador.webp` (doce
+fichas, 3 × 4, con el damero pintado) y `libotown-marca/libo-mapa-icono.webp` (Libo con el mapa, en su ficha de latón).
+`scripts/iconos-herramientas.mjs` les quita el damero de alrededor y los deja en `public/assets/ordenador/{id}-{64,128,192}.webp`
+y `public/assets/libo/libo-mapa-icono-{48,96,144}.webp`; nunca se redibujan.
+
+- **El botón del mapa es su ficha** (48 px, junto a volver, con la sombra dura): sustituye a las opciones A, B y C.
+- **Las herramientas son sus doce fichas** (64 px, cuatro por fila, con el nombre debajo): **Mi lectura** (azul): Temporizador
+  (el cronómetro), Sesiones (el reloj de arena), Radio y Notas; **Mi progreso** (dorado): Reto anual, Encargos (don Celestino con
+  la lista), Misiones (el gato pirata) y Citas (con su punto si hay sobre); **Mis libros** (rosa): Añadir, Importar (la grúa),
+  Recomendar (el megáfono) y Sagas (el túnel de libros).
+- **Pendiente**: el reloj de arena se entiende como **Sesiones**, que hoy está entre las seis de arriba: o sale de arriba (se
+  quedan cinco) o se queda en los dos sitios.
+
+**Cuarta vuelta** (Francisco, 2-12-2026: «prueba con este icono de mapa, y, me gustan como quedan los iconos, pero no se como lo
+podríamos integrar para que no sature de información, toda en un solo lugar»; `maqueta4-*/`, `lamina-5-mapa-y-carpetas.png` y
+`lamina-6-pestanas-y-en-su-sitio.png`). Su nuevo original, fuera de git: `libotown-marca/libo-mapa-busto.webp` (Libo con el mapa
+y la brújula, sin ficha); el mismo script lo recorta en `public/assets/libo/libo-mapa-busto-{48,96,144}.webp`.
+
+- **El botón del mapa**, su Libo con el mapa y la brújula, suelto (48 px, junto a volver, con la sombra dura).
+- **Tres maneras de que las doce no salgan juntas**:
+  - **A · Carpetas**: una fila con tres carpetas (Mi lectura, Mi progreso, Mis libros), cada una con sus cuatro fichas en pequeño;
+    al tocarla se abre encima con las cuatro en grande.
+  - **B · Pestañas**: una sola tarjeta «Herramientas» con pestañas (Lectura, Progreso, Libros) y una fila de cuatro.
+  - **C · Cada una en su sitio** (la que propongo): las de lectura dentro de «Leyendo ahora», debajo del libro que lees (son para
+    ese libro); las de progreso y de libros, en dos carpetas. Con C, Sesiones sale de las seis de arriba (ya está con tu libro).
+- **Pendiente de que elija** la manera (y, con ella, dónde queda Sesiones).
+
+**Quinta vuelta: elige las pestañas (B)** (Francisco, 2-12-2026: «esta me gusta, solo cambiando, que si todos los iconos de una
+fila son azules que su opción aparezca azul, y así con las tres secciones, y el mapa me gusta ya así»; `maqueta5-*/` y
+`lamina-7-pestanas-con-color.png`).
+
+- **El mapa, aprobado**: su Libo con el mapa y la brújula, sin ficha (`libo-mapa-busto-*`).
+- **Las herramientas, en una tarjeta con pestañas** (Lectura, Progreso, Libros) y una fila de cuatro; **cada pestaña con el color
+  del marco de sus fichas**: activa, llena (Lectura #536b85, Progreso #8f6220, Libros #9c5b52, texto claro, contraste ≥ 5:1); las
+  otras, en su tono claro (#dbe3ec, #f3e2bf, #f1d6cf, texto oscuro). Al construirlo van como tokens en `tokens.css` (también en
+  el modo noche).
+- **Pendiente**: Sesiones (está en la pestaña Lectura y entre las seis de arriba) y su visto bueno para construirlo.
+
+**Construido en la 1.189.0** (Francisco, 2-12-2026: «Sí, constrúyelo», con Sesiones solo en la pestaña Lectura; SPEC §189;
+evidencias en `qa-report/v1189-un-sitio/`). La prueba temporal de la maqueta se ha borrado.

@@ -103,24 +103,24 @@ for (const [ancho, alto] of TAMANOS) {
       await page.waitForTimeout(300);
       await expect(page.getByRole('heading', { name: 'Mi escritorio' })).toBeVisible();
     }
-    await page.getByRole('button', { name: 'Aplicaciones' }).click();
-    await page.waitForTimeout(400);
-    const a = await hastaAbajo('.pp-apps');
-    informe.Aplicaciones = a;
+    // 1.189 · Sin cajón «Aplicaciones»: el escritorio, hasta el final (las herramientas)
+    const a = await hastaAbajo('.pp-desk');
+    informe.Escritorio = a;
     expect(a.top).toBe(a.max);
-    const ultimo = page.locator('.pp-apps button').last();
+    const ultimo = page.locator('#pp-tools-panel button').last();
     await expect(ultimo).toBeInViewport({ ratio: 1 });
-    await page.screenshot({ path: join(DIR, `${browserName}-${ancho}-Aplicaciones-final.png`) });
-    // Abrir una función desde el final y volver: mismo cajón y mismo punto
+    await page.screenshot({ path: join(DIR, `${browserName}-${ancho}-Escritorio-final.png`) });
+    // Abrir una herramienta desde el final y volver: mismo punto
     // Playwright acerca el botón antes de pulsarlo: lo que debe conservarse es la altura en el momento del toque
-    await page.locator('.pp-apps').evaluate((n) => n.addEventListener('click', () => (window.__alto = n.scrollTop), { capture: true, once: true }));
-    await page.locator('.pp-apps').getByRole('button', { name: 'Reto anual' }).click();
+    await page.getByRole('tablist', { name: 'Herramientas' }).getByRole('tab', { name: 'Progreso' }).click();
+    await page.locator('.pp-desk').evaluate((n) => n.addEventListener('click', () => (window.__alto = n.scrollTop), { capture: true, once: true }));
+    await page.locator('#pp-tools-panel').getByRole('button', { name: 'Reto anual' }).click();
     const altoToque = await page.evaluate(() => window.__alto);
     await page.waitForTimeout(500);
     await page.getByRole('button', { name: 'Volver al escritorio' }).click();
     await page.waitForTimeout(400);
-    await expect(page.locator('.pp-apps')).toBeVisible();
-    expect(Math.abs((await page.locator('.pp-apps').evaluate((n) => n.scrollTop)) - altoToque), 'conserva el punto').toBeLessThanOrEqual(2);
+    await expect(page.locator('.pp-desk')).toBeVisible();
+    expect(Math.abs((await page.locator('.pp-desk').evaluate((n) => n.scrollTop)) - altoToque), 'conserva el punto').toBeLessThanOrEqual(2);
     writeFileSync(join(DIR, `${browserName}-${ancho}.json`), JSON.stringify(informe, null, 1));
     await context.close();
   });
@@ -132,8 +132,7 @@ test('texto largo y campo con poco alto (teclado aproximado): el último control
   const { context, page, hastaAbajo } = await montar(browser, browserName, 390, 844);
   await abrirCasa(page);
   await ordenador(page);
-  await page.getByRole('button', { name: 'Aplicaciones' }).click();
-  await page.locator('.pp-apps').getByRole('button', { name: 'Notas' }).click();
+  await page.locator('#pp-tools-panel').getByRole('button', { name: 'Notas' }).click();
   await page.waitForTimeout(500);
   await page.locator(`${CUERPO} input[type="search"], ${CUERPO} .pcd-search input`).first().focus();
   // El teclado se aproxima reduciendo la ventana; Playwright no abre uno de verdad
@@ -163,11 +162,11 @@ test('vídeo del gesto hasta el final y vuelta', async ({ browser, browserName }
     await page.getByRole('button', { name: 'Volver al escritorio' }).click();
     await page.waitForTimeout(900);
   }
-  await page.getByRole('button', { name: 'Aplicaciones' }).click();
-  await page.waitForTimeout(1000);
-  await hastaAbajo('.pp-apps');
+  await hastaAbajo('.pp-desk');
   await page.waitForTimeout(1200);
-  await page.locator('.pp-apps').getByRole('button', { name: 'Reto anual' }).click();
+  await page.getByRole('tablist', { name: 'Herramientas' }).getByRole('tab', { name: 'Progreso' }).click();
+  await page.waitForTimeout(600);
+  await page.locator('#pp-tools-panel').getByRole('button', { name: 'Reto anual' }).click();
   await page.waitForTimeout(1400);
   await hastaAbajo(CUERPO);
   await page.waitForTimeout(1000);

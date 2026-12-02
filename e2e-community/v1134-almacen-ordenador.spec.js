@@ -88,13 +88,9 @@ test('recorrido: el aviso en el escritorio, la pantalla «Almacén» y al almac�
   await card.scrollIntoViewIfNeeded();
   await foto('1-escritorio-tarjeta');
 
-  // 2. En «Aplicaciones», el grupo «El edificio» con el almacén y lo nuevo
-  await page.getByRole('button', { name: 'Aplicaciones', exact: true }).click();
-  const fila = page.locator('.pp-apps button[data-name="Almacén"]');
-  await fila.scrollIntoViewIfNeeded();
-  await expect(fila).toContainText('2 muebles nuevos');
-  await foto('2-aplicaciones');
-  await fila.click();
+  // 2. Desde la tarjeta, «Ver el almacén» (1.189: el cajón «Aplicaciones», con su fila «Almacén», ya no existe)
+  await expect(page.locator('button[data-name="Almacén"]')).toHaveCount(0);
+  await card.getByRole('button', { name: 'Ver el almacén' }).click();
 
   // 3. La pantalla «Almacén»
   await expect(page.getByRole('heading', { name: 'Almacén', exact: true })).toBeVisible();
@@ -147,9 +143,6 @@ test('recorrido: el aviso en el escritorio, la pantalla «Almacén» y al almac�
 
   // 7. De vuelta al escritorio: la tarjeta, ya sin la «!», son las ofertas; desde ella, al almacén delante de la mesa
   await page.getByRole('button', { name: 'Volver al escritorio' }).click();
-  // El ordenador recuerda que venías del cajón «Aplicaciones» (como con el resto de funciones): se cierra con su flecha
-  await expect(page.locator('.pp-apps')).toBeVisible();
-  await page.locator('.pp-apps').getByRole('button', { name: 'Volver al escritorio' }).click();
   await expect(card).toBeVisible({ timeout: 15000 });
   await expect(card.locator('.pp-alm-nuevo')).toHaveCount(0);
   await expect(card.locator('.pp-alm-card__nombre')).toHaveText(['Reloj', 'Mesa', 'Sillón']);
@@ -179,9 +172,7 @@ test('la primera vez lo que ya había cuenta como visto; sin el almacén, no hay
   await expect(card).toBeVisible({ timeout: 15000 });
   await expect(card.locator('.pp-alm-nuevo')).toHaveCount(0);
   await expect(card.locator('.pp-alm-card__nombre')).toHaveText(['Reloj', 'Mesa', 'Sillón']);
-  await page.getByRole('button', { name: 'Aplicaciones', exact: true }).click();
-  await expect(page.locator('.pp-apps button[data-name="Almacén"] small')).toHaveCount(0);
-  await page.locator('.pp-apps button[data-name="Almacén"]').click();
+  await card.getByRole('button', { name: 'Ver el almacén' }).click();
   await expect(page.locator('.pp-alm section[aria-labelledby="pp-alm-nuevo"] .pp-alm__fila')).toHaveCount(6, { timeout: 15000 });
   await expect(page.locator('.pp-alm .pp-alm-nuevo')).toHaveCount(0);
   await foto('13-primera-vez');

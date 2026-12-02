@@ -137,10 +137,10 @@ test('cambio de cuenta: fuera el piso de Ana; Bruno ve el suyo y su biblioteca',
   await expect(page.getByRole('heading', { name: 'Tu piso · 2.º B' })).toBeVisible();
   const ana = layoutOf(mock, ANA);
 
-  // Desde el ordenador del piso, «Cuenta y copias»: la habitación sigue montada debajo
+  // Desde el Menú del piso, «Ajustes» (1.189: antes, «Cuenta y copias» del ordenador, que abría lo mismo): la habitación sigue
+  // montada debajo
   await page.getByRole('button', { name: 'Menú de accesos' }).click();
-  await page.getByRole('navigation', { name: 'Accesos del piso' }).getByRole('button', { name: 'Ordenador' }).click();
-  await page.locator('button[data-name="Cuenta y copias"]').click();
+  await page.getByRole('navigation', { name: 'Accesos del piso' }).getByRole('button', { name: 'Ajustes' }).click();
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();
   await expect(page.getByLabel('Correo')).toBeVisible();
 

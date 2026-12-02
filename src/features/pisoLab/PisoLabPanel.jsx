@@ -879,7 +879,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             ) : null}
             <div className="plab-tools" role="group" aria-label="Más acciones">
               {/* 1.88.2: sin estantería en el piso no hay balda que mirar; el mismo botón lleva a la biblioteca entera (no se añade ningún mueble) */}
-              {view !== 'balda' && (room.items.some((i) => i.id === 'estanteria') || !editable ? <Tool icon="estanteria" name="Ver la balda" short="Balda" onClick={() => onSelect(`balda:${TOP_ROW}`)} /> : <Tool icon="estanteria" name="Toda la biblioteca (tu piso no tiene estantería)" short="Biblioteca" onClick={() => onSelect('toda')} />)}
+              {view !== 'balda' && (room.items.some((i) => i.id === 'estanteria') || !editable ? <Tool icon="estanteria" name="Ver tu estantería" short="Estantería" onClick={() => onSelect(`balda:${TOP_ROW}`)} /> : <Tool icon="estanteria" name="Toda la biblioteca (tu piso no tiene estantería)" short="Biblioteca" onClick={() => onSelect('toda')} />)}
               {view === 'balda' && editable && shelfBooks && <Tool icon="busqueda" name={`Buscar en toda la biblioteca, ${books.length} libros`} short="Buscar" onClick={() => onSelect('toda')} />}
               {editable && <Tool icon="pincel" name="Decorar" short="Decorar" onClick={() => onSelect('decorar')} />}
               <PisoMenu
@@ -902,30 +902,15 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
                             }
                           : { name: 'Salir al portal', icon: 'edificio', run: () => (select ? onExit() : onBack()) },
                         { name: 'Sonido', icon: 'altavoz', sound: true, run: () => onSelect('abrir:sonido') },
-                        { name: 'Decorar', icon: 'pincel', run: () => onSelect('decorar') },
                         { name: 'Ajustes', icon: 'ajustes', run: () => onSelect('abrir:account') },
+                        // 1.189 · «Ver de noche» (o de día, o al atardecer), un hueco más de la balda con su luna o su sol
+                        { name: SIGUE[hora].label, icon: SIGUE[hora].hora === 'noche' ? 'luna' : 'sol', port: true, run: () => setHora(SIGUE[hora].hora) },
                       ]
                     : [{ name: SIGUE[hora].label, icon: SIGUE[hora].hora === 'noche' ? 'luna' : 'sol', run: () => setHora(SIGUE[hora].hora) }, { name: 'Salir al portal', icon: 'edificio', plain: true, run: () => (select ? onExit() : onBack()) }]
                 }
-                more={
-                  editable
-                    ? [
-                        {
-                          title: 'Accesos rápidos',
-                          items: [
-                            { name: 'Calendario', icon: 'calendario', small: true, run: () => (playUiSound('computer-open'), onSelect('ordenador:calendar:calendar')) },
-                            { name: 'Mi diario', icon: 'cuaderno', small: true, run: () => (playUiSound('computer-open'), onSelect('ordenador:calendar:today')) },
-                          ],
-                        },
-                        ...(home && real ? [{ title: 'Misiones del día', items: [{ name: 'Los encargos de don Celestino', img: poseCelestinoUrl('saluda'), run: () => onSelect('encargos') }] }] : []),
-                        {
-                          title: 'Esta habitación',
-                          items: [{ name: SIGUE[hora].label, icon: SIGUE[hora].hora === 'noche' ? 'luna' : 'sol', run: () => setHora(SIGUE[hora].hora) }],
-                        },
-                        ...(reading ? [{ title: 'Lectura', items: [{ name: `Registrar lectura de ${reading.title}`, label: 'Registrar lectura', sub: reading.title, primary: true, run: () => onRegister() }] }] : []),
-                      ]
-                    : []
-                }
+                // 1.189 · El Menú, solo sitios y ajustes (docs/qa/app-intuitiva.md §7): Decorar está en la barra; Calendario, Mi diario y
+                // Registrar lectura, en el ordenador y en la barra. Al pie, los encargos de don Celestino
+                more={editable && home && real ? [{ title: 'Don Celestino', items: [{ name: 'Encargos de don Celestino', img: poseCelestinoUrl('saluda'), run: () => onSelect('encargos') }] }] : []}
               />
             </div>
             {!editable && <p className="plab-note">Puedes mirar y salir por la puerta; lo demás no se toca.</p>}

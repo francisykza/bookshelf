@@ -40,7 +40,7 @@ test('1000 libros: solo las portadas de los ejemplares que se ven, en miniatura,
   expect(view.shelf.faces).toBeGreaterThan(0);
   expect(view.shelf.faces).toBeLessThanOrEqual(shown);
   expect(view.shelf.spines).toBe(0);
-  await page.getByRole('button', { name: 'Ver la balda' }).click();
+  await page.getByRole('button', { name: 'Ver tu estantería' }).click();
   await expect(page.locator('.plab-spot')).not.toHaveCount(0);
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${OUT}/balda-${info.project.name}.png` });
@@ -53,7 +53,7 @@ test('al elegir un ejemplar sale y gira hasta su portada; con movimiento reducid
   await page.goto('/?piloto=piso&biblioteca=1000');
   await page.getByRole('button', { name: /^Entrar en tu piso, 1\.º A/ }).click();
   await page.waitForFunction(() => window.__pisoLab?.()?.debug().windows.length > 0, null, { timeout: 30000 });
-  await page.getByRole('button', { name: 'Ver la balda' }).click();
+  await page.getByRole('button', { name: 'Ver tu estantería' }).click();
   const spot = page.locator('.plab-spot').last();
   await expect(spot).toBeVisible();
   await spot.click();

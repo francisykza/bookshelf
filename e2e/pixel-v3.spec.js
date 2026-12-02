@@ -1,4 +1,4 @@
-// Puerto Pixel, ajuste v3: portadas en frío y en caliente, cajón «Aplicaciones», títulos largos y pantallas pequeñas. Perfil propio con datos
+// Puerto Pixel, ajuste v3: portadas en frío y en caliente, las herramientas del escritorio (antes, el cajón «Aplicaciones»), títulos largos y pantallas pequeñas. Perfil propio con datos
 // de ejemplo. Emulación, no un móvil físico.
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
@@ -97,36 +97,38 @@ test('portada que falla: cubierta con el título, sin imagen rota y sin saltos',
   expect(Math.round(caja.height)).toBe(96);
 });
 
-test('Aplicaciones: todo el inventario, volver, Escape y el sitio al entrar y salir de una función', async ({ page }) => {
+// 1.189 (docs/qa/app-intuitiva.md §7): el cajón «Aplicaciones» se fue; su inventario son las herramientas del escritorio, con
+// una pestaña por grupo
+test('Herramientas: el inventario en pestañas y el sitio al entrar y salir de una función', async ({ page }) => {
   await sinPortadas(page);
   await entrar(page);
   await ordenador(page);
-  const boton = page.getByRole('button', { name: 'Aplicaciones' });
-  await boton.click();
-  await expect(boton).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByRole('button', { name: 'Volver al escritorio' })).toBeFocused();
-  for (const name of ['Notas', 'Temporizador', 'Reto anual', 'Misiones', 'Añadir un libro', 'Importar biblioteca', 'Pedir recomendación', 'Mapa de sagas', 'Radio', 'Cuenta y copias', /^Citas/]) await expect(page.getByRole('button', { name, exact: typeof name === 'string' })).toBeAttached();
-  await expect(page.getByRole('region', { name: 'Lo principal' })).toBeHidden();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('heading', { name: 'Mi escritorio' })).toBeVisible();
-  await expect(boton).toHaveAttribute('aria-expanded', 'false');
-  await expect(boton).toBeFocused();
-  await boton.click();
-  await page.locator('.pp-apps').evaluate((el) => (el.scrollTop = 50));
-  const antes = await page.locator('.pp-apps').evaluate((el) => el.scrollTop);
-  await page.getByRole('button', { name: 'Misiones', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Aplicaciones' })).toHaveCount(0);
+  const pestanas = page.getByRole('tablist', { name: 'Herramientas' });
+  for (const [pestana, todas] of [
+    ['Lectura', ['Temporizador', 'Sesiones', 'Radio', 'Notas']],
+    ['Progreso', ['Reto anual', 'Misiones de la semana', /^Citas/]],
+    ['Libros', ['Añadir un libro', 'Importar biblioteca', 'Pedir recomendación', 'Mapa de sagas']],
+  ]) {
+    await pestanas.getByRole('tab', { name: pestana }).click();
+    for (const name of todas) await expect(page.getByRole('button', { name, exact: typeof name === 'string' })).toBeVisible();
+  }
+  await pestanas.getByRole('tab', { name: 'Progreso' }).click();
+  // Lo que debe conservarse es el desplazamiento en el momento del toque (Playwright acerca el botón antes de pulsarlo)
+  await page.locator('.pp-desk').evaluate((n) => n.addEventListener('click', () => (window.__alto = n.scrollTop), { capture: true, once: true }));
+  await page.getByRole('button', { name: 'Misiones de la semana', exact: true }).click();
+  const antes = await page.evaluate(() => window.__alto);
   await page.getByRole('button', { name: 'Volver al escritorio' }).click();
-  await expect(page.getByRole('button', { name: 'Misiones', exact: true })).toBeFocused();
-  expect(await page.locator('.pp-apps').evaluate((el) => el.scrollTop)).toBe(antes);
-  await page.getByRole('button', { name: 'Volver al escritorio' }).click();
-  await expect(page.getByRole('region', { name: 'Lo principal' })).toBeVisible();
-  // Al salir del ordenador se olvida: se vuelve al escritorio
-  await boton.click();
+  await expect(page.getByRole('button', { name: 'Misiones de la semana', exact: true })).toBeFocused();
+  expect(await page.locator('.pp-desk').evaluate((el) => el.scrollTop)).toBe(antes);
+  await expect(pestanas.getByRole('tab', { name: 'Progreso' })).toHaveAttribute('aria-selected', 'true');
+  // Al salir del ordenador se olvida: se vuelve al escritorio, en la primera pestaña
   await page.getByRole('button', { name: 'Salir del ordenador' }).click();
   await expect(page.getByRole('heading', { name: 'Mi escritorio' })).toHaveCount(0);
   await page.waitForTimeout(300);
   await ordenador(page);
   await expect(page.getByRole('region', { name: 'Lo principal' })).toBeVisible();
+  await expect(pestanas.getByRole('tab', { name: 'Lectura' })).toHaveAttribute('aria-selected', 'true');
 });
 
 for (const [nombre, width, height] of [['320 × 568', 320, 568], ['horizontal 844 × 390', 844, 390], ['texto al 150 % (260 × 562)', 260, 562]]) {
@@ -145,7 +147,7 @@ for (const [nombre, width, height] of [['320 × 568', 320, 568], ['horizontal 84
       }
       await ordenador(page);
       await dentro(page, page.getByRole('button', { name: 'Salir del ordenador' }), height);
-      await dentro(page, page.getByRole('button', { name: 'Aplicaciones' }), height);
+      await dentro(page, page.locator('.pp-taskbar__sound'), height);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       const registrar = page.locator('.pp-reading').getByRole('button', { name: /^Registrar lectura de / });
       await registrar.scrollIntoViewIfNeeded();

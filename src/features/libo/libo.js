@@ -121,7 +121,7 @@ export const BIENVENIDA = Object.freeze([
   {
     id: 'estanteria',
     escena: 'estanteria',
-    ancla: '.plab-controls .plab-tool[aria-label="Ver la balda"], .plab-controls .plab-tool[aria-label^="Toda la biblioteca"]',
+    ancla: '.plab-controls .plab-tool[aria-label="Ver tu estantería"], .plab-controls .plab-tool[aria-label^="Toda la biblioteca"]',
     velo: false,
     abajo: true,
     titulo: ({ enEscena }) => (enEscena ? 'Tu estantería' : 'Tus libros'),
@@ -129,7 +129,7 @@ export const BIENVENIDA = Object.freeze([
       if (!enEscena) return 'Tu estantería. Desde ella llegas a toda tu biblioteca y añades libros nuevos.';
       return hayEjemplos
         ? 'Aquí viven tus libros. Los de ahora son de ejemplo, para que veas cómo queda: cuando quieras, empiezas con los tuyos.'
-        : 'Aquí viven tus libros. Con «Balda», abajo, vienes cuando quieras: tocando uno ves su ficha, y desde aquí llegas a toda tu biblioteca.';
+        : 'Aquí viven tus libros. Con «Estantería», abajo, vienes cuando quieras: tocando uno ves su ficha, y desde aquí llegas a toda tu biblioteca.';
     },
   },
   {

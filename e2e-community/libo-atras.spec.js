@@ -193,27 +193,17 @@ test('Atrás en el ordenador del piso: cierra la app y el cajón de aplicaciones
   const escritorio = page.getByRole('heading', { name: 'Mi escritorio' });
   await expect(escritorio).toBeVisible({ timeout: 12000 });
 
-  // El cajón «Aplicaciones»
-  const cajon = page.locator('.pp-apps');
-  await page.getByRole('button', { name: 'Aplicaciones', exact: true }).click();
-  await expect(cajon).toBeVisible();
-  await page.goBack();
-  await expect(cajon).toBeHidden();
-  await expect(escritorio).toBeVisible();
-
-  // Una app abierta desde el cajón: Atrás vuelve al ordenador (al cajón, que recuerda de dónde venías)
-  await page.getByRole('button', { name: 'Aplicaciones', exact: true }).click();
-  await cajon.getByRole('button', { name: 'Reto anual' }).click();
+  // Una herramienta abierta desde su pestaña (1.189: ya no hay cajón «Aplicaciones»): Atrás vuelve al ordenador, a la misma
+  // pestaña
+  const herramientas = page.getByRole('tablist', { name: 'Herramientas' });
+  await herramientas.getByRole('tab', { name: 'Progreso' }).click();
+  await page.getByRole('button', { name: 'Reto anual' }).click();
   await expect(escritorio).toHaveCount(0);
   await page.waitForTimeout(400);
   await shot(page, info, 'atras-5-app');
   await page.goBack();
-  await expect(cajon).toBeVisible();
-  // El cajón vuelve a apuntarse en el historial al repintarse (60 ms); nadie pulsa Atrás tan rápido
-  await page.waitForTimeout(200);
-  await page.goBack();
-  await expect(cajon).toBeHidden();
   await expect(escritorio).toBeVisible();
+  await expect(herramientas.getByRole('tab', { name: 'Progreso' })).toHaveAttribute('aria-selected', 'true');
 
   // Y, con todo cerrado, fuera del ordenador
   await page.goBack();

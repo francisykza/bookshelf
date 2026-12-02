@@ -64,6 +64,16 @@
   --line-ui: var(--ink-primary);
   --focus-ring: #226277;
   --veil-ui: rgb(43 29 22 / 0.56);
+  /* 1.189 · Los tonos de las herramientas del ordenador, sacados del marco de las fichas de Francisco (docs/qa/app-intuitiva.md §7):
+     cada pestaña lleva el de sus iconos, llena si está abierta (texto --ink-on-accent, contraste ≥ 5:1) y clara si no. Y la luz
+     de «Ver de noche» en el Menú */
+  --tono-azul: #536b85;
+  --tono-azul-claro: #dbe3ec;
+  --tono-oro: #8f6220;
+  --tono-oro-claro: #f3e2bf;
+  --tono-rosa: #9c5b52;
+  --tono-rosa-claro: #f1d6cf;
+  --tono-luz: #f2d58a;
 
   /* Bordes, radios y sombras. Las piezas dibujan el borde y la sombra con --edge-px y --drop-px-*: el mismo borde de 2 px y
      la misma sombra dura, pero con las esquinas en escalón de píxel (sin redondear) */
@@ -118,4 +128,7 @@
   --line-ui: #0f0a08;
   --focus-ring: #91cbda;
   --veil-ui: rgb(10 7 5 / 0.66);
+  --tono-azul-claro: #2e3a48;
+  --tono-oro-claro: #43341a;
+  --tono-rosa-claro: #452b27;
 }

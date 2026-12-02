@@ -197,7 +197,7 @@ test('medidor: un guardado que no se puede escribir se anota como tal', async ({
 test('medidor: desplazar la biblioteca y 30 s de reposo', async ({ page }) => {
   test.setTimeout(150000);
   await openMeasured(page);
-  await page.getByRole('button', { name: 'Ver la balda' }).click();
+  await page.getByRole('button', { name: 'Ver tu estantería' }).click();
   await page.waitForFunction(() => window.__pisoLab().debug().zoomed);
   await page.getByRole('button', { name: /Buscar en toda la biblioteca, 5000 libros/ }).click();
   await expect(page.getByRole('heading', { name: 'Tu biblioteca' })).toBeVisible();

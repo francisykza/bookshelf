@@ -57,7 +57,7 @@ const ALL = { campo: true, resumen: true, guardar: true, cancelar: true };
 for (const keyboard of ['cerrado', 'android', 'iphone']) {
   test(`ficha: registrar con el teclado ${keyboard} y seguir guardado tras recargar`, async ({ page }, info) => {
     await enter(page);
-    await page.getByRole('button', { name: 'Ver la balda' }).click();
+    await page.getByRole('button', { name: 'Ver tu estantería' }).click();
     await page.waitForFunction(() => window.__pisoLab().debug().zoomed);
     await page.getByRole('button', { name: /Buscar en toda la biblioteca/ }).click();
     const title = await page.evaluate(() => JSON.parse(localStorage.getItem('bookshelf:v1')).books.find((b) => b.id === 'lab-0').title);
@@ -109,7 +109,7 @@ for (const keyboard of ['cerrado', 'android', 'iphone']) {
 
 // Abre la ficha de un libro de la biblioteca de prueba desde «Buscar en toda la biblioteca»
 async function openSheet(page, id) {
-  await page.getByRole('button', { name: 'Ver la balda' }).click();
+  await page.getByRole('button', { name: 'Ver tu estantería' }).click();
   await page.waitForFunction(() => window.__pisoLab().debug().zoomed);
   await page.getByRole('button', { name: /Buscar en toda la biblioteca/ }).click();
   const title = await page.evaluate((x) => JSON.parse(localStorage.getItem('bookshelf:v1')).books.find((b) => b.id === x).title, id);
@@ -242,7 +242,7 @@ test('recorrido: tu piso → edificio → piso de la vecina → edificio, y de v
   // De visita: ni registrar ni decorar ni buscar en la biblioteca del propietario
   await expect(page.locator('.plab-primary')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Decorar' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Ver la balda' }).click();
+  await page.getByRole('button', { name: 'Ver tu estantería' }).click();
   await expect(page.getByRole('button', { name: 'Volver a la sala' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Buscar en toda la biblioteca/ })).toHaveCount(0);
   // El nombre del piso, entero con un toque aunque no quepa

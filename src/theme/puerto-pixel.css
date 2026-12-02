@@ -261,8 +261,7 @@
   container-type: size;
 }
 
-.pp-desk[hidden],
-.pp-apps[hidden] {
+.pp-desk[hidden] {
   display: none;
 }
 
@@ -316,8 +315,7 @@
 
 .pc--port .pp-desk button:focus-visible,
 .pc--port .pp-taskbar button:focus-visible,
-.pc--port .pp-os-btn:focus-visible,
-.pc--port .pp-apps button:focus-visible {
+.pc--port .pp-os-btn:focus-visible {
   outline: 3px solid var(--pp-label);
   outline-offset: -3px;
 }
@@ -406,57 +404,94 @@
   box-shadow: 0 2px 0 rgba(36, 27, 24, 0.55);
 }
 
-/* Cajón «Aplicaciones» */
-.pp-apps {
-  flex: 1 1 auto;
-  min-height: 0;
-  padding: 8px 12px 16px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: var(--pp-os);
-  color: var(--pp-os-ink);
+/* 1.189 · Herramientas: las fichas de Francisco en una tarjeta con pestañas (Lectura, Progreso, Libros) y una fila de cuatro.
+   Las pestañas son el FilterBar del Design System con su tono (ui.css, `data-tono`); el cajón «Aplicaciones» ya no existe */
+.pp-tools__body {
+  display: grid;
+  gap: 12px;
+  padding: 10px 8px 12px;
 }
 
-.pp-apps__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.pp-apps h3 {
+.pp-tools__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
   margin: 0;
-  color: var(--pp-os-ink);
-  font: 400 16px/24px var(--pp-title);
+  padding: 0;
+  list-style: none;
 }
 
-.pp-apps h4 {
-  margin: 12px 0 4px;
-  color: var(--pp-os-ink);
-  font: 700 14px/20px var(--port-sans);
-}
-
-.pp-apps .port-rows {
-  border: 2px solid #26231f;
-  background: var(--pp-win);
-}
-
-.pp-apps .port-rows li + li {
-  border-top: 1px solid var(--pp-win-rule);
-}
-
-.pp-apps .port-rows button {
-  min-height: 48px;
-  padding: 4px 8px;
+.pp-tools__grid button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  min-height: 96px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
   color: var(--pp-win-ink);
-  font: 600 16px/24px var(--port-sans);
-  --port-icon-accent: var(--pp-win-muted);
+  font: 600 12px/1.15 var(--font-ui-body);
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.pp-apps .port-rows small,
-.pp-apps .port-rows__go {
-  color: var(--pp-win-muted);
+.pp-tools__ficha {
+  position: relative;
+  display: block;
+  width: 64px;
+  height: 64px;
+  transition: transform 120ms ease-out;
+}
+
+.pp-tools__ficha img {
+  display: block;
+  width: 64px;
+  height: 64px;
+}
+
+.pp-tools__grid button:active .pp-tools__ficha {
+  transform: translate(1px, 1px);
+}
+
+.pp-tools__punto {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 10px;
+  height: 10px;
+  background: var(--accent-terracotta);
+  box-shadow: var(--edge-px);
+}
+
+.pp-tools__nombre {
+  max-width: 100%;
+  hyphens: manual;
+  overflow-wrap: normal;
+}
+
+.pc--port .pp-tools__grid button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-tools__ficha {
+    transition: none;
+  }
+}
+
+/* Cinco objetos en dos columnas: el último, en medio */
+@media (max-width: 599px) {
+  .pp-desk__main li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 50%;
+  }
 }
 
 .pp-taskbar {
@@ -488,9 +523,6 @@
   font: 600 14px/20px var(--port-sans);
 }
 
-.pp-taskbar button[aria-expanded='true'] {
-  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.22), inset -2px -2px 0 rgba(255, 255, 255, 0.3);
-}
 
 @media (min-width: 600px) {
   .pp-desk__main {
@@ -1741,3 +1773,12 @@
 
 
 
+
+/* 1.189 · Un hueco de la balda del Menú con el icono de píxel en grande («Ver de noche», con su luna o su sol) */
+.pp-icon--port {
+  display: grid;
+  place-items: center;
+  background: none;
+  color: var(--tono-luz);
+  --port-icon-accent: var(--tono-luz);
+}

@@ -1,4 +1,4 @@
-// Puerto Pixel (ajuste v3) · Vídeo silencioso del flujo real: ordenador de día, Aplicaciones, volver, registro, guardar y confirmar; y ordenador y registro de noche.
+// Puerto Pixel (ajuste v3) · Vídeo silencioso del flujo real: ordenador de día, sus herramientas (antes, Aplicaciones), volver, registro, guardar y confirmar; y ordenador y registro de noche.
 // Piso de prueba, Chromium emulado a 390 × 844. El vídeo no sustituye a las pruebas.
 import { expect, test } from '@playwright/test';
 import { copyFileSync, mkdirSync } from 'node:fs';
@@ -51,11 +51,10 @@ test('ordenador y registro, de día y de noche', async ({ browser }, info) => {
   await pausa(page, 1200);
   await ordenador(page);
   await pausa(page, 3200);
-  await page.getByRole('button', { name: 'Aplicaciones' }).click();
-  await pausa(page, 1600);
-  await page.locator('.pp-apps').evaluate((el) => el.scrollTo({ top: 260, behavior: 'smooth' }));
+  // 1.189 · Sin cajón «Aplicaciones»: el escritorio baja hasta sus herramientas y vuelve arriba
+  await page.locator('.pp-desk').evaluate((el) => el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }));
   await pausa(page, 2200);
-  await page.getByRole('button', { name: 'Volver al escritorio' }).click();
+  await page.locator('.pp-desk').evaluate((el) => el.scrollTo({ top: 0, behavior: 'smooth' }));
   await pausa(page, 1800);
   await registrar(page, '12');
   await page.getByRole('button', { name: 'Salir del ordenador' }).click();

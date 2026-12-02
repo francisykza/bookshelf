@@ -252,7 +252,7 @@ test('con cosas por hacer: los avisos, el casino, las misiones y la ruleta; cada
     timeout: 10000,
   });
   await page.locator('[data-aviso="misiones"] button').click();
-  await expect(page.getByRole('dialog', { name: 'Los encargos de don Celestino' }).getByRole('list', { name: 'Encargos de hoy, 0 de 3 hechos' })).toBeVisible({ timeout: 30000 });
+  await expect(page.getByRole('dialog', { name: 'Encargos de don Celestino' }).getByRole('list', { name: 'Encargos de hoy, 0 de 3 hechos' })).toBeVisible({ timeout: 30000 });
   await shot(page, info, '4-misiones');
   expect(errores).toEqual([]);
 });

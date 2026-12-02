@@ -33,12 +33,11 @@ for (const tema of ['dia', 'noche']) {
     const registro = page.locator('.pcd-book__log');
     expect(await registro.evaluate((n) => n.scrollWidth <= n.clientWidth), 'el botón de registrar no se corta').toBe(true);
     await page.getByRole('button', { name: 'Volver al escritorio' }).click();
-    await page.getByRole('button', { name: 'Aplicaciones' }).click();
-    await page.locator('.pp-apps').getByRole('button', { name: 'Notas' }).click();
+    // 1.189 · Notas, en la pestaña Lectura de las herramientas (antes, en el cajón «Aplicaciones»)
+    await page.locator('#pp-tools-panel').getByRole('button', { name: 'Notas' }).click();
     await page.waitForTimeout(600);
     await foto('diario-notas');
     await page.getByRole('button', { name: 'Volver al escritorio' }).click();
-    await page.locator('.pp-apps').getByRole('button', { name: 'Volver al escritorio' }).click();
     await page.getByRole('button', { name: 'Estadísticas' }).click();
     await page.waitForTimeout(600);
     await foto('estadisticas');

@@ -159,13 +159,15 @@ test('cerrar una ficha o una herramienta devuelve a donde estabas', async ({ pag
   const pc = await stable(page, 'ordenador');
   await page.mouse.click(pc.x, pc.y);
   await expect(page.getByRole('region', { name: 'Lo principal' })).toBeVisible();
-  await page.getByRole('button', { name: 'Aplicaciones' }).click();
-  await page.locator('.pp-apps').evaluate((el) => (el.scrollTop = 60));
-  const before = await page.locator('.pp-apps').evaluate((el) => el.scrollTop);
+  // 1.189 · Sin cajón «Aplicaciones»: la herramienta está en su pestaña del escritorio, que se recuerda con su desplazamiento
+  await page.getByRole('tablist', { name: 'Herramientas' }).getByRole('tab', { name: 'Progreso' }).click();
+  // Lo que debe conservarse es el desplazamiento en el momento del toque (Playwright acerca el botón antes de pulsarlo)
+  await page.locator('.pp-desk').evaluate((n) => n.addEventListener('click', () => (window.__alto = n.scrollTop), { capture: true, once: true }));
   await page.getByRole('button', { name: 'Reto anual', exact: true }).click();
+  const before = await page.evaluate(() => window.__alto);
   await page.getByRole('button', { name: 'Volver al escritorio' }).click();
   await expect(page.getByRole('button', { name: 'Reto anual', exact: true })).toBeFocused();
-  expect(await page.locator('.pp-apps').evaluate((el) => el.scrollTop)).toBe(before);
+  expect(await page.locator('.pp-desk').evaluate((el) => el.scrollTop)).toBe(before);
   await page.getByRole('button', { name: 'Salir del ordenador' }).click();
   await page.waitForFunction(() => !window.__pisoLab().debug().zoomed && !window.__pisoLab().debug().paused);
   expect(await yaw(page)).toBeCloseTo(0.31, 2);
@@ -176,7 +178,7 @@ test('cerrar una ficha o una herramienta devuelve a donde estabas', async ({ pag
   await page.waitForFunction(() => window.__pisoLabTiempos?.vuelta);
   expect(await yaw(page)).toBeCloseTo(0.31, 2);
   // La balda, con su ficha abierta y cerrada
-  await page.getByRole('button', { name: 'Ver la balda' }).click();
+  await page.getByRole('button', { name: 'Ver tu estantería' }).click();
   await page.waitForFunction(() => window.__pisoLab().debug().zoomed);
   await page.waitForSelector('.plab-spot');
   await page.locator('.plab-spot').first().click();
@@ -314,13 +316,21 @@ test('el escritorio: calendario, diario y estadísticas delante, y todas las fun
   await page.getByRole('button', { name: 'Menú de accesos' }).click();
   await page.getByRole('navigation', { name: 'Accesos del piso' }).getByRole('button', { name: 'Ordenador' }).click();
   const main = page.getByRole('region', { name: 'Lo principal' });
-  await expect(main.getByRole('button')).toHaveText([/Calendario/, /Mi diario/, /Estadísticas/, /Biblioteca/, /Sesiones/, /Comunidad/]);
-  await page.getByRole('button', { name: 'Aplicaciones' }).click();
-  const names = await page.locator('.plab-desktop button').allInnerTexts();
-  const all = ['Calendario', 'Mi diario', 'Estadísticas', 'Notas', 'Sesiones', 'Temporizador', 'Reto anual', 'Misiones', 'Citas', 'Biblioteca', 'Sonido', 'Registrar', 'Aplicaciones', 'Volver al escritorio', 'Añadir un libro', 'Importar biblioteca', 'Pedir recomendación', 'Mapa de sagas', 'Radio', 'Comunidad', 'Cuenta y copias'];
-  for (const name of all) expect(names.some((text) => text.includes(name))).toBe(true);
-  expect(names).toHaveLength(all.length);
-  for (const section of ['Mi lectura', 'Mi progreso', 'Mis libros', 'Radio y cuenta']) await expect(page.getByRole('region', { name: section })).toBeAttached();
+  // 1.189 (docs/qa/app-intuitiva.md §7): cinco delante (Sesiones, en la pestaña Lectura) y el resto en «Herramientas», una
+  // pestaña por grupo; sin cajón «Aplicaciones» ni «Cuenta y copias» (es Ajustes, en el Menú)
+  await expect(main.getByRole('button')).toHaveText([/Calendario/, /Mi diario/, /Estadísticas/, /Mi biblioteca/, /Comunidad/]);
+  await expect(page.getByRole('button', { name: 'Aplicaciones' })).toHaveCount(0);
+  const pestanas = page.getByRole('tablist', { name: 'Herramientas' });
+  // Los encargos de don Celestino solo están en tu piso de verdad (el de la comunidad); aquí, no
+  for (const [pestana, todas] of [
+    ['Lectura', ['Temporizador', 'Sesiones', 'Radio', 'Notas']],
+    ['Progreso', ['Reto anual', 'Misiones de la semana', /^Citas/]],
+    ['Libros', ['Añadir un libro', 'Importar biblioteca', 'Pedir recomendación', 'Mapa de sagas']],
+  ]) {
+    await pestanas.getByRole('tab', { name: pestana }).click();
+    await expect(page.locator('#pp-tools-panel button')).toHaveCount(todas.length);
+    for (const name of todas) await expect(page.locator('#pp-tools-panel').getByRole('button', { name })).toBeVisible();
+  }
   // Los cuatro grandes se ven sin desplazar y sin salirse
   for (const button of await main.getByRole('button').all()) {
     const b = await button.boundingBox();

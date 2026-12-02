@@ -102,7 +102,9 @@ test('el menú compacto: teclado, foco y las mismas funciones', async ({ page },
   await enter(page);
   await page.keyboard.press('m');
   await expect(sheet(page)).toBeVisible();
-  await expect(sheet(page).getByRole('button')).toHaveText(['Ordenador', 'Mi biblioteca', 'Salir al portal', /Sonido/, 'Decorar', 'Ajustes', 'Calendario', 'Mi diario', /^Ver de/, /^Registrar lectura/]);
+  // 1.189 · Solo sitios y ajustes (docs/qa/app-intuitiva.md §7): Decorar está en la barra; Calendario, Mi diario y Registrar
+  // lectura, en el ordenador y en la barra
+  await expect(sheet(page).getByRole('button')).toHaveText(['Ordenador', 'Mi biblioteca', 'Tablón', 'Salir al portal', /Sonido/, 'Ajustes', /^Ver de/]);
   await expect(sheet(page).getByRole('button').first()).toBeFocused();
   await page.screenshot({ path: `${OUT}/menu-${info.project.name}.png` });
   // Escape solo cierra el menú y devuelve el foco
@@ -110,19 +112,21 @@ test('el menú compacto: teclado, foco y las mismas funciones', async ({ page },
   await expect(sheet(page)).toBeHidden();
   await expect(menu(page)).toBeFocused();
   await expect(menu(page)).toHaveAttribute('aria-expanded', 'false');
-  // Con el tabulador, hasta el calendario
+  // Con el tabulador, hasta «Ver de…»; y, con Enter en el primero, al ordenador
   await page.keyboard.press('Enter');
   for (let i = 0; i < 6; i += 1) await page.keyboard.press('Tab');
-  await expect(sheet(page).getByRole('button', { name: 'Calendario' })).toBeFocused();
+  await expect(sheet(page).getByRole('button', { name: /^Ver de/ })).toBeFocused();
+  for (let i = 0; i < 6; i += 1) await page.keyboard.press('Shift+Tab');
+  await expect(sheet(page).getByRole('button', { name: 'Ordenador' })).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Calendario' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Mi escritorio' })).toBeVisible();
   // Con una capa encima, la tecla no lo abre
   await page.keyboard.press('m');
   await expect(sheet(page)).toBeHidden();
   await page.goBack();
   await expect(menu(page)).toBeVisible();
   // Desde la balda también se sale al portal
-  await page.getByRole('button', { name: 'Ver la balda' }).click();
+  await page.getByRole('button', { name: 'Ver tu estantería' }).click();
   await page.waitForFunction(() => window.__pisoLab().debug().zoomed);
   await menu(page).click();
   await sheet(page).getByRole('button', { name: 'Salir al portal' }).click();
@@ -160,24 +164,28 @@ test('el ordenador se usa a 360 px: todo se alcanza y no hay desplazamiento late
   await sheet(page).getByRole('button', { name: 'Ordenador' }).click();
   await expect(desktop(page)).toBeVisible();
   await page.screenshot({ path: `${OUT}/ordenador-360-${info.project.name}.png` });
-  await page.getByRole('button', { name: 'Aplicaciones' }).click();
-  const last = icon(page, 'Cuenta y copias');
+  // 1.189 · Sin cajón «Aplicaciones»: lo último del escritorio son las herramientas, con sus pestañas
+  await page.getByRole('tablist', { name: 'Herramientas' }).getByRole('tab', { name: 'Libros' }).click();
+  const last = icon(page, 'Mapa de sagas');
   await last.scrollIntoViewIfNeeded();
   await expect(last).toBeInViewport();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
-  for (const button of await page.locator('.plab-desktop button:visible').all()) expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  // Las pestañas de las herramientas (`lt-chip`, del Design System) se dibujan de 36 px y se tocan en 44 (su ::after)
+  for (const button of await page.locator('.plab-desktop button:visible:not(.lt-chip)').all()) expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  for (const chip of await page.locator('.plab-desktop .lt-chip:visible').all()) expect(await chip.evaluate((b) => b.offsetHeight + 2 * Math.max(0, -parseFloat(getComputedStyle(b, '::after').top)))).toBeGreaterThanOrEqual(44);
   // Cada acceso abre una pantalla de verdad y se vuelve al ordenador
-  for (const [name, seen] of [
-    ['Añadir un libro', /biblioteca|título/i],
-    ['Mapa de sagas', /saga/i],
-    ['Temporizador', /tiempo|temporizador|lectura|min/i],
+  for (const [pestana, name, seen] of [
+    ['Libros', 'Añadir un libro', /libro|título/i],
+    ['Libros', 'Mapa de sagas', /saga/i],
+    ['Lectura', 'Temporizador', /tiempo|temporizador|lectura|min/i],
   ]) {
+    await page.getByRole('tablist', { name: 'Herramientas' }).getByRole('tab', { name: pestana }).click();
     await icon(page, name).click();
     await expect(desktop(page)).toBeHidden();
     await expect(page.getByRole('dialog').last()).toContainText(seen);
     await page.goBack();
-    await expect(page.locator('.pp-apps')).toBeVisible();
+    await expect(desktop(page)).toBeVisible();
   }
 });
 

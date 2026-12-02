@@ -76,7 +76,7 @@ test('registrar desde el piso abre el registro vigente; solo la cubierta de tu l
   await expect(page.getByRole('dialog').filter({ hasText: 'Guardar lectura' }).last()).toContainText('Circe');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('heading', { name: 'Tu piso · 1.º A' })).toBeVisible();
-  await page.getByRole('button', { name: 'Ver la balda' }).click();
+  await page.getByRole('button', { name: 'Ver tu estantería' }).click();
   await expect(page.locator('.plab-spot')).not.toHaveCount(0);
   expect(big()).toBeLessThanOrEqual(1);
   expect(small()).toBeLessThanOrEqual(shown);
@@ -242,7 +242,7 @@ test('«Dejar sobre la mesa» cambia el ejemplar de la habitación y lo que se r
   await page.waitForTimeout(300);
   await page.evaluate(() => (document.querySelector('.plab-canvas').__mismo = true));
   expect((await debug(page)).book.id).toBe('circe');
-  await page.getByRole('button', { name: 'Ver la balda' }).click();
+  await page.getByRole('button', { name: 'Ver tu estantería' }).click();
   const spot = interior(page).getByRole('button', { name: /^El Principito/ });
   await spot.waitFor();
   const start = (await debug(page)).memory;
@@ -294,7 +294,7 @@ test('la ventana: el agua se mueve poco y se para en segundo plano, con la ficha
   await hide(false);
   await expect.poll(steps, { timeout: 5000 }).toBeGreaterThan(hiddenAt.exterior.waterSteps);
   // Mirando la balda la ventana no está a la vista: se sigue comprobando, pero no se redibuja
-  await page.getByRole('button', { name: 'Ver la balda' }).click();
+  await page.getByRole('button', { name: 'Ver tu estantería' }).click();
   const spot = interior(page).getByRole('button', { name: /^El Principito/ });
   await spot.waitFor();
   const near = await debug(page);
@@ -369,7 +369,7 @@ test('la estantería: tu lectura de frente, sin repetir, y solo lo que cabe', as
   expect(shelf.rows.reduce((a, b) => a + b)).toBe(shelf.books.length);
   // Las cubiertas están bloqueadas en esta prueba: queda la tela con su título
   expect(shelf.coverReal).toBe(false);
-  await page.getByRole('button', { name: 'Ver la balda' }).click();
+  await page.getByRole('button', { name: 'Ver tu estantería' }).click();
   await expect(page.locator('.plab-spot')).toHaveCount(shelf.rows[2]);
 });
 
@@ -511,7 +511,7 @@ test('capturas de día y de noche y fluidez del giro (emulación)', async ({ pag
   await page.getByRole('button', { name: 'Ver de noche' }).click();
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${OUT}/noche-${info.project.name}.png` });
-  await page.getByRole('button', { name: 'Ver la balda' }).click();
+  await page.getByRole('button', { name: 'Ver tu estantería' }).click();
   await expect(page.locator('.plab-spot')).not.toHaveCount(0);
   await page.screenshot({ path: `${OUT}/balda-${info.project.name}.png` });
 });
@@ -637,8 +637,8 @@ test('teclado y lector de pantalla: se llega a registrar con el tabulador y el f
   await enter(page);
   const register = page.getByRole('button', { name: 'Registrar lectura de Circe' });
   await expect(page.getByRole('img', { name: /Arrastra o usa las flechas/ })).toBeVisible();
-  await expect(page.getByRole('group', { name: 'Más acciones' }).getByRole('button')).toHaveText(['Balda', 'Decorar', 'Menú']);
-  for (const name of ['Ver la balda', 'Decorar', 'Menú de accesos']) await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Más acciones' }).getByRole('button')).toHaveText(['Estantería', 'Decorar', 'Menú']);
+  for (const name of ['Ver tu estantería', 'Decorar', 'Menú de accesos']) await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
   // Desde el lienzo, en el orden natural
   await page.locator('.plab-canvas').focus();
   const yaw0 = (await debug(page)).yaw;
@@ -742,5 +742,5 @@ test('el visitante: sin registrar ni decorar, y tocar la mesa no abre nada', asy
   await enter(page, NEIGHBOUR);
   expect((await debug(page)).book).toBeNull();
   await expect(page.locator('.plab-primary')).toHaveCount(0);
-  await expect(page.getByRole('group', { name: 'Más acciones' }).getByRole('button')).toHaveText(['Balda', 'Menú']);
+  await expect(page.getByRole('group', { name: 'Más acciones' }).getByRole('button')).toHaveText(['Estantería', 'Menú']);
 });

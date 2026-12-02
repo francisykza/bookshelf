@@ -144,12 +144,11 @@ test('la tarjeta «Avisos» del escritorio y la pantalla con todo lo que te ha l
   await shot(page, info, '2-pantalla-avisos');
   await items.nth(5).evaluate((n) => n.scrollIntoView({ block: 'end' }));
   await shot(page, info, '3-pantalla-avisos-abajo');
-  // En el cajón de aplicaciones, «Avisos» sustituye a «Amigos»
+  // 1.189 · Sin cajón de aplicaciones: los avisos son la tarjeta del escritorio, y no hay otro «Avisos» ni «Amigos» en él
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Mi escritorio' })).toBeVisible({ timeout: 12000 });
-  await page.getByRole('button', { name: 'Aplicaciones' }).click();
-  await expect(page.locator('.pp-apps').getByRole('button', { name: 'Avisos' })).toBeVisible();
-  await expect(page.locator('.pp-apps').getByRole('button', { name: 'Amigos' })).toHaveCount(0);
+  await expect(page.locator('.pp-av-card button[data-name="Ver los avisos"]')).toBeVisible();
+  await expect(page.locator('.pp-desk button[data-name="Avisos"], .pp-desk button[data-name="Amigos"]')).toHaveCount(0);
   expect(errores).toEqual([]);
 });
 

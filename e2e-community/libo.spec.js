@@ -69,7 +69,7 @@ test('la primera vez, la bienvenida de Libo; luego vive en su esquina y se ajust
   const pasos = [
     ['libro', '.plab-controls .plab-primary'],
     ['ordenador', '.plab-controls .plab-tool[aria-label="Menú de accesos"]'],
-    ['estanteria', '.plab-controls .plab-tool[aria-label="Ver la balda"], .plab-controls .plab-tool[aria-label^="Toda la biblioteca"]'],
+    ['estanteria', '.plab-controls .plab-tool[aria-label="Ver tu estantería"], .plab-controls .plab-tool[aria-label^="Toda la biblioteca"]'],
     ['puerta', '.plab-bar > .lt-volver'],
   ];
   await page.getByRole('button', { name: 'Enséñame' }).click();

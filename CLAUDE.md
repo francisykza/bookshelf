@@ -563,6 +563,18 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
       **Hecho en la 1.184.0** (SPEC §184; `PrimeraVez.jsx`, `domain/ejemplos.js`).
     - **Bloques 3 a 5, aparcados** (Francisco, 1-12-2026: «Vamos a dejar aparcados el resto de bloques por ahora para intentar
       lo siguiente»): antes va el **Libotown Design System**.
+    - **Bloque 3, un nombre y un sitio para cada cosa** (retomado el 2-12-2026; `docs/qa/app-intuitiva.md` §7): «todo bien» a la
+      maqueta (Menú solo con sitios y ajustes, el ordenador en una pantalla sin el cajón «Aplicaciones», «Estantería», los encargos
+      y las misiones de la semana con su nombre), pero **las herramientas en filas, no** («demasiada información, y muy plana y
+      sosa»). **Las herramientas son sus doce fichas ilustradas** y **el botón del mapa, su ficha de Libo con el mapa** (iconos de
+      Francisco del 2-12-2026, en `libotown-marca/herramientas-ordenador.webp` y `libo-mapa-icono.webp`; se recortan con
+      `scripts/iconos-herramientas.mjs`, nunca se redibujan). Sustituye a Libo suelto en su tabla de la 1.188. Después (cuarta
+      vuelta) mandó otro Libo con el mapa y la brújula, sin ficha (`libo-mapa-busto.webp`), para probarlo en el botón; y las
+      doce herramientas **no pueden salir todas juntas** («que no sature de información»): se reparten (§7, cuarta vuelta).
+      **Elegido** (quinta vuelta): el botón del mapa es ese Libo sin ficha («el mapa me gusta ya así»), y las herramientas van en
+      **una tarjeta con pestañas** (Lectura, Progreso, Libros) y una fila de cuatro, **cada pestaña del color de sus iconos**
+      (azul, dorado, rosa). **Sesiones, solo en la pestaña Lectura** (fuera de los objetos de arriba). Construido en la 1.189.0
+      (SPEC §189): no volver a poner el cajón «Aplicaciones» ni a repetir en el Menú lo que está en la barra o en el ordenador.
   - **Libotown Design System** (Francisco, 1-12-2026, con su especificación y una imagen de referencia, guardadas en
     `docs/qa/design-system/`): **la variedad vive en el 3D; la consistencia, en la interfaz**. Unos tokens comunes (colores,
     bordes de 2 px, sombras duras, dos familias de letra, nada informativo por debajo de 12 px, escala de capas y zonas seguras) y

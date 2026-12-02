@@ -265,8 +265,8 @@ test('sin estantería, escritorio ni ordenador: biblioteca, registro y ordenador
   const register = page.getByRole('button', { name: /Registrar lectura de|Elegir una lectura/ }).first();
   await expect(register).toBeVisible();
 
-  // Sin estantería no hay «Ver la balda» (antes llevaba a una vista vacía): ese botón abre la biblioteca entera
-  await expect(page.getByRole('button', { name: 'Ver la balda' })).toHaveCount(0);
+  // Sin estantería no hay «Ver tu estantería» (antes «Ver la balda») (antes llevaba a una vista vacía): ese botón abre la biblioteca entera
+  await expect(page.getByRole('button', { name: 'Ver tu estantería' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Toda la biblioteca (tu piso no tiene estantería)' }).click();
   await expect.poll(() => page.evaluate(() => new URL(location.href).search + JSON.stringify(history.state ?? null)), { timeout: 5000 }).toContain('toda');
   await page.waitForTimeout(500);

@@ -47,7 +47,7 @@ test.beforeEach(async ({ page }, info) => {
 
 /** A la balda de arriba (tras recargar, la app puede volver a ella o al sillón). */
 async function aLaBalda(page) {
-  const balda = page.getByRole('button', { name: 'Ver la balda' });
+  const balda = page.getByRole('button', { name: 'Ver tu estantería' });
   if (await balda.isVisible()) await balda.click();
   await expect(page.locator('.plab-bar > .lt-volver').first()).toContainText('Volver al sillón');
 }
@@ -223,7 +223,7 @@ test('los libros de ejemplo: el aviso en la estantería y «Empezar con los mío
   // «Añadir mi primer libro»: fuera los 14 y sus lecturas; lo tuyo sigue; y se abre la ficha para añadir
   await page.locator('.pv-aviso').getByRole('button', { name: 'Empezar con los míos' }).click();
   await hoja.getByRole('button', { name: /Añadir mi primer libro/ }).click();
-  await expect(page.getByRole('heading', { name: 'Ficha de biblioteca' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Añadir un libro' })).toBeVisible();
   // Se guarda un momento después
   await expect.poll(async () => (await biblioteca(page)).books.map((b) => b.id)).toEqual(['mio-1']);
   const despues = await biblioteca(page);

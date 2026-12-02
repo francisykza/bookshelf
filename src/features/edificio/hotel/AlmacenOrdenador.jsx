@@ -201,15 +201,7 @@ export function AlmacenTarjeta({ onGo, onOpen }) {
   );
 }
 
-/** Lo que avisa, en el cajón «Aplicaciones»: lo que sigues rebajado y, si no, lo nuevo sin ver. */
-export function AlmacenNota() {
-  const { fase, r } = useResumen();
-  if (fase !== 'listo' || !r) return null;
-  const rebajados = r.ofertasSinVer.length;
-  if (rebajados) return <small>{rebajados === 1 ? '1 que sigues, rebajado' : `${rebajados} que sigues, rebajados`}</small>;
-  if (r.sinVer.size) return <small>{r.sinVer.size === 1 ? '1 mueble nuevo' : `${r.sinVer.size} muebles nuevos`}</small>;
-  return null;
-}
+// (1.189: «AlmacenNota», lo que avisaba en el cajón «Aplicaciones», se fue con él: el almacén se ve en su tarjeta del escritorio.)
 
 function Fila({ m, estado, cual, onGo, onSeguir }) {
   return (

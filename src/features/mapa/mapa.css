@@ -1,12 +1,12 @@
 /* Mapa de Libotown (1.188, docs/qa/mapa/). Solo tokens del Design System (src/theme/tokens.css) y las piezas `lt-*`. */
 
 /* ── El botón del HUD: Libo en pequeño con su mapa, al lado de volver ───────────────────────────────────────────────────── */
-/* Sin caja de botón: solo la figura (56 px, se toca en toda ella), con una sombra dura de tinta para que se lea sobre cualquier
-   escena. Arriba, a la altura de volver; baja un poco por debajo de la fila sin hacer la barra más alta */
+/* Sin caja de botón: solo la figura (48 px desde la 1.189, se toca en toda ella), con una sombra dura de tinta para que se lea
+   sobre cualquier escena. Arriba, a la altura de volver; baja un poco por debajo de la fila sin hacer la barra más alta */
 .mapa-boton {
   position: relative;
   flex: none;
-  width: 56px;
+  width: 48px;
   height: 44px;
   margin: -4px 0 0;
   padding: 0;
@@ -22,8 +22,8 @@
   top: 0;
   left: 0;
   display: block;
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   filter: drop-shadow(2px 2px 0 var(--line-ui));
   transition: transform 120ms ease-out;
 }

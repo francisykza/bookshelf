@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.188.0 · 2026-12-01 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.189.0 · 2026-12-02 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -10185,3 +10185,44 @@ más atractivo el mapa de libotown se ve demasiado plano y simple».
   pasan; la fila de volver admite que Libo suba hasta 4 px); `ds-fase2` en 360 y WebKit (pasa; la sala de lectura en WebKit falló
   una vez y pasó al repetirla). Build y oxlint bien. Capturas, láminas y vídeos nuevos en `qa-report/mapa/`. Sin probar en
   móviles reales.
+
+## 189. Un nombre y un sitio para cada cosa (1.189.0)
+
+Bloque 3 de «La app, más intuitiva» (`docs/qa/app-intuitiva.md` §7). Francisco, 2-12-2026, tras cinco vueltas de maqueta: «todo
+bien» al Menú y al ordenador en una pantalla; sus doce iconos de herramientas y su Libo con el mapa («el mapa me gusta ya así»);
+las herramientas en pestañas, «que si todos los iconos de una fila son azules que su opción aparezca azul, y así con las tres
+secciones»; y «Sí, constrúyelo», con Sesiones solo en la pestaña Lectura. Sin migración ni servidor: solo dónde está cada cosa y
+cómo se llama.
+
+- **El Menú de tu rincón, solo sitios y ajustes** (`PisoLabPanel.jsx`, `PisoMenu.jsx`): Ordenador y Mi biblioteca; el Tablón (si
+  lo hay) y Amigos; Sonido y Ajustes; **Ver de noche** (o de día, o al atardecer) como un hueco más de la balda, con la luna o el
+  sol de píxel en grande (`port: true`, color `--tono-luz`); y al pie, **Encargos de don Celestino** con su cara. Fuera Decorar
+  (está en la barra), Calendario y Mi diario (en el ordenador) y Registrar lectura (en la barra y en el ordenador). Cabe sin
+  desplazar a 360 y 390. De visita no cambia.
+- **El ordenador, en una sola pantalla** (`PisoDesktop.jsx`): cinco objetos (Calendario, Mi diario, Estadísticas, **Mi
+  biblioteca** y Comunidad; el quinto, en medio), «Leyendo ahora», los avisos, el almacén y la tarjeta **Herramientas**. Sin el
+  botón ni el cajón «Aplicaciones». Fuera del ordenador: Avisos (ya era la tarjeta), «Cuenta y copias» (es Ajustes, en el Menú) y
+  la fila del Almacén con su nota (`AlmacenNota`, retirada; la tarjeta de ofertas y la «!» del monitor se quedan).
+- **Las herramientas son las doce fichas de Francisco** (`public/assets/ordenador/{id}-{64,128,192}.webp`, recortadas de su hoja
+  por `scripts/iconos-herramientas.mjs`, nunca redibujadas), a 64 px con el nombre corto debajo y el entero para el lector de
+  pantalla. **Una pestaña por grupo** (el `FilterBar` del Design System con `rol="pestanas"` y `reparto`, flechas incluidas) y una
+  fila de cuatro: **Lectura** (Temporizador, Sesiones, Radio, Notas), **Progreso** (Reto anual, Encargos de don Celestino, Misiones
+  de la semana, Citas con su punto si hay sobre) y **Libros** (Añadir un libro, Importar biblioteca, Pedir recomendación, Mapa de
+  sagas). **Cada pestaña lleva el color del marco de sus fichas**: llena la abierta (azul `--tono-azul` #536b85, dorado
+  `--tono-oro` #8f6220, rosa `--tono-rosa` #9c5b52, texto `--ink-on-accent`, contraste ≥ 5:1) y en su tono claro las demás
+  (`--tono-*-claro`, también de noche). El color va en `ui.css` como variante del chip (`data-tono`). Al volver de una herramienta,
+  la misma pestaña, el mismo desplazamiento y el foco en su ficha; al salir del ordenador, se olvida. Los encargos solo salen en tu
+  piso de la comunidad (en uno de prueba no hay don Celestino).
+- **Un solo nombre para cada cosa**: «Balda» pasa a **«Estantería»** en la barra («Ver tu estantería»; también en la pista de
+  Libo); «Biblioteca» del ordenador, **«Mi biblioteca»**; la hoja de don Celestino, **«Encargos de don Celestino»** (antes «Los
+  encargos…»); las misiones de siempre, **«Misiones de la semana»**; y la hoja de añadir un libro se titula **«Añadir un libro»**
+  (antes «Ficha de biblioteca»).
+- **El botón del mapa es su nuevo Libo** con el mapa y la brújula, sin ficha (`public/assets/libo/libo-mapa-busto-{48,96,144}.webp`,
+  del mismo script; su original, `libotown-marca/libo-mapa-busto.webp`, fuera del repositorio), a 48 px junto a volver.
+- Comprobación: e2e nueva `e2e-community/v1189-un-sitio.spec.js` (2 pruebas a 360 y 390: la barra, el mapa, el Menú sin desplazar
+  con la luna y su color, Ver de noche, los encargos desde el Menú; el ordenador con cinco objetos, sin cajón, las tres pestañas y
+  sus colores, las flechas, Añadir un libro y vuelta a la misma pestaña con el foco, los encargos y las misiones desde aquí).
+  Puestas al día las que usaban el cajón o los nombres de antes (`libo-atras`, `libo`, `v1134`, `v1135`, `v1158`, `v1169`,
+  `v1179`, `v1184`, `v188-habitacion-real`, `v1882-objetos`, `fase1-scroll`, `pixel-v3-video`, `pixel-v5-capturas` y, en `e2e/`,
+  `piso-esenciales`, `piso-usabilidad`, `pixel-v3` y los «Ver tu estantería» de `piso-*`). Evidencias en `qa-report/v1189-un-sitio/`.
+  Sin probar en móviles reales.

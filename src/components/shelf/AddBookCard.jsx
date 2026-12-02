@@ -71,7 +71,8 @@ export function AddBookCard({ onClose, onAdded }) {
     <PanelShell onClose={onClose} label="Añadir un libro" variant="card">
       <div className="index-card" data-146="">
         <div className="index-card__head">
-          <h2>Ficha de biblioteca</h2>
+          {/* 1.189 · Se titula como se llama en todas partes (docs/qa/app-intuitiva.md §7); antes, «Ficha de biblioteca» */}
+          <h2>Añadir un libro</h2>
           <p>Busca por título, autor o ISBN.</p>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Cerrar">
             <X aria-hidden="true" />

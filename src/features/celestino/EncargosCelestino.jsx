@@ -84,10 +84,11 @@ export function EncargosCelestino({ onClose, onIr, cargar = loadArmario, ahora =
   };
 
   return (
-    <PanelShell onClose={cerrar} label="Los encargos de don Celestino" variant="port-sheet">
+    <PanelShell onClose={cerrar} label="Encargos de don Celestino" variant="port-sheet">
       <div className="cel-encargos" data-pose={pose}>
         <header className="cel-encargos__cab">
-          <h2 className="cel-encargos__pestana">Los encargos de don Celestino</h2>
+          {/* 1.189 · El mismo nombre en el Menú y en el ordenador (docs/qa/app-intuitiva.md §7) */}
+          <h2 className="cel-encargos__pestana">Encargos de don Celestino</h2>
           <button type="button" className="cel-encargos__cerrar" onClick={cerrar} aria-label="Cerrar los encargos">
             <PixelControl name="close" />
           </button>

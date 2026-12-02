@@ -459,7 +459,7 @@ function Sanctuary() {
               // vuelve al ordenador. El regalo, a tu piso (está envuelto en la habitación); el post-it y el dibujo, a Recibidas de tu
               // tablón; lo de amigos, a la Comunidad en Amigos
               onAviso={alAviso}
-              desktop={(open) => <PisoDesktop open={open} tool={(name) => openPanel({ type: 'pisoLab', id: panel.id, select: `abrir:${name}` })} go={{ library: () => here('toda'), community: (tab) => openPanel(tab ? { type: 'social', tab } : { type: 'social' }), register: () => openPanel({ type: 'pisoLab', id: panel.id, select: 'registro' }), almacen: alAlmacen('ordenador'), aviso: alAviso }} />}
+              desktop={(open) => <PisoDesktop open={open} tool={(name) => openPanel({ type: 'pisoLab', id: panel.id, select: `abrir:${name}` })} go={{ library: () => here('toda'), community: (tab) => openPanel(tab ? { type: 'social', tab } : { type: 'social' }), register: () => openPanel({ type: 'pisoLab', id: panel.id, select: 'registro' }), encargos: home && panel.id === HOME_PISO ? () => openPanel({ type: 'pisoLab', id: panel.id, select: 'encargos' }) : null, almacen: alAlmacen('ordenador'), aviso: alAviso }} />}
             />
           </Suspense>
         );

@@ -6,6 +6,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.189.0, un nombre y un sitio para cada cosa** (SPEC §189; bloque 3 de `docs/qa/app-intuitiva.md` §7; Francisco, 2-12-2026,
+  «Sí, constrúyelo»; **aprobada** al ver las evidencias el 2-12-2026, «Sí, la apruebo»; sin commit; sin migración): el Menú de tu rincón solo con sitios y
+  ajustes (Ver de noche en la balda, los encargos de don Celestino al pie); el ordenador en una pantalla, sin el cajón
+  «Aplicaciones», con sus doce fichas en «Herramientas» y una pestaña por grupo del color de sus fichas (Lectura azul, Progreso
+  dorado, Libros rosa); «Estantería», «Mi biblioteca», «Encargos de don Celestino», «Misiones de la semana» y «Añadir un libro»; y
+  el botón del mapa, su Libo con el mapa y la brújula. Evidencias en `qa-report/v1189-un-sitio/`.
+
 - **1.188.0, Mapa de Libotown** (SPEC §188; **aprobado** por Francisco el 1-12-2026, «Sí, lo apruebo», tras los cambios de §188.1; **publicado** el 1-12-2026 con «Sí, publicar», commit `825a0b2` en `main`, y comprobado en libotown.es (sirve la 1.188.0); sin
   migración): Libo con el mapa (su dibujo) junto a volver (tu piso y las escenas del edificio) y el diálogo con el barrio y seis sitios para ir
   directamente, con un fundido a madera oscura; volver y el Atrás deshacen después el camino de siempre (`saltar` en
@@ -852,6 +859,39 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-02 · 1.189.0, un nombre y un sitio para cada cosa (Claude, sin commit)
+
+- Francisco eligió en la quinta vuelta las pestañas con el color de sus iconos y aprobó su Libo con el mapa («el mapa me gusta ya
+  así»); a la pregunta de Sesiones, «Sí, constrúyelo» (solo en la pestaña Lectura). Hecho (SPEC §189): `PisoMenu` (huecos con
+  icono de píxel, `port`), `PisoLabPanel` (el Menú y «Estantería»), `PisoDesktop` reescrito (sin cajón; tarjeta
+  «Herramientas» con `FilterBar` en pestañas), `go.encargos` en `App.jsx` (solo en tu piso), los tokens `--tono-*` y
+  `--tono-luz` en `tokens.css` (con los claros de noche) y la variante `.lt-chip[data-tono]` en `ui.css`; `AlmacenNota`
+  retirada; `BotonMapa` con `libo-mapa-busto-*`; los títulos de los encargos y de añadir un libro. Borrada la prueba temporal
+  de la maqueta.
+- Comprobado: build y oxlint (nada nuevo); Vitest de `ui` y `mapa` (18 pasan); e2e nueva `v1189-un-sitio` a 360 y 390 (4
+  pasan) y las de comunidad puestas al día (64 pasan; fallan `v188-habitacion-real` «tu piso en las tres vistas» y «sin sesión»,
+  que no tocan nada de esto: buscan un botón «Volver a la experiencia anterior» que ya no existe y una pared distinta al decorar).
+  En `e2e/`, las 9 afectadas pasan a 390; **otras 11 de `piso-lab`, `piso-esenciales` (decorador) y `piso-usabilidad`
+  (superpuestos) fallan igual en la 1.188 sin estos cambios** (comprobado en una copia aparte, ya borrada). Sin probar en móviles
+  reales.
+- Francisco vio las evidencias (`lamina-1189-*.png` y los vídeos) y la aprobó: «Sí, la apruebo». Falta: commit y publicar cuando lo pida.
+
+### 2026-12-02 · Bloque 3 de «La app, más intuitiva»: la maqueta (Claude, sin commit)
+
+- Francisco, «continua» tras publicar la 1.188.0. Lo siguiente de la lista era el bloque 3 de `docs/qa/app-intuitiva.md` («Un
+  nombre y un sitio para cada cosa»), aparcado el 1-12 por el Design System. Hecho: recorrido y maqueta sobre la app real a 360 y
+  390 (§7 del documento; `qa-report/bloque3-propuesta/`, fuera de git). **Pendiente de que elija** las tres decisiones de §7; sin
+  código de la app tocado. **Segunda vuelta** (su respuesta: «todo bien», pero las herramientas en filas, «demasiada información,
+  y muy plana y sosa», y Libo con el mapa «un poco más icono»): herramientas en fichas por colores y tres opciones del icono de
+  Libo (A papel, B verde, C madera asomando); pendiente de que elija. **Tercera vuelta**: él mandó sus iconos (doce fichas de
+  herramientas y Libo con el mapa en su ficha); recortados con `scripts/iconos-herramientas.mjs` (sin commit) y puestos en la
+  maqueta (`lamina-4-con-tus-iconos.png`). **Cuarta vuelta**: su nuevo Libo con el mapa y la brújula, sin ficha
+  (`libotown-marca/libo-mapa-busto.webp`, recortado en `libo-mapa-busto-*`), en el botón; y tres maneras de repartir las
+  herramientas para que no salgan juntas (A carpetas, B pestañas, C cada una en su sitio: las de lectura en «Leyendo ahora» y dos
+  carpetas; propongo C), en `lamina-5` y `lamina-6`. **Quinta vuelta**: eligió B (pestañas), con cada pestaña del color de
+  sus iconos (azul, dorado, rosa; `lamina-7-pestanas-con-color.png`), y aprobó el nuevo icono del mapa. Falta: dónde va Sesiones
+  y su visto bueno para construirlo. La prueba temporal `e2e-community/tmp-bloque3-maqueta.spec.js` (sin commit) se borra al decidir.
 
 ### 2026-12-01 · 1.188.0, Mapa de Libotown (Claude, sin commit)
 

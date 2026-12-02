@@ -537,6 +537,27 @@ html[data-modal-abierto] [data-capa='etiquetas-mundo'] {
   color: var(--ink-on-accent);
 }
 
+/* 1.189 · Un filtro o pestaña con su tono (`data-tono`: azul, oro o rosa; tokens --tono-*): claro si no está elegido, lleno si sí */
+.lt-chip[data-tono='azul'] {
+  --chip-claro: var(--tono-azul-claro);
+  --chip-lleno: var(--tono-azul);
+}
+.lt-chip[data-tono='oro'] {
+  --chip-claro: var(--tono-oro-claro);
+  --chip-lleno: var(--tono-oro);
+}
+.lt-chip[data-tono='rosa'] {
+  --chip-claro: var(--tono-rosa-claro);
+  --chip-lleno: var(--tono-rosa);
+}
+.lt-chip[data-tono] {
+  background: var(--chip-claro);
+}
+.lt-chip--activo[data-tono] {
+  background: var(--chip-lleno);
+  color: var(--ink-on-accent);
+}
+
 .lt-chip__cuenta {
   min-width: 20px;
   padding: 1px 5px;
