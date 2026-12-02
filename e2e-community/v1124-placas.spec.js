@@ -113,7 +113,7 @@ test('las placas en la calle 3D: libre, la tuya, un vecino con nombre largo, el 
   await expect(placa('2.º B').locator('.ed-placa--ajena .ed-placa__txt')).toHaveText(LARGO);
   await expect(portal.getByRole('button', { name: `Llamar y entrar en el piso de ${LARGO}, 2.º B` })).toBeAttached();
   await expect(portal.locator('.ed-shop .ed-cartel__txt')).toHaveText('Café-librería');
-  await expect(portal.locator('.ed-shop .ed-cartel__aviso')).toHaveText('Se traspasa');
+  await expect(portal.locator('.ed-shop .ed-cartel__aviso')).toHaveText('Se traspasaPuede ser tuyo');
   await expect(portal.locator('.ed-limo .ed-placa--hotel .ed-placa__txt')).toHaveText('Al Gran Hotel');
 
   const m = await medir(page);
@@ -131,7 +131,7 @@ test('las placas en la calle 3D: libre, la tuya, un vecino con nombre largo, el 
   // Las acciones de siempre: tu piso, el café y el hotel
   await portal.getByRole('button', { name: /^Entrar en tu piso/ }).click();
   await expect(page.getByRole('dialog', { name: 'Tu piso' })).toBeVisible({ timeout: 15000 });
-  await page.getByRole('button', { name: 'Al portal' }).click();
+  await page.getByRole('button', { name: 'Al edificio' }).click();
   const limo = portal.getByRole('button', { name: 'Coger la limusina al Gran Hotel' });
   await expect(limo).toBeVisible({ timeout: 15000 });
   await page.waitForTimeout(1200);
@@ -161,7 +161,7 @@ test('la fachada 2D sin WebGL, al atardecer: las mismas placas', async ({ page }
   await expect(portal.locator('canvas.calle-canvas')).toHaveCount(0);
   await expect(portal.locator('.ed-placa--propia .ed-placa__txt')).toHaveText('Tu piso');
   await expect(portal.locator('.ed-placa--ajena .ed-placa__txt', { hasText: LARGO })).toHaveCount(1);
-  await expect(portal.locator('.ed-shop .ed-cartel__aviso')).toHaveText('Se traspasa');
+  await expect(portal.locator('.ed-shop .ed-cartel__aviso')).toHaveText('Se traspasaPuede ser tuyo');
   await page.screenshot({ path: join(DIR, `atardecer-fachada2d-${info.project.name}.png`) });
   const m = await medir(page);
   expect(m.pisan).toEqual([]);

@@ -6,6 +6,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.191.0, el edificio, legible** (SPEC §191; bloque 5 de `docs/qa/app-intuitiva.md` §9; Francisco, 2-12-2026, «Construye
+  la A»; **aprobada** al ver las evidencias el 2-12-2026, «Sí, la apruebo»; sin commit, pendiente de publicar; sin migración): el telefonillo y el buzón una vez y media más
+  grandes, con plaquitas «Telefonillo» y «Buzón» en el zócalo que abren lo suyo; el aviso del café, «Se traspasa · Puede ser
+  tuyo»; y volver al portal siempre «Al edificio» (de una sala del hotel, «Al Gran Hotel»). Evidencias en
+  `qa-report/v1191-edificio-legible/`.
+
 - **1.190.0, Libo, «¿Cómo hago…?»** (SPEC §190; bloque 4 de `docs/qa/app-intuitiva.md` §8; Francisco, 2-12-2026, «Sí,
   constrúyelo»; **aprobada** al ver las evidencias el 2-12-2026, «Si», y **publicada** ese día, «Si», commit `9d4238b` en la rama y en `main`; comprobado en libotown.es (sirve la 1.190.0); sin migración): en «Lo de hoy», «¿Cómo hago…?» enseña en la
   misma tarjeta ocho cosas con el dibujo del botón al que llevan; al elegir una, Libo te la señala en tu piso o te lleva y te la
@@ -864,6 +870,34 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-02 · 1.191.0, el edificio, legible (Claude, sin commit)
+
+- Francisco eligió la maqueta A del bloque 5 («Construye la A»). Hecho (SPEC §191): `TELEFONILLO` y `BUZON` en `facade.js`
+  (más grandes, en las dos vistas), sus zonas táctiles en `calleView.js` y `facadeView.js`, `placaBuzon` y «Telefonillo» en
+  `adornarTelefonillo` (`placas.js`, estilos en `placas.css`), el aviso del café en dos líneas (`rotuloCafe`), los nombres de
+  volver en `EdificioPanel.jsx` y `PisoLabPanel.jsx` y el paso de la guía del hotel en `libo.js`. Pruebas temporales de la
+  maqueta, borradas.
+- Pruebas: `v1191-edificio-legible.spec.js` (nueva) y `v1163` a 360 y 390; a 390, las 32 e2e de comunidad que usan el portal,
+  el café, el hotel o los nombres de volver (actualizados): pasan todas (`libo-edificio` y `v11791` al repetirlas solas) salvo cinco que **fallan igual en la 1.190.0 publicada**
+  (comprobado en una copia aparte del commit `6162d4d`, ya borrada): `v1126` (jornadas de prueba del café), `v163` y `v171`
+  (el interior de tu piso), `v177-hotel-directorio` (el encaje del hotel sobre la cartela) y `v1881` (Decorar). En `e2e/`
+  (las del piso sin comunidad, a 390) pasan 51 y fallan otras en el registro, la ficha y las filas de la biblioteca, nada de lo
+  tocado (el paso «Al edificio» funciona); no se han comparado con la 1.190. Unitarias del edificio y Libo sin base de datos:
+  todas salvo `loDeHoy.test.js` (ya fallaba); de las de base de datos falla `cafe-libreria.rls` (el reparto), en SQL que no se
+  ha tocado. oxlint sin errores en lo tocado.
+- Detalles por los que pasó: la plaquita del telefonillo recibía el toque desde la 1.163 (abre el telefonillo) y se mantiene en
+  las dos; la letra mínima de los carteles de la fachada es 12 px (`v1124`); en la fachada 2D el aviso del café cuelga hasta el
+  zócalo y la placa del Gran Hotel ocupa la acera bajo el buzón, por eso solo baja la del telefonillo.
+- Francisco vio las evidencias (`lamina-1191-*.png` y el vídeo de la calle) y la aprobó: «Sí, la apruebo». **Pendiente**: publicar.
+
+### 2026-12-02 · Bloque 5 de «La app, más intuitiva»: la maqueta (Claude, sin commit)
+
+- Francisco, «Vale bloque 5» tras publicar la 1.190.0. Hecho: maqueta sobre la app real a 360 y 390 (§9 de
+  `docs/qa/app-intuitiva.md`; `qa-report/bloque5-propuesta/`, fuera de git): el telefonillo y el buzón una vez y media más
+  grandes, en dos maneras (A con placas «Buzón» y «Telefonillo» en el zócalo; B sin letrero nuevo), el aviso del café «Se
+  traspasa · Puede ser tuyo» y volver al portal siempre «Al edificio» (desde una sala del hotel, «Al Gran Hotel»). Sin código
+  de la app tocado. Francisco eligió la A («Construye la A»): construido en la 1.191.0; las pruebas temporales, borradas.
 
 ### 2026-12-02 · 1.190.0, Libo, «¿Cómo hago…?» (Claude, publicada)
 

@@ -145,7 +145,7 @@ test('las llaves, el nombre, Decorar y volver a entrar', async ({ page }, info) 
   await page.screenshot({ path: join(DIR, `7-guardado-${tam(info)}.png`) });
 
   // Se sale a la calle y se vuelve a entrar: está igual
-  await cafe.getByRole('button', { name: 'Al portal' }).click();
+  await cafe.getByRole('button', { name: 'Al edificio' }).click();
   cafe = await entrar(page, portal);
   await expect(cafe.locator('.cf3-placa')).toContainText('Taza y Lomo');
   expect(await page.evaluate(() => window.__cafe3d.piezas())).toBe(guardado.length);

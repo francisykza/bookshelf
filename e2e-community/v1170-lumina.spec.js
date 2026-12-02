@@ -186,7 +186,7 @@ test('desde el nivel 3, la chimenea del café crepita; al salir, se apaga', asyn
   // Mirar hacia la chimenea un rato (que se oiga en el vídeo)
   await page.waitForTimeout(5000);
   await page.screenshot({ path: join(DIR, `chimenea-cafe-${tam(info)}.png`) });
-  await cafe.getByRole('button', { name: /Al portal/ }).click();
+  await cafe.getByRole('button', { name: /Al edificio/ }).click();
   await expect(portal).toBeVisible();
   await page.waitForTimeout(1500);
   expect(errores).toEqual([]);

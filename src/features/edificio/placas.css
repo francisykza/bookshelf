@@ -218,21 +218,32 @@
   font: inherit;
 }
 
-/* «Se traspasa»: una tablilla de papel colgada debajo, más pequeña */
+/* «Se traspasa»: una tablilla de papel colgada debajo, más pequeña. 1.191: con una segunda línea, «Puede ser tuyo»; cada
+   línea entera, centradas */
 .ed-facade .ed-window .ed-cartel .ed-cartel__aviso {
   position: relative;
   display: block;
-  max-width: 92%;
+  /* 1.191: entero siempre (en la fachada 2D el bajo es estrecho y «Puede ser tuyo» se cortaba) */
+  max-width: none;
   padding: 3px 7px 2px;
-  overflow: hidden;
+  overflow: visible;
   background: #ecdfc0;
   color: var(--pl-texto);
   font: 600 italic clamp(12px, 3.1cqi, 13px) / 1.1 var(--font-sans, 'Lora', Georgia, serif);
   text-overflow: ellipsis;
   white-space: nowrap;
+  text-align: center;
   box-shadow:
     inset 0 0 0 1px #c9b48c,
     0 2px 0 0 rgb(41 28 24 / 0.7);
+}
+
+.ed-facade .ed-cartel__linea {
+  display: block;
+}
+
+.ed-facade .ed-cartel__linea + .ed-cartel__linea {
+  margin-top: 2px;
 }
 
 .ed-facade .ed-cartel__aviso::before,
@@ -279,6 +290,77 @@
 
 .ed-facade .ed-placa--telefonillo .ed-placa__icono--auricular .luz {
   fill: var(--pl-nogal-claro);
+}
+
+/* ── 1.191 · Con su nombre (bloque 5 de docs/qa/app-intuitiva.md; Francisco eligió la maqueta A): «Telefonillo» junto a su
+   auricular y «Buzón», dos plaquitas de latón en el zócalo, a la misma altura (bajo el escaparate del café la del telefonillo:
+   debajo de él tapaba la puerta). Se colocan respecto a su botón; `--placa-y` es cuánto bajan (la fachada 2D y la calle 3D
+   dan a sus botones márgenes algo distintos alrededor del dibujo; `--placa-x`, dónde empieza la del telefonillo). Son parte de
+   su botón: tocarlas lo abre, como la plaquita del auricular desde la 1.163 ── */
+.ed-facade .ed-window .ed-window__plate.ed-placa.ed-placa--nombre,
+.ed-facade .ed-mailbox .ed-placa.ed-placa--nombre {
+  position: absolute;
+  top: var(--placa-y, 126%);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: none;
+  padding: 3px 5px;
+  background: var(--pl-laton-luz);
+  color: var(--pl-nogal);
+  font: 700 12px / 1 var(--font-sans, 'Lora', Georgia, serif);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 0 0 1px var(--pl-laton),
+    var(--pl-marco);
+  transform: none;
+  cursor: pointer;
+}
+
+.ed-facade .ed-window .ed-window__plate.ed-placa.ed-placa--nombre {
+  left: var(--placa-x, 28%);
+}
+
+.ed-facade .ed-mailbox .ed-placa.ed-placa--nombre {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.ed-facade .ed-placa--nombre::before,
+.ed-facade .ed-placa--nombre::after {
+  content: none;
+}
+
+.ed-facade .ed-window .ed-placa.ed-placa--nombre .ed-placa__txt,
+.ed-facade .ed-mailbox .ed-placa.ed-placa--nombre .ed-placa__txt {
+  padding: 0;
+  overflow: visible;
+  font: inherit;
+}
+
+.ed-facade .ed-placa--nombre .ed-placa__icono {
+  width: 12px;
+  height: 12px;
+}
+
+/* En la fachada 2D (sin WebGL), sus botones dejan otro margen bajo el dibujo y el bajo es más estrecho: el aviso del café
+   cuelga hasta el zócalo, así que la del telefonillo baja a la acera, bajo el aviso (la del buzón no puede: debajo está la
+   placa del Gran Hotel) */
+.ed-facade:not(.ed-calle) .ed-telefonillo {
+  --placa-x: 31%;
+  --placa-y: 148%;
+}
+
+.ed-facade:not(.ed-calle) .ed-mailbox {
+  --placa-y: 112%;
+}
+
+/* Y, como la fachada 2D se ve más pequeña en pantallas estrechas, nunca menos de lo que pide el dedo */
+.ed-facade:not(.ed-calle) .ed-telefonillo,
+.ed-facade:not(.ed-calle) .ed-mailbox {
+  min-width: 44px;
+  min-height: 44px;
 }
 
 /* La luz: un cuadrado de píxel con su filo oscuro, encendido siempre; respira despacio (sin pasar nunca de apagada) y,

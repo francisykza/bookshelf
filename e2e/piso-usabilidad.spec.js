@@ -127,7 +127,7 @@ for (const [width, height] of [
         }
       }
       await lab(page, () => window.__pisoLab().zoomShelf(null, { instant: true }));
-      await page.getByRole('button', { name: 'Al portal' }).click();
+      await page.getByRole('button', { name: 'Al edificio' }).click();
       await page.getByRole('button', { name: MINE }).waitFor();
     }
   });

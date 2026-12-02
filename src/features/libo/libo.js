@@ -297,7 +297,8 @@ export const HOTEL = Object.freeze([
   {
     id: 'volver',
     ancla: '.ed-bar__back',
-    titulo: 'Al puerto',
+    // 1.191: el botón dice «Al edificio», como desde el café y desde tu piso
+    titulo: 'Al edificio',
     texto: () => 'Por aquí vuelves al edificio en la limusina.',
   },
 ]);

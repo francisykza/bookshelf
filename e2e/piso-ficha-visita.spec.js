@@ -233,7 +233,7 @@ test('ficha: la relectura se empieza a petición y conserva el historial', async
 test('recorrido: tu piso → edificio → piso de la vecina → edificio, y de visita no se toca nada', async ({ page }, info) => {
   await enter(page);
   await expect(page.getByRole('button', { name: 'Decorar' })).toBeVisible();
-  await page.getByRole('button', { name: 'Al portal' }).click();
+  await page.getByRole('button', { name: 'Al edificio' }).click();
   await expect(page.getByRole('button', { name: NEIGHBOUR })).toBeVisible();
 
   const keys = () => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])));
@@ -253,7 +253,7 @@ test('recorrido: tu piso → edificio → piso de la vecina → edificio, y de v
   expect(await name.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.screenshot({ path: `${OUT}/vecina-${info.project.name}.png` });
   await page.getByRole('button', { name: 'Volver a la sala' }).click();
-  await page.getByRole('button', { name: 'Al portal' }).click();
+  await page.getByRole('button', { name: 'Al edificio' }).click();
   await expect(page.getByRole('button', { name: MINE })).toBeVisible();
   expect(await keys()).toEqual(before);
 });

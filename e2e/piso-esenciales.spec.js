@@ -234,7 +234,7 @@ test('la barra flota sobre la habitación: el dibujo llega hasta arriba', async 
   await enter(page);
   const canvas = await page.locator('.plab-canvas').boundingBox();
   expect(canvas.y).toBe(0);
-  const portalButton = page.getByRole('button', { name: 'Al portal' });
+  const portalButton = page.getByRole('button', { name: 'Al edificio' });
   await expect(portalButton).toBeVisible();
   // Encima de un botón sigue el botón; al lado, el lienzo
   const box = await portalButton.boundingBox();

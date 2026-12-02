@@ -723,7 +723,9 @@ export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde
             (el portal) vuelve a tu piso; antes era una cruz */}
         {pisoId ? (
           <SceneBackButton enEsquina={false} className="ed-bar__back" onClick={dressing ? () => setCloseDressing((n) => n + 1) : directo ? onClose : inHotel && hotelRoom ? () => setHotelRoom(null) : inShop && cafeVisita ? () => setCafeVisita(null) : onClose}>
-            {dressing ? 'Al piso' : directo ? (deLibo ? 'A tu piso' : 'Al ordenador') : inHotel ? (hotelRoom ? 'A la calle' : 'Al puerto') : inShop && cafeVisita ? 'A tu café' : 'Al portal'}
+            {/* 1.191 (bloque 5 de docs/qa/app-intuitiva.md): dice el sitio al que vuelves, y un sitio se llama siempre igual: al
+                portal de tu edificio, «Al edificio» (como desde tu piso); de una sala del hotel, «Al Gran Hotel» (como su placa) */}
+            {dressing ? 'Al piso' : directo ? (deLibo ? 'A tu piso' : 'Al ordenador') : inHotel ? (hotelRoom ? 'Al Gran Hotel' : 'Al edificio') : inShop && cafeVisita ? 'A tu café' : 'Al edificio'}
           </SceneBackButton>
         ) : (
           <SceneBackButton enEsquina={false} className="ed-bar__close" onClick={onClose}>

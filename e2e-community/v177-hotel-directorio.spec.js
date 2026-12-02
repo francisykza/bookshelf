@@ -55,7 +55,7 @@ test('el hotel cabe entero sobre la cartela, y tocar una planta o elegirla en el
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   const hotel = await toHotel(page);
-  await expect(hotel.getByRole('button', { name: 'Al puerto' })).toBeVisible();
+  await expect(hotel.getByRole('button', { name: 'Al edificio' })).toBeVisible();
   const dir = hotel.getByRole('button', { name: 'Directorio' });
   await expect(dir).toBeVisible();
 

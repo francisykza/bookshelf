@@ -145,7 +145,7 @@ test('el ranking del edificio y de quien sigues, y la visita al café de una vec
   // «A tu café» vuelve al tuyo
   await visita.getByRole('button', { name: 'A tu café' }).click();
   await expect(cafe.locator('.cf3[data-ready="true"]:not([data-visita])')).toBeVisible({ timeout: 20000 });
-  await expect(cafe.getByRole('button', { name: 'Al portal' })).toBeVisible();
+  await expect(cafe.getByRole('button', { name: 'Al edificio' })).toBeVisible();
   expect(errors).toEqual([]);
   const video = page.video();
   await page.close();

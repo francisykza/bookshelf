@@ -579,6 +579,12 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
       en «Lo de hoy», la lista en la misma tarjeta (no otra capa encima), cada fila con el dibujo del botón al que lleva y dónde
       está; al elegir, lo de tu piso se señala ahí mismo (con «Otra cosa») y lo de otro sitio te lleva y se señala al llegar, siempre
       con «La próxima vez: …». Solo cosas de verdad. Hecho en la 1.190.0 (SPEC §190, `SenalLibo.jsx`). Sigue el bloque 5.
+    - **Bloque 5, el edificio, legible** (Francisco, 2-12-2026, «Construye la A» a la maqueta de `docs/qa/app-intuitiva.md` §9):
+      el telefonillo y el buzón una vez y media más grandes **con su nombre**, plaquitas de latón «Telefonillo» (con el auricular)
+      y «Buzón» en el zócalo, a la misma altura (no bajo el telefonillo: tapaba la puerta); tocarlas abre lo suyo. Esto sustituye a
+      «la plaquita solo con el auricular» de la 1.163. El aviso del café, «Se traspasa · Puede ser tuyo». **Volver dice el sitio
+      al que vuelves y un sitio se llama siempre igual**: al portal, «Al edificio» (del café, del hotel y del piso de un vecino);
+      de una sala del hotel, «Al Gran Hotel». Hecho en la 1.191.0 (SPEC §191).
   - **Libotown Design System** (Francisco, 1-12-2026, con su especificación y una imagen de referencia, guardadas en
     `docs/qa/design-system/`): **la variedad vive en el 3D; la consistencia, en la interfaz**. Unos tokens comunes (colores,
     bordes de 2 px, sombras duras, dos familias de letra, nada informativo por debajo de 12 px, escala de capas y zonas seguras) y

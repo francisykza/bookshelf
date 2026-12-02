@@ -303,7 +303,7 @@ test('el reparto de la mañana repone lo vendido y se coloca de un gesto, cada l
   await page.screenshot({ path: join(DIR, `9-balda-secciones-${tam(info)}.png`) });
   await panel.getByRole('button', { name: 'Cerrar' }).click();
   // Al volver a entrar el mismo día, ya no se avisa
-  await cafe.getByRole('button', { name: 'Al portal' }).click();
+  await cafe.getByRole('button', { name: 'Al edificio' }).click();
   const portal = page.getByRole('dialog', { name: 'El edificio del puerto' });
   await portal.getByRole('button', { name: 'Entrar en el café-librería del bajo' }).click({ timeout: 15000 });
   await expect(cafe.locator('.cf3[data-ready="true"]')).toBeVisible({ timeout: 20000 });

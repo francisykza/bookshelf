@@ -138,7 +138,7 @@ test('Libo enseña el portal, tu piso, el café y el hotel la primera vez, y lue
   await expect(gato).toHaveCount(0);
   await page.getByRole('button', { name: 'Al piso' }).click();
   await expect(gato).toBeVisible();
-  await page.getByRole('button', { name: 'Al portal' }).click();
+  await page.getByRole('button', { name: 'Al edificio' }).click();
   await expect(portal.locator('.ed-facade')).toBeVisible({ timeout: 20000 });
   await page.waitForTimeout(1600);
   await expect(page.locator('.libo-guia')).toHaveCount(0);
@@ -162,7 +162,7 @@ test('Libo enseña el portal, tu piso, el café y el hotel la primera vez, y lue
   await shot(page, info, 'b2-cafe-decorar');
   await page.getByRole('button', { name: 'Cancelar' }).click();
   await expect(gato).toBeVisible({ timeout: 10000 });
-  await page.getByRole('button', { name: 'Al portal' }).click();
+  await page.getByRole('button', { name: 'Al edificio' }).click();
   await expect(portal.locator('.ed-facade')).toBeVisible({ timeout: 20000 });
   await page.waitForTimeout(1600);
 
@@ -186,7 +186,7 @@ test('Libo enseña el portal, tu piso, el café y el hotel la primera vez, y lue
   await expect.poll(() => vistos(page)).toEqual(expect.arrayContaining(['edificio', 'tu-piso', 'cafe', 'hotel']));
 
   // 5 · Al volver otro día (recargar), ningún sitio repite su capítulo
-  await page.getByRole('button', { name: 'Al puerto' }).click();
+  await page.getByRole('button', { name: 'Al edificio' }).click();
   await expect(portal.locator('.ed-facade')).toBeVisible({ timeout: 20000 });
   // (el historial vuelve a abrir el portal al recargar)
   await page.reload();

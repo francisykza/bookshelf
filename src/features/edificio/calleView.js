@@ -4,10 +4,10 @@
 // la tienda, la vista se acerca (te asomas) y entras; al volver, se aleja desde allí. Arrastrar, también encima de los
 // botones, gira la vista. Si no hay WebGL (o se pierde), se monta la fachada 2D de siempre.
 import { EYE, SPOTS, mountCalle } from './calle3d';
-import { FACADE_PARTS, FLATS, puertasDe } from './facade';
+import { BUZON, FACADE_PARTS, FLATS, TELEFONILLO as TEL, puertasDe } from './facade';
 import { mountFacade } from './facadeView';
 import { olvidarSalida, vienesDeSalir } from './salida';
-import { adornarTelefonillo, cartelDelBajo, placaHotel, placaVivienda } from './placas';
+import { adornarTelefonillo, cartelDelBajo, placaBuzon, placaHotel, placaVivienda } from './placas';
 
 const { BD } = FACADE_PARTS;
 const ZOOM = 3.2;
@@ -29,9 +29,10 @@ const BAY = (f) => ({ x0: f.x0 - 0.05, x1: f.x1 + 0.05, z0: f.z0 + 0.25, z1: f.g
 const SHOP = { x0: 5.15, x1: 7.8, z0: 0.95, z1: 2.15, y: BD + 0.3 };
 // 1.123: a la izquierda del portal (con el chófer, que espera delante, del lado del muelle)
 const LIMO = { x0: -0.05, x1: 3.45, z0: 0, z1: 0.95, y: BD + 1.5 };
-const MAILBOX = { x0: 2.7, x1: 3.46, z0: 0.6, z1: 1.55, y: BD + 0.25 };
+// 1.191: el buzón y el telefonillo, una vez y media más grandes (facade.js), y lo que se toca con ellos
+const MAILBOX = { x0: BUZON.x0 - 0.2, x1: BUZON.x1 + 0.18, z0: BUZON.z0 - 0.2, z1: BUZON.z1 + 0.28, y: BD + 0.25 };
 // 1.151: el telefonillo, a la derecha del portal (más grande que la placa, para el dedo)
-const TELEFONILLO = { x0: 4.38, x1: 5.05, z0: 0.75, z1: 1.65, y: BD + 0.2 };
+const TELEFONILLO = { x0: TEL.x0 - 0.3, x1: TEL.x1 + 0.3, z0: TEL.z0 - 0.2, z1: TEL.z1 + 0.23, y: BD + 0.2 };
 
 /** Mismas opciones que mountFacade (facadeView.js). Devuelve { destroy }. */
 export function mountCalleView(container, opts) {
@@ -246,6 +247,8 @@ export function mountCalleView(container, opts) {
     btn.type = 'button';
     btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-controls', 'ed-mailnote');
+    // 1.191: su nombre, en una plaquita de latón al pie (placas.js)
+    placaBuzon(btn);
     const letter = document.createElement('span');
     letter.className = 'ed-mailbox__letter';
     letter.setAttribute('aria-hidden', 'true');

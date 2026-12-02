@@ -208,7 +208,7 @@ test('visita en primera persona: dos cuentas, su piso y sus libros, sin tocar na
   // Nada de su biblioteca privada, ni Registrar ni Decorar; las acciones sociales siguen y hay vuelta clara
   await expect(portal.getByText(/Registrar lectura/)).toHaveCount(0);
   await expect(page.locator('.ed-room').getByRole('button', { name: 'Decorar' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /Al portal/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Al edificio/ })).toBeVisible();
   mkdirSync('qa-report/v189/visita', { recursive: true });
   await page.screenshot({ path: `qa-report/v189/visita/${info.project.name}-primera-persona.png` });
   // 1.155: ya no hay vista isométrica de la visita

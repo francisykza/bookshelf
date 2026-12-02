@@ -750,9 +750,10 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   return (
     <div ref={raiz} className="ed-room ed-inside plab-room">
       <div className="ed-bar plab-bar" inert={listing}>
-        {/* Design System, Fase 2: volver, el mismo botón que en todas las escenas */}
+        {/* Design System, Fase 2: volver, el mismo botón que en todas las escenas. 1.191: al portal, siempre «Al edificio»
+            (también desde el piso de un vecino) */}
         <SceneBackButton enEsquina={false} onClick={leave}>
-          {view === 'decorar' || view === 'balda' ? (editable ? 'Volver al sillón' : 'Volver a la sala') : view === 'actual' ? 'Volver' : home ? 'Al edificio' : 'Al portal'}
+          {view === 'decorar' || view === 'balda' ? (editable ? 'Volver al sillón' : 'Volver a la sala') : view === 'actual' ? 'Volver' : 'Al edificio'}
         </SceneBackButton>
         {/* 1.188 · El mapa de Libotown: en tu piso, en la vista de siempre (no decorando ni con la estantería abierta) */}
         {home && editable && !select && <BotonMapa donde="piso" className="plab-bar__mapa" />}

@@ -113,7 +113,7 @@ test('A visita a B: todo es de B, recorre sus libros, vuelve a A y B no cambia',
   // Recargar conserva dónde estabas (el piso visitado); al salir, otra vez A, sin rastro de B
   await page.reload();
   await expect(page.locator('.ed-bar__quien')).toContainText('Bea', { timeout: 20000 });
-  await page.getByRole('button', { name: 'Al portal' }).click();
+  await page.getByRole('button', { name: 'Al edificio' }).click();
   await page.getByRole('button', { name: 'A tu piso' }).click();
   await ready(page);
   const vuelta = await debug(page);

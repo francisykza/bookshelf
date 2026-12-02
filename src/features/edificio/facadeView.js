@@ -5,7 +5,7 @@ import { DEFAULT_AVATAR, facingOf, validateAvatar } from './actor';
 import { FACADE_W, puertasDe, renderFacade } from './facade';
 import { misticoOf, misticoSprite } from './misticos';
 import { ROOM_SCALE, renderActorWalk } from './render';
-import { adornarTelefonillo, cartelDelBajo, placaHotel, placaVivienda } from './placas';
+import { adornarTelefonillo, cartelDelBajo, placaBuzon, placaHotel, placaVivienda } from './placas';
 
 const pct = (v) => `${(v * 100).toFixed(3)}%`;
 const ZOOM = 3.4;
@@ -382,8 +382,9 @@ export function mountFacade(container, { flats, plantas = 3, onOpenShop = null, 
     el.setAttribute('aria-label', 'El telefonillo del portal: llamar a tus vecinos y dar o usar una llave de tu edificio');
     // 1.163: su luz ámbar y su placa de latón, para que se vea que se toca (placas.js)
     adornarTelefonillo(el);
-    // Más grande que la placa, para el dedo
-    box(el, { left: telefonillo.left - telefonillo.width * 0.6, top: telefonillo.top - telefonillo.height * 0.2, width: telefonillo.width * 2.2, height: telefonillo.height * 1.4 });
+    // Más grande que la placa, para el dedo (1.191: de 44 px de ancho y 56 de alto como mínimo, también aquí, donde la
+    // fachada se ve más pequeña que en la calle 3D)
+    box(el, { left: telefonillo.left - telefonillo.width * 1.15, top: telefonillo.top - telefonillo.height * 0.4, width: telefonillo.width * 3.3, height: telefonillo.height * 2 });
     el.addEventListener('click', () => {
       if (busy) return;
       el.classList.remove('is-nuevo');
@@ -404,8 +405,10 @@ export function mountFacade(container, { flats, plantas = 3, onOpenShop = null, 
     btn.type = 'button';
     btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-controls', 'ed-mailnote');
+    // 1.191: su nombre, en una plaquita de latón al pie (placas.js)
+    placaBuzon(btn);
     // Un poco más grande que el dibujo, para el dedo
-    box(btn, { left: mailbox.left - mailbox.width * 0.5, top: mailbox.top - mailbox.height * 0.7, width: mailbox.width * 2, height: mailbox.height * 1.9 });
+    box(btn, { left: mailbox.left - mailbox.width * 0.5, top: mailbox.top - mailbox.height * 0.7, width: mailbox.width * 2, height: mailbox.height * 2.1 });
     const letter = document.createElement('span');
     letter.className = 'ed-mailbox__letter';
     letter.setAttribute('aria-hidden', 'true');

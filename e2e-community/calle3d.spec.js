@@ -49,12 +49,12 @@ test('el portal de la app', async ({ page }, info) => {
   await page.waitForTimeout(500);
   await expect(page.getByRole('dialog', { name: 'El edificio del puerto' })).toBeVisible();
   await page.screenshot({ path: join(DIR, '1-despues-portal-girado.png') });
-  // Un toque sí entra: la vista se acerca a la ventana y abre el piso; «Al portal» se aleja desde ella
+  // Un toque sí entra: la vista se acerca a la ventana y abre el piso; «Al edificio» se aleja desde ella
   await mine.click();
   await expect(page.getByRole('dialog', { name: 'Tu piso' })).toBeVisible({ timeout: 15000 });
   await page.waitForTimeout(800);
   await page.screenshot({ path: join(DIR, '1-despues-dentro.png') });
-  await page.getByRole('button', { name: 'Al portal' }).click();
+  await page.getByRole('button', { name: 'Al edificio' }).click();
   await expect(limo).toBeVisible({ timeout: 15000 });
   await page.waitForTimeout(250);
   await page.screenshot({ path: join(DIR, '1-despues-volviendo.png') });

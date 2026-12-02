@@ -259,7 +259,7 @@ test('zonas seguras: nada interactivo bajo la muesca ni bajo la barra inferior',
     expect(box.y).toBeGreaterThanOrEqual(45);
     expect(box.y + box.height).toBeLessThanOrEqual(844 - 34 + 0.5);
   };
-  await inSafe(page.getByRole('button', { name: /Al portal/ }));
+  await inSafe(page.getByRole('button', { name: /Al edificio/ }));
   await inSafe(page.getByRole('button', { name: /Registrar lectura de/ }));
   await inSafe(page.getByRole('button', { name: 'Decorar' }));
   await library(page);

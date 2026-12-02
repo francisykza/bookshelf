@@ -50,7 +50,7 @@ test('el portal no carga Three.js ni portadas; la puerta abre el piso y al volve
   expect(view.hora).toBe('tarde');
   expect(view.eye).toBeCloseTo(1.85, 1);
   // Se conserva el registro del rincón y aquí abre la edición de tu lectura
-  await page.getByRole('button', { name: 'Al portal' }).click();
+  await page.getByRole('button', { name: 'Al edificio' }).click();
   await expect(door(page, MINE)).toBeFocused();
   expect(external).toEqual([]);
 });
@@ -157,7 +157,7 @@ test('el recorrido: tocar la balda, elegir un libro, abrir su ficha y volver al 
   const back = await debug(page);
   expect(back.eye).toBeCloseTo(1.85, 1);
   expect(back.yaw).toBeCloseTo(-0.42, 5);
-  await expect(page.getByRole('button', { name: 'Al portal' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Al edificio' })).toBeVisible();
 });
 
 test('tocar una balda acerca esa misma, y Atrás te devuelve al sillón', async ({ page }) => {
@@ -351,7 +351,7 @@ test('la ventana: una que no se ve no pinta nada, y un piso sin vista al hotel n
   const view = await debug(page);
   expect(view.windows.map((w) => w.hotel)).toEqual([false]);
   expect(scripts.some((u) => /hotelArt|hotelMini/.test(u))).toBe(false);
-  await page.getByRole('button', { name: 'Al portal' }).click();
+  await page.getByRole('button', { name: 'Al edificio' }).click();
   await enter(page);
   await expect.poll(async () => (await debug(page)).windows.map((w) => [w.pared, w.painted])).toEqual([['fondo', true], ['izq', false]]);
   expect((await debug(page)).exterior.windows).toBe(1);
@@ -411,7 +411,7 @@ test('el segundo piso: otro id y otra ventana, sin hotel ni editor; un piso ajen
   const a = await debug(page);
   expect(a.piso).toBe('lab-1A');
   expect(a.windows.map((w) => [w.pared, w.hotel])).toEqual([['fondo', true], ['izq', false]]);
-  await page.getByRole('button', { name: 'Al portal' }).click();
+  await page.getByRole('button', { name: 'Al edificio' }).click();
   await enter(page, NEIGHBOUR);
   const b = await debug(page);
   expect(b.piso).toBe('lab-2B');
@@ -461,7 +461,7 @@ test('diez entradas y salidas: sin acumular lienzos, oyentes ni texturas', async
   const sample = () => page.evaluate(() => ({ canvases: document.querySelectorAll('canvas').length, gl: document.querySelectorAll('.plab-canvas').length, listeners: window.__listeners.n }));
   // Playwright instala sus propios oyentes en el primer clic: la referencia se toma tras la primera vuelta
   await enter(page, MINE);
-  await page.getByRole('button', { name: 'Al portal' }).click();
+  await page.getByRole('button', { name: 'Al edificio' }).click();
   await expect(door(page, MINE)).toBeVisible();
   await page.waitForTimeout(300);
   const baseline = await sample();
@@ -469,7 +469,7 @@ test('diez entradas y salidas: sin acumular lienzos, oyentes ni texturas', async
   for (let i = 0; i < 10; i += 1) {
     await enter(page, i % 2 ? NEIGHBOUR : MINE);
     memory.push((await debug(page)).memory);
-    await page.getByRole('button', { name: 'Al portal' }).click();
+    await page.getByRole('button', { name: 'Al edificio' }).click();
     await expect(door(page, MINE)).toBeVisible();
   }
   await page.waitForTimeout(300);

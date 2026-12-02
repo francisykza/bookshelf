@@ -301,7 +301,7 @@ test('un día en el café: dos clientes, el excéntrico y un habitual, de la bar
   }
 
   // Al volver a entrar, los atendidos siguen leyendo y nadie espera
-  await cafe.getByRole('button', { name: 'Al portal' }).click();
+  await cafe.getByRole('button', { name: 'Al edificio' }).click();
   const cafe2 = await entrar(page, portal);
   await expect(cafe2.locator('.cf3-dice')).toContainText('Hoy ya está todo el mundo atendido');
   await expect.poll(() => page.evaluate(() => window.__cafe3d.clientes())).toBe(4);

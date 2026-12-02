@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.190.0 · 2026-12-02 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.191.0 · 2026-12-02 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -10253,3 +10253,34 @@ Bloque 4 de «La app, más intuitiva» (`docs/qa/app-intuitiva.md` §8). Francis
   Pasan también `v1158`, `libo`, `libo-atras`, `libo-interfaz`, `v1184`, `v1189` y `v1154`. Unitarias de Libo: 48 de 49; la que
   falla (`loDeHoy.test.js`, las misiones con 18 piezas) ya fallaba antes y no toca nada de esto. Evidencias en
   `qa-report/v1190-como-hago/`. Sin probar en móviles reales.
+
+## 191. El edificio, legible (1.191.0)
+
+Bloque 5 de «La app, más intuitiva» (`docs/qa/app-intuitiva.md` §9). Francisco, 2-12-2026, eligió la maqueta A, «con su
+nombre» («Construye la A»; `qa-report/bloque5-propuesta/`). Sin servidor ni migración.
+
+- **El telefonillo y el buzón, una vez y media más grandes** (`TELEFONILLO` y `BUZON` en `facade.js`, la misma geometría para la
+  fachada 2D y la calle 3D; la rejilla, los botones y la ranura, en proporción). Lo que se toca crece igual: en la calle, a 390,
+  el telefonillo pasa de 35 × 47 a 49 × 64 px y el buzón de 40 × 50 a 47 × 62 (`calleView.js`); en la fachada 2D, nunca por
+  debajo de 44 × 44 (`facadeView.js` y `placas.css`). La luz ámbar sigue sobre la rejilla.
+- **Con su nombre**: plaquitas de latón «Telefonillo» (con su auricular; antes solo el auricular) y «Buzón» (`adornarTelefonillo`
+  y `placaBuzon` en `placas.js`), en el zócalo y a la misma altura: bajo el telefonillo tapaban la puerta, por eso la suya va bajo
+  el escaparate del café. Letra de 12 px, como los demás carteles de la fachada. Son parte de su botón: tocarlas abre el
+  telefonillo o el buzón. En la fachada 2D (sin WebGL) el bajo es más estrecho y el aviso del café cuelga hasta el zócalo, así
+  que la del telefonillo baja a la acera, bajo el aviso.
+- **El café dice qué es**: el aviso de papel, «Se traspasa» y debajo «Puede ser tuyo» (`cartelDelBajo`, `rotuloCafe` con una
+  segunda línea), siempre entero (antes se podía cortar en la fachada 2D).
+- **Volver, con el mismo criterio**: el botón dice el sitio al que vuelves y un sitio se llama siempre igual. Al portal de tu
+  edificio, **«Al edificio»** desde el café (antes «Al portal»), el Gran Hotel (antes «Al puerto») y el piso de un vecino (antes
+  «Al portal»; `EdificioPanel.jsx`, `PisoLabPanel.jsx`), como desde tu piso; de una sala del hotel, **«Al Gran Hotel»** (antes
+  «A la calle»), como su placa en el portal. También el paso de la guía de Libo en el hotel (`libo.js`). «A tu piso» y «A tu
+  café» no cambian. El mapa sigue llamando «Vecinos» al portal (es el destino, no un volver).
+- Comprobación: e2e nueva `e2e-community/v1191-edificio-legible.spec.js` (2 pruebas a 360 y 390: en la calle 3D, las plaquitas
+  con su texto, a la misma altura, sin pisar otro cartel, dentro de la pantalla y abriendo lo suyo, los tamaños, el aviso entero,
+  el buzón y el telefonillo, y «Al edificio» del café y del hotel y «Al Gran Hotel» de una sala; en la fachada 2D sin WebGL, lo
+  mismo con la del telefonillo bajo el aviso). Actualizadas `v1163-telefonillo-se-toca` (la plaquita dice «Telefonillo»),
+  `v1124-placas` (el aviso en dos líneas) y los nombres de volver en las e2e que los usan. Pasan a 390 las del portal, el café,
+  el hotel, el mapa, Libo en el edificio, los vecinos y «¿Cómo hago…?». Fallan igual en la 1.190.0 publicada (comprobado en una
+  copia aparte), sin relación con esto: `v1126` (jornadas de prueba del café), `v163` y `v171` (el interior de tu piso),
+  `v177-hotel-directorio` (el encaje del hotel sobre la cartela) y `v1881` (Decorar). Evidencias en
+  `qa-report/v1191-edificio-legible/`. Sin probar en móviles reales.

@@ -255,3 +255,32 @@ capturas en `maqueta-390x844/` y `maqueta-360x800/`).
 
 **Construido en la 1.190.0** (Francisco, 2-12-2026: «Sí, constrúyelo»; SPEC §190; evidencias en `qa-report/v1190-como-hago/`). La
 prueba temporal de la maqueta se ha borrado.
+
+## 9. Bloque 5, el edificio, legible: la maqueta
+
+Francisco, 2-12-2026, «Vale bloque 5» tras publicar la 1.190.0. Maqueta sobre la app real a 360 y 390, con lo nuevo puesto
+encima solo para enseñarlo, en `qa-report/bloque5-propuesta/` (láminas `lamina-1-portal-390x844.png`,
+`lamina-1-portal-360x800.png` y `lamina-2-volver.png`; el «antes» en `antes-390x844/` y `antes-360x800/`).
+
+- **El telefonillo y el buzón, más grandes**: una vez y media (su propio dibujo del lienzo de la fachada, agrandado sin suavizar,
+  no redibujado) y lo que se toca crece igual: el telefonillo pasa de 35 × 47 px a 53 × 71 y el buzón de 40 × 50 a 60 × 75 (a
+  390). La luz ámbar del telefonillo sigue en su rejilla. Dos maneras para elegir:
+  - **A, con su nombre**: placas de latón en el zócalo, a la misma altura, «Buzón» y «Telefonillo» (esta con su auricular). Bajo
+    el telefonillo tapaban la puerta, por eso van en el zócalo.
+  - **B, solo más grandes**: sin letrero nuevo; el telefonillo conserva solo su plaquita del auricular, como pidió en la 1.163
+    («Telefonillo» escrito «ocupa demasiado»). El nombre sigue en la etiqueta accesible.
+- **El café dice qué es**: el aviso de papel pasa de «Se traspasa» a «Se traspasa · Puede ser tuyo» (en dos líneas), que es lo que
+  pasa dentro: Pilar te da las llaves y le pones nombre. Igual en A y en B.
+- **Volver, con el mismo criterio**: el botón dice el sitio al que vuelves y un sitio se llama siempre igual. Al portal de tu
+  edificio se vuelve desde el café («Al portal»), el hotel («Al puerto») y el piso de un vecino («Al portal»), y desde tu piso se
+  va con «Al edificio»: todo pasa a **«Al edificio»** (comprobado que «Al puerto» deja en el mismo portal). Desde una sala del
+  hotel, «A la calle» pasa a **«Al Gran Hotel»**, como su placa en el portal. «A tu piso» (el portal) y «A tu café» (el café de un
+  amigo) no cambian. Al construirlo, también el paso de la guía de Libo en el hotel que dice «Al puerto» (`libo.js`).
+- **Sin servidor ni migración.** Nota: en el mapa de Libotown el portal se llama «Vecinos» («El portal de tu edificio»); es el
+  nombre del destino, no un volver, y no se toca en este bloque.
+- **Pendiente de que lo vea**: A o B, y su visto bueno para construirlo.
+
+**Construido en la 1.191.0** (Francisco, 2-12-2026: «Construye la A»; SPEC §191; evidencias en `qa-report/v1191-edificio-legible/`).
+Al construirlo: las plaquitas abren lo suyo al tocarlas (como la del auricular desde la 1.163), con letra de 12 px como los
+demás carteles; en la fachada 2D (sin WebGL), donde el aviso del café cuelga hasta el zócalo, la del telefonillo baja a la acera,
+bajo el aviso. Las pruebas temporales de la maqueta se han borrado.

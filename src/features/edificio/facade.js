@@ -79,6 +79,10 @@ const IRON = [52, 48, 56];
 const DOOR = [104, 66, 42];
 const BRASS = [214, 172, 90];
 const COBBLE = [150, 140, 132];
+/** 1.191 · El telefonillo (sin su remate) y el buzón (sin su tejadillo), una vez y media más grandes que antes; los usan
+ *  el dibujo y sus botones, en la fachada 2D y en la calle 3D (calleView.js) */
+export const TELEFONILLO = { x0: 4.5, x1: 4.84, z0: 0.82, z1: 1.62 };
+export const BUZON = { x0: 2.83, x1: 3.33, z0: 0.8, z1: 1.5 };
 const WATER = [54, 92, 112];
 export const POT = [184, 98, 70];
 export const LEAF = [96, 132, 84];
@@ -376,20 +380,32 @@ export function drawFacadeBody(r, flats = {}, cafe = null, plantas = PLANTAS_MIN
   r.setId(0);
   // El telefonillo (1.151): una placa de latón a la derecha del portal, con la rejilla del altavoz arriba y los botones de
   // los pisos en dos columnas. Se toca para llamar a los vecinos, dar llaves de tu edificio o usar una
-  r.box(4.56, BD, 0.9, 4.8, BD + 0.07, 1.44, BRASS, {
+  // 1.191: una vez y media más grande (bloque 5 de docs/qa/app-intuitiva.md); la rejilla y los botones, en proporción
+  r.box(TELEFONILLO.x0, BD, TELEFONILLO.z0, TELEFONILLO.x1, BD + 0.07, TELEFONILLO.z1, BRASS, {
     seed: 9,
     face: (f, a, b) => {
       if (f !== 'front') return undefined;
-      if (b > 1.3 && b < 1.4 && a > 4.6 && a < 4.76) return Math.round(b * 60) % 2 ? r.rampOf(BRASS)[0] : undefined;
-      const fila = b > 0.97 && b < 1.26 && (b - 0.97) % 0.1 < 0.06;
-      const col = (a > 4.6 && a < 4.66) || (a > 4.7 && a < 4.76);
+      const u = (a - TELEFONILLO.x0) / (TELEFONILLO.x1 - TELEFONILLO.x0);
+      const v = (b - TELEFONILLO.z0) / (TELEFONILLO.z1 - TELEFONILLO.z0);
+      if (v > 0.74 && v < 0.93 && u > 0.17 && u < 0.83) return Math.round(b * 60) % 2 ? r.rampOf(BRASS)[0] : undefined;
+      const fila = v > 0.13 && v < 0.67 && (v - 0.13) % 0.185 < 0.11;
+      const col = (u > 0.17 && u < 0.42) || (u > 0.58 && u < 0.83);
       return fila && col ? r.rampOf(IRON)[1] : undefined;
     },
   });
-  r.box(4.54, BD, 1.44, 4.82, BD + 0.09, 1.48, [128, 94, 44], { grain: 0 });
-  // El buzón (1.73): rojo, con su ranura de latón, en la pared entre la librería y el portal. Se toca para ver el correo
-  r.box(2.9, BD, 0.8, 3.26, BD + 0.2, 1.3, [168, 70, 52], { seed: 5, face: (f, a, b) => (f === 'front' && b > 1.12 && b < 1.17 && a > 2.96 && a < 3.2 ? r.rampOf(BRASS)[1] : undefined) });
-  r.box(2.88, BD, 1.3, 3.28, BD + 0.24, 1.36, [120, 48, 40], { grain: 0 });
+  r.box(TELEFONILLO.x0 - 0.02, BD, TELEFONILLO.z1, TELEFONILLO.x1 + 0.02, BD + 0.09, TELEFONILLO.z1 + 0.05, [128, 94, 44], { grain: 0 });
+  // El buzón (1.73): rojo, con su ranura de latón, en la pared entre la librería y el portal. Se toca para ver el correo.
+  // 1.191: más grande, como el telefonillo
+  r.box(BUZON.x0, BD, BUZON.z0, BUZON.x1, BD + 0.2, BUZON.z1, [168, 70, 52], {
+    seed: 5,
+    face: (f, a, b) => {
+      if (f !== 'front') return undefined;
+      const u = (a - BUZON.x0) / (BUZON.x1 - BUZON.x0);
+      const v = (b - BUZON.z0) / (BUZON.z1 - BUZON.z0);
+      return v > 0.64 && v < 0.74 && u > 0.17 && u < 0.83 ? r.rampOf(BRASS)[1] : undefined;
+    },
+  });
+  r.box(BUZON.x0 - 0.02, BD, BUZON.z1, BUZON.x1 + 0.02, BD + 0.24, BUZON.z1 + 0.08, [120, 48, 40], { grain: 0 });
   // Bolardo en el muelle, para que se lea «puerto» (1.123: a la derecha, donde ya no estorba a la limusina)
   r.box(8.0, BD + 1.7, 0, 8.35, BD + 2.05, 0.45, IRON, { grain: 0 });
   r.box(7.95, BD + 1.65, 0.45, 8.4, BD + 2.1, 0.52, IRON, { grain: 0 });
@@ -613,12 +629,12 @@ export function renderFacade(flats = {}, cafe = null, plantas = PLANTAS_MIN) {
   const s1 = r.project(7.8, BD, 2.15);
   const shop = { left: Math.min(s0.sx, s1.sx) / W, top: Math.min(s0.sy, s1.sy) / H, width: Math.abs(s1.sx - s0.sx) / W, height: Math.abs(s1.sy - s0.sy) / H };
   // El buzón (para el botón y la carta que asoma)
-  const m0 = r.project(2.88, BD + 0.24, 0.8);
-  const m1 = r.project(3.28, BD, 1.36);
+  const m0 = r.project(BUZON.x0 - 0.02, BD + 0.24, BUZON.z0);
+  const m1 = r.project(BUZON.x1 + 0.02, BD, BUZON.z1 + 0.08);
   const mailbox = { left: Math.min(m0.sx, m1.sx) / W, top: Math.min(m0.sy, m1.sy) / H, width: Math.abs(m1.sx - m0.sx) / W, height: Math.abs(m1.sy - m0.sy) / H };
   // El telefonillo (para su botón)
-  const t0 = r.project(4.56, BD + 0.07, 0.9);
-  const t1 = r.project(4.8, BD, 1.48);
+  const t0 = r.project(TELEFONILLO.x0, BD + 0.07, TELEFONILLO.z0);
+  const t1 = r.project(TELEFONILLO.x1, BD, TELEFONILLO.z1 + 0.05);
   const telefonillo = { left: Math.min(t0.sx, t1.sx) / W, top: Math.min(t0.sy, t1.sy) / H, width: Math.abs(t1.sx - t0.sx) / W, height: Math.abs(t1.sy - t0.sy) / H };
   // La limusina (para el botón)
   const limo ={ left: limoAt.x0 / W, top: limoAt.y0 / H, width: (limoAt.x1 - limoAt.x0) / W, height: (limoAt.y1 - limoAt.y0) / H };

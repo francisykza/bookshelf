@@ -128,7 +128,7 @@ test('el saldo junto a Libo en tu piso, el portal, tu piso del edificio y el caf
   await expect(moneda(page)).toHaveCount(0);
   await page.getByRole('button', { name: 'Al piso' }).click();
   await expect(moneda(page)).toBeVisible();
-  await page.getByRole('button', { name: 'Al portal' }).click();
+  await page.getByRole('button', { name: 'Al edificio' }).click();
   await expect(portal.locator('.ed-facade')).toBeVisible({ timeout: 20000 });
 
   // 5 · El café, arriba junto a Libo, sin tapar el marcador ni los granos

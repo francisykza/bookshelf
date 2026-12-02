@@ -1,7 +1,8 @@
 // 1.163 · El telefonillo, que se vea que se toca (Francisco, 28-11-2026: «el telefonillo debería tener un indicador visual de
 // que es clicable»; docs/qa/comunidad-visita.md, bloque 1). En el portal: su luz ámbar sobre la rejilla, que parpadea hasta
 // abrirlo la primera vez y luego respira, y su plaquita de latón con el auricular (con «Telefonillo» escrito «ocupaba
-// demasiado»); tocar la plaquita abre el telefonillo.
+// demasiado»); tocar la plaquita abre el telefonillo. 1.191: la plaquita dice «Telefonillo» y está en el zócalo (Francisco eligió
+// la maqueta A del bloque 5 de docs/qa/app-intuitiva.md).
 // Con movimiento reducido, la luz quieta. Supabase simulado y una cuenta de prueba. Emulación: no equivale a un iPhone real.
 import { expect, test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
@@ -56,10 +57,10 @@ test('el telefonillo del portal se ve tocable: luz ámbar y placa de latón; la 
   const placa = boton.locator('.ed-placa--telefonillo');
   await expect(luz).toBeVisible();
   await expect(placa).toBeVisible();
-  // Pequeña: solo el auricular, sin texto (el nombre lo dice la etiqueta del botón)
+  // El auricular y, desde la 1.191, su nombre; pequeña igualmente
   await expect(placa.locator('.ed-placa__icono--auricular')).toBeVisible();
-  await expect(placa).toHaveText('');
-  expect((await placa.boundingBox()).width).toBeLessThan(40);
+  await expect(placa).toHaveText('Telefonillo');
+  expect((await placa.boundingBox()).width).toBeLessThan(130);
   // Nueva en este dispositivo: la luz llama (parpadea); con movimiento reducido, quieta
   await expect(boton).toHaveClass(/is-nuevo/);
   const anim = () => luz.evaluate((el) => getComputedStyle(el).animationName);

@@ -195,7 +195,7 @@ test('la librería: los granos en su cápsula y Libo debajo, sin tapar nada', as
   await expect(cafe.locator('.cf3[data-ready="true"]')).toBeVisible({ timeout: 20000 });
   await page.waitForFunction(() => window.__cafe3d?.settled() && window.__cafe3d.renders() > 0);
   await page.waitForTimeout(1500);
-  await hud(page, 'Al portal', ['granos']);
+  await hud(page, 'Al edificio', ['granos']);
   await debajoDelHud(page, ['.cf3-placa', '.libo-rincon', '.cf3-hud__der button']);
   await etiquetas(page, '.cf3-tags');
   if (!ANTES) {
@@ -219,7 +219,7 @@ test('el hotel y el casino: Directorio en la fila; fichas y garbanzos arriba; el
   const hotel = await alHotel(page, mock);
   await expect(hotel.locator('.gh-art')).not.toHaveClass(/is-walking/, { timeout: 8000 });
   await page.waitForTimeout(1000);
-  await hud(page, 'Al puerto');
+  await hud(page, 'Al edificio');
   await etiquetas(page, '.gh-zones');
   if (!ANTES) {
     const dir = await hotel.getByRole('button', { name: 'Directorio' }).boundingBox();
@@ -232,7 +232,7 @@ test('el hotel y el casino: Directorio en la fila; fichas y garbanzos arriba; el
   await expect(casino).toHaveAttribute('data-ready', 'true', { timeout: 15000 });
   await page.waitForFunction(() => window.__casino3d?.renders() > 0 && window.__casino3d.settled());
   await page.waitForTimeout(800);
-  await hud(page, 'A la calle', ['fichas', 'garbanzos']);
+  await hud(page, 'Al Gran Hotel', ['fichas', 'garbanzos']);
   await debajoDelHud(page, ['.cs3-plano']);
   if (!ANTES) await planoDelSistema(casino.locator('.cs3-plano'), casino.locator('.cs3-mapa'));
   await etiquetas(page, '.cs3-tags');
@@ -256,7 +256,7 @@ test('el almacén: los Libocoins arriba; la nota se cierra con Escape y volver l
   await expect(alm).toHaveAttribute('data-ready', 'true', { timeout: 15000 });
   await page.waitForFunction(() => window.__almacen3d?.renders() > 0);
   await page.waitForTimeout(1500);
-  await hud(page, 'A la calle', ['libocoins']);
+  await hud(page, 'Al Gran Hotel', ['libocoins']);
   await etiquetas(page, '.alm-tags');
   await shot(page, info, '6-almacen');
   if (ANTES) return;
@@ -275,10 +275,10 @@ test('el almacén: los Libocoins arriba; la nota se cierra con Escape y volver l
   await expect(alm).toBeVisible();
   await expect(hotel).toBeVisible();
   // Volver: a la calle del hotel (la fachada)
-  await hotel.getByRole('button', { name: 'A la calle', exact: true }).click();
+  await hotel.getByRole('button', { name: 'Al Gran Hotel', exact: true }).click();
   await expect(alm).toHaveCount(0);
   await expect(hotel.locator('canvas.hotel-canvas')).toBeVisible();
-  await hud(page, 'Al puerto');
+  await hud(page, 'Al edificio');
   expect(errores).toEqual([]);
 });
 
@@ -293,16 +293,16 @@ test('el vestíbulo y la sala de lectura: volver arriba y lo de la sala, debajo'
   const vest = hotel.getByRole('region', { name: 'El vestíbulo' });
   await expect(vest).toBeVisible({ timeout: 15000 });
   await page.waitForTimeout(2500);
-  await hud(page, 'A la calle');
+  await hud(page, 'Al Gran Hotel');
   await etiquetas(page, '.rcp-tags');
   await shot(page, info, '7-vestibulo');
-  await hotel.getByRole('button', { name: 'A la calle' }).click();
+  await hotel.getByRole('button', { name: 'Al Gran Hotel' }).click();
   await porDirectorio(hotel, /Café-biblioteca/);
   const sala = hotel.getByRole('region', { name: 'La sala de lectura' });
   await expect(sala).toHaveAttribute('data-ready', 'true', { timeout: 15000 });
   await page.waitForFunction(() => window.__sala3d?.renders() > 0 && window.__sala3d.settled());
   await page.waitForTimeout(800);
-  await hud(page, 'A la calle');
+  await hud(page, 'Al Gran Hotel');
   await debajoDelHud(page, ['.sl3-plano']);
   if (!ANTES) await planoDelSistema(sala.locator('.sl3-plano'), sala.locator('.sl3-mapa'));
   await etiquetas(page, '.sl3-tags');

@@ -80,23 +80,33 @@ export function placaVivienda(numero, texto, tipo) {
   return placa;
 }
 
-/** El rótulo colgante del café-librería y, debajo, el aviso de papel (solo si lo hay, p. ej. «Se traspasa»). */
-export function rotuloCafe(nombre, aviso = '') {
+/**
+ * El rótulo colgante del café-librería y, debajo, el aviso de papel (solo si lo hay, p. ej. «Se traspasa»). 1.191: el aviso
+ * puede llevar una segunda línea que diga qué es (`detalle`).
+ */
+export function rotuloCafe(nombre, aviso = '', detalle = '') {
   const cartel = span('ed-window__plate ed-cartel');
   const tabla = span('ed-cartel__tabla');
   tabla.append(span('ed-cartel__txt', nombre));
   cartel.append(tabla);
-  if (aviso) cartel.append(span('ed-cartel__aviso', aviso));
+  if (aviso) {
+    const papel = span('ed-cartel__aviso');
+    papel.append(span('ed-cartel__linea', aviso));
+    if (detalle) papel.append(span('ed-cartel__linea', detalle));
+    cartel.append(papel);
+  }
   return cartel;
 }
 
 /**
  * El cartel del bajo según lo que diga el portal (`shopBadge`): en traspaso, «Café-librería» con el aviso «Se traspasa»
  * debajo; inaugurado, el rótulo con el nombre del café, sin aviso; sin nada, «Café-librería».
+ * 1.191 (bloque 5 de docs/qa/app-intuitiva.md): el aviso dice también qué es, «Puede ser tuyo» (dentro, Pilar te da las
+ * llaves y le pones nombre).
  */
 export function cartelDelBajo(estado = '') {
   if (!estado) return rotuloCafe('Café-librería');
-  if (estado === 'Se traspasa') return rotuloCafe('Café-librería', estado);
+  if (estado === 'Se traspasa') return rotuloCafe('Café-librería', estado, 'Puede ser tuyo');
   return rotuloCafe(estado);
 }
 
@@ -118,13 +128,25 @@ const AURICULAR = [
  * nunca en este dispositivo) y, debajo, en la pared, una plaquita de latón con el auricular (Francisco, al verla con
  * «Telefonillo» escrito: «ocupa demasiado»; el nombre va en la etiqueta accesible del botón).
  * Lo usan la calle 3D (calleView.js) y la fachada 2D (facadeView.js); los estilos, en placas.css.
+ * 1.191 (bloque 5 de docs/qa/app-intuitiva.md; Francisco, 2-12-2026, eligió la maqueta A, «con su nombre»): la plaquita
+ * dice «Telefonillo» junto al auricular, en el zócalo bajo el escaparate del café (bajo el telefonillo tapaba la puerta), a
+ * la altura de la del buzón. El texto es para verlo; el botón ya se nombra con su etiqueta accesible.
  */
 export function adornarTelefonillo(boton) {
   const luz = span('ed-telefonillo__luz');
   luz.setAttribute('aria-hidden', 'true');
-  const placa = span('ed-window__plate ed-placa ed-placa--telefonillo');
-  placa.append(icono('auricular', AURICULAR));
+  const placa = span('ed-window__plate ed-placa ed-placa--telefonillo ed-placa--nombre');
+  placa.setAttribute('aria-hidden', 'true');
+  placa.append(icono('auricular', AURICULAR), span('ed-placa__txt', 'Telefonillo'));
   boton.append(luz, placa);
+}
+
+/** 1.191 · La plaquita de latón «Buzón», en el zócalo bajo el buzón, a la altura de la del telefonillo; tocarla abre el buzón. */
+export function placaBuzon(boton) {
+  const placa = span('ed-placa ed-placa--nombre ed-placa--buzon');
+  placa.setAttribute('aria-hidden', 'true');
+  placa.append(span('ed-placa__txt', 'Buzón'));
+  boton.append(placa);
 }
 
 /** La placa direccional del Gran Hotel: esmalte azul noche, flecha a la izquierda y campanilla. */

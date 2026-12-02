@@ -89,8 +89,8 @@ test('la limusina del portal lleva al Gran Hotel, y Atrás vuelve', async ({ pag
   await page.keyboard.press('Escape');
   await expect(hotel.getByRole('region', { name: 'El vestíbulo' })).toHaveCount(0);
 
-  // «Al puerto» (1.77; antes «Volver en limusina»): al portal
-  await hotel.getByRole('button', { name: 'Al puerto' }).click();
+  // «Al edificio» (1.77; antes «Volver en limusina»): al portal
+  await hotel.getByRole('button', { name: 'Al edificio' }).click();
   await expect(page.getByRole('dialog', { name: 'El edificio del puerto' }).getByRole('button', { name: 'Coger la limusina al Gran Hotel' })).toBeVisible();
   expect(errors).toEqual([]);
 });

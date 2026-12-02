@@ -239,7 +239,7 @@ test('el café suena: su música propia, los pasos, Pilar y cada momento del cli
   expect(await sonidos(page)).toEqual(expect.arrayContaining(['papel', 'guardar']));
 
   // Al salir del café, la música de Sonido vuelve
-  await cafe.getByRole('button', { name: /Al portal/ }).click();
+  await cafe.getByRole('button', { name: /Al edificio/ }).click();
   await expect(portal).toBeVisible();
   await expect.poll(() => page.evaluate(() => window.__portAudio?.().bloqueos ?? [])).not.toContain('cafe');
   expect(errors).toEqual([]);

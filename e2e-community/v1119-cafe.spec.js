@@ -101,7 +101,7 @@ test('el bajo en traspaso: sin tienda, Pilar habla y lo tuyo no cambia', async (
   expect(mock.db.piso_cuentas[ANA.id].tickets).toBe(120);
   expect(mock.db.piso_inventario[ANA.id]).toMatchObject({ sillon: 1, silla: 2, 'mesa-baja': 1 });
   // Y se vuelve a la calle
-  await cafe.getByRole('button', { name: 'Al portal' }).click();
+  await cafe.getByRole('button', { name: 'Al edificio' }).click();
   await expect(portal.getByRole('button', { name: 'Entrar en el café-librería del bajo' })).toBeVisible({ timeout: 15000 });
   expect(errors).toEqual([]);
   const video = page.video();

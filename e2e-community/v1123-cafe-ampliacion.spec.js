@@ -258,7 +258,7 @@ test('nivel 5: la terraza, el escaparate con tres leídos, el aviso de los asien
   await page.waitForTimeout(900);
   if (await logro.isVisible()) await logro.locator('.cf3-logro__ok').click();
   // La fachada: desde la calle se ven la placa con el nombre del café, tus libros en el escaparate y la terraza
-  await page.getByRole('button', { name: 'Al portal' }).click();
+  await page.getByRole('button', { name: 'Al edificio' }).click();
   await expect(portal.getByRole('button', { name: 'Entrar en el café-librería del bajo' })).toContainText('Taza y Lomo', { timeout: 15000 });
   await page.waitForTimeout(1500);
   await foto('portal');

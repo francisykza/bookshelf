@@ -117,7 +117,7 @@ test('el portal, tu piso guardado en el servidor y la visita', async ({ page }, 
   expect(await page.evaluate(() => localStorage.getItem('bookshelf:edificio:vista'))).toBe('ficha');
   await mine.getByRole('button', { name: 'Entrar en la habitación' }).click();
   await expect(mine.locator('.ed-inside')).toBeVisible();
-  await mine.getByRole('button', { name: 'Al portal' }).click();
+  await mine.getByRole('button', { name: 'Al edificio' }).click();
   await expect(panel.getByRole('button', { name: 'Entrar en tu piso, 2.º B' })).toBeVisible();
 
   // Visita a Bruno: sin la migración de vecinos, solo mirar (1.78: ya no hay sellos)

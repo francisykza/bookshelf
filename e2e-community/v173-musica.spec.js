@@ -71,7 +71,7 @@ test('la melodía del edificio: una sola, sigue en los pisos (más baja) y se va
   await page.screenshot({ path: join(dir, 'v173-piso.png') });
 
   // De vuelta en la fachada, el volumen de antes
-  await page.getByRole('button', { name: 'Al portal' }).click();
+  await page.getByRole('button', { name: 'Al edificio' }).click();
   await expect.poll(() => music(page).then((m) => m.inside)).toBe(false);
   expect((await music(page)).level).toBeCloseTo(portal.level, 5);
   expect((await music(page)).starts).toBe(1);

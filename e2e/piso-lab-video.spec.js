@@ -52,7 +52,7 @@ test('recorrido continuo', async ({ page }, info) => {
   expect([after.x, after.rot]).toEqual([before.x + 2, 1]);
   await pause(1800);
 
-  await page.getByRole('button', { name: 'Al portal' }).click();
+  await page.getByRole('button', { name: 'Al edificio' }).click();
   await expect(door).toBeFocused();
   await pause(1500);
 });

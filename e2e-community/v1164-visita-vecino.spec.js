@@ -84,7 +84,7 @@ test('la visita: su piso de borde a borde, con el regalo y la nota en la barra',
   await expect(piso.locator('.ed-bar__view')).toHaveCount(0);
   await expect(piso.getByText('Puedes mirar, pero no tocar nada.')).toHaveCount(0);
   // Arriba, solo volver y su nombre con su puerta
-  await expect(piso.getByRole('button', { name: 'Al portal' })).toBeVisible();
+  await expect(piso.getByRole('button', { name: 'Al edificio' })).toBeVisible();
   await expect(piso.locator('.ed-bar__quien')).toContainText('Bruno');
   await expect(piso.locator('.ed-bar__quien')).toContainText('1.º A');
   // La habitación ocupa la pantalla
@@ -117,7 +117,7 @@ test('la visita: su piso de borde a borde, con el regalo y la nota en la barra',
   }
 
   // Al portal
-  await piso.getByRole('button', { name: 'Al portal' }).click();
+  await piso.getByRole('button', { name: 'Al edificio' }).click();
   await expect(page.getByRole('dialog', { name: 'El edificio del puerto' })).toBeVisible({ timeout: 15000 });
   expect(errores).toEqual([]);
 });

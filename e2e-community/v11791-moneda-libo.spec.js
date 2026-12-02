@@ -211,7 +211,7 @@ test('tocar a Libo es tocar a Libo, y la moneda sigue a mano junto a su pata', a
     expect(bb.x + bb.width, 'Decorar y el armario quedan fuera de la moneda').toBeLessThanOrEqual(p.saldo.x + 0.5);
   }
   await shot('4-tu-piso');
-  await page.getByRole('button', { name: 'Al portal' }).click();
+  await page.getByRole('button', { name: 'Al edificio' }).click();
   await expect(portal.locator('.ed-facade')).toBeVisible({ timeout: 20000 });
 
   // 4 · El café, con Libo arriba

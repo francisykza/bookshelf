@@ -217,15 +217,15 @@ test('volver y el Atrás del móvil deshacen el camino de siempre (casino → ho
   // Con los botones de volver
   await irA(page, await abrirMapa(page), 'casino');
   const hotel = page.getByRole('dialog', { name: 'El Gran Hotel del Puerto' });
-  // Llegar por el mapa no es el modo «directo» de Libo: volver dice «A la calle», no «A tu piso»
-  await expect(hotel.getByRole('button', { name: 'A la calle', exact: true })).toBeVisible();
+  // Llegar por el mapa no es el modo «directo» de Libo: volver dice «Al Gran Hotel», no «A tu piso»
+  await expect(hotel.getByRole('button', { name: 'Al Gran Hotel', exact: true })).toBeVisible();
   await shot(page, info, '10-casino-por-el-mapa');
-  await hotel.getByRole('button', { name: 'A la calle', exact: true }).click();
+  await hotel.getByRole('button', { name: 'Al Gran Hotel', exact: true }).click();
   await llegada(page, 'hotel');
   // Sin la limusina: directamente en la plaza
-  await expect(hotel.getByRole('button', { name: 'Al puerto', exact: true })).toBeVisible();
+  await expect(hotel.getByRole('button', { name: 'Al edificio', exact: true })).toBeVisible();
   await shot(page, info, '11-volver-plaza-del-hotel');
-  await hotel.getByRole('button', { name: 'Al puerto', exact: true }).click();
+  await hotel.getByRole('button', { name: 'Al edificio', exact: true }).click();
   await llegada(page, 'vecinos');
   await page.getByRole('dialog', { name: 'El edificio del puerto' }).getByRole('button', { name: 'A tu piso', exact: true }).click();
   await llegada(page, 'piso');

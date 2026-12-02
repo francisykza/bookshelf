@@ -46,7 +46,7 @@ for (const alto of [null, 640]) {
     const dentro = page.locator('.ed-visita3d');
     await expect(dentro.getByRole('button', { name: /Registrar/ })).toHaveCount(0);
     await expect(dentro.getByRole('button', { name: 'Decorar' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Al portal' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Al edificio' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Ver en isométrica' })).toHaveCount(0);
     const guardados = mock.db.pisos.find((p) => p.user_id === BEA.id).layout.items.length;
     expect(guardados).toBe(DE_BEA.length);
@@ -54,7 +54,7 @@ for (const alto of [null, 640]) {
     expect(c.inside).toEqual([]);
     // El asiento de quien lee no se ve (o el piso de Bea no tiene: sin sillón, `null`)
     expect(c.seatVisible).not.toBe(true);
-    await page.getByRole('button', { name: 'Al portal' }).click();
+    await page.getByRole('button', { name: 'Al edificio' }).click();
     await expect(page.getByRole('dialog', { name: 'El edificio del puerto' })).toBeVisible();
     void viewport;
   });

@@ -120,7 +120,7 @@ test('en tu piso: el buzón enseña regalos y firmas, y tus muebles sus «me gus
   // En tu piso no hay «Me gusta» que dar
   await expect(mine.getByRole('button', { name: /^Me gusta/ })).toHaveCount(0);
   // Al salir al portal, el buzón no vuelve a avisar de lo ya leído, ni se queda abierta la nota
-  await mine.getByRole('button', { name: 'Al portal' }).click();
+  await mine.getByRole('button', { name: 'Al edificio' }).click();
   await expect(panel.getByRole('button', { name: 'Tu buzón, ya leído' })).toBeVisible({ timeout: 15000 });
   await expect(panel.getByRole('region', { name: 'Tu buzón' })).toBeHidden();
   await expect(panel.locator('.ed-mailbox__letter')).toHaveCount(0);

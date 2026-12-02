@@ -114,15 +114,15 @@ test('el Gran Hotel en 3D: bajar de la limusina, tocar las plantas, el Directori
   await page.screenshot({ path: join(DIR, `5-hacia-la-puerta-${tag}.png`) });
   const room = hotel.getByRole('region', { name: 'El vestíbulo' });
   await expect(room).toBeVisible({ timeout: 8000 });
-  await hotel.getByRole('button', { name: 'A la calle' }).click();
+  await hotel.getByRole('button', { name: 'Al Gran Hotel' }).click();
   await expect(room).toHaveCount(0);
   await expect(hotel.locator('canvas.hotel-canvas')).toBeVisible();
   expect(await page.evaluate(() => window.__granHotel.mode)).toBe('3d');
   // Al volver no se repite la llegada
   await expect(hotel.locator('.gh-art')).not.toHaveClass(/is-walking/);
 
-  // «Al puerto»: al portal
-  await hotel.getByRole('button', { name: 'Al puerto' }).click();
+  // «Al edificio»: al portal
+  await hotel.getByRole('button', { name: 'Al edificio' }).click();
   await expect(page.getByRole('dialog', { name: 'El edificio del puerto' }).getByRole('button', { name: 'Coger la limusina al Gran Hotel' })).toBeVisible();
   expect(errors).toEqual([]);
 });
