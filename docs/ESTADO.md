@@ -7,7 +7,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 ## Estado actual
 
 - **1.190.0, Libo, «¿Cómo hago…?»** (SPEC §190; bloque 4 de `docs/qa/app-intuitiva.md` §8; Francisco, 2-12-2026, «Sí,
-  constrúyelo»; **aprobada** al ver las evidencias el 2-12-2026, «Si»; **sin commit ni publicar** todavía; sin migración): en «Lo de hoy», «¿Cómo hago…?» enseña en la
+  constrúyelo»; **aprobada** al ver las evidencias el 2-12-2026, «Si», y **publicada** ese día, «Si», commit `9d4238b` en la rama y en `main`; comprobado en libotown.es (sirve la 1.190.0); sin migración): en «Lo de hoy», «¿Cómo hago…?» enseña en la
   misma tarjeta ocho cosas con el dibujo del botón al que llevan; al elegir una, Libo te la señala en tu piso o te lleva y te la
   señala al llegar, con «La próxima vez: …» (`SenalLibo.jsx`). Evidencias en `qa-report/v1190-como-hago/`.
 
@@ -865,7 +865,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 2026-12-02 · 1.190.0, Libo, «¿Cómo hago…?» (Claude, sin commit)
+### 2026-12-02 · 1.190.0, Libo, «¿Cómo hago…?» (Claude, publicada)
 
 - Francisco vio la maqueta del bloque 4 (`qa-report/bloque4-propuesta/`, `docs/qa/app-intuitiva.md` §8) y dijo «Sí,
   constrúyelo». Hecho (SPEC §190): `src/features/libo/comoHago.js` (la lista), `senal.js` y `SenalLibo.jsx` (la señal, montada
@@ -880,7 +880,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   medir cada poco; registrarla como diálogo del sistema (`modales`) escondía los letreros del mundo (y el telefonillo), por eso
   `PanelShell` mira `.libo-senal`. En las e2e, Atrás justo al cerrar la señal se come la entrada que se está retirando: las
   pruebas esperan 400 ms, como una persona.
-- Francisco vio las evidencias (`lamina-1190-*.png` y los dos vídeos) y la aprobó: «Si». **Pendiente**: commit y publicar, cuando lo diga. Sin verificar en móviles reales.
+- Francisco vio las evidencias (`lamina-1190-*.png` y los dos vídeos) y la aprobó: «Si». Publicada el 2-12-2026 con otro «Si»: commit `9d4238b` en la rama y en `main` (avanzado sin forzar); libotown.es sirve la 1.190.0 y la dirección de antes sigue con su 308. Sin verificar en móviles reales. Sigue el bloque 5 (el edificio, legible), con maqueta.
 
 ### 2026-12-02 · Bloque 4 de «La app, más intuitiva»: la maqueta (Claude, sin commit)
 
