@@ -137,6 +137,11 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     sin que Francisco lo pida.
     El 2-12-2026, también a petición suya, dos piezas de miniatura (para probar la 1.192): +180 Plumas y dos veces
     `piso_miniatura_avanzar`, a mano en el SQL Editor; pasó de 1 a 3 piezas. Igual de puntual.
+  - **Compensación a Patri** (Francisco, 3-12-2026: «no es mi pareja la que tiene error el alias de la persona es PATRI creo
+    [...] para que cuando puedas le des 200 monedas y alguna pieza de miniatura»): por lo que le pasó al pagar en el almacén,
+    +200 Libocoins y dos piezas de miniatura (+180 Plumas y dos veces `piso_miniatura_avanzar`), una sola vez, con un script
+    fuera del repositorio que Francisco pega en el SQL Editor (el correo nunca va a git). Excepción puntual: no se repite ni se
+    amplía sin que lo pida.
   - **Vista «dentro de la habitación» por defecto** (1-11-2026):
     - el piso, a pantalla completa, con la balda (o los sellos) abajo;
     - se puede cambiar a la vista de ficha y queda recordado en el dispositivo.
@@ -217,8 +222,8 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     «Pendiente» de `docs/ESTADO.md`): 1) **«las animaciones de hacer todo con la caja siguen sin verse»** (en el móvil de su
     pareja): investigarlo y arreglarlo; 2) **una miniatura mucho más grande que las demás, inspirada en «El viaje de Chihiro»**
     (como siempre, solo el género y el ambiente: nunca personajes, nombres, logotipos ni decorados reconocibles; enseñarla en
-    dibujo antes de partirla en piezas); 3) **el pago del almacén**: a su pareja «le han quitado dinero, hubo un fallo en el
-    cálculo»; revisar la cuenta (precio, ofertas, albarán, tope del 60 %) y, si no hay error y fue un despiste, hacer la caja
+    dibujo antes de partirla en piezas); 3) **el pago del almacén**: a una lectora («no es mi pareja», era Patri) «le han quitado dinero,
+    hubo un fallo en el cálculo»; revisar la cuenta (precio, ofertas, albarán, tope del 60 %) y, si no hay error y fue un despiste, hacer la caja
     del almacén **más intuitiva y ligera** para evitarlos; 4) **la Lonja**: quitarla o dejarla apuntada para pasarla al 3D más
     adelante (proponerle cuál antes de quitar nada; sin borrar datos).
     **Tras ver la 1.174** (Francisco, 29-11-2026, «para cuando esté hecho todo lo que te pedí»; como las misiones esperan a sus

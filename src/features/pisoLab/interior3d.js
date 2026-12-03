@@ -2296,7 +2296,8 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   // 1.193 · La caja tiene dos aspectos (caja3d.js): `carton` (miniaturas y pedidos) y `regalo`; al cambiar, se monta otra
   function cajaLista(tema) {
     if (destroyed) return null;
-    if (caja && tema && caja.tema !== tema) {
+    // 1.193.2 · Nunca la que está abierta: se cambia al cerrarse (si no, desaparecía a mitad y la cámara miraba al hueco)
+    if (caja && tema && caja.tema !== tema && !caja.abierta()) {
       const tocar = cajaTocada;
       caja.destroy();
       caja = null;

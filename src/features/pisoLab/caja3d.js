@@ -798,12 +798,12 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
   // ── En el suelo: dos golpecitos de vez en cuando, como si algo se moviera dentro ──
   function saltar() {
     clearTimeout(saltoTimer);
-    if (!mostrada || reduced() || (st && st.etapa !== 'cerrada')) return;
+    if (!mostrada || reduced() || (st && (st.etapa !== 'cerrada' || st.abriendo))) return;
     saltoTimer = setTimeout(() => {
       const t0 = performance.now();
       const paso1 = (now) => {
         const t = (now - t0) / 420;
-        if (!mostrada || (st && st.etapa !== 'cerrada')) return;
+        if (!mostrada || (st && (st.etapa !== 'cerrada' || st.abriendo))) return;
         const golpe = t < 0.5 ? Math.sin((t / 0.5) * Math.PI) : t < 1 ? Math.sin(((t - 0.5) / 0.5) * Math.PI) * 0.6 : 0;
         raiz.position.y = golpe * 0.025;
         raiz.rotation.z = golpe * 0.04;
@@ -827,14 +827,18 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
     /** En el suelo (cerrada) o fuera. */
     mostrar(on) {
       mostrada = Boolean(on);
-      if (st?.etapa === 'cerrada') raiz.visible = mostrada;
+      // 1.193.2 · La que se está abriendo no se esconde: mientras la cámara baja sigue «cerrada», y un «fuera del suelo» de la
+      // escena en ese momento la dejaba invisible con la cámara mirando al hueco (la captura de Francisco del 3-12-2026)
+      if (st?.etapa === 'cerrada' && !st.abriendo) raiz.visible = mostrada;
       invalidate();
       saltar();
     },
     visible: () => raiz.visible,
+    /** 1.193.2 · Abierta (o abriéndose): entonces no se cambia por otra caja ni se esconde. */
+    abierta: () => Boolean(st && (st.abriendo || st.etapa !== 'cerrada')),
     /** Lo de tocar: si el rayo da en la caja, a qué distancia. */
     distancia(ray) {
-      if (!raiz.visible || st?.etapa !== 'cerrada') return null;
+      if (!raiz.visible || st?.etapa !== 'cerrada' || st.abriendo) return null;
       const hits = ray.intersectObject(cuerpo, true);
       const tapa = ray.intersectObjects([atras, delante], true);
       const d = Math.min(hits[0]?.distance ?? Infinity, tapa[0]?.distance ?? Infinity);
@@ -856,6 +860,7 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
      */
     async abrir({ pieza: nueva, onEtapa, onSonido }) {
       reiniciar();
+      st.abriendo = true;
       alEtapa = onEtapa ?? (() => {});
       alSonido = onSonido ?? (() => {});
       raiz.visible = true;
@@ -873,6 +878,8 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
       await fly(vista, 900);
       // 1.192 · Lo que se interponga entre la cámara y la caja (y el paquete cuando sube) se aparta mientras la abres
       despejar(vista.pos, [[0, H * 0.5, 0], [-W / 2, H, 0], [W / 2, H, 0], [0, H, -D / 2], [0, H + 0.5, 0]].map(([x, y, z]) => enMundo(new Vector3(x, y, z))));
+      // Por si algo la hubiera escondido mientras bajaba la cámara
+      raiz.visible = true;
       st.etapa = 'cinta';
       ponerTodo();
       alEtapa('cinta');

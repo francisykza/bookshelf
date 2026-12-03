@@ -6,6 +6,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.193.2, la caja que desaparecía a mitad de abrirla** (SPEC §193.2; **aprobada y publicada** el 3-12-2026, «Sí, publicar»;
+  evidencias en `qa-report/caja-dos-paquetes/`): con la captura de su móvil («el problema de la caja continua»), reproducido:
+  si mientras baja la cámara la escena pedía esconder la caja o montar la de regalo, la que se abría desaparecía. Ahora la caja
+  abierta no se esconde ni se cambia hasta cerrarla.
 - **1.193.1, la caja se mueve también con «Reducir movimiento»** (SPEC §193.1; **aprobada y publicada** el 3-12-2026, «Sí, publicar»;
   evidencias en `qa-report/caja-movimiento-reducido-arreglo/`): lo que responde a tu dedo (cúter, solapas, viruta, paquete
   y pieza que sale) se anima siempre; la cámara sigue cortando y lo que se mueve solo, quieto. `?diag` dice si el teléfono pide
@@ -573,8 +577,15 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
      móviles (`libotown.es/?diag` dice si el ajuste está activado); si no lo está, hace falta saber qué ven exactamente.
   2. Una miniatura **mucho más grande que las demás**, inspirada en «El viaje de Chihiro» (solo género y ambiente; nada
      reconocible). Enseñarla en dibujo antes de partirla en piezas; va a la cola con su migración.
-  3. El pago del almacén: a su pareja «le han quitado dinero, hubo un fallo en el cálculo». Revisar `almacenComprar` y la
+  3. El pago del almacén: a una lectora (Francisco: «no es mi pareja», el alias es Patri) «le han quitado dinero, hubo un fallo
+     en el cálculo». Revisar `almacenComprar` y la
      cuenta de la caja (ofertas, albarán, tope del 60 %, especiales al doble). Si no hay error, la caja, más intuitiva y ligera.
+     **Revisado (3-12-2026)**: no hay error en la cuenta (la caja y `piso_almacen_comprar` calculan igual y el servidor no cobra si
+     su total no coincide con el enseñado; 32 pruebas en verde). Despistes posibles: el carrito se recuerda entre visitas y días
+     (y por dispositivo, no por cuenta); una oferta que acaba no avisa en el carrito; «Hasta −10 %» junto al total sin estar
+     ganado; cada línea de la caja da el total de la línea. Propuesta: maqueta de una caja más ligera (sin hacer). Para Patri,
+     dos scripts fuera del repositorio (sus compras, solo lectura; y la compensación de +200 Libocoins y dos piezas, que pidió
+     Francisco), a la espera de que él los pegue en el SQL Editor.
   4. La Lonja: quitarla o dejarla apuntada para pasarla al 3D después; proponerle antes de quitar nada.
 
 - **Traspaso a la otra cuenta (30-11-2026, tras publicar la 1.179.0).** Francisco: «prepara lo que quede pendiente para que siga
@@ -905,6 +916,17 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-03 · 1.193.2, la caja que desaparecía a mitad de abrirla (Claude, publicada)
+
+- Francisco mandó una captura de su móvil: la hoja de la caja abierta («2 paquetes», «Desliza el cúter por la cinta») y la
+  cámara mirando el suelo, sin caja ni «!». Reproducido con una prueba temporal (`e2e-community/tmp-caja-dos.spec.js`, ya borrada):
+  `mostrar(false)` o `mostrar(…, 'regalo')` mientras baja la cámara esconden o desmontan la caja abierta. Arreglado en `caja3d.js`
+  (`abriendo`, `abierta()`) e `interior3d.js` (`cajaLista`). SPEC §193.2. Lo que lo disparó en su móvil no está identificado.
+- Comprobado: 47 e2e en verde (la temporal, `v1172-caja`, `v1192-expositores`, `v1193-caja-pedido-regalo`, `v1166-regalos`) y build.
+- Almacén (encargo 3): revisado, sin error en la cuenta; despistes y propuesta en «Pendiente». La del cobro era Patri, no su
+  pareja. Compensación pedida por Francisco (+200 Libocoins y dos piezas): script fuera del repositorio, sin aplicar.
+- Aprobada y publicada («Sí, publicar», 3-12-2026).
 
 ### 2026-12-03 · 1.193.1, la caja se mueve también con «Reducir movimiento» (Claude, publicada)
 

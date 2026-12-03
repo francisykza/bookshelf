@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.193.1 · 2026-12-03 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.193.2 · 2026-12-03 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -10376,3 +10376,22 @@ sus dos teléfonos lo tengan activado: la ficha `?diag` lo dice ahora («Reducir
   Chromium y a 390 en WebKit; con una foto a 150 ms de una pasada por la viruta, en pleno vuelo); `v1172-caja`,
   `v1192-expositores` y `v1193-caja-pedido-regalo` en verde (26). Evidencias en `qa-report/caja-movimiento-reducido-arreglo/`.
   Sin probar en móviles reales.
+
+### 193.2 La caja que desaparecía a mitad de abrirla (1.193.2)
+
+Francisco, 3-12-2026, con una captura de su móvil: «el problema de la caja continua». La hoja decía «Del taller de Olmo · 2
+paquetes · Desliza el cúter por la cinta», la cámara miraba el suelo junto a la pared y no había caja ni «!». Reproducido en
+emulación: si mientras la cámara baja la escena recibe «la caja, fuera del suelo» o «la siguiente es de regalo» (la cola de
+`CajaMiniatura` cambia de primera), la caja que se estaba abriendo se escondía o se desmontaba para montar la del otro aspecto.
+La cámara se quedaba mirando el hueco y los gestos iban a una caja nueva y cerrada. Con el código de la 1.193.1 sale exactamente
+la captura de Francisco (`qa-report/caja-dos-paquetes/antes/`).
+
+- **La que se está abriendo no se toca** (`caja3d.js`): desde `abrir` hasta cerrarla o acabar, `mostrar(false)` no la esconde,
+  no se puede volver a tocar como si estuviera cerrada y no salta sola; al llegar la cámara, se asegura que se ve.
+- **No se cambia de aspecto a mitad** (`cajaLista` en `interior3d.js`): si se pide la de regalo con la de cartón abierta (o al
+  revés), se cambia al cerrarse (`caja.abierta()`).
+- Comprobación: prueba temporal con dos paquetes de la librería, abiertos uno detrás de otro, y con las dos interferencias a
+  propósito mientras baja la cámara (caja y «!» a la vista; con el código de antes, sin caja), a 360 y 390 en Chromium y a 390 en
+  WebKit; `v1172-caja`, `v1192-expositores`, `v1193-caja-pedido-regalo` y `v1166-regalos` en verde (47 en total). Evidencias en
+  `qa-report/caja-dos-paquetes/`. Sin probar en móviles reales: lo que lanzó el cambio en su móvil no está identificado (puede
+  ser que la lista de paquetes se rehiciera al llegar el inventario del servidor), pero, sea cual sea, ya no deja la caja a medias.
