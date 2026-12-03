@@ -1175,6 +1175,22 @@
   text-align: left;
   transform: rotate(-1.2deg);
 }
+/* 1.193 · El de un regalo: papel verde de lunares, sin matasellos ni cordel; la marca dice de quién */
+.libo-albaran[data-sin-sello] {
+  padding-left: 12px;
+  border-color: var(--accent-forest);
+  background:
+    radial-gradient(circle at 3px 3px, color-mix(in srgb, var(--accent-forest) 35%, transparent) 0 1.5px, transparent 2px) 0 0 / 12px 12px,
+    var(--bg-cream);
+}
+.libo-albaran[data-sin-sello]::before,
+.libo-albaran[data-sin-sello]::after {
+  display: none;
+}
+.libo-albaran[data-sin-sello] .libo-albaran__fragil {
+  border-color: var(--accent-amber);
+  color: var(--tono-oro);
+}
 /* El cordel que lo ata, de arriba abajo por la columna del sello (nunca por encima del texto), con su nudo */
 .libo-albaran::before {
   content: '';

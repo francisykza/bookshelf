@@ -2250,6 +2250,8 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   let caja = null;
   // 1.192 · La pieza de la caja abierta ({ id, antes }), por si cambia de expositor
   let cajaAbierta = null;
+  // 1.193 · Lo que pasa al tocarla, que se queda aunque se monte otra caja con otro aspecto
+  let cajaTocada = null;
   /**
    * Un hueco libre en el suelo junto a la puerta, sin pisar muebles ni el regalo de una visita: pegada a la pared a un lado de
    * la puerta o, si la pared está llena, delante de la puerta, un poco hacia dentro. { x, z, ang } (Three).
@@ -2291,11 +2293,20 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     const [x, f] = [...opciones, ...rejilla].find((p) => libre(p) && seVe(p)) ?? [...opciones, ...rejilla].find(libre) ?? [door.a + 1, 1];
     return door.pared === 'fondo' ? { x, z: f, ang: 0 } : { x: f, z: x, ang: Math.PI / 2 };
   }
-  function cajaLista() {
-    if (caja || destroyed) return caja;
+  // 1.193 · La caja tiene dos aspectos (caja3d.js): `carton` (miniaturas y pedidos) y `regalo`; al cambiar, se monta otra
+  function cajaLista(tema) {
+    if (destroyed) return null;
+    if (caja && tema && caja.tema !== tema) {
+      const tocar = cajaTocada;
+      caja.destroy();
+      caja = null;
+      cajaTocada = tocar;
+    }
+    if (caja) return caja;
     const sitio = sitioDeLaCaja();
     if (!sitio) return null;
-    caja = crearCaja({ scene, camera, container, sitio, geometryOf, mats: [skinMat, glow], tinted, own, fly, aim, invalidate, reduced, home, despejar, aclarar: showVeiled });
+    caja = crearCaja({ scene, camera, container, sitio, geometryOf, mats: [skinMat, glow], tinted, own, fly, aim, invalidate, reduced, home, despejar, aclarar: showVeiled, tema: tema ?? 'carton' });
+    if (cajaTocada) caja.alTocar(cajaTocada);
     // Con el tinte de la hora, como los muebles
     applyLight();
     return caja;
@@ -2305,7 +2316,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
    * (`destino.donde === 'sitio'`, con su giro y su tono) o en la balda de su expositor. Con su centro, la escala para enseñarla
    * encima de la caja y, si tiene sitio, dónde acaba en el mundo y desde dónde lo mira la cámara.
    */
-  function piezaDeLaCaja(id, antes, destino) {
+  function piezaDeLaCaja(id, antes, destino, ladoMax = 0.4) {
     const cat = catalogItem(id);
     if (!cat) return null;
     const item = destino ? room.items.find((i) => i.uid === destino.uid) : null;
@@ -2327,7 +2338,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     geometry.computeBoundingBox();
     const centro = geometry.boundingBox.getCenter(new Vector3());
     const tam = geometry.boundingBox.getSize(new Vector3());
-    const lado = 0.4 / Math.max(0.05, tam.x, tam.y, tam.z);
+    const lado = ladoMax / Math.max(0.05, tam.x, tam.y, tam.z);
     let final = null;
     if (pos) {
       const target = pos.clone().add(centro);
@@ -2716,22 +2727,31 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     },
     alejar: () => fly(null, 800),
     /**
-     * 1.172 · La caja de cartón en 3D (caja3d.js), para CajaMiniatura.jsx. `mostrar(on)`: en el suelo junto a la puerta;
+     * 1.172 · La caja de cartón en 3D (caja3d.js), para CajaMiniatura.jsx. `mostrar(on, tema)`: en el suelo junto a la puerta, de cartón o de regalo (1.193);
      * `alTocar(fn)`; `ancla()`: dónde poner su etiqueta; `abrir({ id, antes, destino }, { onEtapa, onSonido })`: la cámara baja
      * y se abre a mano (`gesto(tipo, x, y)` en px del contenedor, `auto()` con un toque o Intro, `aviso()` para la «!»);
      * `colocar()`: la pieza vuela a su sitio; `terminar()` y `cerrar()` devuelven la cámara al sillón.
      */
     caja: {
-      mostrar: (on) => cajaLista()?.mostrar(on),
-      alTocar: (fn) => cajaLista()?.alTocar(fn),
+      mostrar: (on, tema) => cajaLista(tema)?.mostrar(on),
+      alTocar: (fn) => {
+        cajaTocada = fn;
+        cajaLista()?.alTocar(fn);
+      },
       ancla: () => cajaLista()?.ancla() ?? null,
       visible: () => Boolean(caja?.visible()),
-      abrir: ({ id, antes, destino }, eventos = {}) => {
-        cajaAbierta = { id, antes };
-        return cajaLista()?.abrir({ pieza: piezaDeLaCaja(id, antes, destino), ...eventos });
+      tema: () => caja?.tema ?? null,
+      abrir: ({ id, antes, destino, tema, lado }, eventos = {}) => {
+        cajaAbierta = { id, antes, lado };
+        return cajaLista(tema)?.abrir({ pieza: piezaDeLaCaja(id, antes, destino, lado), ...eventos });
+      },
+      /** 1.193 · El siguiente mueble de un pedido: sale del mismo paquete, en lugar del que se ha ido a la balda. */
+      mostrarPieza: (id) => {
+        cajaAbierta = { ...cajaAbierta, id, antes: null };
+        caja?.cambiarPieza(piezaDeLaCaja(id, null, null, cajaAbierta.lado));
       },
       /** 1.192 · Otro expositor elegido en la hoja: la pieza que flota pasa a tener la forma y el sitio de ese. */
-      destino: (destino) => cajaAbierta && caja?.cambiarPieza(piezaDeLaCaja(cajaAbierta.id, cajaAbierta.antes, destino)),
+      destino: (destino) => cajaAbierta && caja?.cambiarPieza(piezaDeLaCaja(cajaAbierta.id, cajaAbierta.antes, destino, cajaAbierta.lado)),
       gesto: (tipo, x, y) => caja?.gesto(tipo, x, y),
       auto: () => caja?.auto(),
       aviso: () => caja?.aviso() ?? null,

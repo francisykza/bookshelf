@@ -299,7 +299,7 @@ export function Caja({
   if (fase === 'hecha' && recibo) {
     return (
       <div className="alm-caja">
-        <p className="alm-caja__cajero">—¡Hecho! Ya lo tienes todo en tu inventario. Lo colocas desde «Decorar», en tu piso.</p>
+        <p className="alm-caja__cajero">—¡Hecho! Ya es tuyo. Te lo llevamos a tu piso en una caja: te espera junto a la puerta.</p>
         <p className="alm-caja__pagado" aria-hidden="true">
           Pagado
         </p>

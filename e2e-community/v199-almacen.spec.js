@@ -108,11 +108,13 @@ test('recorrido: mirar, añadir, cambiar, quitar, pagar y tenerlo en casa', asyn
   await expect(pagar).toBeEnabled();
   const precio = Number((await pagar.textContent()).match(/(\d+) Libocoins/)[1]);
   await pagar.click();
-  await expect(alm.locator('.alm-caja')).toContainText('Ya lo tienes todo en tu inventario');
+  await expect(alm.locator('.alm-caja')).toContainText('Te lo llevamos a tu piso');
   await settled(page);
   await shot(page, info, '11-pagado');
   expect(mock.db.piso_cuentas[ANA.id].tickets).toBe(100 - precio);
   expect(mock.db.piso_inventario[ANA.id].sillon).toBe(2);
+  // 1.193 · El pedido te espera en su caja junto a la puerta de tu piso
+  await expect.poll(() => page.evaluate((u) => JSON.parse(localStorage.getItem(`bookshelf:pedidos-almacen:${u}`) ?? '[]').map((p) => p.articulos), ANA.id)).toEqual([[{ id: 'sillon', n: 1 }]]);
   await alm.getByRole('button', { name: 'Seguir mirando' }).click();
   await expect(alm.getByRole('button', { name: 'Carrito: 0 artículos' })).toBeVisible();
   await ficha(alm, 'Sillón');
@@ -138,7 +140,7 @@ test('sin saldo no se puede pagar; el doble toque cobra una vez', async ({ page 
   await expect(pagar).toBeEnabled();
   const precio = Number((await pagar.textContent()).match(/(\d+) Libocoins/)[1]);
   await pagar.dblclick();
-  await expect(alm.locator('.alm-caja')).toContainText('Ya lo tienes todo');
+  await expect(alm.locator('.alm-caja')).toContainText('Te lo llevamos a tu piso');
   expect(mock.db.almacen.cobros).toBe(1);
   expect(mock.db.piso_cuentas[ANA.id].tickets).toBe(1000 - precio);
 });
@@ -166,7 +168,7 @@ test('fallo de red: el carrito se queda y el reintento no cobra dos veces', asyn
   await expect(alm.getByRole('button', { name: 'Carrito: 1 artículo' })).toBeVisible();
   await shot(page, info, '13-fallo-red');
   await pagar.click();
-  await expect(alm.locator('.alm-caja')).toContainText('Ya lo tienes todo');
+  await expect(alm.locator('.alm-caja')).toContainText('Te lo llevamos a tu piso');
   expect(mock.db.almacen.cobros).toBe(1);
   expect(mock.db.piso_cuentas[ANA.id].tickets).toBe(1000 - precio);
   expect(mock.db.piso_inventario[ANA.id].mesa).toBe(1);
@@ -228,7 +230,7 @@ test('el albarán: uno al día, recargar no lo repone y su descuento va en una c
   const pagar = otra.getByRole('button', { name: `Confirmar compra · ${total} Libocoins` });
   await expect(pagar).toBeEnabled();
   await pagar.click();
-  await expect(otra.locator('.alm-caja')).toContainText('Ya lo tienes todo');
+  await expect(otra.locator('.alm-caja')).toContainText('Te lo llevamos a tu piso');
   expect(mock.db.piso_cuentas[ANA.id].tickets).toBe(1000 - total);
   expect(dia.usado).toBe(true);
   await otra.getByRole('button', { name: 'Seguir mirando' }).click();
@@ -272,7 +274,7 @@ test('ofertas: se ven en el directorio, la ficha, la etiqueta y la caja, y se co
   await settled(page);
   await shot(page, info, '22-oferta-caja');
   await pagar.click();
-  await expect(alm.locator('.alm-caja')).toContainText('Ya lo tienes todo');
+  await expect(alm.locator('.alm-caja')).toContainText('Te lo llevamos a tu piso');
   await expect(alm.locator('.alm-caja')).toContainText('ahorras 8 Libocoins');
   expect(mock.db.piso_cuentas[ANA.id].tickets).toBe(968);
   await shot(page, info, '23-oferta-recibo');
@@ -319,7 +321,7 @@ test('visita con un amigo: os veis, «Mira esto», carritos y compras de cada un
   const pagar = a.getByRole('button', { name: /Confirmar compra/ });
   const precio = Number((await pagar.textContent()).match(/(\d+) Libocoins/)[1]);
   await pagar.click();
-  await expect(a.locator('.alm-caja')).toContainText('Ya lo tienes todo');
+  await expect(a.locator('.alm-caja')).toContainText('Te lo llevamos a tu piso');
   expect(mock.db.piso_cuentas[ANA.id].tickets).toBe(100 - precio);
   expect(mock.db.piso_cuentas[BEA.id].tickets).toBe(100);
   // Lo que viaja de uno a otro no lleva tickets ni carrito
@@ -434,7 +436,7 @@ test('vídeo: recorrido del almacén de principio a fin', async ({ browser }, in
   await expect(alm.locator('.alm-albaran')).toContainText(/de 3 sellados/, { timeout: 20000 });
   await pausa(1500);
   await alm.getByRole('button', { name: /Confirmar compra/ }).click();
-  await expect(alm.locator('.alm-caja')).toContainText('Ya lo tienes todo');
+  await expect(alm.locator('.alm-caja')).toContainText('Te lo llevamos a tu piso');
   await pausa(2200);
   await alm.getByRole('button', { name: 'Seguir mirando' }).click();
   await pausa(600);

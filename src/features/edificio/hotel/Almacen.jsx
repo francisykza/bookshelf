@@ -16,7 +16,8 @@ import { renderThumb } from '../render';
 import { comoEscaparate, esVitrina } from '../vitrinaMiniaturas';
 import { ReaderAvatar } from '../../../components/avatars/ReaderAvatar';
 import { todayKey } from '../dailyMissions';
-import { almacenAmigos, almacenComprar, almacenRopaComprar, almacenEmpezar, almacenInvitar, almacenPulso, almacenSalir, almacenSellar, almacenUnirse, loadAlmacen, loadArmario, loadInventario, loadMiPersonaje, savePersonaje } from '../service';
+import { almacenAmigos, almacenComprar, almacenRopaComprar, almacenEmpezar, almacenInvitar, almacenPulso, almacenSalir, almacenSellar, almacenUnirse, loadAlmacen, loadArmario, loadInventario, loadMiPersonaje, miUid, savePersonaje } from '../service';
+import { llegaPedido } from '../pedidosAlmacen';
 import { Caja, SellaAlbaran } from './AlmacenCaja';
 import { ALBARAN, duracion } from './albaran';
 import { ARTICULOS, BAJO, DE_PASO, EXPOSITORES, SECCIONES, medidasDe, nombreTono, onNet, plantaDe } from './almacenLayout';
@@ -770,6 +771,12 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
     try {
       const r = await almacenComprar(pendiente.clave, articulos, total, conDescuento);
       guardar(COMPRA_KEY, null);
+      // 1.193 · Ya es tuyo; te lo llevan a tu piso en una caja de cartón, junto a la puerta (pedidosAlmacen.js)
+      const clavePedido = pendiente.clave;
+      miUid().then(
+        (uid) => llegaPedido(uid, clavePedido, articulos),
+        () => {},
+      );
       setRecibo({ lineas, subtotal: r.subtotal, ahorro: r.ahorro ?? 0, pct: r.pct, descuento: r.descuento, total: r.total, tickets: r.inventario?.tickets ?? null });
       setCarrito([]);
       setInventario(r.inventario);

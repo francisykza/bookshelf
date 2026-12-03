@@ -61,7 +61,7 @@ test('la colección de superhéroes: en el directorio, su ficha (va andando al p
   await expect(pagar).toBeEnabled();
   await expect(pagar).toContainText('80 Libocoins');
   await pagar.click();
-  await expect(alm.locator('.alm-caja')).toContainText('Ya lo tienes todo en tu inventario');
+  await expect(alm.locator('.alm-caja')).toContainText('Te lo llevamos a tu piso');
   expect(mock.db.piso_cuentas[ANA].tickets).toBe(20);
   expect(mock.db.piso_inventario[ANA]['sillon-capa']).toBe(1);
   expect(errors).toEqual([]);
@@ -143,7 +143,7 @@ test('vídeo: de la entrada a las habitaciones, el rincón de superhéroes y la 
   await settled(page);
   await pausa(900);
   await alm.getByRole('button', { name: /Confirmar compra/ }).click();
-  await expect(alm.locator('.alm-caja')).toContainText('Ya lo tienes todo');
+  await expect(alm.locator('.alm-caja')).toContainText('Te lo llevamos a tu piso');
   await pausa(2500);
   const video = page.video();
   await context.close();

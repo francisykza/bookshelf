@@ -10,6 +10,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { starterRoom } from '../src/features/edificio/demo.js';
 import { createMockSupabase } from './mockSupabase';
+import { abrirLaCaja, luegoAlAnuncio } from './cajaMiniatura';
 import { SALA } from './v190-apoyo';
 
 const ANA = { id: '11111111-1111-4111-8111-111111111111', email: 'ana@ejemplo.test' };
@@ -161,15 +162,16 @@ test('el regalo lleva a tu piso, donde está envuelto; al abrirlo, el aviso se v
   await tarjeta(page).getByRole('button', { name: /Ver los/ }).click();
   // Ir al piso es salir del ordenador (como «Salir»): la caja espera junto a tu puerta
   await app(page).getByRole('button', { name: /^Abrirlo en tu piso/ }).click();
+  await luegoAlAnuncio(page, 20000);
   const caja = page.getByRole('button', { name: 'Abrir el regalo de Bruno' });
   await expect(caja).toBeVisible({ timeout: 20000 });
   await expect(page.getByRole('heading', { name: 'Mi escritorio' })).toHaveCount(0);
   await page.waitForTimeout(900);
   // Aquí la puerta queda fuera de la vista y la caja espera en el borde: entera, con su etiqueta, y lejos de Libo
   const choque = await page.evaluate(() => {
-    const caja = document.querySelector('.regalo-env__caja');
+    const caja = document.querySelector('.caja-mini__suelo');
     const r = caja.getBoundingClientRect();
-    const e = caja.querySelector('.regalo-env__etiqueta').getBoundingClientRect();
+    const e = caja.querySelector('.caja-mini__etiqueta').getBoundingClientRect();
     const libo = document.querySelector('.libo-rincon')?.getBoundingClientRect();
     const corta = (a, z) => z && a.left < z.right && a.right > z.left && a.top < z.bottom && a.bottom > z.top;
     return { libo: corta(r, libo) || corta(e, libo), fuera: e.left < 2 || e.right > innerWidth - 2 };
@@ -178,6 +180,7 @@ test('el regalo lleva a tu piso, donde está envuelto; al abrirlo, el aviso se v
   await shot(page, info, '4-el-regalo-en-tu-piso');
   await caja.click();
   const nota = page.getByRole('dialog', { name: 'Un regalo de Bruno' });
+  await abrirLaCaja(page, { mesa: nota, gestos: false });
   await expect(nota.getByRole('heading', { name: 'Puf' })).toBeVisible({ timeout: 8000 });
   await nota.getByRole('button', { name: 'Gracias' }).click();
   expect(s.mock.db.piso_regalos[0].abierto).toBeTruthy();

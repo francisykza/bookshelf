@@ -307,6 +307,13 @@ const normalizeArmario = (d) => ({
   inventario: d?.inventario ? inventario(d.inventario) : null,
 });
 
+/** 1.193 · Mi id de usuario (para lo que se recuerda por cuenta en este dispositivo, como los pedidos del almacén), o null. */
+export async function miUid() {
+  const sb = await client();
+  const { data } = await sb.auth.getSession();
+  return data.session?.user?.id ?? null;
+}
+
 /**
  * 1.102 · Quién soy y cómo voy, para el probador del almacén: { uid, personaje }. El personaje, el del servidor; sin él
  * (o sin la migración de la 1.69), el del dispositivo; y si no, el de serie.

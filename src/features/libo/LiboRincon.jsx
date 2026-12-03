@@ -61,19 +61,22 @@ function Partes({ partes }) {
 
 /**
  * 1.172 · El albarán del paquete de una pieza de miniatura (Francisco: el aviso de Libo «se ve muy plano y sin alma»): un
- * papel de estraza con su cordel, el matasellos con la moneda de Olmo, «Frágil» y lo que trae.
+ * papel de estraza con su cordel, el matasellos con la moneda de Olmo, «Frágil» y lo que trae. 1.193 · También el de un pedido del
+ * almacén (`de`, el matasellos con un Libocoin) y el de un regalo (`titulo` «Regalo», `marca` de quién, sin matasellos).
  */
-function Albaran({ trae }) {
+function Albaran({ trae, de = 'el taller de Olmo', sello = '/assets/libo/plumas-48.webp', titulo = 'Paquete', marca = 'Frágil' }) {
   return (
-    <div className="libo-albaran">
-      <span className="libo-albaran__sello" aria-hidden="true">
-        <img src="/assets/libo/plumas-48.webp" alt="" width={30} height={30} />
-      </span>
+    <div className="libo-albaran" data-sin-sello={sello ? undefined : 'si'}>
+      {sello && (
+        <span className="libo-albaran__sello" aria-hidden="true">
+          <img src={sello} alt="" width={30} height={30} />
+        </span>
+      )}
       <p className="libo-albaran__titulo">
-        Paquete <span className="libo-albaran__fragil">Frágil</span>
+        {titulo} {marca && <span className="libo-albaran__fragil">{marca}</span>}
       </p>
       <p className="libo-albaran__linea">
-        <span>De</span> el taller de Olmo
+        <span>De</span> {de}
       </p>
       <p className="libo-albaran__linea">
         <span>Trae</span> {trae}

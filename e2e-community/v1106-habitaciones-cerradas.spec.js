@@ -81,7 +81,7 @@ test('lo de la habitación especial: al doble, sin oferta y fuera del albarán',
   await cuenta.scrollIntoViewIfNeeded();
   await shot(page, info, '85-caja-sin-rebaja');
   await pagar.click();
-  await expect(caja).toContainText('Ya lo tienes todo en tu inventario');
+  await expect(caja).toContainText('Te lo llevamos a tu piso');
   expect(mock.db.piso_cuentas[ANA.id].tickets).toBe(91);
   expect(mock.db.piso_inventario[ANA.id]['sillon-capa']).toBe(1);
   expect(mock.db.piso_inventario[ANA.id].mesa).toBe(2);
@@ -142,7 +142,7 @@ test('vídeo: el pasillo 4 hasta las cerradas y la compra sin rebaja', async ({ 
   await alm.locator('.alm-ticket--cuenta').scrollIntoViewIfNeeded();
   await pausa(2200);
   await alm.getByRole('button', { name: /Confirmar compra/ }).click();
-  await expect(alm.locator('.alm-caja')).toContainText('Ya lo tienes todo');
+  await expect(alm.locator('.alm-caja')).toContainText('Te lo llevamos a tu piso');
   await pausa(2500);
   const video = page.video();
   await context.close();

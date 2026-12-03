@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.192.0 · 2026-12-02 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.193.0 · 2026-12-03 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -10321,3 +10321,39 @@ una en uno». **Migración nueva**: `supabase/migrations/20270109120000_exposito
   lleva `data-escape-local` para que el panel del piso no se lo quede. Evidencias en `qa-report/v1192-expositores/` y
   `qa-report/caja-propuesta/`. `cafe-libreria.rls.test.js` (el reparto del café, 1.139) falla y no toca nada de esto: el café
   ya devuelve `pilar` y la prueba no lo espera; sin relación. Sin probar en móviles reales.
+
+## 193. La caja, también para lo comprado y lo regalado (1.193.0)
+
+A Francisco le gustó mucho la caja de las miniaturas («tanto como se ve, como el tintineo de que hay algo hasta todo el proceso
+de después de abrirlo. Donde más podríamos introducir eso»). Eligió «Almacén y regalo» y aprobó la maqueta de
+`qa-report/caja-mas-propuesta/` («Sí, las dos», 2-12-2026). Sin migración ni cambios en el servidor.
+
+- **Una caja, dos aspectos** (`caja3d.js`, `crearCaja({ …, tema })`): `carton`, la de siempre (miniaturas y pedidos), y `regalo`,
+  envuelta en papel verde de lunares (`frenteTextura('regalo')`, sin etiqueta ni «frágil») con una cinta dorada en cruz y su lazo.
+  En el regalo no hay cúter: el dedo tira de la cinta, que se va soltando por donde pasa; al pasar el lazo por el centro cae la
+  cinta de la cruz y, suelta, el lazo queda en el suelo junto a la caja. Las solapas son el papel que se rasga y dentro, en vez de
+  viruta, tiras de papel de seda de colores. Mismos gestos, mismos sonidos y la misma «!». `interior3d.js` monta la caja del
+  aspecto que toca (`caja.mostrar(on, tema)`, `caja.abrir({ …, tema, lado })`) y la cambia si el siguiente paquete es de otro.
+- **Una cola de paquetes** (`CajaMiniatura.jsx`): junto a la puerta esperan, por este orden, las piezas de miniatura, los regalos
+  y los pedidos; la etiqueta del suelo dice cuál es («Un paquete», «Un regalo», «Tu pedido» o «N paquetes»). Los pedidos y los
+  regalos se abren con `AbrirPaquete`: el mismo 3D y los mismos gestos, con los pasos en sus palabras («Tira de la cinta: desliza
+  el dedo por ella», «Rasga el papel: abre las dos solapas», «Aparta el papel de seda con el dedo», «Saca el regalo: tira hacia
+  arriba»). Lo que sale es un mueble entero, más pequeño que una pieza (`LADO_MUEBLE`).
+- **El pedido del almacén llega en su caja** (`src/features/edificio/pedidosAlmacen.js`): al pagar, `Almacen.jsx` apunta el
+  pedido en el dispositivo (`bookshelf:pedidos-almacen:<usuario>`, con la clave de la compra, así que un reintento no da dos
+  cajas). Ya es tuyo al pagar, como siempre: la caja es solo cómo lo recibes, y un pedido sin abrir no estorba. El cajero dice
+  «—¡Hecho! Ya es tuyo. Te lo llevamos a tu piso en una caja: te espera junto a la puerta.» La ropa no va en caja. Al abrirla,
+  cada mueble sale con su hoja: «Tu pedido · 1 de 3», su nombre, «Ya es tuyo: colócalo ahora o déjalo en tu balda de Decorar.»,
+  **«Colocarlo ahora»** (a Decorar) y **«Siguiente»** (el siguiente sale del mismo paquete) o, con el último, **«A la balda»**.
+- **El regalo de un vecino, en 3D**: sustituye al dibujo plano de la 1.166 (`RegaloEnvuelto.jsx` y `regalo-envuelto.css`,
+  retirados; su caja de píxel sigue en la banda, `CajaEnvuelta.jsx`). Al salir el mueble, el servidor lo da por abierto
+  (`abrirRegalo`, como antes) y la hoja dice de quién es: «Un regalo de Bruno», el mueble, **«Colocarlo ahora»** o **«Gracias»**.
+- **Libo lo anuncia con su albarán** (`anuncioDePaquete` en `PisoLabPanel.jsx`; `Albaran` en `LiboRincon.jsx` admite `de`,
+  `sello`, `titulo` y `marca`): «¡Ha llegado tu pedido del Almacén del Puerto!», De «el Almacén del Puerto», Trae «Puf × 2,
+  Sillón × 1», con el matasellos de un Libocoin y «Lo ha subido el mozo del almacén. Te lo he dejado junto a la puerta.»; y
+  «¡Bruno te ha dejado un regalo!», en un albarán de papel de lunares sin matasellos, «Lleva un lazo dorado. Te lo he dejado junto
+  a la puerta.». «Abrirlo» abre esa caja. Cada paquete se anuncia una vez en el dispositivo (`bookshelf:paquetes-anunciados:<usuario>`).
+- Comprobación: e2e nueva `e2e-community/v1193-caja-pedido-regalo.spec.js` (2 pruebas, en verde a 360 y 390 en Chromium y a 390 en WebKit) y vitest nueva `src/features/edificio/__tests__/pedidosAlmacen.test.js` (4). Actualizadas `v1166-regalos`,
+  `v1169-avisos` (la caja 3D en vez del dibujo), `v199-almacen` (el pedido apuntado y el texto del cajero), `v1101-habitaciones`
+  y `v1106-habitaciones-cerradas` (el texto del cajero). Evidencias en `qa-report/v1193-caja-pedido-regalo/`. Sin probar en
+  móviles reales.

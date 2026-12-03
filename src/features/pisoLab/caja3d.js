@@ -57,6 +57,33 @@ const VIRUTA = [
   [186, 140, 66],
 ];
 
+/**
+ * 1.193 · Los dos aspectos de la caja. `carton`: la de siempre (miniaturas y pedidos del almacén), kraft con cinta de embalar y
+ * el cúter. `regalo`: la de un vecino, envuelta en papel verde de lunares con cinta dorada y su lazo; no hay cúter, se tira de
+ * la cinta, y dentro, en vez de viruta, tiras de papel de seda.
+ */
+const TEMAS = {
+  carton: { kraft: KRAFT, kraftOsc: KRAFT_OSC, cinta: CINTA_C, cintaLuz: CINTA_LUZ, raja: RAJA, viruta: VIRUTA, cordel: CORDEL, lacre: LACRE, lacreLuz: LACRE_LUZ },
+  regalo: {
+    kraft: [79, 122, 74],
+    kraftOsc: [53, 86, 58],
+    cinta: [214, 170, 60],
+    cintaLuz: [245, 220, 140],
+    cintaOsc: [170, 126, 36],
+    raja: [204, 156, 100],
+    viruta: [
+      [246, 236, 214],
+      [236, 204, 198],
+      [214, 230, 200],
+      [250, 246, 236],
+      [232, 218, 168],
+    ],
+    cordel: [214, 170, 60],
+    lacre: [214, 170, 60],
+    lacreLuz: [245, 220, 140],
+  },
+};
+
 const B = (x0, y0, z0, x1, y1, z1, c, glow = false) => ({ b: [x0, y0, z0, x1, y1, z1], c, ...(glow ? { glow: true } : {}) });
 const suave = (t) => t * t * (3 - 2 * t);
 const azarDe = (semilla) => {
@@ -68,7 +95,7 @@ const azarDe = (semilla) => {
 };
 
 /** El frente de la caja: kraft con su tramado, la etiqueta del taller con una pluma, la marca de «frágil» y las flechas. */
-function frenteTextura() {
+function frenteTextura(tema = 'carton') {
   const c = document.createElement('canvas');
   c.width = 96;
   c.height = 52;
@@ -77,6 +104,28 @@ function frenteTextura() {
     g.fillStyle = color;
     g.fillRect(x, y, w, h);
   };
+  const textura = () => {
+    const tex = new CanvasTexture(c);
+    tex.magFilter = NearestFilter;
+    tex.minFilter = NearestFilter;
+    tex.colorSpace = SRGBColorSpace;
+    return tex;
+  };
+  // 1.193 · El papel de regalo: verde con lunares claros en tresbolillo, sin etiqueta ni «frágil»
+  if (tema === 'regalo') {
+    px(0, 0, '#4f7a4a', 96, 52);
+    for (let y = 0; y < 52; y += 1) for (let x = (y * 5) % 9; x < 96; x += 9) px(x, y, '#4a7346');
+    for (let fila = 0; fila < 6; fila += 1) {
+      for (let x = (fila % 2) * 6 + 3; x < 96; x += 12) {
+        const y = fila * 9 + 3;
+        px(x, y, '#a9c79a', 2, 2);
+        px(x + 2, y + 1, '#3c613a');
+      }
+    }
+    px(0, 0, '#436a40', 96, 1);
+    px(0, 51, '#3c613a', 96, 1);
+    return textura();
+  }
   px(0, 0, '#cc9c64', 96, 52);
   // El ondulado del cartón, apenas
   for (let y = 0; y < 52; y += 1) for (let x = (y * 3) % 7; x < 96; x += 7) px(x, y, '#c49460');
@@ -112,11 +161,7 @@ function frenteTextura() {
     px(x - 1, 7, '#6e4b25', 5, 1);
   }
   px(5, 6, '#6e4b25', 22, 1);
-  const tex = new CanvasTexture(c);
-  tex.magFilter = NearestFilter;
-  tex.minFilter = NearestFilter;
-  tex.colorSpace = SRGBColorSpace;
-  return tex;
+  return textura();
 }
 
 /** El brillo cálido de la pieza recién sacada: un círculo difuso. */
@@ -141,7 +186,9 @@ function brilloTextura() {
  * `own`: los de interior3d, para que tenga la misma piel, el mismo tinte de la hora y se libere al salir. `vista()`: { pos, target }
  * del sillón; `fly`, `aim`, `invalidate`, `reduced`: los de la escena.
  */
-export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, tinted, own, fly, aim, invalidate, reduced, home, despejar = () => {}, aclarar = () => {} }) {
+export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, tinted, own, fly, aim, invalidate, reduced, home, despejar = () => {}, aclarar = () => {}, tema = 'carton' }) {
+  const P = TEMAS[tema] ?? TEMAS.carton;
+  const esRegalo = tema === 'regalo';
   const raiz = new Group();
   raiz.position.set(sitio.x, 0, sitio.z);
   raiz.rotation.y = sitio.ang;
@@ -160,24 +207,28 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
   raiz.add(cuerpo);
   cuerpo.add(
     malla([
-      B(-W / 2, -D / 2, 0, W / 2, D / 2, T, KRAFT_OSC),
-      B(-W / 2, -D / 2, 0, W / 2, -D / 2 + T, H, KRAFT),
-      B(-W / 2, D / 2 - T, 0, W / 2, D / 2, H, KRAFT),
-      B(-W / 2, -D / 2 + T, 0, -W / 2 + T, D / 2 - T, H, KRAFT),
-      B(W / 2 - T, -D / 2 + T, 0, W / 2, D / 2 - T, H, KRAFT),
+      B(-W / 2, -D / 2, 0, W / 2, D / 2, T, P.kraftOsc),
+      B(-W / 2, -D / 2, 0, W / 2, -D / 2 + T, H, P.kraft),
+      B(-W / 2, D / 2 - T, 0, W / 2, D / 2, H, P.kraft),
+      B(-W / 2, -D / 2 + T, 0, -W / 2 + T, D / 2 - T, H, P.kraft),
+      B(W / 2 - T, -D / 2 + T, 0, W / 2, D / 2 - T, H, P.kraft),
       B(-W / 2 + T, -D / 2 + T, T, W / 2 - T, -D / 2 + T + 0.003, H - 0.004, DENTRO_LUZ),
       B(-W / 2 + T, D / 2 - T - 0.003, T, W / 2 - T, D / 2 - T, H - 0.004, DENTRO),
       B(-W / 2 + T, -D / 2 + T, T, -W / 2 + T + 0.003, D / 2 - T, H - 0.004, DENTRO),
       B(W / 2 - T - 0.003, -D / 2 + T, T, W / 2 - T, D / 2 - T, H - 0.004, DENTRO),
       B(-W / 2 + T, -D / 2 + T, T, W / 2 - T, D / 2 - T, T + 0.003, DENTRO),
-      B(-W / 2 - 0.004, -CINTA, H - 0.12, -W / 2, CINTA, H, CINTA_C),
-      B(-W / 2 - 0.005, -CINTA * 0.5, H - 0.12, -W / 2 - 0.004, -CINTA * 0.2, H, CINTA_LUZ),
-      B(W / 2, -CINTA, H - 0.12, W / 2 + 0.004, CINTA, H, CINTA_C),
-      B(W / 2 + 0.004, -CINTA * 0.5, H - 0.12, W / 2 + 0.005, -CINTA * 0.2, H, CINTA_LUZ),
-      B(W / 2 - 0.002, -D / 2 - 0.003, 0.012, W / 2 + 0.003, -D / 2 + 0.05, H - 0.012, KRAFT_OSC),
+      ...(esRegalo
+        ? []
+        : [
+            B(-W / 2 - 0.004, -CINTA, H - 0.12, -W / 2, CINTA, H, P.cinta),
+            B(-W / 2 - 0.005, -CINTA * 0.5, H - 0.12, -W / 2 - 0.004, -CINTA * 0.2, H, P.cintaLuz),
+            B(W / 2, -CINTA, H - 0.12, W / 2 + 0.004, CINTA, H, P.cinta),
+            B(W / 2 + 0.004, -CINTA * 0.5, H - 0.12, W / 2 + 0.005, -CINTA * 0.2, H, P.cintaLuz),
+            B(W / 2 - 0.002, -D / 2 - 0.003, 0.012, W / 2 + 0.003, -D / 2 + 0.05, H - 0.012, P.kraftOsc),
+          ]),
     ]),
   );
-  const frenteMat = tinted(new MeshBasicMaterial({ map: own('textures', frenteTextura()) }));
+  const frenteMat = tinted(new MeshBasicMaterial({ map: own('textures', frenteTextura(tema)) }));
   const frente = new Mesh(own('geometries', new PlaneGeometry(W - 0.01, H - 0.01)), frenteMat);
   frente.position.set(0, H / 2, D / 2 + 0.0015);
   cuerpo.add(frente);
@@ -191,14 +242,14 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
     return g;
   };
   const atras = solapa(-D / 2, [
-    B(-W / 2, 0, 0, W / 2, L, T, KRAFT),
-    B(-W / 2 - 0.003, L - CINTA, T, W / 2 + 0.003, L, T + 0.004, CINTA_C),
-    B(-W / 2 - 0.003, L - CINTA * 0.62, T + 0.004, W / 2 + 0.003, L - CINTA * 0.42, T + 0.0046, CINTA_LUZ),
+    B(-W / 2, 0, 0, W / 2, L, T, P.kraft),
+    ...(esRegalo ? [] : [B(-W / 2 - 0.003, L - CINTA, T, W / 2 + 0.003, L, T + 0.004, P.cinta),
+    B(-W / 2 - 0.003, L - CINTA * 0.62, T + 0.004, W / 2 + 0.003, L - CINTA * 0.42, T + 0.0046, P.cintaLuz)]),
   ]);
   const delante = solapa(D / 2, [
-    B(-W / 2, -L, 0, W / 2, 0, T, KRAFT),
-    B(-W / 2 - 0.003, -L, T, W / 2 + 0.003, -L + CINTA, T + 0.004, CINTA_C),
-    B(-W / 2 - 0.003, -L + CINTA * 0.58, T + 0.004, W / 2 + 0.003, -L + CINTA * 0.78, T + 0.0046, CINTA_LUZ),
+    B(-W / 2, -L, 0, W / 2, 0, T, P.kraft),
+    ...(esRegalo ? [] : [B(-W / 2 - 0.003, -L, T, W / 2 + 0.003, -L + CINTA, T + 0.004, P.cinta),
+    B(-W / 2 - 0.003, -L + CINTA * 0.58, T + 0.004, W / 2 + 0.003, -L + CINTA * 0.78, T + 0.0046, P.cintaLuz)]),
   ]);
   const lado = (x, boxes) => {
     const g = new Group();
@@ -207,25 +258,67 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
     raiz.add(g);
     return g;
   };
-  const izq = lado(-W / 2 + T, [B(0, -L + T + 0.01, -T, W * 0.3, L - T - 0.01, 0, KRAFT_OSC)]);
-  const der = lado(W / 2 - T, [B(-W * 0.3, -L + T + 0.01, -T, 0, L - T - 0.01, 0, KRAFT_OSC)]);
+  const izq = lado(-W / 2 + T, [B(0, -L + T + 0.01, -T, W * 0.3, L - T - 0.01, 0, P.kraftOsc)]);
+  const der = lado(W / 2 - T, [B(-W * 0.3, -L + T + 0.01, -T, 0, L - T - 0.01, 0, P.kraftOsc)]);
 
   // La raja que va dejando el cúter, de izquierda a derecha
-  const raja = malla([B(0, -0.004, H + T + 0.0042, W, 0.004, H + T + 0.0056, RAJA)]);
+  const raja = malla([B(0, -0.004, H + T + 0.0042, W, 0.004, H + T + 0.0056, P.raja)]);
   raja.position.x = -W / 2;
   raiz.add(raja);
 
   // El cúter: mango amarillo con su estría y la hoja; la punta en el origen
   const cuter = new Group();
   cuter.add(
-    malla([
-      B(-0.17, -0.018, 0.012, -0.03, 0.018, 0.042, MANGO),
-      B(-0.15, -0.0185, 0.022, -0.05, 0.0185, 0.03, MANGO_OSC),
-      B(-0.04, -0.016, 0.014, -0.02, 0.016, 0.04, [120, 124, 132]),
-      B(-0.022, -0.004, 0.0, 0.012, 0.004, 0.026, HOJA),
-    ]),
+    malla(
+      esRegalo
+        ? // 1.193 · El lazo: el nudo, dos lazadas (por dentro, más oscuras) y dos colas
+          [
+            B(-0.024, -0.022, 0, 0.024, 0.022, 0.026, P.cinta),
+            B(-0.01, -0.023, 0.016, 0.01, 0.023, 0.026, P.cintaLuz),
+            B(-0.1, -0.03, 0.006, -0.024, 0.03, 0.05, P.cinta),
+            B(-0.085, -0.031, 0.016, -0.04, 0.031, 0.038, P.cintaOsc),
+            B(-0.1, -0.03, 0.046, -0.06, 0.03, 0.05, P.cintaLuz),
+            B(0.024, -0.03, 0.006, 0.1, 0.03, 0.05, P.cinta),
+            B(0.04, -0.031, 0.016, 0.085, 0.031, 0.038, P.cintaOsc),
+            B(0.06, -0.03, 0.046, 0.1, 0.03, 0.05, P.cintaLuz),
+            B(-0.05, 0.02, 0, -0.016, 0.1, 0.006, P.cinta),
+            B(0.016, 0.02, 0, 0.05, 0.11, 0.006, P.cinta),
+          ]
+        : [
+            B(-0.17, -0.018, 0.012, -0.03, 0.018, 0.042, MANGO),
+            B(-0.15, -0.0185, 0.022, -0.05, 0.0185, 0.03, MANGO_OSC),
+            B(-0.04, -0.016, 0.014, -0.02, 0.016, 0.04, [120, 124, 132]),
+            B(-0.022, -0.004, 0.0, 0.012, 0.004, 0.026, HOJA),
+          ],
+    ),
   );
   raiz.add(cuter);
+  // 1.193 · La cinta del regalo, que da la vuelta a la caja en cruz: la de lado a lado se va soltando por donde pasa el dedo
+  // (`cintaX`, que se encoge desde su punta derecha) y la otra, con los costados, cae al pasar el lazo
+  const cintaX = new Group();
+  const cruz = new Group();
+  const costadoI = new Group();
+  const costadoD = new Group();
+  if (esRegalo) {
+    cintaX.position.x = W / 2;
+    cintaX.add(
+      malla([
+        B(-W - 0.003, -CINTA * 0.6, H + T, 0.003, CINTA * 0.6, H + T + 0.005, P.cinta),
+        B(-W - 0.003, -CINTA * 0.2, H + T + 0.005, 0.003, CINTA * 0.05, H + T + 0.0058, P.cintaLuz),
+      ]),
+    );
+    cruz.add(
+      malla([
+        B(-CINTA * 0.6, -D / 2 - 0.003, H + T + 0.0005, CINTA * 0.6, D / 2 + 0.003, H + T + 0.0052, P.cinta),
+        B(-CINTA * 0.6, -D / 2 - 0.004, 0, CINTA * 0.6, -D / 2, H + T, P.cinta),
+        B(-CINTA * 0.6, D / 2 + 0.002, 0, CINTA * 0.6, D / 2 + 0.006, H + T, P.cinta),
+        B(-CINTA * 0.15, D / 2 + 0.006, 0, CINTA * 0.1, D / 2 + 0.007, H + T, P.cintaLuz),
+      ]),
+    );
+    costadoI.add(malla([B(-W / 2 - 0.004, -CINTA * 0.6, 0, -W / 2, CINTA * 0.6, H + T, P.cinta)]));
+    costadoD.add(malla([B(W / 2, -CINTA * 0.6, 0, W / 2 + 0.004, CINTA * 0.6, H + T, P.cinta)]));
+    raiz.add(cintaX, cruz, costadoI, costadoD);
+  }
 
   // El paquete de papel de seda: la base, dos hojas que se abren y el cordel con su lacre
   const paquete = new Group();
@@ -251,10 +344,10 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
   nudo.position.set(0, PAQ.h + 0.016, 0);
   nudo.add(
     malla([
-      B(-PAQ.w / 2 - 0.004, -0.006, 0, PAQ.w / 2 + 0.004, 0.006, 0.005, CORDEL),
-      B(-0.006, -PAQ.d / 2 - 0.004, 0, 0.006, PAQ.d / 2 + 0.004, 0.005, CORDEL),
-      B(-0.024, -0.024, 0.005, 0.024, 0.024, 0.018, LACRE),
-      B(-0.01, -0.016, 0.018, 0.006, -0.004, 0.02, LACRE_LUZ),
+      B(-PAQ.w / 2 - 0.004, -0.006, 0, PAQ.w / 2 + 0.004, 0.006, 0.005, P.cordel),
+      B(-0.006, -PAQ.d / 2 - 0.004, 0, 0.006, PAQ.d / 2 + 0.004, 0.005, P.cordel),
+      B(-0.024, -0.024, 0.005, 0.024, 0.024, 0.018, P.lacre),
+      B(-0.01, -0.016, 0.018, 0.006, -0.004, 0.02, P.lacreLuz),
     ]),
   );
   paquete.add(nudo);
@@ -274,7 +367,7 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
       const base = encima ? T + PAQ.h + 0.03 : T + 0.012;
       const y = base + Math.sqrt(azar()) * (H - 0.012 - base);
       hebras.push({ casa: new Vector3(x, y, z), p: new Vector3(x, y, z), v: new Vector3(), r: new Euler(azar() * 3, azar() * 6.3, azar() * 3), giro: (azar() - 0.5) * 18, estado: 'caja', encima });
-      const [r, g, b] = VIRUTA[Math.floor(azar() * VIRUTA.length)];
+      const [r, g, b] = P.viruta[Math.floor(azar() * P.viruta.length)];
       viruta.setColorAt(i, color.setRGB(r / 255, g / 255, b / 255, SRGBColorSpace));
     }
   }
@@ -361,8 +454,26 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
     const cerrada = s.atras < 0.01 && s.delante < 0.01;
     raja.visible = cerrada && s.corte > 0.005;
     raja.scale.x = Math.max(0.001, s.corte);
-    // El cúter: corre por la junta mientras corta; después, tumbado en el suelo junto a la caja
-    if (s.etapa === 'cerrada' || s.etapa === 'cinta') {
+    const atada = s.etapa === 'cerrada' || s.etapa === 'cinta';
+    // 1.193 · En el regalo: la cinta se suelta por donde pasa el dedo y el lazo se afloja, sube y, suelto, cae junto a la caja
+    if (esRegalo) {
+      cintaX.visible = atada && s.corte < 0.995;
+      cintaX.scale.x = Math.max(0.001, 1 - s.corte);
+      costadoI.visible = atada && s.corte < 0.03;
+      costadoD.visible = atada && s.corte < 0.99;
+      cruz.visible = atada && s.corte < 0.5;
+      if (atada) {
+        const afloja = Math.max(0, (s.corte - 0.35) / 0.65);
+        cuter.position.set(0, H + T + 0.004 + afloja * 0.05, 0);
+        cuter.rotation.set(0, afloja * 0.9, 0);
+        cuter.scale.setScalar(1 - afloja * 0.3);
+      } else {
+        cuter.position.set(W / 2 + 0.17, 0.002, D / 2 - 0.04);
+        cuter.rotation.set(0, 0.7, 0);
+        cuter.scale.setScalar(0.8);
+      }
+      cuter.visible = true;
+    } else if (s.etapa === 'cerrada' || s.etapa === 'cinta') {
       cuter.visible = s.etapa === 'cinta';
       cuter.position.set(-W / 2 + s.corte * W, H + T + 0.005, 0);
       cuter.rotation.set(0, 0, -0.42);
@@ -876,10 +987,13 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
       saltar();
     },
     etapa: () => st?.etapa ?? null,
+    tema,
     destroy() {
       cancelAnimationFrame(rafId);
       clearTimeout(saltoTimer);
       quitarPieza();
+      // 1.193 · Fuera de la escena (al cambiar de aspecto se monta otra); lo de `own` se libera al salir de la habitación
+      scene.remove(raiz, brillo, eje, ...chispas);
     },
   };
 }

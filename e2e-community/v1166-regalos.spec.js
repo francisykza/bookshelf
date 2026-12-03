@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { starterRoom } from '../src/features/edificio/demo.js';
 import { createMockSupabase } from './mockSupabase';
 import { SALA } from './v190-apoyo';
+import { abrirLaCaja, luegoAlAnuncio } from './cajaMiniatura';
 
 const ANA = { id: '11111111-1111-4111-8111-111111111111', email: 'ana@ejemplo.test' };
 const BRUNO = { id: '22222222-2222-4222-8222-222222222222', email: 'bruno@ejemplo.test' };
@@ -109,7 +110,9 @@ test('a quien no es tu amigo no se le puede regalar', async ({ page }) => {
   await expect(piso.getByRole('button', { name: /regalo/ })).toHaveCount(0);
 });
 
-test('el regalo envuelto en tu piso: tocarlo lo desenvuelve y sale el mueble', async ({ page }, info) => {
+// 1.193 · Ya no es un dibujo plano junto a la puerta: es la caja 3D envuelta en papel de regalo y se abre a mano
+// (v1193-caja-pedido-regalo lo recorre con los gestos); aquí, con un toque por paso
+test('el regalo envuelto en tu piso: se abre a mano y sale el mueble', async ({ page }, info) => {
   test.setTimeout(150000);
   const errores = [];
   page.on('pageerror', (e) => errores.push(String(e)));
@@ -117,6 +120,7 @@ test('el regalo envuelto en tu piso: tocarlo lo desenvuelve y sale el mueble', a
   await mock.attach(page, BRUNO);
   await page.goto('/?inicio=habitacion');
   await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 30000 });
+  await luegoAlAnuncio(page);
   // Junto a tu puerta, la caja envuelta, dentro de la pantalla
   const caja = page.getByRole('button', { name: 'Abrir el regalo de Ana lectora' });
   await expect(caja).toBeVisible({ timeout: 10000 });
@@ -129,9 +133,9 @@ test('el regalo envuelto en tu piso: tocarlo lo desenvuelve y sale el mueble', a
   await page.waitForTimeout(800);
   // 1.169.1: ni la caja ni su etiqueta quedan debajo de Libo ni se salen por el lado
   const choque = await page.evaluate(() => {
-    const caja = document.querySelector('.regalo-env__caja');
+    const caja = document.querySelector('.caja-mini__suelo');
     const r = caja.getBoundingClientRect();
-    const e = caja.querySelector('.regalo-env__etiqueta').getBoundingClientRect();
+    const e = caja.querySelector('.caja-mini__etiqueta').getBoundingClientRect();
     const libo = document.querySelector('.libo-rincon')?.getBoundingClientRect();
     const corta = (a, z) => z && a.left < z.right && a.right > z.left && a.top < z.bottom && a.bottom > z.top;
     return { libo: corta(r, libo) || corta(e, libo), fuera: e.left < 2 || e.right > innerWidth - 2 };
@@ -141,12 +145,8 @@ test('el regalo envuelto en tu piso: tocarlo lo desenvuelve y sale el mueble', a
   await caja.click();
   const nota = page.getByRole('dialog', { name: 'Un regalo de Ana lectora' });
   await expect(nota).toBeVisible();
-  await expect(nota).toHaveAttribute('data-fase', 'temblar');
-  await page.waitForTimeout(650);
-  await shot(page, info, '5-desenvolviendo');
+  await abrirLaCaja(page, { mesa: nota, gestos: false, alPaso: (p) => p === 'abierta' && shot(page, info, '5-desenvolviendo') });
   await expect(nota.getByRole('heading', { name: 'Puf' })).toBeVisible({ timeout: 5000 });
-  await expect(nota).toHaveAttribute('data-fase', 'abierto');
-  await expect(nota.locator('.regalo-env__mueble')).toHaveJSProperty('complete', true);
   await page.waitForTimeout(700);
   await shot(page, info, '6-el-mueble');
   // El servidor lo da por abierto; el mueble ya era suyo (no se suma otra vez)
@@ -158,7 +158,7 @@ test('el regalo envuelto en tu piso: tocarlo lo desenvuelve y sale el mueble', a
   expect(errores).toEqual([]);
 });
 
-test('con movimiento reducido, directo al mueble; Atrás cierra la nota', async ({ browser }) => {
+test('con movimiento reducido, cada paso directo; Atrás deja el mueble en la balda', async ({ browser }) => {
   test.setTimeout(150000);
   const context = await browser.newContext({ baseURL: 'http://localhost:5196', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, reducedMotion: 'reduce', locale: 'es-ES' });
   const page = await context.newPage();
@@ -170,9 +170,10 @@ test('con movimiento reducido, directo al mueble; Atrás cierra la nota', async 
   await mock.attach(page, BRUNO);
   await page.goto('/?inicio=habitacion');
   await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 30000 });
+  await luegoAlAnuncio(page);
   await page.getByRole('button', { name: 'Abrir el regalo de Ana lectora' }).click({ timeout: 10000 });
   const nota = page.getByRole('dialog', { name: 'Un regalo de Ana lectora' });
-  await expect(nota).toHaveAttribute('data-fase', 'abierto');
+  await abrirLaCaja(page, { mesa: nota, gestos: false });
   await expect(nota.getByRole('heading', { name: 'Puf' })).toBeVisible();
   await page.goBack();
   await expect(nota).toHaveCount(0);

@@ -6,6 +6,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.193.0, la caja, también para lo comprado y lo regalado** (SPEC §193; Francisco, 2-12-2026, «Sí, las dos» a la maqueta de
+  `qa-report/caja-mas-propuesta/`; **aprobada** al ver las evidencias el 3-12-2026, «Sí, la apruebo», con commit en la rama; **sin publicar todavía**; evidencias en `qa-report/v1193-caja-pedido-regalo/`;
+  sin migración): lo que pagas en el almacén llega a tu piso en una caja de cartón por pedido (`pedidosAlmacen.js`), con el
+  albarán de Libo, y se abre a mano; cada mueble sale con «Colocarlo ahora» y «Siguiente» o «A la balda». El regalo de un vecino
+  es una caja 3D envuelta en papel verde con cinta dorada (`caja3d.js` con `tema: 'regalo'`): se tira de la cinta, se rasga el
+  papel y sale con de quién es, «Colocarlo ahora» o «Gracias». Retirado el regalo plano (`RegaloEnvuelto.jsx`).
+
 - **1.192.0, cada miniatura en un solo expositor** (SPEC §192; Francisco, 2-12-2026, «Cada una en uno»; **aprobada** al ver las
   evidencias el 2-12-2026, «Sí, la apruebo», y **publicada** ese día, «Sí, publicar», commit `a8f2e68` en la rama y en `main`; comprobado en libotown.es (sirve la 1.192.0); migración `supabase/migrations/20270109120000_expositores.sql` **aplicada** el 2-12-2026 en el
   SQL Editor, «Hazlo tú»: Claude la pegó y Francisco pulsó «Run», «Success»): la caja de la pieza ya no puede caer dentro de un mueble (lo que vio su pareja en el iPhone);
@@ -550,6 +557,15 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
+- **Encargos del 3-12-2026, para después de la 1.193 (la caja del almacén y del regalo).** Francisco, en un solo mensaje:
+  1. «las animaciones de hacer todo con la caja siguen sin verse» (en el móvil de su pareja; la 1.192 ya puso la caja a la
+     vista y apartó lo que la tapaba): reproducirlo en emulación (360 y 390, WebKit también) y averiguar qué no se ve.
+  2. Una miniatura **mucho más grande que las demás**, inspirada en «El viaje de Chihiro» (solo género y ambiente; nada
+     reconocible). Enseñarla en dibujo antes de partirla en piezas; va a la cola con su migración.
+  3. El pago del almacén: a su pareja «le han quitado dinero, hubo un fallo en el cálculo». Revisar `almacenComprar` y la
+     cuenta de la caja (ofertas, albarán, tope del 60 %, especiales al doble). Si no hay error, la caja, más intuitiva y ligera.
+  4. La Lonja: quitarla o dejarla apuntada para pasarla al 3D después; proponerle antes de quitar nada.
+
 - **Traspaso a la otra cuenta (30-11-2026, tras publicar la 1.179.0).** Francisco: «prepara lo que quede pendiente para que siga
   la otra cuenta». Sustituye a los traspasos anteriores (el del 19-11, más abajo, ya está cumplido).
   - **Dónde**: carpeta `BookShelf-piso-lab`, rama `1.90-escritorio-puerto`. HEAD = `origin/main` = producción, con la 1.179.0
@@ -879,6 +895,22 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
+### 2026-12-03 · 1.193.0, la caja, también para lo comprado y lo regalado (Claude, aprobada)
+
+- Encargo: «Sí, las dos» a la maqueta (almacén y regalo). Hecho (SPEC §193): `caja3d.js` con dos aspectos (`tema`: cartón o
+  regalo, con su cinta en cruz, su lazo y papel de seda), `interior3d.js` (`cajaLista(tema)` monta otra caja si cambia,
+  `mostrarPieza`, `lado`), la cola mixta y `AbrirPaquete` en `CajaMiniatura.jsx`, `pedidosAlmacen.js` (nuevo; lo apunta
+  `Almacen.jsx` al pagar, con `miUid` en `service.js`), el texto del cajero en `AlmacenCaja.jsx`, el albarán general de Libo
+  (`LiboRincon.jsx`, `libo.css`) y la cola y los anuncios en `PisoLabPanel.jsx`. Retirados `RegaloEnvuelto.jsx` y
+  `regalo-envuelto.css` (su icono, en `CajaEnvuelta.jsx`). Borrada la prueba temporal de la maqueta.
+- Pruebas: `v1193-caja-pedido-regalo` (nueva) 6/6 (360 y 390 en Chromium, 390 en WebKit); `v1166-regalos`, `v1169-avisos`,
+  `v199-almacen`, `v1101-habitaciones`, `v1106-habitaciones-cerradas`, `v1172-caja` y `v1171-miniatura` en verde en esos
+  mismos proyectos; vitest nueva `pedidosAlmacen.test.js` 4/4; build bien. Sin probar en móviles reales.
+- Francisco la aprobó al ver las evidencias («Sí, la apruebo», 3-12-2026). Commit en la rama; **sin publicar** en `main` hasta que lo pida.
+- **Encargos nuevos de Francisco (3-12-2026), para después**, anotados en `CLAUDE.md` y en «Pendiente»: las animaciones de la
+  caja que su pareja sigue sin ver, una miniatura mucho más grande inspirada en «El viaje de Chihiro», el cobro del almacén que
+  a su pareja le pareció mal calculado, y quitar la Lonja o dejarla para pasarla al 3D.
+
 ### 2026-12-02 · 1.192.0, cada miniatura en un solo expositor (Claude, publicada)
 
 - Francisco la aprobó al ver las evidencias («Sí, la apruebo»). **Migración aplicada** el mismo día («Hazlo tú»):
@@ -886,10 +918,14 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   pegada con `setValue` de Monaco en el SQL Editor del proyecto `bookshelf`; Francisco pulsó «Run»: «Success». Con la clave
   pública, `piso_valido` da 42501 al anónimo y una función inexistente PGRST202. **Publicada** («Sí, publicar»): commit
   `a8f2e68` en la rama y en `main` (sin forzar); libotown.es sirve la 1.192.0.
-- Pedido después por Francisco: **dos piezas más para su pareja** (para que lo pruebe) y **dónde más usar lo de la caja**
-  (propuestas: lo comprado en el almacén, el regalo de un vecino, el buzón, la prenda de los encargos y un compañero nuevo; a la
-  espera de que elija, con maqueta).
-
+- **Dos piezas más para su pareja**, hecho tras publicar («Hecho, sale bien»): script a mano en el SQL Editor (+180 Plumas y dos
+  veces `piso_miniatura_avanzar`, como el juego; el correo solo en el editor, nunca en git), Francisco pulsó «Run»: pasó de 1 a 3
+  piezas y le quedan 10 Plumas. Excepción puntual, anotada en `CLAUDE.md`.
+- Pedido también por Francisco: **dónde más usar lo de la caja**. Eligió «Almacén y regalo»: **maqueta** en
+  `qa-report/caja-mas-propuesta/` (prueba temporal `e2e-community/tmp-caja-mas.spec.js`, sin commit): lo comprado en el almacén
+  llega en una caja por pedido junto a la puerta (aviso de Libo con albarán, se abre a mano, «Colocarlo ahora» o «A la balda»);
+  el regalo de un vecino, en 3D, envuelto en papel verde con cinta dorada (tirar del lazo y rasgar el papel), «Colocarlo ahora»
+  o «Gracias». **Decidido**: «Sí, las dos» (hecho en la 1.193.0).
 - Francisco eligió, tras la maqueta, «Cada una en uno»: cada miniatura vive en un solo expositor, elegido en la hoja de la caja,
   y la vista de la pieza se queda hasta «Seguir». Anotado en `CLAUDE.md` (sustituye a «cada expositor enseña todas»).
 - Hecho (SPEC §192): `expositores.js` (nuevo), el reparto en `retirados.js`, `service.js` (reintento sin él y copia en el

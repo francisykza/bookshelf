@@ -8,7 +8,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PanelShell } from '../../components/panels/PanelShell';
 import { currentBook } from '../../domain/books';
 import { essentialItems, essentialName } from './essentials';
-import { RegaloEnvuelto } from './RegaloEnvuelto';
 import { useLibrary } from '../../state/useLibrary';
 import { FACADE_HORA } from '../edificio/facade';
 import { mountFacade } from '../edificio/facadeView';
@@ -29,7 +28,9 @@ import { PisoMenu } from './PisoMenu';
 import { demoLibraryActive } from './sampleLibrary';
 import { HOME_PISO } from './inicio';
 import { rememberMyPiso, saveMyPiso } from '../edificio/myPiso';
-import { salaPersonajes } from '../edificio/service';
+import { abrirRegalo, regalosPorAbrir, salaPersonajes } from '../edificio/service';
+import { abrirPedido, pedidosPorAbrir } from '../edificio/pedidosAlmacen';
+import { CATALOG } from '../edificio/catalog';
 import { marcarSalida } from '../edificio/salida';
 import { useMonitorAlmacen } from '../edificio/hotel/almacenHoy';
 import { cargarHoyLibo, useAmigosLibo, useAvisosLibo } from '../libo/useAvisosLibo';
@@ -461,6 +462,8 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   // hasta abrir su caja tu piso y tus vitrinas enseñan la fase de antes, y la caja espera junto a la puerta
   const [cajasRev, setCajasRev] = useState(0);
   const [abrirCajaYa, setAbrirCajaYa] = useState(0);
+  // 1.193 · Cuál abre el botón de Libo (la caja que ha anunciado)
+  const [abrirCajaId, setAbrirCajaId] = useState(null);
   const [fiestaLibo, setFiestaLibo] = useState(0);
   const uidCajas = real && editable ? real.userId : null;
   const actualesMini = useMemo(() => miniaturasDe(inventario), [inventario]);
@@ -573,6 +576,53 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   }, [hora]);
   const [noGpu, setNoGpu] = useState(false);
   const [boardReady, setBoardReady] = useState(0);
+  // 1.193 · La caja, también para lo comprado y lo regalado (Francisco, 2-12-2026, «Sí, las dos»): lo que pagas en el almacén
+  // llega en una caja de cartón por pedido (pedidosAlmacen.js) y el regalo de un vecino, en una caja envuelta en papel de regalo
+  // (antes, un dibujo plano junto a la puerta: RegaloEnvuelto). Esperan en la misma cola que las piezas, detrás de ellas
+  const [regalos, setRegalos] = useState([]);
+  const listoPiso = boardReady > 0;
+  useEffect(() => {
+    if (!uidCajas || !listoPiso) return undefined;
+    let vivo = true;
+    regalosPorAbrir().then(
+      (l) => vivo && setRegalos(l.map((r) => ({ tipo: 'regalo', id: `regalo:${r.id}`, regaloId: r.id, mueble: r.mueble, acabado: r.acabado, alias: r.alias }))),
+      () => {},
+    );
+    return () => {
+      vivo = false;
+    };
+  }, [uidCajas, listoPiso]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const pedidos = useMemo(() => (uidCajas ? pedidosPorAbrir(uidCajas) : []), [uidCajas, cajasRev]);
+  const paquetes = useMemo(() => [...cajas, ...regalos, ...pedidos], [cajas, regalos, pedidos]);
+  // Libo los anuncia una vez (en este dispositivo), como la pieza al llegar
+  useEffect(() => {
+    if (!uidCajas || !listoPiso) return;
+    const k = `bookshelf:paquetes-anunciados:${uidCajas}`;
+    let vistos = [];
+    try {
+      vistos = JSON.parse(localStorage.getItem(k) ?? '[]');
+      if (!Array.isArray(vistos)) vistos = [];
+    } catch {
+      vistos = [];
+    }
+    const nuevo = [...regalos, ...pedidos].find((p) => !vistos.includes(p.id));
+    if (!nuevo) return;
+    try {
+      localStorage.setItem(k, JSON.stringify([...vistos, nuevo.id].slice(-40)));
+    } catch {
+      // Sin almacenamiento, Libo lo anuncia también la próxima vez
+    }
+    setAnuncioLibo(anuncioDePaquete(nuevo));
+  }, [uidCajas, listoPiso, regalos, pedidos]);
+  const alAbrirPaquete = (caja) => {
+    if (caja.tipo === 'regalo') abrirRegalo(caja.regaloId).catch(() => {});
+    else abrirPedido(uidCajas, caja.clave);
+  };
+  const alTerminarPaquete = (caja) => {
+    if (caja.tipo === 'regalo') setRegalos((l) => l.filter((r) => r.id !== caja.id));
+    setCajasRev((n) => n + 1);
+  };
   const apiRef = useRef(null);
   // Libo (docs/qa/libo.md): la guía se dibuja sobre toda la habitación
   const raiz = useRef(null);
@@ -863,14 +913,16 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
               }}
             />
           )}
-          {editable && <RegaloEnvuelto apiRef={apiRef} listo={boardReady > 0} oculto={Boolean(select) || listing} onDecorar={() => onSelect('decorar')} />}
           {uidCajas && (
             <CajaMiniatura
               apiRef={apiRef}
               listo={boardReady > 0}
               oculto={Boolean(select) || listing || vitrina}
-              cajas={cajas}
+              cajas={paquetes}
               abrir={abrirCajaYa}
+              abrirId={abrirCajaId}
+              alAbrirPaquete={alAbrirPaquete}
+              alTerminarPaquete={alTerminarPaquete}
               destinoDe={destinoDe}
               alColocar={alColocar}
               primeraDeTodas={cajas[0]?.serie === COLA[0].serie && cajas[0]?.fase === 1}
@@ -949,7 +1001,11 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             {/* 1.179 · Don Celestino se asoma por el borde izquierdo cuando tiene algo que decir (Libo es el único fijo): tocándole, sus encargos */}
             {home && real && editable && !select && <CelestinoRincon onAbrir={() => onSelect('encargos')} />}
             {/* Libo vive en la esquina de tu piso de inicio; la primera vez, la bienvenida */}
-            {home && real && editable && !select && <Libo lugar="piso" capitulo="bienvenida" contexto={{ leyendo: Boolean(reading), ejemplo: reading?.source === 'sample', titulo: reading?.title ?? '', hayEjemplos }} escena={escenaLibo} listo={boardReady > 0} raiz={raiz} onAjustes={() => onSelect('abrir:libo')} hub avisos={avisosLibo} amigos={amigosLibo} onIr={irLibo} cargarHoy={cargarHoy} anuncio={anuncioLibo} onAnuncio={() => (anuncioLibo?.tipo === 'paquete' ? setAbrirCajaYa((n) => n + 1) : onSelect('decorar'))} fiesta={fiestaLibo} />}
+            {home && real && editable && !select && <Libo lugar="piso" capitulo="bienvenida" contexto={{ leyendo: Boolean(reading), ejemplo: reading?.source === 'sample', titulo: reading?.title ?? '', hayEjemplos }} escena={escenaLibo} listo={boardReady > 0} raiz={raiz} onAjustes={() => onSelect('abrir:libo')} hub avisos={avisosLibo} amigos={amigosLibo} onIr={irLibo} cargarHoy={cargarHoy} anuncio={anuncioLibo} onAnuncio={() => {
+                if (anuncioLibo?.tipo !== 'paquete') return onSelect('decorar');
+                setAbrirCajaId(anuncioLibo.id);
+                setAbrirCajaYa((n) => n + 1);
+              }} fiesta={fiestaLibo} />}
             {/* Biblioteca de demostración en este navegador: se dice, y se puede volver a la tuya (la nube está apagada mientras tanto) */}
             {editable && demoLibraryActive() && (
               <p className="plab-note">
@@ -1030,6 +1086,36 @@ function HomePiso({ onOpenLibrary, onEdificio, onOpenAccount, onOpenProfile, onL
       <Libo lugar={mine.state} variante="esquina" raiz={raiz} onAjustes={onOpenAccount} />
     </div>
   );
+}
+
+/** 1.193 · Lo que cuenta Libo de un pedido del almacén o del regalo de un vecino, con su albarán (como el de la pieza). */
+function anuncioDePaquete(p) {
+  const nombre = (id) => CATALOG.find((c) => c.id === id)?.nombre ?? 'Un mueble';
+  if (p.tipo === 'regalo') {
+    return {
+      id: p.id,
+      tipo: 'paquete',
+      pose: 'sorpresa',
+      partes: [`¡${p.alias} te ha dejado un regalo!`],
+      albaran: { titulo: 'Regalo', marca: null, sello: null, de: p.alias, trae: 'Una sorpresa' },
+      gracia: 'Lleva un lazo dorado. Te lo he dejado junto a la puerta.',
+      boton: 'Abrirlo',
+      cerrar: 'Luego',
+    };
+  }
+  const cuenta = new Map();
+  for (const id of p.muebles) cuenta.set(id, (cuenta.get(id) ?? 0) + 1);
+  const trae = [...cuenta].map(([id, n]) => `${nombre(id)} × ${n}`).join(', ');
+  return {
+    id: p.id,
+    tipo: 'paquete',
+    pose: 'sorpresa',
+    partes: ['¡Ha llegado tu pedido del Almacén del Puerto!'],
+    albaran: { de: 'el Almacén del Puerto', sello: '/assets/libo/libocoin-48.webp', trae },
+    gracia: 'Lo ha subido el mozo del almacén. Te lo he dejado junto a la puerta.',
+    boton: 'Abrirlo',
+    cerrar: 'Luego',
+  };
 }
 
 export function PisoLabPanel({ pisoId, select, onOpen, onSelect, onBack, onClose, onExit, onOpenBook, onRegister, onOpenLibrary, onAddBook, home = false, onEdificio, onOpenAccount, onOpenProfile, onLibo = null }) {

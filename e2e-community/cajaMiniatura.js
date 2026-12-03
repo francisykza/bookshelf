@@ -8,8 +8,8 @@ export const mesaDeLaCaja = (page) => page.getByRole('dialog', { name: 'Un paque
 
 const puntos = (page) => page.evaluate(() => window.__pisoLab?.()?.caja?.puntos?.() ?? null);
 
-export async function abrirLaCaja(page, { gestos = true, alPaso = null } = {}) {
-  const mesa = mesaDeLaCaja(page);
+export async function abrirLaCaja(page, { gestos = true, alPaso = null, mesa: dialogo = null } = {}) {
+  const mesa = dialogo ?? mesaDeLaCaja(page);
   await expect(mesa).toBeVisible({ timeout: 10000 });
   await alPaso?.('bajando');
   // La cámara baja hasta la caja
@@ -96,4 +96,17 @@ export async function seguirTrasLaPieza(page) {
   await expect(vista).toBeVisible({ timeout: 6000 });
   await vista.getByRole('button', { name: 'Seguir' }).click();
   await expect(vista).toHaveCount(0);
+}
+
+/** 1.193 · Si Libo anuncia un paquete (un pedido, un regalo), «Luego»: la caja se queda esperando junto a la puerta. */
+export async function luegoAlAnuncio(page, timeout = 8000) {
+  const bocadillo = page.locator('.libo-bocadillo[data-anuncio="paquete"]');
+  const sale = await bocadillo.waitFor({ timeout }).then(
+    () => true,
+    () => false,
+  );
+  if (sale) {
+    await bocadillo.getByRole('button', { name: 'Luego' }).click();
+    await expect(bocadillo).toHaveCount(0);
+  }
 }

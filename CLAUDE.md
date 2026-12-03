@@ -135,6 +135,8 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     compañero legendario, el dragoncillo de escamas rojas, una sola vez. Se dio a mano en el SQL Editor con un script
     fuera del repositorio (el correo nunca va a git). Es una excepción puntual: no se repite ni se amplía a nadie más
     sin que Francisco lo pida.
+    El 2-12-2026, también a petición suya, dos piezas de miniatura (para probar la 1.192): +180 Plumas y dos veces
+    `piso_miniatura_avanzar`, a mano en el SQL Editor; pasó de 1 a 3 piezas. Igual de puntual.
   - **Vista «dentro de la habitación» por defecto** (1-11-2026):
     - el piso, a pantalla completa, con la balda (o los sellos) abajo;
     - se puede cambiar a la vista de ficha y queda recordado en el dispositivo.
@@ -205,6 +207,20 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     expositor enseña solo todas tus miniaturas» (1.172). Lo que no tiene expositor elegido va al primero. Al llegar, **la vista de
     la pieza en su balda se queda** hasta «Seguir» (con «Verla de cerca»), no 1,5 s. La caja nunca puede quedar dentro de un
     mueble ni tapada (`sitioDeLaCaja`, `despejar`).
+    **La caja, también para lo comprado y lo regalado** (Francisco, 2-12-2026: «Me gusta mucho lo de la caja [...] Donde más
+    podríamos introducir eso»; eligió «Almacén y regalo» y aprobó la maqueta de `qa-report/caja-mas-propuesta/`, «Sí, las dos»):
+    lo que compras en el almacén llega a tu piso en una caja de cartón por pedido, junto a la puerta, con el aviso de Libo y su
+    albarán; se abre a mano igual y sale cada mueble con «Colocarlo ahora» o a la balda (ya es tuyo al pagar: la caja es cómo
+    lo recibes). El regalo de un vecino deja de ser un dibujo plano: es una caja 3D envuelta en papel verde con cinta dorada,
+    se abre a mano (el lazo, el papel) y sale el mueble con de quién es, «Colocarlo ahora» o «Gracias».
+    **Encargos para después de la caja del almacén y del regalo** (Francisco, 3-12-2026, mientras se hacía la 1.193; detalle en
+    «Pendiente» de `docs/ESTADO.md`): 1) **«las animaciones de hacer todo con la caja siguen sin verse»** (en el móvil de su
+    pareja): investigarlo y arreglarlo; 2) **una miniatura mucho más grande que las demás, inspirada en «El viaje de Chihiro»**
+    (como siempre, solo el género y el ambiente: nunca personajes, nombres, logotipos ni decorados reconocibles; enseñarla en
+    dibujo antes de partirla en piezas); 3) **el pago del almacén**: a su pareja «le han quitado dinero, hubo un fallo en el
+    cálculo»; revisar la cuenta (precio, ofertas, albarán, tope del 60 %) y, si no hay error y fue un despiste, hacer la caja
+    del almacén **más intuitiva y ligera** para evitarlos; 4) **la Lonja**: quitarla o dejarla apuntada para pasarla al 3D más
+    adelante (proponerle cuál antes de quitar nada; sin borrar datos).
     **Tras ver la 1.174** (Francisco, 29-11-2026, «para cuando esté hecho todo lo que te pedí»; como las misiones esperan a sus
     imágenes, se empiezan ya): **el final de las escaleras del almacén tiene errores**; **en el almacén cuesta moverse por los
     pasillos tocando las zonas con el dedo**: mejorarlo; **al elegir otro color de un mueble no se aplica bien**; y le han pedido
