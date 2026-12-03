@@ -6,6 +6,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.194.0, la caja del almacén, más ligera** (SPEC §194; Francisco, 3-12-2026, «Sí, constrúyela» a la maqueta de
+  `qa-report/caja-almacen-propuesta/`; **aprobada** al ver las evidencias y **publicada** el 3-12-2026, «Sí, publicar»; sin migración; evidencias en
+  `qa-report/v1194-caja-almacen/`): el carrito es de cada cuenta y recuerda cuándo y a cuánto metiste cada mueble; cada línea
+  dice «2 × 16 = 32»; el albarán va aparte y solo entra en la cuenta cuando lo has ganado («Guardarlo» / «Usarlo aquí»); si algo
+  ha cambiado (su oferta acabó, lo llevas de otro día), «Antes de pagar, mira esto» con «Revisar». Carrito y caja con la cabecera,
+  el papel y los botones del Design System; siguen abajo, con el cajero a la vista.
 - **1.193.2, la caja que desaparecía a mitad de abrirla** (SPEC §193.2; **aprobada y publicada** el 3-12-2026, «Sí, publicar»;
   evidencias en `qa-report/caja-dos-paquetes/`): con la captura de su móvil («el problema de la caja continua»), reproducido:
   si mientras baja la cámara la escena pedía esconder la caja o montar la de regalo, la que se abría desaparecía. Ahora la caja
@@ -583,7 +589,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
      **Revisado (3-12-2026)**: no hay error en la cuenta (la caja y `piso_almacen_comprar` calculan igual y el servidor no cobra si
      su total no coincide con el enseñado; 32 pruebas en verde). Despistes posibles: el carrito se recuerda entre visitas y días
      (y por dispositivo, no por cuenta); una oferta que acaba no avisa en el carrito; «Hasta −10 %» junto al total sin estar
-     ganado; cada línea de la caja da el total de la línea. Propuesta: maqueta de una caja más ligera (sin hacer). Para Patri,
+     ganado; cada línea de la caja da el total de la línea. Maqueta aprobada («Sí, constrúyela») y **hecha y publicada en la
+     1.194.0**. Para Patri,
      dos scripts fuera del repositorio (sus compras, solo lectura; y la compensación de +200 Libocoins y dos piezas, que pidió
      Francisco), a la espera de que él los pegue en el SQL Editor.
   4. La Lonja: quitarla o dejarla apuntada para pasarla al 3D después; proponerle antes de quitar nada.
@@ -916,6 +923,19 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-03 · 1.194.0, la caja del almacén, más ligera (Claude, publicada)
+
+- Maqueta en `qa-report/caja-almacen-propuesta/` (lámina con «Hoy» y cinco pantallas a 360 y 390); Francisco: «Sí, constrúyela».
+- Hecho (SPEC §194): `carritoAlmacen.js` (carrito por cuenta con fecha y precio al meterlo; el de antes, del dispositivo, pasa a
+  la primera cuenta como «De otra visita»), `CarritoHoja` y `Caja` nuevas en `AlmacenCaja.jsx`, la hoja en `Almacen.jsx`
+  (`ModalCabecera` con la nueva opción `atras`), estilos con tokens al final de `almacen.css`. Sin migración.
+- Diferencia con la maqueta: la hoja sigue abajo, como los demás papeles del almacén (en la maqueta iba en medio con velo), para
+  no tapar al cajero ni tocar el encuadre de la cámara ni el albarán en el mostrador 3D.
+- De paso: con solo muebles de habitaciones especiales en el carrito, el albarán ganado ya no se gasta sin rebajar nada.
+- Comprobado: vitest `carritoAlmacen` (6); e2e nueva `v1194-caja-almacen` (3 × 360/390 Chromium y 390 WebKit, 9 en verde);
+  `v199-almacen`, `v1101`, `v1106`, `v1149`, `v1103` y `v1193` en verde en los tres tamaños; build. Sin probar en móviles reales.
+- Aprobada y publicada («Sí, publicar», 3-12-2026).
 
 ### 2026-12-03 · 1.193.2, la caja que desaparecía a mitad de abrirla (Claude, publicada)
 

@@ -57,7 +57,7 @@ test('la colección de superhéroes: en el directorio, su ficha (va andando al p
   await alm.locator('.alm-card__back').click();
   await alm.getByRole('button', { name: /^Carrito: / }).click();
   await alm.locator('.alm-card--carrito').getByRole('button', { name: 'Ir a caja' }).click();
-  const pagar = alm.getByRole('button', { name: /Confirmar compra/ });
+  const pagar = alm.getByRole('button', { name: /^Pagar \d/ });
   await expect(pagar).toBeEnabled();
   await expect(pagar).toContainText('80 Libocoins');
   await pagar.click();
@@ -142,7 +142,7 @@ test('vídeo: de la entrada a las habitaciones, el rincón de superhéroes y la 
   await alm.locator('.alm-card--carrito').getByRole('button', { name: 'Ir a caja' }).click();
   await settled(page);
   await pausa(900);
-  await alm.getByRole('button', { name: /Confirmar compra/ }).click();
+  await alm.getByRole('button', { name: /^Pagar \d/ }).click();
   await expect(alm.locator('.alm-caja')).toContainText('Te lo llevamos a tu piso');
   await pausa(2500);
   const video = page.video();

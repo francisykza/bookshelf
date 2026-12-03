@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { isDeHabitacionEspecial, ticketsText } from '../economy';
 import { DESCUENTOS, MARCAS, PASOS, TOLERANCIA, acierta, duracion, marcaDe, planoEn, posicion, pctDe } from './albaran';
 import { sonar } from './albaranSfx';
+import { Button } from '../../../components/ui';
 
 /** «Mañana a las 0:00» (o la fecha, si fuera otra): cuándo vuelve el albarán, según el servidor. */
 export function vuelveTexto(vuelve) {
@@ -255,9 +256,122 @@ export function AlbaranSellado({ marcas = [], pct = 0, recien = false }) {
   );
 }
 
+// ── 1.194 · El carrito y la caja, más ligeros (Francisco, 3-12-2026, maqueta de qa-report/caja-almacen-propuesta/) ──
+// Cada línea dice «n × precio = total»; el albarán va aparte y solo entra en la cuenta cuando lo has ganado; si algo ha cambiado
+// desde que lo metiste (su oferta acabó, lo llevas de otro día), se dice antes de pagar. Las cuentas, las del servidor.
+
+const muebles = (n) => (n === 1 ? '1 mueble' : `${n} muebles`);
+
+/** Los sellos de una línea: su oferta, si ha subido, desde cuándo la llevas y si es de una habitación especial. */
+function sellosDe(l, donde) {
+  const c = l.cambios ?? {};
+  const s = [];
+  if (l.oferta) s.push(['oferta', `−${l.oferta.pct} % ${l.oferta.tipo === 'semana' ? 'esta semana' : 'hoy'}`]);
+  if (c.acabo) s.push(['acabo', 'la oferta acabó']);
+  else if (c.sube) s.push(['acabo', 'ha subido']);
+  if (c.otroDia) s.push(['antes', donde !== 'carrito' ? c.otroDia : c.otroDia === 'de otra visita' ? 'De otra visita' : `En el carrito ${c.otroDia}`]);
+  if (isDeHabitacionEspecial(l.id)) s.push(['especial', donde === 'carrito' ? 'Habitación especial · sin rebajas' : 'sin rebajas']);
+  return s;
+}
+
+/** Una línea de la cuenta: el dibujo, el nombre, «n × precio = total» (tachado, el precio de antes) y sus sellos. */
+function LineaCuenta({ l, dibujo = null, donde = 'caja', children = null }) {
+  const c = l.cambios ?? {};
+  const tachado = l.oferta ? l.base : c.sube ? c.antes : null;
+  const sellos = donde === 'recibo' ? [] : sellosDe(l, donde);
+  return (
+    <li className="alm-hoja__linea" data-oferta={l.oferta?.tipo}>
+      {dibujo ? <img className="alm-hoja__dibujo" src={dibujo(l.id)} alt="" width="44" height="44" /> : null}
+      <span className="alm-hoja__nombre">{l.nombre}</span>
+      <span className="alm-hoja__cuenta">
+        {tachado != null && donde !== 'recibo' ? (
+          <s>
+            <span className="alm-hoja__oculto">antes </span>
+            {tachado}
+          </s>
+        ) : null}
+        {l.n} × {l.precio} = {l.n * l.precio}
+      </span>
+      {sellos.length > 0 && (
+        <span className="alm-hoja__sellos">
+          {sellos.map(([t, txt]) => (
+            <span key={t} className={`alm-hoja__sello alm-hoja__sello--${t}`}>
+              {txt}
+            </span>
+          ))}
+        </span>
+      )}
+      {children ? <span className="alm-hoja__mando">{children}</span> : null}
+    </li>
+  );
+}
+
+/** Lo que conviene saber antes de pagar: lo que ha subido desde que lo metiste y lo que llevas de otro día. */
+function avisosDe(lineas) {
+  const a = [];
+  for (const l of lineas) {
+    const c = l.cambios ?? {};
+    if (c.sube)
+      a.push(
+        <li key={`${l.id}:sube`}>
+          <b>{l.nombre}</b>: {c.acabo ? 'la oferta acabó' : 'ha subido'}; ahora cuesta {l.precio} (lo metiste a {c.antes}).
+        </li>,
+      );
+    if (c.otroDia)
+      a.push(
+        <li key={`${l.id}:dia`}>
+          <b>{l.nombre}</b>: {c.otroDia === 'de otra visita' ? 'lo llevas en el carrito de otra visita' : `en el carrito ${c.otroDia}`}.
+        </li>,
+      );
+  }
+  return a;
+}
+
+/** El carrito: cada línea con su cuenta, sus cantidades y «Quitar»; abajo, lo que suma, «Vaciar» e «Ir a caja». */
+export function CarritoHoja({ lineas, dibujo = null, max = 10, onCambiar, onVaciar, onCaja, vacio = null }) {
+  if (!lineas.length) return <div className="lt-modal__cuerpo alm-hoja__cuerpo">{vacio}</div>;
+  const unidades = lineas.reduce((s, l) => s + l.n, 0);
+  const total = lineas.reduce((s, l) => s + l.precio * l.n, 0);
+  return (
+    <>
+      <div className="lt-modal__cuerpo alm-hoja__cuerpo">
+        <ul className="alm-hoja__lineas" aria-label="Lo que llevas">
+          {lineas.map((l) => (
+            <LineaCuenta key={l.id} l={l} dibujo={dibujo} donde="carrito">
+              <span className="alm-hoja__n">
+                <button type="button" aria-label={`Uno menos de ${l.nombre}`} onClick={() => onCambiar(l.id, l.n - 1)}>
+                  −
+                </button>
+                <output aria-label={`Cantidad de ${l.nombre}`}>{l.n}</output>
+                <button type="button" aria-label={`Uno más de ${l.nombre}`} onClick={() => onCambiar(l.id, l.n + 1)} disabled={l.n >= max}>
+                  +
+                </button>
+              </span>
+              <button type="button" className="alm-hoja__quitar" onClick={() => onCambiar(l.id, 0)}>
+                Quitar
+              </button>
+            </LineaCuenta>
+          ))}
+        </ul>
+        <p className="alm-hoja__total">
+          <span>{muebles(unidades)}</span>
+          <strong>{ticketsText(total)}</strong>
+        </p>
+      </div>
+      <footer className="lt-modal__pie alm-hoja__pie" data-dos="">
+        <Button variant="secondary" onClick={onVaciar}>
+          Vaciar
+        </Button>
+        <Button onClick={onCaja}>Ir a caja</Button>
+      </footer>
+    </>
+  );
+}
+
 /**
- * El papel de la caja. `lineas`: [{ id, nombre, n, precio }]; `estado`: lo del servidor (o null mientras carga);
- * `usar`/`onUsar`: gastar el descuento en esta compra. `fase`: 'lista' | 'pagando' | 'hecha'.
+ * El papel de la caja. `lineas`: las del carrito ({ id, nombre, n, precio, base, oferta, cambios }); `estado`: lo del servidor (o
+ * null mientras carga); `usar`/`onUsar`: gastar el descuento en esta compra. `fase`: 'lista' | 'pagando' | 'hecha'. `mirando`: la
+ * partida del amigo que está en la caja, arriba.
  */
 export function Caja({
   lineas,
@@ -278,6 +392,7 @@ export function Caja({
   dibujo = null,
   soundOn = false,
   enEscena = false,
+  mirando = null,
 }) {
   // Si el albarán se ha jugado con la caja abierta, su resultado se estampa con animación al cerrarse
   const [jugado, setJugado] = useState(false);
@@ -285,171 +400,169 @@ export function Caja({
   const subtotal = lineas.reduce((s, l) => s + l.precio * l.n, 0);
   const d = estado?.descuento ?? null;
   const pct = d?.estado === 'hecho' ? (d.pct ?? pctDe(d.marcas)) : 0;
-  const aplica = usar && d?.estado === 'hecho';
-  // El albarán no toca los muebles de las habitaciones especiales (1.106): se rebaja solo el resto, como en el servidor
+  // El albarán no toca los muebles de las habitaciones especiales (1.106): se rebaja solo el resto, como en el servidor. Si no hay
+  // nada que rebajar, no se gasta: queda para otra compra de hoy.
   const rebajable = lineas.reduce((s, l) => s + (isDeHabitacionEspecial(l.id) ? 0 : l.precio * l.n), 0);
+  const aplica = usar && d?.estado === 'hecho' && pct > 0 && rebajable > 0;
   const rebaja = aplica ? Math.floor((rebajable * pct) / 100) : 0;
-  const hayEspeciales = lineas.some((l) => isDeHabitacionEspecial(l.id));
   const total = subtotal - rebaja;
   const tickets = estado?.tickets ?? null;
   const falta = tickets != null && total > tickets ? total - tickets : 0;
   const jugando = d?.estado === 'jugando';
   if (jugando && !jugado) setJugado(true);
+  const avisos = avisosDe(lineas);
 
   if (fase === 'hecha' && recibo) {
+    const unidades = recibo.lineas.reduce((s, l) => s + l.n, 0);
     return (
-      <div className="alm-caja">
-        <p className="alm-caja__cajero">—¡Hecho! Ya es tuyo. Te lo llevamos a tu piso en una caja: te espera junto a la puerta.</p>
-        <p className="alm-caja__pagado" aria-hidden="true">
-          Pagado
-        </p>
-        <ul className="alm-ticket">
-          {recibo.lineas.map((l) => (
-            <li key={l.id}>
-              <span>
-                {l.nombre} × {l.n}
-              </span>
-              <span>{ticketsText(l.precio * l.n)}</span>
-            </li>
-          ))}
-          {recibo.ahorro > 0 && (
-            <li className="alm-ticket__rebaja">
-              <span>Ofertas</span>
-              <span>ahorras {ticketsText(recibo.ahorro)}</span>
-            </li>
-          )}
+      <>
+        <div className="lt-modal__cuerpo alm-hoja__cuerpo alm-caja">
+          <div className="alm-hoja__recibo">
+            <span className="alm-hoja__pagado" aria-hidden="true">
+              Pagado
+            </span>
+            <p>
+              <strong>{ticketsText(recibo.total)}</strong> por {muebles(unidades)}.{recibo.tickets != null ? ` Te quedan ${ticketsText(recibo.tickets)}.` : ''}
+            </p>
+            <p className="alm-hoja__cajero">—¡Hecho! Ya es tuyo. Te lo llevamos a tu piso en una caja: te espera junto a la puerta.</p>
+          </div>
+          <ul className="alm-hoja__lineas" aria-label="Lo que has comprado">
+            {recibo.lineas.map((l) => (
+              <LineaCuenta key={l.id} l={l} dibujo={dibujo} donde="recibo" />
+            ))}
+          </ul>
           {recibo.descuento > 0 && (
-            <li className="alm-ticket__rebaja">
-              <span>Albarán sellado ({recibo.pct} %)</span>
-              <span>−{ticketsText(recibo.descuento)}</span>
-            </li>
+            <p className="alm-hoja__rebaja">
+              <span>Albarán sellado (−{recibo.pct} %)</span>
+              <b>−{recibo.descuento}</b>
+            </p>
           )}
-          <li className="alm-ticket__total">
-            <span>Pagado</span>
-            <span>{ticketsText(recibo.total)}</span>
-          </li>
-        </ul>
-        {recibo.tickets != null && <p className="alm-nota">Te quedan {ticketsText(recibo.tickets)}.</p>}
-        <button type="button" className="alm-btn alm-btn--primario" onClick={onSeguir}>
-          Seguir mirando
-        </button>
-      </div>
+          {recibo.ahorro > 0 && <p className="alm-hoja__nota">Con las ofertas ahorras {ticketsText(recibo.ahorro)}.</p>}
+        </div>
+        <footer className="lt-modal__pie alm-hoja__pie">
+          <Button ancho onClick={onSeguir}>
+            Seguir mirando
+          </Button>
+        </footer>
+      </>
     );
   }
 
+  const vuelve = d?.estado !== 'libre' && estado?.vuelve ? <p className="alm-hoja__nota">El albarán vuelve {vuelveTexto(estado.vuelve)}.</p> : null;
+  const puedePagar = !cerrada && estado && !jugando && fase !== 'pagando' && falta === 0;
+  const textoPagar = fase === 'pagando' ? 'Pagando…' : jugando ? 'Termina el albarán para pagar' : avisos.length ? `Pagar ${total}` : `Pagar ${ticketsText(total)}`;
   return (
-    <div className="alm-caja" data-jugando={jugando || undefined}>
-      <p className="alm-caja__cajero">{lineas.length ? '—Buenas. ¿Lo llevas todo? Te lo cobro aquí.' : '—Buenas. Cuando tengas algo en el carrito, te lo cobro aquí.'}</p>
-      {cerrada && <p className="alm-aviso">La caja aún no está abierta en este servidor: falta preparar el almacén. El carrito se queda guardado.</p>}
-      {lineas.length > 0 && (
-        <ul className="alm-ticket" aria-label="Lo que compras">
-          {lineas.map((l) => (
-            <li key={l.id} data-oferta={l.oferta?.tipo}>
-              <span>
-                {l.nombre} × {l.n}
-                {l.oferta && <small className="alm-ticket__oferta">oferta −{l.oferta.pct} %</small>}
-                {isDeHabitacionEspecial(l.id) && <small className="alm-ticket__especial">sin rebajas</small>}
-              </span>
-              <span>
-                {l.oferta && <s>{l.base * l.n}</s>} {ticketsText(l.precio * l.n)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {lineas.length > 0 && (
-        <button type="button" className="alm-enlace" onClick={onCarrito}>
-          Cambiar cantidades o quitar algo
-        </button>
-      )}
+    <>
+      <div className="lt-modal__cuerpo alm-hoja__cuerpo alm-caja" data-jugando={jugando || undefined}>
+        {mirando}
+        <p className="alm-hoja__cajero">{lineas.length ? '—¿Lo llevas todo? Esta es la cuenta.' : '—Buenas. Cuando tengas algo en el carrito, te lo cobro aquí.'}</p>
+        {cerrada && <p className="alm-hoja__alerta">La caja aún no está abierta en este servidor: falta preparar el almacén. El carrito se queda guardado.</p>}
+        {avisos.length > 0 && (
+          <div className="alm-hoja__aviso" role="note">
+            <h3>Antes de pagar, mira esto</h3>
+            <ul>{avisos}</ul>
+          </div>
+        )}
+        {lineas.length > 0 && (
+          <ul className="alm-hoja__lineas" aria-label="Lo que compras">
+            {lineas.map((l) => (
+              <LineaCuenta key={l.id} l={l} dibujo={dibujo} donde="caja" />
+            ))}
+          </ul>
+        )}
+        {aplica && (
+          <p className="alm-hoja__rebaja">
+            <span>
+              Albarán sellado (−{pct} % de {rebajable})
+            </span>
+            <b>−{rebaja}</b>
+          </p>
+        )}
 
-      {/* El albarán del día: opcional, un intento al día */}
-      {!cerrada && estado && (
-        <section className="alm-albaran" aria-label="Sella el albarán">
-          {d?.estado === 'libre' ? (
-            <>
-              {/* El resguardo grapado al ticket: una línea, el botón y lo demás plegado */}
-              <div className="alm-albaran__fila">
-                <div className="alm-albaran__texto">
-                  <h5 data-n={(estado.dia ?? '').replaceAll('-', '').slice(2)}>Sella el albarán</h5>
-                  <p className="alm-albaran__lema">
-                    Hasta <b>−{DESCUENTOS[3]} %</b> en una compra de hoy
-                  </p>
-                </div>
-                <button type="button" className="alm-btn alm-btn--sello" aria-label="Jugar el albarán" disabled={empezando} onClick={() => onEmpezar(sinPrisa ? 'sinprisa' : 'rapido')}>
+        {/* El albarán del día: opcional, un intento al día; solo entra en la cuenta cuando lo has ganado */}
+        {!cerrada && estado && (
+          <section className="alm-hoja__albaran" data-estado={d?.estado} aria-label="Sella el albarán">
+            {d?.estado === 'libre' && (
+              <>
+                <p>
+                  <strong>¿Un descuento?</strong> Sella el albarán: hasta −{DESCUENTOS[3]} % en esta compra.
+                </p>
+                <Button variant="secondary" size="sm" aria-label="Jugar el albarán" disabled={empezando} onClick={() => onEmpezar(sinPrisa ? 'sinprisa' : 'rapido')}>
                   {empezando ? '…' : 'Jugar'}
-                </button>
-              </div>
-              <div className="alm-albaran__pie">
-                <label className="alm-albaran__prisa">
-                  <input type="checkbox" checked={sinPrisa} onChange={(e) => setSinPrisa(e.target.checked)} />
-                  <span>Sin prisa</span>
-                </label>
-                <details className="alm-albaran__como">
-                  <summary>¿Cómo va?</summary>
-                  <p>
-                    Opcional y una vez al día: sella tres planos en su marca. 1 sello, {DESCUENTOS[1]} %; 2, {DESCUENTOS[2]} %; 3, {DESCUENTOS[3]} %. Fallar no encarece nada. «Sin prisa»: el plano
-                    avanza a saltos de un segundo, sin reflejos rápidos.
-                  </p>
-                </details>
-              </div>
-            </>
-          ) : (
-            <h5 data-n={(estado.dia ?? '').replaceAll('-', '').slice(2)}>Sella el albarán</h5>
-          )}
-          {jugando && !enEscena && <SellaAlbaran sello={d} offset={offset} onSellar={onSellar} piezas={lineas.map((l) => l.id)} dibujo={dibujo} soundOn={soundOn} />}
-          {jugando && enEscena && <p className="alm-nota">Sellando en el mostrador…</p>}
-          {d?.estado === 'hecho' && (
-            <>
-              <AlbaranSellado marcas={d.marcas} pct={pct} recien={jugado} />
-              <p>
-                Hoy: {d.aciertos ?? 0} de 3 sellados, <strong>{pct} %</strong>.
-              </p>
-              {pct > 0 && (
-                <label className="alm-check">
-                  <input type="checkbox" checked={usar} onChange={(e) => onUsar(e.target.checked)} />
-                  <span>Usar el descuento en esta compra (vale para una sola)</span>
-                </label>
-              )}
-              {pct > 0 && hayEspeciales && <p className="alm-nota">Lo de las habitaciones especiales no se rebaja: el albarán va sobre lo demás.</p>}
-            </>
-          )}
-          {d?.estado === 'usado' && <p>Ya usaste el descuento de hoy.</p>}
-          {d?.estado !== 'libre' && estado.vuelve && <p className="alm-nota">El albarán vuelve {vuelveTexto(estado.vuelve)}.</p>}
-        </section>
-      )}
+                </Button>
+                <span className="alm-hoja__albaran-mas">
+                  <label>
+                    <input type="checkbox" checked={sinPrisa} onChange={(e) => setSinPrisa(e.target.checked)} />
+                    <span>Sin prisa</span>
+                  </label>
+                  <details>
+                    <summary>¿Cómo va?</summary>
+                    <p>
+                      Sella tres planos en su marca. 1 sello, {DESCUENTOS[1]} %; 2, {DESCUENTOS[2]} %; 3, {DESCUENTOS[3]} %. Fallar no encarece nada. «Sin prisa»: el plano avanza a
+                      saltos de un segundo, sin reflejos rápidos.
+                    </p>
+                  </details>
+                </span>
+                <small>Es opcional y hay uno al día. Si no juegas, pagas lo de abajo.</small>
+              </>
+            )}
+            {jugando && !enEscena && <SellaAlbaran sello={d} offset={offset} onSellar={onSellar} piezas={lineas.map((l) => l.id)} dibujo={dibujo} soundOn={soundOn} />}
+            {jugando && enEscena && <p>Sellando en el mostrador…</p>}
+            {d?.estado === 'hecho' && (
+              <>
+                {jugado && <AlbaranSellado marcas={d.marcas} pct={pct} recien />}
+                <p>
+                  Albarán de hoy: {d.aciertos ?? 0} de 3 sellados, <strong>{pct} %</strong>.{' '}
+                  {pct === 0
+                    ? 'Fallar no encarece nada.'
+                    : !rebajable && lineas.length
+                      ? 'Lo de las habitaciones especiales no se rebaja: lo guardas para otra compra de hoy.'
+                      : aplica
+                        ? 'Va en esta compra; solo hay uno al día.'
+                        : 'Lo guardas para otra compra de hoy.'}
+                </p>
+                {pct > 0 && rebajable > 0 && (
+                  <Button variant="ghost" size="sm" onClick={() => onUsar(!usar)}>
+                    {usar ? 'Guardarlo' : 'Usarlo aquí'}
+                  </Button>
+                )}
+                {vuelve}
+              </>
+            )}
+            {d?.estado === 'usado' && (
+              <>
+                <p>Ya usaste el descuento de hoy.</p>
+                {vuelve}
+              </>
+            )}
+          </section>
+        )}
 
+        {lineas.length > 0 && (
+          <div className="alm-hoja__total" aria-label="La cuenta">
+            <span>Pagas</span>
+            <strong>{ticketsText(total)}</strong>
+            {tickets != null && <small>{falta ? `Tienes ${ticketsText(tickets)}: te faltan ${ticketsText(falta)}.` : `Tienes ${ticketsText(tickets)} · te quedan ${ticketsText(tickets - total)}`}</small>}
+          </div>
+        )}
+        {error && (
+          <p className="alm-hoja__alerta" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
       {lineas.length > 0 && (
-        <ul className="alm-ticket alm-ticket--cuenta" aria-label="La cuenta">
-          <li>
-            <span>Subtotal</span>
-            <span>{ticketsText(subtotal)}</span>
-          </li>
-          {aplica && pct > 0 && (
-            <li className="alm-ticket__rebaja">
-              <span>Albarán sellado ({pct} %)</span>
-              <span>−{ticketsText(rebaja)}</span>
-            </li>
+        <footer className="lt-modal__pie alm-hoja__pie" data-dos={avisos.length ? '' : undefined}>
+          {avisos.length > 0 && (
+            <Button variant="secondary" onClick={onCarrito}>
+              Revisar
+            </Button>
           )}
-          <li className="alm-ticket__total">
-            <span>Total</span>
-            <span>{ticketsText(total)}</span>
-          </li>
-        </ul>
+          <Button ancho={!avisos.length} disabled={!puedePagar} aria-label={fase === 'pagando' || jugando ? undefined : `Pagar ${ticketsText(total)}`} onClick={() => onComprar({ total, usar: aplica })}>
+            {textoPagar}
+          </Button>
+        </footer>
       )}
-      {tickets != null && lineas.length > 0 && (
-        <p className="alm-nota">{falta ? `Tienes ${ticketsText(tickets)}: te faltan ${ticketsText(falta)}.` : `Tienes ${ticketsText(tickets)}; te quedarán ${ticketsText(tickets - total)}.`}</p>
-      )}
-      {error && (
-        <p className="alm-aviso" role="alert">
-          {error}
-        </p>
-      )}
-      {lineas.length > 0 && (
-        <button type="button" className="alm-btn alm-btn--primario" disabled={cerrada || !estado || jugando || fase === 'pagando' || falta > 0} onClick={() => onComprar({ total, usar: aplica })}>
-          {fase === 'pagando' ? 'Pagando…' : jugando ? 'Termina el albarán para pagar' : `Confirmar compra · ${ticketsText(total)}`}
-        </button>
-      )}
-    </div>
+    </>
   );
 }

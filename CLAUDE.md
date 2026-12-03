@@ -224,7 +224,8 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     (como siempre, solo el género y el ambiente: nunca personajes, nombres, logotipos ni decorados reconocibles; enseñarla en
     dibujo antes de partirla en piezas); 3) **el pago del almacén**: a una lectora («no es mi pareja», era Patri) «le han quitado dinero,
     hubo un fallo en el cálculo»; revisar la cuenta (precio, ofertas, albarán, tope del 60 %) y, si no hay error y fue un despiste, hacer la caja
-    del almacén **más intuitiva y ligera** para evitarlos; 4) **la Lonja**: quitarla o dejarla apuntada para pasarla al 3D más
+    del almacén **más intuitiva y ligera** para evitarlos (maqueta aprobada el 3-12-2026, «Sí, constrúyela»: **hecha en la
+    1.194.0**, carrito por cuenta y «Antes de pagar, mira esto»; la hoja va abajo, no en medio); 4) **la Lonja**: quitarla o dejarla apuntada para pasarla al 3D más
     adelante (proponerle cuál antes de quitar nada; sin borrar datos).
     **Tras ver la 1.174** (Francisco, 29-11-2026, «para cuando esté hecho todo lo que te pedí»; como las misiones esperan a sus
     imágenes, se empiezan ya): **el final de las escaleras del almacén tiene errores**; **en el almacén cuesta moverse por los

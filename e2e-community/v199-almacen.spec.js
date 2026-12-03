@@ -104,7 +104,7 @@ test('recorrido: mirar, añadir, cambiar, quitar, pagar y tenerlo en casa', asyn
   await expect(carro.locator('li')).toHaveCount(1);
   await shot(page, info, '10-carrito');
   await carro.getByRole('button', { name: 'Ir a caja' }).click();
-  const pagar = alm.getByRole('button', { name: /Confirmar compra/ });
+  const pagar = alm.getByRole('button', { name: /^Pagar \d/ });
   await expect(pagar).toBeEnabled();
   const precio = Number((await pagar.textContent()).match(/(\d+) Libocoins/)[1]);
   await pagar.click();
@@ -130,13 +130,13 @@ test('sin saldo no se puede pagar; el doble toque cobra una vez', async ({ page 
   await alm.getByRole('button', { name: 'Añadir al carrito' }).click();
   await aCaja(alm);
   await expect(alm.locator('.alm-caja')).toContainText('te faltan');
-  await expect(alm.getByRole('button', { name: /Confirmar compra/ })).toBeDisabled();
+  await expect(alm.getByRole('button', { name: /^Pagar \d/ })).toBeDisabled();
   await shot(page, info, '12-sin-saldo');
   // Con saldo (lo cuenta el servidor al volver a la caja), dos toques seguidos: una sola compra
   mock.db.piso_cuentas[ANA.id].tickets = 1000;
-  await alm.locator('.alm-card__back').click();
+  await alm.locator('.alm-card--caja').getByRole('button', { name: 'Cerrar' }).click();
   await aCaja(alm);
-  const pagar = alm.getByRole('button', { name: /Confirmar compra/ });
+  const pagar = alm.getByRole('button', { name: /^Pagar \d/ });
   await expect(pagar).toBeEnabled();
   const precio = Number((await pagar.textContent()).match(/(\d+) Libocoins/)[1]);
   await pagar.dblclick();
@@ -152,7 +152,7 @@ test('fallo de red: el carrito se queda y el reintento no cobra dos veces', asyn
   await ficha(alm, 'Mesa');
   await alm.getByRole('button', { name: 'Añadir al carrito' }).click();
   await aCaja(alm);
-  const pagar = alm.getByRole('button', { name: /Confirmar compra/ });
+  const pagar = alm.getByRole('button', { name: /^Pagar \d/ });
   const precio = Number((await pagar.textContent()).match(/(\d+) Libocoins/)[1]);
   // 1) La petición no llega al servidor: no se cobra y el carrito sigue
   mock.db.almacen.caida = 1;
@@ -183,7 +183,7 @@ test('el albarán: uno al día, recargar no lo repone y su descuento va en una c
   await alm.getByRole('button', { name: 'Añadir al carrito' }).click();
   await alm.getByRole('button', { name: /Añadir otro/ }).click();
   await aCaja(alm);
-  const subtotal = Number((await alm.getByRole('button', { name: /Confirmar compra/ }).textContent()).match(/(\d+) Libocoins/)[1]);
+  const subtotal = Number((await alm.getByRole('button', { name: /^Pagar \d/ }).textContent()).match(/(\d+) Libocoins/)[1]);
   await alm.getByRole('button', { name: 'Jugar el albarán' }).click();
   const boton = alm.getByRole('button', { name: '¡Sellar!' });
   await expect(boton).toBeVisible();
@@ -208,13 +208,13 @@ test('el albarán: uno al día, recargar no lo repone y su descuento va en una c
   }
   await page.waitForTimeout(500);
   await shot(page, info, '14c-cierre');
-  await expect(alm.locator('.alm-albaran')).toContainText(/de 3 sellados/, { timeout: 20000 });
+  await expect(alm.locator('.alm-hoja__albaran')).toContainText(/de 3 sellados/, { timeout: 20000 });
   const dia = Object.values(mock.db.almacen.dias)[0];
   const aciertos = dia.marcas.filter((m) => m === true).length;
   expect(aciertos).toBeGreaterThan(0);
   const pct = [0, 3, 6, 10][aciertos];
-  await expect(alm.locator('.alm-albaran')).toContainText(`${pct} %`);
-  await expect(alm.locator('.alm-albaran')).toContainText(/El albarán vuelve (mañana|hoy) a las/);
+  await expect(alm.locator('.alm-hoja__albaran')).toContainText(`${pct} %`);
+  await expect(alm.locator('.alm-hoja__albaran')).toContainText(/El albarán vuelve (mañana|hoy) a las/);
   // Al cerrar, la cámara vuelve a la caja y la hoja sellada queda en el resguardo
   await expect(page.locator('section.alm')).not.toHaveAttribute('data-mostrador', 'true', { timeout: 10000 });
   await settled(page);
@@ -225,9 +225,9 @@ test('el albarán: uno al día, recargar no lo repone y su descuento va en una c
   const otra = await volverAlAlmacen(page);
   await aCaja(otra);
   await expect(otra.getByRole('button', { name: 'Jugar el albarán' })).toHaveCount(0);
-  await expect(otra.locator('.alm-albaran')).toContainText(`${pct} %`);
+  await expect(otra.locator('.alm-hoja__albaran')).toContainText(`${pct} %`);
   const total = subtotal - Math.floor((subtotal * pct) / 100);
-  const pagar = otra.getByRole('button', { name: `Confirmar compra · ${total} Libocoins` });
+  const pagar = otra.getByRole('button', { name: `Pagar ${total} Libocoins` });
   await expect(pagar).toBeEnabled();
   await pagar.click();
   await expect(otra.locator('.alm-caja')).toContainText('Te lo llevamos a tu piso');
@@ -237,7 +237,7 @@ test('el albarán: uno al día, recargar no lo repone y su descuento va en una c
   await ficha(otra, 'Mesa');
   await otra.getByRole('button', { name: 'Añadir al carrito' }).click();
   await aCaja(otra);
-  await expect(otra.locator('.alm-albaran')).toContainText('Ya usaste el descuento de hoy');
+  await expect(otra.locator('.alm-hoja__albaran')).toContainText('Ya usaste el descuento de hoy');
   await expect(otra.getByRole('button', { name: 'Jugar el albarán' })).toHaveCount(0);
 });
 
@@ -268,9 +268,10 @@ test('ofertas: se ven en el directorio, la ficha, la etiqueta y la caja, y se co
   await expect(alm.locator('.alm-tag--precio[data-oferta="dia"]:not([data-off="true"])').first()).toBeVisible();
   await shot(page, info, '21b-oferta-etiqueta');
   await aCaja(alm);
-  await expect(alm.locator('.alm-ticket').first()).toContainText('oferta −20 %');
-  const pagar = alm.getByRole('button', { name: /Confirmar compra/ });
-  await expect(pagar).toHaveText('Confirmar compra · 32 Libocoins');
+  await expect(alm.locator('.alm-hoja__linea').first()).toContainText('−20 % hoy');
+  await expect(alm.locator('.alm-hoja__linea').first()).toContainText('2 × 16 = 32');
+  const pagar = alm.getByRole('button', { name: /^Pagar \d/ });
+  await expect(pagar).toHaveText('Pagar 32 Libocoins');
   await settled(page);
   await shot(page, info, '22-oferta-caja');
   await pagar.click();
@@ -318,7 +319,7 @@ test('visita con un amigo: os veis, «Mira esto», carritos y compras de cada un
   await expect(a.getByRole('button', { name: 'Carrito: 1 artículo' })).toBeVisible();
   await expect(b.getByRole('button', { name: 'Carrito: 0 artículos' })).toBeVisible();
   await aCaja(a);
-  const pagar = a.getByRole('button', { name: /Confirmar compra/ });
+  const pagar = a.getByRole('button', { name: /^Pagar \d/ });
   const precio = Number((await pagar.textContent()).match(/(\d+) Libocoins/)[1]);
   await pagar.click();
   await expect(a.locator('.alm-caja')).toContainText('Te lo llevamos a tu piso');
@@ -433,9 +434,9 @@ test('vídeo: recorrido del almacén de principio a fin', async ({ browser }, in
     );
     await boton.click();
   }
-  await expect(alm.locator('.alm-albaran')).toContainText(/de 3 sellados/, { timeout: 20000 });
+  await expect(alm.locator('.alm-hoja__albaran')).toContainText(/de 3 sellados/, { timeout: 20000 });
   await pausa(1500);
-  await alm.getByRole('button', { name: /Confirmar compra/ }).click();
+  await alm.getByRole('button', { name: /^Pagar \d/ }).click();
   await expect(alm.locator('.alm-caja')).toContainText('Te lo llevamos a tu piso');
   await pausa(2200);
   await alm.getByRole('button', { name: 'Seguir mirando' }).click();

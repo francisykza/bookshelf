@@ -67,7 +67,7 @@ test('las fichas: lo acogedor, al doble y sin rebajas; lo premium, su precio y e
   await alm.getByRole('button', { name: /^Carrito: / }).click();
   await alm.locator('.alm-card--carrito').getByRole('button', { name: 'Ir a caja' }).click();
   await settled(page);
-  await expect(alm.getByRole('button', { name: /Confirmar compra/ })).toContainText('600 Libocoins');
+  await expect(alm.getByRole('button', { name: /^Pagar \d/ })).toContainText('600 Libocoins');
   await shot(page, info, '99b-caja-premium');
   expect(errors).toEqual([]);
 });

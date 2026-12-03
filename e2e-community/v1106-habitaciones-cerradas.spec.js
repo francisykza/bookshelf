@@ -71,12 +71,13 @@ test('lo de la habitación especial: al doble, sin oferta y fuera del albarán',
   await settled(page);
   // La caja: 80 + 2 × 16 = 112; el −10 % solo sobre las mesas (32 → −3): 109
   const caja = alm.locator('.alm-caja');
-  await expect(caja.locator('.alm-ticket__especial')).toHaveText('sin rebajas');
-  await expect(caja).toContainText('Lo de las habitaciones especiales no se rebaja');
-  const cuenta = caja.locator('.alm-ticket--cuenta');
-  await expect(cuenta).toContainText('112');
-  await expect(cuenta).toContainText('−3 Libocoins');
-  const pagar = alm.getByRole('button', { name: /Confirmar compra/ });
+  await expect(caja.locator('.alm-hoja__sello--especial')).toHaveText('sin rebajas');
+  // 1.194 · La rebaja dice sobre qué se calcula: solo lo rebajable (las mesas)
+  await expect(caja.locator('.alm-hoja__rebaja')).toContainText('Albarán sellado (−10 % de 32)');
+  await expect(caja.locator('.alm-hoja__rebaja')).toContainText('−3');
+  const cuenta = caja.locator('.alm-hoja__total');
+  await expect(cuenta).toContainText('109 Libocoins');
+  const pagar = alm.getByRole('button', { name: /^Pagar \d/ });
   await expect(pagar).toContainText('109 Libocoins');
   await cuenta.scrollIntoViewIfNeeded();
   await shot(page, info, '85-caja-sin-rebaja');
@@ -139,9 +140,9 @@ test('vídeo: el pasillo 4 hasta las cerradas y la compra sin rebaja', async ({ 
   await alm.locator('.alm-card--carrito').getByRole('button', { name: 'Ir a caja' }).click();
   await settled(page);
   await pausa(1200);
-  await alm.locator('.alm-ticket--cuenta').scrollIntoViewIfNeeded();
+  await alm.locator('.alm-hoja__total').scrollIntoViewIfNeeded();
   await pausa(2200);
-  await alm.getByRole('button', { name: /Confirmar compra/ }).click();
+  await alm.getByRole('button', { name: /^Pagar \d/ }).click();
   await expect(alm.locator('.alm-caja')).toContainText('Te lo llevamos a tu piso');
   await pausa(2500);
   const video = page.video();

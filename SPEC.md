@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.193.2 · 2026-12-03 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.194.0 · 2026-12-03 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -10395,3 +10395,38 @@ la captura de Francisco (`qa-report/caja-dos-paquetes/antes/`).
   WebKit; `v1172-caja`, `v1192-expositores`, `v1193-caja-pedido-regalo` y `v1166-regalos` en verde (47 en total). Evidencias en
   `qa-report/caja-dos-paquetes/`. Sin probar en móviles reales: lo que lanzó el cambio en su móvil no está identificado (puede
   ser que la lista de paquetes se rehiciera al llegar el inventario del servidor), pero, sea cual sea, ya no deja la caja a medias.
+
+## 194. La caja del almacén, más ligera (1.194.0)
+
+Francisco, 3-12-2026 (encargo 3): a Patri «le han quitado dinero» al pagar en el almacén. Revisado: la cuenta estaba bien (el
+servidor cobró lo que había en el carrito), pero la caja daba pie a despistes: el carrito se quedaba de un día para otro y era del
+dispositivo, no de la cuenta; si la oferta de un mueble acababa estando ya en el carrito, el precio subía sin decirlo; «Hasta
+−10 %» salía junto al total sin haberlo ganado; y cada línea daba solo el total. Aprobó la maqueta de
+`qa-report/caja-almacen-propuesta/` («Sí, constrúyela»). Sin migración ni cambios en el servidor: las cuentas son las mismas.
+
+- **El carrito, por cuenta** (`src/features/edificio/hotel/carritoAlmacen.js`): `bookshelf:almacen-carrito:<usuario>`. Cada línea
+  apunta el día del almacén en que se metió (`desde`) y a cuánto (`precio`, con su oferta, y `pct`); cambiar la cantidad no los
+  toca. El carrito de antes (`bookshelf:almacen-carrito`, del dispositivo) se lo queda la primera cuenta que entra, sin fecha ni
+  precio («De otra visita»), y la clave vieja se retira. La clave del pago también es por cuenta (`bookshelf:almacen-compra:<usuario>`).
+- **La hoja del sistema** (Design System): el carrito y la caja llevan la cabecera del sistema (`ModalCabecera`, con la «×» que
+  pulsa el Atrás del móvil: nueva opción `atras`), papel crema, sus tokens y `Button`. Siguen abajo, como los demás papeles del
+  almacén, con el cajero a la vista (en la maqueta iban en medio, sobre un velo; abajo no se tapa el mostrador ni se toca el
+  encuadre de la cámara). Pie fijo con los botones.
+- **Cada línea, con su cuenta**: el dibujo del mueble, el nombre, «2 × 16 = 32» (tachado, el precio de siempre si hay oferta o
+  el de entonces si ha subido) y sus sellos: «−20 % hoy» / «−50 % esta semana», «la oferta acabó» o «ha subido», «En el carrito
+  desde el lunes» («desde ayer», «desde el 28 de noviembre», «De otra visita») y «Habitación especial · sin rebajas».
+- **El carrito**: cantidades (− n +) y «Quitar» en cada línea, «N muebles» y el total, **«Vaciar»** e «Ir a caja».
+- **La caja**: «—¿Lo llevas todo? Esta es la cuenta.», las líneas y un solo total: «Pagas 132 Libocoins», con «Tienes … · te
+  quedan …» (o «te faltan …»). El botón dice lo que vas a pagar: **«Pagar 132 Libocoins»**.
+- **«Antes de pagar, mira esto»**, solo si algo ha cambiado desde que lo metiste: «Mesa: la oferta acabó; ahora cuesta 20 (lo
+  metiste a 16).» y «Mesa: en el carrito desde el lunes.». Entonces el pie lleva **«Revisar»** (al carrito) y «Pagar 140».
+- **El albarán, aparte y opcional**: «¿Un descuento? Sella el albarán: hasta −10 % en esta compra.», «Jugar», «Sin prisa»,
+  «¿Cómo va?» y «Es opcional y hay uno al día. Si no juegas, pagas lo de abajo.». **Solo entra en la cuenta cuando lo has
+  ganado**, con su cálculo: «Albarán sellado (−10 % de 52) −5». «Guardarlo» lo deja para otra compra de hoy y «Usarlo aquí» lo
+  vuelve a poner. Si en el carrito solo hay muebles de habitaciones especiales, no se gasta (antes se gastaba sin rebajar nada).
+- **Pagado**: el sello «Pagado», «127 Libocoins por 4 muebles. Te quedan 873 Libocoins.», el cajero («Te lo llevamos a tu piso
+  en una caja…»), las líneas, el albarán si lo hubo y «Con las ofertas ahorras …»; «Seguir mirando».
+- Comprobación: vitest nueva `src/features/edificio/hotel/__tests__/carritoAlmacen.test.js` (6) y e2e nueva
+  `e2e-community/v1194-caja-almacen.spec.js` (3: el aviso y «Revisar», el albarán ganado y guardado, el carrito de antes);
+  actualizadas `v199-almacen`, `v1101-habitaciones`, `v1106-habitaciones-cerradas` y `v1149-colecciones` (el botón «Pagar …» y
+  la cuenta nueva). Evidencias en `qa-report/v1194-caja-almacen/`. Sin probar en móviles reales.

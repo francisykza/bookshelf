@@ -14,8 +14,9 @@ const ENFOCABLES = 'a[href], button:not([disabled]), input:not([disabled]), sele
 // La cabecera del diálogo, sola: la usan también los paneles que ya llevan el Atrás, Escape y la navegación (PanelShell, la hoja de
 // la visita), para tener el mismo aspecto sin apuntar el Atrás dos veces. `antes` va a la izquierda del título (un avatar) y
 // `despues`, entre el título y la «×» (Libo, «Más acciones»). Sin `onCerrar`, sin «×». `claseTitulo`: "lt-modal__titulo--libro" deja el
-// título en dos líneas como mucho.
-export function ModalCabecera({ titulo, onCerrar = null, etiquetaCerrar = 'Cerrar', tituloId, tituloRef, nivel = 2, antes = null, despues = null, className = '', claseTitulo = '' }) {
+// título en dos líneas como mucho. `atras` (1.194): la «×» es la que pulsa el Atrás del móvil en las escenas que lo buscan por
+// `data-atras` (el almacén).
+export function ModalCabecera({ titulo, onCerrar = null, etiquetaCerrar = 'Cerrar', tituloId, tituloRef, nivel = 2, antes = null, despues = null, className = '', claseTitulo = '', atras = false }) {
   const H = `h${nivel}`;
   return (
     <header className={`lt-modal__cabecera ${className}`.trim()}>
@@ -25,7 +26,7 @@ export function ModalCabecera({ titulo, onCerrar = null, etiquetaCerrar = 'Cerra
       </H>
       {despues}
       {onCerrar ? (
-        <button type="button" className="lt-modal__cerrar" aria-label={etiquetaCerrar} onClick={onCerrar}>
+        <button type="button" className="lt-modal__cerrar" aria-label={etiquetaCerrar} onClick={onCerrar} data-atras={atras || undefined}>
           <Aspa />
         </button>
       ) : null}

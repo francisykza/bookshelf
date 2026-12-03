@@ -75,7 +75,8 @@ se pasa a este sistema deja de usarlos, y al final se retiran.
 - **`ModalCabecera`** (Fase 3, en `ModalShell.jsx`): la cabecera sola, para lo que ya lleva su Atrás, Escape y navegación
   (`PanelShell`, la hoja de la visita): `titulo`, `onCerrar` y `etiquetaCerrar` (sin `onCerrar`, sin «×»), `antes` (a la izquierda
   del título: un retrato, una flecha), `despues` (entre el título y la «×»: Libo, «Más acciones»), `nivel` del título, `tituloId` y
-  `tituloRef`, y `claseTitulo="lt-modal__titulo--libro"` (dos líneas como mucho). Un botón cuadrado de la cabecera lleva
+  `tituloRef`, y `claseTitulo="lt-modal__titulo--libro"` (dos líneas como mucho). `atras` (1.194): la «×» lleva `data-atras`, para las escenas
+  que hacen pulsar el Atrás del móvil al último botón así marcado (el almacén). Un botón cuadrado de la cabecera lleva
   `.lt-modal__accion`; la franja de filtros bajo ella, `.lt-modal__filtros`.
 - **`FilterBar`** y **`FilterChip`**: `opciones` (`{ id, etiqueta, cuenta?, props? }`; `props`, atributos sueltos del botón), `valor`,
   `onCambiar`. Una sola fila que se desliza de lado: ningún nombre cortado ni dos filas. El elegido, en bosque, y la fila lo trae a

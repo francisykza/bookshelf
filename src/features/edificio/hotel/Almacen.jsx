@@ -18,7 +18,8 @@ import { ReaderAvatar } from '../../../components/avatars/ReaderAvatar';
 import { todayKey } from '../dailyMissions';
 import { almacenAmigos, almacenComprar, almacenRopaComprar, almacenEmpezar, almacenInvitar, almacenPulso, almacenSalir, almacenSellar, almacenUnirse, loadAlmacen, loadArmario, loadInventario, loadMiPersonaje, miUid, savePersonaje } from '../service';
 import { llegaPedido } from '../pedidosAlmacen';
-import { Caja, SellaAlbaran } from './AlmacenCaja';
+import { Caja, CarritoHoja, SellaAlbaran } from './AlmacenCaja';
+import { cambiarLinea, cambiosDe, guardarCarrito, leerCarrito } from './carritoAlmacen';
 import { ALBARAN, duracion } from './albaran';
 import { ARTICULOS, BAJO, DE_PASO, EXPOSITORES, SECCIONES, medidasDe, nombreTono, onNet, plantaDe } from './almacenLayout';
 import { Lonja } from './Lonja';
@@ -33,10 +34,10 @@ import { Marcapaginas } from './Marcapaginas';
 import './almacen.css';
 import { PantallaCarga } from '../../../ui/PantallaCarga';
 import { pulsarAtras, useAtras } from '../../../hooks/useAtras';
-import { CurrencyPill } from '../../../components/ui';
+import { CurrencyPill, ModalCabecera } from '../../../components/ui';
 
-const CARRITO_KEY = 'bookshelf:almacen-carrito';
-const COMPRA_KEY = 'bookshelf:almacen-compra';
+/** 1.194 · La clave del pago, por cuenta (la misma en cada reintento mientras no cambie lo que se paga). El carrito, en carritoAlmacen.js. */
+const compraKey = (uid) => `bookshelf:almacen-compra:${uid || 'sin-cuenta'}`;
 /** 2.ª ampliación · La cesta de la planta de ropa (lo que llevas para probarte). */
 const CESTA_KEY = 'bookshelf:almacen-cesta';
 /** Bloque 3 · La clave del pago de la ropa (la misma en cada reintento mientras no cambie lo que se paga). */
@@ -71,7 +72,6 @@ const articulo = (id) => ARTICULOS.find((a) => a.id === id) ?? null;
  * primera miniatura): una ficha sin precio ni carrito.
  */
 const regaloDe = (e) => (e?.regalo ? { id: e.id, nombre: catalogItem(e.id)?.nombre ?? '', precio: null, regalo: true } : null);
-const sano = (lista) => (Array.isArray(lista) ? lista.filter((l) => articulo(l?.id) && Number.isInteger(l.n) && l.n > 0).map((l) => ({ id: l.id, n: Math.min(MAX_N, l.n) })) : []);
 
 /** Hasta cuándo valen: las del día, hasta medianoche; la de la semana, hasta el domingo (si no acaba hoy). */
 function ofertasHasta(estado) {
@@ -283,7 +283,9 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
   // El papel abierto: 'ficha' | 'directorio' | 'carrito' | 'caja' | 'amigo' | null
   const [papel, setPapel] = useState(null);
   const [ficha, setFicha] = useState(null); // { i (expositor), tono }
-  const [carrito, setCarrito] = useState(() => sano(leer(CARRITO_KEY, [])));
+  const [carrito, setCarrito] = useState([]);
+  // 1.194 · De quién es el carrito: hasta saberlo no se lee ni se guarda (cada cuenta tiene el suyo)
+  const [cuenta, setCuenta] = useState(null);
   const [inventario, setInventario] = useState(null);
   const [estado, setEstado] = useState(null);
   const [cerrada, setCerrada] = useState(false);
@@ -356,7 +358,22 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
   }
   const ponerEnCesta = useCallback((p) => setCesta((c) => (c.includes(p) ? c.filter((x) => x !== p) : c.length >= CESTA_MAX ? c : [...c, p])), []);
 
-  useEffect(() => guardar(CARRITO_KEY, carrito), [carrito]);
+  useEffect(() => {
+    let vivo = true;
+    const abrir = (uid) => {
+      if (!vivo) return;
+      const c = uid || 'sin-cuenta';
+      setCarrito(leerCarrito(c, (id) => Boolean(articulo(id)), MAX_N));
+      setCuenta(c);
+    };
+    miUid().then(abrir, () => abrir(null));
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (cuenta) guardarCarrito(cuenta, carrito);
+  }, [carrito, cuenta]);
   useEffect(() => {
     if (!carrito.length) setBloqueo(false);
   }, [carrito.length]);
@@ -709,25 +726,26 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
   }, [fichaId, estado?.dia, ofertas, deseados]);
 
   // ── El carrito ──
+  // El día del almacén (el del servidor; mientras no llega, el de aquí)
+  const hoyAlmacen = estado?.dia ?? todayKey();
   const lineas = useMemo(
     () =>
       carrito
         .map((l) => {
           const a = articulo(l.id);
           const o = ofertas.get(l.id) ?? null;
-          return a ? { ...l, nombre: a.nombre, base: a.precio, precio: precioOferta(a.precio, o?.pct), oferta: o } : null;
+          if (!a) return null;
+          const precio = precioOferta(a.precio, o?.pct);
+          return { ...l, nombre: a.nombre, base: a.precio, precio, oferta: o, cambios: cambiosDe(l, precio, hoyAlmacen) };
         })
         .filter(Boolean),
-    [carrito, ofertas],
+    [carrito, ofertas, hoyAlmacen],
   );
   const cambiar = (id, n) => {
     setError('');
-    setCarrito((c) => {
-      const cur = c.find((l) => l.id === id);
-      if (n <= 0) return c.filter((l) => l.id !== id);
-      if (!cur) return c.length >= MAX_LINEAS ? c : [...c, { id, n: Math.min(MAX_N, n) }];
-      return c.map((l) => (l.id === id ? { ...l, n: Math.min(MAX_N, n) } : l));
-    });
+    const a = articulo(id);
+    const pct = ofertas.get(id)?.pct ?? 0;
+    setCarrito((c) => cambiarLinea(c, id, n, { hoy: hoyAlmacen, precio: a ? precioOferta(a.precio, pct) : null, pct, maxN: MAX_N, maxLineas: MAX_LINEAS }));
   };
   const enCarrito = (id) => carrito.find((l) => l.id === id)?.n ?? 0;
 
@@ -763,6 +781,7 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
     const articulos = carrito.map((l) => ({ id: l.id, n: l.n }));
     const firma = JSON.stringify({ articulos, total, conDescuento });
     // La misma clave mientras el carrito y la cuenta no cambien: un reintento nunca cobra dos veces
+    const COMPRA_KEY = compraKey(cuenta);
     let pendiente = leer(COMPRA_KEY, null);
     if (!pendiente || pendiente.firma !== firma) {
       pendiente = { clave: nuevaClave(), firma };
@@ -1215,7 +1234,7 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
         </section>
       )}
 
-      {papel && papel !== 'ficha' && (
+      {papel && papel !== 'ficha' && papel !== 'carrito' && papel !== 'caja' && (
         <section className={`alm-card alm-card--${papel}`} aria-labelledby="alm-card-title">
           <header className="alm-card__head">
             <span className="alm-card__sello" aria-hidden="true">
@@ -1346,85 +1365,6 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
                 </div>
               </div>
             )}
-            {papel === 'carrito' &&
-              (lineas.length ? (
-                <div className="alm-carro">
-                  <ul>
-                    {lineas.map((l) => (
-                      <li key={l.id}>
-                        <span className="alm-paquete alm-paquete--grande" aria-hidden="true">
-                          <img src={thumbOf(l.id, 0, 32)} alt="" width="24" height="24" />
-                        </span>
-                        <span className="alm-carro__nombre">
-                          {l.nombre}
-                          <small>
-                            {l.oferta && <s>{l.base}</s>} {ticketsText(l.precio)} cada uno{l.oferta ? ` · −${l.oferta.pct}\u00a0%` : ''}
-                          </small>
-                        </span>
-                        <span className="alm-carro__n">
-                          <button type="button" aria-label={`Uno menos de ${l.nombre}`} onClick={() => cambiar(l.id, l.n - 1)}>
-                            −
-                          </button>
-                          <output aria-label={`Cantidad de ${l.nombre}`}>{l.n}</output>
-                          <button type="button" aria-label={`Uno más de ${l.nombre}`} onClick={() => cambiar(l.id, l.n + 1)} disabled={l.n >= MAX_N}>
-                            +
-                          </button>
-                        </span>
-                        <button type="button" className="alm-quitar" onClick={() => cambiar(l.id, 0)}>
-                          Quitar
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="alm-carro__pie">
-                    <p className="alm-carro__total">
-                      <span>{unidades === 1 ? '1 paquete' : `${unidades} paquetes`}</span>
-                      <b>{ticketsText(lineas.reduce((s, l) => s + l.precio * l.n, 0))}</b>
-                    </p>
-                    <button type="button" className="alm-btn alm-btn--primario" onClick={irACaja}>
-                      Ir a caja
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="alm-vacio">
-                  <Icono id="carrito" />
-                  <p>Está vacío. Toca un mueble para verlo y añadirlo: aquí se lleva en paquetes planos.</p>
-                </div>
-              ))}
-            {papel === 'caja' && (
-              <>
-                {selloAmigo && (
-                  <div className="alm-mirando">
-                    <SellaAlbaran sello={selloAmigo} offset={offset} quien={amigoAqui.alias ?? 'Tu amigo'} soloMirar />
-                  </div>
-                )}
-                <Caja
-                  lineas={lineas}
-                  estado={estado}
-                  offset={offset}
-                  cerrada={cerrada}
-                  usar={usar}
-                  onUsar={setUsar}
-                  onEmpezar={empezar}
-                  onSellar={sellar}
-                  onComprar={comprar}
-                  fase={fase}
-                  error={error}
-                  recibo={recibo}
-                  empezando={empezando}
-                  onCarrito={() => setPapel('carrito')}
-                  dibujo={(id) => thumbOf(id, 0, 32)}
-                  soundOn={soundOn}
-                  enEscena={!!escena3d && !sin3d}
-                  onSeguir={() => {
-                    setFase('lista');
-                    setRecibo(null);
-                    setPapel(null);
-                  }}
-                />
-              </>
-            )}
             {papel === 'ropa' && zonaRopa(zonaId) && (
               <ZonaRopa zona={zonaRopa(zonaId)} cesta={cesta} prendas={ropaMia?.prendas ?? null} base={ropaMia?.base ?? undefined} onCesta={ponerEnCesta} onProbador={irAlProbador} />
             )}
@@ -1503,6 +1443,66 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
               </div>
             )}
           </div>
+        </section>
+      )}
+
+      {/* 1.194 · El carrito y la caja, en la hoja del sistema (Design System): la cuenta clara, el albarán aparte y un aviso antes
+          de pagar si algo ha cambiado desde que lo metiste. Siguen abajo, con el cajero a la vista. */}
+      {(papel === 'carrito' || papel === 'caja') && (
+        <section className={`alm-card alm-card--${papel} alm-hoja`} aria-labelledby="alm-card-title">
+          <ModalCabecera titulo={TITULOS[papel]} tituloId="alm-card-title" onCerrar={cerrar} atras />
+          {papel === 'carrito' ? (
+            <CarritoHoja
+              lineas={lineas}
+              hoy={hoyAlmacen}
+              dibujo={(id) => thumbOf(id, 0, 44)}
+              max={MAX_N}
+              onCambiar={cambiar}
+              onVaciar={() => {
+                setError('');
+                setCarrito([]);
+              }}
+              onCaja={irACaja}
+              vacio={
+                <div className="alm-vacio">
+                  <Icono id="carrito" />
+                  <p>Está vacío. Toca un mueble para verlo y añadirlo: aquí se lleva en paquetes planos.</p>
+                </div>
+              }
+            />
+          ) : (
+            <Caja
+              lineas={lineas}
+              estado={estado}
+              offset={offset}
+              cerrada={cerrada}
+              usar={usar}
+              onUsar={setUsar}
+              onEmpezar={empezar}
+              onSellar={sellar}
+              onComprar={comprar}
+              fase={fase}
+              error={error}
+              recibo={recibo}
+              empezando={empezando}
+              onCarrito={() => setPapel('carrito')}
+              dibujo={(id) => thumbOf(id, 0, 44)}
+              soundOn={soundOn}
+              enEscena={!!escena3d && !sin3d}
+              mirando={
+                selloAmigo ? (
+                  <div className="alm-mirando">
+                    <SellaAlbaran sello={selloAmigo} offset={offset} quien={amigoAqui.alias ?? 'Tu amigo'} soloMirar />
+                  </div>
+                ) : null
+              }
+              onSeguir={() => {
+                setFase('lista');
+                setRecibo(null);
+                setPapel(null);
+              }}
+            />
+          )}
         </section>
       )}
 
