@@ -7,7 +7,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 ## Estado actual
 
 - **1.193.0, la caja, también para lo comprado y lo regalado** (SPEC §193; Francisco, 2-12-2026, «Sí, las dos» a la maqueta de
-  `qa-report/caja-mas-propuesta/`; **aprobada** al ver las evidencias el 3-12-2026, «Sí, la apruebo», con commit en la rama; **sin publicar todavía**; evidencias en `qa-report/v1193-caja-pedido-regalo/`;
+  `qa-report/caja-mas-propuesta/`; **aprobada** al ver las evidencias el 3-12-2026, «Sí, la apruebo», y **publicada** ese día, «Sí, publicar», commit `2d5c491` en la rama y en `main`; comprobado en libotown.es (sirve la 1.193.0); evidencias en `qa-report/v1193-caja-pedido-regalo/`;
   sin migración): lo que pagas en el almacén llega a tu piso en una caja de cartón por pedido (`pedidosAlmacen.js`), con el
   albarán de Libo, y se abre a mano; cada mueble sale con «Colocarlo ahora» y «Siguiente» o «A la balda». El regalo de un vecino
   es una caja 3D envuelta en papel verde con cinta dorada (`caja3d.js` con `tema: 'regalo'`): se tira de la cinta, se rasga el
@@ -895,7 +895,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 2026-12-03 · 1.193.0, la caja, también para lo comprado y lo regalado (Claude, aprobada)
+### 2026-12-03 · 1.193.0, la caja, también para lo comprado y lo regalado (Claude, publicada)
 
 - Encargo: «Sí, las dos» a la maqueta (almacén y regalo). Hecho (SPEC §193): `caja3d.js` con dos aspectos (`tema`: cartón o
   regalo, con su cinta en cruz, su lazo y papel de seda), `interior3d.js` (`cajaLista(tema)` monta otra caja si cambia,
@@ -906,7 +906,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 - Pruebas: `v1193-caja-pedido-regalo` (nueva) 6/6 (360 y 390 en Chromium, 390 en WebKit); `v1166-regalos`, `v1169-avisos`,
   `v199-almacen`, `v1101-habitaciones`, `v1106-habitaciones-cerradas`, `v1172-caja` y `v1171-miniatura` en verde en esos
   mismos proyectos; vitest nueva `pedidosAlmacen.test.js` 4/4; build bien. Sin probar en móviles reales.
-- Francisco la aprobó al ver las evidencias («Sí, la apruebo», 3-12-2026). Commit en la rama; **sin publicar** en `main` hasta que lo pida.
+- Francisco la aprobó al ver las evidencias («Sí, la apruebo», 3-12-2026). **Publicada** («Sí, publicar»): commit `2d5c491` en la rama y en `main` (avance rápido, sin forzar); libotown.es sirve la 1.193.0 y la dirección de antes sigue con su 308.
 - **Encargos nuevos de Francisco (3-12-2026), para después**, anotados en `CLAUDE.md` y en «Pendiente»: las animaciones de la
   caja que su pareja sigue sin ver, una miniatura mucho más grande inspirada en «El viaje de Chihiro», el cobro del almacén que
   a su pareja le pareció mal calculado, y quitar la Lonja o dejarla para pasarla al 3D.
