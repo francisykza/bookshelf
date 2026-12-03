@@ -6,6 +6,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.193.1, la caja se mueve también con «Reducir movimiento»** (SPEC §193.1; **aprobada y publicada** el 3-12-2026, «Sí, publicar»;
+  evidencias en `qa-report/caja-movimiento-reducido-arreglo/`): lo que responde a tu dedo (cúter, solapas, viruta, paquete
+  y pieza que sale) se anima siempre; la cámara sigue cortando y lo que se mueve solo, quieto. `?diag` dice si el teléfono pide
+  reducir movimiento. No está comprobado que sea lo que les pasa en sus móviles.
 - **1.193.0, la caja, también para lo comprado y lo regalado** (SPEC §193; Francisco, 2-12-2026, «Sí, las dos» a la maqueta de
   `qa-report/caja-mas-propuesta/`; **aprobada** al ver las evidencias el 3-12-2026, «Sí, la apruebo», y **publicada** ese día, «Sí, publicar», commit `2d5c491` en la rama y en `main`; comprobado en libotown.es (sirve la 1.193.0); evidencias en `qa-report/v1193-caja-pedido-regalo/`;
   sin migración): lo que pagas en el almacén llega a tu piso en una caja de cartón por pedido (`pedidosAlmacen.js`), con el
@@ -560,6 +564,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 - **Encargos del 3-12-2026, para después de la 1.193 (la caja del almacén y del regalo).** Francisco, en un solo mensaje:
   1. «las animaciones de hacer todo con la caja siguen sin verse» (en el móvil de su pareja; la 1.192 ya puso la caja a la
      vista y apartó lo que la tapaba): reproducirlo en emulación (360 y 390, WebKit también) y averiguar qué no se ve.
+     **Investigado (3-12-2026)**: en emulación (WebKit y Chromium) se ve todo; lo único que hace que la caja salte cada paso sin
+     animar es «Reducir movimiento» del sistema (`reduced()` en `interior3d.js` y `caja3d.js`). Vídeo en
+     `qa-report/caja-movimiento-reducido/` (prueba temporal `e2e-community/tmp-caja-reducido.spec.js`, sin commit). Propuesta a
+     Francisco: con ese ajuste, la cámara salta sin volar, pero la caja se abre a su ritmo (sin giros ni saltitos).
+     Francisco: «Pero yo tampoco lo veo en mi movil, no es solo mi pareja». En una pantalla corta (390 × 640) también se ve.
+     **Hecho y publicado en la 1.193.1**: la propuesta, y «Reducir movimiento» en `?diag`. Falta que lo comprueben en sus
+     móviles (`libotown.es/?diag` dice si el ajuste está activado); si no lo está, hace falta saber qué ven exactamente.
   2. Una miniatura **mucho más grande que las demás**, inspirada en «El viaje de Chihiro» (solo género y ambiente; nada
      reconocible). Enseñarla en dibujo antes de partirla en piezas; va a la cola con su migración.
   3. El pago del almacén: a su pareja «le han quitado dinero, hubo un fallo en el cálculo». Revisar `almacenComprar` y la
@@ -894,6 +905,17 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-03 · 1.193.1, la caja se mueve también con «Reducir movimiento» (Claude, publicada)
+
+- Encargo 1 del 3-12-2026 («las animaciones de hacer todo con la caja siguen sin verse»; Francisco: «yo tampoco lo veo en mi
+  movil»). Descartado en emulación: pantalla corta (390 × 640). Arreglado lo único que en el código las quitaba: con
+  `prefers-reduced-motion`, `caja3d.js` ya no salta los pasos que responden al dedo (SPEC §193.1). `?diag` añade «Reducir
+  movimiento». Versión 1.193.1 en `diag.js`, `package.json`, `sw.js` y SPEC.
+- Comprobado: prueba temporal con `reducedMotion: 'reduce'` (6/6, a 360 y 390 en Chromium y 390 en WebKit), `v1172-caja`,
+  `v1192-expositores` y `v1193-caja-pedido-regalo` (26 en verde), build. Sin probar en móviles reales.
+- Aprobada y publicada («Sí, publicar», 3-12-2026). La prueba temporal `e2e-community/tmp-caja-reducido.spec.js`, borrada.
+  Falta que Francisco y su pareja miren `libotown.es/?diag` en sus móviles.
 
 ### 2026-12-03 · 1.193.0, la caja, también para lo comprado y lo regalado (Claude, publicada)
 

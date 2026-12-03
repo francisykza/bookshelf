@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.193.0 · 2026-12-03 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.193.1 · 2026-12-03 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -10357,3 +10357,22 @@ de después de abrirlo. Donde más podríamos introducir eso»). Eligió «Almac
   `v1169-avisos` (la caja 3D en vez del dibujo), `v199-almacen` (el pedido apuntado y el texto del cajero), `v1101-habitaciones`
   y `v1106-habitaciones-cerradas` (el texto del cajero). Evidencias en `qa-report/v1193-caja-pedido-regalo/`. Sin probar en
   móviles reales.
+
+### 193.1 La caja se mueve también con «Reducir movimiento» (1.193.1)
+
+Francisco, 3-12-2026: «las animaciones de hacer todo con la caja siguen sin verse», en el móvil de su pareja y en el suyo.
+En emulación la caja se ve y se anima, también en una pantalla corta (390 × 640, como un móvil con las barras del navegador).
+La causa que sí está en el código: con «Reducir movimiento» en el teléfono (en Android, «Quitar animaciones»), cada paso de la
+caja era instantáneo (el cúter, las solapas, la viruta directa al suelo, el paquete y la pieza ya fuera). No está comprobado que
+sus dos teléfonos lo tengan activado: la ficha `?diag` lo dice ahora («Reducir movimiento: sí/no»).
+
+- **Lo que responde a tu dedo se mueve siempre** (`caja3d.js`): el cúter que corre solo, las solapas, la viruta que sale
+  volando, el paquete que sube y se abre y la pieza que sale de él. Es la respuesta breve a lo que haces y la cámara no viaja.
+- **Lo demás sigue respetando el ajuste**: los viajes de la cámara siguen siendo cortes, la pieza que vuela a su sitio (con la
+  cámara detrás) llega directa, y lo que se mueve solo (los golpecitos de la caja cerrada, la pieza girando y sus chispas) se
+  queda quieto.
+- **`?diag`** añade «Reducir movimiento».
+- Comprobación: la caja del pedido y la del regalo abiertas con `reducedMotion: 'reduce'` (prueba temporal, a 360 y 390 en
+  Chromium y a 390 en WebKit; con una foto a 150 ms de una pasada por la viruta, en pleno vuelo); `v1172-caja`,
+  `v1192-expositores` y `v1193-caja-pedido-regalo` en verde (26). Evidencias en `qa-report/caja-movimiento-reducido-arreglo/`.
+  Sin probar en móviles reales.

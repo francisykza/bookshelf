@@ -539,8 +539,11 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
   const animar = () => {
     if (!rafId) rafId = requestAnimationFrame(bucle);
   };
+  // 1.193.1 · Lo que responde a tu dedo (el cúter, las solapas, la viruta, el paquete que sube y se abre) se mueve siempre,
+  // también con «Reducir movimiento» en el teléfono: es la respuesta a lo que haces, breve y sin que se mueva la cámara (los
+  // viajes de la cámara siguen siendo cortes). Lo que se mueve solo (los golpecitos de la caja cerrada, la pieza girando y
+  // sus chispas) sí se queda quieto.
   const acercar = (actual, objetivo, dt, vel = 5) => {
-    if (reduced()) return objetivo;
     const d = objetivo - actual;
     if (Math.abs(d) < 0.004) return objetivo;
     return actual + d * Math.min(1, dt * vel) + Math.sign(d) * Math.min(Math.abs(d), dt * 0.4);
@@ -553,7 +556,7 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
     let mueve = false;
     // El cúter que corre solo
     if (s.auto && s.etapa === 'cinta') {
-      s.corte = Math.min(1, s.corte + (reduced() ? 1 : dt * 1.5));
+      s.corte = Math.min(1, s.corte + dt * 1.5);
       sonar('rasga', s.corte, 70);
       if (s.corte >= 1) cortada();
       mueve = true;
@@ -596,14 +599,14 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
     if (mueve || s.etapa === 'viruta') ponerHebras();
     // Sacado: el paquete sube, se abre y sale la pieza flotando
     if (s.etapa === 'sacando') {
-      s.fuera = Math.min(1, s.fuera + (reduced() ? 1 : dt * 2.4));
+      s.fuera = Math.min(1, s.fuera + dt * 2.4);
       if (s.fuera >= 1) {
-        s.abierto = Math.min(1, s.abierto + (reduced() ? 1 : dt * 2.2));
+        s.abierto = Math.min(1, s.abierto + dt * 2.2);
         if (s.abierto >= 0.3 && !s.sonoPieza) {
           s.sonoPieza = true;
           sonar('pieza');
         }
-        if (s.abierto >= 1) s.flota = Math.min(1, s.flota + (reduced() ? 1 : dt * 1.6));
+        if (s.abierto >= 1) s.flota = Math.min(1, s.flota + dt * 1.6);
       }
       if (s.flota >= 1) pasar('pieza');
       mueve = true;
@@ -677,13 +680,6 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
       .sort((a, b) => a.d - b.d);
     const elegidas = n ? candidatas.slice(0, n) : candidatas.filter((c) => c.d < radio);
     for (const { h } of elegidas) {
-      if (reduced()) {
-        const a = Math.random() * Math.PI * 2;
-        h.p.set(Math.cos(a) * (W / 2 + 0.1 + Math.random() * 0.25), 0.008, Math.sin(a) * (D / 2 + 0.1 + Math.random() * 0.2));
-        h.r.set(Math.PI / 2, Math.random() * 6.3, 0);
-        h.estado = 'suelo';
-        continue;
-      }
       const fuera = new Vector3(h.p.x, 0, h.p.z);
       if (fuera.lengthSq() < 1e-4) fuera.set(Math.random() - 0.5, 0, Math.random() - 0.5);
       fuera.normalize().multiplyScalar(0.75 + Math.random() * 0.6);
@@ -698,8 +694,7 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
         if (h.estado !== 'caja') continue;
         const fuera = new Vector3(h.p.x || 0.01, 0, h.p.z || 0.01).normalize().multiplyScalar(0.7 + Math.random() * 0.5);
         h.v.set(fuera.x, 1.2 + Math.random() * 0.6, fuera.z);
-        h.estado = reduced() ? 'suelo' : 'vuela';
-        if (reduced()) h.p.set(fuera.x * 0.6, 0.008, fuera.z * 0.6);
+        h.estado = 'vuela';
       }
       pasar('sacar');
     }

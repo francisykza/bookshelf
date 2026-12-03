@@ -2,7 +2,7 @@
 // versión cargada y lo que el teléfono declara de su pantalla y su gráfica, para capturarla y compararla.
 import { LITE_SCENE } from './scene/renderMode';
 
-export const APP_VERSION = '1.193.0';
+export const APP_VERSION = '1.193.1';
 
 function gpuInfo() {
   try {
@@ -31,6 +31,9 @@ export function showDiagnostics() {
     ['GPU', gpu.renderer],
     ['Ilustración', img.complete ? (img.naturalWidth ? `cargada ${img.naturalWidth}×${img.naturalHeight}` : 'error al cargar') : 'cargando…'],
     ['Service worker', navigator.serviceWorker?.controller ? 'activo' : 'no'],
+    // 1.193.1 · Si el teléfono pide «Reducir movimiento» (en Android, «Quitar animaciones»), la cámara del piso salta en vez de
+    // viajar: así se sabe desde la ficha
+    ['Reducir movimiento', window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'sí' : 'no'],
     ['Navegador', navigator.userAgent],
   ];
   const box = document.createElement('div');
