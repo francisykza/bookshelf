@@ -6,13 +6,17 @@
 // En el servidor lo admite `piso_valido` desde 20270109120000_expositores.sql (la aplica Francisco); sin ella, el reparto se
 // queda solo en el dispositivo (service.js).
 import { COLA } from './miniatura';
+import { todosLosMuebles } from './salas';
 
 /** Los tres expositores de miniaturas, por id. */
 export const EXPOSITORES = ['vitrina-miniaturas', 'aparador-miniaturas', 'torre-miniaturas'];
 const esExpositor = (item) => EXPOSITORES.includes(item?.id);
 
-/** Los expositores que se ven en el piso, por orden de llegada (uid). */
-export const expositoresDe = (room) => (room?.items ?? []).filter(esExpositor).sort((a, b) => a.uid - b.uid);
+/**
+ * Los expositores que se ven en el piso, por orden de llegada (uid). 1.204: en toda la casa (también en sus salas; al decorar una
+ * sala, también los de fuera de ella, `fuera` de salaComoPiso).
+ */
+export const expositoresDe = (room) => [...todosLosMuebles(room), ...(room?.fuera ?? [])].filter(esExpositor).sort((a, b) => a.uid - b.uid);
 
 /** El nombre corto de un expositor, para las frases («Va a su balda, en la torre»). */
 export const NOMBRE_EXPOSITOR = { 'vitrina-miniaturas': 'la vitrina', 'aparador-miniaturas': 'el aparador', 'torre-miniaturas': 'la torre' };
@@ -23,7 +27,7 @@ export const NOMBRE_EXPOSITOR = { 'vitrina-miniaturas': 'la vitrina', 'aparador-
  */
 export function limpiarReparto(raw, room) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-  const uids = new Set([...(room?.items ?? []), ...(room?.ocultos ?? [])].filter(esExpositor).map((i) => i.uid));
+  const uids = new Set([...todosLosMuebles(room), ...(room?.ocultos ?? [])].filter(esExpositor).map((i) => i.uid));
   const out = {};
   for (const [serie, uid] of Object.entries(raw)) if (COLA.some((c) => c.serie === serie) && Number.isInteger(uid) && uids.has(uid)) out[serie] = uid;
   return Object.keys(out).length ? out : null;

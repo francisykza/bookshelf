@@ -96,8 +96,8 @@ describe('hacer una obra', () => {
     expect(r.inventario.tickets).toBe(100);
     expect(r.layout).toEqual({ ...antes, tam: 10 });
     expect(await piso(A)).toEqual({ ...antes, tam: 10 });
-    // La segunda pide tres acabadas
-    await poner(A, { tickets: 9000 });
+    // La segunda pide tres acabadas (y, desde la 1.204, las dos reformas)
+    await poner(A, { tickets: 9000, reformas: 2 });
     expect(await rejects(call(A, 'select piso_obra()'))).toMatch(/3 miniaturas acabadas: llevas 1/);
   });
 
@@ -110,7 +110,8 @@ describe('hacer una obra', () => {
   });
 
   it('las tres y ninguna más', async () => {
-    await poner(A, { tickets: 9000, series: { libreria: 6, victoriana: 6, barco: 6, dragon: 6, bar: 6 } });
+    // 1.204: la segunda y la tercera, después de la terracita y la galería (casa-crece.rls.test.js)
+    await poner(A, { tickets: 9000, series: { libreria: 6, victoriana: 6, barco: 6, dragon: 6, bar: 6 }, reformas: 2 });
     // 1.201: la segunda trae la miniatura única, El maestro y el alumno, a tu inventario; la tercera, nada
     const dos = await call(A, 'select piso_obra()');
     expect(dos).toMatchObject({ obras: 2, layout: { tam: 11 }, premio: 'maestro-miniatura' });

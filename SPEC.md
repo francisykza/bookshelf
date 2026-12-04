@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.203.0 · 2026-12-04 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.204.0 · 2026-12-04 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -10683,3 +10683,55 @@ lectura, y que la barra de progreso salga más atractiva». La habitación, igua
 - Pruebas: `e2e-community/v1203-barra.spec.js` (a 360 y 390: el título cabe, la barra de progreso con su tanto por ciento y su
   cinta, los tres dibujos, 12 px con aire a los lados y el menú se abre) y `libo-interfaz`, `ds-fase3`, `v1172-caja` y
   `tablon`, en verde. Evidencias en `qa-report/v1203-barra/`.
+
+## 204. La casa crece: la terracita y la galería de las miniaturas (1.204.0)
+
+Francisco, 4-12-2026: «Vamos con la 2» (la propuesta «La casa crece», `docs/qa/casa-crece.md`), con «Toda la casa a la vista»
+(las salas en la misma escena 3D que tu cuarto) y «Miniaturas acabadas» como requisito. Primer bloque: la base de las salas, **la
+terracita** y **la galería**. El altillo y la azotea, en los bloques siguientes.
+
+- **La escalera de la casa** (`REFORMAS` y `REFORMAS_DE_OBRA` en `src/features/edificio/salas.js`, iguales en el servidor):
+  primera obra (1200 Libocoins, 1 acabada) → **la terracita** (1000, 1 acabada) → **la galería de las miniaturas** (1500, 2
+  acabadas) → segunda obra (2800, 3) → tercera (6000, 5). La segunda y la tercera obra piden antes las dos reformas.
+- **Cómo se guarda**: `layout.salas = { terraza: [...], galeria: [...] }`, cada sala con su lista de muebles en sus propias
+  celdas. Que una sala esté es que su reforma está hecha: solo la pone el servidor (`piso_reforma()`). Las salas llevan solo
+  muebles de suelo (en sus paredes no se cuelga nada) y los `uid` son únicos en toda la casa. La terracita, 5 × 3 celdas y 12
+  muebles, delante del cuarto tras una puerta de cristal (pared de delante, a = 1..3); la galería, 5 × 9 y 20 muebles, a la
+  derecha tras un arco (pared de la derecha, a = 3..5). En tu cuarto no se cuelga nada donde va el paso; al hacer la reforma, lo
+  que colgaba ahí vuelve a tu balda. **Dentro de una sala, la fila de casillas justo detrás del paso queda libre** de lo de suelo
+  (`pasoDeSala` en `salas.js` y `piso_sala_paso_tapado` en el servidor; aviso «Por ahí se entra a la sala: deja el paso
+  libre.»): sin ella, un mueble colocado ahí cerraba la entrada.
+- **En la escena 3D** (`src/features/pisoLab/salas3d.js`, `interior3d.js`): las salas están en la misma escena que tu cuarto,
+  pegadas a él. La galería, con paredes verdes, zócalo y cornisa dorados, cuadros de moldura, techo crema, una araña de latón
+  de seis velas y una alfombra roja de borde dorado; el arco, escalonado, con marco de madera, moldura dorada y umbral. La
+  terracita, con la fachada encalada, barandilla de forja sobre bordillo de piedra, toldo a rayas con su faldón ondulado, dos
+  postes y tres guirnaldas de bombillas; la puerta de cristal, abierta con sus dos hojas contra la fachada. **Con vistas**
+  (Francisco, al verla: «quiero que haya vistas en la terracita si no se siente muy tetrico el ambiente»; `vistaTerraza.js`): un
+  panorama de píxel en un cilindro abierto que la rodea por delante y por los lados, con cielo y nubes (estrellas de noche),
+  montes a los lados, el mar con reflejos y dos veleros, y los tejados del barrio bajando hacia el puerto, con ventanas que se
+  encienden al caer la tarde; los colores y la luz de la hora, los de las ventanas (`exterior.js`), y se repinta al cambiarla.
+  Un lienzo de 644 × 320 px, pintado una vez por hora; desde el sillón se ve por la puerta de cristal. Se va andando
+  tocando el suelo de una sala (por el paso); «Volver al sillón» trae de vuelta. Lo que se toca por el paso y cae fuera de la
+  casa (por encima de la barandilla) lleva a la última sala que cruza, el umbral lleva a la sala de detrás, dentro de las salas
+  se anda a medio paso de sus paredes (la terracita solo tiene 3 de fondo) y al llegar se mira hacia el centro de la sala en la
+  que estás, no hacia el de tu cuarto.
+- **Decorar** (`PisoLabPanel.jsx`, `piso.js`): con alguna sala, arriba unas pestañas «Tu cuarto / Terracita / Galería» para
+  elegir qué parte decoras. En una sala no salen «Esenciales» ni «Paredes y suelo», y la balda dice «En la sala». Las copias se
+  cuentan en toda la casa (lo que está en la galería no se puede poner también en el cuarto). Al salir de Decorar, vuelve a «Tu
+  cuarto». Los expositores de la galería enseñan las miniaturas igual que los del cuarto.
+- **La hoja de las obras** (`ObrasPiso.jsx`): cinco pasos; el plano dibuja las salas que tienes y la nueva; el presupuesto de
+  una reforma dice la sala nueva, cuántos muebles caben y el paso, con «Hacer la reforma por N Libocoins»; hecha, «¡Reforma
+  hecha!» y «Decorar la terracita» / «Decorar la galería de las miniaturas». Con todo hecho, «Tu casa ya tiene todas las obras y
+  reformas».
+- **El servidor** (`supabase/migrations/20270117120000_casa_crece.sql`, la aplica Francisco): columna `piso_cuentas.reformas`
+  (0..2); `piso_valido` valida también las salas; `piso_obra` pide las reformas antes de la segunda obra; `piso_reforma()` cobra,
+  comprueba las miniaturas acabadas, añade la sala y devuelve lo que bajó de la pared; las copias (`piso_falta_copia`,
+  `piso_libres`, `cafe_falta_de_casa`) y `piso_miniatura_una` cuentan toda la casa; y una app antigua que guarde sin `salas` no
+  las pierde (el trigger conserva las del servidor).
+- **Arreglos por el camino**: `repairRoom` (`essentials.js`) ya no quita las salas al rehacer el cuarto; el siguiente `uid`
+  cuenta toda la casa.
+- **Lo que queda fuera de este bloque**: en las salas no hay alfombras (la pestaña «Paredes y suelo» no sale); en Decorar la
+  terracita se dibuja con paredes enteras; y tocar la pared junto a una sala lleva andando a esa sala.
+- Pruebas: `casa-crece.rls.test.js` (11, PGlite con todas las migraciones), `salas.test.js`, `obras.rls.test.js`;
+  `e2e-community/v1204-casa-crece.spec.js` (la terracita y la galería, a 360 y 390) con `v1197-obras` y
+  `v1201-maestro-y-alumno`, en verde. Evidencias en `qa-report/v1204-casa-crece/`.

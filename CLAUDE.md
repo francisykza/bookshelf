@@ -314,7 +314,17 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     **las reformas no piden libros terminados** (ni nada que se marque a mano de golpe); propuesto cambiarlo por días con los
     encargos de don Celestino hechos (el servidor cuenta uno por día y solo acepta hoy ± 1), esperando su respuesta.
     Antes de construir, proponerle cómo se guardan y se recorren las salas nuevas (hoy el piso es una sola habitación) y
-    hacerlas por bloques con evidencias, empezando por la galería.
+    hacerlas por bloques con evidencias, empezando por la galería. **A construir** (Francisco, 4-12-2026: «Vamos con la 2, y cuando
+    esten preparadas ponme a mi cuenta todas las reformas»): propuesta en `docs/qa/casa-crece.md`. Cuando estén hechas, **su cuenta
+    recibe todas las reformas** (las tres obras y las cuatro nuevas, con la estatua de la segunda obra) con un script fuera del
+    repositorio que él pega en el SQL Editor (su correo nunca va a git). Excepción puntual, como la cuenta del fundador: no se
+    amplía a nadie más sin que lo pida. **Elegida la propuesta A, «Toda la casa a la vista»**: las salas en la misma escena 3D,
+    pegadas al cuarto (galería tras el arco, terracita delante, altillo encima), se va andando de una a otra y las visitas ven la
+    casa entera; no hacerlas como escenas aparte. **El requisito, miniaturas acabadas** (no libros terminados ni días): además de
+    sus Libocoins, la terracita pide 1, la galería 2, el altillo 4 y la azotea 6 (las obras siguen con 1, 3 y 5).
+    **La terracita y la galería, hechas en la 1.204.0** (SPEC §204; migración `20270117120000_casa_crece.sql`, la aplica él):
+    `layout.salas` (solo la pone el servidor, `piso_reforma()`), muebles de suelo con `uid` único en toda la casa, y en Decorar
+    una pestaña por sala. Siguen el altillo y la azotea.
     **El almacén, la cama y el huertecito** (Francisco, 4-12-2026: «mejorases la vista de los objetos cuando los ves en el almacén
     porque a veces se tapan los unos con los otros, añadas una cama y pensemos en un minijuego en 3D de cultivar tus semillas muy
     cozy y artesanal en macetas para tener tu propio huertecito»): **en la ficha del almacén, lo que tapa el mueble se vuelve

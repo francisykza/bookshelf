@@ -94,7 +94,10 @@ export function miniaturaAlDia(room, actual) {
   const cambia = (lista) => (Array.isArray(lista) && lista.some(nueva) ? lista.map((i) => (nueva(i) ? { ...i, id: nueva(i) } : i)) : lista);
   const items = cambia(room.items);
   const ocultos = cambia(room.ocultos);
-  return items === room.items && ocultos === room.ocultos ? room : { ...room, items, ...(room.ocultos ? { ocultos } : {}) };
+  // 1.204 · También en las salas de la casa (salas.js): la galería es su sitio
+  const salas = room.salas ? Object.fromEntries(Object.entries(room.salas).map(([id, lista]) => [id, cambia(lista)])) : room.salas;
+  const salasIguales = !room.salas || Object.keys(salas).every((id) => salas[id] === room.salas[id]);
+  return items === room.items && ocultos === room.ocultos && salasIguales ? room : { ...room, items, ...(room.ocultos ? { ocultos } : {}), ...(room.salas ? { salas } : {}) };
 }
 
 // Las fases que tiene la cuenta de esta pestaña (las últimas que ha dicho el servidor): las usa savePiso antes de guardar

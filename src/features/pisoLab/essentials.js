@@ -4,6 +4,7 @@
 // si existe), así que el decorador no necesita saber qué es esencial para respetarlo. Puro, sin dibujo ni almacenamiento.
 import { check, createRoom, medidas, findFreeSpot, footprint, itemsOn, rectOf } from '../edificio/room';
 import { catalogItem } from '../edificio/catalog';
+import { todosLosMuebles } from '../edificio/salas';
 
 /** `depth`: las celdas libres que necesita delante, según hacia dónde mire. `exempt`: lo que sí puede estar ahí. */
 export const SPECS = {
@@ -129,7 +130,8 @@ export function repairRoom(source, layout, storedBefore = []) {
   const base = { ...source, guard };
   const added = [];
   const moved = [];
-  let uid = Math.max(0, ...source.items.map((i) => i.uid), ...storedBefore.map((i) => i.uid));
+  // 1.204: los identificadores nuevos no repiten ninguno de la casa (tampoco los de sus salas)
+  let uid = Math.max(0, ...todosLosMuebles(source).map((i) => i.uid), ...storedBefore.map((i) => i.uid));
   const nextUid = () => (uid += 1);
   const present = new Map(Object.entries(SPECS).map(([key, spec]) => [key, essentialOf(base, spec)]));
 
@@ -149,7 +151,8 @@ export function repairRoom(source, layout, storedBefore = []) {
   }
 
   // Se monta de nuevo: primero los esenciales y después todo lo demás, comprobando cada cosa
-  let room = { ...createRoom({ pared: source.pared, suelo: source.suelo, ...(source.tam !== undefined ? { tam: source.tam } : null) }), guard };
+  // 1.204: con sus salas (sus pasos cuentan en las paredes y siguen en la casa)
+  let room = { ...createRoom({ pared: source.pared, suelo: source.suelo, ...(source.tam !== undefined ? { tam: source.tam } : null), ...(source.salas ? { salas: source.salas } : null) }), guard };
   const put = (item) => (room = { ...room, items: [...room.items, item] });
   const taken = new Set();
   for (const key of ['estanteria', 'mesa', 'escritorio', 'puerta']) {

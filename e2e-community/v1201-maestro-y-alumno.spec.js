@@ -18,12 +18,13 @@ for (const i of ITEMS) COPIAS[i.id] = (COPIAS[i.id] ?? 0) + 1;
 const ACABADAS = { libreria: 'libreria-miniatura', bar: 'bar-sotano-miniatura', barco: 'barco-botella-miniatura' };
 const NOMBRE = 'El maestro y el alumno';
 
+// 1.204: con la terracita y la galería hechas (la segunda obra va después de ellas, docs/qa/casa-crece.md)
 function seed({ tickets = 3000, obras = 1, tam = 10, items = ITEMS, copias = {} } = {}) {
   const mock = createMockSupabase({ edificio_vecinos: [] });
   mock.db.profiles.push({ user_id: ANA.id, alias: 'Ana lectora', avatar_id: 'gato-lector', community_enabled: true });
   mock.db.edificio_vecinos.push({ user_id: ANA.id, edificio: 'edificio-1', puerta: '2B' });
-  mock.db.pisos.push({ user_id: ANA.id, layout: { v: 1, pared: 'yeso', suelo: 'tablas', tam, items: JSON.parse(JSON.stringify(items)) } });
-  mock.db.piso_cuentas = { [ANA.id]: { inicio_elegido: true, tickets, sin_raro: 0, obras } };
+  mock.db.pisos.push({ user_id: ANA.id, layout: { v: 1, pared: 'yeso', suelo: 'tablas', tam, items: JSON.parse(JSON.stringify(items)), salas: { terraza: [], galeria: [] } } });
+  mock.db.piso_cuentas = { [ANA.id]: { inicio_elegido: true, tickets, sin_raro: 0, obras, reformas: 2 } };
   mock.db.piso_inventario = { [ANA.id]: { ...COPIAS, ...Object.fromEntries(Object.values(ACABADAS).map((id) => [id, 1])), ...copias } };
   const series = Object.fromEntries(Object.keys(ACABADAS).map((s) => [s, 6]));
   mock.db.diarias = { [ANA.id]: { prendas: [], dias: {}, series, piezas: 18 } };

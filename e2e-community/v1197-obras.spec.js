@@ -19,12 +19,13 @@ const ITEMS = [
 const COPIAS = { sillon: 1, 'mesa-baja': 1, estanteria: 1, escritorio: 1, ventana: 1, 'limonero': 1 };
 const ACABADA = { libreria: 'libreria-miniatura', bar: 'bar-sotano-miniatura', barco: 'barco-botella-miniatura' };
 
-function seed({ tickets, series, obras = 0, tam = null }) {
+// 1.204: `reformas` (la terracita y la galería, docs/qa/casa-crece.md): la segunda obra va después de las dos
+function seed({ tickets, series, obras = 0, tam = null, reformas = 0 }) {
   const mock = createMockSupabase({ edificio_vecinos: [] });
   mock.db.profiles.push({ user_id: ANA.id, alias: 'Ana lectora', avatar_id: 'gato-lector', community_enabled: true });
   mock.db.edificio_vecinos.push({ user_id: ANA.id, edificio: 'edificio-1', puerta: '2B' });
-  mock.db.pisos.push({ user_id: ANA.id, layout: { v: 1, pared: 'yeso', suelo: 'tablas', ...(tam ? { tam } : null), items: JSON.parse(JSON.stringify(ITEMS)) } });
-  mock.db.piso_cuentas = { [ANA.id]: { inicio_elegido: true, tickets, sin_raro: 0, obras } };
+  mock.db.pisos.push({ user_id: ANA.id, layout: { v: 1, pared: 'yeso', suelo: 'tablas', ...(tam ? { tam } : null), items: JSON.parse(JSON.stringify(ITEMS)), ...(reformas ? { salas: Object.fromEntries(['terraza', 'galeria'].slice(0, reformas).map((s) => [s, []])) } : null) } });
+  mock.db.piso_cuentas = { [ANA.id]: { inicio_elegido: true, tickets, sin_raro: 0, obras, reformas } };
   const copias = { ...COPIAS };
   for (const s of Object.keys(series)) copias[ACABADA[s]] = 1;
   mock.db.piso_inventario = { [ANA.id]: copias };
@@ -101,7 +102,7 @@ test('la primera obra: el plano y el presupuesto; hecha, el piso es de 10 × 10 
 test('lo que falta: antes, las miniaturas; luego, los Libocoins; con las tres hechas, lo dice', async ({ page }, info) => {
   test.setTimeout(180000);
   mkdirSync(dir(info), { recursive: true });
-  const mock = seed({ tickets: 3100, series: { libreria: 6, bar: 6 }, obras: 1, tam: 10 });
+  const mock = seed({ tickets: 3100, series: { libreria: 6, bar: 6 }, obras: 1, tam: 10, reformas: 2 });
   await mock.attach(page, ANA);
   await page.goto('/?inicio=habitacion');
   await ready3d(page);
@@ -111,7 +112,8 @@ test('lo que falta: antes, las miniaturas; luego, los Libocoins; con las tres he
   await expect(h.getByText('Segunda obra')).toBeVisible();
   await expect(h.getByText('2 de 3', { exact: true })).toBeVisible();
   await expect(h.getByRole('button', { name: 'Antes: tres miniaturas acabadas' })).toBeDisabled();
-  await expect(h.locator('.obp-paso[data-hecho]')).toHaveCount(1);
+  // 1.204: la primera obra y las dos reformas
+  await expect(h.locator('.obp-paso[data-hecho]')).toHaveCount(3);
   await page.waitForTimeout(400);
   await page.screenshot({ path: join(dir(info), '5-faltan-miniaturas.png') });
 
@@ -136,8 +138,8 @@ test('lo que falta: antes, las miniaturas; luego, los Libocoins; con las tres he
   await expect(page.getByText('12 × 12, caben 60 muebles')).toBeVisible();
   await page.getByRole('button', { name: 'Ver las obras' }).click();
   h = hoja(page);
-  await expect(h.getByText('Tu piso ya tiene las tres obras: 12 × 12 y caben 60 muebles.')).toBeVisible();
-  await expect(h.locator('.obp-paso[data-hecho]')).toHaveCount(3);
+  await expect(h.getByText('Tu casa ya tiene todas las obras y reformas: tu cuarto es de 12 × 12, con la terracita y la galería.')).toBeVisible();
+  await expect(h.locator('.obp-paso[data-hecho]')).toHaveCount(5);
   await page.waitForTimeout(400);
   await page.screenshot({ path: join(dir(info), '7-las-tres-hechas.png') });
   await h.getByRole('button', { name: 'Cerrar' }).click();

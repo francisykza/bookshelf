@@ -6,6 +6,10 @@
 import { acabadoOf } from './acabados';
 import { CATALOG, catalogItem, isMistico } from './catalog';
 import { isRetirado } from './retirados';
+import { todosLosMuebles } from './salas';
+
+/** 1.204 · Lo colocado que cuenta: tu cuarto, sus salas (salas.js) y, al decorar una sala, lo que está en el resto de la casa (`fuera`). */
+const puestosDe = (room) => [...todosLosMuebles(room), ...(room?.fuera ?? [])];
 
 /** Muebles comunes que se eligen de inicio (una sola vez). */
 export const START_PICKS = 6;
@@ -24,7 +28,7 @@ export const STARTER_CHOICES = CATALOG.filter((c) => !c.set && rarezaOf(c) === '
 /** Cuántos hay colocados de cada mueble: { id: n }. */
 export function placedCounts(room) {
   const out = {};
-  for (const i of room?.items ?? []) out[i.id] = (out[i.id] ?? 0) + 1;
+  for (const i of puestosDe(room)) out[i.id] = (out[i.id] ?? 0) + 1;
   return out;
 }
 
@@ -48,7 +52,7 @@ export function plainCopies(inventory, id) {
 export function freeCopies(inventory, room, id, acabado = null) {
   const owned = acabado ? (acabadosDe(inventory, id)[acabado] ?? 0) : plainCopies(inventory, id);
   if (owned === Infinity) return Infinity;
-  const puestos = (room?.items ?? []).filter((i) => i.id === id && (i.acabado ?? null) === acabado).length;
+  const puestos = puestosDe(room).filter((i) => i.id === id && (i.acabado ?? null) === acabado).length;
   return Math.max(0, owned - puestos);
 }
 
@@ -57,7 +61,7 @@ export function missingCopy(inventory, room) {
   if (!inventory) return null;
   const placed = placedCounts(room);
   const sobra = (id) => {
-    const puestos = room.items.filter((i) => i.id === id);
+    const puestos = puestosDe(room).filter((i) => i.id === id);
     if (puestos.filter((i) => !i.acabado).length > plainCopies(inventory, id)) return true;
     return puestos.some((i) => i.acabado && puestos.filter((o) => o.acabado === i.acabado).length > (acabadosDe(inventory, id)[i.acabado] ?? 0));
   };

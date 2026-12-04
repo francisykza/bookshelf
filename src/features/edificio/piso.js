@@ -94,6 +94,9 @@ const nameOf = (item) => catalogItem(item.id).nombre;
 /** Lo que se mueve el dedo, en px del dibujo, y sigue siendo el mismo punto de la pila de muebles. */
 const STACK_SLOP = 6;
 
+/** 1.204 · Al decorar una sala de la casa (salaComoPiso): sin esenciales, que son de tu cuarto; lo demás, como siempre. */
+const SIN_ESENCIALES = { toJSON: () => undefined, essential: () => false, keeps: () => false, turnsWithTops: () => false, check: () => null };
+
 export function mountPiso(container, { room: initial, editable = false, evening = false, muted = true, label = 'Piso', inside = false, placeAcabado = null, decorate = false, inventory = null, avatar = null, prendas = null, missions = null, onChange = () => {}, onAction = null, onAvatarChange = () => {}, onEvent = () => {}, likes = null, onLike = null, companion = null, onCompanionChange = () => {}, onDressing = () => {}, placeId = null, stackTaps = false, escena3d = null, onObras = null } = {}) {
   const sfx = createSfx({ muted });
   const tres = Boolean(escena3d);
@@ -101,7 +104,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   // 1.197 · Las medidas del piso, con sus obras (10 × 10 a 12 × 12)
   const M = () => medidas(room);
   // Las reglas de los esenciales, solo al decorar tu piso (el piloto trae las suyas). No se guardan: `validateRoom` las quita
-  if (editable && !room.guard) room = { ...room, guard: GUARDIA };
+  if (editable && !room.guard) room = { ...room, guard: room.sala ? SIN_ESENCIALES : GUARDIA };
   // Copias de cada mueble (1.66, §66); null: todo libre (sin la migración del inventario, o en el prototipo)
   let inv = conBasicos(inventory);
   let selected = null; // uid del objeto elegido
@@ -233,10 +236,12 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   // colores y suelo. Los místicos siguen aparte, solo si tienes alguno.
   const conMuebles = ZONAS.filter((z) => CATALOG.some((c) => zonaOf(c) === z.id && !c.compania && !isRetirado(c.id)));
   const misticosTab = CATEGORIES.filter((g) => g.id === 'misticos');
-  const CATS = [{ id: ESENCIALES_TAB, nombre: 'Esenciales' }, ...conMuebles, { id: HOUSE, nombre: 'Paredes y suelo' }, ...misticosTab, { id: OUTFIT, nombre: 'Tu personaje' }, { id: INROOM, nombre: 'En el piso' }];
+  // 1.204 · En una sala de la casa no hay esenciales ni paredes que pintar (ni nada que colgar): sus muebles, lo místico y lo que hay
+  const CATS = [{ id: ESENCIALES_TAB, nombre: 'Esenciales' }, ...conMuebles, { id: HOUSE, nombre: 'Paredes y suelo' }, ...misticosTab, { id: OUTFIT, nombre: 'Tu personaje' }, { id: INROOM, nombre: room.sala ? 'En la sala' : 'En el piso' }].filter((c) => !room.sala || (c.id !== ESENCIALES_TAB && c.id !== HOUSE));
+  if (!CATS.some((c) => c.id === category)) category = CATS[0].id;
   // Cada pestaña lleva el dibujo de un mueble de su tipo; la de paredes y suelo, una muestra de los de tu piso
   // 1.74: el nombre corto, a la vista bajo el dibujo de cada pestaña
-  const TAB_SHORT = { [ESENCIALES_TAB]: 'Esenciales', ...Object.fromEntries(ZONAS.map((z) => [z.id, z.corto])), [OUTFIT]: 'Armario', [HOUSE]: 'Paredes', [INROOM]: 'En el piso' };
+  const TAB_SHORT = { [ESENCIALES_TAB]: 'Esenciales', ...Object.fromEntries(ZONAS.map((z) => [z.id, z.corto])), [OUTFIT]: 'Armario', [HOUSE]: 'Paredes', [INROOM]: room.sala ? 'En la sala' : 'En el piso' };
   const TAB_ICON = { [ESENCIALES_TAB]: 'estanteria', ...Object.fromEntries(ZONAS.map((z) => [z.id, z.icono])), misticos: 'farol-azul' };
   const hasMisticos = () => CATALOG.some((c) => c.cat === 'misticos' && !c.compania && !isRetirado(c.id) && ownedCopies(inv, c.id) > 0);
   function syncMisticTab() {
@@ -314,7 +319,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   const inRoomTitle = () => {
     const ocultos = room.ocultos?.length ?? 0;
     const esperan = esperanSitio(room).length;
-    return `En el piso (${room.items.length})${esperan ? ` · ${esperan} esperan sitio` : ocultos ? ` · ${ocultos} retirados, guardados` : ''}`;
+    return `${room.sala ? 'En la sala' : 'En el piso'} (${room.items.length})${esperan ? ` · ${esperan} esperan sitio` : ocultos ? ` · ${ocultos} retirados, guardados` : ''}`;
   };
 
   // El escritorio que lleva el ordenador se nombra y se enseña como lo que es: el conjunto

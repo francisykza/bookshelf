@@ -12,6 +12,7 @@ import { loadInventario } from '../edificio/service';
 import { cachedMyPiso, loadMyPiso } from '../edificio/myPiso';
 import { useCommunity } from '../social/hooks/useCommunity';
 import './essentialItems';
+import { todosLosMuebles } from '../edificio/salas';
 
 /** Las piezas que solo se dibujan: si aparecen en un guardado, se quitan antes de enviarlo. */
 /** `tablon`: desde que va montado en el escritorio, un tablón suelto de la pared ya no se dibuja ni se guarda. */
@@ -26,7 +27,8 @@ export function pisoFrom(userId, mine) {
 /** Tu piso con la puerta de salida y el ordenador, solo para la vista en primera persona y solo si caben. */
 export function withDoorAndComputer(room) {
   let items = room.items.some((i) => i.id === 'tablon') ? room.items.filter((i) => i.id !== 'tablon') : room.items;
-  let next = items.reduce((max, i) => Math.max(max, i.uid), 0) + 1;
+  // 1.204: sin repetir ningún identificador de la casa (tampoco los de sus salas)
+  let next = [...items, ...todosLosMuebles({ salas: room.salas })].reduce((max, i) => Math.max(max, i.uid), 0) + 1;
   const add = (item) => {
     items = [...items, { ...item, uid: next }];
     next += 1;

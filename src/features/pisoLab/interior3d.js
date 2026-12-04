@@ -3,7 +3,7 @@
 // mismas coordenadas, giros y colores del `layout` que dibuja `render.js`, así que lo que mueves en el editor es lo que
 // ves aquí. La geometría de cada pieza del catálogo se comparte entre pisos; lo demás (materiales, texturas, luces y el
 // lienzo) es de cada montaje y `destroy()` lo libera. Solo se dibuja cuando algo cambia.
-import { Sprite, SpriteMaterial, AmbientLight, Box3, BoxGeometry, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, Float32BufferAttribute, Group, HemisphereLight, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NearestFilter, PerspectiveCamera, Plane, PlaneGeometry, PointLight, Raycaster, RepeatWrapping, SRGBColorSpace, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
+import { Sprite, SpriteMaterial, AmbientLight, BackSide, Box3, BoxGeometry, CylinderGeometry, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, Float32BufferAttribute, Group, HemisphereLight, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NearestFilter, PerspectiveCamera, Plane, PlaneGeometry, PointLight, Raycaster, RepeatWrapping, SRGBColorSpace, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
 import { PAREDES, catalogItem } from '../edificio/catalog';
 import { SILLON_CAPA_BASE, shapeOf } from '../edificio/furniture';
 import { tintar } from '../edificio/acabados';
@@ -23,6 +23,10 @@ import { serieDe } from '../edificio/miniatura';
 import { CAJA, crearCaja } from './caja3d';
 import { camino, crearPlano, taparRect } from '../edificio/andarLibre';
 import { crearDecor } from './decorEscena';
+import { VISTA, pintarVistaTerraza } from './vistaTerraza';
+import { PARED_SALA, pintarPasos, segmentosConPaso, pintarSalas, salaEn, suelosDeSalas, tramosSin, zonasDeAndar } from './salas3d';
+import { huecoEn, itemsDeSala, salaComoPiso, salasDe, todosLosMuebles } from '../edificio/salas';
+import { origenSala } from '../edificio/room';
 
 /** Ojos de una persona sentada: un poco por encima del respaldo del sillón (1,75 celdas, furniture.js). */
 export const EYE = 1.85;
@@ -228,10 +232,10 @@ function turned(cat, rot, b) {
 // datos se quedan para la siguiente entrada y su número lo acota el catálogo, no las visitas.
 const shared = new Map();
 
-function catalogGeometry(item, cat, ownBooks = false) {
+function catalogGeometry(item, cat, ownBooks = false, entera = false) {
   const placing = cat.capa === 'pared' ? item.pared : item.rot;
   // 1.172: una vitrina de miniaturas cambia con lo que enseña
-  const key = `${item.id}|${item.tono}|${item.acabado ?? ''}|${placing}|${ownBooks}${esVitrina(item.id) ? `|${claveVitrina()}|${item.uid}|${claveExpositor(item.uid)}` : ''}`;
+  const key = `${item.id}|${item.tono}|${item.acabado ?? ''}|${placing}|${ownBooks}${entera ? '|entera' : ''}${esVitrina(item.id) ? `|${claveVitrina()}|${item.uid}|${claveExpositor(item.uid)}` : ''}`;
   if (!shared.has(key)) {
     // Con acabado, la misma pieza con su piel: cada color pasa por `tintar`, como en render.js (1.88.2)
     const tono = tintar(cat.tonos[item.tono], item.acabado);
@@ -242,7 +246,8 @@ function catalogGeometry(item, cat, ownBooks = false) {
     let boxes = cat.capa === 'alfombra' && !propia.length ? [{ b: [0, 0, 0, cat.w, cat.d, 0.05], c: tono }] : (propia ?? forma());
     if (item.acabado) boxes = boxes.map((box) => ({ ...box, c: tintar(box.c, item.acabado) }));
     // El armazón va aparte, con su madera; en la balda de la lámpara, tus libros en vez de los de adorno
-    if (item.id === 'estanteria') boxes = ownBooks ? [] : boxes.slice(SHELF_FRAME);
+    // 1.204: en las salas de la casa, la estantería va entera (su armazón no lleva la pieza aparte del cuarto)
+    if (item.id === 'estanteria' && !entera) boxes = ownBooks ? [] : boxes.slice(SHELF_FRAME);
     if (item.id === 'sillon' || item.id === 'sillon-capa') {
       shared.set(key, upholsteredArmchair(tono, (b) => turned(cat, item.rot, b), (x, y) => unturned(cat, item.rot, x, y)));
       return shared.get(key);
@@ -479,7 +484,8 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   };
 
   // La estancia: suelo, paredes con el hueco de sus ventanas, techo y rodapié
-  const wallColor = PAREDES.find((p) => p.id === room.pared)?.color ?? PAREDES[0].color;
+  // 1.204 · Decorar una sala de la casa (salaComoPiso): con sus paredes
+  const wallColor = room.sala ? PARED_SALA[room.sala] : (PAREDES.find((p) => p.id === room.pared)?.color ?? PAREDES[0].color);
   const shell = { pos: [], nor: [], col: [] };
   const wall = linear(wallColor);
   const skirt = linear([110, 78, 54]);
@@ -492,8 +498,11 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   const de = (p) => (arriba ? partes[p] : shell);
   for (const [s0, s1, z0, z1] of wallSegments(ROOM.w, panesOf('fondo'))) pushBox(de('fondo'), [s0, -0.14, z0, s1, 0, z1], wall);
   for (const [s0, s1, z0, z1] of wallSegments(ROOM.d, panesOf('izq'))) pushBox(de('izq'), [-0.14, s0, z0, 0, s1, z1], wall);
-  pushBox(de('der'), [ROOM.w, 0, 0, ROOM.w + 0.14, ROOM.d, ROOM.wallH], wall);
-  pushBox(de('frente'), [0, ROOM.d, 0, ROOM.w, ROOM.d + 0.14, ROOM.wallH], wall);
+  // 1.204 · Con la galería o la terracita, la pared de la derecha o la de delante tiene su paso (salas3d.js)
+  const pasoDer = huecoEn(room, 'der');
+  const pasoFrente = huecoEn(room, 'frente');
+  for (const [s0, s1] of tramosSin(ROOM.d, pasoDer)) pushBox(de('der'), [ROOM.w, s0, 0, ROOM.w + 0.14, s1, ROOM.wallH], wall);
+  for (const [s0, s1] of tramosSin(ROOM.w, pasoFrente)) pushBox(de('frente'), [s0, ROOM.d, 0, s1, ROOM.d + 0.14, ROOM.wallH], wall);
   if (arriba) {
     const canto = linear(wallColor.map((v) => v * 0.8));
     const remate = { fondo: [-0.14, -0.14, ROOM.w + 0.14, 0], izq: [-0.14, 0, 0, ROOM.d + 0.14], der: [ROOM.w, -0.14, ROOM.w + 0.14, ROOM.d + 0.14], frente: [-0.14, ROOM.d, ROOM.w + 0.14, ROOM.d + 0.14] };
@@ -522,10 +531,21 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     pushBox(de('izq'), [0, s0, 0, 0.05, s1, 0.24], skirt);
     pushBox(de('izq'), [0, s0, 0.24, 0.065, s1, 0.28], skirtCap);
   }
-  pushBox(de('der'), [ROOM.w - 0.05, 0, 0, ROOM.w, ROOM.d, 0.24], skirt);
-  pushBox(de('der'), [ROOM.w - 0.065, 0, 0.24, ROOM.w, ROOM.d, 0.28], skirtCap);
-  pushBox(de('frente'), [0, ROOM.d - 0.05, 0, ROOM.w, ROOM.d, 0.24], skirt);
-  pushBox(de('frente'), [0, ROOM.d - 0.065, 0.24, ROOM.w, ROOM.d, 0.28], skirtCap);
+  for (const [s0, s1] of tramosSin(ROOM.d, pasoDer && { a0: pasoDer.a0 - 0.08, a1: pasoDer.a1 + 0.08 })) {
+    pushBox(de('der'), [ROOM.w - 0.05, s0, 0, ROOM.w, s1, 0.24], skirt);
+    pushBox(de('der'), [ROOM.w - 0.065, s0, 0.24, ROOM.w, s1, 0.28], skirtCap);
+  }
+  for (const [s0, s1] of tramosSin(ROOM.w, pasoFrente)) {
+    pushBox(de('frente'), [s0, ROOM.d - 0.05, 0, s1, ROOM.d, 0.24], skirt);
+    pushBox(de('frente'), [s0, ROOM.d - 0.065, 0.24, s1, ROOM.d, 0.28], skirtCap);
+  }
+  // Las salas, solo en tu casa vista desde dentro (en Decorar se decora cada una aparte)
+  const conSalas = !arriba && salasDe(room).length > 0;
+  const salasSolido = { pos: [], nor: [], col: [] };
+  const salasLuz = { pos: [], nor: [], col: [] };
+  pintarPasos({ room, M: ROOM, pushBox, linear, wallColor, paredDe: de, fuera: salasSolido });
+  // Las luces de las salas (la lámpara de la galería, la guirnalda), con las de las lámparas: se encienden según la hora
+  const lucesSalas = conSalas ? pintarSalas({ room, M: ROOM, pushBox, linear, solido: salasSolido, luz: salasLuz, arriba }) : [];
   // La cornisa, en cada pared (en el orden de NOMBRES_PARED)
   for (const [k, box] of [[0, 0, ROOM.w, 0.07], [0, 0, 0.07, ROOM.d], [ROOM.w - 0.07, 0, ROOM.w, ROOM.d], [0, ROOM.d - 0.07, ROOM.w, ROOM.d]].entries()) {
     pushBox(de(NOMBRES_PARED[k]), [box[0], box[1], ROOM.wallH - 0.12, box[2], box[3], ROOM.wallH], cornice);
@@ -567,6 +587,47 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(ROOM.w / 2, 0, ROOM.d / 2);
   scene.add(floor);
+  // 1.204 · Las salas de la casa: lo fijo, en una malla; las bombillas de la guirnalda, con su luz; cada suelo con el suyo
+  if (conSalas && salasSolido.pos.length) scene.add(mallaDe(salasSolido));
+  if (conSalas && salasLuz.pos.length) {
+    const bombillas = mallaDe(salasLuz);
+    bombillas.material = glow;
+    scene.add(bombillas);
+  }
+  if (conSalas) {
+    for (const s of suelosDeSalas(room)) {
+      const tex = own('textures', floorTexture(s.suelo, { w: s.w, d: s.d }));
+      const plano = new Mesh(own('geometries', new PlaneGeometry(s.w, s.d)), own('materials', new MeshLambertMaterial({ map: tex })));
+      plano.rotation.x = -Math.PI / 2;
+      plano.position.set(s.x0 + s.w / 2, 0, s.z0 + s.d / 2);
+      scene.add(plano);
+    }
+  }
+  // 1.204 · Las vistas de la terracita: cielo, montes, mar y los tejados del barrio en un cilindro abierto que la rodea por delante
+  // y por los lados (vistaTerraza.js); se repinta con la hora
+  let vistaMat = null;
+  const texturaVista = () => {
+    const tex = new CanvasTexture(pintarVistaTerraza(hora));
+    tex.colorSpace = SRGBColorSpace;
+    tex.magFilter = NearestFilter;
+    tex.minFilter = NearestFilter;
+    tex.generateMipmaps = false;
+    // Por dentro del cilindro se vería del revés: se da la vuelta
+    tex.wrapS = RepeatWrapping;
+    tex.repeat.x = -1;
+    tex.offset.x = 1;
+    return tex;
+  };
+  const terrazaSuelo = conSalas ? suelosDeSalas(room).find((s) => s.id === 'terraza') : null;
+  if (terrazaSuelo) {
+    vistaMat = own('materials', new MeshBasicMaterial({ map: texturaVista(), side: BackSide, fog: false }));
+    const alto = VISTA.y1 - VISTA.y0;
+    const geo = own('geometries', new CylinderGeometry(VISTA.radio, VISTA.radio, alto, 48, 1, true, -VISTA.abre / 2, VISTA.abre));
+    const vista = new Mesh(geo, vistaMat);
+    vista.position.set(terrazaSuelo.x0 + terrazaSuelo.w / 2, VISTA.y0 + alto / 2, terrazaSuelo.z0 + terrazaSuelo.d / 2);
+    vista.userData = { vista: 'terraza' };
+    scene.add(vista);
+  }
 
   const woodMats = [];
   const tinted = (material) => {
@@ -616,6 +677,40 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     }
   }
 
+  // 1.204 · Los muebles de las salas de la casa, cada uno en su sala (sus casillas cuentan desde la esquina de la sala). Todo con
+  // la geometría del catálogo: las piezas propias del cuarto (mesas en píxeles, la estantería de tus libros) no van aquí
+  const enSalas = [];
+  if (conSalas) {
+    for (const id of salasDe(room)) {
+      const o = origenSala(room, id);
+      const comoPiso = salaComoPiso(room, id);
+      for (const item of itemsDeSala(room, id)) {
+        const cat = catalogItem(item.id);
+        if (!cat || OWN_PIECES.has(item.id) || isRetirado(item.id) || cat.capa === 'pared') continue;
+        const geometry = catalogGeometry(item, cat, false, true);
+        usedShared.add(geometry);
+        const skin = tintar(cat.tonos[item.tono], item.acabado);
+        const kit = item.id === 'lampara-pie' ? lampKit(skin) : null;
+        const tapizado = item.id === 'sillon' || item.id === 'sillon-capa';
+        const mesh = new Mesh(geometry, tapizado ? fabricOf(skin) : kit ? [kit.body, kit.shade] : [skinMat, glow]);
+        if (item.id === 'sillon-capa') {
+          const capa = capeGeometry(item, cat);
+          usedShared.add(capa);
+          mesh.add(new Mesh(capa, [skinMat, glow]));
+        }
+        mesh.position.set(o.x + item.x, heightOf(comoPiso, item), o.z + item.y);
+        mesh.userData = { uid: item.uid, id: item.id, rot: item.rot ?? 0, sala: id };
+        furniture.add(mesh);
+        meshes.push(mesh);
+        enSalas.push({ item, sala: comoPiso, o });
+        if (cat.luz && lamps.length < MAX_LAMPS) {
+          const [lx, ly, lz] = cat.luz;
+          lamps.push({ item, mesh, at: mesh.position.clone().add(new Vector3(lx, lz, ly)) });
+        }
+      }
+    }
+  }
+
   // 1.89.3: sentado no ves tu propio asiento: al girar, su respaldo o sus brazos tapaban media pantalla. De cerca de una balda, sí
   const seatMesh = seat ? meshes.find((m) => m.userData.uid === seat.uid) : null;
   let bookOnSeat = false;
@@ -634,17 +729,17 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   const beings = [];
   const BEING_W = 72 / 18;
   const BEING_H = 72 / (18 * (Math.sqrt(3) / 2));
-  for (const item of room.items) {
+  for (const { item, sala: donde, o } of [...room.items.map((item) => ({ item, sala: room, o: { x: 0, z: 0 } })), ...enSalas]) {
     const cat = catalogItem(item.id);
     if (!cat) continue;
     const rc = rectOf(item);
-    const cx = (rc.x0 + rc.x1) / 2;
-    const cy = (rc.y0 + rc.y1) / 2;
+    const cx = o.x + (rc.x0 + rc.x1) / 2;
+    const cy = o.z + (rc.y0 + rc.y1) / 2;
     const wants = [];
-    if (!EFECTOS_APAGADOS && item.acabado && cat.capa !== 'pared') wants.push({ id: 'chispas-acabado', z: heightOf(room, item), opts: { acabado: item.acabado, ancho: Math.max(rc.x1 - rc.x0, rc.y1 - rc.y0) }, lit: false });
+    if (!EFECTOS_APAGADOS && item.acabado && cat.capa !== 'pared') wants.push({ id: 'chispas-acabado', z: heightOf(donde, item), opts: { acabado: item.acabado, ancho: Math.max(rc.x1 - rc.x0, rc.y1 - rc.y0) }, lit: false });
     if (tieneVida(item)) {
       const lift = cat.vivo ? 0 : cat.mascota ? 0.2 : 0.22;
-      wants.push({ id: item.id, z: heightOf(room, item) + lift, opts: { tono: item.tono, flip: cat.mascota || cat.vivo ? item.rot === 1 || item.rot === 2 : false }, lit: Boolean(cat.mascota || cat.vivo) });
+      wants.push({ id: item.id, z: heightOf(donde, item) + lift, opts: { tono: item.tono, flip: cat.mascota || cat.vivo ? item.rot === 1 || item.rot === 2 : false }, lit: Boolean(cat.mascota || cat.vivo) });
     }
     for (const w of wants) {
       if (!misticoOf(w.id)) continue;
@@ -1191,9 +1286,9 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   // Cuánto llegan las lámparas reales a donde te sientas (0: ninguna; 1: un rincón bien iluminado)
   const WARM_FILL = new Color('#ffb985');
   const nightWarmth = Math.min(1, lamps.reduce((sum, l) => sum + 1 / (1 + ((l.at.x - home.pos.x) ** 2 + (l.at.z - home.pos.z) ** 2) / 22), 0) * 1.5);
-  const lampLights = lamps.map((l) => {
+  const lampLights = [...lamps.map((l) => l.at), ...lucesSalas.map(([x, y, z]) => new Vector3(x, y, z))].map((at) => {
     const light = new PointLight('#ffc98a', 1, 9, 2);
-    light.position.copy(l.at);
+    light.position.copy(at);
     scene.add(light);
     return light;
   });
@@ -1202,10 +1297,10 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   const WALLS = [
     { pared: 'fondo', length: ROOM.w, h: ROOM.wallH, panes: panesOf('fondo'), segments: wallSegments(ROOM.w, panesOf('fondo')), lights: lamps.map((l) => ({ s: l.at.x, z: l.at.y, depth: l.at.z })) },
     { pared: 'izq', length: ROOM.d, h: ROOM.wallH, panes: panesOf('izq'), segments: wallSegments(ROOM.d, panesOf('izq')), lights: lamps.map((l) => ({ s: l.at.z, z: l.at.y, depth: l.at.x })) },
-    { pared: 'der', length: ROOM.d, h: ROOM.wallH, segments: wallSegments(ROOM.d, []), lights: lamps.map((l) => ({ s: l.at.z, z: l.at.y, depth: ROOM.w - l.at.x })) },
+    { pared: 'der', length: ROOM.d, h: ROOM.wallH, segments: segmentosConPaso(ROOM.d, ROOM_BASE.wallH, pasoDer, 'der'), lights: lamps.map((l) => ({ s: l.at.z, z: l.at.y, depth: ROOM.w - l.at.x })) },
     // La cuarta, la de enfrente (decisión de Francisco del 9-11-2026: las cuatro del mismo color): antes era solo la caja
     // del armazón, sin el dibujo ni la luz de las demás, y se veía de otro tono
-    { pared: 'frente', length: ROOM.w, h: ROOM.wallH, segments: wallSegments(ROOM.w, []), lights: lamps.map((l) => ({ s: l.at.x, z: l.at.y, depth: ROOM.d - l.at.z })) },
+    { pared: 'frente', length: ROOM.w, h: ROOM.wallH, segments: segmentosConPaso(ROOM.w, ROOM_BASE.wallH, pasoFrente, 'frente'), lights: lamps.map((l) => ({ s: l.at.x, z: l.at.y, depth: ROOM.d - l.at.z })) },
   ];
   const plates = wallPlates(WALLS, ROOM);
   const wallLayers = WALLS.map((wallInfo) => {
@@ -1902,11 +1997,15 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     if (planoPiso) return planoPiso;
     // Las paredes, a algo más de un paso: pegado a una, la vista solo es pared
     const m = 0.9;
-    const p = crearPlano({ x0: 0, y0: 0, x1: ROOM.w, y1: ROOM.d, paso: 0.15, radio: 0.3, pisa: (x, y) => x > m && x < ROOM.w - m && y > m && y < ROOM.d - m });
-    for (const item of room.items) {
+    // 1.204 · Con salas, toda la casa: cada sala y el paso que cruza la pared (salas3d.js)
+    // Las salas son pequeñas (la terracita, 3 de fondo): dentro de ellas, medio paso de la pared basta
+    const zonas = conSalas ? zonasDeAndar(room, m, 0.45) : [];
+    const borde = { x1: Math.max(ROOM.w, ...zonas.map((z) => z.x1 + m)), y1: Math.max(ROOM.d, ...zonas.map((z) => z.z1 + m)) };
+    const p = crearPlano({ x0: 0, y0: 0, x1: borde.x1, y1: borde.y1, paso: 0.15, radio: 0.3, pisa: (x, y) => (x > m && x < ROOM.w - m && y > m && y < ROOM.d - m) || zonas.some((z) => x > z.x0 && x < z.x1 && y > z.z0 && y < z.z1) });
+    for (const { item, o } of [...room.items.map((item) => ({ item, o: { x: 0, z: 0 } })), ...enSalas]) {
       if (catalogItem(item.id)?.capa !== 'suelo') continue;
       const r = rectOf(item);
-      taparRect(p, r.x0, r.y0, r.x1, r.y1);
+      taparRect(p, o.x + r.x0, o.z + r.y0, o.x + r.x1, o.z + r.y1);
     }
     planoPiso = p;
     return p;
@@ -1916,13 +2015,16 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   const giroHacia = (dx, dz) => clampYaw(rumbo0 - Math.atan2(dx, dz));
   /** Al llegar a un punto del suelo con la pared justo delante, se mira hacia el centro de la habitación (no a la pared). */
   function miradaAlLlegar(x, z, giro) {
+    // 1.204 · En una sala (la terracita, la galería), sus paredes y su centro; si no, de espaldas a la fachada o al arco
+    const s = conSalas ? salaEn(room, x, z) : null;
+    const [x0, z0, w, d] = s ? [s.x0, s.z0, s.w, s.d] : [0, 0, ROOM.w, ROOM.d];
     const r = rumbo0 - giro;
     const ux = Math.sin(r);
     const uz = Math.cos(r);
-    const tx = ux > 1e-6 ? (ROOM.w - x) / ux : ux < -1e-6 ? -x / ux : Infinity;
-    const tz = uz > 1e-6 ? (ROOM.d - z) / uz : uz < -1e-6 ? -z / uz : Infinity;
-    const cx = ROOM.w / 2 - x;
-    const cz = ROOM.d / 2 - z;
+    const tx = ux > 1e-6 ? (x0 + w - x) / ux : ux < -1e-6 ? (x0 - x) / ux : Infinity;
+    const tz = uz > 1e-6 ? (z0 + d - z) / uz : uz < -1e-6 ? (z0 - z) / uz : Infinity;
+    const cx = x0 + w / 2 - x;
+    const cz = z0 + d / 2 - z;
     if (Math.min(tx, tz) >= 2.6 || Math.hypot(cx, cz) < 0.5) return giro;
     return giroHacia(cx, cz);
   }
@@ -2016,9 +2118,28 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     const suelo = ray.ray.intersectPlane(sueloPlano, new Vector3());
     if (h && (!suelo || h.distance < ray.ray.origin.distanceTo(suelo))) {
       if (pie && seatMesh && h.object === seatMesh) return 'sillon';
-      if (h.point.y < 3.2) return { x: h.point.x, z: h.point.z };
+      // 1.204 · El umbral de un paso (lo bajo, con el suelo de una sala detrás) lleva a esa sala, no al borde de tu cuarto
+      const tras = h.point.y < 0.3 && conSalas && suelo ? salaEn(room, suelo.x, suelo.z) : null;
+      if (h.point.y < 3.2 && !tras) return { x: h.point.x, z: h.point.z };
     }
     if (!suelo) return null;
+    // 1.204 · Lo que se ve por un paso y cae fuera de la casa (por encima de la barandilla de la terracita): a la última sala que
+    // cruza el rayo
+    if (conSalas && !salaEn(room, suelo.x, suelo.z) && !(suelo.x >= 0 && suelo.x <= ROOM.w && suelo.z >= 0 && suelo.z <= ROOM.d)) {
+      const o = ray.ray.origin;
+      for (let t = 1; t >= 0; t -= 0.01) {
+        const px = o.x + (suelo.x - o.x) * t;
+        const pz = o.z + (suelo.z - o.z) * t;
+        if (salaEn(room, px, pz)) {
+          suelo.set(px, 0, pz);
+          break;
+        }
+        if (px >= 0 && px <= ROOM.w && pz >= 0 && pz <= ROOM.d) break;
+      }
+    }
+    // 1.204 · En el suelo de una sala (se ve por el arco o la puerta), a esa sala
+    const enSala = conSalas ? salaEn(room, suelo.x, suelo.z) : null;
+    if (enSala) return { x: Math.max(enSala.x0 + 0.3, Math.min(enSala.x0 + enSala.w - 0.3, suelo.x)), z: Math.max(enSala.z0 + 0.3, Math.min(enSala.z0 + enSala.d - 0.3, suelo.z)) };
     return { x: Math.max(0.3, Math.min(ROOM.w - 0.3, suelo.x)), z: Math.max(0.3, Math.min(ROOM.d - 0.3, suelo.z)) };
   }
 
@@ -2474,6 +2595,11 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       applyLight();
       applyBoardLight();
       paintWindows();
+      if (vistaMat) {
+        vistaMat.map?.dispose();
+        vistaMat.map = texturaVista();
+        vistaMat.needsUpdate = true;
+      }
       invalidate();
     },
     /** Con la ficha o el registro encima no se ve el piso: el agua se para. */
@@ -2888,10 +3014,12 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       repartoDeExpositores(reparto);
       for (const { uid, id } of cambios ?? []) {
         const mesh = meshes.find((m) => m.userData.uid === uid);
-        const item = room.items.find((i) => i.uid === uid);
+        // 1.204: también lo de las salas de la casa (con su geometría entera)
+        const item = todosLosMuebles(room).find((i) => i.uid === uid);
         const cat = catalogItem(id);
-        if (!mesh || !item || !cat || OWN_PIECES.has(id) || PIXEL_TABLES.has(id)) continue;
-        const geometry = catalogGeometry({ ...item, id }, cat);
+        const enSala = Boolean(mesh?.userData.sala);
+        if (!mesh || !item || !cat || OWN_PIECES.has(id) || (PIXEL_TABLES.has(id) && !enSala)) continue;
+        const geometry = catalogGeometry({ ...item, id }, cat, false, enSala);
         usedShared.add(geometry);
         mesh.geometry = geometry;
         mesh.userData.id = id;
@@ -2901,7 +3029,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     /** 1.192 · Otro reparto de las miniaturas en los expositores ("expositores" del piso): rehace solo los expositores. */
     repartir(expositores) {
       reparto = repartoResuelto({ ...room, expositores });
-      this.rehacer(room.items.filter((i) => esVitrina(i.id)).map((i) => ({ uid: i.uid, id: i.id })));
+      this.rehacer(todosLosMuebles(room).filter((i) => esVitrina(i.id)).map((i) => ({ uid: i.uid, id: i.id })));
     },
     /** 1.135 · Dónde cae la esquina de arriba a la derecha del monitor (px dentro del contenedor): ahí va la «!» del almacén. */
     deskAnchor() {
@@ -3261,6 +3389,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       if (bookKit) release(bookKit);
       for (const m of owned.materials) m.dispose();
       for (const t of owned.textures) t.dispose();
+      vistaMat?.map?.dispose();
       for (const g of owned.geometries) g.dispose();
       for (const g of usedShared) g.dispose();
       scene.clear();

@@ -6,10 +6,17 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **De la 1.195.0 a la 1.203.0, en un commit sin publicar** (Francisco, 4-12-2026: «Haz el commit»). Donde sus entradas dicen
+- **De la 1.195.0 a la 1.204.0, en dos commits sin publicar** (la 1.204, Francisco: «vamos a hacer commit de todo lo que haya
+  pendiente incluyendo esto») (Francisco, 4-12-2026: «Haz el commit»). Donde sus entradas dicen
   «sin commit», ya lo tienen: está en la rama `1.90-escritorio-puerto` y **no en `main`**; producción sigue en la 1.194.0. Antes
   de publicar, las siete migraciones se aplican en el SQL Editor con Francisco en el ordenador, en orden: 20270110, 20270111,
-  20270112, 20270113, 20270114, 20270115 y 20270116. Aprobadas: la 1.199 y la 1.203; las demás, a la espera de su visto bueno.
+  20270112, 20270113, 20270114, 20270115, 20270116 y 20270117. Aprobadas: la 1.199 y la 1.203; las demás, a la espera de su visto bueno.
+- **1.204.0, la casa crece: la terracita y la galería de las miniaturas** (SPEC §204; Francisco, 4-12-2026, «Vamos con la 2»,
+  propuesta A «Toda la casa a la vista» y «Miniaturas acabadas»; **sin commit**, pendiente de que vea las evidencias de
+  `qa-report/v1204-casa-crece/`; migración `20270117120000_casa_crece.sql` **sin aplicar**, 31.422 B, SHA-256
+  `5d92e474…4fd1582e`, después de las otras siete): las dos primeras reformas, en la misma escena 3D que tu cuarto
+  (`layout.salas`, `salas.js`, `salas3d.js`), con su pestaña en Decorar, su paso en la hoja de las obras y `piso_reforma()`
+  en el servidor. La segunda y la tercera obra piden antes las dos reformas. Quedan el altillo y la azotea (bloques 3 y 4).
 - **1.200.0, mirar un mueble sin que nada lo tape y la cama, rehecha** (SPEC §200; Francisco, 4-12-2026; **sin commit**, pendiente
   de que vea las evidencias de `qa-report/v1200-almacen-y-cama/`; migración `20270115120000_cama_rehecha.sql` **sin aplicar**,
   1.692 B, SHA-256 `27ecd992…4e056188`, después de las otras cinco): en la ficha del almacén, lo que queda delante se vuelve
@@ -631,6 +638,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
      libros), entre las tres obras de la 1.197. Y, a petición suya, **la terracita** delante del cuarto (1000 y 5 libros, la primera
      de las nuevas; `terracita/`). **Le gustan** («Me gustan las reformas»), sin construir. Hace falta su elección antes de diseñar el layout
      de varias salas (hoy el piso es una sola habitación, `layout.items` y `tam`) y su migración.
+     **4-12-2026, «Vamos con la 2, y cuando esten preparadas ponme a mi cuenta todas las reformas»**: eligió «Toda la casa a la
+     vista» y «Miniaturas acabadas» (`docs/qa/casa-crece.md`). **Bloques 1 y 2 hechos en la 1.204.0** (la terracita y la galería,
+     ver «Estado actual»). Faltan **el altillo** (con su escalera: la casa pasa a tener dos alturas) y **la azotea**, cada uno con su
+     migración, y después el script fuera del repositorio que da a su cuenta las tres obras, las cuatro reformas y la estatua de la
+     segunda obra (ver CLAUDE.md). Límites de la 1.204 que quedan anotados: sin alfombras en las salas, en Decorar la terracita con
+     paredes enteras, tocar la pared junto a una sala lleva andando a ella, y la visita a un vecino con salas sin prueba e2e propia.
 
 - **Encargos del 3-12-2026, para después de la 1.193 (la caja del almacén y del regalo).** Francisco, en un solo mensaje:
   1. «las animaciones de hacer todo con la caja siguen sin verse» (en el móvil de su pareja; la 1.192 ya puso la caja a la
@@ -998,6 +1011,33 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-04 · Commit de la 1.204.0 (Claude)
+
+- Francisco: «vamos a hacer commit de todo lo que haya pendiente incluyendo esto, hacer las migraciones y ponerme las mejoras que hay
+  implementadas hasta ahora y la maqueta de libo para probarla». Commit de la 1.204.0 (la terracita con vistas y la galería) sobre el
+  de la 1.195–1.203, sin publicar. Fuera del commit: las sondas `e2e-community/_probe-*` y `.claude/`.
+- Después, en esta misma sesión: las ocho migraciones con él en el SQL Editor y el script de su cuenta, fuera del repositorio.
+
+### 2026-12-04 · 1.204.0, la casa crece: la terracita y la galería de las miniaturas (Claude, sin commit)
+
+- Encargo: «Vamos con la 2, y cuando esten preparadas ponme a mi cuenta todas las reformas». Eligió la propuesta A, «Toda la casa a
+  la vista», y como requisito «Miniaturas acabadas» (terracita 1, galería 2, altillo 4, azotea 6).
+- Hecho (SPEC §204): `layout.salas` con la terracita (5 × 3, 12 muebles, puerta de cristal delante) y la galería (5 × 9, 20
+  muebles, arco a la derecha), dibujadas en la misma escena 3D; se va andando por el paso. Decorar con pestañas «Tu cuarto /
+  Terracita / Galería»; la hoja de las obras con cinco pasos y el presupuesto de la reforma; `piso_reforma()` y la validación
+  de las salas en el servidor (migración `20270117120000_casa_crece.sql`, sin aplicar). Arreglos: `repairRoom` quitaba las salas; un mueble detrás del paso cerraba la entrada (ahora esa fila queda libre, en la app
+  y en el servidor); y al andar a la terracita se quedaba en el cuarto mirando la fachada (el toque por encima de la barandilla, el
+  margen de las salas y hacia dónde se mira al llegar).
+- Al ver las evidencias, Francisco: «quiero que haya vistas en la terracita si no se siente muy tetrico el ambiente»: detrás de
+  la barandilla solo había el color del cielo. Hecho: `vistaTerraza.js`, un panorama de cielo, montes, mar y tejados del barrio
+  según la hora (lienzos de día, tarde y noche en `qa-report/v1204-casa-crece/vista/`, con la sonda `_probe-vista.spec.js`, que
+  no va en commits).
+- Pruebas: `casa-crece.rls` (11), `salas`, `obras.rls` (27 en verde); e2e `v1204-casa-crece`, `v1197-obras` y
+  `v1201-maestro-y-alumno` a 360 y 390 (12 en verde); build. Siguen fallando, como antes y sin relación, `cafe-libreria.rls` ›
+  «el reparto» y `estiba.rls` › «zarpar». Sonda que no va en commits: `e2e-community/_probe-salas.spec.js`.
+- Queda: que vea las evidencias; el altillo y la azotea; aplicar las ocho migraciones con él en el ordenador; y, con todo hecho,
+  el script de su cuenta (fuera del repositorio).
 
 ### 2026-12-04 · Commit de la 1.195.0 a la 1.203.0 (Claude)
 

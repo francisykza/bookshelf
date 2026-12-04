@@ -396,6 +396,20 @@ export async function hacerObra() {
   return { obras: data.obras, layout: data.layout, inventario: inventario(data.inventario), premio: data.premio ?? null };
 }
 
+/**
+ * 1.204 · La siguiente reforma de tu casa (`piso_reforma`, docs/qa/casa-crece.md): la terracita o la galería. Devuelve
+ * { reformas, sala, layout (tu casa con la sala nueva en `salas`), quitados (lo colgado donde va el paso, de vuelta a tu
+ * balda), inventario (con el saldo nuevo) }.
+ */
+export async function hacerReforma() {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_reforma');
+  // Sin la migración de las reformas (20270117120000_casa_crece.sql), un aviso que se entiende
+  if (error && (error.code === 'PGRST202' || error.code === '42883')) throw new Error('Las reformas aún no están abiertas. Prueba más adelante.');
+  fail(error);
+  return { reformas: data.reformas, sala: data.sala, layout: data.layout, quitados: data.quitados ?? 0, inventario: inventario(data.inventario) };
+}
+
 /** 1.195 · Cambia Libocoins por Plumas (`cuantas`: 10, 20 o 30; 2 Libocoins cada una, hasta 30 por semana). Con `inventario` (tu saldo). */
 export async function cambiarPlumas(cuantas, dia) {
   const sb = await client();

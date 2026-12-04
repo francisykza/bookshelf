@@ -13,32 +13,32 @@ const HOTEL_S = -0.4;
 const LIT_ID = 900;
 const BOAT_S = [0.2, -0.84, 0.5];
 /** Cuánto oscurece el color de la hora a lo que no es cielo: los mismos números de tarde que la fachada. */
-const TINT = { dia: [1, 1, 1], tarde: [0.8, 0.72, 0.82], noche: [0.3, 0.3, 0.52] };
+export const TINT = { dia: [1, 1, 1], tarde: [0.8, 0.72, 0.82], noche: [0.3, 0.3, 0.52] };
 /** Lo cercano está a contraluz: más oscuro que la media distancia, para que se separe del cielo. */
 const NEAR_TINT = { dia: [1, 1, 1], tarde: [0.9, 0.78, 0.92], noche: [0.5, 0.5, 0.74] };
 /** De noche el hotel recibe la luz de la luna: más claro que su cielo, para que no se pierda la silueta. */
 const HOTEL_TINT = { dia: [1, 1, 1], tarde: [0.8, 0.72, 0.82], noche: [0.42, 0.4, 0.6] };
-const SKY = {
+export const SKY = {
   dia: [[112, 170, 204], [156, 200, 218], [214, 226, 214], [240, 224, 190]],
   tarde: FACADE_SKY,
   noche: [[12, 14, 38], [22, 22, 58], [42, 36, 82], [74, 56, 104]],
 };
-const WATER = { dia: [[58, 110, 140], [78, 134, 158]], tarde: [[74, 66, 110], [120, 84, 118]], noche: [[16, 22, 48], [26, 34, 66]] };
-const GLINT = { dia: [196, 224, 230], tarde: [246, 184, 136], noche: [120, 136, 176] };
+export const WATER = { dia: [[58, 110, 140], [78, 134, 158]], tarde: [[74, 66, 110], [120, 84, 118]], noche: [[16, 22, 48], [26, 34, 66]] };
+export const GLINT = { dia: [196, 224, 230], tarde: [246, 184, 136], noche: [120, 136, 176] };
 const REFLECT = { dia: [150, 176, 190], tarde: [255, 214, 150], noche: [255, 206, 132] };
-const RIDGE = { dia: [130, 150, 150], tarde: [112, 74, 112], noche: [28, 28, 60] };
-const MOUNT = { dia: [127, 154, 132], tarde: [84, 66, 95], noche: [35, 38, 63] };
+export const RIDGE = { dia: [130, 150, 150], tarde: [112, 74, 112], noche: [28, 28, 60] };
+export const MOUNT = { dia: [127, 154, 132], tarde: [84, 66, 95], noche: [35, 38, 63] };
 /** Lo que vela la distancia a cada capa, hacia el color del horizonte. */
 const VEIL_MID = { dia: 0.1, tarde: 0.12, noche: 0.06 };
 const VEIL_HOTEL = { dia: 0.22, tarde: 0.2, noche: 0.12 };
-const WALLS = [[228, 196, 182], [222, 210, 188], [226, 186, 78], [196, 140, 128], [214, 196, 160]];
-const TILE = [176, 98, 72];
-const LIT = [255, 214, 150];
+export const WALLS = [[228, 196, 182], [222, 210, 188], [226, 186, 78], [196, 140, 128], [214, 196, 160]];
+export const TILE = [176, 98, 72];
+export const LIT = [255, 214, 150];
 
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 const channels = (p) => [p & 255, (p >> 8) & 255, (p >> 16) & 255];
 
-function toCanvas(w, h, pix) {
+export function toCanvas(w, h, pix) {
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;

@@ -96,6 +96,11 @@
   fill: color-mix(in srgb, var(--tono-azul-claro) 82%, var(--tono-azul));
 }
 
+/* 1.204 · Las salas que ya tiene tu casa, en el plano */
+.obp-suelo--sala {
+  fill: color-mix(in srgb, var(--tono-azul-claro) 70%, var(--accent-forest));
+}
+
 .obp-nuevo {
   stroke: var(--tono-oro);
   stroke-width: 0.6;
@@ -159,7 +164,8 @@
 .obp-pasos {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* 1.204: las obras y las reformas (--pasos, desde ObrasPiso.jsx) */
+  grid-template-columns: repeat(var(--pasos, 3), 1fr);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -169,13 +175,13 @@
 .obp-pasos__lleno {
   content: '';
   position: absolute;
-  left: 16.6%;
+  left: calc(50% / var(--pasos, 3));
   top: 15px;
   height: 4px;
 }
 
 .obp-pasos::before {
-  right: 16.6%;
+  right: calc(50% / var(--pasos, 3));
   background: color-mix(in srgb, var(--accent-coffee) 25%, transparent);
 }
 

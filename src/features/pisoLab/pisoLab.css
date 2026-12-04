@@ -984,3 +984,13 @@
   z-index: 3;
   margin-top: -12px;
 }
+
+/* 1.204 · La casa crece (docs/qa/casa-crece.md): en Decorar, qué parte de la casa decoras (Tu cuarto · Terracita · Galería), en
+   una fila de pestañas del sistema bajo el botón de volver */
+.plab-casa {
+  position: absolute;
+  z-index: 4;
+  top: var(--hud-alto);
+  right: var(--safe-right);
+  left: var(--safe-left);
+}

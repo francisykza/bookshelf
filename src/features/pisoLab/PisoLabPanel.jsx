@@ -3,8 +3,9 @@
 // historial (`panel.id`: piso; `panel.select`: 'decorar', 'actual', 'registro', 'balda:N', 'toda', 'ficha:N:libro', 'ordenador…' o 'abrir:herramienta'), así que Atrás
 // funciona. La ficha y el registro se abren encima con el interior montado: al cerrarlos sigues con el mismo encuadre.
 import { ArrowLeft } from 'lucide-react';
-import { Button, SceneBackButton } from '../../components/ui';
+import { Button, FilterBar, SceneBackButton } from '../../components/ui';
 import { findFreeSpot, ladoDe } from '../edificio/room';
+import { SALAS, conSala, salaComoPiso, salasDe } from '../edificio/salas';
 import { nombreEnFrase } from '../celestino/miniaturasHoja';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PanelShell } from '../../components/panels/PanelShell';
@@ -466,6 +467,9 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   // se vuelve a montar Decorar con el piso más grande
   const [obras, setObras] = useState(false);
   const obraNueva = useRef(false);
+  // 1.204 · La casa crece (docs/qa/casa-crece.md): en Decorar, qué parte de la casa decoras (null, tu cuarto; o una sala). Cada
+  // sala se decora como un piso aparte, con el editor de siempre (salaComoPiso), y vuelve a la casa al guardar (conSala)
+  const [salaDecor, setSalaDecor] = useState(null);
   const inventario = inventarioNuevo ?? real?.inventory ?? null;
   const [anuncioLibo, setAnuncioLibo] = useState(null);
   // 1.172 · Tus miniaturas de cerca, al tocar una vitrina
@@ -622,6 +626,13 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   const balda = listing ? TOP_ROW : shelfView ? Number(shelfView[1]) : null;
   const view = select === 'decorar' && !editable ? 'actual' : shelfView || listing ? 'balda' : select;
   const iso = view === 'decorar' || view === 'actual';
+  // 1.204 · La sala que decoras, si sigue siendo tuya y estás en Decorar
+  const salaActual = view === 'decorar' && real && salaDecor && salasDe(room).includes(salaDecor) ? salaDecor : null;
+  const roomDecor = useMemo(() => (salaActual ? salaComoPiso(room, salaActual) : room), [room, salaActual]);
+  // Al salir de Decorar, la próxima vez empieza en tu cuarto
+  useEffect(() => {
+    if (view !== 'decorar') setSalaDecor(null);
+  }, [view]);
   // Lo que se abre encima, con el interior montado debajo
   const overlay = /^registro/.test(select ?? '') || /^(ficha:|ordenador|tablon|abrir:|encargos)/.test(select ?? '');
   // Se entra a la hora de la fachada, el atardecer; el botón deja ver las otras
@@ -862,12 +873,33 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
     timer.current = setTimeout(flush, SAVE_MS);
   };
   useEffect(() => flush, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // 1.204 · Lo que cambia en una sala vuelve a la casa: con la casa de ese momento (el editor se monta una vez por sala)
+  const casaRef = useRef(room);
+  casaRef.current = room;
+  const onChangeSala = (id) => (next) => onChange(conSala(casaRef.current, id, next));
   // 1.197 · Antes de la obra, lo que quede por guardar sale ya (el servidor agranda el piso que tiene guardado)
   const abrirObras = () => {
     flush();
     setObras(true);
   };
-  const obraHecha = ({ obras: n, layout, inventario: inv, premio }) => {
+  // 1.204 · Una reforma hecha: tu casa tiene su sala nueva y lo que colgaba donde va el paso ya no está (ha vuelto a tu balda)
+  const reformaHecha = ({ sala, layout, inventario: inv }) => {
+    if (inv) setInventarioNuevo(inv);
+    const quedan = new Set((layout?.items ?? []).map((i) => i.uid));
+    const pared = SALAS[sala].pared;
+    const conLaSala = (r) => ({ ...r, items: r.items.filter((i) => i.pared !== pared || quedan.has(i.uid)), salas: { ...(r.salas ?? {}), ...(layout?.salas ?? { [sala]: [] }) } });
+    const next = conLaSala(room);
+    setRoom(next);
+    rememberMyPiso(real.userId, { room: savable(next) });
+    if (pending.current) pending.current = conLaSala(pending.current);
+    obraNueva.current = true;
+  };
+  const obraHecha = (r) => {
+    if (r.sala) {
+      reformaHecha(r);
+      return;
+    }
+    const { obras: n, layout, inventario: inv, premio } = r;
     const tam = layout?.tam;
     if (inv) setInventarioNuevo(inv);
     // 1.201 · El premio de la obra (la miniatura única) llega envuelto, junto a la puerta, y Libo lo anuncia
@@ -921,8 +953,31 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
       </div>
       {iso ? (
         <>
-          <VistaActual key={roomRev} piso={piso} room={room} editable={view === 'decorar'} evening={hora !== 'dia'} inventory={inventario} onChange={onChange} onView={(v) => (isoView.current = v)} tres={view === 'decorar' && !noGpu ? { reading, shelfBooks, hora } : null} onObras={real && view === 'decorar' ? abrirObras : null} />
-          {real && view === 'decorar' && <ObrasPiso abierto={obras} room={room} inventario={inventario} onCerrar={cerrarObras} onHecha={obraHecha} onDecorar={cerrarObras} />}
+          {real && view === 'decorar' && salasDe(room).length > 0 && (
+            <FilterBar
+              className="plab-casa"
+              rol="pestanas"
+              reparto
+              etiqueta="Qué parte de tu casa decoras"
+              valor={salaActual ?? 'cuarto'}
+              onCambiar={(id) => setSalaDecor(id === 'cuarto' ? null : id)}
+              opciones={[{ id: 'cuarto', etiqueta: 'Tu cuarto' }, ...salasDe(room).map((id) => ({ id, etiqueta: SALAS[id].corto }))]}
+            />
+          )}
+          <VistaActual
+            key={`${roomRev}-${salaActual ?? 'cuarto'}`}
+            piso={piso}
+            room={roomDecor}
+            editable={view === 'decorar'}
+            evening={hora !== 'dia'}
+            inventory={inventario}
+            onChange={salaActual ? onChangeSala(salaActual) : onChange}
+            onView={(v) => (isoView.current = v)}
+            // En una sala no van tus libros ni tu lectura: son del cuarto
+            tres={view === 'decorar' && !noGpu ? (salaActual ? { reading: null, shelfBooks: null, hora } : { reading, shelfBooks, hora }) : null}
+            onObras={real && view === 'decorar' && !salaActual ? abrirObras : null}
+          />
+          {real && view === 'decorar' && <ObrasPiso abierto={obras} room={room} inventario={inventario} onCerrar={cerrarObras} onHecha={obraHecha} onDecorar={(sala) => (sala && setSalaDecor(sala), cerrarObras())} />}
           {real && view === 'decorar' && (
             <p className="ed-saving plab-saving" role="status" aria-live="polite">
               {saving}
@@ -964,8 +1019,9 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
       ) : (
         <>
           <Interior
-            // 1.197 · Tras una obra el piso es más grande: la escena se vuelve a montar con sus medidas
-            key={`lado-${ladoDe(inner)}`}
+            // 1.197 · Tras una obra el piso es más grande: la escena se vuelve a montar con sus medidas. 1.204: y con una reforma, con
+            // su sala nueva
+            key={`lado-${ladoDe(inner)}-${salasDe(inner).join('+')}`}
             piso={piso}
             room={inner}
             hora={hora}

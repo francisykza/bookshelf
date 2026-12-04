@@ -4,6 +4,7 @@
 // cuadrícula y sin solapes.
 import { acabadoOf, admiteAcabado } from './acabados';
 import { CATALOG, PAREDES, SUELOS, catalogItem } from './catalog';
+import { GRUESO, ORDEN_SALAS, SALAS, huecoEn, pasoDeSala, todosLosMuebles } from './salas';
 
 /** Medidas del piso en celdas; `wallH`: altura de las paredes (en celdas); `maxItems`: cosas como mucho. Las de un piso sin obras. */
 export const ROOM = { w: 9, d: 9, wallH: 4.2, maxItems: 40 };
@@ -23,10 +24,17 @@ export const OBRAS = Object.freeze([
 const MUEBLES_DE = { 9: ROOM.maxItems, ...Object.fromEntries(OBRAS.map((o) => [o.lado, o.muebles])) };
 /** El lado del piso (9 sin obras; 10, 11 o 12 con ellas): `tam` en el piso guardado. */
 export const ladoDe = (room) => (Number.isInteger(room?.tam) && MUEBLES_DE[room.tam] && room.tam > ROOM.w ? room.tam : ROOM.w);
-/** Las medidas de un piso, con sus obras (como `ROOM`). */
+/** Las medidas de un piso, con sus obras (como `ROOM`). 1.204: una sala de la casa (`sala`, salas.js), con las suyas. */
 export function medidas(room) {
+  const sala = room?.sala && SALAS[room.sala];
+  if (sala) return { w: sala.w, d: sala.d, wallH: ROOM.wallH, maxItems: sala.muebles };
   const lado = ladoDe(room);
   return lado === ROOM.w ? ROOM : { w: lado, d: lado, wallH: ROOM.wallH, maxItems: MUEBLES_DE[lado] };
+}
+/** 1.204 · Dónde empieza la sala `id` en la escena (en celdas, desde la esquina del fondo a la izquierda de tu cuarto): { x, z }. */
+export function origenSala(room, id) {
+  const M = medidas({ tam: room?.tam });
+  return id === 'terraza' ? { x: 0, z: M.d + GRUESO } : { x: M.w + GRUESO, z: 0 };
 }
 /** La obra que toca después (o null con las tres hechas). */
 export const siguienteObra = (room) => OBRAS.find((o) => o.lado === ladoDe(room) + 1) ?? null;
@@ -75,6 +83,10 @@ export function check(room, item, { ignore = [] } = {}) {
     if (!PAREDES_TODAS.includes(item.pared) || !Number.isInteger(item.a)) return { ok: false, reason: 'fuera' };
     if (!paredesDe(item.id).includes(item.pared)) return { ok: false, reason: 'al-fondo' };
     if (item.a < 0 || item.a + cat.w > wallLength(item.pared, room)) return { ok: false, reason: 'fuera' };
+    // 1.204 · En las salas no se cuelga nada; en tu cuarto, nada en el paso a una sala (el arco, la puerta de cristal)
+    if (room.sala) return { ok: false, reason: 'sala-pared' };
+    const hueco = huecoEn(room, item.pared);
+    if (hueco && item.a < hueco.a1 && hueco.a0 < item.a + cat.w) return { ok: false, reason: 'hueco' };
     const hit = others.find((o) => o.pared === item.pared && capaOf(o) === 'pared' && item.a < o.a + catalogItem(o.id).w && o.a < item.a + cat.w);
     if (hit) return { ok: false, reason: 'choque', con: hit.id };
     return room.guard?.check(room, item, null) ?? { ok: true };
@@ -83,6 +95,8 @@ export function check(room, item, { ignore = [] } = {}) {
   const r = rectOf(item);
   const M = medidas(room);
   if (r.x0 < 0 || r.y0 < 0 || r.x1 > M.w || r.y1 > M.d) return { ok: false, reason: 'fuera' };
+  // 1.204 · En una sala, nada de suelo justo detrás del paso: por ahí se entra
+  if (room.sala && SALAS[room.sala] && cat.capa === 'suelo' && overlap(r, pasoDeSala(room.sala))) return { ok: false, reason: 'paso' };
   let support = null;
   if (cat.capa === 'encima') {
     support = others.find((o) => capaOf(o) === 'suelo' && catalogItem(o.id).sup && inside(r, rectOf(o)));
@@ -112,8 +126,9 @@ export function heightOf(room, item) {
   return base ? catalogItem(base.id).sup : 0;
 }
 
-// Lo oculto (retirados.js) conserva su identificador: uno nuevo nunca lo reutiliza
-const nextUid = (room) => [...room.items, ...(room.ocultos ?? [])].reduce((n, i) => Math.max(n, i.uid), 0) + 1;
+// Lo oculto (retirados.js) conserva su identificador: uno nuevo nunca lo reutiliza. 1.204: ni lo de las salas de la casa (o, al
+// decorar una sala, lo del resto de la casa: `uidTope`)
+const nextUid = (room) => [...todosLosMuebles(room), ...(room.ocultos ?? [])].reduce((n, i) => Math.max(n, i.uid), room.uidTope ?? 0) + 1;
 const replace = (room, changed) => ({ ...room, items: room.items.map((i) => changed.find((c) => c.uid === i.uid) ?? i) });
 
 /** Primer sitio libre para algo nuevo, lo más cerca posible de `near` (por defecto, el centro del piso). */
@@ -215,6 +230,25 @@ export function setFloor(room, suelo) {
   return SUELOS.some((s) => s.id === suelo) ? { ...room, suelo } : room;
 }
 
+/** Un mueble que llega de fuera, con solo lo suyo (o null si no es del catálogo o no es un objeto). */
+function limpioDe(raw) {
+  if (!raw || typeof raw !== 'object' || !Number.isInteger(raw.uid) || raw.uid < 1) return null;
+  const cat = catalogItem(raw.id);
+  if (!cat) return null;
+  const piel = raw.acabado ? { acabado: raw.acabado } : null;
+  return cat.capa === 'pared' ? { uid: raw.uid, id: raw.id, pared: raw.pared, a: raw.a, tono: raw.tono, ...piel } : { uid: raw.uid, id: raw.id, x: raw.x, y: raw.y, rot: raw.rot, tono: raw.tono, ...piel };
+}
+
+/** Coloca `lista` en `room` por capas (primero lo que sostiene, luego lo de encima), comprobando cada uno; null si algo no vale. */
+function colocarTodo(room, lista) {
+  const orden = [...lista].sort((a, b) => ORDER[capaOf(a)] - ORDER[capaOf(b)] || a.uid - b.uid);
+  for (const item of orden) {
+    if (!check(room, item).ok) return null;
+    room = { ...room, items: [...room.items, item] };
+  }
+  return room;
+}
+
 /**
  * Comprueba un piso que llega de fuera (guardado, de otro dispositivo o de un vecino) y devuelve una copia limpia, o
  * null si algo no vale. Es la misma comprobación que tendría que hacer el servidor antes de aceptarlo.
@@ -225,24 +259,33 @@ export function validateRoom(data) {
   // 1.197 · Con obras, `tam` (10, 11 o 12): el servidor comprueba que las tienes hechas
   if (data.tam !== undefined && ladoDe(data) !== data.tam) return null;
   if (!Array.isArray(data.items) || data.items.length > medidas(data).maxItems) return null;
+  // 1.204 · Las salas de la casa (salas.js): un objeto con las que tienes, cada una con su lista
+  if (data.salas !== undefined && (!data.salas || typeof data.salas !== 'object' || Array.isArray(data.salas) || Object.entries(data.salas).some(([id, lista]) => !SALAS[id] || !Array.isArray(lista)))) return null;
   const seen = new Set();
-  const clean = [];
-  for (const raw of data.items) {
-    if (!raw || typeof raw !== 'object' || !Number.isInteger(raw.uid) || raw.uid < 1 || seen.has(raw.uid)) return null;
-    seen.add(raw.uid);
-    const cat = catalogItem(raw.id);
-    if (!cat) return null;
-    const piel = raw.acabado ? { acabado: raw.acabado } : null;
-    clean.push(cat.capa === 'pared' ? { uid: raw.uid, id: raw.id, pared: raw.pared, a: raw.a, tono: raw.tono, ...piel } : { uid: raw.uid, id: raw.id, x: raw.x, y: raw.y, rot: raw.rot, tono: raw.tono, ...piel });
+  const limpios = (lista) => {
+    const out = [];
+    for (const raw of lista) {
+      const item = limpioDe(raw);
+      if (!item || seen.has(item.uid)) return null;
+      seen.add(item.uid);
+      out.push(item);
+    }
+    return out;
+  };
+  const clean = limpios(data.items);
+  if (!clean) return null;
+  const salas = {};
+  for (const id of ORDEN_SALAS) {
+    if (!Array.isArray(data.salas?.[id])) continue;
+    if (data.salas[id].length > SALAS[id].muebles) return null;
+    const lista = limpios(data.salas[id]);
+    const sala = lista && colocarTodo({ ...createRoom({ pared: data.pared, suelo: SALAS[id].suelo }), sala: id }, lista);
+    if (!sala) return null;
+    salas[id] = sala.items;
   }
-  // Se colocan por capas (primero lo que sostiene, luego lo de encima) y cada uno se comprueba con los anteriores
-  clean.sort((a, b) => ORDER[capaOf(a)] - ORDER[capaOf(b)] || a.uid - b.uid);
-  let room = createRoom({ pared: data.pared, suelo: data.suelo, ...(data.tam !== undefined ? { tam: data.tam } : null) });
-  for (const item of clean) {
-    if (!check(room, item).ok) return null;
-    room = { ...room, items: [...room.items, item] };
-  }
-  return room;
+  const conSalas = Object.keys(salas).length ? { salas } : null;
+  // Tu cuarto, con las salas ya puestas (sus huecos en la pared cuentan)
+  return colocarTodo(createRoom({ pared: data.pared, suelo: data.suelo, ...(data.tam !== undefined ? { tam: data.tam } : null), ...conSalas }), clean);
 }
 
 export const exportRoom = (room) => JSON.stringify(room);
@@ -287,6 +330,12 @@ export function reasonText(reason, con = null, room = null) {
       return 'Ese hueco de la mesa es para tu libro de lectura.';
     case 'reservado':
       return 'Esa mesa está reservada para tu lectura.';
+    case 'hueco':
+      return 'Ahí está el paso a otra sala de tu casa.';
+    case 'paso':
+      return 'Por ahí se entra a la sala: deja el paso libre.';
+    case 'sala-pared':
+      return 'En esta sala no se cuelga nada: solo lo que va en el suelo.';
     default:
       return 'Eso no se puede hacer.';
   }

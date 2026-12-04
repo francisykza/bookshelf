@@ -16,6 +16,8 @@ import { CHISTERAS_JUEGO, PREMIOS_CHISTERAS, conejoTras } from '../src/features/
 import { ALBARAN, DESCUENTOS } from '../src/features/edificio/hotel/albaran.js';
 import { isRetirado } from '../src/features/edificio/retirados.js';
 import { OBRAS } from '../src/features/edificio/room.js';
+import { REFORMAS, REFORMAS_DE_OBRA, SALAS } from '../src/features/edificio/salas.js';
+const catalogoAncho = (id) => CATALOG.find((c) => c.id === id)?.w;
 
 /** 1.195 · Las piezas de cada miniatura a partir del total en cola de antes (como la migración 20270110120000). */
 const seriesDeCola = (n) => Object.fromEntries(MINIATURAS.slice(0, 5).map((c, k) => [c.serie, Math.max(0, Math.min(PIEZAS_MINIATURA, n - k * PIEZAS_MINIATURA))]).filter(([, v]) => v > 0));
@@ -1051,6 +1053,8 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       const cuenta = (db.piso_cuentas ??= {})[userId] ?? (db.piso_cuentas[userId] = { tickets: 0 });
       const obra = OBRAS.find((o) => o.n === (cuenta.obras ?? 0) + 1);
       if (!obra) return falla('Tu piso ya tiene todas las obras.');
+      // 1.204: la segunda y la tercera, después de la terracita y la galería
+      if ((cuenta.reformas ?? 0) < (REFORMAS_DE_OBRA[obra.n] ?? 0)) return falla(`Antes de esta obra, la reforma de ${(cuenta.reformas ?? 0) === 0 ? 'la terracita' : 'la galería'}.`);
       const mia = db.diarias?.[userId];
       const series = mia?.series ?? seriesDeCola(mia?.piezas ?? 0);
       const acabadas = Object.values(series).filter((v) => v >= PIEZAS_MINIATURA).length;
@@ -1070,6 +1074,29 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
         }
       }
       return json({ obras: obra.n, layout: suyo?.layout ?? null, inventario: inventarioDe(userId), premio });
+    }
+    // 1.204 · La casa crece (20270117120000_casa_crece.sql): la reforma siguiente, como la del servidor
+    if (table === 'rpc/piso_reforma') {
+      const falla = (message) => route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message }) });
+      const cuenta = (db.piso_cuentas ??= {})[userId] ?? (db.piso_cuentas[userId] = { tickets: 0 });
+      const reforma = REFORMAS.find((r) => r.n === (cuenta.reformas ?? 0) + 1);
+      if (!reforma) return falla('Tu casa ya tiene todas las reformas.');
+      if ((cuenta.obras ?? 0) < reforma.obras) return falla('Antes de esta reforma, la obra de tu cuarto.');
+      const mia = db.diarias?.[userId];
+      const series = mia?.series ?? seriesDeCola(mia?.piezas ?? 0);
+      const acabadas = Object.values(series).filter((v) => v >= PIEZAS_MINIATURA).length;
+      if (acabadas < reforma.acabadas) return falla(`Para esta reforma necesitas ${reforma.acabadas} miniaturas acabadas: llevas ${acabadas}.`);
+      if ((cuenta.tickets ?? 0) < reforma.precio) return falla('No tienes Libocoins suficientes.');
+      const suyo = db.pisos.find((x) => x.user_id === userId);
+      if (!suyo) return falla('Antes, entra en tu piso.');
+      const { pared, hueco } = SALAS[reforma.sala];
+      const enHueco = (i) => i.pared === pared && Number.isInteger(i.a) && i.a < hueco.a + 2 && hueco.a < i.a + (catalogoAncho(i.id) ?? 1);
+      const antes = suyo.layout.items ?? [];
+      const items = antes.filter((i) => !enHueco(i));
+      cuenta.tickets -= reforma.precio;
+      cuenta.reformas = reforma.n;
+      suyo.layout = { ...suyo.layout, items, salas: { ...(suyo.layout.salas ?? {}), [reforma.sala]: [] } };
+      return json({ reformas: reforma.n, sala: reforma.sala, layout: suyo.layout, quitados: antes.length - items.length, inventario: inventarioDe(userId) });
     }
     if (['rpc/piso_mi_armario', 'rpc/piso_mision_diaria', 'rpc/piso_miniatura_elegir', 'rpc/piso_plumas_cambiar'].includes(table)) {
       if (!db.diarias) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function in the schema cache' }) });

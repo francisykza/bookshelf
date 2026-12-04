@@ -4,12 +4,17 @@
 // la ampliación en isométrico sobre papel azul, los tres pasos y el presupuesto del contratista. La obra se hace al momento: las
 // paredes del fondo y de la izquierda no se mueven y lo que tienes se queda donde está. Lo cuenta y lo cobra el servidor
 // (piso_obra, 20270112120000_obras.sql); aquí solo se enseña.
+//
+// 1.204 · La casa crece (docs/qa/casa-crece.md): entre las obras van las reformas, que añaden salas a tu casa (la terracita y la
+// galería; salas.js). La hoja enseña la escalera entera, en el orden en que se hace (`ESCALERA`), y el plano lleva la casa con sus
+// salas. La reforma la hace el servidor (piso_reforma, 20270117120000_casa_crece.sql).
 import { useEffect, useId, useState } from 'react';
 import { Button, ModalShell } from '../../components/ui';
 import { playUiSound } from '../../audio/uiSounds';
-import { OBRAS, ladoDe, medidas, siguienteObra } from '../edificio/room';
+import { OBRAS, ladoDe, medidas } from '../edificio/room';
 import { PIEZAS_MINIATURA, faseDe, miniaturasDe } from '../edificio/miniatura';
-import { hacerObra } from '../edificio/service';
+import { hacerObra, hacerReforma } from '../edificio/service';
+import { REFORMAS, SALAS, reformasDe, salasDe } from '../edificio/salas';
 import { CATALOG } from '../edificio/catalog';
 import { renderThumb } from '../edificio/render';
 import { useSaldoLibo } from '../libo/useSaldoLibo';
@@ -21,6 +26,15 @@ const logro = (n) => `${CUANTAS[n] ?? n} miniatura${n === 1 ? '' : 's'} acabada$
 const mayuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const MONEDA = '/assets/libo/libocoin-48.webp';
 
+/** 1.204 · La escalera de tu casa: las obras y las reformas, en el orden en que se hacen. */
+const ESCALERA = [{ tipo: 'obra', ...OBRAS[0] }, ...REFORMAS.map((r) => ({ tipo: 'reforma', ...r })), ...OBRAS.slice(1).map((o) => ({ tipo: 'obra', ...o }))];
+const hecho = (room, paso) => (paso.tipo === 'obra' ? ladoDe(room) >= paso.lado : reformasDe(room) >= paso.n);
+/** Lo siguiente que toca en tu casa (una obra o una reforma), o null con todo hecho. */
+const siguientePaso = (room) => ESCALERA.find((p) => !hecho(room, p)) ?? null;
+/** Dónde está cada sala en el plano, en casillas, junto a un cuarto de `lado`: la galería a la derecha, la terracita delante. */
+const enPlano = (id, lado) => (id === 'galeria' ? { i0: lado + 0.4, j0: 0, w: SALAS.galeria.w, d: SALAS.galeria.d } : { i0: 0, j0: lado + 0.4, w: SALAS.terraza.w, d: SALAS.terraza.d });
+const PASO_SALA = { terraza: 'Una puerta de cristal en la pared de delante', galeria: 'Un arco en la pared de la derecha' };
+
 /** Las miniaturas que tienes acabadas (la sexta fase de cada serie), contadas en tu inventario como en el servidor. */
 const acabadasDe = (inventario) => miniaturasDe(inventario).filter((id) => faseDe(id) >= PIEZAS_MINIATURA).length;
 
@@ -28,18 +42,28 @@ const acabadasDe = (inventario) => miniaturasDe(inventario).filter((id) => faseD
  * El plano en isométrico: el piso de `actual` × `actual` (el suelo y las dos paredes del fondo, que no se mueven) y, con `nuevo`,
  * lo que gana la obra (rayado ámbar), dónde estaban las paredes de delante y de la derecha y adónde se corren, y las cotas.
  */
-function PlanoIso({ actual, nuevo = null }) {
+function PlanoIso({ actual, nuevo = null, salas = [], salaNueva = null }) {
   const raya = useId();
-  const W = 12;
-  const H = 6;
-  const P = (i, j) => [150 + (i - j) * W, 30 + (i + j) * H];
+  // 1.204 · Con salas, la casa entera cabe en el plano: se encoge lo justo
+  const largo = nuevo ?? actual;
+  const todas = [...salas, ...(salaNueva ? [salaNueva] : [])].map((id) => ({ id, ...enPlano(id, largo) }));
+  const maxI = Math.max(largo, ...todas.map((r) => r.i0 + r.w));
+  const maxJ = Math.max(largo, ...todas.map((r) => r.j0 + r.d));
+  const W = Math.min(12, 270 / (maxI + maxJ));
+  const H = W / 2;
+  const P = (i, j) => [15 + maxJ * W + (i - j) * W, 30 + (i + j) * H];
   const pts = (lista) => lista.map((p) => p.join(',')).join(' ');
   const celda = (i, j) => pts([P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)]);
   const lado = nuevo ?? actual;
-  const up = ([x, y]) => [x, y - 26];
+  const up = ([x, y]) => [x, y - W * 2.2];
   const celdas = [];
   if (nuevo) for (let i = 0; i < nuevo; i += 1) for (let j = 0; j < nuevo; j += 1) if (i >= actual || j >= actual) celdas.push(<polygon key={`n${i}-${j}`} points={celda(i, j)} className="obp-nuevo" style={{ fill: `url(#${raya})` }} />);
   for (let i = 0; i < actual; i += 1) for (let j = 0; j < actual; j += 1) celdas.push(<polygon key={`s${i}-${j}`} points={celda(i, j)} className={(i + j) % 2 ? 'obp-suelo' : 'obp-suelo obp-suelo--b'} />);
+  // Las salas: las que tienes, de su color; la nueva, rayada como lo que gana una obra
+  for (const r of todas) {
+    const nueva = r.id === salaNueva;
+    for (let i = 0; i < r.w; i += 1) for (let j = 0; j < r.d; j += 1) celdas.push(<polygon key={`${r.id}${i}-${j}`} points={celda(r.i0 + i, r.j0 + j)} className={nueva ? 'obp-nuevo' : 'obp-suelo obp-suelo--sala'} style={nueva ? { fill: `url(#${raya})` } : undefined} />);
+  }
   const flecha = (a, b, k) => (
     <g key={k} className="obp-flecha">
       <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />
@@ -83,36 +107,46 @@ function PlanoIso({ actual, nuevo = null }) {
   );
 }
 
-function Plano({ rotulo, actual, nuevo = null, libo = null, sello = null }) {
+function Plano({ rotulo, actual, nuevo = null, salas = [], salaNueva = null, libo = null, sello = null }) {
   return (
     <div className="obp-plano">
       <p className="obp-rotulo">
         Plano de la obra<b>{rotulo}</b>
       </p>
-      <PlanoIso actual={actual} nuevo={nuevo} />
+      <PlanoIso actual={actual} nuevo={nuevo} salas={salas} salaNueva={salaNueva} />
       {libo ? <img className="obp-libo" src={`/assets/libo/poses/${libo}.webp`} alt="" width={72} height={72} /> : null}
       {sello ? <span className="obp-sello">{sello}</span> : null}
     </div>
   );
 }
 
-/** Los tres pasos, en orden: los hechos, con su marca; el siguiente, en ámbar. */
-function Pasos({ lado }) {
-  const hechas = OBRAS.filter((o) => o.lado <= lado).length;
+/** Los pasos de la escalera, en orden: los hechos, con su marca; el siguiente, en ámbar. 1.204: las obras y las reformas. */
+function Pasos({ room }) {
+  const n = ESCALERA.length;
+  const hechos = ESCALERA.filter((p) => hecho(room, p)).length;
+  const sigue = siguientePaso(room);
   return (
-    <ol className="obp-pasos" aria-label="Las tres obras">
-      <span className="obp-pasos__lleno" style={{ width: `${(Math.min(hechas, OBRAS.length - 1) / (OBRAS.length - 1)) * 66.8}%` }} aria-hidden="true" />
-      {OBRAS.map((o) => {
-        const hecha = o.lado <= lado;
-        const ahora = o.lado === lado + 1;
+    <ol className="obp-pasos" aria-label="Las obras y reformas de tu casa" style={{ '--pasos': n }}>
+      <span className="obp-pasos__lleno" style={{ width: `${(Math.min(hechos, n - 1) / (n - 1)) * (100 - 100 / n)}%` }} aria-hidden="true" />
+      {ESCALERA.map((p, k) => {
+        const hecha = hecho(room, p);
+        const ahora = p === sigue;
         return (
-          <li key={o.n} className="obp-paso" data-hecho={hecha || undefined} data-ahora={ahora || undefined} aria-current={ahora ? 'step' : undefined}>
-            <i aria-hidden="true">{hecha ? '✓' : o.n}</i>
-            <span>
-              {o.lado} × {o.lado}
-              <br />
-              {o.muebles} muebles
-            </span>
+          <li key={`${p.tipo}${p.n}`} className="obp-paso" data-hecho={hecha || undefined} data-ahora={ahora || undefined} aria-current={ahora ? 'step' : undefined}>
+            <i aria-hidden="true">{hecha ? '✓' : k + 1}</i>
+            {p.tipo === 'obra' ? (
+              <span>
+                {p.lado} × {p.lado}
+                <br />
+                {p.muebles} muebles
+              </span>
+            ) : (
+              <span>
+                {SALAS[p.sala].corto}
+                <br />
+                {SALAS[p.sala].muebles} muebles
+              </span>
+            )}
             <span className="obp-sr">{hecha ? ', hecha' : ahora ? ', la siguiente' : ''}</span>
           </li>
         );
@@ -150,8 +184,9 @@ function DibujoPremio({ id, lado = 56 }) {
 }
 
 /**
- * `room`: tu piso (su `tam`), `inventario`: el tuyo (para las miniaturas acabadas). `onHecha({ obras, layout, inventario })`: el
- * servidor ya ha hecho la obra; el piso de detrás pasa a su lado nuevo. `onDecorar`: «Decorar lo nuevo» (cierra la hoja).
+ * `room`: tu piso (su `tam` y sus salas), `inventario`: el tuyo (para las miniaturas acabadas). `onHecha(r)`: el servidor ya ha
+ * hecho la obra ({ obras, layout, inventario, premio }) o la reforma ({ reformas, sala, layout, quitados, inventario }); el piso de
+ * detrás pasa a su lado nuevo o tiene su sala. `onDecorar(sala)`: «Decorar lo nuevo» (cierra la hoja; tras una reforma, con su sala).
  */
 export function ObrasPiso({ abierto, room, inventario, onCerrar, onHecha, onDecorar }) {
   const { tickets } = useSaldoLibo(abierto);
@@ -159,7 +194,8 @@ export function ObrasPiso({ abierto, room, inventario, onCerrar, onHecha, onDeco
   const [aviso, setAviso] = useState(null);
   const [hecha, setHecha] = useState(null);
   const lado = ladoDe(room);
-  const obra = siguienteObra(room);
+  const salas = salasDe(room);
+  const paso = siguientePaso(room);
   const acabadas = acabadasDe(inventario);
   const cerrar = () => {
     setHecha(null);
@@ -167,12 +203,33 @@ export function ObrasPiso({ abierto, room, inventario, onCerrar, onHecha, onDeco
     onCerrar();
   };
 
+  if (hecha?.tipo === 'reforma') {
+    const sala = SALAS[hecha.sala];
+    return (
+      <ModalShell abierto={abierto} titulo="Las obras de tu piso" onCerrar={cerrar} className="obp">
+        <div className="obp-hecha">
+          <Plano rotulo={sala.nombre} actual={lado} salas={salasDe({ salas: hecha.salas })} libo="celebra" sello="Hecha" />
+          <p className="obp-hecha__titulo" role="status">
+            ¡Reforma hecha!
+          </p>
+          <p className="obp-hecha__texto">
+            {sala.nombre} ya es tuya: {PASO_SALA[hecha.sala].toLowerCase()} lleva hasta ella. Caben {sala.muebles} muebles.
+            {hecha.quitados ? ` Lo que colgaba donde va el paso ha vuelto a tu balda (${hecha.quitados}).` : ''}
+          </p>
+          <Button ancho onClick={() => (setHecha(null), onDecorar(hecha.sala))}>
+            Decorar {sala.nombre.toLowerCase()}
+          </Button>
+        </div>
+      </ModalShell>
+    );
+  }
+
   if (hecha) {
     const M = medidas({ tam: hecha.lado });
     return (
       <ModalShell abierto={abierto} titulo="Las obras de tu piso" onCerrar={cerrar} className="obp">
         <div className="obp-hecha">
-          <Plano rotulo={NOMBRE[hecha.n]} actual={hecha.lado} libo="celebra" sello="Hecha" />
+          <Plano rotulo={NOMBRE[hecha.n]} actual={hecha.lado} salas={salas} libo="celebra" sello="Hecha" />
           <p className="obp-hecha__titulo" role="status">
             ¡Obra hecha!
           </p>
@@ -188,7 +245,7 @@ export function ObrasPiso({ abierto, room, inventario, onCerrar, onHecha, onDeco
               </p>
             </div>
           ) : null}
-          <Button ancho onClick={() => (setHecha(null), onDecorar())}>
+          <Button ancho onClick={() => (setHecha(null), onDecorar(null))}>
             Decorar lo nuevo
           </Button>
         </div>
@@ -196,69 +253,106 @@ export function ObrasPiso({ abierto, room, inventario, onCerrar, onHecha, onDeco
     );
   }
 
-  if (!obra) {
+  if (!paso) {
     const M = medidas(room);
     return (
       <ModalShell abierto={abierto} titulo="Las obras de tu piso" onCerrar={cerrar} className="obp">
         <div className="obp-cuerpo">
-          <Plano rotulo="Las tres hechas" actual={lado} libo="lee" />
-          <Pasos lado={lado} />
+          <Plano rotulo="Todo hecho" actual={lado} salas={salas} libo="lee" />
+          <Pasos room={room} />
           <p className="obp-nota obp-nota--sola">
-            Tu piso ya tiene las tres obras: {M.w} × {M.d} y caben {M.maxItems} muebles.
+            Tu casa ya tiene todas las obras y reformas: tu cuarto es de {M.w} × {M.d}, con la terracita y la galería.
           </p>
         </div>
       </ModalShell>
     );
   }
 
-  const logroOk = acabadas >= obra.acabadas;
-  const llega = tickets == null || tickets >= obra.precio;
-  const pct = tickets == null ? 0 : Math.min(100, Math.round((tickets / obra.precio) * 100));
+  const reforma = paso.tipo === 'reforma';
+  const sala = reforma ? SALAS[paso.sala] : null;
+  const logroOk = acabadas >= paso.acabadas;
+  const llega = tickets == null || tickets >= paso.precio;
+  const pct = tickets == null ? 0 : Math.min(100, Math.round((tickets / paso.precio) * 100));
   const antes = medidas(room);
   const hacer = async () => {
     setOcupado(true);
     setAviso(null);
     try {
-      const r = await hacerObra();
-      playUiSound('save');
-      setHecha({ n: r.obras, lado: r.layout?.tam ?? obra.lado, premio: r.premio ?? null });
-      onHecha(r);
+      if (reforma) {
+        const r = await hacerReforma();
+        playUiSound('save');
+        setHecha({ tipo: 'reforma', sala: r.sala, salas: r.layout?.salas ?? { ...room.salas, [r.sala]: [] }, quitados: r.quitados });
+        onHecha(r);
+      } else {
+        const r = await hacerObra();
+        playUiSound('save');
+        setHecha({ tipo: 'obra', n: r.obras, lado: r.layout?.tam ?? paso.lado, premio: r.premio ?? null });
+        onHecha(r);
+      }
     } catch (e) {
-      setAviso(e?.message || 'No se ha podido hacer la obra. Prueba otra vez.');
+      setAviso(e?.message || (reforma ? 'No se ha podido hacer la reforma. Prueba otra vez.' : 'No se ha podido hacer la obra. Prueba otra vez.'));
     } finally {
       setOcupado(false);
     }
   };
   const libo = !logroOk ? 'duda' : !llega ? 'de-pie' : 'celebra';
+  const que = reforma ? 'la reforma' : 'la obra';
   return (
     <ModalShell abierto={abierto} titulo="Las obras de tu piso" onCerrar={cerrar} className="obp">
       <div className="obp-cuerpo">
-        <Plano rotulo={NOMBRE[obra.n]} actual={lado} nuevo={obra.lado} libo={libo} />
-        <Pasos lado={lado} />
+        <Plano rotulo={reforma ? sala.nombre : NOMBRE[paso.n]} actual={lado} nuevo={reforma ? null : paso.lado} salas={salas} salaNueva={reforma ? paso.sala : null} libo={libo} />
+        <Pasos room={room} />
         <section className="obp-presu" aria-label="Presupuesto">
           <h3>
-            Presupuesto<span>obra {obra.n} de {OBRAS.length}</span>
+            Presupuesto
+            <span>
+              {reforma ? 'reforma' : 'obra'} {paso.n} de {reforma ? REFORMAS.length : OBRAS.length}
+            </span>
           </h3>
-          <div className="obp-fila">
-            <span>Más sitio</span>
-            <b>
-              {lado} × {lado} → {obra.lado} × {obra.lado}
-            </b>
-            <span>+{obra.lado * obra.lado - lado * lado} casillas</span>
-          </div>
-          <div className="obp-fila">
-            <span>Caben</span>
-            <b>
-              {antes.maxItems} → {obra.muebles} muebles
-            </b>
-            <span />
-          </div>
+          {reforma ? (
+            <>
+              <div className="obp-fila">
+                <span>Sala nueva</span>
+                <b>
+                  {sala.nombre}, {sala.w} × {sala.d}
+                </b>
+                <span>+{sala.w * sala.d} casillas</span>
+              </div>
+              <div className="obp-fila">
+                <span>Caben</span>
+                <b>{sala.muebles} muebles más</b>
+                <span />
+              </div>
+              <div className="obp-fila">
+                <span>El paso</span>
+                <b>{PASO_SALA[paso.sala]}</b>
+                <span />
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="obp-fila">
+                <span>Más sitio</span>
+                <b>
+                  {lado} × {lado} → {paso.lado} × {paso.lado}
+                </b>
+                <span>+{paso.lado * paso.lado - lado * lado} casillas</span>
+              </div>
+              <div className="obp-fila">
+                <span>Caben</span>
+                <b>
+                  {antes.maxItems} → {paso.muebles} muebles
+                </b>
+                <span />
+              </div>
+            </>
+          )}
           <div className="obp-fila">
             <span>Necesitas</span>
             <div>
-              <b>{mayuscula(logro(obra.acabadas))}</b>
+              <b>{mayuscula(logro(paso.acabadas))}</b>
               <span className="obp-pips" aria-hidden="true">
-                {Array.from({ length: obra.acabadas }, (_, i) => (
+                {Array.from({ length: paso.acabadas }, (_, i) => (
                   <i key={i} data-si={i < acabadas || undefined} />
                 ))}
               </span>
@@ -269,18 +363,18 @@ export function ObrasPiso({ abierto, room, inventario, onCerrar, onHecha, onDeco
               </span>
             ) : (
               <span className="obp-no">
-                {acabadas} de {obra.acabadas}
+                {acabadas} de {paso.acabadas}
               </span>
             )}
           </div>
-          {obra.premio ? (
+          {paso.premio ? (
             <div className="obp-fila obp-premio">
               <span>Premio</span>
               <div>
-                <b>{nombreDe(obra.premio)}</b>
+                <b>{nombreDe(paso.premio)}</b>
                 <small>Miniatura única: solo se gana con esta obra</small>
               </div>
-              <DibujoPremio id={obra.premio} />
+              <DibujoPremio id={paso.premio} />
             </div>
           ) : null}
           <div className="obp-hucha">
@@ -289,14 +383,14 @@ export function ObrasPiso({ abierto, room, inventario, onCerrar, onHecha, onDeco
             </div>
             <small>
               <span>{tickets == null ? 'Mirando tus Libocoins…' : `Tienes ${tickets} Libocoins`}</span>
-              <span>de {obra.precio}</span>
+              <span>de {paso.precio}</span>
             </small>
           </div>
           <p className="obp-total">
             <span>Total</span>
             <span>
               <Moneda />
-              {obra.precio} Libocoins
+              {paso.precio} Libocoins
             </span>
           </p>
           {aviso ? (
@@ -306,14 +400,14 @@ export function ObrasPiso({ abierto, room, inventario, onCerrar, onHecha, onDeco
           ) : null}
           {logroOk && llega ? (
             <Button ancho icono={<Moneda />} disabled={ocupado} onClick={hacer}>
-              {ocupado ? 'Haciendo la obra…' : `Hacer la obra por ${obra.precio} Libocoins`}
+              {ocupado ? `Haciendo ${que}…` : `Hacer ${que} por ${paso.precio} Libocoins`}
             </Button>
           ) : (
             <Button ancho variant="secondary" disabled>
-              {!logroOk ? `Antes: ${logro(obra.acabadas)}` : `Te faltan ${obra.precio - tickets} Libocoins`}
+              {!logroOk ? `Antes: ${logro(paso.acabadas)}` : `Te faltan ${paso.precio - tickets} Libocoins`}
             </Button>
           )}
-          <p className="obp-nota">La obra se hace al momento. Lo que tienes no se mueve.</p>
+          <p className="obp-nota">{reforma ? 'La reforma se hace al momento. Lo que cuelgue donde va el paso vuelve a tu balda.' : 'La obra se hace al momento. Lo que tienes no se mueve.'}</p>
         </section>
       </div>
     </ModalShell>
