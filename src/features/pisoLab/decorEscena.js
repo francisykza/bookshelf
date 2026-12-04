@@ -9,7 +9,7 @@
 // su huella en el suelo, ámbar o roja, donde caería.
 import { Box3, Box3Helper, BoxGeometry, Color, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, Plane, PlaneGeometry, Raycaster, Vector2, Vector3 } from 'three';
 import { catalogItem } from '../edificio/catalog';
-import { ROOM, heightOf, rectOf } from '../edificio/room';
+import { heightOf, medidas, rectOf } from '../edificio/room';
 import { isRetirado } from '../edificio/retirados';
 
 const AMBAR = new Color('#f2c14e');
@@ -25,6 +25,7 @@ const reducido = () => typeof matchMedia === 'function' && matchMedia('(prefers-
 
 /** Dónde está el centro de un mueble en el mundo (x, altura, profundidad) y hacia dónde mira (cuartos de vuelta). */
 function centroDe(room, item) {
+  const ROOM = medidas(room);
   const cat = catalogItem(item.id);
   if (cat.capa === 'pared') {
     const s = item.a + cat.w / 2;
@@ -41,7 +42,8 @@ function centroDe(room, item) {
 /** 1.175 · Hacia dentro de la habitación desde cada pared. */
 const HACIA_DENTRO = { fondo: new Vector3(0, 0, 1), izq: new Vector3(1, 0, 0), der: new Vector3(-1, 0, 0), frente: new Vector3(0, 0, -1) };
 /** Cada pared: su plano (normal, constante) y por dónde se cuenta a lo largo de ella. */
-const PLANOS = [
+/** 1.197 · Con las medidas del piso (con obras, más grande). */
+const planosDe = (ROOM) => [
   { pared: 'fondo', n: new Vector3(0, 0, 1), c: 0, s: (p) => p.x, largo: ROOM.w },
   { pared: 'izq', n: new Vector3(1, 0, 0), c: 0, s: (p) => p.z, largo: ROOM.d },
   { pared: 'der', n: new Vector3(1, 0, 0), c: -ROOM.w, s: (p) => p.z, largo: ROOM.d },
@@ -55,6 +57,9 @@ const PLANOS = [
  */
 export function crearDecor({ scene, camera, container, room, shelf, floor, geometria, materialesDe, repintar = () => false, origenPared = null, cortadas = () => ({}), own, invalidate, aim }) {
   const ray = new Raycaster();
+  // 1.197 · Las medidas del piso, con sus obras (no cambian mientras se decora: una obra vuelve a montar la escena)
+  const ROOM = medidas(room);
+  const PLANOS = planosDe(ROOM);
   const madera = own('materials', new MeshLambertMaterial({ color: new Color('#8a5a3a') }));
   const cajasSimples = new Map();
 

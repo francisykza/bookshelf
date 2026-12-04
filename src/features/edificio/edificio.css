@@ -399,6 +399,23 @@
   font: 600 0.95rem/1.2 'Cormorant Garamond', Georgia, serif;
 }
 
+/* 1.197 · Las obras de tu piso: lo que mide y «Ver las obras» */
+.ep-obras {
+  display: grid;
+  gap: 4px;
+  width: 132px;
+  padding: 2px;
+}
+
+.ep-obras__mide {
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
+.ep-obras__btn {
+  min-height: 44px;
+}
+
 .ep-swatches {
   display: flex;
   gap: 4px;
@@ -2697,6 +2714,104 @@
   background: #fbf3df;
   cursor: pointer;
   touch-action: manipulation;
+}
+
+/* 1.196 · Elige tu sillón: tus butacas en lista, con su nombre y «Sentarme aquí» */
+.ep-sil {
+  display: grid;
+  gap: 6px;
+}
+
+.ep-sil__cab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--pp-paper, #fbf3df);
+}
+
+.ep-sil__cab b {
+  flex: 1;
+  font: 15px/1.2 var(--font-ui-display);
+  letter-spacing: 1px;
+}
+
+.ep-sil__vuelve {
+  min-width: 44px;
+  min-height: 44px;
+  border: 2px solid var(--pp-wood-dark, #3b2618);
+  background: var(--pp-field, #e9d3a4);
+  color: var(--pp-ink, #3b2618);
+  font: 16px var(--font-ui-display);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ep-sil__fila {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 6px;
+  border: 2px solid var(--pp-wood-dark, #3b2618);
+  background: var(--pp-paper, #fbf3df);
+  color: var(--pp-ink, #3b2618);
+}
+
+.ep-sil__fila[data-ahora] {
+  background: var(--pp-field, #e9d3a4);
+}
+
+.ep-sil__fila img {
+  width: 52px;
+  height: 52px;
+  image-rendering: pixelated;
+}
+
+.ep-sil__txt {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.ep-sil__txt b {
+  font-size: 15px;
+}
+
+.ep-sil__txt span {
+  color: var(--ink-secondary);
+}
+
+.ep-sil__btn {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 2px solid var(--pp-wood-dark, #3b2618);
+  background: var(--accent-forest);
+  color: var(--ink-on-accent);
+  font: 600 13px var(--font-ui-body);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ep-sil__ahora {
+  padding: 4px 8px;
+  border: 2px solid var(--accent-forest);
+  color: var(--accent-forest);
+  font: 11px var(--font-ui-display);
+  letter-spacing: 1px;
+}
+
+.ep-sil__nota {
+  margin: 0;
+  color: var(--pp-paper, #fbf3df);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.ep-ess:has(.ep-sil) {
+  max-height: 330px;
 }
 
 .ep-book-note {

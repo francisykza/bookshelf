@@ -3,6 +3,7 @@
 // páginas con la misma base simulada). Las reglas de verdad se prueban en almacen.rls.test.js. Capturas en
 // qa-report/almacen/.
 import { expect, test } from '@playwright/test';
+import { LONJA_ABIERTA } from '../src/features/edificio/hotel/lonjaCerrada';
 import { ANA, BEA, alAlmacen, mockAlmacen, shot } from './almacenHelpers';
 import { join } from 'node:path';
 import { alEdificio } from './entrada';
@@ -444,12 +445,14 @@ test('vídeo: recorrido del almacén de principio a fin', async ({ browser }, in
   await ficha(alm, 'Sillón');
   await pausa(1500);
   await alm.locator('.alm-card__back').click();
-  // El mercadillo de antes sigue a mano
-  await alm.locator('.alm-bar').getByRole('button', { name: 'Mercadillo' }).click();
-  await expect(page.getByRole('region', { name: 'La Lonja' })).toBeVisible({ timeout: 20000 });
-  await pausa(1800);
-  await page.getByRole('button', { name: 'Volver al almacén' }).click();
-  await pausa(1500);
+  // El mercadillo de antes sigue a mano (1.198: cerrado por ahora, sin botón)
+  if (LONJA_ABIERTA) {
+    await alm.locator('.alm-bar').getByRole('button', { name: 'Mercadillo' }).click();
+    await expect(page.getByRole('region', { name: 'La Lonja' })).toBeVisible({ timeout: 20000 });
+    await pausa(1800);
+    await page.getByRole('button', { name: 'Volver al almacén' }).click();
+    await pausa(1500);
+  } else await expect(alm.locator('.alm-bar').getByRole('button', { name: 'Mercadillo' })).toHaveCount(0);
   const video = page.video();
   await context.close();
   const { copyFileSync } = await import('node:fs');

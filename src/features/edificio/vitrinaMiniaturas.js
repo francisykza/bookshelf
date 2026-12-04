@@ -115,8 +115,18 @@ export function miniaturaAcabada(serie) {
   return id && DIBUJO[serie] ? DIBUJO[serie](tono, faseDe(id)) : [];
 }
 
-/** Las fases que tiene una cuenta con `piezas` montadas en total (0 a 30): una por miniatura empezada, en el orden de la cola. */
+/**
+ * Las fases que tiene una cuenta con `piezas` montadas en total (0 a 30): una por miniatura empezada, en el orden de la cola.
+ * Desde la 1.195, `piezas` puede ser lo que lleva de cada una ({ libreria: 6, bar: 2… }, de piso_visita): solo las de vitrina.
+ */
 export function fasesDePiezas(piezas) {
+  if (piezas && typeof piezas === 'object') {
+    return COLA.flatMap((c) => {
+      const fase = Math.min(6, Math.floor(Number(piezas[c.serie]) || 0));
+      const id = fase >= 1 ? CATALOG.find((x) => x.serie === c.serie && x.miniatura === fase)?.id : null;
+      return id ? [id] : [];
+    });
+  }
   const n = Math.max(0, Math.min(COLA.length * 6, Math.floor(Number(piezas) || 0)));
   const out = [];
   for (const [k, c] of COLA.entries()) {

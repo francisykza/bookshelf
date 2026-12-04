@@ -9,11 +9,16 @@ import { PREMIUM, SOBRES, isDeHabitacionEspecial, isPremium } from '../src/featu
 import { starterRoom } from '../src/features/edificio/demo.js';
 import { PRENDAS, ROPA_TIENDA } from '../src/features/edificio/actor.js';
 import { missionsOf } from '../src/features/edificio/dailyMissions.js';
+import { CAMBIO, MINIATURAS, PIEZAS_MINIATURA, esEspecialSerie, idMiniatura, montandoDe, plumasDe } from '../src/features/edificio/miniatura.js';
 import { CAJA, CASINO, LATA, valor } from '../src/features/edificio/hotel/veintiuna.js';
 import { RULETA, RULETA_REPETIDO, lunesDe } from '../src/features/edificio/hotel/ruleta.js';
 import { CHISTERAS_JUEGO, PREMIOS_CHISTERAS, conejoTras } from '../src/features/edificio/hotel/chisteras.js';
 import { ALBARAN, DESCUENTOS } from '../src/features/edificio/hotel/albaran.js';
 import { isRetirado } from '../src/features/edificio/retirados.js';
+import { OBRAS } from '../src/features/edificio/room.js';
+
+/** 1.195 · Las piezas de cada miniatura a partir del total en cola de antes (como la migración 20270110120000). */
+const seriesDeCola = (n) => Object.fromEntries(MINIATURAS.slice(0, 5).map((c, k) => [c.serie, Math.max(0, Math.min(PIEZAS_MINIATURA, n - k * PIEZAS_MINIATURA))]).filter(([, v]) => v > 0));
 
 export const SUPABASE = 'http://supabase.test';
 
@@ -361,7 +366,7 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       const perfil = db.profiles.find((p) => p.user_id === lector);
       const piso = db.pisos.find((p) => p.user_id === lector);
       const puede = perfil?.community_enabled && !blockedWith(lector) && (suyo?.edificio === yo?.edificio || db.follows.some((f) => f.follower === userId && f.followed === lector));
-      return json(puede && suyo && piso ? { user_id: lector, alias: perfil.alias, avatar_id: perfil.avatar_id, puerta: suyo.puerta, layout: piso.layout, miniaturas: db.diarias?.[lector]?.piezas ?? 0 } : null);
+      return json(puede && suyo && piso ? { user_id: lector, alias: perfil.alias, avatar_id: perfil.avatar_id, puerta: suyo.puerta, layout: piso.layout, miniaturas: Math.min(30, db.diarias?.[lector]?.piezas ?? 0), series: { ...(db.diarias?.[lector]?.series ?? seriesDeCola(db.diarias?.[lector]?.piezas ?? 0)) } } : null);
     }
     // 1.151 · La llave de tu edificio, como la migración 20261230120000_edificio_amigos.sql (las reglas de verdad, en
     // edificioAmigos.rls.test.js). Solo si la prueba la simula con `db.edificio_llaves = []`; si no, como un servidor sin ella
@@ -1039,15 +1044,95 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       return { inicio_elegido: c.inicio_elegido ?? true, tickets: c.tickets ?? 0, sin_raro: c.sin_raro ?? 0, acabados: db.piso_acabados?.[uid] ?? {}, reclamadas, copias: db.piso_inventario?.[uid] ?? {} };
     };
     // 1.70 (SPEC §70): armario y misiones del día, como la migración (solo si la prueba lo pide con db.diarias)
-    if (['rpc/piso_mi_armario', 'rpc/piso_mision_diaria'].includes(table)) {
+    // 1.195: también elegir miniatura y cambiar Libocoins por Plumas (20270110120000_miniaturas_elegir.sql)
+    // 1.197 · Las obras de tu piso (20270112120000_obras.sql): la siguiente, con su logro y sus Libocoins; el piso pasa a su lado
+    if (table === 'rpc/piso_obra') {
+      const falla = (message) => route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message }) });
+      const cuenta = (db.piso_cuentas ??= {})[userId] ?? (db.piso_cuentas[userId] = { tickets: 0 });
+      const obra = OBRAS.find((o) => o.n === (cuenta.obras ?? 0) + 1);
+      if (!obra) return falla('Tu piso ya tiene todas las obras.');
+      const mia = db.diarias?.[userId];
+      const series = mia?.series ?? seriesDeCola(mia?.piezas ?? 0);
+      const acabadas = Object.values(series).filter((v) => v >= PIEZAS_MINIATURA).length;
+      if (acabadas < obra.acabadas) return falla(`Para esta obra necesitas ${obra.acabadas} miniaturas acabadas: llevas ${acabadas}.`);
+      if ((cuenta.tickets ?? 0) < obra.precio) return falla('No tienes Libocoins suficientes.');
+      cuenta.tickets -= obra.precio;
+      cuenta.obras = obra.n;
+      const suyo = db.pisos.find((x) => x.user_id === userId);
+      if (suyo) suyo.layout = { ...suyo.layout, tam: obra.lado };
+      // 1.201 (20270116120000_maestro_y_alumno.sql): la obra con premio deja su miniatura única en tu inventario, una vez
+      let premio = null;
+      if (obra.premio) {
+        const inv = ((db.piso_inventario ??= {})[userId] ??= {});
+        if (!(inv[obra.premio] > 0)) {
+          inv[obra.premio] = 1;
+          premio = obra.premio;
+        }
+      }
+      return json({ obras: obra.n, layout: suyo?.layout ?? null, inventario: inventarioDe(userId), premio });
+    }
+    if (['rpc/piso_mi_armario', 'rpc/piso_mision_diaria', 'rpc/piso_miniatura_elegir', 'rpc/piso_plumas_cambiar'].includes(table)) {
       if (!db.diarias) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function in the schema cache' }) });
       const body = req.postDataJSON();
       const mine = (db.diarias[userId] ??= { prendas: [], dias: {} });
       mine.plumas ??= 0;
       mine.piezas ??= 0;
+      // 1.195: las piezas por miniatura (`series`); una prueba de antes que siembra `piezas` (el total en cola) las tiene igual
+      // Las pruebas de antes ponen `piezas` a mano: si no cuadra con las series, se rehacen en el orden de la cola
+      if (!mine.series || Object.values(mine.series).reduce((n, v) => n + v, 0) !== mine.piezas) mine.series = seriesDeCola(mine.piezas);
+      mine.elegida ??= null;
+      mine.cambiadas ??= 0;
+      const fail = (message) => route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message }) });
       // 1.171: también tus Plumas y tus piezas de la librería en miniatura (20270105120000_miniatura_libreria.sql)
-      const armario = (dia, nueva = null, tickets = 0, pieza = null) => ({ prendas: [...mine.prendas], hechas: [...(mine.dias[dia] ?? [])], nueva, tickets, plumas: mine.plumas, piezas: mine.piezas, pieza, ...(pieza ? { inventario: inventarioDe(userId) } : {}) });
+      const armario = (dia, nueva = null, tickets = 0, pieza = null) => {
+        const montando = montandoDe(mine.series, mine.elegida);
+        return { prendas: [...mine.prendas], hechas: [...(mine.dias[dia] ?? [])], nueva, tickets, plumas: mine.plumas, piezas: mine.piezas, series: { ...mine.series }, montando, precio: montando ? plumasDe(montando) : null, cambiadas: mine.cambiadas, pieza, ...(pieza ? { inventario: inventarioDe(userId) } : {}) };
+      };
+      // Las piezas que den tus Plumas, de la que montas (como piso_miniatura_avanzar): la última, o null
+      const avanzar = () => {
+        let ultima = null;
+        for (let k = 0; k < 6; k += 1) {
+          const serie = montandoDe(mine.series, mine.elegida);
+          if (!serie || mine.plumas < plumasDe(serie)) break;
+          const fase = mine.series[serie] ?? 0;
+          const viejo = idMiniatura(fase, serie);
+          const pieza = idMiniatura(fase + 1, serie);
+          mine.plumas -= plumasDe(serie);
+          mine.series[serie] = fase + 1;
+          mine.piezas = Object.values(mine.series).reduce((n, v) => n + v, 0);
+          db.piso_inventario ??= {};
+          const inv = (db.piso_inventario[userId] ??= {});
+          if (viejo) inv[viejo] = 0;
+          inv[pieza] = (inv[pieza] ?? 0) + 1;
+          // Con la primera pieza de las de vitrina, la vitrina de cristal (la casa de baños trae su pabellón)
+          const deVitrina = Object.entries(mine.series).filter(([k2]) => !esEspecialSerie(k2)).reduce((n, [, v]) => n + v, 0);
+          if (!esEspecialSerie(serie) && deVitrina === 1 && !(inv['vitrina-miniaturas'] > 0)) inv['vitrina-miniaturas'] = 1;
+          const p = db.pisos.find((x) => x.user_id === userId);
+          const cambia = (l) => (Array.isArray(l) ? l.map((i) => (viejo && i.id === viejo ? { ...i, id: pieza } : i)) : l);
+          if (p && viejo) p.layout = { ...p.layout, items: cambia(p.layout.items), ...(p.layout.ocultos ? { ocultos: cambia(p.layout.ocultos) } : {}) };
+          ultima = pieza;
+        }
+        return ultima;
+      };
       if (table === 'rpc/piso_mi_armario') return json(armario(body.dia));
+      if (table === 'rpc/piso_miniatura_elegir') {
+        if (!MINIATURAS.some((c) => c.serie === body.serie)) return fail('Esa miniatura no existe.');
+        if ((mine.series[body.serie] ?? 0) >= PIEZAS_MINIATURA) return fail('Esa miniatura ya está acabada.');
+        mine.elegida = body.serie;
+        return json(armario(body.dia, null, 0, avanzar()));
+      }
+      if (table === 'rpc/piso_plumas_cambiar') {
+        const n = body.cuantas;
+        if (![10, 20, 30].includes(n)) return fail('Las Plumas se cambian de 10 en 10, hasta 30.');
+        if (mine.cambiadas + n > CAMBIO.semana) return fail(`Esta semana ya no puedes cambiar tantas: te quedan ${CAMBIO.semana - mine.cambiadas}.`);
+        const cuenta = (db.piso_cuentas ??= {})[userId] ?? (db.piso_cuentas[userId] = { tickets: 0 });
+        if ((cuenta.tickets ?? 0) < n * CAMBIO.libocoins) return fail('No tienes Libocoins suficientes.');
+        cuenta.tickets -= n * CAMBIO.libocoins;
+        mine.plumas += n;
+        mine.cambiadas += n;
+        const pieza = avanzar();
+        return json({ ...armario(body.dia, null, 0, pieza), inventario: inventarioDe(userId) });
+      }
       const hoy = missionsOf(body.dia).map((m) => m.id);
       if (!hoy.includes(body.mision)) return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message: 'Esa no es una misión de ese día.' }) });
       const hechas = (mine.dias[body.dia] ??= []);
@@ -1058,25 +1143,8 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
         hechas.push(body.mision);
         // 10 Plumas por misión; a las 90, la pieza siguiente (tu copia y la del piso, colocada o aparcada, pasan a la fase nueva)
         mine.plumas += 10;
-        // 1.172: en cola (20270106120000_miniaturas_cola.sql): de 1 a 6 la librería, de 7 a 12 la casa, de 13 a 18 el barco y,
-        // desde la 1.177 (20270108120000_miniaturas_dragon_bar.sql), de 19 a 24 la torre del dragón y de 25 a 30 el bar;
-        // la primera de cada una llega sola y la acabada de antes se queda
-        if (mine.piezas < 30 && mine.plumas >= 90) {
-          const fase = (n) => (n < 1 || n > 30 ? null : ['libreria-miniatura', 'casa-victoriana-miniatura', 'barco-botella-miniatura', 'torre-dragon-miniatura', 'bar-sotano-miniatura'][Math.floor((n - 1) / 6)] + ((n - 1) % 6 === 5 ? '' : `-${['uno', 'dos', 'tres', 'cuatro', 'cinco'][(n - 1) % 6]}`));
-          const viejo = mine.piezas % 6 === 0 ? null : fase(mine.piezas);
-          mine.plumas -= 90;
-          mine.piezas += 1;
-          pieza = fase(mine.piezas);
-          db.piso_inventario ??= {};
-          const inv = (db.piso_inventario[userId] ??= {});
-          if (viejo) inv[viejo] = 0;
-          inv[pieza] = (inv[pieza] ?? 0) + 1;
-          // Con la primera pieza de todas, la vitrina de cristal
-          if (mine.piezas === 1 && !(inv['vitrina-miniaturas'] > 0)) inv['vitrina-miniaturas'] = 1;
-          const p = db.pisos.find((x) => x.user_id === userId);
-          const cambia = (l) => (Array.isArray(l) ? l.map((i) => (viejo && i.id === viejo ? { ...i, id: pieza } : i)) : l);
-          if (p && viejo) p.layout = { ...p.layout, items: cambia(p.layout.items), ...(p.layout.ocultos ? { ocultos: cambia(p.layout.ocultos) } : {}) };
-        }
+        // 1.195: de la que montas (la elegida o, sin elegir, la primera sin acabar en el orden de siempre)
+        pieza = avanzar();
         if (hoy.every((m) => hechas.includes(m))) {
           nueva = PRENDAS.find((p) => !mine.prendas.includes(p)) ?? null;
           if (nueva) mine.prendas.push(nueva);

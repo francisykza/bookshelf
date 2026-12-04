@@ -471,7 +471,7 @@ export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde
 
   // Tu personaje (§69): se guarda un poco después del último cambio, como el piso
   // Misiones del día (§70): las tres de hoy con lo hecho, y la prenda que llega al hacerlas
-  const missions = armario ? { items: missionsOf(day).map((m) => ({ ...m, hecha: armario.hechas.includes(m.id) })), proxima: PRENDAS.find((p) => !armario.prendas.includes(p)) ?? null, ganada: won, tickets: wonTickets, plumas: armario.plumas, piezas: armario.piezas } : null;
+  const missions = armario ? { items: missionsOf(day).map((m) => ({ ...m, hecha: armario.hechas.includes(m.id) })), proxima: PRENDAS.find((p) => !armario.prendas.includes(p)) ?? null, ganada: won, tickets: wonTickets, plumas: armario.plumas, piezas: armario.piezas, montando: armario.montando, precio: armario.precio } : null;
   // 1.171: las misiones del día son de toda la app y las cuenta MisionesSync (misionesDia.js) desde donde se hacen (guardar el
   // piso, cambiarte de ropa…); aquí solo se escucha lo que dice el servidor. Las acciones de la habitación ya no son misiones
   const onMyEvent = () => {};

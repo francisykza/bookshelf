@@ -24,7 +24,7 @@ import { COLORES_PELO, COMPLEMENTOS, CONJUNTO_ESTRELLAS, DEFAULT_AVATAR, JERSEYS
 import { ACTOR_ID, ART_H, ART_W, backdropImage, createRoomRenderer, renderActorThumb, renderThumb } from './render';
 import { dejarSitioAlLibro, sitioValido, zonaLibro, ESENCIALES_TAB, GUARDIA, ROLES, conBasicos, faltan, itemsDeRol, opcionesDe, ordenadorDe, sustituir } from './esenciales';
 import { EFECTOS_APAGADOS, esperanSitio, isRetirado, tieneVida } from './retirados';
-import { ROOM, addItem, check, heightOf, itemsOn, moveItem, reasonText, recolorItem, rectOf, removeItem, rotateItem, setFloor, setWall, wallLength } from './room';
+import { addItem, medidas, check, heightOf, itemsOn, moveItem, reasonText, recolorItem, rectOf, removeItem, rotateItem, setFloor, setWall, wallLength } from './room';
 
 const DRAG_PX = 6;
 // 1.78 (encargo del 3-11-2026, «más difícil mover un mueble sin querer»): un mueble del piso solo se levanta si se
@@ -94,10 +94,12 @@ const nameOf = (item) => catalogItem(item.id).nombre;
 /** Lo que se mueve el dedo, en px del dibujo, y sigue siendo el mismo punto de la pila de muebles. */
 const STACK_SLOP = 6;
 
-export function mountPiso(container, { room: initial, editable = false, evening = false, muted = true, label = 'Piso', inside = false, placeAcabado = null, decorate = false, inventory = null, avatar = null, prendas = null, missions = null, onChange = () => {}, onAction = null, onAvatarChange = () => {}, onEvent = () => {}, likes = null, onLike = null, companion = null, onCompanionChange = () => {}, onDressing = () => {}, placeId = null, stackTaps = false, escena3d = null } = {}) {
+export function mountPiso(container, { room: initial, editable = false, evening = false, muted = true, label = 'Piso', inside = false, placeAcabado = null, decorate = false, inventory = null, avatar = null, prendas = null, missions = null, onChange = () => {}, onAction = null, onAvatarChange = () => {}, onEvent = () => {}, likes = null, onLike = null, companion = null, onCompanionChange = () => {}, onDressing = () => {}, placeId = null, stackTaps = false, escena3d = null, onObras = null } = {}) {
   const sfx = createSfx({ muted });
   const tres = Boolean(escena3d);
   let room = initial;
+  // 1.197 · Las medidas del piso, con sus obras (10 × 10 a 12 × 12)
+  const M = () => medidas(room);
   // Las reglas de los esenciales, solo al decorar tu piso (el piloto trae las suyas). No se guardan: `validateRoom` las quita
   if (editable && !room.guard) room = { ...room, guard: GUARDIA };
   // Copias de cada mueble (1.66, §66); null: todo libre (sin la migración del inventario, o en el prototipo)
@@ -140,7 +142,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   const canvas = tres ? el('div', { class: 'ep-canvas ep-canvas--3d', tabindex: 0, role: 'application', 'aria-roledescription': 'habitación', 'aria-label': label }) : el('canvas', { class: 'ep-canvas', width: ART_W, height: ART_H, tabindex: 0, role: 'application', 'aria-roledescription': 'habitación', 'aria-label': label });
   const ctx = tres ? null : canvas.getContext('2d');
   const image = tres ? null : ctx.createImageData(ART_W, ART_H);
-  const renderer = tres ? escena3d(canvas) : createRoomRenderer();
+  const renderer = tres ? escena3d(canvas) : createRoomRenderer(medidas(initial).w);
   // 1.174 · La cámara de Decorar se mueve: lo que va en la mano sigue bajo el dedo y las herramientas, sobre su mueble
   renderer.alMover?.(() => camaraMovida());
   // El tamaño del dibujo: el isométrico es fijo; en 3D, los px del elemento
@@ -199,8 +201,17 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   const grid = el('div', { class: 'ep-grid' });
   const wallRow = el('div', { class: 'ep-swatches', role: 'group', 'aria-label': 'Color de las paredes' });
   const floorRow = el('div', { class: 'ep-swatches', role: 'group', 'aria-label': 'Suelo' });
+  // 1.197 · Las obras de tu piso: delante de las paredes, lo que mide y «Ver las obras» (la hoja la pone quien monta el piso)
+  const obrasMide = el('span', { class: 'ep-obras__mide' });
+  const obrasBtn = el('button', { type: 'button', class: 'ep-ess__btn ep-obras__btn', text: 'Ver las obras' });
+  if (onObras) obrasBtn.addEventListener('click', () => onObras());
+  const obrasGroup = el('div', { class: 'ep-house__group', hidden: !onObras }, el('span', { class: 'ep-house__label', text: 'Tu piso' }), el('div', { class: 'ep-obras' }, obrasMide, obrasBtn));
+  const pintaObras = () => {
+    const m = M();
+    obrasMide.textContent = `${m.w} × ${m.d}, caben ${m.maxItems} muebles`;
+  };
   // Paredes y suelo en una sola fila que se recorre de lado, como los muebles
-  const house = el('div', { class: 'ep-house', hidden: true }, el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Paredes' }), wallRow), el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Suelo' }), floorRow));
+  const house = el('div', { class: 'ep-house', hidden: true }, obrasGroup, el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Paredes' }), wallRow), el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Suelo' }), floorRow));
   const hint = el('p', { class: 'ep-shelf__hint', text: HINT });
   // 1.89.3: un piso antiguo con algo en la celda del libro: se avisa al decorar y se arregla solo si se pide
   const bookNoteText = el('p', { class: 'ep-book-note__text' });
@@ -320,8 +331,48 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   }
   const essThumb = (id, tono, acabado) => (id === 'escritorio' ? puestoThumb(tono, acabado) : renderThumb(id, tono, 44, acabado)).toDataURL();
 
+  /**
+   * 1.196 · Elige tu sillón (Francisco, 3-12-2026, «cambiar el sillón desde el que tienes la vista principal por si te compras
+   * otro que te guste más en el almacen»): la lista de tus butacas con su nombre; la que eliges ocupa el sitio del sillón y la
+   * cámara se sienta en ella. El de ahora vuelve a tu balda.
+   */
+  function fillSillon(rol, item) {
+    const vuelve = el('button', { type: 'button', class: 'ep-sil__vuelve', 'aria-label': 'Volver a Esenciales', text: '←' });
+    vuelve.addEventListener('click', () => {
+      essOpen = null;
+      fillEss();
+    });
+    const fila = (id, tono, acabado, nota, accion) =>
+      el('div', { class: 'ep-sil__fila', 'data-id': id, ...(accion ? {} : { 'data-ahora': 'true' }) },
+        el('img', { src: essThumb(id, tono, acabado), alt: '', width: 52, height: 52, draggable: 'false' }),
+        el('div', { class: 'ep-sil__txt' }, el('b', { text: catalogItem(id).nombre }), el('span', { text: nota })),
+        accion ?? el('span', { class: 'ep-sil__ahora', text: 'Ahora' }));
+    const filas = [fila(item.id, item.tono, item.acabado ?? null, item.acabado ? `${acabadoOf(item.acabado).nombre} · desde aquí miras` : 'Desde aquí miras ahora', null)];
+    for (const o of opcionesDe(inv, room, rol, item)) {
+      const nombre = catalogItem(o.id).nombre;
+      const b = el('button', { type: 'button', class: 'ep-sil__btn', text: 'Sentarme aquí', 'aria-label': `Sentarme en ${nombre}${o.acabado ? ` (${acabadoOf(o.acabado).nombre})` : ''}` });
+      b.addEventListener('click', () => {
+        const res = sustituir(room, item.uid, o);
+        if (res.error) return fail(res.error, res.con);
+        sfx.play('place');
+        essOpen = null;
+        selected = item.uid;
+        if (!decorating) setDecorating(true);
+        commit(res.room, `Ahora te sientas en: ${nombre}.`);
+      });
+      filas.push(fila(o.id, o.tono, o.acabado, o.acabado ? `${acabadoOf(o.acabado).nombre} · en tu balda` : 'En tu balda', b));
+    }
+    const nota = filas.length > 1 ? 'Te sientas en el que elijas, en el mismo sitio. El de ahora vuelve a tu balda.' : 'Aún no tienes otra butaca. Las hay en el almacén, en Lectura.';
+    essBox.replaceChildren(el('div', { class: 'ep-sil' }, el('div', { class: 'ep-sil__cab' }, vuelve, el('b', { text: 'Elige tu sillón' })), ...filas, el('p', { class: 'ep-sil__nota', text: nota })));
+    essBox.scrollTop = 0;
+    catTitle.textContent = essTitle();
+  }
+
   /** Ordenador, estantería y sillón: si faltan, se colocan; si están, se eligen para mover o girar, y se sustituyen. */
   function fillEss() {
+    const rolSillon = ROLES.find((r) => r.id === 'sillon');
+    const sillonAhora = itemsDeRol(room, rolSillon)[0] ?? null;
+    if (essOpen === 'sillon' && sillonAhora) return fillSillon(rolSillon, sillonAhora);
     essBox.replaceChildren(
       ...ROLES.map((rol) => {
         const item = itemsDeRol(room, rol)[0] ?? null;
@@ -339,7 +390,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
                 if (!decorating) setDecorating(true);
                 select(item.uid);
               }),
-              btn('Sustituir', () => {
+              btn(rol.id === 'sillon' ? 'Cambiar' : 'Sustituir', () => {
                 essOpen = essOpen === rol.id ? null : rol.id;
                 fillEss();
               }, { 'aria-expanded': String(essOpen === rol.id) }),
@@ -385,6 +436,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     hint.textContent = set ? set.guino : HINT;
     setRow.hidden = !set;
     house.hidden = !isHouse;
+    if (isHouse) pintaObras();
     listBox.hidden = !isList;
     essBox.hidden = !isEss;
     // En «Paredes y suelo», lo de pared y las alfombras encima de los colores y el suelo
@@ -637,13 +689,13 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   function dressingSpot() {
     if (!me || me.pose !== 'stand') return;
     const grid = blockedCells(room);
-    const open = (x, y) => x >= 0 && y >= 0 && x < ROOM.w && y < ROOM.d && !grid[y * ROOM.w + x];
+    const open = (x, y) => x >= 0 && y >= 0 && x < M().w && y < M().d && !grid[y * M().w + x];
     const roomy = (x, y) => open(x, y) && open(x + 1, y) && open(x, y - 1) && open(x + 1, y - 1) && open(x, y + 1);
     const here = cellOf(me);
     if (roomy(here.x, here.y)) return;
     let best = null;
-    for (let y = 0; y < ROOM.d; y += 1)
-      for (let x = 0; x < ROOM.w; x += 1) {
+    for (let y = 0; y < M().d; y += 1)
+      for (let x = 0; x < M().w; x += 1) {
         if (!roomy(x, y)) continue;
         const d = Math.hypot(x - here.x, y - here.y);
         if (!best || d < best.d) best = { x, y, d };
@@ -684,10 +736,10 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   function palSpot() {
     if (!pal || !me) return null;
     const grid = blockedCells(room);
-    const free = (x, y) => x > 0.2 && y > 0.2 && x < ROOM.w - 0.2 && y < ROOM.d - 0.2 && !grid[Math.floor(y) * ROOM.w + Math.floor(x)];
+    const free = (x, y) => x > 0.2 && y > 0.2 && x < M().w - 0.2 && y < M().d - 0.2 && !grid[Math.floor(y) * M().w + Math.floor(x)];
     const tries = [[0.6, -0.6], [0.9, 0], [0, -0.9], [0.7, 0.7], [-0.6, 0.6]];
     const [dx, dy] = tries.find(([a, b]) => free(me.x + a, me.y + b)) ?? tries[0];
-    return { x: Math.min(ROOM.w - 0.3, Math.max(0.3, me.x + dx)), y: Math.min(ROOM.d - 0.3, Math.max(0.3, me.y + dy)) };
+    return { x: Math.min(M().w - 0.3, Math.max(0.3, me.x + dx)), y: Math.min(M().d - 0.3, Math.max(0.3, me.y + dy)) };
   }
 
   // ── Misiones del día ──
@@ -718,12 +770,13 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   // 1.171 · Tus Plumas (la moneda de Olmo): cada misión da 10 y a las 90 llega una pieza de la librería en miniatura
   function plumasLine() {
     if (!Number.isInteger(today.plumas)) return null;
-    const acabada = (today.piezas ?? 0) >= PIEZAS_TOTALES;
+    // 1.195: con el servidor nuevo, «acabada» es que no queda ninguna por montar; el precio, el de la que montas (150 la casa de baños)
+    const acabada = 'montando' in today ? !today.montando : (today.piezas ?? 0) >= PIEZAS_TOTALES;
     return el(
       'p',
       { class: 'ep-today__plumas' },
       el('span', { class: 'ep-today__pluma', 'aria-hidden': 'true' }),
-      el('span', { text: acabada ? `${today.plumas} Plumas · todas las miniaturas acabadas` : `${today.plumas} de ${PLUMAS_PIEZA} Plumas · +${PLUMAS_MISION} por misión` }),
+      el('span', { text: acabada ? `${today.plumas} Plumas · todas las miniaturas acabadas` : `${today.plumas} de ${today.precio ?? PLUMAS_PIEZA} Plumas · +${PLUMAS_MISION} por misión` }),
     );
   }
 
@@ -753,11 +806,11 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   }
 
   // ── El personaje en la habitación ──
-  const cellOf = (p) => ({ x: Math.max(0, Math.min(ROOM.w - 1, Math.floor(p.x))), y: Math.max(0, Math.min(ROOM.d - 1, Math.floor(p.y))) });
+  const cellOf = (p) => ({ x: Math.max(0, Math.min(M().w - 1, Math.floor(p.x))), y: Math.max(0, Math.min(M().d - 1, Math.floor(p.y))) });
 
   function spawnActor() {
     if (!look) return;
-    const free = nearestFree(blockedCells(room), ROOM.w / 2, ROOM.d / 2 + 1);
+    const free = nearestFree(blockedCells(room), M().w / 2, M().d / 2 + 1);
     if (!free) return;
     me = { x: free.x + 0.5, y: free.y + 0.5, facing: 0, pose: 'stand', step: 0, stepT: 0, h: 0, path: [], seat: null, goal: null, lookAt: null };
   }
@@ -771,7 +824,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   /** Se baja del asiento (o sale de una celda que ahora ocupa un mueble) a la celda libre más cercana. */
   function standUp(grid = blockedCells(room)) {
     const cell = cellOf(me);
-    if (!me.seat && me.pose !== 'sit' && me.pose !== 'lie' && !grid[cell.y * ROOM.w + cell.x]) return cell;
+    if (!me.seat && me.pose !== 'sit' && me.pose !== 'lie' && !grid[cell.y * M().w + cell.x]) return cell;
     const free = nearestFree(grid, me.x, me.y);
     if (!free) return null;
     Object.assign(me, { x: free.x + 0.5, y: free.y + 0.5, pose: 'stand', seat: null, h: 0 });
@@ -800,7 +853,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
       const r = rectOf(item);
       me.lookAt = { x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2 };
     } else {
-      const target = grid[to.y * ROOM.w + to.x] ? nearestFree(grid, to.x + 0.5, to.y + 0.5) : to;
+      const target = grid[to.y * M().w + to.x] ? nearestFree(grid, to.x + 0.5, to.y + 0.5) : to;
       if (!target) return false;
       path = target.x === from.x && target.y === from.y ? [] : findPath(grid, from, target);
       if (!path) return false;
@@ -897,7 +950,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   /** Andar hasta el punto del suelo bajo el dedo (si cae dentro de la habitación). */
   function walkToGround(a) {
     const g = renderer.groundAt(a.x, a.y);
-    if (!me || g.x < 0 || g.y < 0 || g.x >= ROOM.w || g.y >= ROOM.d) return false;
+    if (!me || g.x < 0 || g.y < 0 || g.x >= M().w || g.y >= M().d) return false;
     const ok = walkTo({ to: cellOf(g) });
     if (ok) {
       const before = walked;
@@ -933,10 +986,10 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     if (!busy && (!me.seat || Math.random() < 0.35)) {
       const grid = blockedCells(room);
       const spots = [];
-      for (let y = 0; y < ROOM.d; y += 1)
-        for (let x = 0; x < ROOM.w; x += 1) {
+      for (let y = 0; y < M().d; y += 1)
+        for (let x = 0; x < M().w; x += 1) {
           const d = Math.hypot(x + 0.5 - me.x, y + 0.5 - me.y);
-          if (!grid[y * ROOM.w + x] && d >= 1 && d <= 3.5) spots.push({ x, y });
+          if (!grid[y * M().w + x] && d >= 1 && d <= 3.5) spots.push({ x, y });
         }
       if (spots.length) walkTo({ to: spots[Math.floor(Math.random() * spots.length)] });
     }
@@ -1047,7 +1100,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     else if (pal && me) {
       if (reducedMotion() || buddy.state.x === null) buddy.update(me, 1);
       const s = buddy.state;
-      out.push({ id: pal, x: Math.min(ROOM.w - 0.3, Math.max(0.3, s.x)), y: Math.min(ROOM.d - 0.3, Math.max(0.3, s.y)), z: 0, flip: s.flip, moving: s.moving });
+      out.push({ id: pal, x: Math.min(M().w - 0.3, Math.max(0.3, s.x)), y: Math.min(M().d - 0.3, Math.max(0.3, s.y)), z: 0, flip: s.flip, moving: s.moving });
     }
     return out;
   }
@@ -1180,7 +1233,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
 
   function fail(reason, con) {
     sfx.play('invalid');
-    say(reasonText(reason, con));
+    say(reasonText(reason, con, room));
   }
 
   const addError = (id, error) => (error === 'sitio' && catalogItem(id).capa === 'encima' ? 'apoyo' : error);
@@ -1196,7 +1249,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
       return say(`${catalogItem(id).nombre}: retirado por ahora de la decoración. Sigue en tu inventario.`);
     }
     if (freeCopies(inv, room, id, acabado) <= 0) return noCopies(id);
-    const res = addItem(room, id, { near: { x: ROOM.w / 2, y: ROOM.d / 2 }, acabado });
+    const res = addItem(room, id, { near: { x: M().w / 2, y: M().d / 2 }, acabado });
     if (res.error) return fail(addError(id, res.error));
     sfx.play('place');
     selected = res.item.uid;
@@ -1255,7 +1308,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     if (cat.capa === 'pared') {
       const w = renderer.wallAt(a.x, a.y);
       if (!w) return null;
-      const max = wallLength(w.pared) - cat.w;
+      const max = wallLength(w.pared, room) - cat.w;
       return { pared: w.pared, a: Math.max(0, Math.min(max, Math.round(w.s - (grab && w.pared === item.pared ? grab.s : cat.w / 2)))) };
     }
     const rc = rectOf(item);
@@ -1277,7 +1330,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     }
     const x = Math.round(g.x - (grab ? grab.x : fw / 2));
     const y = Math.round(g.y - (grab ? grab.y : fd / 2));
-    return { x: Math.max(0, Math.min(ROOM.w - fw, x)), y: Math.max(0, Math.min(ROOM.d - fd, y)) };
+    return { x: Math.max(0, Math.min(M().w - fw, x)), y: Math.max(0, Math.min(M().d - fd, y)) };
   }
 
   function grabOf(item, a) {
@@ -1500,7 +1553,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
       onEvent('mover');
     } else {
       sfx.play('back');
-      say(`${reasonText(d.preview?.reason ?? 'fuera', d.preview?.con)} ${nameOf(item)} vuelve a su sitio.`);
+      say(`${reasonText(d.preview?.reason ?? 'fuera', d.preview?.con, room)} ${nameOf(item)} vuelve a su sitio.`);
       requestDraw();
     }
   }
@@ -1531,7 +1584,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
       if (Math.hypot(dx, dy) < DRAG_PX) return;
       // De lado es recorrer la balda (lo hace el navegador): no es un arrastre
       if (Math.abs(dx) > Math.abs(dy) * 1.2) return endShelf();
-      const res = addItem(room, fresh.id, { near: { x: ROOM.w / 2, y: ROOM.d / 2 }, acabado: fresh.acabado });
+      const res = addItem(room, fresh.id, { near: { x: M().w / 2, y: M().d / 2 }, acabado: fresh.acabado });
       if (res.error) {
         fail(addError(fresh.id, res.error));
         return endShelf();
@@ -1577,7 +1630,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
       onEvent('nuevo');
     } else if (f.over && f.preview) {
       fail(f.preview.reason, f.preview.con);
-      say(`${reasonText(f.preview.reason, f.preview.con)} ${name} vuelve a la balda.`);
+      say(`${reasonText(f.preview.reason, f.preview.con, room)} ${name} vuelve a la balda.`);
     } else {
       sfx.play('back');
       say(`${name} vuelve a la balda.`);

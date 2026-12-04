@@ -2,26 +2,31 @@
 // papel con él al lado (su pose según la hora y cómo vas), cada misión como un encargo con su sello de «hecho» o «Ir» a donde se
 // hace, y abajo tus Plumas con la moneda de Olmo y lo que falta para la pieza. Lo de siempre: lo cuenta el servidor
 // (`piso_mi_armario`), sin cifras nuevas ni migración. Sin la migración de las misiones, lo dice y no inventa nada.
+// 1.195 · Encima de tus Plumas, la miniatura que montas con «Cambiar», que abre «¿Qué miniatura montas?» (SelectorMiniaturas.jsx):
+// elegirla, verla en tu piso y cambiar Libocoins por Plumas.
 import { useEffect, useMemo, useState } from 'react';
 import { PanelShell } from '../../components/panels/PanelShell';
 import { playUiSound } from '../../audio/uiSounds';
 import { PixelControl } from '../../ui/PixelIcon';
 import { PRENDAS, prendaNombre } from '../edificio/actor';
 import { DIARIA_TICKETS, PLUMAS_PIEZA, missionsOf, todayKey } from '../edificio/dailyMissions';
-import { PIEZAS_TOTALES } from '../edificio/miniatura';
-import { oirMisiones } from '../edificio/misionesDia';
-import { loadArmario } from '../edificio/service';
+import { oirMisiones, publicarMision } from '../edificio/misionesDia';
+import { cambiarPlumas, elegirMiniatura, loadArmario } from '../edificio/service';
+import { useSaldoLibo } from '../libo/useSaldoLibo';
+import { Pips, SelectorMiniaturas } from './SelectorMiniaturas';
+import { dibujoMiniatura, nombreMiniatura } from './miniaturasHoja';
 import { SALUDO_MS, poseCelestinoUrl, poseDeEncargos, saludoDeEncargos } from './poses';
 import './encargos.css';
 
 const reducido = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-/** Las Plumas hacia la pieza, en nueve plumillas (una por misión). */
-function Plumillas({ plumas }) {
-  const llenas = Math.min(9, Math.floor(plumas / 10));
+/** Las Plumas hacia la pieza, una plumilla por misión (nueve para 90; desde la 1.195, quince para las de 150). */
+function Plumillas({ plumas, de = PLUMAS_PIEZA }) {
+  const n = Math.max(1, Math.round(de / 10));
+  const llenas = Math.min(n, Math.floor(plumas / 10));
   return (
     <span className="cel-plumillas" aria-hidden="true">
-      {Array.from({ length: 9 }, (_, i) => (
+      {Array.from({ length: n }, (_, i) => (
         <i key={i} data-llena={i < llenas || undefined} />
       ))}
     </span>
@@ -30,9 +35,11 @@ function Plumillas({ plumas }) {
 
 /**
  * `onIr(mision)`: lleva a donde se hace cada encargo (`leer`, `cafe`, `casino`, `albaran`, `tablon`, `visita`, `decorar`, `armario`).
- * `cargar`: cómo se pregunta al servidor (las pruebas pueden darle otro); por defecto, `piso_mi_armario` de hoy.
+ * `cargar`: cómo se pregunta al servidor (las pruebas pueden darle otro); por defecto, `piso_mi_armario` de hoy. 1.195: `elegir` y
+ * `cambiar`, lo mismo para elegir miniatura y cambiar Libocoins por Plumas; `onVer(serie)`, «Ver en tu piso» (sin ella, no sale);
+ * `vista`: con qué hoja se abre ('encargos' o 'elegir', al volver de verla en tu piso).
  */
-export function EncargosCelestino({ onClose, onIr, cargar = loadArmario, ahora = null }) {
+export function EncargosCelestino({ onClose, onIr, cargar = loadArmario, elegir = elegirMiniatura, cambiar = cambiarPlumas, onVer = null, vista: vistaInicial = 'encargos', ahora = null }) {
   // La hora de abrir la hoja (una vez: su pose y lo que dice no cambian solas mientras la miras)
   const [abierta] = useState(() => ahora ?? new Date());
   const dia = todayKey(abierta);
@@ -40,6 +47,11 @@ export function EncargosCelestino({ onClose, onIr, cargar = loadArmario, ahora =
   // undefined mientras llega; null sin la migración o sin red
   const [armario, setArmario] = useState(undefined);
   const [recien, setRecien] = useState(() => !reducido());
+  const [vista, setVista] = useState(vistaInicial);
+  // Lo que se está pidiendo (la serie que eliges o 'cambio') y lo que ha dicho el servidor si no ha salido
+  const [ocupado, setOcupado] = useState(null);
+  const [aviso, setAviso] = useState(null);
+  const { tickets: saldo } = useSaldoLibo(vista === 'elegir');
   useEffect(() => {
     playUiSound('panel-open');
     let vivo = true;
@@ -73,7 +85,28 @@ export function EncargosCelestino({ onClose, onIr, cargar = loadArmario, ahora =
   const pose = poseDeEncargos({ hora, hechas, total, recienAbierta: recien });
   const proxima = armario ? (PRENDAS.find((p) => !armario.prendas.includes(p)) ?? null) : null;
   const premio = proxima ? prendaNombre(proxima) : `${DIARIA_TICKETS} Libocoins`;
-  const montando = armario && Number.isInteger(armario.plumas) && (armario.piezas ?? 0) < PIEZAS_TOTALES;
+  const montando = armario && Number.isInteger(armario.plumas) && Boolean(armario.montando);
+  const precio = armario?.precio ?? PLUMAS_PIEZA;
+  /** Pide al servidor (elegir o cambiar); lo nuevo, también a quien escuche (si llega una pieza, tu piso abre su caja). */
+  const pedir = async (que, fn) => {
+    setOcupado(que);
+    setAviso(null);
+    try {
+      const a = await fn();
+      playUiSound('save-success');
+      setArmario(a);
+      publicarMision({ mision: null, dia, armario: a });
+    } catch (e) {
+      setAviso(e?.message || 'No ha salido. Prueba otra vez en un rato.');
+    } finally {
+      setOcupado(null);
+    }
+  };
+  const abrirElegir = () => {
+    playUiSound('panel-open');
+    setAviso(null);
+    setVista('elegir');
+  };
   const cerrar = () => {
     playUiSound('panel-close');
     onClose();
@@ -82,6 +115,26 @@ export function EncargosCelestino({ onClose, onIr, cargar = loadArmario, ahora =
     playUiSound('panel-close');
     onIr?.(m.id);
   };
+
+  if (vista === 'elegir' && armario?.elegir)
+    return (
+      <PanelShell onClose={cerrar} label="¿Qué miniatura montas?" variant="port-sheet">
+        <SelectorMiniaturas
+          armario={armario}
+          saldo={saldo}
+          ocupado={ocupado}
+          aviso={aviso}
+          onElegir={(serie) => pedir(serie, () => elegir(serie, dia))}
+          onCambiar={(n) => pedir('cambio', () => cambiar(n, dia))}
+          onVer={onVer}
+          onAtras={() => {
+            playUiSound('panel-close');
+            setVista('encargos');
+          }}
+          onCerrar={cerrar}
+        />
+      </PanelShell>
+    );
 
   return (
     <PanelShell onClose={cerrar} label="Encargos de don Celestino" variant="port-sheet">
@@ -127,21 +180,39 @@ export function EncargosCelestino({ onClose, onIr, cargar = loadArmario, ahora =
             <p className="cel-encargos__premio">
               Cada encargo, <strong>+10 Plumas</strong>. {hechas === total ? 'El premio de los tres de hoy ya es tuyo.' : `Con los tres, ${premio}.`}
             </p>
+            {armario.elegir && armario.montando && (
+              <div className="cel-montas">
+                <img src={dibujoMiniatura(armario.montando, armario.series?.[armario.montando] ?? 0)} alt="" width={48} height={48} />
+                <span>
+                  <small>Montas</small>
+                  <b>{nombreMiniatura(armario.montando)}</b>
+                  <Pips n={armario.series?.[armario.montando] ?? 0} />
+                </span>
+                <button type="button" className="cel-montas__cambiar" onClick={abrirElegir}>
+                  Cambiar
+                </button>
+              </div>
+            )}
             <footer className="cel-encargos__plumas">
               <img src="/assets/libo/plumas-48.webp" alt="" width={32} height={32} />
               {montando ? (
                 <span>
                   <strong>
-                    {Math.min(armario.plumas, PLUMAS_PIEZA)} de {PLUMAS_PIEZA} Plumas
+                    {Math.min(armario.plumas, precio)} de {precio} Plumas
                   </strong>
-                  <small>para la próxima pieza de tu miniatura</small>
-                  <Plumillas plumas={armario.plumas} />
+                  <small>{armario.elegir ? 'para su próxima pieza' : 'para la próxima pieza de tu miniatura'}</small>
+                  <Plumillas plumas={armario.plumas} de={precio} />
                 </span>
               ) : (
                 <span>
                   <strong>{armario.plumas ?? 0} Plumas</strong>
                   <small>guardadas para las miniaturas que vengan</small>
                 </span>
+              )}
+              {armario.elegir && !armario.montando && (
+                <button type="button" className="cel-montas__cambiar" onClick={abrirElegir}>
+                  Ver
+                </button>
               )}
             </footer>
           </>

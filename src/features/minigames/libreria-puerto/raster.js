@@ -144,13 +144,15 @@ export function createRaster({ W, H, S, yaw, ox, oy, shadowX = 1.0, shadowY = -0
    * Caja con veta (la `box` de Pixel Plays): cara de arriba clara, frente medio y lateral oscuro. `face(face, a, b)`
    * opcional devuelve un color para pintar detalles (rótulos, franjas) sobre una cara.
    */
-  function box(x0, y0, z0, x1, y1, z1, c, { seed = 0, grain = 1, face = null, step = 0.045 } = {}) {
+  function box(x0, y0, z0, x1, y1, z1, c, { seed = 0, grain = 1, face = null, step = 0.045, plano = false } = {}) {
     const ramp = rampOf(c);
+    // `plano`: las tres caras del mismo tono (el color ya trae su luz, como los cubitos esculpidos de esculpir.js)
+    const [arriba, frente, lado] = plano ? [3.5, 3.5, 3.5] : [3.4, 2.3, 1.2];
     const g = (a, b) => (grain ? noise(a, b) : 0.5);
     const longX = x1 - x0 >= y1 - y0;
-    for (let a = x0; a <= x1; a += step) for (let b = y0; b <= y1; b += step) paint(a, b, z1, ramp, 3.4, longX ? g(a * 0.8 + seed, b * 9) : g(a * 9, b * 0.8 + seed), face?.('top', a, b));
-    for (let a = x0; a <= x1; a += step) for (let b = z0; b <= z1; b += step) paint(a, y1, b, ramp, 2.3, g(a * 0.8 + seed, b * 9), face?.('front', a, b));
-    for (let a = y0; a <= y1; a += step) for (let b = z0; b <= z1; b += step) paint(x1, a, b, ramp, 1.2, g(a * 0.8 + seed, b * 9), face?.('side', a, b));
+    for (let a = x0; a <= x1; a += step) for (let b = y0; b <= y1; b += step) paint(a, b, z1, ramp, arriba, longX ? g(a * 0.8 + seed, b * 9) : g(a * 9, b * 0.8 + seed), face?.('top', a, b));
+    for (let a = x0; a <= x1; a += step) for (let b = z0; b <= z1; b += step) paint(a, y1, b, ramp, frente, g(a * 0.8 + seed, b * 9), face?.('front', a, b));
+    for (let a = y0; a <= y1; a += step) for (let b = z0; b <= z1; b += step) paint(x1, a, b, ramp, lado, g(a * 0.8 + seed, b * 9), face?.('side', a, b));
   }
 
   /** Suelo plano: marca los píxeles como «suelo» para las sombras y la oclusión. */

@@ -23,6 +23,7 @@ import { cambiarLinea, cambiosDe, guardarCarrito, leerCarrito } from './carritoA
 import { ALBARAN, duracion } from './albaran';
 import { ARTICULOS, BAJO, DE_PASO, EXPOSITORES, SECCIONES, medidasDe, nombreTono, onNet, plantaDe } from './almacenLayout';
 import { Lonja } from './Lonja';
+import { LONJA_ABIERTA } from './lonjaCerrada';
 import { Probador } from './Probador';
 import { CestaRopa, ZonaRopa } from './RopaPapeles';
 import { CESTA_MAX, ZONAS_ROPA, cestaSana, zonaRopa } from './plantaRopa';
@@ -546,7 +547,7 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
       else if (id === 'caja') irACaja();
       else if (id === 'directorio') setPapel((p) => (p === 'directorio' ? null : 'directorio'));
       else if (id === 'carrito') setPapel((p) => (p === 'carrito' ? null : 'carrito'));
-      else if (id === 'mercadillo') irAlMercadillo();
+      else if (id === 'mercadillo' && LONJA_ABIERTA) irAlMercadillo();
       else if (id === 'probador') irAlProbador();
       else if (id === 'bajar') irAPlanta('ropa');
       else if (id === 'subir') irAPlanta('arriba');
@@ -1547,10 +1548,12 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
           <Icono id="amigo" />
           <span>{amigoAqui ? 'Acompañado' : 'Con un amigo'}</span>
         </button>
-        <button type="button" className="alm-tool" onClick={irAlMercadillo}>
-          <Icono id="mercadillo" />
-          <span>Mercadillo</span>
-        </button>
+        {LONJA_ABIERTA && (
+          <button type="button" className="alm-tool" onClick={irAlMercadillo}>
+            <Icono id="mercadillo" />
+            <span>Mercadillo</span>
+          </button>
+        )}
       </nav>
     </section>
   );

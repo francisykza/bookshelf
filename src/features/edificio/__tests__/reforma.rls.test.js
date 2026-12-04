@@ -3,7 +3,7 @@
 // casino) y lo retirado no se compra, no se cambia en el casino ni en la lata, no se regala ni se pone en la Lonja.
 // Lo de la casa se sigue comprando. Nada se borra: quien tenía una copia retirada la conserva.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { as, createDatabase, createUsers, rejects } from '../../social/__tests__/supabaseHarness';
+import { as, createDatabase, createUsers, rejects, LONJA_CERRADA } from '../../social/__tests__/supabaseHarness';
 import { starterRoom } from '../demo';
 import { RETIRADOS } from '../retirados';
 
@@ -13,7 +13,7 @@ const call = (u, sql, params) => as(db, u, (q) => q(sql, params)).then((r) => Ob
 const hoy = () => new Date().toISOString().slice(0, 10);
 
 beforeAll(async () => {
-  db = await createDatabase();
+  db = await createDatabase(Infinity, { sin: [LONJA_CERRADA] });
   [A, B] = await createUsers(db, 2);
   for (const [i, u] of [A, B].entries()) {
     await as(db, u, (q) => q("insert into profiles (alias, avatar_id, community_enabled) values ($1, 'gato-lector', true)", [`Vecino ${i}`]));

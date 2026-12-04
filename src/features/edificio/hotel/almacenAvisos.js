@@ -28,6 +28,9 @@ export const LLEGADAS = {
   // 1.172 · Los expositores de las miniaturas (la fecha es la de la entrega; si se publica otro día, se cambia por la de la publicación)
   'aparador-miniaturas': '2026-11-29',
   'torre-miniaturas': '2026-11-29',
+  // 1.200 · La cama, rehecha: vuelve de la reforma al dormitorio de las habitaciones (la fecha es la de la entrega; si se
+  // publica otro día, se cambia por la de la publicación)
+  cama: '2026-12-04',
 };
 
 /** Cuántos días se ve un mueble como nuevo desde que llega. */

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.194.0 · 2026-12-03 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.203.0 · 2026-12-04 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -10430,3 +10430,256 @@ dispositivo, no de la cuenta; si la oferta de un mueble acababa estando ya en el
   `e2e-community/v1194-caja-almacen.spec.js` (3: el aviso y «Revisar», el albarán ganado y guardado, el carrito de antes);
   actualizadas `v199-almacen`, `v1101-habitaciones`, `v1106-habitaciones-cerradas` y `v1149-colecciones` (el botón «Pagar …» y
   la cuenta nueva). Evidencias en `qa-report/v1194-caja-almacen/`. Sin probar en móviles reales.
+
+## 195. Eliges qué miniatura montas, la casa de baños en su pabellón y Libocoins por Plumas (1.195.0)
+
+Francisco, 3-12-2026 (encargo 2): «una miniatura mucho más grande que las demás, inspirada en "El viaje de Chihiro"» (solo el
+género y el ambiente). Tras verla en dibujo: el dragón cayendo del cielo, «más alta y espectacular», con «su propio expositor con
+luces» y en «una colección especial que cueste más»; «Con plumas pero que esta traiga su pabellón incluido [...] además añade el
+selector de miniatura para elegir cual quieres conseguir». Maqueta aprobada («Si», `qa-report/selector-miniaturas-propuesta/`):
+150 Plumas por pieza y el pabellón con la primera. En el mismo mensaje, el cambio de Libocoins por Plumas con tope («2 por 1, 30
+a la semana») y «una opción de preview de como quedaría la miniatura en tu hogar». Detalle en `docs/qa/miniaturas-elegir.md`.
+
+- **La casa de baños de los farolillos**, de la colección especial: `miniaturaBanos.js` (la casa, seis fases) dentro de su
+  pabellón con luces (`casaBanosEnPabellon` en `pabellonBanos.js`), un mueble de suelo de 2 × 2 por fase
+  (`casa-banos-miniatura-uno` … `casa-banos-miniatura`, laca roja, negra o madera). No va en vitrinas ni expositores
+  (`vaEnVitrina`); su primera pieza no trae vitrina. Pasos de la caja en `PASOS.banos`.
+- **Piezas por miniatura** (`miniatura.js`): `BANOS`, `MINIATURAS` (la cola y la casa de baños, 36 piezas), `plumasDe` (90; la
+  casa de baños, 150), `montandoDe(series, elegida)` y `CAMBIO` (2 Libocoins por Pluma, de 10 en 10, 30 a la semana).
+- **Servidor**, migración `20270110120000_miniaturas_elegir.sql` (re-ejecutable, la aplica Francisco): seis filas de catálogo;
+  en `piso_cuentas`, `series`, `elegida`, `cambio_semana` y `cambio_plumas` (las piezas de antes se sacan del contador
+  `miniatura`, que sigue con el total, ahora 0 a 36); `piso_miniatura_avanzar` da todas las piezas que alcancen (una miniatura
+  como mucho); `piso_mi_armario` añade `series`, `montando`, `precio` y `cambiadas`; nuevas `piso_miniatura_elegir(serie, dia)` y
+  `piso_plumas_cambiar(cuantas, dia)` (solo 10, 20 o 30, con el tope de la semana ISO del servidor; nunca al revés ni entre
+  cuentas); `piso_visita` añade `series`. Sin la migración la app sigue como antes (sin «Cambiar»).
+- **«¿Qué miniatura montas?»** (`src/features/celestino/SelectorMiniaturas.jsx`, dibujos en `miniaturasHoja.js`): desde los
+  encargos de don Celestino («Montas …» con «Cambiar»): las seis con su dibujo, piezas, precio y seis rayitas, «Montar» o los
+  sellos «Acabada» / «La que montas»; la casa de baños en su tarjeta dorada con la cinta «Colección especial». Abajo, tus Plumas y
+  «Conseguir más»: +10 / +20 / +30, «Tienes … Libocoins» y «Cambiar 40 Libocoins por 20 Plumas».
+- **«Ver en tu piso»**: cierra la hoja y enseña la miniatura acabada en tu habitación sin guardar nada (`probar` en
+  `interior3d.js`): donde ya está puesta, la tuya acabada; si no, en el primer hueco que le valga (la casa de baños en el suelo,
+  girada para que se vea su lado abierto); la cámara se acerca y aparta lo que tape. «Volver a elegir» lo deja como estaba.
+- **Lo demás**: la hoja de los encargos dice «60 de 150 Plumas» con una plumilla por cada 10; Libo anuncia la casa de baños
+  («Y viene en su pabellón con luces.»); la caja de su primera pieza la deja en la balda de Decorar; las visitas enseñan las
+  vitrinas de quien te recibe con sus `series`; «Lo de hoy» y la hoja del piso, con el precio de la que montas.
+- Comprobación: vitest nueva `miniaturas-elegir.rls.test.js` (11) y actualizadas `miniatura.rls`, `miniaturas-cola.rls`,
+  `pisoVisita.rls` y `loDeHoy`; e2e nueva `e2e-community/v1195-miniaturas-elegir.spec.js` y las de antes de miniaturas, caja y
+  don Celestino. Evidencias en `qa-report/v1195-miniaturas-elegir/`. Sin probar en móviles reales.
+
+## 196. Elige tu sillón y dos miniaturas especiales más: el duelo en la bruma y la arena de la laguna (1.196.0)
+
+Francisco, 3-12-2026: «Me gustaría que hicieras otra del mismo tamaño ambientada en Mistborn [...] y que sea especial también. Y
+otra inspirada en la arena de los juegos del hambre en llamas»; decidido («Si me parece todo bien», solo el género y el ambiente).
+Al ver las láminas: «sigo viendo demasiado planos a los personajes» y «querría que pudiesemos cambiar el sillón desde el que tienes
+la vista principal por si te compras otro que te guste más en el almacen». Figuras esculpidas y «Elige tu sillón»: «Sí, adelante».
+
+- **Elige tu sillón** (`fillSillon` en `piso.js`; `ROLES` de `esenciales.js`): cualquier butaca del almacén vale de sillón (el
+  de siempre, sofá, mecedora, el de la capa, el orejero, el nido de lectura y el chéster). Decorar → Esenciales → Sillón →
+  «Cambiar» abre la lista de tus butacas con su nombre y «Sentarme aquí»; la elegida ocupa el sitio del sillón, la cámara se sienta
+  en ella, el de antes vuelve a tu balda y se guarda. Sin otra butaca: «Aún no tienes otra butaca. Las hay en el almacén, en Lectura.»
+- **Figuras esculpidas** (`src/features/edificio/esculpir.js`): una rejilla de distancias con cápsulas, elipsoides y faldas, pintada
+  cubito a cubito con su luz, brillo y contraluz, y unida en rectángulos; cada caja lleva `plano` (sin el sombreado de caras del
+  rasterizador ni del piso 3D) y `caras`, las que se ven (un bit por cara): el piso 3D no dibuja las que tapa otro cubito
+  (`girarCaras` las gira con el mueble). `geometryOf` escribe directo en Float32Array.
+- **«El duelo en la bruma»** (`miniaturaBruma.js`, en su urna de cristal ahumado) y **«La arena de la laguna»**
+  (`miniaturaArena.js`, en su cúpula de paneles): especiales como la casa de baños, 2 × 2 en el suelo, seis fases cada una
+  (`duelo-bruma-miniatura-uno` … y `arena-laguna-miniatura-uno` …), 150 Plumas por pieza, el expositor con la primera pieza y
+  fuera de vitrinas. En el selector, con la casa de baños en «Colección especial» (`expositor` en `miniatura.js` dice en qué llega
+  cada una). El total de piezas llega a 48.
+- **Servidor**, migración `20270111120000_miniaturas_especiales.sql` (re-ejecutable, necesita la de la 1.195; la aplica Francisco):
+  doce filas de catálogo, `elegida` admite `bruma` y `arena`, `miniatura` hasta 48 y `piso_miniaturas_especiales()`, que usan el
+  precio, el id de cada fase y `piso_miniatura_una` (la vitrina sigue llegando con la primera pieza de las de vitrina).
+- Comprobación: vitest nueva `miniaturas-especiales.rls.test.js` (5) y `miniaturas-elegir.rls`, `miniaturas-cola.rls` y `loDeHoy`
+  al día; e2e nueva `v1196-sillon.spec.js` y `v1195-miniaturas-elegir` con las tres especiales. Coste en el piso 3D y figuras en
+  `qa-report/especiales-3d/`; el sillón en `qa-report/v1196-sillon/`. Sin probar en móviles reales.
+
+## 197. Las obras de tu piso (1.197.0)
+
+Francisco, 3-12-2026: ampliar la habitación «para que tenga algo de progresión» y, más adelante, un pago que «acelere el
+progreso»; decidido («Si me parece todo bien»): crece por obras, cada una con Libocoins y un logro. Segunda vuelta: «La obra
+debería ser más cara y tener una interfaz más sofisticada sin perder nuestro diseño»; maqueta aprobada («Sí, adelante»,
+`qa-report/ampliacion-propuesta/`). Detalle en `docs/qa/obras-piso.md`.
+
+- **Tres obras** (`OBRAS` en `room.js`): 10 × 10 y 46 muebles por 1200 Libocoins y una miniatura acabada; 11 × 11 y 52 por 2800 y
+  tres; 12 × 12 y 60 por 6000 y cinco. Las paredes del fondo y de la izquierda no se mueven; lo que tienes, tampoco. Al momento.
+- **El lado del piso**: `layout.tam` (10, 11 o 12; sin obras no va). `ladoDe`, `medidas` y `siguienteObra` en `room.js`; todo lo
+  que medía 9 × 9 mide con `medidas(room)`: validar y colocar (`room.js`, `essentials.js`, `retirados.js`), el paseo
+  (`actor.js`), el editor (`piso.js`, `render.js`, `decorEscena.js`), Decorar en 3D (`decorar3d.js`) y la habitación en primera
+  persona (`interior3d.js`, `materials.js`).
+- **La hoja** (`ObrasPiso.jsx`, `obras.css`; `ModalShell` y tokens): el plano de obra en isométrico sobre papel azul, los tres pasos
+  y el presupuesto (sitio, muebles, logro con casillas, hucha y total), con «Hacer la obra por … Libocoins» o, apagado, lo que falta.
+  Hecha: «¡Obra hecha!» y «Decorar lo nuevo», que vuelve a montar Decorar con el piso más grande. Se entra desde Decorar →
+  «Paredes y suelo» → «Tu piso» → «Ver las obras» (`onObras` de `mountPiso`; solo en tu piso).
+- **Servidor**, migración `20270112120000_obras.sql` (re-ejecutable, la aplica Francisco): `piso_cuentas.obras`, `piso_valido` con
+  `tam`, `pisos_validate` no deja guardar un piso más grande que tus obras y `piso_obra()` comprueba, cobra y agranda.
+- Comprobación: vitest nueva `obras.rls.test.js` (7); e2e nueva `v1197-obras.spec.js` a 360 y 390, y las de Decorar, el rincón, el
+  sillón, las miniaturas, los expositores y la caja, en verde. Evidencias en `qa-report/v1197-obras/`. Sin probar en móviles reales.
+
+## 198. La Lonja, cerrada por ahora (1.198.0)
+
+Francisco, 4-12-2026 (encargo 4 del 3-12): «Prefiero quitarla por ahora, pero deja anotado por si en el futuro queremos
+rescatarla». Sabiendo que con ella se van los puestos entre vecinos, la estiba y su pared de premios, las placas de los talleres y
+el tablón «Se busca».
+
+- **En la app**: `LONJA_ABIERTA = false` en `src/features/edificio/hotel/lonjaCerrada.js`. El muelle del almacén 3D ya no se
+  toca ni lleva el cartel «Mercadillo y estiba» (`SITIOS` de `almacen3d.js`) y la barra del almacén no tiene «Mercadillo». Fuera
+  también de los textos: Libo («Se ganan / Se gastan»), el vestíbulo y el directorio del hotel, el probador, de dónde sale la ropa
+  de estibador («Era de la pared de la Lonja, cerrada por ahora») y los sellos. El muelle se sigue viendo.
+- **En el servidor**, migración `20270113120000_lonja_cerrada.sql` (re-ejecutable, la aplica Francisco): cada puesto abierto
+  se retira como si lo hubiera retirado su dueño (el mueble y su acabado vuelven a su inventario) y las funciones de la Lonja, la
+  estiba y las placas dejan de poder llamarse (sin permiso para `authenticated`). No se borra nada.
+- **Para rescatarla**: `LONJA_ABIERTA = true` y los `grant` comentados al final de la migración. El código (`Lonja.jsx`,
+  `LonjaEstiba.jsx`, `LonjaPared.jsx`, `LonjaTablon.jsx`, `lonjaArt.js`, `estibaArt.js`) y sus pruebas se quedan: las vitest de
+  la Lonja cargan todo menos esta migración (`LONJA_CERRADA` en el arnés) y las e2e `v184-lonja`, `v186-estiba` y
+  `v186-tablon` se saltan mientras esté cerrada. Pendiente de entonces: pasarla al 3D (CLAUDE.md, la Lonja).
+- Comprobación: vitest nueva `lonja-cerrada.rls.test.js` (2) y las de la Lonja, la estiba, los talleres, los acabados y la
+  reforma (con `estiba.rls` «zarpar», que ya fallaba); e2e `v199-almacen` y `libo-atras-salas` a 390, en verde.
+
+## 199. Libo en la bruma, la cuarta especial (1.199.0)
+
+Francisco, 4-12-2026, con la foto de una estatua de coleccionista solo como género: «Podrías hacer otra que sea más tipo como la
+foto pero de libo con una capa de bruma y ambientada en Mistborn»; tras cuatro láminas (`qa-report/libo-estatua-propuesta/`,
+la última con el libro rehecho), «Sí me convence». Del libro, solo el ambiente: bruma, ceniza, monedas y líneas azules.
+
+- **La estatua** (`src/features/edificio/miniaturaLibo.js`, `estatuaLibo(fase)`): Libo esculpido en pleno salto sobre un
+  remolino de bruma, con su capa de jirones, su libro verde del corazón abierto y vuelto hacia quien mira y la pata lanzando un
+  abanico de monedas; abajo, la peana de piedra con anillos de luz y la ciudad de ceniza en ruinas alrededor del cráter. 2 × 2,
+  de suelo, unas 64 000 cajas; Libo y el remolino se esculpen una vez y se recuerdan (la primera, alrededor de 1,3 s).
+- **Seis piezas**, cada una encima de lo de antes (`PASOS.libo`): la peana y sus anillos de luz; la ciudad de ceniza y el
+  cráter; el remolino de bruma; Libo, con su capa y su libro; la luz del libro y el abanico de monedas; el estallido, la bruma y
+  la ceniza. Ids `libo-bruma-miniatura-uno` … `-cinco` y `libo-bruma-miniatura`, serie `libo`.
+- **Como las otras especiales**: se elige en «¿Qué miniatura montas?» (tarjeta de la colección especial, «Llega en su peana de
+  luz. 150 Plumas por pieza.»), sin elegir va la última, detrás de la arena; llega sobre su peana, no va en vitrinas ni
+  expositores. El total de piezas pasa a 54.
+- **Los nombres en mitad de una frase** (`nombreEnFrase` en `celestino/miniaturasHoja.js`): solo baja la primera letra, para
+  que salga «Así quedaría la estatua de Libo en la bruma, acabada» y no «libo».
+- **En el servidor**, migración `20270114120000_libo_en_la_bruma.sql` (necesita la 20270111; re-ejecutable, la aplica
+  Francisco): las seis filas del catálogo, `libo` entre las que se pueden elegir y en el orden, las especiales y los ids de
+  fase, y el contador de piezas hasta 54 (`piso_miniatura_una` redefinida con ese tope). No borra datos ni cambia políticas.
+- Comprobación: vitest nueva `miniatura-libo.rls.test.js` (5) y las de la cola, elegir y las especiales al día (54 piezas, nueve
+  series; detrás de la arena va Libo); las del catálogo, el inventario, la tienda y Celestino, en verde. E2e nueva
+  `v1199-libo-en-la-bruma` (su tarjeta, «Ver en tu piso», montarla y la primera pieza en su caja, más la lámina de las seis
+  fases) y `v1195-miniaturas-elegir` al día, a 360 y 390, en verde.
+
+## 200. Mirar un mueble sin que nada lo tape y la cama, rehecha (1.200.0)
+
+Francisco, 4-12-2026: «querría que mejorases la vista de los objetos cuando los ves en el almacén porque a veces se tapan los unos
+con los otros, añadas una cama y pensemos en un minijuego en 3D de cultivar tus semillas muy cozy y artesanal en macetas para
+tener tu propio huertecito».
+
+- **Lo que tapa, se aparta** (`hotel/almacen3d.js`, `apartar`): al abrir la ficha de un mueble, cada expositor que queda entre
+  la cámara y él (su planta, girada como en la sala, cerca de la línea de mirada y por encima de ella) se vuelve un velo
+  transparente y no se puede tocar; al volver, todo vuelve a verse. Antes, en la chimenea de ladrillo, el orejero de delante
+  tapaba media chimenea. Lo que es de la sala (el farol del ala, las paredes) no se aparta. `window.__almacen3d.apartados()`
+  dice qué está apartado (solo en desarrollo).
+- **La cama, rehecha** (`src/features/edificio/cama.js`): estaba retirada desde la reestructuración del 9-11-2026 (cuatro cajas);
+  vuelve a la altura de los muebles de la casa: nogal con cabecero de cuarterones y remate escalonado, postes torneados con su
+  perilla, colchón con vivo, la sábana vuelta con su vainica, dos almohadas y un cojín, el edredón acolchado del tono elegido
+  (crema, salvia, rosa o azul mar) cayendo por los lados, una manta de cuadros a los pies y un libro abierto. Mismo id, mismas
+  medidas (3 × 4) y mismo precio (poco común, 40 Libocoins): quien la tenía la conserva y vuelve a verse en su piso si su sitio
+  sigue libre (las reglas de `retirados.js`). Es la primera que vuelve de la reforma.
+- **En el almacén**: la salita de las habitaciones pasa a ser el **Dormitorio azul**, con la cama (cabecero a la pared, pies al
+  pasillo), la lámpara de pie y el cuadro; sección «Dormitorio» en el Directorio; nueva en el ordenador desde el 4-12-2026
+  (`LLEGADAS`).
+- **En el servidor**, migración `20270115120000_cama_rehecha.sql` (re-ejecutable, la aplica Francisco): `piso_retirados()` sin
+  `'cama'`, así que se vuelve a poder comprar, regalar y cambiar. Sin ella, la ficha la enseña pero la caja no la cobra.
+- **El huertecito, en propuesta** (`docs/qa/huertecito.md`, láminas en `qa-report/huertecito-propuesta/`): el banco de macetas,
+  las seis primeras semillas y cómo se planta; nada construido.
+- Comprobación: vitest de la reforma, el almacén y sus avisos (la cama, nueva hasta el 2-1-2027) en verde; e2e nueva
+  `v1200-almacen-y-cama` (la chimenea y el chéster sin nada delante, la ficha de la cama, al carrito y el dormitorio, más la
+  lámina de los cuatro tonos) y `v1149-colecciones` a 360 y 390, en verde.
+
+## 201. El maestro y el alumno, la primera miniatura única (1.201.0)
+
+Francisco, 4-12-2026: «otra estatua esta vez con Celestino como el maestro [...] musculoso y libo como [...] también muy
+musculoso, que sea una estatua única que solo se pueda conseguir al llegar al nivel intermedio de las reformas, las miniaturas
+únicas serán recompensas como de hitos de reformas». Solo el género (el anciano maestro de artes marciales y su alumno). Tras
+las láminas de `qa-report/maestro-propuesta/` («que se vean más musculosas y definidas y que se aprecie el pixel mejor», cuatro
+poses y «La C»), el hito: «La segunda obra».
+
+- **La estatua** (`src/features/edificio/miniaturaMaestro.js`, `estatuaMaestro()`): don Celestino (visera verde, gafas redondas,
+  barba blanca, chaleco abierto, pajarita y el mandil como fajín) y Libo (bufanda a rayas en la frente, camiseta de tirantes y
+  la chaqueta atada a la cintura), los dos de cara y muy musculosos, sacando bíceps con los dos brazos sobre una peana de
+  piedra de entrenamiento agrietada bajo sus pies, con un bonsái y el té de después. 2 × 2, de suelo, entera (sin piezas);
+  unas 11 000 cajas, esculpidas una vez (unos 0,4 s).
+- **Más músculo y el píxel a la vista**: píxel de 0,014 y una opción nueva de `esculpir()`, `pliegues` (0 por defecto: las
+  demás miniaturas no cambian), que oscurece los surcos entre formas (cuánto de lo que rodea a cada cubito está lleno) y aclara
+  un poco los cantos; los pectorales, seis abdominales, serrato, bíceps, tríceps, antebrazos y gemelos, cada uno aparte.
+- **Una miniatura única** (rareza `especial`, «Premio»): no se monta con Plumas ni se elige en «¿Qué miniatura montas?»; no se
+  compra, no se recicla ni se regala. Se gana con un hito de las obras: esta, con la segunda (`premio` en `OBRAS` de `room.js`).
+- **En la hoja de las obras** (`ObrasPiso.jsx`): el presupuesto de la segunda lleva la fila «Premio» con su nombre, «Miniatura
+  única: solo se gana con esta obra» y su dibujo (se dibuja después de abrir la hoja, para no frenarla). Hecha, «Y tu premio:
+  El maestro y el alumno · Una miniatura única. Te espera envuelta junto a la puerta.».
+- **Llega envuelta** (`pedidosAlmacen.js`, `llegaPedido(…, { premio })`; `tipo: 'premio'` en `CajaMiniatura.jsx`): en la caja
+  de regalo, junto a la puerta («Tu premio»); Libo lo anuncia con su albarán («¡Tu obra trae premio! Una miniatura única, de las
+  que no se montan con Plumas.», Premio, De «las obras de tu piso»); se abre a mano como un regalo y sale con «Miniatura única ·
+  el premio de tu obra», «Colocarla ahora» o «A la balda».
+- **Arreglo**: al volver de Decorar la escena 3D se rehace, y la caja que esperaba junto a la puerta no se volvía a poner en la
+  nueva (la etiqueta salía, la caja no). `CajaMiniatura` recibe `escena` (las veces que se ha dibujado) y la vuelve a poner.
+- **En el servidor**, migración `20270116120000_maestro_y_alumno.sql` (necesita la 20270112; re-ejecutable, la aplica
+  Francisco): la fila del catálogo, `piso_obra_premio(n)` y `piso_obra()` que deja el premio en tu inventario (una vez) y lo
+  devuelve en `premio`; quien ya tuviera la segunda obra la recibe al aplicarla. No borra datos ni cambia políticas.
+- Comprobación: vitest `obras.rls.test.js` al día (8: el premio en las cifras, la segunda lo da y la tercera no, no se regala)
+  y las del catálogo, el inventario y las miniaturas en verde; e2e nueva `v1201-maestro-y-alumno` (el premio en el
+  presupuesto, hecha, el anuncio, la caja y abrirla a mano, y la estatua colocada en un 11 × 11) y `v1197-obras`,
+  `v1193-caja-pedido-regalo`, `v1172-caja` y `v1194-caja-almacen` a 360 y 390, en verde.
+
+## 202. El aviso de una miniatura nueva según su rareza, y Libo en la bruma retocado (1.202.0)
+
+Francisco, 4-12-2026, con una maqueta (cinta «¡Nueva miniatura!», «¡Logro completado!», la estatua en una vitrina de madera
+iluminada con su placa y la etiqueta «¡Única!», confeti, el albarán y «Ver en mi piso» / «Luego»): «me gustaría que la
+notificación de que has conseguido una pieza saliese así para las unicas y de manera más sutil pero tambien siguiendo ese
+estilo para las otras, acorde a su rareza. Además quiero que retoques esta figura. Quiero que tenga los ojos abiertos, las
+piernas se ven raras, y los efectos de las monedas con el hilo azul quedan algo raros».
+
+- **El aviso** (`src/features/libo/AvisoLogro.jsx`, estilos `.libo-logro` en `libo.css`, solo con tokens): arriba del bocadillo
+  de Libo, encima de lo que cuenta y de su albarán (que siguen igual), la cinta, la pieza en su vitrina de madera con luz, su
+  placa con el nombre y una etiqueta. El anuncio lleva `logro: { nivel, cinta, nombre, etiqueta, dibujar }` y el bocadillo,
+  `data-logro`. El dibujo de la pieza se pide 120 ms después de abrirse (mientras, la vitrina enseña su luz). Cinco niveles:
+  - `pieza`, otra pieza de una miniatura: cinta de madera «Nueva pieza», etiqueta «3 de 6», sin brillos.
+  - `nueva`, la primera pieza de una miniatura: cinta verde «¡Nueva miniatura!», «1 de 6», tres brillos quietos.
+  - `especial`, una pieza de una miniatura especial: cinta azul «¡Nueva miniatura especial!» (la primera) o «Nueva pieza
+    especial», etiqueta «Especial», cinco brillos que titilan.
+  - `acabada`, la última pieza: cinta ámbar «¡Miniatura acabada!», «Acabada», seis brillos y un poco de confeti.
+  - `unica`, el premio de las obras: el bocadillo con marco dorado, cinta terracota «¡Nueva miniatura!», «¡Logro completado!»,
+    la vitrina más grande, «¡Única!», ocho brillos, confeti y el botón «¡Ver mi premio!» (abre su caja, como antes «Abrirlo»;
+    no «Ver en mi piso», porque lo que hace es abrirla). Del dibujo, los «+200» y el «(Libo en la Bruma, acabada)», nada.
+  - Con movimiento reducido, todo quieto (el confeti, ya caído). Los pedidos y regalos del almacén no llevan aviso.
+- **Libo en la bruma, retocado** (`miniaturaLibo.js`): los ojos abiertos (un óvalo oscuro pegado a la cara con dos brillos,
+  `ovalo()`); las piernas, como quien sube corriendo por el aire (la recogida apuntaba a la cámara y se leía como un disco):
+  la de delante con la rodilla adelantada y la espinilla de vuelta, la otra casi recta y de puntillas, y las zapatillas
+  alargadas en la dirección del pie, con suela y cordones; las monedas, redondas y esculpidas (`monedaEsculpida()`: disco con
+  canto, aro en relieve y centro claro), siempre de cara, con una estela corta de chispas en lugar de los hilos azules (ni del
+  pecho ni de la pata), y las espirales del remolino, de motas de luz. Las hojas del libro vuelan sin hilo. Sin migración.
+- Pruebas: `e2e-community/v1202-avisos.spec.js` (pieza, nueva, acabada y movimiento reducido, a 390 y 360), la única en
+  `v1201-maestro-y-alumno.spec.js` y la especial en `v1199-libo-en-la-bruma.spec.js`; `miniatura-libo.rls.test.js`.
+  Evidencias en `qa-report/v1202-avisos/` y `qa-report/libo-retoque/` (antes y después).
+
+## 203. La barra de tu habitación, como la maqueta de Francisco (1.203.0)
+
+Francisco, 4-12-2026, con una imagen de su habitación retocada: «me gustaría que los menus de la pagina principal en tu
+habitación se vean asi». Al ver las versiones: «solo cambia el menú, se parece a la imagen pero sigue sin ser igual aun»; «está
+mas cerca pero todavía no está con el estilo limpio de la referencia»; y «Dale un poco más de vida y diseño al registrar
+lectura, y que la barra de progreso salga más atractiva». La habitación, igual: solo la barra.
+
+- **El marco** (`.plab-controls`): madera rojiza con una veta suave, el filo de arriba algo más claro, un remache pequeño en
+  cada esquina y dentro un canal de madera oscura. Pocas líneas y poco contraste entre ellas, como la referencia. Se monta 12 px
+  sobre el suelo de la escena (sus esquinas dejan ver la habitación) y alrededor queda madera oscura.
+- **«Registrar lectura»**, un libro de tapa verde oscura de piel con grano: lomo estrecho a la izquierda, costura punteada casi
+  del mismo verde, una cantonera de latón arriba a la derecha y la cinta del marcapáginas asomando por arriba junto al lomo. El
+  título, en crema y como estampado (sombra de 1 px); debajo, el libro que lees y, a la derecha, **lo que llevas en dorado**
+  («44 %»). Letra de palo; el título en una línea (14 px a 360, 15 desde 380).
+- **El canto de las páginas es la barra de progreso**: al pie, papel con sus hojas finas, y **lo leído, con el canto dorado**;
+  **la cinta del marcapáginas cuelga justo de la página en la que vas**. Al entrar en la habitación el dorado avanza de cero a tu
+  página en algo más de un segundo y la cinta va con él; después, cada 9 s un brillo pasa por el oro y la cinta se mece despacio.
+  Con movimiento reducido, todo quieto. Sale de `progress()` de `domain/books.js`; es adorno (`aria-hidden`): la etiqueta
+  del botón no cambia.
+- **Estantería, Decorar y Menú**, baldosas de pergamino claro con un brillo arriba a la izquierda y sombra abajo, y su dibujo de
+  píxel a color de 28 px (`src/features/pisoLab/iconosBarra.js`, con `Pixeles` de `src/components/ui/`): la estantería
+  oscura con libros finos de colores, el pincel de mango oscuro y punta tostada y la agenda de cuero marrón con el lomo morado y
+  su broche (también en `PisoMenu.jsx`). Más anchas que en la maqueta (56 px y no ~41) para que sus nombres no bajen de 12 px,
+  la letra mínima, y no toquen el borde. Al tocarlas se hunden; con el menú abierto, la suya se queda dorada.
+- Solo tokens del Design System (con el tema de noche cambian solos). Los botones hacen lo mismo que antes.
+- Pruebas: `e2e-community/v1203-barra.spec.js` (a 360 y 390: el título cabe, la barra de progreso con su tanto por ciento y su
+  cinta, los tres dibujos, 12 px con aire a los lados y el menú se abre) y `libo-interfaz`, `ds-fase3`, `v1172-caja` y
+  `tablon`, en verde. Evidencias en `qa-report/v1203-barra/`.

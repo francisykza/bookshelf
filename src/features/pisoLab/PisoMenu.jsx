@@ -5,6 +5,8 @@ import { useSoundState } from '../../audio/audioController';
 import { playUiSound } from '../../audio/uiSounds';
 import { PixelControl, PixelIcon } from '../../ui/PixelIcon';
 import { PortIcon } from '../../ui/PortIcon';
+import { Pixeles } from '../../components/ui/Pixeles.jsx';
+import { AGENDA } from './iconosBarra';
 
 const CLOSE_MS = 120;
 
@@ -152,7 +154,7 @@ export function PisoMenu({ main, more = [], title = 'Tu rincón', off = false })
   return (
     <div className="plab-menu" data-escape-local={open ? 'open' : undefined}>
       <button ref={toggle} type="button" className="plab-tool" aria-label="Menú de accesos" aria-expanded={open} aria-keyshortcuts="M" onClick={() => (open ? dismiss() : show())}>
-        <PortIcon name="menu" />
+        <Pixeles icono={AGENDA} size={28} className="plab-tool__dibujo" />
         <span>Menú</span>
       </button>
       {open && (

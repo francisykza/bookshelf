@@ -68,7 +68,7 @@ export const DIVISAS = Object.freeze({
     nombre: 'sellos',
     titulo: 'Sellos',
     icono: SELLO,
-    explica: 'Se ganan cargando la bodega en La estiba; se canjean en la pared de premios de la Lonja.',
+    explica: 'Eran de La estiba y la pared de premios de la Lonja, cerrada por ahora: los que tienes se guardan.',
   },
   plumas: {
     id: 'plumas',

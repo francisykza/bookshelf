@@ -244,7 +244,7 @@ export const HAB = { x0: AW, x1: 29.5, y0: 0.85, y1: 25.2 };
 export const PASO = { y0: 3.0, y1: 5.4, alto: 3.4 };
 export const HABITACIONES = [
   { id: 'hab-estudio', nombre: 'Estudio con vistas', x0: AW, x1: 22.2, y0: 5.4, y1: 10.2, alto: 2.8, suelo: [150, 98, 60], papel: [222, 206, 170], raya: [196, 172, 128] },
-  { id: 'hab-salita', nombre: 'Salita de tarde', x0: AW, x1: 22.2, y0: 10.2, y1: 15.6, alto: 2.8, suelo: [86, 112, 142], papel: [200, 214, 196], raya: [140, 162, 128] },
+  { id: 'hab-salita', nombre: 'Dormitorio azul', x0: AW, x1: 22.2, y0: 10.2, y1: 15.6, alto: 2.8, suelo: [86, 112, 142], papel: [200, 214, 196], raya: [140, 162, 128] },
   { id: 'hab-heroes', nombre: 'Capa y Antifaz', x0: 24.8, x1: 29.5, y0: 5.4, y1: 15.6, alto: 3.6, suelo: [44, 50, 92], papel: [40, 46, 86], raya: [62, 70, 120], heroes: true },
   // El ala nueva, pasada la placita (1.149): las cuatro colecciones, cada una con su suelo, su papel y su friso. Medianoche
   // conserva su cortina de terciopelo, recogida a los lados (`tela`)
@@ -321,6 +321,8 @@ export const SECCIONES = [
   { id: 'ambientes', nombre: 'Ambientes montados', donde: 'Pasillo 1, contra la pared' },
   { id: 'heroes', nombre: 'Capa y Antifaz · superhéroes', donde: 'Pasillo 4, las habitaciones' },
   { id: 'habitaciones', nombre: 'Habitaciones montadas', donde: 'Pasillo 4, las habitaciones' },
+  // 1.200 · La cama, rehecha, en la que era la salita
+  { id: 'dormitorio', nombre: 'Dormitorio', donde: 'Pasillo 4, las habitaciones' },
   // 1.149 · Las colecciones del ala nueva
   { id: 'lumbre', nombre: 'Lumbre y Lana · junto al fuego', donde: 'Pasillo 4, el ala nueva' },
   { id: 'invernadero', nombre: 'Cristal y Helecho · el invernadero', donde: 'Pasillo 4, el ala nueva' },
@@ -386,10 +388,10 @@ const BASE = [
   E('lampara-pie', 2, 20.4, 9.5, ESTE, 'habitaciones', { seccion: 'habitaciones' }),
   E('mapa', 1, AW, 8.9, ESTE, 'habitaciones', { seccion: 'habitaciones', pared: true }),
   E('reloj', 2, 20.6, 5.5, SUR, 'habitaciones', { seccion: 'habitaciones', pared: true }),
-  E('sillon', 1, 19.4, 12.4, ESTE, 'habitaciones', { seccion: 'habitaciones' }),
-  E('mesa-baja', 1, 21.3, 12.4, ESTE, 'habitaciones', { seccion: 'habitaciones' }),
-  E('lampara-pie', 0, 18.75, 14.7, ESTE, 'habitaciones', { seccion: 'habitaciones' }),
-  E('cuadro', 2, AW, 12.4, ESTE, 'habitaciones', { seccion: 'habitaciones', pared: true }),
+  // 1.200 · La salita pasa a ser el dormitorio azul: la cama rehecha, con el cabecero contra la pared y los pies hacia el pasillo
+  E('cama', 3, 20.05, 12.9, ESTE, 'habitaciones', { seccion: 'dormitorio' }),
+  E('lampara-pie', 0, 18.5, 10.85, ESTE, 'habitaciones', { seccion: 'habitaciones' }),
+  E('cuadro', 2, AW, 12.9, ESTE, 'habitaciones', { seccion: 'habitaciones', pared: true }),
   E('ventana', 1, 20.2, 15.6, [0, -1], 'habitaciones', { seccion: 'habitaciones', pared: true }),
   // 1.149 · El ala nueva, montada como en casa (sin tarimas: `sobre` es la altura del suelo o de la alfombra)
   // Lumbre y Lana: la chimenea contra el fondo, la alfombra delante, el butacón junto al fuego y la lámina en el tabique

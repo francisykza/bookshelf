@@ -6,6 +6,53 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **De la 1.195.0 a la 1.203.0, en un commit sin publicar** (Francisco, 4-12-2026: «Haz el commit»). Donde sus entradas dicen
+  «sin commit», ya lo tienen: está en la rama `1.90-escritorio-puerto` y **no en `main`**; producción sigue en la 1.194.0. Antes
+  de publicar, las siete migraciones se aplican en el SQL Editor con Francisco en el ordenador, en orden: 20270110, 20270111,
+  20270112, 20270113, 20270114, 20270115 y 20270116. Aprobadas: la 1.199 y la 1.203; las demás, a la espera de su visto bueno.
+- **1.200.0, mirar un mueble sin que nada lo tape y la cama, rehecha** (SPEC §200; Francisco, 4-12-2026; **sin commit**, pendiente
+  de que vea las evidencias de `qa-report/v1200-almacen-y-cama/`; migración `20270115120000_cama_rehecha.sql` **sin aplicar**,
+  1.692 B, SHA-256 `27ecd992…4e056188`, después de las otras cinco): en la ficha del almacén, lo que queda delante se vuelve
+  velo; la cama vuelve de la reforma con un modelo nuevo, en el Dormitorio azul de las habitaciones. El huertecito, en propuesta
+  (`docs/qa/huertecito.md`).
+- **1.201.0, El maestro y el alumno, la primera miniatura única** (SPEC §201; Francisco, 4-12-2026: pose «La C» y el hito «La
+  segunda obra»; **sin commit**, pendiente de que vea las evidencias de `qa-report/v1201-maestro-y-alumno/`; migración
+  `20270116120000_maestro_y_alumno.sql` **sin aplicar**, 4.561 B, SHA-256 `2c068fc6…1dd40fc4`, después de las otras seis): don
+  Celestino y Libo, muy musculosos, sacando bíceps sobre su peana (`miniaturaMaestro.js`; `pliegues` en `esculpir()`); la
+  segunda obra la trae: fila «Premio» en el presupuesto, envuelta junto a la puerta, Libo la anuncia y se abre a mano. Arreglo:
+  la caja junto a la puerta vuelve a ponerse al volver de Decorar. Las láminas de la propuesta, en `qa-report/maestro-propuesta/`
+  (sonda `e2e-community/_probe-maestro.spec.js`, no va en commits).
+- **1.203.0, la barra de tu habitación como su maqueta** (SPEC §203; **sin commit**, sin migración; evidencias en
+  `qa-report/v1203-barra/`; **aprobada** por Francisco el 4-12-2026, «Me gusta así»): marco de madera, «Registrar lectura» como un libro con su cinta y lo leído
+  al pie, y baldosas con dibujos de píxel a color. La habitación, igual («solo cambia el menú»).
+  Rehecha más parecida a su imagen tras «se parece a la imagen pero sigue sin ser igual aun», más limpia tras «todavía no está con
+  el estilo limpio de la referencia» y con más vida tras «Dale un poco más de vida y diseño al registrar lectura»: el canto de
+  las páginas se dora con lo leído, la cinta cuelga de tu página y el tanto por ciento va en dorado.
+- **1.202.0, el aviso de una miniatura nueva según su rareza y Libo en la bruma retocado** (SPEC §202; Francisco, 4-12-2026,
+  con su maqueta; **sin commit**, sin migración; evidencias en `qa-report/v1202-avisos/` y `qa-report/libo-retoque/`, esperando su
+  visto bueno): arriba del bocadillo de Libo, la cinta, la pieza en su vitrina, su placa y su etiqueta, de menos a más (pieza,
+  nueva, especial, acabada y única, esta con marco dorado, «¡Logro completado!», «¡Única!» y confeti); Libo en la bruma con los
+  ojos abiertos, piernas nuevas y monedas redondas sin hilos azules.
+- **1.199.0, Libo en la bruma, la cuarta especial** (SPEC §199; Francisco, 4-12-2026: «Sí me convence» al libro rehecho, para
+  partirla en piezas; **aprobada** al ver las evidencias de `qa-report/v1199-libo-en-la-bruma/` («Me parece bien»); **sin commit**; migración
+  `20270114120000_libo_en_la_bruma.sql` **sin aplicar**, 7.802 B, SHA-256 `14ce6bcf…2b22604d9`, después de las otras cuatro):
+  la estatua de Libo sobre su peana de luz, seis piezas de 150 Plumas, la última de «¿Qué miniatura montas?»; 54 piezas en total.
+- **1.198.0, la Lonja, cerrada por ahora** (SPEC §198; Francisco, 4-12-2026: «Prefiero quitarla por ahora, pero deja anotado por
+  si en el futuro queremos rescatarla»; **sin commit**; migración `20270113120000_lonja_cerrada.sql` **sin aplicar**, 3.179 B,
+  SHA-256 `f8f63a76…ff6e05d`): sin el mercadillo del muelle del almacén ni sus textos; en el servidor, los muebles de los puestos
+  abiertos vuelven a sus dueños y la Lonja deja de poder usarse. Nada borrado; para rescatarla, `hotel/lonjaCerrada.js`.
+- **1.197.0, las obras de tu piso** (SPEC §197, `docs/qa/obras-piso.md`; maqueta aprobada, «Sí, adelante»; **sin commit**,
+  pendiente de que Francisco vea las evidencias de `qa-report/v1197-obras/`; migración `20270112120000_obras.sql` **sin aplicar**):
+  en Decorar → «Paredes y suelo» → «Ver las obras», el plano de obra con su presupuesto; tres obras, 10 × 10 (46 muebles, 1200
+  Libocoins, una miniatura acabada), 11 × 11 (52, 2800, tres) y 12 × 12 (60, 6000, cinco). El piso guarda su lado en `tam`.
+- **1.196.0, elige tu sillón y el duelo en la bruma y la arena de la laguna** (SPEC §196; «Sí, adelante»; **sin commit**; migración
+  `20270111120000_miniaturas_especiales.sql` **sin aplicar**): cualquier butaca del almacén vale de sillón (Decorar → Esenciales →
+  «Cambiar»); dos miniaturas especiales más con figuras esculpidas, en su urna y su cúpula, 150 Plumas por pieza.
+- **1.195.0, eliges qué miniatura montas, la casa de baños en su pabellón y Libocoins por Plumas** (SPEC §195; encargo 2,
+  **sin commit**, pendiente de que Francisco vea las evidencias de `qa-report/v1195-miniaturas-elegir/`; migración
+  `20270110120000_miniaturas_elegir.sql` **sin aplicar**): en los encargos de don Celestino, «Montas …» con «Cambiar» abre
+  «¿Qué miniatura montas?» (las seis, «Montar», «Ver en tu piso» y «Conseguir más»: 2 Libocoins por Pluma, de 10 en 10, hasta 30
+  a la semana); la casa de baños de los farolillos, de la colección especial, a 150 Plumas por pieza, llega en su pabellón con luces.
 - **1.194.0, la caja del almacén, más ligera** (SPEC §194; Francisco, 3-12-2026, «Sí, constrúyela» a la maqueta de
   `qa-report/caja-almacen-propuesta/`; **aprobada** al ver las evidencias y **publicada** el 3-12-2026, «Sí, publicar»; sin migración; evidencias en
   `qa-report/v1194-caja-almacen/`): el carrito es de cada cuenta y recuerda cuándo y a cuánto metiste cada mueble; cada línea
@@ -571,6 +618,20 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
+- **Encargos del 4-12-2026, en propuesta** (detalle en CLAUDE.md, «Dos encargos del 4-12-2026»):
+  1. **«Libo en la bruma»**, estatua de coleccionista (2 × 2): en dibujo en `src/features/edificio/miniaturaLibo.js` (`estatuaLibo()`,
+     esculpida; aún no está en `catalog.js`, `furniture.js`, la cola ni el servidor). Láminas en `qa-report/libo-estatua-propuesta/dibujo/`.
+     Falta su visto bueno, partirla en seis piezas y decidir cómo se consigue (¿especial, 150 Plumas por pieza, como las otras?).
+     Rehecha más espectacular a petición suya (`dibujo-2/`: en pleno salto sobre un remolino de bruma, casi el doble de grande).
+     Tercera pasada con más acabado (`dibujo-3/`: detalles en la ropa, la capa, la cara y el libro; ciudad de ceniza en la peana).
+     El libro no le convencía: rehecho abierto en su pata y vuelto hacia quien mira, con su corazón en la página (`dibujo-4/`).
+     «Sí me convence»: **ya en el catálogo, la 1.199.0** (seis piezas de 150 Plumas; ver «Estado actual»).
+  2. **«La casa crece»**: maqueta en `qa-report/casa-crece-propuesta/` (la casa en corte y la escalera de reformas). Galería de las
+     miniaturas (1500 Libocoins y 2 miniaturas acabadas), altillo con escalera (3500 y 10 libros terminados) y azotea (7000 y 25
+     libros), entre las tres obras de la 1.197. Y, a petición suya, **la terracita** delante del cuarto (1000 y 5 libros, la primera
+     de las nuevas; `terracita/`). **Le gustan** («Me gustan las reformas»), sin construir. Hace falta su elección antes de diseñar el layout
+     de varias salas (hoy el piso es una sola habitación, `layout.items` y `tam`) y su migración.
+
 - **Encargos del 3-12-2026, para después de la 1.193 (la caja del almacén y del regalo).** Francisco, en un solo mensaje:
   1. «las animaciones de hacer todo con la caja siguen sin verse» (en el móvil de su pareja; la 1.192 ya puso la caja a la
      vista y apartó lo que la tapaba): reproducirlo en emulación (360 y 390, WebKit también) y averiguar qué no se ve.
@@ -583,6 +644,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
      móviles (`libotown.es/?diag` dice si el ajuste está activado); si no lo está, hace falta saber qué ven exactamente.
   2. Una miniatura **mucho más grande que las demás**, inspirada en «El viaje de Chihiro» (solo género y ambiente; nada
      reconocible). Enseñarla en dibujo antes de partirla en piezas; va a la cola con su migración.
+     **Hecha en la 1.195.0** (sin commit; ver la bitácora): falta su visto bueno a las evidencias y aplicar la migración.
+     **Antes de continuar** (3-12-2026): dos miniaturas especiales más del mismo tamaño (Mistborn, un duelo; la arena tropical de
+     «En llamas», con su foto de referencia) y **ampliar la habitación con progresión** (con un pago futuro que acelere). Detalle
+     en CLAUDE.md (§1, miniaturas). **Hechas en la 1.196.0 y la 1.197.0** (sin commit; ver la bitácora): falta su visto bueno a
+     las evidencias y aplicar las tres migraciones (20270110, 20270111 y 20270112, en ese orden).
   3. El pago del almacén: a una lectora (Francisco: «no es mi pareja», el alias es Patri) «le han quitado dinero, hubo un fallo
      en el cálculo». Revisar `almacenComprar` y la
      cuenta de la caja (ofertas, albarán, tope del 60 %, especiales al doble). Si no hay error, la caja, más intuitiva y ligera.
@@ -592,8 +658,17 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
      ganado; cada línea de la caja da el total de la línea. Maqueta aprobada («Sí, constrúyela») y **hecha y publicada en la
      1.194.0**. Para Patri,
      dos scripts fuera del repositorio (sus compras, solo lectura; y la compensación de +200 Libocoins y dos piezas, que pidió
-     Francisco), a la espera de que él los pegue en el SQL Editor.
+     Francisco), **aplicados el 3-12-2026** en el SQL Editor (Claude los pegó con el SHA-256 comprobado y Francisco pulsó «Run»):
+     sus dos compras cuadran (27-11, ventana: 16 − 1 del albarán = 15; 29-11, aparador de miniaturas: 32 − 3 = 29, las dos con
+     la oferta ya aplicada); tras la compensación tiene 239 Libocoins, 20 Plumas y 3 piezas.
   4. La Lonja: quitarla o dejarla apuntada para pasarla al 3D después; proponerle antes de quitar nada.
+     **Revisado (4-12-2026)**: es el mercadillo isométrico del muelle del almacén («Mercadillo y estiba»): los puestos entre
+     vecinos (venden o cambian muebles; al poner uno, la copia sale de tu inventario hasta que se vende o se retira), tu puesto,
+     «La estiba» (el juego diario de sellos) con la pared de premios (gorro, pantalón y jersey de estibador, la gaviota y los
+     acabados), las placas de los talleres y el tablón «Se busca». Las e2e `v184-lonja` y `v186-estiba` pasan. Quitarla deja sin
+     sitio todo eso y pide devolver antes los muebles de los puestos abiertos. Propuesto: no quitarla y pasarla al 3D, empezando
+     por una maqueta; o dejarla apuntada. **Decidido**: «Prefiero quitarla por ahora, pero deja anotado por si en el futuro
+     queremos rescatarla». **Cerrada en la 1.198.0** (sin commit; ver la bitácora).
 
 - **Traspaso a la otra cuenta (30-11-2026, tras publicar la 1.179.0).** Francisco: «prepara lo que quede pendiente para que siga
   la otra cuenta». Sustituye a los traspasos anteriores (el del 19-11, más abajo, ya está cumplido).
@@ -923,6 +998,186 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-04 · Commit de la 1.195.0 a la 1.203.0 (Claude)
+
+- Francisco: «Haz el commit», tras aprobar la barra de la 1.203 («Me gusta así»). Un solo commit con todo lo hecho desde la 1.194,
+  sin publicar: `main` y producción siguen en la 1.194.0.
+- Fuera del commit: las sondas `e2e-community/_probe-*` y `.claude/`. Las evidencias de `qa-report/` no van a git.
+- Queda: aplicar las siete migraciones con él en el ordenador, su visto bueno a la 1.195–1.198 y 1.200–1.202 antes de publicar, y
+  las cuatro decisiones del huertecito.
+
+
+### 2026-12-04 · 1.203.0, la barra de tu habitación como su maqueta (Claude, sin commit)
+
+- Encargo (con una imagen de su habitación retocada): «quiero que se vea más como la imagen de referencia, y me gustaría que los
+  menus de la pagina principal en tu habitación se vean asi».
+- Hecho (SPEC §203): la barra. La habitación no se toca: «solo cambia el menú, se parece a la imagen pero sigue sin ser igual
+  aun»; rehecha al detalle (remaches, panel hundido, libro con lomo, costura y páginas, baldosas de pergamino, iconos nuevos).
+  Luego, «está mas cerca pero todavía no está con el estilo limpio de la referencia»: madera rojiza con veta, tapa verde más
+  oscura, costura casi del mismo verde, canto de páginas fino, baldosas claras de 56 px con aire en los nombres y la barra más
+  baja (comparación a la misma escala con la sonda `e2e-community/_probe-recorte.spec.js`, que no va en commits). Y «Dale un poco
+  más de vida y diseño al registrar lectura, y que la barra de progreso salga más atractiva»: tapa de piel con grano, cantonera
+  de latón, título estampado, «44 %» en dorado junto al libro, el canto de las páginas dorado hasta tu página, la cinta colgando
+  de ella, el dorado que avanza al entrar, un brillo cada 9 s y la cinta que se mece (con movimiento reducido, quieto).
+- Pruebas: `v1203-barra` (2), `libo-interfaz`, `ds-fase3`, `v1172-caja` y `tablon` a 360 y 390 (48 en verde) y el build. **Aprobada** («Me gusta así», 4-12-2026). Sondas
+  que no van en commits: `e2e-community/_probe-habitacion.spec.js` y `_probe-recorte.spec.js`.
+### 2026-12-04 · 1.202.0, el aviso de una miniatura nueva según su rareza y Libo en la bruma retocado (Claude, sin commit)
+
+- Encargo (con su maqueta): «me gustaría que la notificación de que has conseguido una pieza saliese así para las unicas y de manera
+  más sutil pero tambien siguiendo ese estilo para las otras, acorde a su rareza. Además quiero que retoques esta figura. Quiero que
+  tenga los ojos abiertos, las piernas se ven raras, y los efectos de las monedas con el hilo azul quedan algo raros».
+- Hecho (SPEC §202): `AvisoLogro.jsx` con cinco niveles; el botón de la única, «¡Ver mi premio!» (abre su caja). Libo en la bruma:
+  ojos, piernas, monedas esculpidas con estela y espirales de motas.
+- Pruebas: e2e nueva `v1202-avisos` (8), v1201, v1199, v1193, v1195 y v1172-caja a 390 y 360 en verde; vitest de Libo, miniaturas
+  y pisoLab en verde salvo `loDeHoy.test.js` (ya fallaba desde la 1.190); build bien.
+- Siguen las siete migraciones sin aplicar (20270110 a 20270116). Sonda que no va en commits: `e2e-community/_probe-libo.spec.js`.
+### 2026-12-04 · 1.201.0, El maestro y el alumno, la primera miniatura única (Claude, sin commit)
+
+- Encargo: «otra estatua esta vez con Celestino como el maestro [...] musculoso y libo como [...] también muy musculoso, que sea una
+  estatua única que solo se pueda conseguir al llegar al nivel intermedio de las reformas». En dibujo primero (cuatro vueltas: más
+  músculo y el píxel a la vista, cuatro poses, «La C»); hito: «La segunda obra».
+- Hecho (SPEC §201): la estatua, el premio en `OBRAS` y en el servidor (migración 20270116), la fila del presupuesto, la caja de
+  regalo junto a la puerta y el anuncio de Libo; el arreglo de la caja al volver de Decorar.
+- Siete migraciones sin aplicar, en este orden: 20270110, 20270111, 20270112, 20270113, 20270114, 20270115 y 20270116.
+- Sondas que no van en commits: `e2e-community/_probe-huerto.*` y `e2e-community/_probe-maestro.spec.js`.
+### 2026-12-04 · 1.200.0, el almacén sin muebles que se tapen, la cama y el huertecito en dibujo (Claude, sin commit)
+
+- Encargo: «mejorases la vista de los objetos cuando los ves en el almacén porque a veces se tapan los unos con los otros, añadas una
+  cama y pensemos en un minijuego en 3D de cultivar tus semillas muy cozy y artesanal en macetas para tener tu propio huertecito».
+- Hecho (SPEC §200): el velo de lo que tapa en la ficha del almacén; la cama rehecha (`cama.js`, primera que vuelve de la reforma)
+  en el Dormitorio azul (la que era la salita; se quitan de ahí el sillón y la mesa baja de muestra); migración 20270115.
+- Seis migraciones sin aplicar, en este orden: 20270110, 20270111, 20270112, 20270113, 20270114 y 20270115.
+- El huertecito, solo propuesta: `docs/qa/huertecito.md` y tres láminas en `qa-report/huertecito-propuesta/`, dibujadas por la
+  sonda `e2e-community/_probe-huerto.js` y `_probe-huerto.spec.js` (no son de la app; borrarlas al cerrar la propuesta y no
+  meterlas en un commit). Esperando que Francisco elija en §6 (dónde, cómo crece, las semillas, para qué la cosecha).
+- Sin medir en un móvil real: el velo cambia el material de los expositores apartados (no crea nada nuevo).
+
+### 2026-12-04 · 1.199.0, Libo en la bruma en el catálogo (Claude, sin commit)
+
+- Francisco, al libro rehecho: «Sí me convence». Partida en seis piezas, como el duelo y la arena (150 Plumas cada una; lo de
+  cómo se consigue quedaba abierto y se ha hecho como las otras especiales: decírselo). Ver SPEC §199.
+- Nombre en la app: «La estatua de Libo en la bruma»; Libo la anuncia como «una estatua de Libo» que «viene en su peana de luz».
+- Ahora son cinco migraciones sin aplicar, en este orden: 20270110, 20270111, 20270112, 20270113 y 20270114.
+- Ojo: abrir «¿Qué miniatura montas?» la primera vez esculpe a Libo y su remolino (alrededor de 1,3 s en el portátil); no está
+  medido en un móvil real.
+- La terracita sigue en propuesta, entre las reformas de «La casa crece» (sin respuesta suya al sitio y al precio).
+- Al ver las evidencias: «Me parece bien» (aprobada). No se publica hasta aplicar las cinco migraciones: la 1.195 a la 1.199 las necesitan.
+- «La casa crece»: no quiere que las reformas pidan libros terminados (se pueden marcar de golpe para engañar). Propuesto: días con
+  los encargos de don Celestino hechos (uno por día; el servidor solo acepta hoy ± 1). Él: «Vale luego lo vemos en profundidad».
+- Idea suya, en conversación (sin decidir): un pase de suscripción («libopremium o algo así») que dé Libocoins cada día,
+  desbloquee a Olmo y más cosas, y rebajas en las colecciones premium. Encaja con lo ya previsto (Olmo, el 40 % de la colección
+  premium, `esSuscriptor()` / `piso_es_suscriptor()`). «Proponla para el futuro tenerlo apuntado»: propuesta escrita en
+  `docs/qa/pase-socio.md` (sin decidir ni construir; antes de nada, canal de pago y lo legal).
+
+### 2026-12-04 · «Libo en la bruma» en dibujo y la propuesta «La casa crece» (Claude, sin commit)
+
+- Francisco, con la foto de una estatua grande sobre una peana de cristal que brilla: «Podrías hacer otra que sea más tipo como
+  la foto pero de libo con una capa de bruma y ambientada en Mistborn» y «Pensar en otro tipo de reforma más motivante como la
+  cafetería, que añada habitaciones o escaleras a otros pisos, lo que se te ocurra». Las cuatro migraciones (20270110 a 20270113)
+  siguen esperando a que esté en el ordenador.
+- Hecho: `src/features/edificio/miniaturaLibo.js` (Libo esculpido con su capa de bruma, monedas con líneas azules, escombros y
+  peana con anillo de luz; sin registrar en el catálogo) y las láminas (`qa-report/libo-estatua-propuesta/dibujo/`, de frente, de
+  cerca, por detrás y al lado del sillón). La maqueta «La casa crece» (`qa-report/casa-crece-propuesta/`), dibujada con los
+  muebles y las miniaturas de verdad. Las sondas que las dibujaron, borradas.
+- Sin construir nada en la app: las dos cosas esperan su visto bueno.
+- Después: «Me gustan las reformas pero libo quiero que se vea más espectacular». Libo rehecho (`dibujo-2/`): casi el doble de
+  grande y en pleno salto sobre un remolino de bruma esculpido (`remolinoEsculpido`), con estallido de líneas azules; sigue
+  fuera del catálogo. Las reformas, anotadas como le gustan; el siguiente paso es proponer cómo se guardan las salas nuevas.
+- Luego: «lo haría un poquito más espectacular con un detallado más acabado, que aproveche…» (cortado). Tercera pasada
+  (`dibujo-3/`): solapas, botones, bolsillos, broches, cordones, mechones, rubor, cantoneras y cinta del libro, y una ciudad de
+  ceniza en ruinas en la peana (unas 61 000 cajas, 1,5 s). La sonda, borrada. Falta saber qué quería decir con «que aproveche».
+- Luego: «Lo único que cambiaría ahora sería el libro que no me convence y añade al plan de reforma una terracita». El libro,
+  rehecho (`dibujo-4/`): abierto en su pata izquierda y vuelto hacia quien mira, con renglones y su corazón de píxel en las
+  páginas, luz cálida en la cara, chispas y hojas sueltas (nueva primitiva `losa` en `miniaturaLibo.js`; unas 64 000 cajas,
+  1,3 s). La terracita, en la maqueta (`casa-crece-propuesta/terracita/`) y en la escalera de reformas, entre la primera obra
+  y la galería (1000 Libocoins y 5 libros terminados, propuesto). Las dos sondas, borradas.
+
+### 2026-12-04 · 1.198.0, la Lonja, cerrada por ahora (Claude, sin commit)
+
+- Francisco, al ver lo que hace la Lonja: «Prefiero quitarla por ahora, pero deja anotado por si en el futuro queremos
+  rescatarla» y «continua con el siguiente bloque». Las migraciones de la 1.195 a la 1.197 esperan a que esté en el ordenador
+  («vamos a dejarlo para cuando esté en el ordenador»): ahora son cuatro, en orden 20270110, 20270111, 20270112 y 20270113.
+- Hecho (SPEC §198): `LONJA_ABIERTA = false` (`hotel/lonjaCerrada.js`): sin cartel ni toque en el muelle 3D ni botón «Mercadillo»;
+  fuera de Libo, el vestíbulo, el directorio del hotel, el probador, la ropa de estibador y los sellos. Migración
+  `20270113120000_lonja_cerrada.sql`: devuelve los muebles de los puestos abiertos (con su acabado) y quita los permisos.
+- Para rescatarla: la bandera a `true` y los `grant` comentados de la migración; código y pruebas se quedan (`LONJA_CERRADA` en
+  el arnés; las e2e de la Lonja se saltan mientras tanto).
+- Comprobado: vitest `lonja-cerrada.rls` (2), las de la Lonja, estiba, talleres, acabados y reforma (solo falla `estiba.rls`
+  «zarpar», que ya fallaba), hotel, Libo, interfaz y mapa (125); e2e `v199-almacen` y `libo-atras-salas` a 390; lint.
+
+### 2026-12-04 · 1.196.0 y 1.197.0: el sillón, las dos especiales en el catálogo y las obras de tu piso (Claude, sin commit)
+
+- Francisco aprobó la segunda vuelta («Sí, adelante»): figuras esculpidas, arena retocada, obras a 1200, 2800 y 6000 Libocoins con
+  la hoja del plano de obra y «Elige tu sillón». Todo construido (SPEC §196 y §197).
+- **Sillón**: «Cambiar» en Esenciales abre la lista de tus butacas; la elegida ocupa el sitio y la cámara se sienta en ella.
+- **Especiales**: el duelo y la arena, en el catálogo, el selector, la caja y el servidor (`20270111120000_miniaturas_especiales.sql`);
+  48 piezas en total. Para que el piso 3D aguante el duelo, cada cubito esculpido dice qué caras se ven (`caras`) y el piso no
+  dibuja las tapadas (evidencias en `qa-report/especiales-3d/`).
+- **Obras**: el piso tiene lado (`tam`) y todo mide con `medidas(room)`; hoja `ObrasPiso.jsx`; servidor en
+  `20270112120000_obras.sql`. La planta grande sigue «en reforma» (no se dibuja; por eso la e2e usa un limonero).
+- Comprobado: vitest de edificio, piso, don Celestino y Libo (869 en verde); fallan `cafe-libreria.rls` (reparto) y
+  `estiba.rls` (zarpar), que ya fallaban sin estas migraciones, y `cafe-catas.rls` y `sala-parejas.rls` solo con toda la tanda a
+  la vez (solas pasan: es por tiempo). e2e `v1197-obras` y `v1196-sillon` a 360 y 390; `v1195`, `v189-rincon`, `v1189-un-sitio`,
+  `reforma-muebles`, `v1192-expositores` y `v1172-caja` a 390, en verde. Lint y build. Sin probar en móviles reales.
+- Las sondas `_probe-especiales-lamina`, `_probe-ampliacion-maqueta`, `_probe-sillones` y `_probe-especiales-3d` ya no están.
+- Falta: su visto bueno a las evidencias; aplicar las migraciones 20270110, 20270111 y 20270112 (SQL Editor, SHA-256, él pulsa
+  «Run»); después, commit y publicar cuando lo pida. Luego, la tarea 4 (la Lonja).
+
+### 2026-12-03 · Figuras esculpidas, la arena retocada, las obras más caras y elegir tu sillón (Claude, sin commit)
+
+- Francisco, al ver la primera vuelta: obras «más cara[s]» y con una interfaz «más sofisticada sin perder nuestro diseño»; la arena
+  le gusta («no se si le haría algun cambio estetico extra»); Mistborn, «sigo viendo demasiado planos a los personajes»; y poder
+  «cambiar el sillón desde el que tienes la vista principal» por otro del almacén.
+- **Figuras con volumen**: `src/features/edificio/esculpir.js` (nuevo) llena cápsulas, elipsoides y faldas de pliegues con
+  cubitos y pinta cada uno de la superficie con su luz (escalones), su brillo, contraluces y luces cercanas; los iguales se juntan
+  en rectángulos (el relleno de dentro sirve de comodín) y la figura queda cerrada por todos lados. Las cajas llevan `plano`: el
+  rasterizador (`raster.js`, opción nueva de `box`) y el piso 3D (`pushSkin` de `interior3d.js`) no les ponen su sombreado de caras.
+  `render.js`: el encuadre ya no usa `Math.min(...)`, que no aguanta tantas cajas. En `miniaturaBruma.js`, el rebelde (agrandado
+  1,3) y el emperador (medio vuelto a la cámara, túnica y sobretodo que no se pisan, capa con vuelo) esculpidos. Cajas: el duelo,
+  unas 17.600; la arena, unas 6.700 (las otras especiales, ~5.000). Si se aprueba, se mira el coste en el piso antes de partirlo.
+- **Arena**: la caracola esculpida en espiral con nudos y boca oscura (una concha, no un cuerno) y la niebla como una ola espesa.
+- **Obras**: 1200, 2800 y 6000 Libocoins (propuestas); la hoja es un plano de obra (isométrico azul con lo nuevo rayado y cotas),
+  los tres pasos y un presupuesto (sitio, muebles, logro con casillas, hucha y total). Maqueta en `qa-report/ampliacion-propuesta/`.
+- **Tu sillón**: `ROLES` de `esenciales.js` admite como sillón el de la capa, el orejero, el nido de lectura y el chéster, además
+  de los de antes (que van primero). Con eso, Decorar → Esenciales → Sillón → «Sustituir» ya los ofrece y la cámara se sienta en el
+  nuevo. Vistas desde cada uno y maqueta de «Elige tu sillón» (lista con nombre y «Sentarme aquí») en `qa-report/sillon-propuesta/`
+  (sonda `e2e-community/_probe-sillones.spec.js`). Desde el sillón no se ve el propio sillón: la vista apenas cambia.
+- Comprobado: vitest de esenciales (38), e2e de Esenciales y de la cámara del sillón (7), lint y build. Falta su visto bueno a todo.
+
+### 2026-12-03 · Dos miniaturas especiales más en dibujo y la maqueta de las obras del piso (Claude, sin commit)
+
+- Encargo (antes de seguir con la 1.195): Mistborn y la arena de «En llamas», especiales y del tamaño de la casa de baños, y la
+  ampliación de la habitación. Francisco eligió las cuatro recomendadas («Si me parece todo bien»; detalle en CLAUDE.md).
+- En dibujo, fuera del catálogo y de la cola: `src/features/edificio/miniaturaBruma.js` («El duelo en la bruma» y su urna de
+  hierro) y `miniaturaArena.js` («La arena de la laguna» y su cúpula). Al ver la primera lámina: «Me gusta la lamina pero las
+  figuras se ven demasiado planas y sin alma»; rehechas con volumen (`masa`: bultos redondeados con luz de arriba abajo), ropa
+  por capas, capa en jirones, túnica de pliegues con sobretodo y capa, pelo al viento y manos abiertas.
+- Láminas en `qa-report/especiales-propuesta/dibujo/` (sonda temporal `e2e-community/_probe-especiales-lamina.spec.js`).
+- Maqueta de «Las obras de tu piso» en `qa-report/ampliacion-propuesta/` (sonda temporal `_probe-ampliacion-maqueta.spec.js`):
+  tres obras, 10 × 10 (46 muebles, 250 Libocoins, una miniatura acabada), 11 × 11 (52, 500, tres) y 12 × 12 (60, 900, cinco);
+  las paredes de delante y de la derecha se corren y lo que tienes no se mueve; la obra se hace al momento. Cifras propuestas.
+- Falta: su visto bueno a las láminas, a la maqueta y a las cifras (y por dónde se entra a las obras); después, partir las dos
+  miniaturas en piezas (catálogo, migración) y construir las obras. La 1.195 sigue sin commit, esperando.
+
+### 2026-12-03 · 1.195.0, eliges qué miniatura montas y la casa de baños en su pabellón (Claude, sin commit)
+
+- Encargo 2: la casa de baños de los farolillos (`miniaturaBanos.js`), más alta, con el dragón que baja del cielo y su pabellón
+  con luces (`pabellonBanos.js`). Francisco: «Con plumas pero que esta traiga su pabellón incluido [...] además añade el selector
+  de miniatura»; maqueta aprobada («Si», `qa-report/selector-miniaturas-propuesta/`): 150 Plumas por pieza y el pabellón con la
+  primera. En el mismo mensaje, Libocoins por Plumas con tope («2 por 1, 30 a la semana») y ver la miniatura en tu piso.
+- Hecho (SPEC §195, `docs/qa/miniaturas-elegir.md`): piezas por miniatura y la elegida en el servidor (migración
+  `20270110120000_miniaturas_elegir.sql`, **sin aplicar**: la aplica Francisco); la hoja «¿Qué miniatura montas?»
+  (`SelectorMiniaturas.jsx`) desde los encargos de don Celestino, con «Montar», «Ver en tu piso» (`probar` en `interior3d.js`,
+  sin guardar nada) y «Conseguir más» (el cambio); la casa de baños, mueble de suelo 2 × 2 por fase, fuera de vitrinas y expositores.
+- Sin la migración la app sigue como antes (sin «Cambiar»; con las cinco de la cola acabadas no se monta ninguna).
+- La hoja del selector, el cambio y la vista en tu piso se hicieron sin maqueta aparte: van en las evidencias para su visto bueno.
+- Comprobado: vitest `miniaturas-elegir.rls` (11) y las de antes de miniaturas, visita y «Lo de hoy» (82 en verde); e2e nueva
+  `v1195-miniaturas-elegir` y `v1171`, `v1172-miniaturas`, `v1172-caja`, `v1179-celestino` y `v1193-caja-pedido-regalo` a 360 y
+  390 en verde (el simulador rehace las series cuando una prueba pone las piezas a mano). Sin probar en móviles reales.
+  Fallan sin relación con esto (también sin la migración nueva) `cafe-libreria.rls` (reparto) y `estiba.rls` (zarpar).
+- Las sondas `_probe-banos-lamina` y `_probe-selector-maqueta` ya no están en el proyecto.
+- Falta: que vea las evidencias y las apruebe; aplicar la migración (SQL Editor, SHA-256, él pulsa «Run») antes de publicar.
 
 ### 2026-12-03 · 1.194.0, la caja del almacén, más ligera (Claude, publicada)
 

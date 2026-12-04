@@ -11,7 +11,7 @@
 // por un hueco (sin mueble) gira la habitación (1.175: la vuelta entera) y la inclina; pellizcar (o la rueda) acerca y aleja, y con dos dedos se va
 // de un lado a otro. Al elegir un mueble la cámara se le acerca un poco; al cogerlo se aleja para que se vea la habitación
 // entera donde dejarlo, y al soltarlo vuelve a acercarse. Los muebles se siguen eligiendo y arrastrando como siempre.
-import { ROOM, itemsOn } from '../edificio/room';
+import { ROOM, itemsOn, medidas } from '../edificio/room';
 
 /** Lo que se espera tras el último cambio para volver a montar la escena. */
 const ESPERA_MS = 350;
@@ -52,6 +52,8 @@ export function crearDecorar3d(el, { montar, alListo = () => {}, alFallo = () =>
   let timer = 0;
   let destruido = false;
   let rehechas = 0;
+  // 1.197 · Las medidas del piso que se decora (con obras, más grande)
+  const M = () => medidas(actual?.room ?? deseado);
 
   // ── La cámara (1.174) ──
   let usuario = { ...INICIO }; // la vista que deja el que decora (girada, inclinada, acercada)
@@ -141,7 +143,7 @@ export function crearDecorar3d(el, { montar, alListo = () => {}, alFallo = () =>
       const g1 = actual.decor.groundAt(ahora.mx, ahora.my);
       const z = entre(ZOOM, usuario.zoom * (ahora.d / Math.max(1, pellizco.d)));
       const k = 1 / Math.max(0.3, 1 - 1 / Math.max(z, 1.001));
-      usuario = { ...usuario, zoom: z, foco: { x: entre([0.5, ROOM.w - 0.5], usuario.foco.x + (g0.x - g1.x) * k), y: entre([0.5, ROOM.d - 0.5], usuario.foco.y + (g0.y - g1.y) * k) } };
+      usuario = { ...usuario, zoom: z, foco: { x: entre([0.5, M().w - 0.5], usuario.foco.x + (g0.x - g1.x) * k), y: entre([0.5, M().d - 0.5], usuario.foco.y + (g0.y - g1.y) * k) } };
       pellizco = ahora;
       aplicar(usuario);
       return;
@@ -174,7 +176,7 @@ export function crearDecorar3d(el, { montar, alListo = () => {}, alFallo = () =>
     if (e.deltaY < 0) {
       const p = local(e);
       const g = actual.decor.groundAt(p.x, p.y);
-      usuario.foco = { x: entre([0.5, ROOM.w - 0.5], usuario.foco.x + (g.x - usuario.foco.x) * 0.15), y: entre([0.5, ROOM.d - 0.5], usuario.foco.y + (g.y - usuario.foco.y) * 0.15) };
+      usuario.foco = { x: entre([0.5, M().w - 0.5], usuario.foco.x + (g.x - usuario.foco.x) * 0.15), y: entre([0.5, M().d - 0.5], usuario.foco.y + (g.y - usuario.foco.y) * 0.15) };
     }
     aplicar(usuario);
   }
@@ -281,12 +283,14 @@ export function crearDecorar3d(el, { montar, alListo = () => {}, alFallo = () =>
     pickUnder: (x, y, fuera) => actual?.decor.pick(x, y, fuera) ?? 0,
     /** Dónde toca el dedo al mueble `uid`: { x, y, h } o null. */
     hitAt: (x, y, uid) => actual?.decor.puntoEn(x, y, uid) ?? null,
-    groundAt: (x, y, h = 0) => actual?.decor.groundAt(x, y, h) ?? { x: ROOM.w / 2, y: ROOM.d / 2 },
+    groundAt: (x, y, h = 0) => actual?.decor.groundAt(x, y, h) ?? { x: M().w / 2, y: M().d / 2 },
     wallAt: (x, y) => actual?.decor.wallAt(x, y) ?? null,
     project: (x, y, z = 0) => actual?.decor.project(x, y, z) ?? { sx: 0, sy: 0 },
     boxOf: (uids) => actual?.decor.boxOf(uids) ?? null,
     /** El piso de ahora (tras cada cambio): se enseña ya encima de la escena y la escena se rehace poco después. */
     bake(room) {
+      // 1.197 · Al llegar el piso por primera vez, la vista mira a su centro (con obras, más allá del de un 9 × 9)
+      if (!deseado && usuario.foco === INICIO.foco) usuario = { ...usuario, foco: { x: medidas(room).w / 2, y: medidas(room).d / 2 } };
       deseado = room;
       if (!actual) {
         if (!montando) rehacer();

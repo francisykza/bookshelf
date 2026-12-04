@@ -4,7 +4,7 @@
 // tumba); si no lo tocas, pasea solo de vez en cuando. Aquí solo hay datos y cálculo (sin DOM): el aspecto y su
 // validación (la misma que `piso_personaje_valido` en el servidor), las cajas de cada pose y los caminos por el suelo.
 import { catalogItem } from './catalog';
-import { ROOM, rectOf } from './room';
+import { ROOM, medidas, rectOf } from './room';
 
 export const PIELES = [
   { id: 0, nombre: 'Muy clara', color: [250, 216, 184] },
@@ -158,7 +158,7 @@ export const prendaOrigen = (key, value) => {
   if (ROPA_RULETA.includes(prendaKey(key, value))) return 'puede tocar en la ruleta del casino';
   if (ROPA_CHISTERAS.includes(prendaKey(key, value))) return 'se cambia por sellos de las chisteras del casino';
   if (ROPA_TIENDA[prendaKey(key, value)]) return 'se compra con Libocoins en la planta de ropa del almacén';
-  return ROPA_ESTIBA.includes(prendaKey(key, value)) ? 'se cambia por sellos en la pared de la Lonja' : 'se gana con las misiones del día';
+  return ROPA_ESTIBA.includes(prendaKey(key, value)) ? 'era de la pared de la Lonja, cerrada por ahora' : 'se gana con las misiones del día';
 };
 /** El nombre de una prenda que se gana (para los avisos). */
 export function prendaNombre(prenda) {
@@ -631,24 +631,29 @@ export function seatOf(item) {
 // ── Caminos por el suelo ──
 /** Celdas ocupadas por muebles de suelo (las alfombras, lo de encima y lo de la pared no estorban). */
 export function blockedCells(room) {
-  const grid = new Uint8Array(ROOM.w * ROOM.d);
+  // 1.197 · Con obras el piso es más grande: la cuadrícula lleva sus medidas (`w`, `d`)
+  const M = medidas(room);
+  const grid = Object.assign(new Uint8Array(M.w * M.d), { w: M.w, d: M.d });
   for (const item of room.items) {
     if (catalogItem(item.id)?.capa !== 'suelo') continue;
     const r = rectOf(item);
-    for (let y = r.y0; y < r.y1; y += 1) for (let x = r.x0; x < r.x1; x += 1) grid[y * ROOM.w + x] = 1;
+    for (let y = r.y0; y < r.y1; y += 1) for (let x = r.x0; x < r.x1; x += 1) grid[y * M.w + x] = 1;
   }
   return grid;
 }
 
-const inGrid = (x, y) => x >= 0 && y >= 0 && x < ROOM.w && y < ROOM.d;
+/** Las medidas de una cuadrícula (las de `blockedCells`; una hecha a mano, las de un piso sin obras). */
+const ladoGrid = (grid) => ({ w: grid.w ?? ROOM.w, d: grid.d ?? ROOM.d });
+const inGrid = (grid, x, y) => x >= 0 && y >= 0 && x < ladoGrid(grid).w && y < ladoGrid(grid).d;
 
 /** La celda libre más cercana a (x, y), o null si no queda ninguna. */
 export function nearestFree(grid, x, y) {
+  const G = ladoGrid(grid);
   let best = null;
   let bestD = Infinity;
-  for (let cy = 0; cy < ROOM.d; cy += 1)
-    for (let cx = 0; cx < ROOM.w; cx += 1) {
-      if (grid[cy * ROOM.w + cx]) continue;
+  for (let cy = 0; cy < G.d; cy += 1)
+    for (let cx = 0; cx < G.w; cx += 1) {
+      if (grid[cy * G.w + cx]) continue;
       const d = Math.hypot(cx + 0.5 - x, cy + 0.5 - y);
       if (d < bestD) {
         bestD = d;
@@ -663,22 +668,23 @@ export function nearestFree(grid, x, y) {
  * de celdas sin la de salida, o null si no se llega.
  */
 export function findPath(grid, from, to) {
-  if (!inGrid(to.x, to.y) || grid[to.y * ROOM.w + to.x]) return null;
-  const key = (x, y) => y * ROOM.w + x;
-  const prev = new Int16Array(ROOM.w * ROOM.d).fill(-1);
+  const G = ladoGrid(grid);
+  if (!inGrid(grid, to.x, to.y) || grid[to.y * G.w + to.x]) return null;
+  const key = (x, y) => y * G.w + x;
+  const prev = new Int16Array(G.w * G.d).fill(-1);
   const start = key(from.x, from.y);
   prev[start] = start;
   const queue = [start];
   const steps = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
   while (queue.length) {
     const k = queue.shift();
-    const x = k % ROOM.w;
-    const y = (k / ROOM.w) | 0;
+    const x = k % G.w;
+    const y = (k / G.w) | 0;
     if (x === to.x && y === to.y) break;
     for (const [dx, dy] of steps) {
       const nx = x + dx;
       const ny = y + dy;
-      if (!inGrid(nx, ny) || grid[key(nx, ny)] || prev[key(nx, ny)] !== -1) continue;
+      if (!inGrid(grid, nx, ny) || grid[key(nx, ny)] || prev[key(nx, ny)] !== -1) continue;
       if (dx && dy && (grid[key(nx, y)] || grid[key(x, ny)])) continue;
       prev[key(nx, ny)] = k;
       queue.push(key(nx, ny));
@@ -687,7 +693,7 @@ export function findPath(grid, from, to) {
   const end = key(to.x, to.y);
   if (prev[end] === -1) return null;
   const path = [];
-  for (let k = end; k !== start; k = prev[k]) path.unshift({ x: k % ROOM.w, y: (k / ROOM.w) | 0 });
+  for (let k = end; k !== start; k = prev[k]) path.unshift({ x: k % G.w, y: (k / G.w) | 0 });
   return path;
 }
 
@@ -699,7 +705,7 @@ export function approachCell(grid, item, from) {
   for (let y = r.y0 - 1; y <= r.y1; y += 1)
     for (let x = r.x0 - 1; x <= r.x1; x += 1) {
       const edge = x === r.x0 - 1 || x === r.x1 || y === r.y0 - 1 || y === r.y1;
-      if (!edge || !inGrid(x, y) || grid[y * ROOM.w + x]) continue;
+      if (!edge || !inGrid(grid, x, y) || grid[y * ladoGrid(grid).w + x]) continue;
       const corner = (x === r.x0 - 1 || x === r.x1) && (y === r.y0 - 1 || y === r.y1);
       if (corner) continue;
       const aim = seat ?? { x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2 };

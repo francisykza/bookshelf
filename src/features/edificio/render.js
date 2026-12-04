@@ -10,12 +10,16 @@ import { shapeOf } from './furniture';
 import { tintar } from './acabados';
 import { misticoOf, misticoThumb } from './misticos';
 import { clearFrame, createFrame, painterFor } from '../../vendor/pixelfx/core/index.js';
-import { ROOM, heightOf, rectOf } from './room';
+import { ROOM, heightOf, medidas, rectOf } from './room';
 import { ordenadorDe } from './esenciales';
 import { isRetirado } from './retirados';
 
 const S = 18;
 const YAW = Math.PI / 4;
+
+/** El menor y el mayor de una lista larga de puntos (sin `...`, que no aguanta las miniaturas de muchas piezas). */
+const menor = (pts, k) => pts.reduce((m, p) => (p[k] < m ? p[k] : m), Infinity);
+const mayor = (pts, k) => pts.reduce((m, p) => (p[k] > m ? p[k] : m), -Infinity);
 const WALL_T = 0.3;
 const GLOW_BIT = 0x8000;
 // Fuera de la habitación, al hornear, nada (0); al dibujar se rellena con el telón tramado de backdrop() (§64)
@@ -42,22 +46,22 @@ const LIT = [255, 228, 164];
 export const ACTOR_ID = 0x7ffe;
 
 /** Encuadre: el tamaño del lienzo se calcula una vez para que quepan el suelo y las dos paredes enteras. */
-function frame(s) {
+function frame(s, M = ROOM) {
   const probe = createRaster({ W: 1, H: 1, S: s, yaw: YAW, ox: 0, oy: 0 });
   const pts = [];
   for (const [x, y, z] of [
-    [ROOM.w, ROOM.d, 0],
-    [ROOM.w, -WALL_T, 0],
-    [-WALL_T, ROOM.d, 0],
-    [-WALL_T, -WALL_T, ROOM.wallH],
-    [ROOM.w, -WALL_T, ROOM.wallH],
-    [-WALL_T, ROOM.d, ROOM.wallH],
+    [M.w, M.d, 0],
+    [M.w, -WALL_T, 0],
+    [-WALL_T, M.d, 0],
+    [-WALL_T, -WALL_T, M.wallH],
+    [M.w, -WALL_T, M.wallH],
+    [-WALL_T, M.d, M.wallH],
   ])
     pts.push(probe.project(x, y, z));
-  const minX = Math.min(...pts.map((p) => p.sx));
-  const maxX = Math.max(...pts.map((p) => p.sx));
-  const minY = Math.min(...pts.map((p) => p.sy));
-  const maxY = Math.max(...pts.map((p) => p.sy));
+  const minX = menor(pts, 'sx');
+  const maxX = mayor(pts, 'sx');
+  const minY = menor(pts, 'sy');
+  const maxY = mayor(pts, 'sy');
   const W = Math.ceil(maxX - minX) + 8;
   const H = Math.ceil(maxY - minY) + 8;
   return { W, H, ox: Math.round(4 - minX), oy: Math.round(4 - minY) };
@@ -169,7 +173,7 @@ function drawItem(r, room, item, { lift = 0 } = {}) {
   boxes.forEach((bx, k) => {
     const wb = worldBox(item, cat, base, bx.b);
     r.setId(item.uid | (bx.glow ? GLOW_BIT : 0));
-    r.box(wb[0], wb[1], wb[2], wb[3], wb[4], wb[5], tintar(bx.c, item.acabado), { seed: item.uid * 7 + k, grain: bx.grain ?? 1, step: bx.step ?? 0.045 });
+    r.box(wb[0], wb[1], wb[2], wb[3], wb[4], wb[5], tintar(bx.c, item.acabado), { seed: item.uid * 7 + k, grain: bx.grain ?? 1, plano: bx.plano, step: bx.step ?? 0.045 });
   });
   r.setId(0);
   if (cat.capa === 'suelo' || (cat.capa === 'encima' && lift > 0 && !heightOf(room, item))) {
@@ -185,10 +189,10 @@ function drawFlatRug(r, item) {
   const ca = Math.cos(YAW);
   const sa = Math.sin(YAW);
   const pts = [r.project(rc.x0, rc.y0, 0), r.project(rc.x1, rc.y0, 0), r.project(rc.x0, rc.y1, 0), r.project(rc.x1, rc.y1, 0)];
-  const x0 = Math.max(0, Math.floor(Math.min(...pts.map((p) => p.sx))));
-  const x1 = Math.min(r.W - 1, Math.ceil(Math.max(...pts.map((p) => p.sx))));
-  const y0 = Math.max(0, Math.floor(Math.min(...pts.map((p) => p.sy))));
-  const y1 = Math.min(r.H - 1, Math.ceil(Math.max(...pts.map((p) => p.sy))));
+  const x0 = Math.max(0, Math.floor(menor(pts, 'sx')));
+  const x1 = Math.min(r.W - 1, Math.ceil(mayor(pts, 'sx')));
+  const y0 = Math.max(0, Math.floor(menor(pts, 'sy')));
+  const y1 = Math.min(r.H - 1, Math.ceil(mayor(pts, 'sy')));
   for (let iy = y0; iy <= y1; iy += 1) {
     for (let ix = x0; ix <= x1; ix += 1) {
       const g = r.unprojectGround(ix + 0.5, iy + 0.5);
@@ -206,6 +210,7 @@ function drawFlatRug(r, item) {
 
 /** Paredes con zócalo de madera, moldura y yeso con algún punto de cal; arriba, el canto de madera. */
 function drawWalls(r, room) {
+  const ROOM = medidas(room);
   const color = PAREDES.find((p) => p.id === room.pared)?.color ?? PAREDES[0].color;
   const plaster = r.rampOf(color);
   const wainscot = r.rampOf(WAINSCOT);
@@ -250,8 +255,12 @@ export function backdropImage(w, h, evening = false) {
   return canvas.toDataURL();
 }
 
-export function createRoomRenderer() {
-  const r = createRaster({ W: ART_W, H: ART_H, S, yaw: YAW, ox: FRAME.ox, oy: FRAME.oy });
+export function createRoomRenderer(lado = ROOM.w) {
+  // 1.197 · Un piso con obras se dibuja más pequeño en el mismo lienzo (el dibujo isométrico es el respaldo sin 3D)
+  const ROOM = medidas({ tam: lado });
+  const escala = (S * 9) / ROOM.w;
+  const F = frame(escala, ROOM);
+  const r = createRaster({ W: ART_W, H: ART_H, S: escala, yaw: YAW, ox: F.ox + Math.round((ART_W - F.W) / 2), oy: F.oy + Math.round((ART_H - F.H) / 2) });
   const baked = new Uint32Array(ART_W * ART_H);
   const bakedZ = new Float32Array(ART_W * ART_H);
   const bakedIds = new Uint16Array(ART_W * ART_H);
@@ -454,7 +463,7 @@ export function createRoomRenderer() {
       r.setId(ACTOR_ID);
       actor.boxes.forEach((bx, k) => {
         const [x0, y0, z0, x1, y1, z1] = bx.b;
-        r.box(x0, y0, z0, x1, y1, z1, bx.c, { seed: 501 + k, grain: bx.grain ?? 0.6, step: bx.step ?? 0.03 });
+        r.box(x0, y0, z0, x1, y1, z1, bx.c, { seed: 501 + k, grain: bx.grain ?? 0.6, plano: bx.plano, step: bx.step ?? 0.03 });
       });
       r.setId(0);
       if (actor.shadow) r.castShadow(actor.shadow.x, actor.shadow.y, 0.2, 0.3, 1, 0.5);
@@ -529,10 +538,10 @@ function thumbDe(id, cat, cajas, tonoIndex, size, acabado, tope) {
     const wb = worldBox(item, cat, 0, bx.b);
     for (const x of [wb[0], wb[3]]) for (const y of [wb[1], wb[4]]) for (const z of [wb[2], wb[5]]) pts.push(probe.project(x, y, z));
   }
-  const minX = Math.min(...pts.map((p) => p.sx));
-  const maxX = Math.max(...pts.map((p) => p.sx));
-  const minY = Math.min(...pts.map((p) => p.sy));
-  const maxY = Math.max(...pts.map((p) => p.sy));
+  const minX = menor(pts, 'sx');
+  const maxX = mayor(pts, 'sx');
+  const minY = menor(pts, 'sy');
+  const maxY = mayor(pts, 'sy');
   const s = Math.min((size - 6) / (maxX - minX), (size - 6) / (maxY - minY), tope);
   const r = createRaster({ W: size, H: size, S: s, yaw: YAW, ox: Math.round((size - (maxX - minX) * s) / 2 - minX * s), oy: Math.round((size - (maxY - minY) * s) / 2 - minY * s) });
   r.clear(0);
@@ -541,7 +550,7 @@ function thumbDe(id, cat, cajas, tonoIndex, size, acabado, tope) {
   } else {
     boxes.forEach((bx, k) => {
       const wb = worldBox(item, cat, 0, bx.b);
-      r.box(wb[0], wb[1], wb[2], wb[3], wb[4], wb[5], tintar(bx.c, acabado), { seed: 7 + k, grain: bx.grain ?? 1, step: Math.min(0.045, 0.7 / s) });
+      r.box(wb[0], wb[1], wb[2], wb[3], wb[4], wb[5], tintar(bx.c, acabado), { seed: 7 + k, grain: bx.grain ?? 1, plano: bx.plano, step: Math.min(0.045, 0.7 / s) });
     });
     r.shadeEdges();
   }
@@ -569,16 +578,16 @@ export function renderActorThumb(avatar, { frame = 'all', size = 33 } = {}) {
   // El busto se corta a la altura del pecho: lo de más abajo queda fuera del encuadre
   const suelo = frame === 'busto' ? 1.12 : -Infinity;
   for (const { b } of framed) for (const x of [b[0], b[3]]) for (const y of [b[1], b[4]]) for (const z of [b[2], b[5]]) pts.push(probe.project(x, y, Math.max(z, suelo)));
-  const minX = Math.min(...pts.map((p) => p.sx));
-  const maxX = Math.max(...pts.map((p) => p.sx));
-  const minY = Math.min(...pts.map((p) => p.sy));
-  const maxY = Math.max(...pts.map((p) => p.sy));
+  const minX = menor(pts, 'sx');
+  const maxX = mayor(pts, 'sx');
+  const minY = menor(pts, 'sy');
+  const maxY = mayor(pts, 'sy');
   const s = Math.min((size - 4) / (maxX - minX), (size - 4) / (maxY - minY));
   const r = createRaster({ W: size, H: size, S: s, yaw: YAW, ox: Math.round((size - (maxX - minX) * s) / 2 - minX * s), oy: Math.round((size - (maxY - minY) * s) / 2 - minY * s) });
   r.clear(0);
   boxes.forEach((bx, k) => {
     const [x0, y0, z0, x1, y1, z1] = bx.b;
-    r.box(x0, y0, z0, x1, y1, z1, bx.c, { seed: 501 + k, grain: bx.grain ?? 0.6, step: Math.min(bx.step ?? 0.03, 0.5 / s) });
+    r.box(x0, y0, z0, x1, y1, z1, bx.c, { seed: 501 + k, grain: bx.grain ?? 0.6, plano: bx.plano, step: Math.min(bx.step ?? 0.03, 0.5 / s) });
   });
   r.shadeEdges();
   const canvas = document.createElement('canvas');
@@ -602,10 +611,10 @@ export function renderActorWalk(avatar, { facing = 0, S: scale = 16, yaw = YAW }
   const probe = createRaster({ W: 1, H: 1, S: scale, yaw, ox: 0, oy: 0 });
   const pts = [];
   for (const boxes of frames) for (const { b } of boxes) for (const x of [b[0], b[3]]) for (const y of [b[1], b[4]]) for (const z of [b[2], b[5]]) pts.push(probe.project(x, y, z));
-  const minX = Math.floor(Math.min(...pts.map((p) => p.sx))) - 1;
-  const minY = Math.floor(Math.min(...pts.map((p) => p.sy))) - 1;
-  const w = Math.ceil(Math.max(...pts.map((p) => p.sx))) - minX + 2;
-  const h = Math.ceil(Math.max(...pts.map((p) => p.sy))) - minY + 2;
+  const minX = Math.floor(menor(pts, 'sx')) - 1;
+  const minY = Math.floor(menor(pts, 'sy')) - 1;
+  const w = Math.ceil(mayor(pts, 'sx')) - minX + 2;
+  const h = Math.ceil(mayor(pts, 'sy')) - minY + 2;
   const canvas = document.createElement('canvas');
   canvas.width = w * frames.length;
   canvas.height = h;
@@ -615,7 +624,7 @@ export function renderActorWalk(avatar, { facing = 0, S: scale = 16, yaw = YAW }
     r.clear(0);
     boxes.forEach((bx, k) => {
       const [x0, y0, z0, x1, y1, z1] = bx.b;
-      r.box(x0, y0, z0, x1, y1, z1, bx.c, { seed: 501 + k, grain: bx.grain ?? 0.6, step: Math.min(bx.step ?? 0.03, 0.5 / scale) });
+      r.box(x0, y0, z0, x1, y1, z1, bx.c, { seed: 501 + k, grain: bx.grain ?? 0.6, plano: bx.plano, step: Math.min(bx.step ?? 0.03, 0.5 / scale) });
     });
     r.shadeEdges();
     const image = ctx.createImageData(w, h);

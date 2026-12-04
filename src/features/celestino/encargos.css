@@ -658,3 +658,360 @@
     animation: none;
   }
 }
+
+/* 1.195 · La miniatura que montas, con «Cambiar», y «¿Qué miniatura montas?» (SelectorMiniaturas.jsx; maqueta aprobada en
+   qa-report/selector-miniaturas-propuesta/). La casa de baños, en su tarjeta dorada de la colección especial. */
+.cel-pips {
+  display: flex;
+  gap: 3px;
+  margin-top: 5px;
+}
+
+.cel-pips i {
+  width: 14px;
+  height: 7px;
+  background: rgb(122 90 64 / 0.22);
+}
+
+.cel-pips i[data-llena] {
+  background: #c98a2b;
+  box-shadow: inset 0 -2px 0 #9a6520;
+}
+
+.cel-montas {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0 0;
+  padding: 6px 8px;
+  background: #fffaf0;
+  box-shadow: inset 0 -3px 0 var(--cel-raya);
+  clip-path: var(--cel-esquinas-p);
+}
+
+.cel-encargos__lista + .cel-encargos__premio + .cel-montas + .cel-encargos__plumas {
+  margin-top: 8px;
+}
+
+.cel-montas img {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+.cel-montas small {
+  display: block;
+  color: var(--cel-suave);
+  font-size: 12px;
+}
+
+.cel-montas b {
+  display: block;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.cel-montas__cambiar,
+.cel-mini__ver,
+.cel-cambio__luego {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: #f3e6c8;
+  box-shadow: inset 0 -3px 0 var(--cel-raya);
+  color: var(--cel-tinta);
+  font: 12px/1 var(--pp-title, PuertoPixel, ui-monospace, monospace);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  clip-path: var(--cel-esquinas-p);
+}
+
+.cel-montas__cambiar:active,
+.cel-mini__ver:active,
+.cel-cambio__luego:active {
+  box-shadow: inset 0 -1px 0 var(--cel-raya);
+  transform: translateY(2px);
+}
+
+.cel-montas__cambiar:focus-visible,
+.cel-mini__ver:focus-visible,
+.cel-cambio__luego:focus-visible,
+.cel-encargos__atras:focus-visible,
+.cel-cambio__paso:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.cel-encargos__atras {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -6px 0 -6px -6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* En la hoja de elegir, él más pequeño: así caben las seis */
+.cel-elegir .cel-encargos__pose {
+  width: 84px;
+  margin: -2px -4px 0 -6px;
+}
+
+.cel-elegir .cel-encargos__bocadillo {
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+.cel-minis {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cel-mini {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  min-height: 72px;
+  padding: 6px 8px;
+  background: #fffaf0;
+  box-shadow: inset 0 -3px 0 var(--cel-raya);
+  clip-path: var(--cel-esquinas-p);
+}
+
+.cel-mini > img {
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+.cel-mini[data-nada] > img {
+  opacity: 0.38;
+  filter: saturate(0.3);
+}
+
+.cel-mini[data-montas] {
+  box-shadow:
+    inset 0 0 0 2px var(--cel-verde),
+    inset 0 -3px 0 var(--cel-raya);
+}
+
+.cel-mini__texto {
+  display: grid;
+  justify-items: start;
+  min-width: 0;
+}
+
+.cel-mini__texto b {
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.cel-mini__texto small {
+  margin-top: 2px;
+  color: var(--cel-suave);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.cel-mini__ver {
+  min-height: 36px;
+  padding: 0 8px;
+  font-size: 10px;
+}
+
+.cel-mini__pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.cel-mini__pie .cel-pips {
+  margin-top: 0;
+}
+
+.cel-mini__sello {
+  padding: 4px 6px;
+  border: 2px solid var(--cel-verde);
+  color: var(--cel-verde);
+  font: 11px/1.15 var(--pp-title, PuertoPixel, ui-monospace, monospace);
+  text-align: center;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+}
+
+.cel-mini__sello--oro {
+  border-color: var(--tono-oro);
+  color: var(--tono-oro);
+}
+
+.cel-mini--especial {
+  grid-template-columns: 84px 1fr;
+  background: linear-gradient(#fff6dc, var(--tono-oro-claro));
+  box-shadow:
+    inset 0 0 0 2px var(--accent-amber),
+    inset 0 -3px 0 var(--tono-oro);
+}
+
+.cel-mini--especial[data-montas] {
+  box-shadow:
+    inset 0 0 0 3px var(--tono-oro),
+    inset 0 -3px 0 var(--tono-oro);
+}
+
+.cel-mini--especial > img {
+  width: 84px;
+  height: 84px;
+}
+
+.cel-mini__cinta {
+  margin-bottom: 4px;
+  padding: 2px 6px;
+  background: var(--accent-amber);
+  color: var(--ink-on-accent);
+  font: 10px/1.2 var(--pp-title, PuertoPixel, ui-monospace, monospace);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.cel-mini__fila {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.cel-mini__fila .cel-pips {
+  margin-top: 0;
+}
+
+.cel-elegir__pie {
+  margin-top: 8px;
+}
+
+.cel-elegir__pie .lt-btn {
+  flex: none;
+}
+
+.cel-cambio {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 10px;
+  background: #fffaf0;
+  box-shadow:
+    inset 0 0 0 2px var(--cel-raya),
+    inset 0 -3px 0 var(--cel-raya);
+  clip-path: var(--cel-esquinas-p);
+}
+
+.cel-cambio__dice {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+}
+
+.cel-cambio__dice strong {
+  font: 13px/1.15 var(--pp-title, PuertoPixel, ui-monospace, monospace);
+  font-weight: normal;
+  letter-spacing: 0.5px;
+}
+
+.cel-cambio__dice span {
+  color: var(--cel-suave);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.cel-cambio__pasos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.cel-cambio__paso {
+  min-height: 44px;
+  border: 2px solid var(--cel-raya);
+  background: #f3e6c8;
+  color: var(--cel-tinta);
+  font: 14px/1 var(--pp-title, PuertoPixel, ui-monospace, monospace);
+  cursor: pointer;
+  touch-action: manipulation;
+  clip-path: var(--cel-esquinas-p);
+}
+
+.cel-cambio__paso[data-elegida] {
+  border-color: var(--cel-verde);
+  background: var(--cel-verde);
+  color: #fffaf0;
+}
+
+.cel-cambio__paso:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.cel-cambio__luego {
+  justify-self: center;
+  background: none;
+  box-shadow: none;
+  color: var(--cel-suave);
+}
+
+/* 1.195 · «Ver en tu piso»: la miniatura acabada en tu piso y, abajo, el papelito que dice que no se guarda y vuelve a elegir */
+.cel-prueba {
+  position: fixed;
+  right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  left: 8px;
+  z-index: 950;
+  display: grid;
+  gap: 8px;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 10px 12px 12px;
+  background-color: #fbf3df;
+  background-image: radial-gradient(rgb(227 207 166 / 0.55) 1px, transparent 1.2px);
+  background-size: 6px 6px;
+  box-shadow:
+    0 0 0 4px #3b2618,
+    0 6px 0 4px rgb(0 0 0 / 0.25);
+  color: #3b2618;
+  font-family: var(--port-sans, system-ui, sans-serif);
+}
+
+.cel-prueba p {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+}
+
+.cel-prueba p strong {
+  font: 13px/1.2 var(--pp-title, PuertoPixel, ui-monospace, monospace);
+  font-weight: normal;
+  letter-spacing: 0.5px;
+}
+
+.cel-prueba p span {
+  color: #7a5a40;
+  font-size: 13px;
+  line-height: 1.35;
+}

@@ -141,7 +141,8 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     [...] para que cuando puedas le des 200 monedas y alguna pieza de miniatura»): por lo que le pasó al pagar en el almacén,
     +200 Libocoins y dos piezas de miniatura (+180 Plumas y dos veces `piso_miniatura_avanzar`), una sola vez, con un script
     fuera del repositorio que Francisco pega en el SQL Editor (el correo nunca va a git). Excepción puntual: no se repite ni se
-    amplía sin que lo pida.
+    amplía sin que lo pida. **Aplicada el 3-12-2026** (Claude la pegó con el SHA-256 comprobado y Francisco pulsó «Run» una vez):
+    Patri quedó con 239 Libocoins, 20 Plumas y 3 piezas.
   - **Vista «dentro de la habitación» por defecto** (1-11-2026):
     - el piso, a pantalla completa, con la balda (o los sellos) abajo;
     - se puede cambiar a la vista de ficha y queda recordado en el dispositivo.
@@ -171,7 +172,8 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     **una pieza cuesta 90** (las tres del día, una pieza cada 3 días). **El premio de hoy se queda**: hechas las tres, la prenda
     (o los 5 Libocoins con el armario completo), y además las Plumas. **Las Plumas** son la moneda de Olmo, para las piezas de
     todas las miniaturas (también las que vengan); su moneda es el dibujo que pasó él (`../libotown-marca/olmocoin.webp`,
-    recortado de su material, nunca redibujado); nunca se compran ni se cambian por Libocoins ni pasan entre cuentas.
+    recortado de su material, nunca redibujado); nunca se compran con dinero ni pasan entre cuentas. **Desde el 3-12-2026**
+    (Francisco) **se pueden cambiar Libocoins por Plumas, con tope** (nunca Plumas por Libocoins); ver «Más miniaturas, en cola».
   - **Más miniaturas, en cola** (Francisco, 29-11-2026: «vamos con las otras miniaturas que te dije»; eligió las cuatro
     recomendadas): **al acabar una miniatura empieza la siguiente**, con las mismas Plumas (90 por pieza, 6 piezas cada una) y
     las acabadas se quedan. Después de la librería: una **casa victoriana** inspirada en «El tutor» de Robin Schone (fachada de
@@ -222,11 +224,130 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     «Pendiente» de `docs/ESTADO.md`): 1) **«las animaciones de hacer todo con la caja siguen sin verse»** (en el móvil de su
     pareja): investigarlo y arreglarlo; 2) **una miniatura mucho más grande que las demás, inspirada en «El viaje de Chihiro»**
     (como siempre, solo el género y el ambiente: nunca personajes, nombres, logotipos ni decorados reconocibles; enseñarla en
-    dibujo antes de partirla en piezas); 3) **el pago del almacén**: a una lectora («no es mi pareja», era Patri) «le han quitado dinero,
+    dibujo antes de partirla en piezas; **en dibujo desde el 3-12-2026**: la casa de baños de los farolillos, 2 × 2, y al verla
+    Francisco pidió «que el dragón estuviese cayendo desde el cielo y se viese muy grande, sumado a lo que has hecho»: un dragón
+    oriental de diseño propio, escamas añil y crin ámbar, nunca el blanco de la película, que baja de una nube sobre la chimenea;
+    `src/features/edificio/miniaturaBanos.js`, aún fuera del catálogo y de la cola). Después: «Me gustaría que fuese más alta y
+    espectacular, tanto que tuviese su propio expositor con luces y que sea parte de una colección especial que cueste más
+    tickets»; rehecha más alta (roca con cascada, cinco plantas, el dragón en espiral) y con **su pabellón con luces**
+    (`pabellonBanos.js`). Al preguntarle cómo se paga: «**Con plumas pero que esta traiga su pabellón incluido y que por lo mismo
+    cueste más de conseguir, además añade el selector de miniatura para elegir cual quieres conseguir**». O sea: se sigue
+    pagando con Plumas (nunca Libocoins), el pabellón viene con ella (no se vende aparte) y sus piezas cuestan más que las de las
+    demás; y **se elige qué miniatura montar** (ya no solo la cola fija). Maqueta aprobada (`qa-report/selector-miniaturas-propuesta/`,
+    «Si»): **150 Plumas por pieza** de la casa de baños y **el pabellón llega con su primera pieza**; las demás, 90. En el mismo
+    mensaje: «añade una manera para que de manera limitada puedas cambiar libocoins por plumas para incentivar en el futuro las
+    opciones de pago que den libocoins» (**sustituye a «las Plumas nunca se cambian por Libocoins»**: ahora sí, de Libocoins a
+    Plumas, con tope; nunca al revés ni entre cuentas; cifras elegidas: **2 Libocoins por Pluma, de 10 en 10, hasta 30 Plumas a la
+    semana**) y «añade una opción de preview de como quedaría la miniatura en tu hogar»
+    (verla acabada en tu piso antes de elegirla, sin que se guarde nada). **Hecho en la 1.195.0** (SPEC §195, sin commit; migración
+    `20270110120000_miniaturas_elegir.sql`, la aplica él).
+    **Antes de continuar con la 1.195** (Francisco, 3-12-2026, tras ver sus evidencias): «Me gustaría que hicieras otra del mismo
+    tamaño ambientada en Mistborn que sea kelsier y el gobernador peleando en grande espectacular y que sea especial también. Y otra
+    inspirada en la arena de los juegos del hambre en llamas (te paso foto por si te sirve de referencia) con algo más que imagines.
+    Y como las miniaturas ocupan más espacio quiero que pensemos en el sistema de ampliación de habitaciones para que tenga algo de
+    progresión y me pueda ayudar como incentivo para el futuro relacionado con la parte de pago que acelere el progreso». O sea:
+    **dos miniaturas especiales más, del tamaño de la casa de baños** (una de Mistborn, un duelo grande y espectacular; otra de la
+    arena tropical de «En llamas», la isla con radios sobre el agua y la selva, más lo que se imagine), con la regla de siempre
+    (solo género y ambiente: nunca personajes reconocibles, nombres, logotipos ni decorados; se le proponen en dibujo antes de
+    partirlas); y **ampliar la habitación con progresión** (hoy fija, 9 × 9 y 40 muebles, también en el servidor), pensada para que
+    algún día un pago **acelere** (no compre lo que no se puede ganar). Lo de pagar con dinero choca con «los Libocoins solo se ganan
+    leyendo» y «las Plumas nunca se compran»: se le pregunta antes de diseñarlo. Primero, propuesta; nada se construye sin su visto bueno.
+    **Decidido** (Francisco, 3-12-2026, «Si me parece todo bien», las cuatro recomendadas): 1) Mistborn, **«El duelo en la bruma»**:
+    dos figuras anónimas sin rostro peleando en el aire sobre una plaza bajo lluvia de ceniza y sol rojo, con torres negras de
+    agujas al fondo (un rebelde con capa de jirones de bruma y monedas en arco con líneas azules; un emperador alto de túnica
+    blanca y negra), en **su urna de hierro y cristal ahumado con bruma**; nunca sus caras, su ropa ni la escena del libro.
+    2) **«La arena de la laguna»**: laguna redonda con pasarelas de piedra irregulares hacia una isla con provisiones y una
+    escultura dorada en concha (no un cuerno ni los radios rectos de la película), anillo de selva en sectores como un reloj,
+    cascada, el árbol del rayo, niebla dorada y paracaídas con regalos; su expositor es **la cúpula de paneles hexagonales**.
+    Las dos, especiales y del tamaño de la casa de baños (2 × 2); en dibujo antes de partirlas. 3) **La habitación crece por
+    obras**: las paredes se corren y caben más muebles, en tres pasos de 10 × 10 a 12 × 12. 4) **Cada obra cuesta Libocoins y
+    pide un logro**; el pago futuro venderá Libocoins para llegar antes (cambiará «los Libocoins solo se ganan leyendo» cuando se
+    active, no ahora); sin esperas ni cuentas atrás. Cifras, en la maqueta, para su visto bueno.
+    **Segunda vuelta** (Francisco, 3-12-2026, al ver láminas y maqueta): «La obra debería ser más cara y tener una interfaz más
+    sofisticada sin perder nuestro diseño», «la maqueta de los juegos del hambre me gusta bastante no se si le haría algun cambio
+    estetico extra», «la de mistborn es la que no termina de convencerme, sigo viendo demasiado planos a los personajes» y «querría
+    que pudiesemos cambiar el sillón desde el que tienes la vista principal por si te compras otro que te guste más en el almacen».
+    Respuesta, sin aprobar: figuras **esculpidas** (`src/features/edificio/esculpir.js`: formas redondas con luz, sombra y contraluz
+    por cubito, cajas `plano`); en la arena, la caracola y la niebla esculpidas (la caracola, concha en espiral, no cuerno); obras a
+    1200, 2800 y 6000 Libocoins (cifras propuestas) en una hoja de plano de obra con pasos y presupuesto; y cualquier butaca del
+    almacén vale de sillón (`ROLES` de `esenciales.js`), con la maqueta de «Elige tu sillón». **Aprobado** («Sí, adelante»,
+    3-12-2026) y **hecho en la 1.196.0 y la 1.197.0** (SPEC §196 y §197, sin commit; migraciones `20270111120000` y `20270112120000`
+    sin aplicar, las aplica él).
+    3) **el pago del almacén**: a una lectora («no es mi pareja», era Patri) «le han quitado dinero,
     hubo un fallo en el cálculo»; revisar la cuenta (precio, ofertas, albarán, tope del 60 %) y, si no hay error y fue un despiste, hacer la caja
     del almacén **más intuitiva y ligera** para evitarlos (maqueta aprobada el 3-12-2026, «Sí, constrúyela»: **hecha en la
     1.194.0**, carrito por cuenta y «Antes de pagar, mira esto»; la hoja va abajo, no en medio); 4) **la Lonja**: quitarla o dejarla apuntada para pasarla al 3D más
-    adelante (proponerle cuál antes de quitar nada; sin borrar datos).
+    adelante (proponerle cuál antes de quitar nada; sin borrar datos). **Decidido** (4-12-2026): «Prefiero quitarla por ahora,
+    pero deja anotado por si en el futuro queremos rescatarla». **Cerrada en la 1.198.0** (SPEC §198): `LONJA_ABIERTA = false`
+    (`hotel/lonjaCerrada.js`) y la migración `20270113120000_lonja_cerrada.sql` (devuelve los muebles de los puestos abiertos y
+    quita los permisos; sin borrar nada). Para rescatarla: la bandera a `true`, los `grant` del final de esa migración y, mejor,
+    pasarla al 3D. No volver a mostrarla sin que lo pida.
+    **Dos encargos del 4-12-2026** (Francisco, con la foto de una estatua grande de coleccionista sobre una peana de cristal que
+    brilla, solo como género: «el tema de las miniaturas me ha gustado mucho y el de las cajas también pero es cierto que acaban
+    comiéndose espacio de la casa que no se si con las reformas será suficiente»): 1) «otra que sea más tipo como la foto pero de
+    libo con una capa de bruma y ambientada en Mistborn»: **«Libo en la bruma»**, estatua de coleccionista de nuestro Libo (su ropa
+    y su libro de siempre) con capa de jirones de bruma, sobre escombros de una ciudad de ceniza, empujando un abanico de monedas
+    con líneas azules, en una peana redonda con anillo de luz; de la foto y del libro, solo el género y el ambiente (nunca sus
+    personajes, símbolos ni escenas). **En dibujo** (`src/features/edificio/miniaturaLibo.js`, `qa-report/libo-estatua-propuesta/`),
+    fuera del catálogo y de la cola, esperando su visto bueno antes de partirla en piezas y decidir cómo se consigue. Al verla:
+    «libo quiero que se vea más espectacular»; **rehecha** (`qa-report/libo-estatua-propuesta/dibujo-2/`): Libo casi el doble de
+    grande, en pleno salto sobre un remolino de bruma esculpido que le sostiene, la capa cayendo hasta la peana, un abanico de
+    monedas desde la pata y un estallido de líneas azules desde el pecho; tan alta como la urna del duelo. Luego: «lo haría un poquito más espectacular con un detallado
+    más acabado, que aproveche…» (el mensaje se cortó ahí); **tercera pasada** (`dibujo-3/`): solapas, botones, bolsillos, broches
+    de la capa, cordones, mechones y rubor; el libro con cantoneras y cinta; y en la peana una ciudad de ceniza en ruinas
+    alrededor del cráter (unas 61 000 cajas, 1,5 s al esculpir). Después: «Lo único que cambiaría ahora sería el libro que no
+    me convence»; **el libro, rehecho** (`dibujo-4/`): ya no es una caja recta, sino abierto en su pata izquierda y vuelto
+    hacia quien mira, como si lo enseñara (esculpido con `losa`, una caja girada), con renglones en una página y su corazón de
+    píxel en la otra, la luz cálida que le sube a la cara, chispas y hojas sueltas que se lleva la bruma. Francisco: «Sí me
+    convence»: **partida en seis piezas en la 1.199.0** (SPEC §199), como el duelo y la arena (150 Plumas, la última del selector). 2) «Pensar en
+    otro tipo de reforma más motivante como la cafetería, que añada habitaciones o escaleras a otros pisos»: propuesta **«La casa
+    crece»** (`qa-report/casa-crece-propuesta/`): **la galería de las miniaturas** (una sala nueva tras un arco donde van solas las
+    miniaturas y especiales, sin ocupar tu habitación), **el altillo** (escalera de madera y media planta encima) y **la azotea**
+    (la escalera sigue hasta arriba; plantas que crecen con lo que lees), metidas entre las tres obras como los niveles del café,
+    cada una con Libocoins y un logro (cifras propuestas). Francisco: «**Me gustan las reformas**» (las tres de la maqueta, con
+    sus cifras: galería 1500 Libocoins y 2 miniaturas acabadas, altillo 3500 y 10 libros terminados, azotea 7000 y 25 libros).
+    Después pidió «añade al plan de reforma una terracita»: **la terracita** (`qa-report/casa-crece-propuesta/terracita/`), delante
+    del cuarto tras una puerta de cristal con toldo a rayas: baldosas de barro, barandilla de forja con jardineras, mesa con dos
+    sillas, plantas, farol y guirnalda de luces; va la primera de las nuevas, entre la primera obra y la galería (1000 Libocoins
+    y 5 libros terminados, propuesto).
+    Luego: «Lo que no me gusta de los libros terminados es que la gente podría engañar y terminarlos solo para las reformas»:
+    **las reformas no piden libros terminados** (ni nada que se marque a mano de golpe); propuesto cambiarlo por días con los
+    encargos de don Celestino hechos (el servidor cuenta uno por día y solo acepta hoy ± 1), esperando su respuesta.
+    Antes de construir, proponerle cómo se guardan y se recorren las salas nuevas (hoy el piso es una sola habitación) y
+    hacerlas por bloques con evidencias, empezando por la galería.
+    **El almacén, la cama y el huertecito** (Francisco, 4-12-2026: «mejorases la vista de los objetos cuando los ves en el almacén
+    porque a veces se tapan los unos con los otros, añadas una cama y pensemos en un minijuego en 3D de cultivar tus semillas muy
+    cozy y artesanal en macetas para tener tu propio huertecito»): **en la ficha del almacén, lo que tapa el mueble se vuelve
+    velo** (no volver a dejar que otro expositor tape el que miras); **la cama vuelve de la reforma rehecha** (`cama.js`, mismo id,
+    en el Dormitorio azul); hecho en la 1.200.0 (SPEC §200, sin commit; migración `20270115120000_cama_rehecha.sql`, la aplica él).
+    **El huertecito, en propuesta** (`docs/qa/huertecito.md`): el banco de macetas en tu habitación, plantar con un gesto y un
+    objeto por paso, nada que se muera ni rachas; nada se construye hasta que elija en su §6.
+    **Las miniaturas únicas, premios de las reformas** (Francisco, 4-12-2026: «otra estatua esta vez con Celestino como el maestro
+    mutenroshi musculoso y libo como Goku también muy musculoso, que sea una estatua única que solo se pueda conseguir al llegar al
+    nivel intermedio de las reformas, las miniaturas únicas serán recompensas como de hitos de reformas»): **una miniatura única no
+    se monta con Plumas ni se elige en el selector: se gana al llegar a un hito de las reformas de la casa** (cada hito, la suya).
+    La primera, **una estatua de don Celestino, anciano maestro de artes marciales muy musculoso, y Libo, su alumno, también muy
+    musculoso**, para el nivel intermedio. Como siempre con referencias, solo el género (maestro y alumno de artes marciales, el
+    anime de lucha): nunca sus personajes, su ropa reconocible, sus símbolos, sus técnicas ni sus decorados; son nuestros don
+    Celestino y Libo. En dibujo antes de nada; qué hito es «el intermedio», se le propone. **La pose, elegida** (4-12-2026, «La
+    C», de cuatro): los dos de cara, lado a lado, sacando bíceps con los dos brazos; muy musculosos y definidos, con el píxel a
+    la vista (`miniaturaMaestro.js`, píxel 0,014 y `pliegues` de `esculpir()`). **El hito, la segunda obra** («La segunda obra»;
+    1.201, `premio` en `OBRAS` y `piso_obra_premio`): llega envuelta junto a la puerta y Libo la anuncia.
+    **El aviso de una miniatura nueva, según su rareza** (Francisco, 4-12-2026, con una maqueta suya: «me gustaría que la
+    notificación de que has conseguido una pieza saliese así para las unicas y de manera más sutil pero tambien siguiendo ese
+    estilo para las otras, acorde a su rareza»): la maqueta es una tarjeta de marco dorado con la cinta «¡Nueva miniatura!», la
+    pieza dentro de una vitrina iluminada con su nombre y la etiqueta «¡Única!», confeti y destellos, el albarán y «Ver en mi
+    piso» / «Luego». Las únicas, así de entero; las demás, el mismo estilo con menos fiesta cuanto más corriente. **Hecho en
+    la 1.202.0** (SPEC §202, `src/features/libo/AvisoLogro.jsx`): cinco niveles (pieza, nueva, especial, acabada y única); el botón
+    de la única dice lo que hace, «¡Ver mi premio!» (abre su caja).
+    **La barra de tu habitación y su aspecto** (Francisco, 4-12-2026, con una imagen de su habitación retocada: «quiero que se vea
+    más como la imagen de referencia, y me gustaría que los menus de la pagina principal en tu habitación se vean asi»): la barra,
+    hecha en la 1.203.0 (marco de madera, el libro con su cinta y su progreso, baldosas con dibujos de píxel a color); la
+    referencia está en `qa-report/habitacion-referencia/referencia.webp`. La habitación no se toca (Francisco: «solo cambia el
+    menú»). Después: «está mas cerca pero todavía no está con el estilo limpio de la referencia» (pocas líneas y poco contraste
+    entre ellas: no volver a contornos claros, costuras llamativas ni un canto de páginas blanco) y «Dale un poco más de vida y
+    diseño al registrar lectura, y que la barra de progreso salga más atractiva»: **el canto de las páginas es la barra de
+    progreso**, dorado hasta donde vas, con la cinta del marcapáginas colgando de esa página y el tanto por ciento en dorado.
     **Tras ver la 1.174** (Francisco, 29-11-2026, «para cuando esté hecho todo lo que te pedí»; como las misiones esperan a sus
     imágenes, se empiezan ya): **el final de las escaleras del almacén tiene errores**; **en el almacén cuesta moverse por los
     pasillos tocando las zonas con el dedo**: mejorarlo; **al elegir otro color de un mueble no se aplica bien**; y le han pedido
@@ -760,7 +881,7 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
   - **Salas ampliadas y de varias plantas** (4-11-2026, idea de Francisco, con maquetas de un salón ampliado y de un piso de
     tres plantas): **toda la sala se ve a la vez, sin transiciones**. Varias plantas = un solo dibujo en corte, unas sobre otras
     con su escalera. A prueba en la Lonja (`hotel/lonjaArt.js`); los pisos de los vecinos, más adelante.
-  - **La Lonja** (4-11-2026): el panel, con la soltura del casino («el mejor menú») **pero sin ser igual**: cara propia de
+  - **La Lonja** (4-11-2026; **cerrada por ahora desde la 1.198.0**, ver el encargo 4 del 3-12-2026): el panel, con la soltura del casino («el mejor menú») **pero sin ser igual**: cara propia de
     mercado (clases `lj-`: toldo, pizarra, etiquetas de estraza). **Fuera las mascotas**, además de místicos y sagas. Tiene que
     dar libertad sin que se pueda explotar la economía: reglas en `20261114120000_hotel_lonja.sql`. Su minijuego lleva escena dibujada, no botones sueltos, y sus sellos nunca son tickets: desde la 1.86 es «La estiba» (`hotel/estibaArt.js`), que sustituye a la pesada de Remedios.
     **La Lonja pasa a ser un gran almacén de muebles en 3D** (encargo de Francisco del 9-11-2026): se recorre como la
@@ -809,6 +930,9 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     40 % (880). **Un solo punto dice si alguien es suscriptor**: `esSuscriptor()` en `src/domain/suscripcion.js` y
     `piso_es_suscriptor()` en el servidor; hoy siempre no. La suscripción se enchufa cambiando solo esos dos, nunca el catálogo.
     Antes de enchufarla hay que decidir qué pasa con regalar o poner en la Lonja lo premium comprado barato.
+    **El pase de socio** (idea de Francisco, 4-12-2026: «un pase libopremium o algo así» con Libocoins cada día, Olmo y rebajas en
+    lo premium; «Proponla para el futuro tenerlo apuntado»): propuesta en `docs/qa/pase-socio.md`, **sin decidir ni construir**.
+    Antes de nada: nombre, contenido, cifras y precio, el canal de pago (web o Google Play Billing) y lo legal.
   - **Identidad de los muebles** (4-11-2026, aprobado por Francisco; por bloques con capturas). Motivo: nadie compraría en la
     Lonja un sofá que la tienda vende igual.
     - **Acabados**: algunas copias salen con un acabado propio (cambio de colores y efecto discreto sobre el mismo dibujo;

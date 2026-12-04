@@ -9,7 +9,7 @@ import { SILLON_CAPA_BASE, shapeOf } from '../edificio/furniture';
 import { tintar } from '../edificio/acabados';
 import { misticoOf, misticoSprite } from '../edificio/misticos';
 import { MAPACHE, poseMapache } from '../edificio/mapache3d';
-import { ROOM, heightOf, itemsOn, rectOf } from '../edificio/room';
+import { ROOM as ROOM_BASE, heightOf, medidas, rectOf } from '../edificio/room';
 import { essentialItems, mainShelf, readingTable } from './essentials';
 import { asientoDe, sitioDelLibro } from '../edificio/esenciales';
 import { EFECTOS_APAGADOS, isRetirado, tieneVida } from '../edificio/retirados';
@@ -99,7 +99,7 @@ const reduced = () => typeof matchMedia === 'function' && matchMedia(MOTION).mat
 const linear = ([r, g, b]) => new Color().setRGB(r / 255, g / 255, b / 255, SRGBColorSpace);
 
 // Las seis caras de una caja: mundo de la app (x, y a lo hondo, z arriba) → Three (x, z, y)
-function pushBox(out, [x0, y0, z0, x1, y1, z1], color) {
+function pushBox(out, [x0, y0, z0, x1, y1, z1], color, caras = 63) {
   const faces = [
     [[x0, z0, y1], [x1, z0, y1], [x1, z1, y1], [x0, z1, y1], [0, 0, 1]],
     [[x1, z0, y0], [x0, z0, y0], [x0, z1, y0], [x1, z1, y0], [0, 0, -1]],
@@ -108,13 +108,28 @@ function pushBox(out, [x0, y0, z0, x1, y1, z1], color) {
     [[x0, z1, y1], [x1, z1, y1], [x1, z1, y0], [x0, z1, y0], [0, 1, 0]],
     [[x0, z0, y0], [x1, z0, y0], [x1, z0, y1], [x0, z0, y1], [0, -1, 0]],
   ];
-  for (const [a, b, c, d, n] of faces) {
+  faces.forEach(([a, b, c, d, n], f) => {
+    if (!(caras & (1 << f))) return;
     for (const p of [a, b, c, a, c, d]) {
       out.pos.push(...p);
       out.nor.push(...n);
       out.col.push(color.r, color.g, color.b);
     }
-  }
+  });
+}
+
+/**
+ * 1.196 · Las caras que se ven de un cubito esculpido (`caras`, de esculpir.js: un bit por cara, +y, -y, +x, -x, +z, -z), giradas
+ * como `turned` gira la caja: con el giro, lo que era +x pasa a ser otra cara.
+ */
+function girarCaras(caras, rot) {
+  if (caras == null || !rot) return caras;
+  const bit = (f) => (caras >> f) & 1;
+  // A qué cara del mundo va cada cara de la pieza (+y, -y, +x, -x), por giro (ver `turned`)
+  const a = [null, [3, 2, 0, 1], [1, 0, 3, 2], [2, 3, 1, 0]][rot];
+  let m = caras & 48;
+  for (let f = 0; f < 4; f += 1) if (bit(f)) m |= 1 << a[f];
+  return m;
 }
 
 /** 1.89.3: cuánto se aclara u oscurece cada cara: la luz va pintada, como en las piezas con dibujo propio. */
@@ -123,11 +138,12 @@ const RIM = 0.03;
 
 /**
  * Una caja con la piel común: cada cara con coordenadas en celdas para el mapa de tramado y un filete de color alrededor (claro
- * arriba, oscuro abajo), que es lo que da el canto a las piezas dibujadas a mano.
+ * arriba, oscuro abajo), que es lo que da el canto a las piezas dibujadas a mano. Con `plano` (los cubitos esculpidos de
+ * esculpir.js, que ya traen su luz) todas las caras van del mismo tono y sin filete.
  */
-function pushSkin(out, box, c) {
+function pushSkin(out, box, c, plano = false, caras = 63) {
   const scratch = { pos: [], nor: [], col: [] };
-  pushBox(scratch, box, new Color());
+  pushBox(scratch, box, new Color(), plano ? caras : 63);
   for (let k = 0; k < scratch.pos.length; k += 18) {
     const at = (n) => [scratch.pos[k + n * 3], scratch.pos[k + n * 3 + 1], scratch.pos[k + n * 3 + 2]];
     const [a, b, , d] = [at(0), at(1), at(2), at(5)];
@@ -136,7 +152,7 @@ function pushSkin(out, box, c) {
     const lv = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]);
     const P = (s, t) => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * s + (d[i] - a[i]) * t);
     const offset = a[0] + a[1] * 0.7 + a[2] * 1.3;
-    const tone = faceTone(n);
+    const tone = plano ? 1 : faceTone(n);
     const quad = (s0, t0, s1, t1, kk) => {
       const col = linear(c.map((v) => Math.min(255, v * kk)));
       for (const [s, t] of [[s0, t0], [s1, t0], [s1, t1], [s0, t0], [s1, t1], [s0, t1]]) {
@@ -146,7 +162,7 @@ function pushSkin(out, box, c) {
         out.uv.push(s * lu + offset, t * lv + offset);
       }
     };
-    if (n[1] < 0 || Math.min(lu, lv) < 0.05) {
+    if (plano || n[1] < 0 || Math.min(lu, lv) < 0.05) {
       quad(0, 0, 1, 1, tone);
       continue;
     }
@@ -166,13 +182,20 @@ function geometryOf(boxes) {
   const glow = { pos: [], nor: [], col: [] };
   for (const box of boxes) {
     if (box.glow) pushBox(glow, box.b, linear(box.c));
-    else pushSkin(solid, box.b, box.c);
+    else pushSkin(solid, box.b, box.c, box.plano, box.caras ?? 63);
   }
+  // 1.196 · Directo a Float32Array, sin copiar antes los arreglos en otro (las miniaturas especiales llegan a 100k triángulos)
+  const junta = (a, b, n = b.length) => {
+    const f = new Float32Array(a.length + n);
+    f.set(a);
+    if (b) f.set(b, a.length);
+    return f;
+  };
   const g = new BufferGeometry();
-  g.setAttribute('position', new Float32BufferAttribute([...solid.pos, ...glow.pos], 3));
-  g.setAttribute('normal', new Float32BufferAttribute([...solid.nor, ...glow.nor], 3));
-  g.setAttribute('color', new Float32BufferAttribute([...solid.col, ...glow.col], 3));
-  g.setAttribute('uv', new Float32BufferAttribute([...solid.uv, ...new Array((glow.pos.length / 3) * 2).fill(0)], 2));
+  g.setAttribute('position', new Float32BufferAttribute(junta(solid.pos, glow.pos), 3));
+  g.setAttribute('normal', new Float32BufferAttribute(junta(solid.nor, glow.nor), 3));
+  g.setAttribute('color', new Float32BufferAttribute(junta(solid.col, glow.col), 3));
+  g.setAttribute('uv', new Float32BufferAttribute(junta(solid.uv, null, (glow.pos.length / 3) * 2), 2));
   g.addGroup(0, solid.pos.length / 3, 0);
   g.addGroup(solid.pos.length / 3, glow.pos.length / 3, 1);
   return g;
@@ -229,8 +252,10 @@ function catalogGeometry(item, cat, ownBooks = false) {
       return shared.get(key);
     }
     const placed = boxes.map((box) => {
-      if (cat.capa !== 'pared') return { ...box, b: turned(cat, item.rot, box.b) };
+      if (cat.capa !== 'pared') return { ...box, b: turned(cat, item.rot, box.b), caras: girarCaras(box.caras, item.rot) };
       const [x0, y0, z0, x1, y1, z1] = box.b;
+      // En la pared, todas las caras (los cubitos esculpidos solo van en el suelo)
+      box = { ...box, caras: undefined };
       // 1.175 · En las dos de delante, la pieza del fondo girada: a la derecha, un cuarto; enfrente, media vuelta (ver origenPared)
       if (item.pared === 'der') return { ...box, b: [-y1, x0, z0, -y0, x1, z1] };
       if (item.pared === 'frente') return { ...box, b: [-x1, -y1, z0, -x0, -y0, z1] };
@@ -242,7 +267,7 @@ function catalogGeometry(item, cat, ownBooks = false) {
 }
 
 /** 1.175 · Dónde va el origen de la pieza de lo que se cuelga, según su pared (`a`, desde la esquina del fondo o la izquierda). */
-function origenPared(item) {
+function origenPared(item, ROOM = ROOM_BASE) {
   const w = catalogItem(item.id)?.w ?? 1;
   if (item.pared === 'izq') return new Vector3(0, 0, item.a);
   if (item.pared === 'der') return new Vector3(ROOM.w, 0, item.a);
@@ -264,6 +289,7 @@ function capeGeometry(item, cat) {
 
 /** 1.89.3: sin asiento, donde se está de pie: el punto de siempre o, si cae dentro de un mueble, el sitio libre más cercano. */
 function freeStand(room, x, z) {
+  const ROOM = medidas(room);
   const solids = room.items.filter((i) => catalogItem(i.id)?.capa === 'suelo').map(rectOf);
   const free = (a, b) => !solids.some((r) => a > r.x0 - 0.35 && a < r.x1 + 0.35 && b > r.y0 - 0.35 && b < r.y1 + 0.35);
   const spots = [];
@@ -292,10 +318,10 @@ function wallSegments(length, panes) {
   for (const p of [...panes].sort((a, b) => a.a - b.a)) {
     const s0 = p.a + PANE.x0;
     const s1 = p.a + PANE.x1;
-    out.push([s, s0, 0, ROOM.wallH], [s0, s1, 0, PANE.z0], [s0, s1, PANE.z1, ROOM.wallH]);
+    out.push([s, s0, 0, ROOM_BASE.wallH], [s0, s1, 0, PANE.z0], [s0, s1, PANE.z1, ROOM_BASE.wallH]);
     s = s1;
   }
-  out.push([s, length, 0, ROOM.wallH]);
+  out.push([s, length, 0, ROOM_BASE.wallH]);
   return out;
 }
 
@@ -352,6 +378,8 @@ function coverCanvas(image, width, height) {
  * Lanza un error si no se puede crear WebGL: quien monta ofrece entonces la salida en HTML.
  */
 export async function mountInterior(container, { room, piso, ventanas, book = null, shelfBooks = null, hora: startHora = 'tarde', startYaw = 0, onPie = () => {}, onBook = () => {}, onShelf = () => {}, onShelfTap = () => {}, onLost = () => {}, onDesk = null, onDoor = null, onBoard = null, onVitrina = null, onPoint = null, arriba = false }) {
+  // 1.197 · Las medidas de este piso, con sus obras (10 × 10 a 12 × 12): una obra vuelve a montar la escena
+  const ROOM = medidas(room);
   const renderer = new WebGLRenderer({ antialias: false, powerPreference: 'low-power' });
   const canvas = renderer.domElement;
   canvas.className = 'plab-canvas';
@@ -366,7 +394,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 80);
   // La cámara sale del sillón real: si lo mueves o lo giras en el editor, te sientas donde esté
   const seat = asientoDe(room);
-  const home = seat ? seatView(seat) : piso.mira === 'izq' ? { pos: freeStand(room, 8.6, 4.4), dir: new Vector3(-1, -TILT, 0), side: new Vector3(0, 0, -1) } : { pos: freeStand(room, 2.9, 8.6), dir: new Vector3(0, -TILT, -1), side: new Vector3(1, 0, 0) };
+  const home = seat ? seatView(seat) : piso.mira === 'izq' ? { pos: freeStand(room, ROOM.w - 0.4, ROOM.d / 2 - 0.1), dir: new Vector3(-1, -TILT, 0), side: new Vector3(0, 0, -1) } : { pos: freeStand(room, 2.9, ROOM.d - 0.4), dir: new Vector3(0, -TILT, -1), side: new Vector3(1, 0, 0) };
   // Un esencial puede estar en cualquier sitio: el giro llega hasta él, sea cual sea el reparto de la habitación
   const headingTo = (point) => {
     const to = point.clone().sub(home.pos);
@@ -532,7 +560,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     }
   }
 
-  const floorTex = own('textures', floorTexture(room.suelo));
+  const floorTex = own('textures', floorTexture(room.suelo, ROOM));
   const floorMat = own('materials', new MeshLambertMaterial({ map: floorTex }));
   const floorGeo = own('geometries', new PlaneGeometry(ROOM.w, ROOM.d));
   const floor = new Mesh(floorGeo, floorMat);
@@ -554,6 +582,8 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   scene.add(furniture);
   const usedShared = new Set();
   const meshes = [];
+  // 1.195 · La miniatura de prueba (`probar`): se dibuja en tu piso para ver cómo quedaría, sin tocarse ni guardarse
+  let prueba = null;
   // 1.192 · Cada miniatura, en un solo expositor: el reparto de este piso, para dibujar sus expositores
   let reparto = repartoResuelto(room);
   repartoDeExpositores(reparto);
@@ -574,7 +604,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       usedShared.add(capa);
       mesh.add(new Mesh(capa, [skinMat, glow]));
     }
-    if (cat.capa === 'pared') mesh.position.copy(origenPared(item));
+    if (cat.capa === 'pared') mesh.position.copy(origenPared(item, ROOM));
     else mesh.position.set(item.x, heightOf(room, item), item.y);
     mesh.userData = { uid: item.uid, id: item.id, rot: item.rot ?? 0 };
     furniture.add(mesh);
@@ -1177,7 +1207,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     // del armazón, sin el dibujo ni la luz de las demás, y se veía de otro tono
     { pared: 'frente', length: ROOM.w, h: ROOM.wallH, segments: wallSegments(ROOM.w, []), lights: lamps.map((l) => ({ s: l.at.x, z: l.at.y, depth: ROOM.d - l.at.z })) },
   ];
-  const plates = wallPlates(WALLS);
+  const plates = wallPlates(WALLS, ROOM);
   const wallLayers = WALLS.map((wallInfo) => {
     const geometry = own('geometries', plates[wallInfo.pared]);
     const material = own('materials', new MeshBasicMaterial({ side: DoubleSide }));
@@ -2426,7 +2456,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         applyLight();
         return true;
       };
-      decor ??= crearDecor({ scene, camera, container, room, shelf, floor, geometria: catalogGeometry, materialesDe, repintar, origenPared, cortadas: () => ({ ...cortes }), own, invalidate, aim });
+      decor ??= crearDecor({ scene, camera, container, room, shelf, floor, geometria: catalogGeometry, materialesDe, repintar, origenPared: (item) => origenPared(item, ROOM), cortadas: () => ({ ...cortes }), own, invalidate, aim });
       return decor;
     },
     /** 1.174 · Decorar: desde dónde se mira ({ giro, pitch, zoom, foco }; ver vistaArriba). `ahora`: se dibuja ya, sin esperar. */
@@ -2727,6 +2757,96 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       return { x: ((q.x + 1) / 2) * rect.width, y: ((1 - q.y) / 2) * rect.height, width: rect.width, height: rect.height };
     },
     alejar: () => fly(null, 800),
+    /**
+     * 1.195 · Ver cómo quedaría una miniatura en tu piso (Francisco: «añade una opción de preview de como quedaría la miniatura en
+     * tu hogar»). `item` ({ id, x, y, rot, tono }): se dibuja ahí, sin entrar en el piso (no se toca ni se guarda) y la cámara se
+     * acerca; `cambia` ({ uid, id }): en vez de eso, un mueble que ya tienes se dibuja como `id` (la misma miniatura, acabada).
+     * Con null, todo vuelve a como estaba y la cámara, al sillón.
+     */
+    async probar(item, cambia = null) {
+      if (destroyed) return null;
+      if (prueba?.mesh) furniture.remove(prueba.mesh);
+      if (prueba?.cambia) this.rehacer([{ uid: prueba.cambia.uid, id: prueba.cambia.antes }]);
+      if (prueba) showVeiled();
+      prueba = null;
+      if (!item && !cambia) {
+        invalidate();
+        await fly(null, 800);
+        return null;
+      }
+      let sitio = item;
+      // Desde dónde se mira: hacia el sillón o, si se ha girado de frente, por delante y un poco por su derecha (sus dos lados abiertos)
+      let mira = null;
+      if (cambia) {
+        const puesto = room.items.find((i) => i.uid === cambia.uid);
+        if (!puesto || !catalogItem(cambia.id)) return null;
+        prueba = { cambia: { uid: cambia.uid, antes: puesto.id } };
+        this.rehacer([{ uid: cambia.uid, id: cambia.id }]);
+        sitio = { ...puesto, id: cambia.id };
+      } else {
+        const cat = catalogItem(item.id);
+        if (!cat) return null;
+        // Si es cuadrada, de frente al sillón (su frente, y = d, gira con `rot`: 0 → +z, 1 → −x, 2 → −z, 3 → +x)
+        if (cat.w === cat.d) {
+          const hx = home.pos.x - (item.x + cat.w / 2);
+          const hz = home.pos.z - (item.y + cat.d / 2);
+          const frentes = [[0, 1], [-1, 0], [0, -1], [1, 0]];
+          // Lo que se ve mejor: por delante y algo por su derecha (sus dos lados abiertos); el giro que pone eso hacia el sillón
+          const lado = (r) => new Vector3(frentes[r][0] + frentes[(r + 3) % 4][0] * 0.55, 0, frentes[r][1] + frentes[(r + 3) % 4][1] * 0.55).normalize();
+          const rot = [0, 1, 2, 3].reduce((m, r) => (lado(r).x * hx + lado(r).z * hz > lado(m).x * hx + lado(m).z * hz ? r : m), 0);
+          item = { ...item, rot };
+          sitio = item;
+          mira = lado(rot);
+        }
+        const geometry = catalogGeometry(item, cat);
+        usedShared.add(geometry);
+        const mesh = new Mesh(geometry, [skinMat, glow]);
+        mesh.position.set(item.x, heightOf({ ...room, items: [...room.items, item] }, item), item.y);
+        mesh.userData = { uid: -1, id: item.id, rot: item.rot ?? 0, prueba: true };
+        furniture.add(mesh);
+        prueba = { mesh };
+        applyLight();
+      }
+      const cat = catalogItem(sitio.id);
+      const grande = cat.capa === 'suelo';
+      const f = turned(cat, sitio.rot ?? 0, [cat.w / 2, cat.d / 2, 0, cat.w / 2, cat.d / 2, 0]);
+      const base = cambia ? heightOf(room, sitio) : heightOf({ ...room, items: [...room.items, sitio] }, sitio);
+      const target = new Vector3(sitio.x + f[0], base + (grande ? 1.5 : 0.32), sitio.y + f[1]);
+      const alSillon = new Vector3(home.pos.x - target.x, 0, home.pos.z - target.z);
+      if (alSillon.lengthSq() < 1e-6) alSillon.set(0, 0, 1);
+      alSillon.normalize();
+      // Desde donde se ve entera: lo más lejos que quepa dentro del piso, primero desde su lado bueno y, si no, hacia el sillón;
+      // lo que quede en medio (o donde se pone la cámara) se aparta un momento, como con la caja de cartón
+      const lejos = grande ? 4.4 : 2.3;
+      const dentro = (p) => p.x > 0.4 && p.x < ROOM.w - 0.4 && p.z > 0.4 && p.z < ROOM.d - 0.4;
+      let pos = null;
+      let mejor = 0;
+      for (const dir of [mira, alSillon].filter(Boolean)) {
+        let d = lejos;
+        while (d > 1.4 && !dentro(target.clone().addScaledVector(dir, d))) d -= 0.1;
+        if (d > mejor + 0.6) {
+          mejor = d;
+          pos = target.clone().addScaledVector(dir, d);
+        }
+      }
+      pos ??= target.clone().addScaledVector(alSillon, 1.6);
+      pos.y = grande ? base + 1.9 : target.y + mejor * 0.3;
+      const alto = grande ? 3 : 0.6;
+      despejar(pos, [0.15, 0.5, 0.85].map((k) => target.clone().setY(base + alto * k)));
+      const encima = meshes.filter((m) => {
+        const i = room.items.find((x) => x.uid === m.userData.uid);
+        const c = i && catalogItem(i.id);
+        if (!m.visible || !c || c.capa === 'pared' || c.capa === 'alfombra' || m.userData.pared || m.userData.murete) return false;
+        const r = rectOf(i);
+        return pos.x > r.x0 - 0.25 && pos.x < r.x1 + 0.25 && pos.z > r.y0 - 0.25 && pos.z < r.y1 + 0.25;
+      });
+      for (const m of encima) m.visible = false;
+      veiled = [...veiled, ...encima];
+      await fly({ pos, target }, 900);
+      return destroyed ? null : true;
+    },
+    /** 1.195 · Para las pruebas: qué se está probando ({ id, x, y } o { uid, id }), o null. */
+    pruebaForTest: () => (prueba?.mesh ? { id: prueba.mesh.userData.id, x: prueba.mesh.position.x, y: prueba.mesh.position.z } : prueba?.cambia ? { uid: prueba.cambia.uid, id: meshes.find((m) => m.userData.uid === prueba.cambia.uid)?.userData.id } : null),
     /**
      * 1.172 · La caja de cartón en 3D (caja3d.js), para CajaMiniatura.jsx. `mostrar(on, tema)`: en el suelo junto a la puerta, de cartón o de regalo (1.193);
      * `alTocar(fn)`; `ancla()`: dónde poner su etiqueta; `abrir({ id, antes, destino }, { onEtapa, onSonido })`: la cámara baja
@@ -3065,6 +3185,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         windows: horizonInfo,
         memory: { ...renderer.info.memory },
         calls: renderer.info.render.calls,
+        triangles: renderer.info.render.triangles,
         book: bookGroup ? { id: tableBook.id, color: tableBook.color, coverReal } : null,
         shelf: { coverReal: shelfCoverReal, faces: shelfFaces, spines: shelfSpines, shown: shelfSpots.filter((sp) => sp.show === 1).map((sp) => sp.id), books: shelfSpots.map((s) => s.id), rows: [0, 1, 2].map((r) => shelfSpots.filter((s) => s.row === r).length) },
         // Dónde está la estantería que se dibuja (la del piso guardado): para comprobar que Decorar llega a la primera persona

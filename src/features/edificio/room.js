@@ -5,8 +5,31 @@
 import { acabadoOf, admiteAcabado } from './acabados';
 import { CATALOG, PAREDES, SUELOS, catalogItem } from './catalog';
 
-/** Medidas del piso en celdas; `wallH`: altura de las paredes (en celdas); `maxItems`: cosas como mucho. */
+/** Medidas del piso en celdas; `wallH`: altura de las paredes (en celdas); `maxItems`: cosas como mucho. Las de un piso sin obras. */
 export const ROOM = { w: 9, d: 9, wallH: 4.2, maxItems: 40 };
+
+/**
+ * 1.197 · Las obras de tu piso (Francisco, 3-12-2026: «la habitación crece por obras», y en la segunda vuelta «La obra debería
+ * ser más cara»): las paredes de delante y de la derecha se corren y caben más muebles, en tres pasos. Lo que ya está no se
+ * mueve (las paredes del fondo y de la izquierda se quedan). Cada obra cuesta Libocoins y pide miniaturas acabadas. Las mismas
+ * cifras que `piso_obra` en el servidor.
+ */
+export const OBRAS = Object.freeze([
+  { n: 1, lado: 10, muebles: 46, precio: 1200, acabadas: 1 },
+  // 1.201 · Con premio: la primera miniatura única, El maestro y el alumno (piso_obra_premio en el servidor)
+  { n: 2, lado: 11, muebles: 52, precio: 2800, acabadas: 3, premio: 'maestro-miniatura' },
+  { n: 3, lado: 12, muebles: 60, precio: 6000, acabadas: 5 },
+]);
+const MUEBLES_DE = { 9: ROOM.maxItems, ...Object.fromEntries(OBRAS.map((o) => [o.lado, o.muebles])) };
+/** El lado del piso (9 sin obras; 10, 11 o 12 con ellas): `tam` en el piso guardado. */
+export const ladoDe = (room) => (Number.isInteger(room?.tam) && MUEBLES_DE[room.tam] && room.tam > ROOM.w ? room.tam : ROOM.w);
+/** Las medidas de un piso, con sus obras (como `ROOM`). */
+export function medidas(room) {
+  const lado = ladoDe(room);
+  return lado === ROOM.w ? ROOM : { w: lado, d: lado, wallH: ROOM.wallH, maxItems: MUEBLES_DE[lado] };
+}
+/** La obra que toca después (o null con las tres hechas). */
+export const siguienteObra = (room) => OBRAS.find((o) => o.lado === ladoDe(room) + 1) ?? null;
 export const ROOM_VERSION = 1;
 const ORDER = { alfombra: 0, suelo: 1, encima: 2, pared: 3 };
 
@@ -27,7 +50,7 @@ export function footprint(cat, rot = 0) {
 export const PAREDES_TODAS = ['fondo', 'izq', 'der', 'frente'];
 export const SOLO_AL_FONDO = new Set(['ventana', 'puerta-piso', 'tablon']);
 export const paredesDe = (id) => (SOLO_AL_FONDO.has(id) ? ['fondo', 'izq'] : PAREDES_TODAS);
-export const wallLength = (pared) => (pared === 'fondo' || pared === 'frente' ? ROOM.w : ROOM.d);
+export const wallLength = (pared, room = null) => (pared === 'fondo' || pared === 'frente' ? medidas(room).w : medidas(room).d);
 
 export function rectOf(item) {
   const cat = catalogItem(item.id);
@@ -51,14 +74,15 @@ export function check(room, item, { ignore = [] } = {}) {
   if (cat.capa === 'pared') {
     if (!PAREDES_TODAS.includes(item.pared) || !Number.isInteger(item.a)) return { ok: false, reason: 'fuera' };
     if (!paredesDe(item.id).includes(item.pared)) return { ok: false, reason: 'al-fondo' };
-    if (item.a < 0 || item.a + cat.w > wallLength(item.pared)) return { ok: false, reason: 'fuera' };
+    if (item.a < 0 || item.a + cat.w > wallLength(item.pared, room)) return { ok: false, reason: 'fuera' };
     const hit = others.find((o) => o.pared === item.pared && capaOf(o) === 'pared' && item.a < o.a + catalogItem(o.id).w && o.a < item.a + cat.w);
     if (hit) return { ok: false, reason: 'choque', con: hit.id };
     return room.guard?.check(room, item, null) ?? { ok: true };
   }
   if (![item.x, item.y, item.rot].every(Number.isInteger) || item.rot < 0 || item.rot > 3) return { ok: false, reason: 'fuera' };
   const r = rectOf(item);
-  if (r.x0 < 0 || r.y0 < 0 || r.x1 > ROOM.w || r.y1 > ROOM.d) return { ok: false, reason: 'fuera' };
+  const M = medidas(room);
+  if (r.x0 < 0 || r.y0 < 0 || r.x1 > M.w || r.y1 > M.d) return { ok: false, reason: 'fuera' };
   let support = null;
   if (cat.capa === 'encima') {
     support = others.find((o) => capaOf(o) === 'suelo' && catalogItem(o.id).sup && inside(r, rectOf(o)));
@@ -99,8 +123,8 @@ export function findFreeSpot(room, id, { rot = 0, tono = 0, near = null } = {}) 
   const uid = -1;
   if (cat.capa === 'pared') {
     for (const pared of paredesDe(id)) {
-      const centre = Math.floor((wallLength(pared) - cat.w) / 2);
-      const order = [...Array(wallLength(pared) - cat.w + 1).keys()].sort((a, b) => Math.abs(a - centre) - Math.abs(b - centre));
+      const centre = Math.floor((wallLength(pared, room) - cat.w) / 2);
+      const order = [...Array(wallLength(pared, room) - cat.w + 1).keys()].sort((a, b) => Math.abs(a - centre) - Math.abs(b - centre));
       for (const a of order) {
         const item = { uid, id, pared, a, tono };
         if (check(room, item).ok) return item;
@@ -109,10 +133,11 @@ export function findFreeSpot(room, id, { rot = 0, tono = 0, near = null } = {}) 
     return null;
   }
   const f = footprint(cat, rot);
-  const cx = near?.x ?? ROOM.w / 2;
-  const cy = near?.y ?? ROOM.d / 2;
+  const M = medidas(room);
+  const cx = near?.x ?? M.w / 2;
+  const cy = near?.y ?? M.d / 2;
   const spots = [];
-  for (let y = 0; y + f.d <= ROOM.d; y += 1) for (let x = 0; x + f.w <= ROOM.w; x += 1) spots.push({ x, y, dist: Math.hypot(x + f.w / 2 - cx, y + f.d / 2 - cy) });
+  for (let y = 0; y + f.d <= M.d; y += 1) for (let x = 0; x + f.w <= M.w; x += 1) spots.push({ x, y, dist: Math.hypot(x + f.w / 2 - cx, y + f.d / 2 - cy) });
   spots.sort((a, b) => a.dist - b.dist || a.y - b.y || a.x - b.x);
   for (const s of spots) {
     const item = { uid, id, x: s.x, y: s.y, rot, tono };
@@ -124,7 +149,7 @@ export function findFreeSpot(room, id, { rot = 0, tono = 0, near = null } = {}) 
 /** Añade algo del catálogo en el primer sitio libre. Devuelve `{ room, item }` o `{ error }`. */
 export function addItem(room, id, opts = {}) {
   if (!catalogItem(id)) return { error: 'desconocido' };
-  if (room.items.length >= ROOM.maxItems) return { error: 'lleno' };
+  if (room.items.length >= medidas(room).maxItems) return { error: 'lleno' };
   const spot = findFreeSpot(room, id, opts);
   if (!spot) return { error: 'sitio' };
   const item = { ...spot, uid: nextUid(room), ...(opts.acabado ? { acabado: opts.acabado } : null) };
@@ -197,7 +222,9 @@ export function setFloor(room, suelo) {
 export function validateRoom(data) {
   if (!data || typeof data !== 'object' || data.v !== ROOM_VERSION) return null;
   if (!PAREDES.some((p) => p.id === data.pared) || !SUELOS.some((s) => s.id === data.suelo)) return null;
-  if (!Array.isArray(data.items) || data.items.length > ROOM.maxItems) return null;
+  // 1.197 · Con obras, `tam` (10, 11 o 12): el servidor comprueba que las tienes hechas
+  if (data.tam !== undefined && ladoDe(data) !== data.tam) return null;
+  if (!Array.isArray(data.items) || data.items.length > medidas(data).maxItems) return null;
   const seen = new Set();
   const clean = [];
   for (const raw of data.items) {
@@ -210,7 +237,7 @@ export function validateRoom(data) {
   }
   // Se colocan por capas (primero lo que sostiene, luego lo de encima) y cada uno se comprueba con los anteriores
   clean.sort((a, b) => ORDER[capaOf(a)] - ORDER[capaOf(b)] || a.uid - b.uid);
-  let room = createRoom({ pared: data.pared, suelo: data.suelo });
+  let room = createRoom({ pared: data.pared, suelo: data.suelo, ...(data.tam !== undefined ? { tam: data.tam } : null) });
   for (const item of clean) {
     if (!check(room, item).ok) return null;
     room = { ...room, items: [...room.items, item] };
@@ -229,7 +256,7 @@ export function importRoom(text) {
 }
 
 /** Texto para cada motivo de rechazo (en la interfaz y en el lector de pantalla). */
-export function reasonText(reason, con = null) {
+export function reasonText(reason, con = null, room = null) {
   const name = con ? catalogItem(con)?.nombre.toLowerCase() : null;
   switch (reason) {
     case 'fuera':
@@ -241,7 +268,7 @@ export function reasonText(reason, con = null) {
     case 'encima':
       return 'Primero quita lo que tiene encima.';
     case 'lleno':
-      return `Tu piso ya tiene ${ROOM.maxItems} cosas: guarda alguna antes.`;
+      return `Tu piso ya tiene ${medidas(room).maxItems} cosas: guarda alguna antes.`;
     case 'sitio':
       return 'No queda sitio libre para eso.';
     case 'gira':

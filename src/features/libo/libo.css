@@ -1274,3 +1274,224 @@
 .libo-senal__camino b {
   color: var(--port-ink, #302a24);
 }
+
+/* 1.202 · El aviso de una miniatura nueva, según su rareza (AvisoLogro.jsx; la maqueta de Francisco del 4-12-2026). Solo
+   tokens del Design System. De menos a más: pieza, nueva, especial, acabada y única. */
+.libo-bocadillo[data-logro] {
+  width: min(310px, calc(100vw - 24px));
+}
+.libo-bocadillo[data-logro='unica'] {
+  width: min(336px, calc(100vw - 24px));
+  border: 3px solid var(--tono-oro);
+  box-shadow:
+    0 0 0 2px var(--tono-luz),
+    0 0 0 4px var(--bg-wood-dark),
+    4px 6px 0 2px rgb(48 37 31 / 0.3);
+  background: radial-gradient(ellipse at 50% 18%, var(--port-surface-raised), var(--port-surface) 70%);
+}
+.libo-logro {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: -2px 0 8px;
+  text-align: center;
+}
+.libo-logro__cinta {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 8px;
+  padding: 4px 16px 5px;
+  background: var(--accent-coffee);
+  color: var(--ink-on-accent);
+  font: 13px/1.2 var(--font-ui-display);
+  letter-spacing: 0.02em;
+  box-shadow: var(--shadow-hard-sm);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%, 7px 50%);
+}
+.libo-logro[data-nivel='nueva'] .libo-logro__cinta {
+  background: var(--accent-forest);
+}
+.libo-logro[data-nivel='especial'] .libo-logro__cinta {
+  background: var(--tono-azul);
+}
+.libo-logro[data-nivel='acabada'] .libo-logro__cinta {
+  background: var(--accent-amber);
+  color: var(--ink-primary);
+}
+.libo-logro[data-nivel='unica'] .libo-logro__cinta {
+  margin-top: -4px;
+  padding: 6px 26px 7px;
+  background: var(--accent-terracotta);
+  font-size: 16px;
+  box-shadow:
+    0 -2px 0 var(--tono-luz),
+    var(--shadow-hard-sm);
+}
+.libo-logro__titulo {
+  margin: 0 0 10px;
+  color: var(--tono-oro);
+  font: 17px/1.2 var(--font-ui-display);
+}
+.libo-logro__vitrina {
+  position: relative;
+  margin-top: 6px;
+  display: grid;
+  place-items: center;
+  width: calc(var(--lado) + 24px);
+  height: calc(var(--lado) + 18px);
+  border: 4px solid var(--accent-coffee);
+  border-top-width: 6px;
+  border-radius: var(--port-radius-control);
+  background:
+    linear-gradient(180deg, var(--tono-luz) 0 3px, transparent 3px),
+    radial-gradient(ellipse at 50% 30%, var(--port-surface-raised), var(--tono-oro-claro) 75%);
+  box-shadow:
+    inset 0 0 0 2px var(--bg-wood-dark),
+    var(--shadow-hard-sm);
+}
+.libo-logro[data-nivel='unica'] .libo-logro__vitrina {
+  border-color: var(--bg-wood-dark);
+  background:
+    linear-gradient(180deg, var(--tono-luz) 0 4px, transparent 4px),
+    radial-gradient(ellipse at 50% 35%, var(--port-surface-raised), var(--tono-luz) 45%, var(--tono-oro-claro) 80%);
+  box-shadow:
+    inset 0 0 0 2px var(--tono-oro),
+    0 0 0 2px var(--tono-luz),
+    var(--shadow-hard-md);
+}
+.libo-logro__vitrina img {
+  width: var(--lado);
+  height: var(--lado);
+  image-rendering: pixelated;
+  animation: libo-logro-sale 380ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.libo-logro__hueco {
+  width: calc(var(--lado) * 0.5);
+  height: calc(var(--lado) * 0.5);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--tono-luz), transparent 70%);
+}
+@keyframes libo-logro-sale {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}
+.libo-logro__etiqueta {
+  position: absolute;
+  top: -10px;
+  right: -14px;
+  padding: 2px 7px 3px;
+  border: 2px solid var(--line-ui);
+  background: var(--port-surface-raised);
+  color: var(--ink-primary);
+  font: 11px/1.2 var(--font-ui-display);
+  transform: rotate(6deg);
+  box-shadow: var(--shadow-hard-sm);
+}
+.libo-logro[data-nivel='especial'] .libo-logro__etiqueta {
+  background: var(--tono-azul-claro);
+}
+.libo-logro[data-nivel='acabada'] .libo-logro__etiqueta {
+  background: var(--tono-oro-claro);
+}
+.libo-logro[data-nivel='unica'] .libo-logro__etiqueta {
+  top: -12px;
+  right: -20px;
+  padding: 3px 9px 4px;
+  background: var(--accent-terracotta);
+  color: var(--ink-on-accent);
+  font-size: 13px;
+}
+.libo-logro__placa {
+  margin: -3px 0 0;
+  padding: 3px 12px 4px;
+  border: 2px solid var(--tono-oro);
+  background: var(--tono-oro-claro);
+  color: var(--ink-primary);
+  font: 13px/1.25 var(--font-ui-body);
+  font-weight: 700;
+  box-shadow: var(--shadow-hard-sm);
+}
+.libo-logro[data-nivel='unica'] .libo-logro__placa {
+  font-size: 14px;
+  background: linear-gradient(180deg, var(--tono-luz), var(--tono-oro-claro));
+}
+/* Los brillos: crucecitas de píxel alrededor de la pieza */
+.libo-logro__brillo {
+  --s: 4px;
+  position: absolute;
+  width: calc(var(--s) * 3);
+  height: calc(var(--s) * 3);
+  left: var(--bx);
+  top: var(--by);
+  background:
+    linear-gradient(var(--tono-luz), var(--tono-luz)) center / var(--s) 100% no-repeat,
+    linear-gradient(var(--tono-luz), var(--tono-luz)) center / 100% var(--s) no-repeat;
+  filter: drop-shadow(0 0 2px var(--port-surface-raised));
+  pointer-events: none;
+}
+.libo-logro[data-nivel='nueva'] .libo-logro__brillo {
+  --s: 3px;
+}
+.libo-logro[data-nivel='especial'] .libo-logro__brillo,
+.libo-logro[data-nivel='acabada'] .libo-logro__brillo,
+.libo-logro[data-nivel='unica'] .libo-logro__brillo {
+  animation: libo-logro-titila 1.4s steps(2) infinite;
+  animation-delay: calc(var(--k) * -230ms);
+}
+@keyframes libo-logro-titila {
+  50% {
+    opacity: 0.2;
+    transform: scale(0.6);
+  }
+}
+/* El confeti: cuadraditos que caen una vez desde arriba del aviso y se quedan quietos */
+.libo-logro__confeti {
+  position: absolute;
+  inset: -14px -8px 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.libo-logro__confeti i {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: 5px;
+  height: 5px;
+  background: var(--accent-amber);
+  opacity: 0;
+  animation: libo-logro-confeti 1.6s cubic-bezier(0.3, 0.6, 0.5, 1) forwards;
+  animation-delay: calc(var(--d) * 70ms);
+}
+.libo-logro__confeti i[data-c='1'] {
+  background: var(--accent-terracotta);
+}
+.libo-logro__confeti i[data-c='2'] {
+  background: var(--accent-forest);
+}
+.libo-logro__confeti i[data-c='3'] {
+  background: var(--tono-azul);
+}
+@keyframes libo-logro-confeti {
+  0% {
+    opacity: 1;
+    transform: translate(0, -6px) rotate(0);
+  }
+  100% {
+    opacity: 0.85;
+    transform: translate(calc(var(--g) * 6px), calc(60px + var(--d) * 14px)) rotate(calc(var(--g) * 70deg));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .libo-logro__vitrina img,
+  .libo-logro__brillo {
+    animation: none !important;
+  }
+  .libo-logro__confeti i {
+    animation: none;
+    opacity: 0.85;
+    transform: translate(calc(var(--g) * 6px), calc(20px + var(--d) * 10px));
+  }
+}

@@ -109,7 +109,7 @@ export const ORIGEN_TEXTO = {
   serie: 'De serie: para todos',
   misiones: 'Se gana con las misiones del día',
   casino: 'Se cambia por fichas en la caja del casino',
-  estiba: 'Se cambia por sellos en la pared de la Lonja',
+  estiba: 'Era de la pared de la Lonja, cerrada por ahora',
   ruleta: 'Puede tocar en la ruleta del casino',
   chisteras: 'Se cambia por sellos de las chisteras del casino',
   tienda: 'De la planta: se compra con Libocoins',

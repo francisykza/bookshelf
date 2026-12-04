@@ -1,6 +1,7 @@
 // 1.86 · El tablón de la Lonja, con Supabase simulado: «Se busca» sin texto libre, ofrecer lo que buscan, marcar lo que falta, recoger
 // la placa de un taller y el aviso en los puestos. Las reglas de verdad, en src/features/edificio/__tests__/talleres.rls.test.js.
 import { expect, test } from '@playwright/test';
+import { LONJA_ABIERTA } from '../src/features/edificio/hotel/lonjaCerrada';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { TALLERES } from '../src/features/edificio/talleres';
@@ -66,6 +67,9 @@ async function entrar(page) {
   await expect(lonja.getByRole('button', { name: /^El tablón/ })).toBeVisible();
   return { mock, lonja };
 }
+
+// 1.198 · La Lonja, cerrada por ahora (lonjaCerrada.js): estas pruebas se quedan para cuando se rescate
+test.skip(!LONJA_ABIERTA, 'La Lonja, cerrada por ahora');
 
 test('los puestos dicen qué te interesa', async ({ page }, info) => {
   const { lonja } = await entrar(page);

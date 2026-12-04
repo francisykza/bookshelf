@@ -81,6 +81,21 @@ const ORO = [204, 170, 90];
 const PLATA = [180, 184, 190];
 const COBRE = [184, 120, 80];
 const CRISTAL = [200, 214, 222];
+// 1.195 · Las lacas del pabellón de la casa de baños
+const LACA_ROJA = [150, 40, 36];
+const LACA_NEGRA = [40, 34, 38];
+const LACA_MADERA = [104, 64, 42];
+// 1.196 · Los metales de la urna del duelo y de la cúpula de la arena
+const URNA_HIERRO = [52, 50, 56];
+const URNA_BRONCE = [112, 78, 50];
+const URNA_PELTRE = [124, 126, 132];
+const CUPULA_ACERO = [150, 160, 170];
+const CUPULA_LATON = [196, 160, 80];
+const CUPULA_PIZARRA = [70, 84, 96];
+// 1.199 · La peana de «Libo en la bruma»: piedra negra, filo de latón y anillos de luz
+const PEANA_PIEDRA = [40, 38, 48];
+const PEANA_LATON = [214, 170, 72];
+const PEANA_BRUMA = [120, 196, 255];
 
 export const CATALOG = [
   { id: 'sillon', nombre: 'Sillón', cat: 'asientos', capa: 'suelo', w: 2, d: 2, tonos: [SALVIA, TERRACOTA, MOSTAZA, AZUL, ROSA] },
@@ -213,6 +228,40 @@ export const CATALOG = [
   { id: 'bar-sotano-miniatura-cuatro', rareza: 'especial', serie: 'bar', miniatura: 4, nombre: 'Bar del sótano, 4 de 6', cat: 'detalles', capa: 'encima', w: 1, d: 1, luz: [0.5, 0.5, 0.45], tonos: [GRANATE, AZUL, MUSGO], guino: 'Se monta con las Plumas de las misiones del día, después de la torre del dragón' },
   { id: 'bar-sotano-miniatura-cinco', rareza: 'especial', serie: 'bar', miniatura: 5, nombre: 'Bar del sótano, 5 de 6', cat: 'detalles', capa: 'encima', w: 1, d: 1, luz: [0.5, 0.5, 0.45], tonos: [GRANATE, AZUL, MUSGO], guino: 'Se monta con las Plumas de las misiones del día, después de la torre del dragón' },
   { id: 'bar-sotano-miniatura', rareza: 'especial', serie: 'bar', miniatura: 6, nombre: 'Bar del sótano', cat: 'detalles', capa: 'encima', w: 1, d: 1, luz: [0.5, 0.5, 0.45], tonos: [GRANATE, AZUL, MUSGO], guino: 'Se monta con las Plumas de las misiones del día, después de la torre del dragón' },
+  // 1.195 · La casa de baños de los farolillos, dentro de su pabellón (miniaturaBanos.js y pabellonBanos.js): la colección especial.
+  // Cada fase es el pabellón con la casa en esa fase, de suelo y 2 × 2; se elige en el selector y cada pieza cuesta 150 Plumas.
+  { id: 'casa-banos-miniatura-uno', rareza: 'especial', serie: 'banos', miniatura: 1, nombre: 'Casa de baños en su pabellón, 1 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.7], tonos: [LACA_ROJA, LACA_NEGRA, LACA_MADERA], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene en su pabellón con luces' },
+  { id: 'casa-banos-miniatura-dos', rareza: 'especial', serie: 'banos', miniatura: 2, nombre: 'Casa de baños en su pabellón, 2 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.7], tonos: [LACA_ROJA, LACA_NEGRA, LACA_MADERA], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene en su pabellón con luces' },
+  { id: 'casa-banos-miniatura-tres', rareza: 'especial', serie: 'banos', miniatura: 3, nombre: 'Casa de baños en su pabellón, 3 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.7], tonos: [LACA_ROJA, LACA_NEGRA, LACA_MADERA], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene en su pabellón con luces' },
+  { id: 'casa-banos-miniatura-cuatro', rareza: 'especial', serie: 'banos', miniatura: 4, nombre: 'Casa de baños en su pabellón, 4 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.7], tonos: [LACA_ROJA, LACA_NEGRA, LACA_MADERA], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene en su pabellón con luces' },
+  { id: 'casa-banos-miniatura-cinco', rareza: 'especial', serie: 'banos', miniatura: 5, nombre: 'Casa de baños en su pabellón, 5 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.7], tonos: [LACA_ROJA, LACA_NEGRA, LACA_MADERA], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene en su pabellón con luces' },
+  { id: 'casa-banos-miniatura', rareza: 'especial', serie: 'banos', miniatura: 6, nombre: 'Casa de baños en su pabellón', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.7], tonos: [LACA_ROJA, LACA_NEGRA, LACA_MADERA], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene en su pabellón con luces' },
+  // 1.196 · Dos especiales más, como la casa de baños (Francisco, 3-12-2026, las cuatro recomendadas y «Sí, adelante»): el duelo en la
+  // bruma en su urna de hierro (miniaturaBruma.js) y la arena de la laguna en su cúpula de paneles (miniaturaArena.js). 150 Plumas
+  // por pieza; cada fase es el expositor con la miniatura en esa fase, de suelo y 2 × 2
+  { id: 'duelo-bruma-miniatura-uno', rareza: 'especial', serie: 'bruma', miniatura: 1, nombre: 'Duelo en la bruma en su urna, 1 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.9], tonos: [URNA_HIERRO, URNA_BRONCE, URNA_PELTRE], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene en su urna de hierro' },
+  { id: 'duelo-bruma-miniatura-dos', rareza: 'especial', serie: 'bruma', miniatura: 2, nombre: 'Duelo en la bruma en su urna, 2 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.9], tonos: [URNA_HIERRO, URNA_BRONCE, URNA_PELTRE], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene en su urna de hierro' },
+  { id: 'duelo-bruma-miniatura-tres', rareza: 'especial', serie: 'bruma', miniatura: 3, nombre: 'Duelo en la bruma en su urna, 3 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.9], tonos: [URNA_HIERRO, URNA_BRONCE, URNA_PELTRE], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene en su urna de hierro' },
+  { id: 'duelo-bruma-miniatura-cuatro', rareza: 'especial', serie: 'bruma', miniatura: 4, nombre: 'Duelo en la bruma en su urna, 4 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.9], tonos: [URNA_HIERRO, URNA_BRONCE, URNA_PELTRE], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene en su urna de hierro' },
+  { id: 'duelo-bruma-miniatura-cinco', rareza: 'especial', serie: 'bruma', miniatura: 5, nombre: 'Duelo en la bruma en su urna, 5 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.9], tonos: [URNA_HIERRO, URNA_BRONCE, URNA_PELTRE], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene en su urna de hierro' },
+  { id: 'duelo-bruma-miniatura', rareza: 'especial', serie: 'bruma', miniatura: 6, nombre: 'Duelo en la bruma en su urna', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.9], tonos: [URNA_HIERRO, URNA_BRONCE, URNA_PELTRE], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene en su urna de hierro' },
+  { id: 'arena-laguna-miniatura-uno', rareza: 'especial', serie: 'arena', miniatura: 1, nombre: 'Arena de la laguna en su cúpula, 1 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.3], tonos: [CUPULA_ACERO, CUPULA_LATON, CUPULA_PIZARRA], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene en su cúpula de paneles' },
+  { id: 'arena-laguna-miniatura-dos', rareza: 'especial', serie: 'arena', miniatura: 2, nombre: 'Arena de la laguna en su cúpula, 2 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.3], tonos: [CUPULA_ACERO, CUPULA_LATON, CUPULA_PIZARRA], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene en su cúpula de paneles' },
+  { id: 'arena-laguna-miniatura-tres', rareza: 'especial', serie: 'arena', miniatura: 3, nombre: 'Arena de la laguna en su cúpula, 3 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.3], tonos: [CUPULA_ACERO, CUPULA_LATON, CUPULA_PIZARRA], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene en su cúpula de paneles' },
+  { id: 'arena-laguna-miniatura-cuatro', rareza: 'especial', serie: 'arena', miniatura: 4, nombre: 'Arena de la laguna en su cúpula, 4 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.3], tonos: [CUPULA_ACERO, CUPULA_LATON, CUPULA_PIZARRA], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene en su cúpula de paneles' },
+  { id: 'arena-laguna-miniatura-cinco', rareza: 'especial', serie: 'arena', miniatura: 5, nombre: 'Arena de la laguna en su cúpula, 5 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.3], tonos: [CUPULA_ACERO, CUPULA_LATON, CUPULA_PIZARRA], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene en su cúpula de paneles' },
+  { id: 'arena-laguna-miniatura', rareza: 'especial', serie: 'arena', miniatura: 6, nombre: 'Arena de la laguna en su cúpula', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.3], tonos: [CUPULA_ACERO, CUPULA_LATON, CUPULA_PIZARRA], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene en su cúpula de paneles' },
+  // 1.199 · «Libo en la bruma», la estatua de coleccionista (miniaturaLibo.js; Francisco, 4-12-2026, al ver el libro nuevo: «Sí me
+  // convence»). Como las otras especiales: 150 Plumas por pieza; cada fase es la peana con la estatua en esa fase, de suelo y 2 × 2
+  { id: 'libo-bruma-miniatura-uno', rareza: 'especial', serie: 'libo', miniatura: 1, nombre: 'Libo en la bruma sobre su peana, 1 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.5], tonos: [PEANA_PIEDRA, PEANA_LATON, PEANA_BRUMA], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene sobre su peana de luz' },
+  { id: 'libo-bruma-miniatura-dos', rareza: 'especial', serie: 'libo', miniatura: 2, nombre: 'Libo en la bruma sobre su peana, 2 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.5], tonos: [PEANA_PIEDRA, PEANA_LATON, PEANA_BRUMA], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene sobre su peana de luz' },
+  { id: 'libo-bruma-miniatura-tres', rareza: 'especial', serie: 'libo', miniatura: 3, nombre: 'Libo en la bruma sobre su peana, 3 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.5], tonos: [PEANA_PIEDRA, PEANA_LATON, PEANA_BRUMA], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene sobre su peana de luz' },
+  { id: 'libo-bruma-miniatura-cuatro', rareza: 'especial', serie: 'libo', miniatura: 4, nombre: 'Libo en la bruma sobre su peana, 4 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.5], tonos: [PEANA_PIEDRA, PEANA_LATON, PEANA_BRUMA], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene sobre su peana de luz' },
+  { id: 'libo-bruma-miniatura-cinco', rareza: 'especial', serie: 'libo', miniatura: 5, nombre: 'Libo en la bruma sobre su peana, 5 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.5], tonos: [PEANA_PIEDRA, PEANA_LATON, PEANA_BRUMA], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene sobre su peana de luz' },
+  { id: 'libo-bruma-miniatura', rareza: 'especial', serie: 'libo', miniatura: 6, nombre: 'Libo en la bruma sobre su peana', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.5], tonos: [PEANA_PIEDRA, PEANA_LATON, PEANA_BRUMA], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene sobre su peana de luz' },
+  // ── 1.201 · La primera miniatura única (miniaturaMaestro.js; Francisco, 4-12-2026): no se monta con Plumas ni se elige, se gana
+  // con la segunda obra de tu piso (OBRAS en room.js; piso_obra en 20270116120000_maestro_y_alumno.sql). Entera, sobre su peana
+  { id: 'maestro-miniatura', rareza: 'especial', nombre: 'El maestro y el alumno', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.5], tonos: [PEANA_PIEDRA], guino: 'Miniatura única: no se monta con Plumas, se gana con la segunda obra de tu piso. Don Celestino y Libo, sacando bíceps sobre su peana de piedra' },
   // ── 1.172 · Las vitrinas de las miniaturas (vitrinaMiniaturas.js): enseñan solas todas tus miniaturas. La de cristal llega gratis con tu
   //    primera pieza (especial); el aparador y la torre se compran en el almacén ──
   { id: 'vitrina-miniaturas', rareza: 'especial', nombre: 'Vitrina de miniaturas', cat: 'mesas', capa: 'suelo', w: 2, d: 1, tonos: [NOGAL, MADERA, CREMA], guino: 'Llega con tu primera miniatura y las enseña todas' },

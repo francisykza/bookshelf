@@ -2,6 +2,7 @@
 // y la pared de premios está siempre a la vista. Capturas en qa-report/screenshots-community/<proyecto>/v186-estiba-*.png. Las
 // reglas de verdad, en src/features/edificio/__tests__/estiba.rls.test.js.
 import { expect, test } from '@playwright/test';
+import { LONJA_ABIERTA } from '../src/features/edificio/hotel/lonjaCerrada';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createMockSupabase } from './mockSupabase';
@@ -113,6 +114,9 @@ async function puntoDe(lienzo, x, y) {
   const k = r.width / 216;
   return [r.x + (12 + x * 24 + 12) * k, r.y + (52 + y * 24 + 12) * k];
 }
+
+// 1.198 · La Lonja, cerrada por ahora (lonjaCerrada.js): estas pruebas se quedan para cuando se rescate
+test.skip(!LONJA_ABIERTA, 'La Lonja, cerrada por ahora');
 
 test('se ve qué hacer y qué se gana, y la pared no está plegada', async ({ page }, info) => {
   const { lonja } = await entrar(page);

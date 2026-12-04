@@ -26,6 +26,8 @@ const SUPABASE_STUB = `
  * se prueba en edificio/__tests__/reforma.rls.test.js.
  */
 export const REFORMA_MUEBLES = '20261123120000_muebles_reforma.sql';
+/** 1.198 · La Lonja, cerrada por ahora: sus pruebas (para cuando se rescate) cargan todo menos esta migración. */
+export const LONJA_CERRADA = '20270113120000_lonja_cerrada.sql';
 
 export async function createDatabase(upTo = Infinity, { sin = [] } = {}) {
   const db = new PGlite();

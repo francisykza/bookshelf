@@ -2,7 +2,7 @@
 // cada cual los coloca donde quiere: se mueven, se giran y cambian de color como cualquier mueble; lo único que no se puede es
 // guardarlos, y delante de ellos tiene que quedar paso. Las reglas viajan con la habitación (`room.guard`, que `room.js` consulta
 // si existe), así que el decorador no necesita saber qué es esencial para respetarlo. Puro, sin dibujo ni almacenamiento.
-import { ROOM, check, createRoom, findFreeSpot, footprint, itemsOn, rectOf } from '../edificio/room';
+import { check, createRoom, medidas, findFreeSpot, footprint, itemsOn, rectOf } from '../edificio/room';
 import { catalogItem } from '../edificio/catalog';
 
 /** `depth`: las celdas libres que necesita delante, según hacia dónde mire. `exempt`: lo que sí puede estar ahí. */
@@ -55,7 +55,8 @@ export function isEssential(room, item) {
 }
 
 /** Lo que debe quedar libre delante, en celdas: hacia +y sin girar y, con cada giro, un cuarto de vuelta. */
-export function zoneOf(item, depth) {
+export function zoneOf(item, depth, room = null) {
+  const ROOM = medidas(room);
   if (item.pared === 'fondo') return { x0: item.a, y0: 0, x1: item.a + catalogItem(item.id).w, y1: depth };
   if (item.pared === 'izq') return { x0: 0, y0: item.a, x1: depth, y1: item.a + catalogItem(item.id).w };
   if (item.pared === 'der') return { x0: ROOM.w - depth, y0: item.a, x1: ROOM.w, y1: item.a + catalogItem(item.id).w };
@@ -68,7 +69,7 @@ export function zoneOf(item, depth) {
 }
 
 const overlap = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
-const inRoom = (z) => z.x0 >= 0 && z.y0 >= 0 && z.x1 <= ROOM.w && z.y1 <= ROOM.d;
+const inRoom = (z, room) => z.x0 >= 0 && z.y0 >= 0 && z.x1 <= medidas(room).w && z.y1 <= medidas(room).d;
 const isFloor = (item) => catalogItem(item.id)?.capa === 'suelo';
 
 export const guard = {
@@ -96,14 +97,14 @@ export const guard = {
       for (const spec of Object.values(SPECS)) {
         if (!spec.depth || spec.exempt?.includes(item.id)) continue;
         const owner = essentialOf({ ...room, items: others }, spec);
-        if (owner && overlap(rectOf(item), zoneOf(owner, spec.depth))) return { ok: false, reason: 'zona', con: owner.id };
+        if (owner && overlap(rectOf(item), zoneOf(owner, spec.depth, room))) return { ok: false, reason: 'zona', con: owner.id };
       }
     }
     // …y un esencial necesita paso allí donde se ponga
     const spec = specOf(item.id);
     if (spec?.depth && isEssential({ ...room, items: item.uid > 0 ? [...others, item] : others }, item)) {
-      const zone = zoneOf(item, spec.depth);
-      if (!inRoom(zone)) return { ok: false, reason: 'zona', con: item.id };
+      const zone = zoneOf(item, spec.depth, room);
+      if (!inRoom(zone, room)) return { ok: false, reason: 'zona', con: item.id };
       const hit = others.find((o) => isFloor(o) && !spec.exempt?.includes(o.id) && overlap(rectOf(o), zone));
       if (hit) return { ok: false, reason: 'zona', con: item.id };
     }
@@ -148,7 +149,7 @@ export function repairRoom(source, layout, storedBefore = []) {
   }
 
   // Se monta de nuevo: primero los esenciales y después todo lo demás, comprobando cada cosa
-  let room = { ...createRoom({ pared: source.pared, suelo: source.suelo }), guard };
+  let room = { ...createRoom({ pared: source.pared, suelo: source.suelo, ...(source.tam !== undefined ? { tam: source.tam } : null) }), guard };
   const put = (item) => (room = { ...room, items: [...room.items, item] });
   const taken = new Set();
   for (const key of ['estanteria', 'mesa', 'escritorio', 'puerta']) {
@@ -180,7 +181,7 @@ export function repairRoom(source, layout, storedBefore = []) {
 
   const stored = [];
   const place = (item) => {
-    if (room.items.length >= ROOM.maxItems) return false;
+    if (room.items.length >= medidas(room).maxItems) return false;
     if (check(room, item).ok) {
       put(item);
       return true;

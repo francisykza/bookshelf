@@ -26,7 +26,7 @@ const copias = (u) =>
 const piso = (u) => db.query('select layout from pisos where user_id = $1', [u]).then((r) => r.rows[0].layout);
 // Para no esperar días: lo hecho se borra y las Plumas o la fase se ponen a mano (como superusuario)
 const olvidar = (u) => db.query('delete from piso_diarias where user_id = $1', [u]);
-const poner = (u, plumas, fase) => db.query('update piso_cuentas set plumas = $2, miniatura = $3 where user_id = $1', [u, plumas, fase]);
+const poner = (u, plumas, fase) => db.query("update piso_cuentas set plumas = $2, miniatura = $3::integer, series = jsonb_build_object('libreria', greatest(0, least(6, $3::integer)), 'victoriana', greatest(0, least(6, $3::integer - 6)), 'barco', greatest(0, least(6, $3::integer - 12)), 'dragon', greatest(0, least(6, $3::integer - 18)), 'bar', greatest(0, least(6, $3::integer - 24))), elegida = null where user_id = $1", [u, plumas, fase]);
 const tener = async (u, fase) => {
   await db.query("update piso_inventario set copias = 0 where user_id = $1 and mueble like 'libreria-miniatura%'", [u]);
   await db.query('insert into piso_inventario (user_id, mueble, copias) values ($1, $2, 1) on conflict (user_id, mueble) do update set copias = 1', [u, idMiniatura(fase)]);

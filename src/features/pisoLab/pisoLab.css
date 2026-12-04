@@ -682,3 +682,305 @@
 .ep-3d .plab-canvas {
   cursor: inherit;
 }
+
+/* 1.203 · La barra de tu habitación como la maqueta de Francisco (4-12-2026, «me gustaría que los menus de la pagina principal
+   en tu habitación se vean asi»; al ver la primera versión, «se parece a la imagen pero sigue sin ser igual aun», y la segunda,
+   «está mas cerca pero todavía no está con el estilo limpio de la referencia»). Un marco de madera rojiza con veta suave y un
+   remache en cada esquina; dentro, un canal más oscuro. «Registrar lectura», un libro de tapa verde oscura (lomo estrecho,
+   costura punteada casi del mismo verde, un canto de páginas fino al pie con lo que llevas leído y la cinta del marcapáginas
+   arriba y abajo), en letra de palo; Estantería, Decorar y Menú, baldosas de pergamino claro con un brillo arriba a la izquierda,
+   su dibujo de píxel a color y su nombre. Pocas líneas y poco contraste entre ellas: lo limpio de la referencia. Solo tokens del
+   Design System (madera y papel siguen al tema de noche). Las baldosas, algo más anchas que en la maqueta (56 px y no ~41) para
+   que sus nombres no bajen de 12 px, la letra mínima. */
+.plab-controls {
+  --barra-linea: var(--bg-wood-dark);
+  --barra-madera: color-mix(in srgb, color-mix(in srgb, var(--accent-coffee) 68%, var(--accent-terracotta)) 80%, var(--bg-wood-dark));
+  --barra-fondo: color-mix(in srgb, var(--barra-madera) 52%, var(--bg-wood-dark));
+  --veta: color-mix(in srgb, var(--bg-wood-dark) 16%, transparent);
+  grid-template-columns: minmax(0, 1fr) repeat(var(--tools, 3), 56px);
+  gap: 4px;
+  margin: 0 3px calc(3px + env(safe-area-inset-bottom));
+  padding: 6px 5px 7px;
+  border: 6px solid transparent;
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(var(--barra-fondo), var(--barra-fondo)) padding-box,
+    repeating-linear-gradient(180deg, transparent 0 2px, var(--veta) 2px 3px, transparent 3px 7px) border-box,
+    linear-gradient(180deg, color-mix(in srgb, var(--barra-madera) 88%, var(--tono-luz)), var(--barra-madera) 30%) border-box;
+  box-shadow:
+    0 0 0 2px var(--barra-linea),
+    inset 0 0 0 2px color-mix(in srgb, var(--barra-linea) 70%, var(--barra-fondo)),
+    inset 0 4px 0 color-mix(in srgb, var(--bg-wood-dark) 35%, transparent);
+}
+/* Los cuatro remaches, pequeños, en las esquinas del marco */
+.plab-controls::before {
+  --remache: color-mix(in srgb, var(--accent-amber) 70%, var(--tono-luz)) 0 0.9px, color-mix(in srgb, var(--accent-amber) 70%, var(--barra-madera)) 0.9px 1.6px, transparent 2px;
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 5px 5px, var(--remache)),
+    radial-gradient(circle at calc(100% - 5px) 5px, var(--remache)),
+    radial-gradient(circle at 5px calc(100% - 5px), var(--remache)),
+    radial-gradient(circle at calc(100% - 5px) calc(100% - 5px), var(--remache));
+  pointer-events: none;
+}
+.plab-controls[data-primary='no'] {
+  grid-template-columns: repeat(var(--tools, 2), 56px);
+}
+.plab-controls > .plab-note {
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--port-surface-raised);
+  color: var(--ink-secondary);
+}
+/* El libro: tapa verde oscura de piel con grano, un lomo estrecho a la izquierda y una cantonera dorada arriba a la derecha.
+   Al pie, el canto de las páginas: se dora con lo que llevas leído y la cinta del marcapáginas cuelga justo donde vas
+   (Francisco, 4-12-2026: «Dale un poco más de vida y diseño al registrar lectura, y que la barra de progreso salga más
+   atractiva»). Al abrirse la habitación el dorado avanza hasta tu página y la cinta con él; después, un brillo pasa por el
+   canto de vez en cuando y la cinta se mece. Con movimiento reducido, todo quieto. */
+.plab-primary {
+  --tapa: color-mix(in srgb, var(--accent-forest) 76%, var(--bg-wood-dark));
+  --tapa-oscura: color-mix(in srgb, var(--tapa) 80%, var(--bg-wood-dark));
+  --tapa-clara: color-mix(in srgb, var(--accent-forest) 86%, var(--ink-on-accent));
+  --cinta: color-mix(in srgb, var(--accent-amber) 86%, var(--accent-coffee));
+  --oro: var(--accent-amber);
+  --oro-claro: color-mix(in srgb, var(--accent-amber) 55%, var(--tono-luz));
+  --relieve: 0 1px 0 color-mix(in srgb, var(--bg-wood-dark) 60%, transparent);
+  position: relative;
+  min-height: 52px;
+  padding: 3px 8px 16px 30px;
+  border: 2px solid var(--barra-linea);
+  border-radius: 4px 5px 5px 4px;
+  background:
+    linear-gradient(90deg, var(--tapa-oscura) 0 5px, color-mix(in srgb, var(--tapa-oscura) 65%, var(--barra-linea)) 5px 6px, transparent 6px),
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--tapa-clara) 20%, transparent) 0 0.6px, transparent 1px) 0 0 / 4px 3px,
+    linear-gradient(180deg, color-mix(in srgb, var(--tapa) 88%, var(--tapa-clara)), var(--tapa) 45%, var(--tapa-oscura));
+  color: var(--ink-on-accent);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--barra-linea) 60%, transparent);
+}
+.plab-primary:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+/* La costura de la tapa: punteada y casi del mismo verde, pegada al borde */
+.plab-primary__costura {
+  position: absolute;
+  inset: 3px 4px 16px 9px;
+  border: 1px dashed color-mix(in srgb, var(--tapa-clara) 45%, var(--tapa));
+  border-radius: 2px 3px 2px 2px;
+  pointer-events: none;
+}
+/* La cantonera de latón, en la esquina de arriba a la derecha */
+.plab-primary__cantonera {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 14px;
+  height: 14px;
+  border-top-right-radius: 5px;
+  background: linear-gradient(225deg, var(--oro-claro) 0 3px, var(--cinta) 3px 7.5px, var(--barra-linea) 7.5px 9px, transparent 9px);
+  pointer-events: none;
+}
+/* La cinta del marcapáginas: asoma un poco por arriba, junto al lomo… */
+.plab-primary::before,
+.plab-primary__marca {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  width: 10px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cinta) 70%, var(--tono-luz)) 0 2px, var(--cinta) 2px 7px, color-mix(in srgb, var(--cinta) 78%, var(--bg-wood-dark)) 7px);
+  filter: drop-shadow(1px 0 0 var(--barra-linea)) drop-shadow(-1px 0 0 var(--barra-linea)) drop-shadow(0 1px 0 var(--barra-linea));
+}
+.plab-primary::before {
+  top: -3px;
+  left: 13px;
+  height: 17px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+}
+/* …y cuelga del canto justo por la página en la que vas */
+.plab-primary .plab-primary__marca {
+  top: 2px;
+  left: clamp(0px, calc(var(--leido, 0%) - 5px), calc(100% - 10px));
+  height: 18px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%);
+  transform-origin: 50% 0;
+  animation:
+    plab-marca 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) 300ms both,
+    plab-mecer 5s ease-in-out 1.6s infinite;
+}
+.plab-primary > span:first-of-type,
+.plab-primary small {
+  position: relative;
+  max-width: 100%;
+}
+/* El título, como estampado en la piel */
+.plab-primary > span:first-of-type {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: color-mix(in srgb, var(--ink-on-accent) 84%, var(--tono-luz));
+  font: 600 14px/17px var(--port-sans);
+  letter-spacing: -0.01em;
+  text-shadow: var(--relieve);
+}
+/* El libro que lees y, a la derecha, lo que llevas en dorado */
+.plab-primary small {
+  display: flex;
+  align-self: stretch;
+  align-items: baseline;
+  gap: 6px;
+  color: color-mix(in srgb, var(--ink-on-accent) 78%, var(--tapa-clara));
+  font: 13px/16px var(--port-sans);
+  text-shadow: var(--relieve);
+}
+.plab-primary__libro {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.plab-primary__pct {
+  flex: none;
+  color: var(--oro-claro);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* El canto de las páginas: papel con sus hojas finas; lo leído, con el canto dorado */
+.plab-primary .plab-primary__paginas {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 3px;
+  height: 11px;
+  overflow: visible;
+  border: 1px solid color-mix(in srgb, var(--barra-linea) 75%, var(--tapa));
+  border-radius: 2px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--tono-oro-claro) 60%, var(--port-surface-raised)) 0 1px, transparent 1px),
+    repeating-linear-gradient(180deg, color-mix(in srgb, var(--tono-oro-claro) 88%, var(--accent-coffee)) 0 1px, color-mix(in srgb, var(--tono-oro-claro) 74%, var(--accent-coffee)) 1px 2px);
+}
+.plab-primary .plab-primary__progreso {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 1px;
+}
+.plab-primary__progreso i {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, var(--oro-claro) 0 1px, transparent 1px),
+    repeating-linear-gradient(180deg, var(--oro) 0 1px, color-mix(in srgb, var(--oro) 70%, var(--accent-coffee)) 1px 2px);
+  box-shadow: 1px 0 0 color-mix(in srgb, var(--barra-linea) 55%, transparent);
+  animation: plab-dorar 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) 300ms both;
+}
+/* El brillo que pasa por el oro */
+.plab-primary__progreso i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 0 42%, color-mix(in srgb, var(--ink-on-accent) 75%, transparent) 50%, transparent 58%) no-repeat;
+  background-size: 300% 100%;
+  background-position: 120% 0;
+  animation: plab-brillo 9s ease-in-out 1.4s infinite;
+}
+@keyframes plab-dorar {
+  from {
+    width: 0;
+  }
+}
+@keyframes plab-marca {
+  from {
+    left: 0;
+  }
+}
+@keyframes plab-mecer {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(5deg);
+  }
+  65% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes plab-brillo {
+  0% {
+    background-position: 120% 0;
+  }
+  12%,
+  100% {
+    background-position: -20% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plab-primary__progreso i,
+  .plab-primary__progreso i::after,
+  .plab-primary .plab-primary__marca {
+    animation: none;
+  }
+}
+/* Las baldosas: pergamino claro con un brillo arriba a la izquierda, su dibujo y su nombre */
+.plab-tool {
+  --baldosa: color-mix(in srgb, var(--tono-oro-claro) 80%, var(--accent-amber));
+  width: 56px;
+  min-height: 54px;
+  gap: 1px;
+  padding: 4px 0 3px;
+  border: 2px solid var(--barra-linea);
+  border-radius: 4px;
+  background: var(--baldosa);
+  color: var(--ink-primary);
+  box-shadow:
+    inset 2px 2px 0 color-mix(in srgb, var(--baldosa) 45%, var(--port-surface-raised)),
+    inset 0 -3px 0 color-mix(in srgb, var(--baldosa) 78%, var(--accent-coffee)),
+    0 2px 0 color-mix(in srgb, var(--barra-linea) 60%, transparent);
+  font: 600 12px/14px var(--port-sans);
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  transition: transform 80ms linear, box-shadow 80ms linear;
+}
+.plab-tool:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--baldosa) 78%, var(--accent-coffee));
+}
+.plab-tool[aria-expanded='true'] {
+  --baldosa: var(--tono-luz);
+}
+.plab-tool__dibujo {
+  image-rendering: pixelated;
+}
+@media (min-width: 380px) {
+  .plab-controls {
+    grid-template-columns: minmax(0, 1fr) repeat(var(--tools, 3), 56px);
+    gap: 6px;
+    margin: 0 5px calc(5px + env(safe-area-inset-bottom));
+    padding: 7px 6px 8px;
+  }
+  .plab-tool {
+    width: 56px;
+  }
+  .plab-primary > span:first-of-type {
+    font-size: 15px;
+    line-height: 18px;
+  }
+  .plab-primary small {
+    font-size: 14px;
+  }
+}
+/* La barra se monta un poco sobre el suelo de la escena (sus esquinas de arriba dejan ver la habitación, como en la maqueta) y,
+   alrededor, madera oscura en vez del papel del panel */
+.plab-room:has(> .plab-controls) {
+  background: var(--bg-wood-dark);
+}
+.plab-controls {
+  z-index: 3;
+  margin-top: -12px;
+}

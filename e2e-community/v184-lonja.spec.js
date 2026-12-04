@@ -1,6 +1,7 @@
 // 1.84 · La Lonja del Gran Hotel, con Supabase simulado: se llega desde el Directorio, pones una oferta, la retiras, cambias
 // con un puesto. El servidor de verdad se prueba en lonja.rls.test.js; aquí, lo que se ve.
 import { expect, test } from '@playwright/test';
+import { LONJA_ABIERTA } from '../src/features/edificio/hotel/lonjaCerrada';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { CATALOG } from '../src/features/edificio/catalog';
@@ -55,6 +56,9 @@ async function toLonja(page, extra = []) {
   await hotel.locator('section.alm .alm-bar').getByRole('button', { name: 'Mercadillo' }).click();
   return { lonja: hotel.getByRole('region', { name: 'La Lonja' }), mock };
 }
+
+// 1.198 · La Lonja, cerrada por ahora (lonjaCerrada.js): estas pruebas se quedan para cuando se rescate
+test.skip(!LONJA_ABIERTA, 'La Lonja, cerrada por ahora');
 
 test('pones una oferta por tickets y la retiras', async ({ page }, info) => {
   test.skip(!/chromium-(320x640|390x844|1440x900)$|webkit-390x844/.test(info.project.name), '320, 390 (Chromium y WebKit) y escritorio');

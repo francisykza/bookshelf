@@ -17,8 +17,36 @@ export const COLA = [
   { serie: 'dragon', nombre: 'torre del dragón', una: 'una torre del dragón', el: 'la torre del dragón', acabada: 'acabada' },
   { serie: 'bar', nombre: 'bar del sótano', una: 'un bar del sótano', el: 'el bar del sótano', acabada: 'acabado' },
 ];
-/** Todas las piezas de la cola (cuando las tengas, ya no llegan más). */
-export const PIEZAS_TOTALES = PIEZAS_MINIATURA * COLA.length;
+// 1.195 · La casa de baños de los farolillos, la colección especial (Francisco, 3-12-2026: «más alta y espectacular, tanto que
+// tuviese su propio expositor con luces y que sea parte de una colección especial»): viene dentro de su pabellón, que es el mueble
+// (2 × 2, de suelo), así que no va en vitrinas ni expositores (no está en `COLA`). Cada pieza, 150 Plumas.
+export const BANOS = { serie: 'banos', nombre: 'casa de baños', una: 'una casa de baños', el: 'la casa de baños', acabada: 'acabada', especial: true, expositor: 'su pabellón con luces' };
+// 1.196 · Dos especiales más, cada una en su expositor: el duelo en la bruma (su urna) y la arena de la laguna (su cúpula)
+export const BRUMA = { serie: 'bruma', nombre: 'duelo en la bruma', una: 'un duelo en la bruma', el: 'el duelo en la bruma', acabada: 'acabado', especial: true, expositor: 'su urna de cristal ahumado' };
+export const ARENA = { serie: 'arena', nombre: 'arena de la laguna', una: 'una arena de la laguna', el: 'la arena de la laguna', acabada: 'acabada', especial: true, expositor: 'su cúpula de paneles' };
+// 1.199 · La estatua de Libo en la bruma, sobre su peana de luz (miniaturaLibo.js)
+export const LIBO = { serie: 'libo', nombre: 'estatua de Libo', una: 'una estatua de Libo', el: 'la estatua de Libo', acabada: 'acabada', especial: true, expositor: 'su peana de luz' };
+/** 1.195 · Todas las miniaturas que se pueden elegir, en el orden de siempre (el que sigue el servidor si no eliges). */
+export const MINIATURAS = [...COLA, BANOS, BRUMA, ARENA, LIBO];
+/** 1.196 · Si una serie es de las especiales (traen su expositor y no van en vitrinas). */
+export const esEspecialSerie = (serie) => MINIATURAS.some((c) => c.serie === serie && c.especial);
+/** Todas las piezas que hay (cuando las tengas, ya no llegan más). */
+export const PIEZAS_TOTALES = PIEZAS_MINIATURA * MINIATURAS.length;
+/** 1.195 · Lo que cuesta cada pieza de una miniatura, en Plumas (las mismas que `piso_miniatura_precio`). */
+export const PLUMAS_DE = Object.freeze({ libreria: 90, victoriana: 90, barco: 90, dragon: 90, bar: 90, banos: 150, bruma: 150, arena: 150, libo: 150 });
+export const plumasDe = (serie) => PLUMAS_DE[serie] ?? 90;
+/** 1.195 · Libocoins por Plumas: 2 por Pluma, de 10 en 10, hasta 30 Plumas a la semana (las mismas que `piso_plumas_cambiar`). */
+export const CAMBIO = Object.freeze({ libocoins: 2, paso: 10, semana: 30 });
+
+/**
+ * 1.195 · La miniatura que montas: la elegida si no está acabada; si no, la primera sin acabar en el orden de siempre; null con
+ * todas acabadas (como `piso_miniatura_montando`). `series`: { serie: piezas }.
+ */
+export function montandoDe(series, elegida = null) {
+  const n = (s) => (Number.isInteger(series?.[s]) ? series[s] : 0);
+  if (elegida && MINIATURAS.some((c) => c.serie === elegida) && n(elegida) < PIEZAS_MINIATURA) return elegida;
+  return MINIATURAS.find((c) => n(c.serie) < PIEZAS_MINIATURA)?.serie ?? null;
+}
 
 const FASES = CATALOG.filter((c) => c.serie && c.miniatura);
 const POR_ID = new Map(FASES.map((c) => [c.id, c]));
@@ -27,11 +55,15 @@ const POR_ID = new Map(FASES.map((c) => [c.id, c]));
 export const idMiniatura = (fase, serie = 'libreria') => FASES.find((c) => c.serie === serie && c.miniatura === fase)?.id ?? null;
 /** La fase de un id del catálogo dentro de su serie (1 a 6), o 0 si no es de una miniatura. */
 export const faseDe = (id) => POR_ID.get(id)?.miniatura ?? 0;
-/** La serie de un id del catálogo ('libreria', 'victoriana', 'barco', 'dragon', 'bar'), o null. */
+/** La serie de un id del catálogo ('libreria', 'victoriana', 'barco', 'dragon', 'bar' y, desde la 1.195, 'banos'), o null. */
 export const serieDe = (id) => POR_ID.get(id)?.serie ?? null;
 export const esMiniatura = (id) => POR_ID.has(id);
-/** Lo que se sabe de la serie de un id (su nombre para Libo y su puesto en la cola), o null. */
-export const colaDe = (id) => COLA.find((c) => c.serie === serieDe(id)) ?? null;
+/** Lo que se sabe de la serie de un id (su nombre para Libo y su puesto en la cola), o null. Desde la 1.195, también la casa de baños. */
+export const colaDe = (id) => MINIATURAS.find((c) => c.serie === serieDe(id)) ?? null;
+/** 1.195 · Lo que se sabe de una serie por su clave ('libreria'…'banos'), o null. */
+export const miniaturaDeSerie = (serie) => MINIATURAS.find((c) => c.serie === serie) ?? null;
+/** 1.195 · Si la miniatura de un id va en vitrinas y expositores (todas menos la casa de baños, que trae su pabellón). */
+export const vaEnVitrina = (id) => COLA.some((c) => c.serie === serieDe(id));
 
 /** Las fases que tienes, una por serie empezada, según tu inventario ({ copias }). */
 export function miniaturasDe(inventario) {
@@ -47,7 +79,7 @@ export function miniaturasDe(inventario) {
 /** La fase más reciente de tu inventario (la de la serie más avanzada en la cola), o null. */
 export function miniaturaDe(inventario) {
   const ids = miniaturasDe(inventario);
-  return ids.sort((a, b) => COLA.indexOf(colaDe(b)) - COLA.indexOf(colaDe(a)))[0] ?? null;
+  return ids.sort((a, b) => MINIATURAS.indexOf(colaDe(b)) - MINIATURAS.indexOf(colaDe(a)))[0] ?? null;
 }
 
 /**

@@ -24,6 +24,7 @@ import { comoHagoDe } from './comoHago';
 import { pedirSenal } from './senal';
 import { PixelIcon } from '../../ui/PixelIcon';
 import { Pixeles } from '../../components/ui/Pixeles.jsx';
+import { AvisoLogro } from './AvisoLogro';
 import './libo.css';
 
 export { colocar };
@@ -244,12 +245,11 @@ function Monedero({ tickets, ganado, reducido, onCelebra }) {
               <li>Con las misiones de la semana, en el ordenador.</li>
               <li>Con las tres misiones del día de tu piso, cuando ya tienes toda su ropa.</li>
               <li>Subiendo de nivel tu café, y un poco cada día que atiendes en él.</li>
-              <li>En la lata de los garbanzos del casino y vendiendo en la Lonja.</li>
+              <li>En la lata de los garbanzos del casino.</li>
             </ul>
             <p className="libo-saldo-nota__titulo">Se gastan</p>
             <ul className="libo-saldo-nota__lista">
               <li>En el almacén del Gran Hotel: muebles y, en la planta de abajo, ropa.</li>
-              <li>En la Lonja, con lo que ponen otros vecinos.</li>
             </ul>
           </div>
         )}
@@ -996,9 +996,10 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
         data-escape-local={abierto ? 'open' : undefined}
       >
         {abierto && (
-          <div ref={bocadillo} className="libo-bocadillo" role="dialog" aria-label={anunciando ? 'Libo' : hub ? 'Libo: lo de hoy' : 'Libo'} data-hub={(hub && !anunciando) || undefined} data-anuncio={anunciando ? (anunciando.tipo ?? true) : undefined} data-todo-hecho={todoHecho || undefined}>
+          <div ref={bocadillo} className="libo-bocadillo" role="dialog" aria-label={anunciando ? 'Libo' : hub ? 'Libo: lo de hoy' : 'Libo'} data-hub={(hub && !anunciando) || undefined} data-anuncio={anunciando ? (anunciando.tipo ?? true) : undefined} data-logro={anunciando?.logro?.nivel} data-todo-hecho={todoHecho || undefined}>
             {anunciando ? (
               <>
+                {anunciando.logro && <AvisoLogro {...anunciando.logro} />}
                 <p>
                   <Corazon />
                   <Partes partes={anunciando.partes} />

@@ -5,7 +5,7 @@
 // hasta qué pieza has abierto la caja de cada miniatura. Hasta abrirla, tu piso y tus vitrinas enseñan la fase de antes y la
 // nueva espera en su caja, junto a la puerta; al abrirla, se coloca. Lo que no llegó aquí (otro dispositivo, antes de la 1.172)
 // se da por abierto: nunca aparecen cajas viejas.
-import { COLA, esMiniatura, faseDe, idMiniatura, serieDe } from './miniatura';
+import { esMiniatura, faseDe, idMiniatura, MINIATURAS, serieDe } from './miniatura';
 
 /** Lo que trae cada pieza, para su hoja de instrucciones (docs/qa/miniatura-libreria.md y miniaturas-cola.md §2). */
 export const PASOS = Object.freeze({
@@ -22,6 +22,20 @@ export const PASOS = Object.freeze({
   // 1.177 · Las dos de después del barco
   dragon: ['El risco y la base', 'La torre de piedra', 'El estudio, el balcón y la chimenea', 'El dragón dormido', 'Las alas y los cuernos', 'Las brasas, los farolillos y el banco'],
   bar: ['La base y la tarima', 'Las paredes de ladrillo y la escalera', 'La barra y las botellas', 'El reservado y la mesa del grupo', 'El letrero y las lámparas', 'Las pintas, el paraguas y la diana'],
+  // 1.195 · La casa de baños, que llega en su pabellón con la primera pieza
+  banos: [
+    'El pabellón, el agua, el risco y el puente',
+    'El jardín y la planta baja',
+    'Las dos plantas de en medio',
+    'La planta de arriba, el tejado y el torreón',
+    'Las calderas, la nube y el dragón',
+    'La cabeza del dragón, los farolillos y la barca',
+  ],
+  // 1.196 · El duelo, que llega en su urna con la primera pieza, y la arena, en su cúpula
+  bruma: ['La urna, la plaza de losas y el farol', 'El torreón y la muralla', 'Las agujas y las ventanas encendidas', 'El rebelde y su capa de bruma', 'El emperador y su escudo de oro', 'Las monedas, la bruma y la ceniza'],
+  arena: ['La cúpula, la laguna y la playa', 'La isla y las pasarelas de piedra', 'La selva, el risco y la cascada', 'La caracola dorada y las provisiones', 'El árbol del rayo y la niebla dorada', 'El rayo, los paracaídas y los pájaros'],
+  // 1.199 · Libo en la bruma, que llega sobre su peana con la primera pieza
+  libo: ['La peana y sus anillos de luz', 'La ciudad de ceniza y el cráter', 'El remolino de bruma', 'Libo, con su capa y su libro', 'La luz del libro y el abanico de monedas', 'El estallido, la bruma y la ceniza'],
 });
 /** El paso de la pieza `id` («Los mástiles y las velas»), o null. */
 export const pasoDe = (id) => PASOS[serieDe(id)]?.[faseDe(id) - 1] ?? null;
@@ -68,7 +82,7 @@ export function cajasPorAbrir(uid, actuales) {
   const antes = JSON.stringify(v);
   const cajas = cajasDe(v);
   const out = [];
-  for (const c of COLA) {
+  for (const c of MINIATURAS) {
     const id = (actuales ?? []).find((x) => serieDe(x) === c.serie);
     if (!id) continue;
     const fase = faseDe(id);

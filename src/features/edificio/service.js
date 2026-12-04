@@ -8,7 +8,7 @@ import { DEFAULT_AVATAR, PRENDAS, ROPA_CASINO, ROPA_CHISTERAS, ROPA_ESTIBA, ROPA
 import { FIRMAS, catalogItem } from './catalog';
 import { rarezaOf } from './economy';
 import { normalizeInventory } from './inventory';
-import { esMiniatura, miniaturaActual, miniaturaAlDia, miniaturasDe, PIEZAS_TOTALES, recordarMiniatura } from './miniatura';
+import { CAMBIO, esMiniatura, miniaturaActual, miniaturaAlDia, miniaturasDe, MINIATURAS, montandoDe, PIEZAS_MINIATURA, PIEZAS_TOTALES, plumasDe, recordarMiniatura } from './miniatura';
 import { cumplirMision } from './misionesDia';
 import { publicarSaldo } from './saldo';
 import { empaquetar, leerPiso } from './retirados';
@@ -305,7 +305,33 @@ const normalizeArmario = (d) => ({
   piezas: Number.isInteger(d?.piezas) ? Math.max(0, Math.min(PIEZAS_TOTALES, d.piezas)) : 0,
   pieza: esMiniatura(d?.pieza) ? d.pieza : null,
   inventario: d?.inventario ? inventario(d.inventario) : null,
+  ...miniaturasDelArmario(d),
 });
+
+// 1.195 · Lo de las miniaturas: las piezas de cada una (`series`), la que montas (`montando`, null con todas acabadas), lo que
+// cuesta su pieza (`precio`) y las Plumas cambiadas esta semana (`cambiadas`). Con un servidor de antes (sin `series`), lo que se
+// deduce del total en cola; `elegir: false` dice que aún no se puede elegir ni cambiar.
+function miniaturasDelArmario(d) {
+  const conSeries = d?.series && typeof d.series === 'object' && !Array.isArray(d.series);
+  const series = {};
+  if (conSeries) {
+    for (const c of MINIATURAS) if (Number.isInteger(d.series[c.serie]) && d.series[c.serie] > 0) series[c.serie] = Math.min(PIEZAS_MINIATURA, d.series[c.serie]);
+  } else {
+    const n = Number.isInteger(d?.piezas) ? d.piezas : 0;
+    MINIATURAS.slice(0, 5).forEach((c, k) => {
+      const f = Math.max(0, Math.min(PIEZAS_MINIATURA, n - k * PIEZAS_MINIATURA));
+      if (f > 0) series[c.serie] = f;
+    });
+  }
+  const montando = conSeries ? (MINIATURAS.some((c) => c.serie === d.montando) ? d.montando : null) : (MINIATURAS.slice(0, 5).every((c) => (series[c.serie] ?? 0) >= PIEZAS_MINIATURA) ? null : montandoDe(series));
+  return {
+    series,
+    montando,
+    precio: montando ? (Number.isInteger(d?.precio) && d.precio > 0 ? d.precio : plumasDe(montando)) : null,
+    cambiadas: Number.isInteger(d?.cambiadas) ? Math.max(0, Math.min(CAMBIO.semana, d.cambiadas)) : 0,
+    elegir: Boolean(conSeries),
+  };
+}
 
 /** 1.193 · Mi id de usuario (para lo que se recuerda por cuenta en este dispositivo, como los pedidos del almacén), o null. */
 export async function miUid() {
@@ -341,6 +367,39 @@ export async function loadArmario(dia) {
 export async function contarDiaria(mision, dia) {
   const sb = await client();
   const { data, error } = await sb.rpc('piso_mision_diaria', { mision, dia });
+  fail(error);
+  return normalizeArmario(data);
+}
+
+/**
+ * 1.195 · Elige qué miniatura montas (`serie`: 'libreria'…'banos'). Si ya tienes Plumas para ella, sus piezas llegan ya: el
+ * armario trae `pieza` e `inventario`.
+ */
+export async function elegirMiniatura(serie, dia) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_miniatura_elegir', { serie, dia });
+  fail(error);
+  return normalizeArmario(data);
+}
+
+/**
+ * 1.197 · La siguiente obra de tu piso (`piso_obra`): si tienes sus miniaturas acabadas y sus Libocoins, el piso pasa a su lado.
+ * Devuelve { obras, layout (tu piso con `tam`), inventario (con el saldo nuevo) }.
+ */
+export async function hacerObra() {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_obra');
+  // Sin la migración de las obras (20270112120000_obras.sql), un aviso que se entiende
+  if (error && (error.code === 'PGRST202' || error.code === '42883')) throw new Error('Las obras aún no están abiertas. Prueba más adelante.');
+  fail(error);
+  // 1.201: `premio`, la miniatura única que trae la obra (o null)
+  return { obras: data.obras, layout: data.layout, inventario: inventario(data.inventario), premio: data.premio ?? null };
+}
+
+/** 1.195 · Cambia Libocoins por Plumas (`cuantas`: 10, 20 o 30; 2 Libocoins cada una, hasta 30 por semana). Con `inventario` (tu saldo). */
+export async function cambiarPlumas(cuantas, dia) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_plumas_cambiar', { cuantas, dia });
   fail(error);
   return normalizeArmario(data);
 }

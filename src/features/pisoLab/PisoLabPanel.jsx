@@ -3,10 +3,12 @@
 // historial (`panel.id`: piso; `panel.select`: 'decorar', 'actual', 'registro', 'balda:N', 'toda', 'ficha:N:libro', 'ordenador…' o 'abrir:herramienta'), así que Atrás
 // funciona. La ficha y el registro se abren encima con el interior montado: al cerrarlos sigues con el mismo encuadre.
 import { ArrowLeft } from 'lucide-react';
-import { SceneBackButton } from '../../components/ui';
+import { Button, SceneBackButton } from '../../components/ui';
+import { findFreeSpot, ladoDe } from '../edificio/room';
+import { nombreEnFrase } from '../celestino/miniaturasHoja';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PanelShell } from '../../components/panels/PanelShell';
-import { currentBook } from '../../domain/books';
+import { currentBook, progress } from '../../domain/books';
 import { essentialItems, essentialName } from './essentials';
 import { useLibrary } from '../../state/useLibrary';
 import { FACADE_HORA } from '../edificio/facade';
@@ -19,6 +21,8 @@ import { LabMeter, wantsMeter } from './LabMeter';
 import { beginMount, cancelMount, markCode, markInteractive, markPortal, markPress, markScene } from './labTiming';
 import { playUiSound } from '../../audio/uiSounds';
 import { PortIcon } from '../../ui/PortIcon';
+import { Pixeles } from '../../components/ui/Pixeles.jsx';
+import { ESTANTERIA, PINCEL } from './iconosBarra';
 import './pisoLab.css';
 import { PisoLibrary, emptyLibraryMemory } from './PisoLibrary';
 import { roomLimit, toggleExhibit } from './roomSelection';
@@ -29,8 +33,9 @@ import { demoLibraryActive } from './sampleLibrary';
 import { HOME_PISO } from './inicio';
 import { rememberMyPiso, saveMyPiso } from '../edificio/myPiso';
 import { abrirRegalo, regalosPorAbrir, salaPersonajes } from '../edificio/service';
-import { abrirPedido, pedidosPorAbrir } from '../edificio/pedidosAlmacen';
+import { abrirPedido, llegaPedido, pedidosPorAbrir } from '../edificio/pedidosAlmacen';
 import { CATALOG } from '../edificio/catalog';
+import { renderThumb } from '../edificio/render';
 import { marcarSalida } from '../edificio/salida';
 import { useMonitorAlmacen } from '../edificio/hotel/almacenHoy';
 import { cargarHoyLibo, useAmigosLibo, useAvisosLibo } from '../libo/useAvisosLibo';
@@ -43,13 +48,14 @@ import { estaVisible, haVisto, presentadoAqui } from '../libo/libo';
 import { AvisoEjemplos, HojaEmpezar, PistaMirar } from './PrimeraVez';
 import { cuantosEjemplos, ejemplosDejados, esEjemplo } from '../../domain/ejemplos';
 import { oirMisiones } from '../edificio/misionesDia';
-import { colaDe, COLA, faseDe, miniaturaAlDia, miniaturasDe, PIEZAS_MINIATURA, serieDe } from '../edificio/miniatura';
+import { colaDe, COLA, faseDe, idMiniatura, miniaturaAlDia, miniaturasDe, MINIATURAS, PIEZAS_MINIATURA, plumasDe, serieDe, vaEnVitrina } from '../edificio/miniatura';
 import { anchoMiniatura, esVitrina, sitioEnVitrina, vitrinaALaVista } from '../edificio/vitrinaMiniaturas';
 import { NOMBRE_EXPOSITOR, elegido, expositorDe, expositoresDe, ponerEn } from '../edificio/expositores';
 import { abrirCaja, cajasPorAbrir, fasesALaVista, llegaPieza, pasoDe } from '../edificio/paquetesMiniatura';
 import { VitrinaVista } from './VitrinaVista';
 import { CajaMiniatura } from './CajaMiniatura';
 import { crearDecorar3d } from './decorar3d';
+import { ObrasPiso } from './ObrasPiso';
 import { EncargosCelestino } from '../celestino/EncargosCelestino';
 import { CelestinoRincon } from '../celestino/CelestinoRincon';
 import { poseCelestinoUrl } from '../celestino/poses';
@@ -99,7 +105,7 @@ function Portal({ onOpen, onPress, doorRef }) {
  * antigua de app», la isométrica, y confunde): con `tres` ({ book, shelfBooks, hora }) el editor dibuja sobre la misma
  * habitación 3D vista desde arriba (decorar3d.js). Sin 3D en el dispositivo, el dibujo isométrico de siempre.
  */
-function VistaActual({ piso, room, editable, evening, inventory = null, onChange, onView, tres = null }) {
+function VistaActual({ piso, room, editable, evening, inventory = null, onChange, onView, tres = null, onObras = null }) {
   const ref = useRef(null);
   const api = useRef(null);
   const [sin3d, setSin3d] = useState(false);
@@ -113,7 +119,7 @@ function VistaActual({ piso, room, editable, evening, inventory = null, onChange
     const escena3d = en3d ? (el) => crearDecorar3d(el, { montar, alListo: () => setListo(true), alFallo: () => setSin3d(true) }) : null;
     setListo(!en3d);
     // Tu piso real: tus copias de cada mueble, como al decorar en el edificio (el servidor decide al guardar)
-    const view = mountPiso(ref.current, { room, editable, decorate: editable, inside: true, evening, label: `Piso ${doorLabel(piso)}`, onChange, stackTaps: true, inventory, escena3d });
+    const view = mountPiso(ref.current, { room, editable, decorate: editable, inside: true, evening, label: `Piso ${doorLabel(piso)}`, onChange, stackTaps: true, inventory, escena3d, onObras });
     api.current = view;
     if (import.meta.env.DEV) window.__edificioPiso = view;
     onView?.(view);
@@ -169,10 +175,11 @@ const shelfScene = (shelfBooks) => shelfBooks && { cover: tableData(shelfBooks.c
 
 
 /** Una acción secundaria: un icono y una palabra. El nombre completo es para el lector de pantalla y empieza igual. */
-function Tool({ icon, name, short, onClick }) {
+// 1.203 · Cada herramienta, una baldosa de madera con su dibujo de píxel a color (iconosBarra.js); sin dibujo, el icono del puerto
+function Tool({ icon, icono = null, name, short, onClick }) {
   return (
     <button type="button" className="plab-tool" aria-label={name} onClick={onClick}>
-      <PortIcon name={icon} />
+      {icono ? <Pixeles icono={icono} size={28} className="plab-tool__dibujo" /> : <PortIcon name={icon} />}
 
       <span>{short}</span>
     </button>
@@ -446,10 +453,19 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   const irLibo = useCallback((ir, libro) => (ir === 'misiones' && uidLibo ? onSelect('encargos') : onLibo?.(ir, ir === 'misiones' ? uidLibo : libro)), [onLibo, onSelect, uidLibo]);
   // Cada encargo lleva a donde se hace; el armario está en tu piso del edificio. Atrás vuelve a los encargos
   const irEncargo = useCallback((mision) => onLibo?.(ENCARGO_IR[mision] ?? 'edificio', mision === 'armario' ? uidLibo : null), [onLibo, uidLibo]);
+  // 1.195 · «Ver en tu piso» desde «¿Qué miniatura montas?» (Francisco: «añade una opción de preview de como quedaría la
+  // miniatura en tu hogar»): la hoja se cierra y la miniatura, acabada, se dibuja en tu piso (donde ya la tengas o en el primer
+  // hueco que le valga), sin guardar nada; «Volver a elegir» la quita y abre otra vez la hoja de elegir
+  const [probando, setProbando] = useState(null);
+  const [encargosEn, setEncargosEn] = useState('encargos');
   // 1.171 · La librería en miniatura (docs/qa/miniatura-libreria.md): cada 90 Plumas de las misiones del día, una pieza. Al
   // llegar, tu piso pasa a la fase nueva al momento (el servidor ya la ha cambiado en el tuyo) y Libo lo cuenta. Si llegó sin tu
   // piso a la vista, lo cuenta al volver
   const [inventarioNuevo, setInventarioNuevo] = useState(null);
+  // 1.197 · Las obras de tu piso (ObrasPiso.jsx), desde Decorar → «Paredes y suelo». `obraNueva`: hecha una, al cerrar la hoja
+  // se vuelve a montar Decorar con el piso más grande
+  const [obras, setObras] = useState(false);
+  const obraNueva = useRef(false);
   const inventario = inventarioNuevo ?? real?.inventory ?? null;
   const [anuncioLibo, setAnuncioLibo] = useState(null);
   // 1.172 · Tus miniaturas de cerca, al tocar una vitrina
@@ -490,18 +506,21 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
     setCajasRev((n) => n + 1);
     const fase = faseDe(mueble);
     const cola = colaDe(mueble) ?? COLA[0];
+    // 1.195 · La vitrina llega con la primera pieza de las de vitrina (se eligen en cualquier orden)
+    const primeraVitrina = fase === 1 && vaEnVitrina(mueble) && !actualesMini.some((id) => vaEnVitrina(id) && serieDe(id) !== serieDe(mueble));
     setAnuncioLibo({
       id: mueble,
       tipo: 'paquete',
       pose: 'sorpresa',
       partes: [
         fase === 1
-          ? `¡Ha llegado un paquete del taller de Olmo! Tus 90 Plumas ya son una miniatura nueva: ${cola.una}.${cola === COLA[0] ? ' Y viene con una vitrina de cristal para enseñarlas.' : ''}`
+          ? `¡Ha llegado un paquete del taller de Olmo! Tus ${plumasDe(cola.serie)} Plumas ya son una miniatura nueva: ${cola.una}.${cola.especial ? ` Y viene en ${cola.expositor}.` : primeraVitrina ? ' Y viene con una vitrina de cristal para enseñarlas.' : ''}`
           : fase >= PIEZAS_MINIATURA
             ? `¡Ha llegado un paquete del taller de Olmo! Trae la última pieza de tu ${cola.nombre}.`
-            : `¡Ha llegado un paquete del taller de Olmo! Tus 90 Plumas ya son una pieza nueva de tu ${cola.nombre}.`,
+            : `¡Ha llegado un paquete del taller de Olmo! Tus ${plumasDe(cola.serie)} Plumas ya son una pieza nueva de tu ${cola.nombre}.`,
       ],
       albaran: { trae: `Pieza ${fase} de ${PIEZAS_MINIATURA} · ${pasoDe(mueble)}` },
+      logro: logroDePieza(mueble, fase, cola),
       gracia: 'Huele a serrín y suena a madera. Te lo he dejado junto a la puerta.',
       boton: 'Abrirlo',
       cerrar: 'Luego',
@@ -512,6 +531,9 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   // elegido para esta miniatura, `opciones` para elegirlo en la hoja de la caja; `uid`, el que se ha tocado allí
   const destinoDe = (caja, uid = null) => {
     const puesta = inner.items.find((i) => serieDe(i.id) === caja.serie);
+    // 1.195 · La casa de baños vive en su pabellón (2 × 2, de suelo): o en su sitio o a la balda de Decorar, nunca a un expositor
+    if (puesta && !vaEnVitrina(caja.id)) return { uid: puesta.uid, local: [1, 1, 1.5], distancia: 3.4, donde: 'sitio', nombre: 'su sitio' };
+    if (!vaEnVitrina(caja.id)) return null;
     if (puesta) return { uid: puesta.uid, local: [anchoMiniatura(caja.serie) / 2, 0.5, 0.34], distancia: anchoMiniatura(caja.serie) > 1 ? 1.6 : 1.2, donde: 'sitio', nombre: 'su sitio' };
     const lista = expositoresDe(inner);
     if (!lista.length) return null;
@@ -545,6 +567,41 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   useEffect(() => {
     alPieza.current = pieza;
   });
+  /** 1.195 · Enseña la miniatura `serie` acabada en tu piso, sin guardar nada (ver «probando», arriba). */
+  function verEnPiso(serie) {
+    const id = idMiniatura(PIEZAS_MINIATURA, serie);
+    if (!id) return;
+    const puesta = inner.items.find((i) => serieDe(i.id) === serie);
+    const hueco = puesta ? null : findFreeSpot(inner, id);
+    setEncargosEn('elegir');
+    onBack();
+    setProbando({ serie, sitio: Boolean(puesta || hueco), especial: !vaEnVitrina(id) });
+    if (puesta) apiRef.current?.probar?.(null, { uid: puesta.uid, id });
+    else if (hueco) apiRef.current?.probar?.({ ...hueco, uid: -1, tono: 0 });
+  }
+  /** Deja de enseñarla; con `volver`, otra vez a la hoja de elegir. */
+  function dejarDeProbar(volver) {
+    apiRef.current?.probar?.(null);
+    setProbando(null);
+    if (volver) onSelect('encargos');
+    else setEncargosEn('encargos');
+  }
+  // Si abres otra cosa mientras la ves, deja de verse (una vez cerrada la hoja: Atrás va por el historial y llega después)
+  const pruebaALaVista = useRef(false);
+  useEffect(() => {
+    if (!probando) {
+      pruebaALaVista.current = false;
+      return;
+    }
+    if (!select) {
+      pruebaALaVista.current = true;
+      return;
+    }
+    if (!pruebaALaVista.current) return;
+    apiRef.current?.probar?.(null);
+    setProbando(null);
+    if (select !== 'encargos') setEncargosEn('encargos');
+  }, [probando, select]);
   const recibe = Boolean(home && real && editable);
   useEffect(() => {
     if (!recibe) return undefined;
@@ -805,6 +862,32 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
     timer.current = setTimeout(flush, SAVE_MS);
   };
   useEffect(() => flush, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // 1.197 · Antes de la obra, lo que quede por guardar sale ya (el servidor agranda el piso que tiene guardado)
+  const abrirObras = () => {
+    flush();
+    setObras(true);
+  };
+  const obraHecha = ({ obras: n, layout, inventario: inv, premio }) => {
+    const tam = layout?.tam;
+    if (inv) setInventarioNuevo(inv);
+    // 1.201 · El premio de la obra (la miniatura única) llega envuelto, junto a la puerta, y Libo lo anuncia
+    if (premio) {
+      llegaPedido(real.userId, `obra-${n}`, [{ id: premio, n: 1 }], { premio: n });
+      setCajasRev((k) => k + 1);
+    }
+    const next = { ...room, tam };
+    setRoom(next);
+    rememberMyPiso(real.userId, { room: savable(next) });
+    if (pending.current) pending.current = { ...pending.current, tam };
+    obraNueva.current = true;
+  };
+  const cerrarObras = () => {
+    setObras(false);
+    if (obraNueva.current) {
+      obraNueva.current = false;
+      setRoomRev((n) => n + 1);
+    }
+  };
 
   useEffect(() => {
     if (!import.meta.env.PROD || location.search.includes('piloto=piso')) window.__pisoLab = () => apiRef.current;
@@ -838,7 +921,8 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
       </div>
       {iso ? (
         <>
-          <VistaActual key={roomRev} piso={piso} room={room} editable={view === 'decorar'} evening={hora !== 'dia'} inventory={inventario} onChange={onChange} onView={(v) => (isoView.current = v)} tres={view === 'decorar' && !noGpu ? { reading, shelfBooks, hora } : null} />
+          <VistaActual key={roomRev} piso={piso} room={room} editable={view === 'decorar'} evening={hora !== 'dia'} inventory={inventario} onChange={onChange} onView={(v) => (isoView.current = v)} tres={view === 'decorar' && !noGpu ? { reading, shelfBooks, hora } : null} onObras={real && view === 'decorar' ? abrirObras : null} />
+          {real && view === 'decorar' && <ObrasPiso abierto={obras} room={room} inventario={inventario} onCerrar={cerrarObras} onHecha={obraHecha} onDecorar={cerrarObras} />}
           {real && view === 'decorar' && (
             <p className="ed-saving plab-saving" role="status" aria-live="polite">
               {saving}
@@ -880,6 +964,8 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
       ) : (
         <>
           <Interior
+            // 1.197 · Tras una obra el piso es más grande: la escena se vuelve a montar con sus medidas
+            key={`lado-${ladoDe(inner)}`}
             piso={piso}
             room={inner}
             hora={hora}
@@ -917,6 +1003,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             <CajaMiniatura
               apiRef={apiRef}
               listo={boardReady > 0}
+              escena={boardReady}
               oculto={Boolean(select) || listing || vitrina}
               cajas={paquetes}
               abrir={abrirCajaYa}
@@ -925,7 +1012,8 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
               alTerminarPaquete={alTerminarPaquete}
               destinoDe={destinoDe}
               alColocar={alColocar}
-              primeraDeTodas={cajas[0]?.serie === COLA[0].serie && cajas[0]?.fase === 1}
+              primeraDeTodas={cajas[0]?.fase === 1 && vaEnVitrina(cajas[0]?.id) && actualesMini.filter(vaEnVitrina).length === 1}
+              todas={actualesMini.filter((id) => faseDe(id) >= PIEZAS_MINIATURA).length === MINIATURAS.length}
               onDecorar={() => onSelect('decorar')}
               onHecho={() => setFiestaLibo((n) => n + 1)}
               onVerCerca={(serie) => {
@@ -945,7 +1033,21 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             {reading ? (
               <button type="button" className="plab-primary" aria-label={`Registrar lectura de ${reading.title}`} onClick={(e) => (e.detail ? openLog() : onRegister())}>
                 <span>Registrar lectura</span>
-                <small>{reading.title}</small>
+                {/* 1.203 · El libro y, a su derecha, lo que llevas leído */}
+                <small>
+                  <span className="plab-primary__libro">{reading.title}</span>
+                  <b className="plab-primary__pct">{progress(reading)}&nbsp;%</b>
+                </small>
+                {/* La costura de la tapa, su cantonera y, al pie, el canto de las páginas: se dora con lo leído y la cinta del
+                    marcapáginas cuelga donde vas */}
+                <span className="plab-primary__costura" aria-hidden="true" />
+                <span className="plab-primary__cantonera" aria-hidden="true" />
+                <span className="plab-primary__paginas" aria-hidden="true" style={{ '--leido': `${progress(reading)}%` }}>
+                  <span className="plab-primary__progreso">
+                    <i style={{ width: `${progress(reading)}%` }} />
+                  </span>
+                  <span className="plab-primary__marca" />
+                </span>
               </button>
             ) : editable && !books.length && onAddBook ? (
               // Libo, bloque 4 (§3.5): sin libros, «Elegir una lectura» llevaba a una biblioteca vacía; el primer paso es añadir uno
@@ -961,9 +1063,9 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             ) : null}
             <div className="plab-tools" role="group" aria-label="Más acciones">
               {/* 1.88.2: sin estantería en el piso no hay balda que mirar; el mismo botón lleva a la biblioteca entera (no se añade ningún mueble) */}
-              {view !== 'balda' && (room.items.some((i) => i.id === 'estanteria') || !editable ? <Tool icon="estanteria" name="Ver tu estantería" short="Estantería" onClick={() => onSelect(`balda:${TOP_ROW}`)} /> : <Tool icon="estanteria" name="Toda la biblioteca (tu piso no tiene estantería)" short="Biblioteca" onClick={() => onSelect('toda')} />)}
+              {view !== 'balda' && (room.items.some((i) => i.id === 'estanteria') || !editable ? <Tool icon="estanteria" icono={ESTANTERIA} name="Ver tu estantería" short="Estantería" onClick={() => onSelect(`balda:${TOP_ROW}`)} /> : <Tool icon="estanteria" icono={ESTANTERIA} name="Toda la biblioteca (tu piso no tiene estantería)" short="Biblioteca" onClick={() => onSelect('toda')} />)}
               {view === 'balda' && editable && shelfBooks && <Tool icon="busqueda" name={`Buscar en toda la biblioteca, ${books.length} libros`} short="Buscar" onClick={() => onSelect('toda')} />}
-              {editable && <Tool icon="pincel" name="Decorar" short="Decorar" onClick={() => onSelect('decorar')} />}
+              {editable && <Tool icon="pincel" icono={PINCEL} name="Decorar" short="Decorar" onClick={() => onSelect('decorar')} />}
               <PisoMenu
                 off={overlay}
                 title={editable ? 'Tu rincón' : `Piso de ${piso.nombre}`}
@@ -997,11 +1099,30 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             </div>
             {!editable && <p className="plab-note">Puedes mirar y salir por la puerta; lo demás no se toca.</p>}
             {/* 1.179 · Los encargos de don Celestino, encima de tu piso (Atrás o la «×» vuelven a él) */}
-            {select === 'encargos' && home && real && editable && <EncargosCelestino onClose={onBack} onIr={irEncargo} />}
+            {select === 'encargos' && home && real && editable && (
+              <EncargosCelestino
+                vista={encargosEn}
+                onClose={() => {
+                  setEncargosEn('encargos');
+                  onBack();
+                }}
+                onIr={irEncargo}
+                onVer={verEnPiso}
+              />
+            )}
+            {probando && (
+              <div className="cel-prueba" role="status" aria-live="polite">
+                <p>
+                  <strong>{probando.sitio ? `Así quedaría ${nombreEnFrase(probando.serie)}, ${MINIATURAS.find((c) => c.serie === probando.serie)?.acabada ?? 'acabada'}` : 'Ahora no le encuentro sitio'}</strong>
+                  <span>{probando.sitio ? 'Es solo para verla: no se coloca ni se guarda nada.' : probando.especial ? 'Necesita un hueco libre de 2 × 2 en el suelo. Haz sitio en Decorar y vuelve a probar.' : 'Necesita un hueco encima de una mesa o un mueble con superficie.'}</span>
+                </p>
+                <Button onClick={() => dejarDeProbar(true)}>Volver a elegir</Button>
+              </div>
+            )}
             {/* 1.179 · Don Celestino se asoma por el borde izquierdo cuando tiene algo que decir (Libo es el único fijo): tocándole, sus encargos */}
-            {home && real && editable && !select && <CelestinoRincon onAbrir={() => onSelect('encargos')} />}
+            {home && real && editable && !select && !probando && <CelestinoRincon onAbrir={() => onSelect('encargos')} />}
             {/* Libo vive en la esquina de tu piso de inicio; la primera vez, la bienvenida */}
-            {home && real && editable && !select && <Libo lugar="piso" capitulo="bienvenida" contexto={{ leyendo: Boolean(reading), ejemplo: reading?.source === 'sample', titulo: reading?.title ?? '', hayEjemplos }} escena={escenaLibo} listo={boardReady > 0} raiz={raiz} onAjustes={() => onSelect('abrir:libo')} hub avisos={avisosLibo} amigos={amigosLibo} onIr={irLibo} cargarHoy={cargarHoy} anuncio={anuncioLibo} onAnuncio={() => {
+            {home && real && editable && !select && !probando && <Libo lugar="piso" capitulo="bienvenida" contexto={{ leyendo: Boolean(reading), ejemplo: reading?.source === 'sample', titulo: reading?.title ?? '', hayEjemplos }} escena={escenaLibo} listo={boardReady > 0} raiz={raiz} onAjustes={() => onSelect('abrir:libo')} hub avisos={avisosLibo} amigos={amigosLibo} onIr={irLibo} cargarHoy={cargarHoy} anuncio={anuncioLibo} onAnuncio={() => {
                 if (anuncioLibo?.tipo !== 'paquete') return onSelect('decorar');
                 setAbrirCajaId(anuncioLibo.id);
                 setAbrirCajaYa((n) => n + 1);
@@ -1088,9 +1209,40 @@ function HomePiso({ onOpenLibrary, onEdificio, onOpenAccount, onOpenProfile, onL
   );
 }
 
+/** 1.202 · El dibujo de una pieza para el aviso de Libo (AvisoLogro), al tamaño que pida. */
+const dibujoDe = (id) => (lado) => renderThumb(id, 0, lado, null, 400).toDataURL();
+
+/**
+ * 1.202 · El aviso de una pieza de miniatura según su rareza (Francisco: «de manera más sutil [...] para las otras, acorde a su
+ * rareza»): la última pieza, «acabada»; una de una miniatura especial, «especial»; la primera de una normal, «nueva»; las demás,
+ * «pieza». La única (premio de las obras) va en anuncioDePaquete.
+ */
+function logroDePieza(mueble, fase, cola) {
+  const nombre = cola.nombre.charAt(0).toUpperCase() + cola.nombre.slice(1);
+  const dibujar = dibujoDe(mueble);
+  if (fase >= PIEZAS_MINIATURA) return { nivel: 'acabada', cinta: '¡Miniatura acabada!', etiqueta: 'Acabada', nombre, dibujar };
+  if (cola.especial) return { nivel: 'especial', cinta: fase === 1 ? '¡Nueva miniatura especial!' : 'Nueva pieza especial', etiqueta: 'Especial', nombre, dibujar };
+  if (fase === 1) return { nivel: 'nueva', cinta: '¡Nueva miniatura!', etiqueta: `1 de ${PIEZAS_MINIATURA}`, nombre, dibujar };
+  return { nivel: 'pieza', cinta: 'Nueva pieza', etiqueta: `${fase} de ${PIEZAS_MINIATURA}`, nombre, dibujar };
+}
+
 /** 1.193 · Lo que cuenta Libo de un pedido del almacén o del regalo de un vecino, con su albarán (como el de la pieza). */
 function anuncioDePaquete(p) {
   const nombre = (id) => CATALOG.find((c) => c.id === id)?.nombre ?? 'Un mueble';
+  // 1.201 · El premio de una obra: la miniatura única, envuelta
+  if (p.tipo === 'premio') {
+    return {
+      id: p.id,
+      tipo: 'paquete',
+      pose: 'celebra',
+      partes: ['¡Tu obra trae premio! Una miniatura única, de las que no se montan con Plumas.'],
+      albaran: { titulo: 'Premio', marca: null, sello: null, de: 'las obras de tu piso', trae: nombre(p.muebles[0]) },
+      logro: { nivel: 'unica', cinta: '¡Nueva miniatura!', etiqueta: '¡Única!', nombre: nombre(p.muebles[0]), dibujar: dibujoDe(p.muebles[0]) },
+      gracia: 'Solo se gana con las obras. Te la he dejado junto a la puerta.',
+      boton: '¡Ver mi premio!',
+      cerrar: 'Luego',
+    };
+  }
   if (p.tipo === 'regalo') {
     return {
       id: p.id,

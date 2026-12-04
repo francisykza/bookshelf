@@ -20,7 +20,7 @@ const piso = (u) => db.query('select layout from pisos where user_id = $1', [u])
 /** Una misión de hoy (borrando antes lo hecho, como si fuera otro día) con 80 Plumas y `piezas` montadas: llega la siguiente. */
 async function siguiente(u, piezas) {
   await db.query('delete from piso_diarias where user_id = $1', [u]);
-  await db.query('update piso_cuentas set plumas = $2, miniatura = $3 where user_id = $1', [u, PLUMAS_PIEZA - PLUMAS_MISION, piezas]);
+  await db.query("update piso_cuentas set plumas = $2, miniatura = $3::integer, series = jsonb_build_object('libreria', greatest(0, least(6, $3::integer)), 'victoriana', greatest(0, least(6, $3::integer - 6)), 'barco', greatest(0, least(6, $3::integer - 12)), 'dragon', greatest(0, least(6, $3::integer - 18)), 'bar', greatest(0, least(6, $3::integer - 24))), elegida = null where user_id = $1", [u, PLUMAS_PIEZA - PLUMAS_MISION, piezas]);
   const d = await dia(0);
   return contar(u, missionsOf(d)[0].id, d);
 }
@@ -40,7 +40,8 @@ beforeAll(async () => {
 describe('la cola', () => {
   it('cinco miniaturas de seis fases, las mismas en el servidor y en catalog.js, todas especiales', async () => {
     expect(COLA.map((c) => c.serie)).toEqual(['libreria', 'victoriana', 'barco', 'dragon', 'bar']);
-    expect(PIEZAS_TOTALES).toBe(30);
+    // 1.195: más la casa de baños, que no va en la cola de las vitrinas (miniaturas-elegir.rls.test.js); 1.196: y el duelo y la arena; 1.199: y Libo en la bruma
+    expect(PIEZAS_TOTALES).toBe(54);
     const { rows } = await db.query('select n, piso_miniatura_id(n) as id from generate_series(0, 31) as n');
     const ids = rows.map((r) => r.id);
     expect(ids[0]).toBeNull();
@@ -138,7 +139,7 @@ describe('la cola', () => {
   it('con las 30, ya no llegan más: las Plumas se guardan', async () => {
     const r = await siguiente(A, 30);
     expect(r).toMatchObject({ plumas: PLUMAS_PIEZA, piezas: 30, pieza: null });
-    expect(await rejects(db.query('update piso_cuentas set miniatura = 31 where user_id = $1', [A]))).toMatch(/piso_cuentas_miniatura_check/);
+    expect(await rejects(db.query('update piso_cuentas set miniatura = 55 where user_id = $1', [A]))).toMatch(/piso_cuentas_miniatura_check/);
   });
 });
 

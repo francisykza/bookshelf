@@ -35,7 +35,8 @@ describe('piso_visita', () => {
     const vecina = await ver(A, B);
     expect(vecina.user_id).toBe(B);
     // 1.172: y cuántas piezas de las miniaturas lleva (sus vitrinas las enseñan)
-    expect(Object.keys(vecina).sort()).toEqual(['alias', 'avatar_id', 'layout', 'miniaturas', 'puerta', 'user_id']);
+    // 1.195: y lo que lleva de cada una (`series`)
+    expect(Object.keys(vecina).sort()).toEqual(['alias', 'avatar_id', 'layout', 'miniaturas', 'puerta', 'series', 'user_id']);
     expect(await ver(A, C)).toBeNull();
     await as(db, A, (q) => q('insert into follows (followed) values ($1)', [C]));
     expect((await ver(A, C)).user_id).toBe(C);

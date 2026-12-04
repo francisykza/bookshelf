@@ -8,7 +8,7 @@
 // «esperando sitio» y avisado en Decorar. Nunca se recoloca en otra parte ni se solapa con nada.
 import { acabadoOf } from './acabados';
 import { CATALOG, catalogItem } from './catalog';
-import { ROOM, check, validateRoom } from './room';
+import { check, medidas, validateRoom } from './room';
 import { limpiarReparto } from './expositores';
 
 /** 1.89: se retiran enteros farol, rosa y búho sobre peana, y el perrito sobre su cojín. */
@@ -20,7 +20,7 @@ const MISTICOS_PLANOS = ['farol-azul', 'rosa-estrellas', 'buho-estrellas', 'perr
  */
 export const EN_REFORMA = [
   // De suelo
-  'sofa', 'silla', 'banco', 'mesilla', 'cama', 'estufa', 'planta-grande', 'gato', 'puf', 'mecedora', 'comoda', 'baul', 'farol', 'monstera',
+  'sofa', 'silla', 'banco', 'mesilla', 'estufa', 'planta-grande', 'gato', 'puf', 'mecedora', 'comoda', 'baul', 'farol', 'monstera',
   'perchero', 'cesto-mantas', 'chimenea', 'piano', 'telescopio', 'mesa-tapete', 'gramola', 'taburete-barra',
   // Encima de un mueble
   'lampara-mesa', 'planta-pequena', 'libros', 'radio', 'tetera', 'velas', 'cactus', 'pecera', 'globo', 'tocadiscos', 'taza', 'jarron',
@@ -28,6 +28,7 @@ export const EN_REFORMA = [
   // Alfombras
   'alfombra', 'alfombra-redonda', 'alfombra-rayas',
 ];
+// 1.200 · Vuelve rehecha la cama (Francisco, 4-12-2026: «añadas una cama»; cama.js), la primera de la reforma.
 const SAGAS = CATALOG.filter((c) => c.set).map((c) => c.id);
 export const RETIRADOS = new Set([...MISTICOS_PLANOS, ...EN_REFORMA, ...SAGAS]);
 /** Destellos de los acabados y animación encima de gramola y mesa de tapete: el mueble y su color se quedan, el efecto no. */
@@ -68,7 +69,7 @@ export function repartir(room, aparcados = null) {
   let out = { ...room, items };
   // Ya no está retirado: vuelve a su sitio exacto si sigue libre; si no, espera
   for (const item of vuelta) {
-    if (out.items.length < ROOM.maxItems && check(out, item).ok) out = { ...out, items: [...out.items, item] };
+    if (out.items.length < medidas(out).maxItems && check(out, item).ok) out = { ...out, items: [...out.items, item] };
     else ocultos.push(item);
   }
   return ocultos.length ? { ...out, ocultos } : out;
@@ -89,7 +90,7 @@ export function empaquetar(room) {
   let out = layout;
   const aparcados = [];
   for (const item of [...(room.ocultos ?? [])].sort((a, b) => a.uid - b.uid)) {
-    if (out.items.length < ROOM.maxItems && check(out, item).ok) out = { ...out, items: [...out.items, item] };
+    if (out.items.length < medidas(out).maxItems && check(out, item).ok) out = { ...out, items: [...out.items, item] };
     else aparcados.push(item);
   }
   const final = aparcados.length ? { ...out, ocultos: aparcados } : out;

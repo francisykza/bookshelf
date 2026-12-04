@@ -44,18 +44,21 @@ describe('almacenAvisos · llegadas', () => {
         .map((n) => n.id)
         .sort(),
     ).toEqual([...HEROES].sort());
-    expect(nuevosDelAlmacen('2026-12-09')).toHaveLength(6 + ALA_NUEVA.length + EXPOSITORES_MINI.length);
+    expect(nuevosDelAlmacen('2026-12-09')).toHaveLength(6 + ALA_NUEVA.length + EXPOSITORES_MINI.length + 1);
     expect(
       nuevosDelAlmacen('2026-12-10')
         .map((n) => n.id)
         .sort(),
-    ).toEqual([...ALA_NUEVA, ...EXPOSITORES_MINI].sort());
+    ).toEqual([...ALA_NUEVA, ...EXPOSITORES_MINI, 'cama'].sort());
     expect(
       nuevosDelAlmacen('2026-12-26')
         .map((n) => n.id)
         .sort(),
-    ).toEqual([...EXPOSITORES_MINI].sort());
-    expect(nuevosDelAlmacen('2026-12-29')).toEqual([]);
+    ).toEqual([...EXPOSITORES_MINI, 'cama'].sort());
+    // 1.200 · la cama, rehecha, llega el 4-12-2026
+    expect(nuevosDelAlmacen('2026-12-29')).toEqual([{ id: 'cama', llega: '2026-12-04' }]);
+    expect(nuevosDelAlmacen('2027-01-02')).toEqual([{ id: 'cama', llega: '2026-12-04' }]);
+    expect(nuevosDelAlmacen('2027-01-03')).toEqual([]);
     expect(nuevosDelAlmacen('mañana')).toEqual([]);
   });
   it('dice la fecha en corto', () => {

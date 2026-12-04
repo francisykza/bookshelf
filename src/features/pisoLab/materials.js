@@ -5,7 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { createRaster, noise, rgb } from '../minigames/libreria-puerto/raster';
 import { floorColor } from '../edificio/render';
-import { ROOM } from '../edificio/room';
+import { ROOM as ROOM_BASE } from '../edificio/room';
 
 const FLOOR_PX = 32; // por celda de la habitación
 const shade = (c, k) => c.map((v) => Math.max(0, Math.min(255, Math.round(v * k))));
@@ -47,7 +47,7 @@ function canvasOf(w, h, paint) {
 }
 
 /** El suelo del decorador, pintado una sola vez para toda la habitación: no hay baldosa que se repita. */
-export function floorTexture(suelo) {
+export function floorTexture(suelo, ROOM = ROOM_BASE) {
   const r = probe();
   const w = ROOM.w * FLOOR_PX;
   const h = ROOM.d * FLOOR_PX;
@@ -125,7 +125,7 @@ export function wallTexture(tono, { w, h, lights, hora, warmth = 0, panes = [] }
 }
 
 /** Las cuatro paredes como láminas pegadas a las de verdad, con los huecos de sus ventanas: [{ pared, segments, length }]. */
-export function wallPlates(walls) {
+export function wallPlates(walls, ROOM = ROOM_BASE) {
   const out = {};
   for (const { pared, segments, length, h } of walls) {
     const pos = [];

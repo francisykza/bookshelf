@@ -3,7 +3,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { as, createDatabase, createUsers, rejects } from '../../social/__tests__/supabaseHarness';
+import { as, createDatabase, createUsers, rejects, LONJA_CERRADA } from '../../social/__tests__/supabaseHarness';
 import { ACABADOS } from '../acabados';
 import { ROPA_ESTIBA } from '../actor';
 import { CATALOG } from '../catalog';
@@ -67,7 +67,7 @@ function resolver(b) {
 }
 
 beforeAll(async () => {
-  db = await createDatabase(FILES.length);
+  db = await createDatabase(FILES.length, { sin: [LONJA_CERRADA] });
   [A, B] = await createUsers(db, 2);
   for (const [i, u] of [A, B].entries()) {
     await as(db, u, (q) => q("insert into profiles (alias, avatar_id, community_enabled) values ($1, 'gato-lector', true)", [`Estibador ${i}`]));

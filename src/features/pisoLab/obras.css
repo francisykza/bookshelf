@@ -1,0 +1,450 @@
+/* 1.197 · Las obras de tu piso (ObrasPiso.jsx): el plano de obra en papel azul, los tres pasos y el presupuesto del contratista.
+   Solo tokens del Design System (src/theme/tokens.css) y el diálogo del sistema (ModalShell). */
+/* Tu piso vive en #modal-root, en la capa 1000 (panels.css): la hoja va por encima, como el mapa */
+.lt-modal-capa:has(> .obp) {
+  z-index: calc(1000 + var(--z-modal));
+}
+
+.obp .lt-modal__cuerpo {
+  padding: 10px 12px 12px;
+}
+
+.obp-cuerpo,
+.obp-hecha {
+  display: grid;
+  gap: 10px;
+}
+
+.obp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* El plano: papel azul de obra con su cuadrícula, la habitación en isométrico, lo nuevo rayado y las cotas */
+.obp-plano {
+  position: relative;
+  height: 196px;
+  overflow: hidden;
+  background-color: var(--tono-azul);
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--tono-azul-claro) 13%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--tono-azul-claro) 13%, transparent) 1px, transparent 1px);
+  background-size: 12px 12px;
+  box-shadow: var(--edge-px);
+}
+
+.obp-iso {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  width: 300px;
+  height: 176px;
+  transform: translateX(-50%);
+}
+
+.obp-rotulo {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  z-index: 1;
+  margin: 0;
+  color: var(--tono-azul-claro);
+  font: 11px/1.2 var(--font-ui-display);
+  letter-spacing: 1px;
+}
+
+.obp-rotulo b {
+  display: block;
+  color: var(--ink-on-accent);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.obp-libo {
+  position: absolute;
+  right: 2px;
+  bottom: -4px;
+  width: 72px;
+  height: 72px;
+  image-rendering: pixelated;
+}
+
+.obp-sello {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  padding: 6px 14px;
+  border: 3px solid var(--tono-luz);
+  background: color-mix(in srgb, var(--tono-azul) 60%, transparent);
+  color: var(--tono-luz);
+  font: 22px/1 var(--font-ui-display);
+  letter-spacing: 2px;
+  transform: translate(-50%, -50%) rotate(-8deg);
+}
+
+.obp-suelo {
+  fill: var(--tono-azul-claro);
+  stroke: var(--tono-azul);
+  stroke-width: 0.6;
+}
+
+.obp-suelo--b {
+  fill: color-mix(in srgb, var(--tono-azul-claro) 82%, var(--tono-azul));
+}
+
+.obp-nuevo {
+  stroke: var(--tono-oro);
+  stroke-width: 0.6;
+}
+
+.obp-raya-fondo {
+  fill: var(--tono-oro-claro);
+}
+
+.obp-raya {
+  fill: var(--accent-amber);
+}
+
+.obp-pared {
+  fill: color-mix(in srgb, var(--tono-azul-claro) 62%, var(--tono-azul));
+  stroke: var(--ink-on-accent);
+  stroke-width: 1.2;
+}
+
+.obp-pared--b {
+  fill: color-mix(in srgb, var(--tono-azul-claro) 48%, var(--tono-azul));
+}
+
+.obp-antes {
+  fill: none;
+  stroke: var(--ink-on-accent);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 2;
+}
+
+.obp-despues {
+  fill: none;
+  stroke: var(--tono-luz);
+  stroke-width: 2;
+}
+
+.obp-flecha line {
+  stroke: var(--tono-luz);
+  stroke-width: 1.6;
+}
+
+.obp-flecha rect {
+  fill: var(--tono-luz);
+}
+
+.obp-cota line {
+  stroke: var(--tono-azul-claro);
+  stroke-width: 1;
+}
+
+.obp-cota rect {
+  fill: var(--tono-azul);
+}
+
+.obp-cota text {
+  fill: var(--ink-on-accent);
+  font: 9px var(--font-ui-display);
+}
+
+/* Los tres pasos, en orden */
+.obp-pasos {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.obp-pasos::before,
+.obp-pasos__lleno {
+  content: '';
+  position: absolute;
+  left: 16.6%;
+  top: 15px;
+  height: 4px;
+}
+
+.obp-pasos::before {
+  right: 16.6%;
+  background: color-mix(in srgb, var(--accent-coffee) 25%, transparent);
+}
+
+.obp-pasos__lleno {
+  background: var(--accent-forest);
+}
+
+.obp-paso {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: var(--ink-secondary);
+  font-size: var(--text-min);
+  line-height: 1.2;
+  text-align: center;
+}
+
+.obp-paso i {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: var(--bg-paper);
+  box-shadow: var(--edge-px);
+  color: var(--ink-secondary);
+  font: 13px var(--font-ui-display);
+  font-style: normal;
+}
+
+.obp-paso[data-hecho] i {
+  background: var(--accent-forest);
+  color: var(--ink-on-accent);
+}
+
+.obp-paso[data-ahora] {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.obp-paso[data-ahora] i {
+  background: var(--accent-amber);
+  box-shadow: var(--drop-px-sm);
+  color: var(--ink-primary);
+}
+
+/* El presupuesto: la hoja del contratista, con su borde de papel arrancado arriba */
+.obp-presu {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 12px 12px 10px;
+  background: var(--bg-paper);
+  box-shadow: var(--edge-px);
+}
+
+.obp-presu::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -6px;
+  height: 6px;
+  background:
+    linear-gradient(135deg, transparent 50%, var(--bg-paper) 50%) 0 0 / 8px 6px repeat-x,
+    linear-gradient(225deg, transparent 50%, var(--bg-paper) 50%) 4px 0 / 8px 6px repeat-x;
+}
+
+.obp-presu h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+  color: var(--ink-primary);
+  font: 14px/1.2 var(--font-ui-display);
+  letter-spacing: 0.5px;
+}
+
+.obp-presu h3 span {
+  color: var(--ink-secondary);
+  font: var(--text-min) var(--font-ui-body);
+  letter-spacing: 0;
+}
+
+.obp-fila {
+  display: grid;
+  grid-template-columns: 82px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding-bottom: 7px;
+  border-bottom: 2px dotted color-mix(in srgb, var(--accent-coffee) 30%, transparent);
+  color: var(--ink-primary);
+  font-size: var(--text-body);
+}
+
+.obp-fila > span:first-child,
+.obp-fila > span:last-child {
+  color: var(--ink-secondary);
+  font-size: var(--text-min);
+}
+
+.obp-fila b {
+  font-weight: 600;
+}
+
+.obp-fila > .obp-ok {
+  color: var(--accent-forest);
+  font: 14px var(--font-ui-display);
+}
+
+.obp-fila > .obp-no {
+  color: var(--accent-terracotta);
+  font-weight: 600;
+}
+
+.obp-pips {
+  display: flex;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.obp-pips i,
+.obp-hucha__tubo {
+  background: color-mix(in srgb, var(--accent-coffee) 18%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent-coffee) 25%, transparent);
+}
+
+.obp-pips i {
+  width: 14px;
+  height: 14px;
+}
+
+.obp-pips i[data-si],
+.obp-hucha__tubo b {
+  background: var(--accent-amber);
+  box-shadow: inset 0 -3px 0 var(--tono-oro);
+}
+
+.obp-hucha {
+  display: grid;
+  gap: 4px;
+}
+
+.obp-hucha__tubo {
+  position: relative;
+  height: 12px;
+}
+
+.obp-hucha__tubo b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+}
+
+.obp-hucha small {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-secondary);
+  font-size: var(--text-min);
+}
+
+.obp-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding-top: 2px;
+  color: var(--ink-primary);
+  font: var(--text-button) / 1 var(--font-ui-display);
+  letter-spacing: 0.5px;
+}
+
+.obp-total span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.obp-moneda {
+  width: 22px;
+  height: 22px;
+  image-rendering: pixelated;
+}
+
+.obp-aviso {
+  margin: 0;
+  color: var(--accent-terracotta);
+  font-size: var(--text-min);
+  font-weight: 600;
+  text-align: center;
+}
+
+.obp-nota {
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: var(--text-min);
+  line-height: 1.35;
+  text-align: center;
+}
+
+.obp-nota--sola {
+  font-size: var(--text-body);
+  color: var(--ink-primary);
+}
+
+/* Obra hecha */
+.obp-hecha__titulo {
+  margin: 4px 0 0;
+  color: var(--ink-primary);
+  font: 18px/1.2 var(--font-ui-display);
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+.obp-hecha__texto {
+  margin: 0;
+  color: var(--ink-primary);
+  font-size: var(--text-body);
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* 1.201 · El premio de una obra: la miniatura única, en el presupuesto y al acabar */
+.obp-premio small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-secondary);
+  font-size: var(--text-min);
+}
+
+.obp-premio__dibujo {
+  display: block;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--accent-amber) 16%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent-amber) 45%, transparent);
+  image-rendering: pixelated;
+}
+
+.obp-premio__dibujo img {
+  display: block;
+}
+
+.obp-premio--hecha {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent-amber) 14%, transparent);
+}
+
+.obp-premio--hecha .obp-premio__dibujo {
+  flex: none;
+  width: 72px;
+  height: 72px;
+}
+
+.obp-premio--hecha p {
+  margin: 0;
+  color: var(--ink-primary);
+  font-size: var(--text-body);
+  line-height: 1.35;
+}
+
+.obp-premio--hecha b {
+  display: block;
+  font-weight: 600;
+}

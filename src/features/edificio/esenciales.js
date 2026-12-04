@@ -13,7 +13,9 @@ export const ESENCIALES_TAB = 'esenciales';
 export const ROLES = [
   { id: 'ordenador', nombre: 'Ordenador', base: 'escritorio', modelos: ['escritorio'], falta: 'Un escritorio con su ordenador: tu diario y las demás apps.' },
   { id: 'estanteria', nombre: 'Estantería', base: 'estanteria', modelos: ['estanteria'], falta: 'Tus libros a la vista y toda la biblioteca.' },
-  { id: 'sillon', nombre: 'Sillón', base: 'sillon', modelos: ['sillon', 'sofa', 'mecedora'], falta: 'Desde aquí lees y miras la habitación.' },
+  // 1.196 (Francisco, 3-12-2026: «cambiar el sillón desde el que tienes la vista principal por si te compras otro que te guste
+  // más en el almacén»): cualquier butaca del almacén puede ser tu sillón. Los de antes van primero (con varios, manda el primero)
+  { id: 'sillon', nombre: 'Sillón', base: 'sillon', modelos: ['sillon', 'sofa', 'mecedora', 'sillon-capa', 'orejero', 'nido-lectura', 'chester-terciopelo'], falta: 'Desde aquí lees y miras la habitación.' },
 ];
 // El tablón no es un esencial del piso, pero tampoco se compra: siempre hay una copia para colocarlo si se quiere
 export const BASICOS = ROLES.map((r) => r.base);

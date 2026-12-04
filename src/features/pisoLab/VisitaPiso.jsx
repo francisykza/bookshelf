@@ -83,12 +83,13 @@ export default function VisitaPiso({ vecino, edificio, onVolver, onSin3d, regalo
   // 1.172: sus vitrinas enseñan sus miniaturas (las piezas que lleva, de piso_visita), no las tuyas; al salir, otra vez las tuyas
   // Desde el portal no llega cuántas lleva: si tiene una vitrina, se pregunta antes de entrar (y si no se puede, tapadas)
   const conVitrina = Boolean(vecino.room?.items?.some((i) => esVitrina(i.id)));
-  const [minis, setMinis] = useState(() => vecino.miniaturas ?? (conVitrina ? null : 0));
+  // 1.195: lo que lleva de cada miniatura (`series`); con un servidor de antes, el total en cola (`miniaturas`)
+  const [minis, setMinis] = useState(() => vecino.series ?? vecino.miniaturas ?? (conVitrina ? null : 0));
   useEffect(() => {
     if (minis !== null) return undefined;
     let off = false;
     loadPisoVisita(vecino.user_id).then(
-      (v) => !off && setMinis(v?.miniaturas ?? 0),
+      (v) => !off && setMinis(v?.series ?? v?.miniaturas ?? 0),
       () => !off && setMinis(0),
     );
     return () => {

@@ -10,6 +10,7 @@
 // - Se anda por los pasillos (tocar el suelo lleva hasta allí por la red de `almacenLayout.js`), se mira arrastrando y se
 //   toca un mueble para verlo de cerca: con más resolución, girándolo con el dedo y en el tono elegido.
 // - Quien te acompaña se ve con su personaje (`actorBoxes`) y su carretilla, sin lo que lleva dentro.
+import { LONJA_ABIERTA } from './lonjaCerrada';
 import { vigilarContexto } from '../contexto3d';
 import { BoxGeometry, BufferGeometry, CanvasTexture, Color, Float32BufferAttribute, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, NearestFilter, PerspectiveCamera, Plane, PlaneGeometry, Raycaster, SRGBColorSpace, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
 // 1.99 (§99): «Sella el albarán» se juega en el propio mostrador de la caja (la cinta, el sello colgado de su carril, los
@@ -2137,7 +2138,8 @@ const ZONAS = {
 export const SITIOS = {
   caja: { box: [CAJA.x0, CAJA.y0 - 0.1, 0, CAJA.x1, CAJA.cajero[1] + 0.5, 2.3], tag: [4.4, 22.4, 3.3] },
   directorio: { box: [DIRECTORIO.x - 0.2, DIRECTORIO.y - 0.85, 0, DIRECTORIO.x + 0.2, DIRECTORIO.y + 0.85, 2.8], tag: [DIRECTORIO.x, DIRECTORIO.y, 2.85] },
-  mercadillo: { box: [MUELLE.x0, 0, 0, MUELLE.x1, 0.4, MUELLE.alto], tag: [(MUELLE.x0 + MUELLE.x1) / 2, 0.2, MUELLE.alto + 0.7] },
+  // 1.198 · Con la Lonja cerrada (lonjaCerrada.js), el muelle no se toca ni lleva cartel
+  ...(LONJA_ABIERTA ? { mercadillo: { box: [MUELLE.x0, 0, 0, MUELLE.x1, 0.4, MUELLE.alto], tag: [(MUELLE.x0 + MUELLE.x1) / 2, 0.2, MUELLE.alto + 0.7] } } : null),
   // 1.102 · El probador: el espejo y las dos cabinas
   // 2.ª ampliación · abajo, en la planta de ropa
   probador: {
@@ -2921,6 +2923,43 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
     const e = EXPOSITORES[i];
     return e ? montar(e.zona).items.find((it) => it.e.i === i) : null;
   };
+  // 1.200 · Al mirar un mueble de cerca, lo que queda entre la cámara y él (el butacón delante de la chimenea, la biblioteca
+  // junto al chéster) se vuelve un velo: se ve dónde está, pero ya no tapa ni se puede tocar. Al volver, todo como estaba.
+  const velo = own(new MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.14, depthWrite: false }));
+  let apartados = [];
+  function apartar(it = null, view = null) {
+    for (const o of apartados) o.mesh.material = flat;
+    apartados = [];
+    if (it && view) {
+      const [ex, ey, ez] = view.eye;
+      const [ax, ay, az] = view.at;
+      const dx = ax - ex;
+      const dy = ay - ey;
+      const l2 = dx * dx + dy * dy || 1;
+      for (const z of Object.values(zonas)) {
+        if (!z.group.visible) continue;
+        for (const o of z.items) {
+          if (o === it) continue;
+          const { e, box } = o;
+          // El centro de su planta, girado como el mueble, y lo que abarca
+          const th = Math.atan2(e.n[0], e.n[1]);
+          const lx = (box[0] + box[3]) / 2;
+          const ly = (box[1] + box[4]) / 2;
+          const cx = e.x + lx * Math.cos(th) + ly * Math.sin(th);
+          const cy = e.y - lx * Math.sin(th) + ly * Math.cos(th);
+          const radio = (Math.hypot(box[3] - box[0], box[4] - box[1]) / 2) * 0.8;
+          const t = ((cx - ex) * dx + (cy - ey) * dy) / l2;
+          if (t <= 0 || t >= 0.95) continue;
+          if (Math.hypot(ex + dx * t - cx, ey + dy * t - cy) > radio + 0.05) continue;
+          // Lo bajo (una alfombra) no tapa: solo lo que llega a la línea de la mirada
+          if (box[5] < ez + (az - ez) * t - 0.35) continue;
+          o.mesh.material = velo;
+          apartados.push(o);
+        }
+      }
+    }
+    invalidate();
+  }
   for (const [id, { box: [x0, y0, z0, x1, y1, z1] }] of Object.entries(SITIOS)) {
     const m = new Mesh(own(new BoxGeometry(x1 - x0, z1 - z0, y1 - y0)), hidden);
     m.position.set((x0 + x1) / 2, (z0 + z1) / 2, (y0 + y1) / 2);
@@ -3273,7 +3312,7 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
     const nivel = planta();
     const visible = Object.values(zonas)
       .filter((z) => z.group.visible && nivel === 0)
-      .flatMap((z) => z.items.filter((it) => ladoDe(it.e) === aqui).map((it) => it.pick));
+      .flatMap((z) => z.items.filter((it) => ladoDe(it.e) === aqui && !apartados.includes(it)).map((it) => it.pick));
     const cajas = pickers.filter((m) => m.userData.alla === aqui && m.userData.planta === nivel && tocado(m));
     return ray.intersectObjects([...visible, ...cajas, ...(carro.visible ? [carroPick] : [])], false)[0]?.object.userData.id ?? null;
   }
@@ -3565,11 +3604,13 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
         detail = true;
         resize();
       }
+      apartar(it, view);
       run([{ to: view, ms: TWEEN_MS }]);
     },
     /** Dejar de mirar de cerca: vuelve a donde estabas, mirando hacia donde mirabas. */
     leave(now = false) {
       reflejo.visible = false;
+      apartar();
       if (!examining) return;
       const it = itemOf(examining.i);
       if (it) it.mesh.rotation.y = Math.atan2(it.e.n[0], it.e.n[1]);
@@ -3591,6 +3632,8 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
       run([{ to: 'home', ms: TWEEN_MS }]);
     },
     examining: () => examining?.i ?? null,
+    /** 1.200 · Los muebles que se han vuelto velo para dejar ver el que miras de cerca (ids del catálogo). */
+    apartados: () => apartados.map((o) => o.e.id),
     /** Mirar la caja desde un paso atrás: el cajero y el mostrador quedan en el hueco que deja el papel. */
     mirarCaja(top = 1) {
       if (!examining) examining = { i: null, back: { x: px, y: py, yaw } };

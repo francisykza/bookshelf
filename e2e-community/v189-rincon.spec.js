@@ -122,9 +122,10 @@ test('Esenciales: mover, girar y sustituir se refleja en las dos vistas y tras r
   await expect(page.getByRole('button', { name: 'Guardar', exact: true })).toBeDisabled();
   await page.getByRole('button', { name: 'Girar' }).click();
   await expect.poll(() => iso(page).then((r) => r.items.find((i) => i.uid === 1).rot)).toBe(3);
-  // La mecedora está en reforma (9-11-2026): ya no se ofrece para sustituir el sillón
-  await card(page, 'sillon').getByRole('button', { name: 'Sustituir' }).click();
-  await expect(page.getByRole('button', { name: /^Sustituir por Mecedora/ })).toHaveCount(0);
+  // La mecedora está en reforma (9-11-2026): ya no se ofrece para sustituir el sillón (1.196: «Cambiar» abre «Elige tu sillón»)
+  await card(page, 'sillon').getByRole('button', { name: 'Cambiar' }).click();
+  await expect(page.getByText('Elige tu sillón')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Sentarme en Mecedora/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Volver al sillón' }).click();
   await ready3d(page);
   expect((await debug(page)).camera.seat).toMatchObject({ uid: 1, id: 'sillon', rot: 3 });

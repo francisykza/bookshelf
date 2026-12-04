@@ -4,6 +4,7 @@
 // cerrado, vuelve a la plaza del hotel. Supabase simulado y datos sintéticos (ninguna cuenta real). Emulación: no equivale a un
 // móvil real. Capturas en qa-report/libo/<proyecto>/ y vídeo de cada recorrido.
 import { expect, test } from '@playwright/test';
+import { LONJA_ABIERTA } from '../src/features/edificio/hotel/lonjaCerrada';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createMockSupabase } from './mockSupabase';
@@ -166,13 +167,15 @@ test('el almacén: Atrás cierra el directorio y la ficha y sale del mercadillo;
   await expect(papel).toHaveCount(0);
   await expect(alm).toBeVisible();
 
-  // El mercadillo de antes: Atrás vuelve al almacén
-  await alm.locator('.alm-bar').getByRole('button', { name: 'Mercadillo' }).click();
-  const lonja = hotel.getByRole('region', { name: 'La Lonja' });
-  await expect(lonja).toBeVisible({ timeout: 15000 });
-  await atras(page);
-  await expect(lonja).toHaveCount(0);
-  await expect(alm).toBeVisible();
+  // El mercadillo de antes (1.198: cerrado por ahora, sin botón): Atrás vuelve al almacén
+  if (LONJA_ABIERTA) {
+    await alm.locator('.alm-bar').getByRole('button', { name: 'Mercadillo' }).click();
+    const lonja = hotel.getByRole('region', { name: 'La Lonja' });
+    await expect(lonja).toBeVisible({ timeout: 15000 });
+    await atras(page);
+    await expect(lonja).toHaveCount(0);
+    await expect(alm).toBeVisible();
+  } else await expect(alm.locator('.alm-bar').getByRole('button', { name: 'Mercadillo' })).toHaveCount(0);
 
   // Con todo cerrado, a la plaza
   await atras(page);

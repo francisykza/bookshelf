@@ -11,6 +11,12 @@ import { casaVictorianaMiniatura } from './miniaturaVictoriana';
 import { barcoBotellaMiniatura } from './miniaturaBarco';
 import { torreDragonMiniatura } from './miniaturaDragon';
 import { barSotanoMiniatura } from './miniaturaBar';
+import { casaBanosEnPabellon } from './pabellonBanos';
+import { dueloEnUrna } from './miniaturaBruma';
+import { arenaEnCupula } from './miniaturaArena';
+import { estatuaLibo } from './miniaturaLibo';
+import { estatuaMaestro } from './miniaturaMaestro';
+import { cama } from './cama';
 import { SHAPES_VITRINAS } from './vitrinaMiniaturas';
 
 const WOOD = [150, 98, 60];
@@ -102,15 +108,8 @@ const SHAPES = {
   mesa: (T) => [...legs(2, 2, 1.1, shade(T, 0.85), 0.2, 0.14), B(0.08, 0.08, 1.1, 1.92, 1.92, 1.25, T)],
   mesilla: (T) => [B(0.1, 0.1, 0, 0.9, 0.9, 0.9, T), B(0.16, 0.88, 0.5, 0.84, 0.9, 0.52, shade(T, 0.75)), B(0.42, 0.9, 0.62, 0.58, 0.94, 0.7, LATON)],
   estanteria: (T) => bookcase(T),
-  cama: (T) => [
-    B(0, 0, 0, 3, 4, 0.5, WOOD),
-    B(0, 0, 0, 3, 0.25, 1.9, WOOD_DARK),
-    B(0.1, 0.25, 0.5, 2.9, 3.9, 0.85, CREAM),
-    B(0.08, 1.4, 0.5, 2.92, 3.95, 0.98, T),
-    B(0.08, 1.4, 0.98, 2.92, 1.7, 1.02, shade(T, 1.12)),
-    B(0.35, 0.35, 0.85, 1.35, 1.1, 1.15, shade(CREAM, 1.05)),
-    B(1.65, 0.35, 0.85, 2.65, 1.1, 1.15, shade(CREAM, 1.05)),
-  ],
+  // 1.200 · La cama, rehecha (cama.js)
+  cama: (T) => cama(T),
   'lampara-pie': (T) => [B(0.3, 0.3, 0, 0.7, 0.7, 0.1, LATON), B(0.46, 0.46, 0.1, 0.54, 0.54, 2.2, LATON, { grain: 0 }), B(0.2, 0.2, 2.2, 0.8, 0.8, 2.8, T, { glow: true })],
   estufa: (T) => [
     B(0.22, 0.25, 0, 0.32, 0.35, 0.18, T),
@@ -1059,6 +1058,22 @@ for (const [base, dibujo] of [
   for (const [k, nombre] of ['uno', 'dos', 'tres', 'cuatro', 'cinco'].entries()) SHAPES[`${base}-${nombre}`] = (T) => dibujo(T, k + 1);
   SHAPES[base] = (T) => dibujo(T);
 }
+// 1.195 · La casa de baños en su pabellón (pabellonBanos.js), una forma por fase
+for (const [k, nombre] of ['uno', 'dos', 'tres', 'cuatro', 'cinco'].entries()) SHAPES[`casa-banos-miniatura-${nombre}`] = (T) => casaBanosEnPabellon(T, k + 1);
+SHAPES['casa-banos-miniatura'] = (T) => casaBanosEnPabellon(T, 6);
+// 1.196 · El duelo en su urna y la arena en su cúpula, una forma por fase
+for (const [pre, dibujo] of [
+  ['duelo-bruma-miniatura', dueloEnUrna],
+  ['arena-laguna-miniatura', arenaEnCupula],
+]) {
+  for (const [k, nombre] of ['uno', 'dos', 'tres', 'cuatro', 'cinco'].entries()) SHAPES[`${pre}-${nombre}`] = (T) => dibujo(T, k + 1);
+  SHAPES[pre] = (T) => dibujo(T, 6);
+}
+// 1.199 · Libo en la bruma sobre su peana, una forma por fase
+for (const [k, nombre] of ['uno', 'dos', 'tres', 'cuatro', 'cinco'].entries()) SHAPES[`libo-bruma-miniatura-${nombre}`] = () => estatuaLibo(k + 1);
+SHAPES['libo-bruma-miniatura'] = () => estatuaLibo(6);
+// 1.201 · La primera miniatura única, el premio de la segunda obra
+SHAPES['maestro-miniatura'] = () => estatuaMaestro();
 // 1.172 · Las vitrinas de las miniaturas: enseñan las que tienes (vitrinaMiniaturas.js)
 Object.assign(SHAPES, SHAPES_VITRINAS);
 for (const id of ['ebanisteria', 'tapiceria', 'faro', 'vivero', 'almoneda', 'menaje', 'heroes', ...TALLERES_COLECCIONES]) SHAPES[`placa-${id}`] = SHAPES['placa-suite'];

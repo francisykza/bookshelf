@@ -3,7 +3,7 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { as, createDatabase, createUsers, rejects } from '../../social/__tests__/supabaseHarness';
+import { as, createDatabase, createUsers, rejects, LONJA_CERRADA } from '../../social/__tests__/supabaseHarness';
 import { CATALOG } from '../catalog';
 import { rarezaOf } from '../economy';
 import { createRoom } from '../room';
@@ -24,7 +24,7 @@ const dar = (u, m, n = 1) => db.query('insert into piso_inventario (user_id, mue
 const faro = TALLERES.find((t) => t.id === 'faro');
 
 beforeAll(async () => {
-  db = await createDatabase(FILES.length);
+  db = await createDatabase(FILES.length, { sin: [LONJA_CERRADA] });
   [A, B, C] = await createUsers(db, 3);
   for (const [i, u] of [A, B, C].entries()) {
     await as(db, u, (q) => q("insert into profiles (alias, avatar_id, community_enabled) values ($1, 'gato-lector', true)", [`Vecino ${i}`]));
