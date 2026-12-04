@@ -6,12 +6,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.205.0, retoques de la casa** (SPEC §205; Francisco, 4-12-2026, con capturas suyas y de su pareja; **sin commit**, pendiente
-  de que vea las evidencias de `qa-report/v1205-casa-retoques/`; migración `20270118120000_galeria_grande.sql` **sin aplicar**,
-  1.431 B, SHA-256 `ab5e48c1…eaf3cba7`): las portadas de Google en la mesa y la estantería 3D (por `/api/portada`; su pareja: «no
-  le cargan ahora las portadas»), las vistas de la terracita con vida y sin la franja de cielo en la esquina de tu cuarto, la
-  galería de 9 × 9 y 30 muebles (pidió 7 × 12; ver SPEC) y verde del lado del arco, «A la galería» en Decorar, las pestañas de
-  Decorar abajo y «Cambiar sillón». La parte de las portadas no necesita la migración.
+- **Publicada en producción: 1.205.0, retoques de la casa** (SPEC §205; 4-12-2026, Francisco: «Sí, publícala»): commit
+  `79b6daf` en la rama y en `main` (avance rápido, sin forzar, de `bda0daf`). Migración `20270118120000_galeria_grande.sql`
+  **aplicada** (1.431 B, SHA-256 `ab5e48c1…eaf3cba7` comprobado en la página; `piso_sala_ancho` da 42501 al anónimo). Las portadas
+  de Google en la escena 3D (por `/api/portada`), las vistas de la terracita con vida y sin la franja en la esquina, la galería de
+  9 × 9 y 30 muebles (pidió 7 × 12; ver SPEC) y verde del lado del arco, «A la galería» en Decorar, las pestañas de Decorar abajo
+  y «Cambiar sillón». Sin verificar en móviles reales.
 - **Publicada en producción: 1.204.0** (4-12-2026; Francisco: «vamos a hacer commit de todo lo que haya pendiente incluyendo
   esto, hacer las migraciones y ponerme las mejoras», y «Sí, publicar»). Dos commits, `7ddff7a` (1.195–1.203) y `bda0daf` (1.204),
   en la rama y en `main` (avance rápido, sin forzar, de `b956b61`); libotown.es sirve v1.204.0 y la dirección de antes sigue con
@@ -1020,7 +1020,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 2026-12-04 · 1.205.0, retoques de la casa (Claude, sin commit)
+### 2026-12-04 · 1.205.0, retoques de la casa (Claude; publicada, commit 79b6daf)
 
 - Francisco, con capturas: Decorar incómodo con los menús arriba (las pestañas de las salas tapaban las herramientas del mueble),
   un botón para llevar las miniaturas a la galería, la galería con el tablón asomando y una pared de otro color, más grande, el
@@ -1033,7 +1033,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   colocado sigue cabiendo). Pruebas: unitarias (35) y e2e `v1205-casa-retoques`, `v1204-casa-crece`, `v1197-obras`,
   `v1201-maestro-y-alumno`, `v1196-sillon` y `v189-rincon` a 360 y 390 (y webkit 390): todas en verde. Build y lint limpios.
 - De paso: la API de Google Books sin clave da 429 («Queries per day») hoy; el buscador ya cae a Open Library.
-- Queda: que vea las evidencias; aplicar la migración con él; publicar.
+- Vio las evidencias y la aprobó: «Sí, publícala». Migración aplicada con él («Hecho, Success») y `main` en `79b6daf`.
 
 ### 2026-12-04 · Publicada la 1.204.0, migraciones aplicadas y la cuenta de Francisco (Claude)
 
