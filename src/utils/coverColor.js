@@ -2,6 +2,7 @@
 // determinista; la portada se analiza en segundo plano y, si todo va bien, sustituye solo ese color. Si falla
 // (CORS, descarga, decodificación, tiempo), se queda el color inicial. Sin proxies, sin reintentos infinitos,
 // sin guardar portadas: caché en memoria (200 entradas), una tarea por URL y como máximo 2 análisis a la vez.
+import { portadaLegible } from './portadaLegible';
 
 const SIZE = 32;
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -94,7 +95,7 @@ export function browserLoader(url, { timeoutMs }) {
       }
     };
     img.onerror = () => finish(reject, new Error('error de carga'));
-    img.src = url;
+    img.src = portadaLegible(url);
   });
 }
 

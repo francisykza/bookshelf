@@ -209,6 +209,15 @@
   gap: 4px;
 }
 
+/* 1.205 · «A la galería», debajo de las herramientas, a todo su ancho */
+.ep-tools__galeria {
+  justify-content: center;
+  margin-top: 2px;
+}
+.ep-tools__galeria[hidden] {
+  display: none;
+}
+
 /* ── La balda: un mueble de madera pegado abajo, con pestañas de papel y los muebles de pie en la tabla ── */
 .ep-shelf {
   position: sticky;

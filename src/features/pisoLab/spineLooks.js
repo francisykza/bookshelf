@@ -4,6 +4,7 @@
 //
 // El lomo: si el libro trae la imagen auténtica del lomo de su edición (`book.spine`), se usa esa. Si solo hay portada, el
 // lomo es una RECONSTRUCCIÓN (no el lomo original): los colores de la portada, el título y el apellido del autor, en píxel.
+import { portadaLegible } from '../../utils/portadaLegible';
 
 /** Cuántas caras se recuerdan: el doble de los libros que caben en la estantería. */
 export const LOOKS_MAX = 64;
@@ -64,7 +65,7 @@ function imageOf(src) {
         image.decoding = 'async';
         image.onload = () => resolve(image);
         image.onerror = () => resolve(null);
-        image.src = src;
+        image.src = portadaLegible(src);
       }),
   );
 }

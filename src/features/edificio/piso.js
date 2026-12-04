@@ -90,14 +90,20 @@ const nameOf = (item) => catalogItem(item.id).nombre;
  * `escena3d(el)` (1.173, Decorar en 3D): en vez del dibujo isométrico, la habitación 3D vista desde arriba
  * (pisoLab/decorar3d.js), que da lo mismo que render.js en px de `el`. Sin personaje, compañía, armario, «Hoy» ni luz: solo
  * decorar.
+ * `onGaleria(item)` (1.205; Francisco: «un botón que pueda permitir decorarla en la sala de miniaturas»): con la galería hecha,
+ * al elegir en tu cuarto o en la terracita una miniatura de suelo o un expositor, «A la galería» la lleva allí (quien monta el
+ * editor la quita de aquí y abre la galería con ella en la mano, con `placeId`).
  */
 /** Lo que se mueve el dedo, en px del dibujo, y sigue siendo el mismo punto de la pila de muebles. */
 const STACK_SLOP = 6;
 
+/** 1.205 · Lo que «A la galería» puede llevar: las miniaturas de suelo (las especiales en su peana o su urna, y la única) y los expositores. */
+const vaALaGaleria = (cat) => Boolean(cat) && cat.capa === 'suelo' && (Boolean(cat.expositor) || Boolean(cat.serie) || cat.id.endsWith('-miniatura'));
+
 /** 1.204 · Al decorar una sala de la casa (salaComoPiso): sin esenciales, que son de tu cuarto; lo demás, como siempre. */
 const SIN_ESENCIALES = { toJSON: () => undefined, essential: () => false, keeps: () => false, turnsWithTops: () => false, check: () => null };
 
-export function mountPiso(container, { room: initial, editable = false, evening = false, muted = true, label = 'Piso', inside = false, placeAcabado = null, decorate = false, inventory = null, avatar = null, prendas = null, missions = null, onChange = () => {}, onAction = null, onAvatarChange = () => {}, onEvent = () => {}, likes = null, onLike = null, companion = null, onCompanionChange = () => {}, onDressing = () => {}, placeId = null, stackTaps = false, escena3d = null, onObras = null } = {}) {
+export function mountPiso(container, { room: initial, editable = false, evening = false, muted = true, label = 'Piso', inside = false, placeAcabado = null, decorate = false, inventory = null, avatar = null, prendas = null, missions = null, onChange = () => {}, onAction = null, onAvatarChange = () => {}, onEvent = () => {}, likes = null, onLike = null, companion = null, onCompanionChange = () => {}, onDressing = () => {}, placeId = null, stackTaps = false, escena3d = null, onObras = null, onGaleria = null } = {}) {
   const sfx = createSfx({ muted });
   const tres = Boolean(escena3d);
   let room = initial;
@@ -152,6 +158,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   const artW = () => (tres ? canvas.clientWidth || 1 : ART_W);
   const artH = () => (tres ? canvas.clientHeight || 1 : ART_H);
   const status = el('p', { class: 'ep-status', role: 'status', 'aria-live': 'polite' });
+  const ranura = el('div', { class: 'ep-ranura' });
   const actionRow = el('div', { class: 'ep-action', hidden: true });
 
   // Botones de píxel: un icono y, si hace falta, su nombre al lado (si no, el nombre es solo para lectores de pantalla)
@@ -171,7 +178,9 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   const colorBtn = pxButton('Color', 'color', { cls: 'px-btn--icon', label: false, attrs: { 'aria-keyshortcuts': 'C' } });
   const storeBtn = pxButton('Guardar', 'guardar', { cls: 'px-btn--icon', label: false, attrs: { 'aria-keyshortcuts': 'Delete' } });
   const doneBtn = pxButton('Listo', 'listo', { cls: 'px-btn--icon px-btn--sage', label: false, attrs: { 'aria-keyshortcuts': 'Escape' } });
-  const tools = el('div', { class: 'ep-tools', hidden: true, role: 'group', 'aria-label': 'Mueble elegido' }, toolName, el('div', { class: 'ep-tools__row' }, rotateBtn, colorBtn, storeBtn, doneBtn));
+  // 1.205 · Una miniatura de suelo o un expositor, a la galería de las miniaturas
+  const galeriaBtn = pxButton('A la galería', 'dentro', { cls: 'px-btn--sage ep-tools__galeria', attrs: { hidden: true } });
+  const tools = el('div', { class: 'ep-tools', hidden: true, role: 'group', 'aria-label': 'Mueble elegido' }, toolName, el('div', { class: 'ep-tools__row' }, rotateBtn, colorBtn, storeBtn, doneBtn), galeriaBtn);
 
   // «Decorar» y la luz, en las esquinas de abajo de la habitación (el dibujo deja ahí dos huecos)
   const decorateBtn = pxButton('Decorar', 'decorar', { cls: 'px-btn--sage ep-corner ep-corner--right', attrs: { 'aria-expanded': 'false' } });
@@ -285,7 +294,9 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     }
     panel.append(el('div', { class: 'ep-shelf__head' }, catRow, catTitle), el('div', { class: 'ep-shelf__board' }, setRow, essBox, grid, house, listBox), hint);
     panel.prepend(bookNote);
-    root.append(panel, actionRow);
+    // 1.205 · Un hueco justo encima de la balda para lo que pone quien monta el editor (las pestañas de las salas de tu casa):
+    // abajo, donde llega el pulgar, y no arriba, donde se pisaban con las herramientas del mueble
+    root.append(ranura, panel, actionRow);
     // Fuera del panel: un antepasado con transform haría que «fixed» no siguiera al dedo
     document.body.append(ghost);
   } else {
@@ -395,7 +406,8 @@ export function mountPiso(container, { room: initial, editable = false, evening 
                 if (!decorating) setDecorating(true);
                 select(item.uid);
               }),
-              btn(rol.id === 'sillon' ? 'Cambiar' : 'Sustituir', () => {
+              // 1.205 · Francisco no lo encontraba («poder elegir el punto de vista en la habitación»): que diga lo que cambia
+              btn(rol.id === 'sillon' ? 'Cambiar sillón' : 'Sustituir', () => {
                 essOpen = essOpen === rol.id ? null : rol.id;
                 fillEss();
               }, { 'aria-expanded': String(essOpen === rol.id) }),
@@ -406,7 +418,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
             })];
         const card = el('div', { class: 'ep-ess__card', 'data-rol': rol.id, 'data-estado': item ? 'colocado' : 'falta' },
           el('img', { src: thumb, alt: '', width: 44, height: 44, draggable: 'false' }),
-          el('div', { class: 'ep-ess__txt' }, el('b', { text: rol.nombre }), el('span', { text: sinPc ? 'Libera una celda del escritorio para el ordenador.' : item ? `${shownName(item)} · colocado` : `Falta. ${rol.falta}` })),
+          el('div', { class: 'ep-ess__txt' }, el('b', { text: rol.nombre }), el('span', { text: sinPc ? 'Libera una celda del escritorio para el ordenador.' : item ? (rol.id === 'sillon' ? `${shownName(item)} · desde él miras tu cuarto` : `${shownName(item)} · colocado`) : `Falta. ${rol.falta}` })),
           el('div', { class: 'ep-ess__acts' }, ...actions));
         if (!item || essOpen !== rol.id) return card;
         const opts = opcionesDe(inv, room, rol, item);
@@ -1148,11 +1160,23 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     const tw = tools.offsetWidth;
     const th = tools.offsetHeight;
     const cx = ((box.x0 + box.x1 + 1) / 2) * k;
+    // 1.205 · Ni debajo de lo que tapa la habitación por arriba (la barra con «Volver al sillón», `data-tapa-arriba`)
+    const lim = topeDeHerramientas();
     const above = box.y0 * k - th - 8;
-    const top = above >= 4 ? above : Math.min(h - th - 4, (box.y1 + 1) * k + 8);
+    const top = above >= lim ? above : Math.min(h - th - 4, (box.y1 + 1) * k + 8);
     const left = Math.max(4, Math.min(w - tw - 4, cx - tw / 2));
     // El lienzo puede estar centrado dentro del escenario (vista «dentro»): se suma dónde empieza
-    tools.style.transform = `translate(${Math.round(canvas.offsetLeft + left)}px, ${Math.round(canvas.offsetTop + Math.max(4, top))}px)`;
+    tools.style.transform = `translate(${Math.round(canvas.offsetLeft + left)}px, ${Math.round(canvas.offsetTop + Math.max(lim, top))}px)`;
+  }
+  /** Desde dónde pueden ir las herramientas, en px del lienzo: debajo de lo marcado con `data-tapa-arriba` que esté encima. */
+  function topeDeHerramientas() {
+    const c = canvas.getBoundingClientRect();
+    let y = 4;
+    for (const e of document.querySelectorAll('[data-tapa-arriba]')) {
+      const r = e.getBoundingClientRect();
+      if (r.height && r.top < c.top + c.height / 2) y = Math.max(y, r.bottom - c.top + 6);
+    }
+    return y;
   }
 
   function refreshUi() {
@@ -1170,6 +1194,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
       rotateBtn.disabled = cat.capa === 'pared';
       storeBtn.disabled = Boolean(room.guard?.keeps(room, item));
       storeBtn.title = storeBtn.disabled ? 'Sustitúyelo desde Esenciales' : '';
+      galeriaBtn.hidden = !(onGaleria && room.sala !== 'galeria' && vaALaGaleria(cat));
       colorBtn.disabled = cat.tonos.length < 2 || Boolean(item.acabado);
     }
     // Las muestras enseñan cómo quedaría tu piso: cada pared con tu suelo, y cada suelo con tu pared
@@ -1791,6 +1816,10 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   rotateBtn.addEventListener('click', rotate);
   colorBtn.addEventListener('click', recolor);
   storeBtn.addEventListener('click', store);
+  galeriaBtn.addEventListener('click', () => {
+    const item = selected ? room.items.find((i) => i.uid === selected) : null;
+    if (item && onGaleria) onGaleria(item);
+  });
   doneBtn.addEventListener('click', onDone);
   readyBtn.addEventListener('click', () => closeWardrobe(true));
   if (editable) root.append(dock);
@@ -1809,7 +1838,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     if (!decorating) setDecorating(true);
     const before = room;
     add(placeId, placeAcabado);
-    if (room !== before) say(`Ya está en tu piso: arrastra ${catalogItem(placeId).nombre.toLowerCase()} a su sitio. «Guardar» devuelve el mueble a tu inventario.`);
+    if (room !== before) say(`${room.sala ? 'Ya está aquí' : 'Ya está en tu piso'}: arrastra ${catalogItem(placeId).nombre.toLowerCase()} a su sitio. «Guardar» devuelve el mueble a tu inventario.`);
   }
   scheduleWander();
 
@@ -1832,6 +1861,8 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   };
 
   return {
+    /** 1.205 · El hueco encima de la balda (para las pestañas de las salas). */
+    ranura,
     ...(import.meta.env.DEV ? { stackProbe, placed: (id) => room.items.find((it) => it.id === id) } : {}),
     /** Elige un objeto desde fuera, como si se hubiera tocado. */
     selectItem(uid) {

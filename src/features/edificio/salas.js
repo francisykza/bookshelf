@@ -16,10 +16,12 @@ export const GRUESO = 0.14;
 /**
  * Las salas. `w` × `d`: sus casillas; `muebles`: cuántos caben; `pared`: la pared de tu cuarto por la que se pasa y `hueco`, por
  * dónde (`a`, desde la esquina del fondo o de la izquierda, y su largo): ahí no se puede colgar nada. `suelo`: el suyo.
+ * 1.205: la galería, de 9 × 9 y 30 muebles (antes 5 × 9 y 20), crece hacia fuera desde el arco: así no se sale por delante de
+ * un cuarto de 10 × 10 ni choca con las vistas de la terracita, y lo que ya estaba colocado sigue cabiendo.
  */
 export const SALAS = Object.freeze({
   terraza: Object.freeze({ id: 'terraza', nombre: 'La terracita', corto: 'Terracita', w: 5, d: 3, muebles: 12, pared: 'frente', hueco: Object.freeze({ a: 1, largo: 2 }), suelo: 'barro' }),
-  galeria: Object.freeze({ id: 'galeria', nombre: 'La galería de las miniaturas', corto: 'Galería', w: 5, d: 9, muebles: 20, pared: 'der', hueco: Object.freeze({ a: 3, largo: 2 }), suelo: 'tablas' }),
+  galeria: Object.freeze({ id: 'galeria', nombre: 'La galería de las miniaturas', corto: 'Galería', w: 9, d: 9, muebles: 30, pared: 'der', hueco: Object.freeze({ a: 3, largo: 2 }), suelo: 'tablas' }),
 });
 export const ORDEN_SALAS = Object.freeze(['terraza', 'galeria']);
 

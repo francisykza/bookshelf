@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.204.0 · 2026-12-04 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.205.0 · 2026-12-04 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -10735,3 +10735,38 @@ terracita** y **la galería**. El altillo y la azotea, en los bloques siguientes
 - Pruebas: `casa-crece.rls.test.js` (11, PGlite con todas las migraciones), `salas.test.js`, `obras.rls.test.js`;
   `e2e-community/v1204-casa-crece.spec.js` (la terracita y la galería, a 360 y 390) con `v1197-obras` y
   `v1201-maestro-y-alumno`, en verde. Evidencias en `qa-report/v1204-casa-crece/`.
+
+## 205. Retoques de la casa: portadas, vistas con vida, la galería grande y Decorar con las pestañas abajo (1.205.0)
+
+Francisco, 4-12-2026, con capturas de su móvil y del de su pareja: «hay varios errores a la hora de decorar es incomodo con los
+menus arriba», «estaría bien tener un botón que pueda permitir decorarla en la sala de miniaturas», «se ve el tablon a traves de la
+sala y una de las paredes no es de mismo color», «la haría más grande», «el fondo de la terraza se ve demasiado estatico», «no le
+cargan ahora las portadas de los libros» y «tampoco veo lo que pusimos de poder elegir el punto de vista». Eligió la galería de
+«7 × 12, 30 muebles» y que el botón abra Decorar en la galería con la miniatura en la mano.
+
+- **Las portadas de Google, en la escena 3D** (`src/utils/portadaLegible.js`). Google Books no manda
+  `Access-Control-Allow-Origin` en sus imágenes: una `<img>` las enseña, pero no valen de textura, y el libro de la mesa (y el de
+  frente en la estantería, el color de los lomos y la tarjeta del mes) se quedaba con la tela. Ahora esas cargas piden la portada a
+  `/api/portada` (la función de la 1.85, que ya usaba la imagen de la reseña). Open Library sigue directa. El service worker
+  guarda también lo de `/api/portada` en la caché de portadas, con su propia entrada.
+- **Las vistas de la terracita, con vida** (`vistaTerraza.js`, `VISTA_FASES = 4`): cuatro fases que se turnan unas tres veces por
+  segundo (los brillos del mar corren, las barcas se mecen, humo en algunas chimeneas, de noche las estrellas titilan) y las nubes
+  en su propia capa (`pintarNubes`), que avanza un píxel cada paso. Solo con la terracita a la vista y con las mismas condiciones
+  que el agua de las ventanas (nada en segundo plano, ni tapado, ni con «menos movimiento»). El cilindro abre 196° y no 205°: con
+  más, sus bordes volvían por detrás de la fachada y se metían en la esquina de tu cuarto (la franja de cielo junto a la pared).
+- **La galería, de 9 × 9 y 30 muebles** (antes 5 × 9 y 20; migración `20270118120000_galeria_grande.sql`). Se pidió 7 × 12: crece
+  hacia fuera desde el arco y no a lo largo, porque a lo largo se saldría por delante de un cuarto de 10 × 10 u 11 × 11 y chocaría
+  con las vistas de la terracita, y así lo ya colocado sigue cabiendo. La pared que comparte con tu cuarto, verde también por su
+  lado (antes se veía la de tu cuarto por detrás, de otro color, y lo colgado en ella asomaba); dos lámparas, dos paneles dorados
+  en las paredes cortas y uno a cada lado del arco, y la alfombra roja del arco hacia el fondo.
+- **«A la galería»** (`onGaleria` de `mountPiso`): con la galería hecha, al elegir en tu cuarto o en la terracita una miniatura de
+  suelo o un expositor, debajo de sus herramientas. La quita de donde está, se guarda así y Decorar pasa a la pestaña Galería con
+  ella puesta y elegida (`placeId`), para arrastrarla a su sitio.
+- **Decorar, con las pestañas abajo**: «Tu cuarto · Terracita · Galería» van en un hueco del editor justo encima de la balda
+  (`ranura`), no arriba, donde se pisaban con las herramientas del mueble elegido. Y las herramientas no se meten debajo de la
+  barra de arriba (`data-tapa-arriba`).
+- **El sillón dice lo que hace**: en Esenciales, «Sillón · desde él miras tu cuarto» y el botón «Cambiar sillón» (era «Cambiar»).
+  Elegir otra butaca como sillón es lo de la 1.196 («Elige tu sillón»).
+- Pruebas: `portadaLegible.test.js`, `casa-crece.rls.test.js` (la galería de 9 × 9) y `salas.test.js`; e2e
+  `v1205-casa-retoques.spec.js` (360 y 390), con `v1204-casa-crece`, `v1197-obras`, `v1201-maestro-y-alumno`, `v1196-sillon` y
+  `v189-rincon`. Evidencias en `qa-report/v1205-casa-retoques/`.

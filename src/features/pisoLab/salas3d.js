@@ -172,11 +172,28 @@ export function pintarSalas({ room, M, pushBox, linear, solido, luz, arriba = fa
     pushBox(solido, [x0 - GRUESO, z0 - GRUESO, 0, x1 + GRUESO, z0, H], verde);
     pushBox(solido, [x1, z0, 0, x1 + GRUESO, z1, H], verde);
     pushBox(solido, [x0 - GRUESO, z1, 0, x1 + GRUESO, z1 + GRUESO, H], verde);
+    // 1.205 · La pared que comparte con tu cuarto, verde también de este lado (antes se veía la de tu cuarto por detrás, de otro
+    // color, y lo colgado en ella asomaba): a los lados del arco, encima y en sus escalones
+    const arco = huecoEn(room, 'der');
+    const cara = (za, zb, y0, y1) => pushBox(solido, [x0, z0 + za, y0, x0 + 0.02, z0 + zb, y1], verde);
+    for (const [a, b] of tramosSin(d, arco)) cara(a, b, 0, H);
+    if (arco) {
+      cara(arco.a0, arco.a1, ALTO_PASO.der, H);
+      for (const [k, ancho] of ESCALONES_ARCO.entries()) {
+        const y0 = ALTO_PASO.der - (k + 1) * ALTO_ESCALON;
+        const y1 = ALTO_PASO.der - k * ALTO_ESCALON;
+        cara(arco.a0, arco.a0 + ancho, y0, y1);
+        cara(arco.a1 - ancho, arco.a1, y0, y1);
+      }
+    }
     if (!arriba) {
       pushBox(solido, [x0 - GRUESO, z0 - GRUESO, H, x1 + GRUESO, z1 + GRUESO, H + 0.1], linear([214, 200, 160]));
-      // La lámpara de techo, de latón, con seis velas: alumbra la galería
-      const [cx, cz] = [(x0 + x1) / 2, (z0 + z1) / 2];
+      // Las lámparas de techo, de latón, con seis velas: alumbran la galería (1.205: dos, a lo largo, en la de 9 × 9)
       const laton = linear(ORO);
+      const lamparas = w >= 8 ? [x0 + w / 3, x0 + (2 * w) / 3] : [(x0 + x1) / 2];
+      for (const cx of lamparas) lampara(cx, (z0 + z1) / 2, laton);
+    }
+    function lampara(cx, cz, laton) {
       pushBox(solido, [cx - 0.02, cz - 0.02, H - 0.7, cx + 0.02, cz + 0.02, H], laton);
       pushBox(solido, [cx - 0.5, cz - 0.03, H - 0.78, cx + 0.5, cz + 0.03, H - 0.72], laton);
       pushBox(solido, [cx - 0.03, cz - 0.5, H - 0.78, cx + 0.03, cz + 0.5, H - 0.72], laton);
@@ -221,11 +238,20 @@ export function pintarSalas({ room, M, pushBox, linear, solido, luz, arriba = fa
     };
     const tercio = d / 3;
     for (let k = 0; k < 3; k += 1) panel([x1 - 0.03, z0 + k * tercio + 0.35, x1, z0 + (k + 1) * tercio - 0.35, 1.45, 3.4]);
-    panel([x0 + 0.5, z0, x1 - 0.5, z0 + 0.03, 1.45, 3.4]);
-    panel([x0 + 0.5, z1 - 0.03, x1 - 0.5, z1, 1.45, 3.4]);
-    // La alfombra roja a lo largo, con su orla dorada
-    pushBox(solido, [x0 + 1.62, z0 + 0.42, 0, x1 - 1.62, z1 - 0.42, 0.012], oroOscuro);
-    pushBox(solido, [x0 + 1.7, z0 + 0.5, 0, x1 - 1.7, z1 - 0.5, 0.016], linear(ALFOMBRA));
+    // En las paredes cortas, uno; si son largas (1.205), dos
+    const partes = w >= 8 ? 2 : 1;
+    for (let k = 0; k < partes; k += 1) {
+      const a = x0 + (k * w) / partes + 0.5;
+      const b = x0 + ((k + 1) * w) / partes - 0.5;
+      panel([a, z0, b, z0 + 0.03, 1.45, 3.4]);
+      panel([a, z1 - 0.03, b, z1, 1.45, 3.4]);
+    }
+    // Y en la del arco, a cada lado si hay sitio
+    for (const [a, b] of tramosSin(d, arco)) if (b - a >= 2) panel([x0 + 0.02, z0 + a + 0.35, x0 + 0.05, z0 + b - 0.35, 1.45, 3.4]);
+    // La alfombra roja, del arco hacia el fondo (1.205; antes, a lo largo de la sala), con su orla dorada
+    const [ca, cb] = arco ? [arco.a0, arco.a1] : [d / 2 - 1, d / 2 + 1];
+    pushBox(solido, [x0 + 0.02, z0 + ca + 0.12, 0, x1 - 0.42, z0 + cb - 0.12, 0.012], oroOscuro);
+    pushBox(solido, [x0 + 0.02, z0 + ca + 0.2, 0, x1 - 0.5, z0 + cb - 0.2, 0.016], linear(ALFOMBRA));
   }
 
   function terracita({ x0, z0, w, d }) {

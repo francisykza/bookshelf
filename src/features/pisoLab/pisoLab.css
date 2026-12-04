@@ -986,11 +986,13 @@
 }
 
 /* 1.204 · La casa crece (docs/qa/casa-crece.md): en Decorar, qué parte de la casa decoras (Tu cuarto · Terracita · Galería), en
-   una fila de pestañas del sistema bajo el botón de volver */
-.plab-casa {
-  position: absolute;
-  z-index: 4;
-  top: var(--hud-alto);
-  right: var(--safe-right);
-  left: var(--safe-left);
+   una fila de pestañas del sistema. */
+/* 1.205 · Abajo, en el hueco del editor justo encima de la balda (Francisco: «es incómodo con los menús arriba»; arriba se pisaban
+   con las herramientas del mueble elegido) */
+.ep-ranura:empty {
+  display: none;
+}
+.ep-ranura {
+  flex: none;
+  padding: 4px var(--safe-right) 2px var(--safe-left);
 }

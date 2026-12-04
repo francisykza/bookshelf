@@ -324,7 +324,12 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     sus Libocoins, la terracita pide 1, la galería 2, el altillo 4 y la azotea 6 (las obras siguen con 1, 3 y 5).
     **La terracita y la galería, hechas en la 1.204.0** (SPEC §204; migración `20270117120000_casa_crece.sql`, la aplica él):
     `layout.salas` (solo la pone el servidor, `piso_reforma()`), muebles de suelo con `uid` único en toda la casa, y en Decorar
-    una pestaña por sala. Siguen el altillo y la azotea.
+    una pestaña por sala. Siguen el altillo y la azotea. **Retocadas en la 1.205.0** (SPEC §205; Francisco, 4-12-2026, con capturas):
+    la galería de **9 × 9 y 30 muebles** (pidió «7 × 12, 30 muebles»; crece hacia fuera desde el arco para no salirse por delante
+    de un cuarto de 10 u 11 ni chocar con las vistas; migración `20270118120000_galeria_grande.sql`, la aplica él), verde también
+    del lado del arco; «A la galería» en las herramientas de una miniatura de suelo o un expositor; las pestañas de Decorar,
+    **abajo, encima de la balda** (no arriba: «es incomodo con los menus arriba»); las vistas de la terracita con vida (fases y
+    nubes que pasan). Las portadas de Google en la escena 3D van por `/api/portada` (Google no deja usarlas de textura).
     **El almacén, la cama y el huertecito** (Francisco, 4-12-2026: «mejorases la vista de los objetos cuando los ves en el almacén
     porque a veces se tapan los unos con los otros, añadas una cama y pensemos en un minijuego en 3D de cultivar tus semillas muy
     cozy y artesanal en macetas para tener tu propio huertecito»): **en la ficha del almacén, lo que tapa el mueble se vuelve

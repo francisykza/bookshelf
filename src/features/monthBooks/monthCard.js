@@ -3,6 +3,7 @@
 // recuerdo; las siguientes, hasta 9 libros y su numeración. Pedir las imágenes va aparte, con un límite por cada una: ninguna bloquea la tarjeta.
 import { spineColor } from '../../domain/books';
 import { cardPlan } from '../../domain/monthSummary';
+import { portadaLegible } from '../../utils/portadaLegible';
 
 const W = 1080;
 const H = 1920;
@@ -50,7 +51,7 @@ function cargarUna(url, ms, signal) {
       return fin(image);
     };
     image.onerror = () => fin(null);
-    image.src = url;
+    image.src = portadaLegible(url);
     return undefined;
   });
 }

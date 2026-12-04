@@ -23,7 +23,7 @@ import { serieDe } from '../edificio/miniatura';
 import { CAJA, crearCaja } from './caja3d';
 import { camino, crearPlano, taparRect } from '../edificio/andarLibre';
 import { crearDecor } from './decorEscena';
-import { VISTA, pintarVistaTerraza } from './vistaTerraza';
+import { VISTA, VISTA_FASES, pintarNubes, pintarVistaTerraza } from './vistaTerraza';
 import { PARED_SALA, pintarPasos, segmentosConPaso, pintarSalas, salaEn, suelosDeSalas, tramosSin, zonasDeAndar } from './salas3d';
 import { huecoEn, itemsDeSala, salaComoPiso, salasDe, todosLosMuebles } from '../edificio/salas';
 import { origenSala } from '../edificio/room';
@@ -605,9 +605,15 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   }
   // 1.204 · Las vistas de la terracita: cielo, montes, mar y los tejados del barrio en un cilindro abierto que la rodea por delante
   // y por los lados (vistaTerraza.js); se repinta con la hora
+  // 1.205: con vida; cada fase, su textura (se pintan al hacer falta y se tiran al cambiar la hora); las nubes, en otra capa
   let vistaMat = null;
-  const texturaVista = () => {
-    const tex = new CanvasTexture(pintarVistaTerraza(hora));
+  let nubesMat = null;
+  let vistaMesh = null;
+  let vistaFases = [];
+  let vistaFase = 0;
+  let vistaPasos = 0;
+  const texturaVista = (lienzo = pintarVistaTerraza(hora, vistaFase)) => {
+    const tex = new CanvasTexture(lienzo);
     tex.colorSpace = SRGBColorSpace;
     tex.magFilter = NearestFilter;
     tex.minFilter = NearestFilter;
@@ -620,14 +626,29 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   };
   const terrazaSuelo = conSalas ? suelosDeSalas(room).find((s) => s.id === 'terraza') : null;
   if (terrazaSuelo) {
-    vistaMat = own('materials', new MeshBasicMaterial({ map: texturaVista(), side: BackSide, fog: false }));
+    vistaFases = [texturaVista()];
+    vistaMat = own('materials', new MeshBasicMaterial({ map: vistaFases[0], side: BackSide, fog: false }));
     const alto = VISTA.y1 - VISTA.y0;
     const geo = own('geometries', new CylinderGeometry(VISTA.radio, VISTA.radio, alto, 48, 1, true, -VISTA.abre / 2, VISTA.abre));
     const vista = new Mesh(geo, vistaMat);
     vista.position.set(terrazaSuelo.x0 + terrazaSuelo.w / 2, VISTA.y0 + alto / 2, terrazaSuelo.z0 + terrazaSuelo.d / 2);
     vista.userData = { vista: 'terraza' };
     scene.add(vista);
+    vistaMesh = vista;
+    // Las nubes, un poco por dentro del cielo, transparentes salvo la nube (sin mezclas: píxeles limpios)
+    nubesMat = own('materials', new MeshBasicMaterial({ map: texturaVista(pintarNubes(hora)), side: BackSide, fog: false, transparent: true, alphaTest: 0.5, depthWrite: false }));
+    const radioNubes = VISTA.radio - 0.05;
+    const nubes = new Mesh(own('geometries', new CylinderGeometry(radioNubes, radioNubes, alto, 48, 1, true, -VISTA.abre / 2, VISTA.abre)), nubesMat);
+    nubes.position.copy(vista.position);
+    nubes.userData = { vista: 'nubes' };
+    scene.add(nubes);
   }
+  /** La vista de la fase `k` de esta hora (se pinta la primera vez que hace falta). */
+  const faseDeVista = (k) => (vistaFases[k] ??= texturaVista(pintarVistaTerraza(hora, k)));
+  const tirarFasesDeVista = () => {
+    for (const t of vistaFases) t?.dispose();
+    vistaFases = [];
+  };
 
   const woodMats = [];
   const tinted = (material) => {
@@ -1660,7 +1681,42 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     }
     mapacheTimer = setTimeout(mapacheStep, MAPACHE_MS);
   }
+  // 1.205 · La vista de la terracita, con vida (unas tres fases por segundo), con las mismas condiciones que el agua y solo si se ve:
+  // desde la terracita o mirando hacia su puerta
+  const VISTA_MS = 340;
+  let vistaTimer = 0;
+  const vistaAllowed = () => Boolean(vistaMesh) && !arriba && !destroyed && !covered && !motion?.matches && document.visibilityState !== 'hidden';
+  function vistaEnPantalla() {
+    if (salaEn(room, camera.position.x, camera.position.z)?.id === 'terraza') return true;
+    camera.updateMatrixWorld();
+    const s = terrazaSuelo;
+    for (const [x, z] of [[s.x0 + s.w / 2, s.z0], [s.x0 + 0.5, s.z0 + s.d], [s.x0 + s.w - 0.5, s.z0 + s.d]]) {
+      const q = new Vector3(x, 1.6, z).project(camera);
+      if (q.z < 1 && Math.abs(q.x) < 1.1 && Math.abs(q.y) < 1.1) return true;
+    }
+    return false;
+  }
+  function vistaStep() {
+    vistaTimer = 0;
+    if (!vistaAllowed()) return;
+    aim();
+    if (vistaEnPantalla()) {
+      vistaFase = (vistaFase + 1) % VISTA_FASES;
+      vistaMat.map = faseDeVista(vistaFase);
+      // Las nubes, un píxel de su lienzo cada paso
+      nubesMat.map.offset.x += 1 / nubesMat.map.image.width;
+      vistaPasos += 1;
+      invalidate();
+    }
+    vistaTimer = setTimeout(vistaStep, VISTA_MS);
+  }
+  function syncVista() {
+    clearTimeout(vistaTimer);
+    vistaTimer = 0;
+    if (vistaAllowed()) vistaTimer = setTimeout(vistaStep, VISTA_MS);
+  }
   function syncMapache() {
+    syncVista();
     clearTimeout(mapacheTimer);
     mapacheTimer = 0;
     if (!mapacheAllowed()) {
@@ -2596,9 +2652,14 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       applyBoardLight();
       paintWindows();
       if (vistaMat) {
-        vistaMat.map?.dispose();
-        vistaMat.map = texturaVista();
+        tirarFasesDeVista();
+        vistaMat.map = faseDeVista(vistaFase);
         vistaMat.needsUpdate = true;
+        const corrido = nubesMat.map.offset.x;
+        nubesMat.map.dispose();
+        nubesMat.map = texturaVista(pintarNubes(hora));
+        nubesMat.map.offset.x = corrido;
+        nubesMat.needsUpdate = true;
       }
       invalidate();
     },
@@ -3359,7 +3420,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         paused: paused(),
         contextLost: lost,
         restores,
-        exterior: { paintMs: Math.round(paintMs), layers: outside.length * 4, windows: outside.length, waterSteps, waterFrame, waterRunning: Boolean(waterTimer), renders, renderMs: Math.round(renderMs * 10) / 10, inView: (aim(), windowInView()) },
+        exterior: { paintMs: Math.round(paintMs), layers: outside.length * 4, windows: outside.length, waterSteps, waterFrame, waterRunning: Boolean(waterTimer), vista: vistaMesh ? { pasos: vistaPasos, fase: vistaFase, corriendo: Boolean(vistaTimer), nubes: nubesMat.map.offset.x } : null, renders, renderMs: Math.round(renderMs * 10) / 10, inView: (aim(), windowInView()) },
         hora,
         eye: camera.position.y,
       };
@@ -3376,6 +3437,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       clearTimeout(waterTimer);
       clearTimeout(beingTimer);
       clearTimeout(mapacheTimer);
+      clearTimeout(vistaTimer);
       clearTimeout(lostTimer);
       stop.abort();
       observer.disconnect();
@@ -3389,7 +3451,8 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       if (bookKit) release(bookKit);
       for (const m of owned.materials) m.dispose();
       for (const t of owned.textures) t.dispose();
-      vistaMat?.map?.dispose();
+      tirarFasesDeVista();
+      nubesMat?.map?.dispose();
       for (const g of owned.geometries) g.dispose();
       for (const g of usedShared) g.dispose();
       scene.clear();

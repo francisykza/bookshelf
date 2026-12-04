@@ -56,6 +56,10 @@ describe('las salas en el guardado', () => {
     const casos = [
       [{ ...base, salas: { terraza: [], galeria: [] } }, true],
       [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 3, 7)] } }, true],
+      // 1.205: la galería, de 9 × 9 (crece hacia fuera desde el arco)
+      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 7, 8)] } }, true],
+      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 8, 8)] } }, false],
+      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 7, 9)] } }, false],
       [{ ...base, salas: { terraza: [suelo(50, 'mesa-baja', 4, 2)] } }, false],
       [{ ...base, salas: { galeria: [colgado(50, 'cuadro', 'fondo', 0)] } }, false],
       [{ ...base, salas: { azotea: [] } }, false],

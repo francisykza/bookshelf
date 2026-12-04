@@ -1,6 +1,7 @@
 // La cubierta de tu lectura, pedida en cuanto tocas la puerta de tu piso: así el acercamiento de la fachada da tiempo a
 // que esté lista al llegar al sillón. Se pide una vez por dirección y nunca antes de tocar la puerta. Se recuerdan las
 // últimas pocas (1.88): la de la mesa y la de frente en la estantería, y alguna anterior; las demás se sueltan.
+import { portadaLegible } from '../../utils/portadaLegible';
 const pending = new Map();
 const KEEP = 6;
 
@@ -28,7 +29,7 @@ export function preloadCover(url) {
           pending.delete(url);
           resolve(null);
         };
-        image.src = url;
+        image.src = portadaLegible(url);
       }),
     );
     while (pending.size > KEEP) pending.delete(pending.keys().next().value);

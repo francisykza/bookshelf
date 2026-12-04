@@ -6,7 +6,7 @@
 // - Portadas de Open Library / Google Books: caché limitada, sin red si ya está y revalidada de vez en cuando (Fase 2).
 // - Nada de Supabase ni de otros orígenes; nunca se guardan respuestas fallidas.
 const PREFIX = 'bookshelf-';
-const VERSION = `${PREFIX}v1.204.0`;
+const VERSION = `${PREFIX}v1.205.0`;
 // Sin la versión de la app en el nombre: actualizar no vacía las portadas. Solo cambia si cambia el esquema de lo guardado
 const COVERS = `${PREFIX}portadas-v1`;
 // 1.136: los iconos y el logo de Libotown (la pantalla de carga lo enseña también sin conexión). 1.157: sin la habitación
@@ -124,6 +124,14 @@ async function coverIndex(mode, work) {
 
 /** Clave estable: lo que identifica la portada, sin los parámetros de una dirección que cambian entre consultas. */
 function coverKey(url) {
+  // 1.205 · Las de Google que la escena 3D pide por /api/portada (sin CORS en Google): su propia entrada, que no es opaca
+  if (url.pathname === '/api/portada') {
+    try {
+      return `api/${coverKey(new URL(url.searchParams.get('u')))}`;
+    } catch {
+      return `api${url.search}`;
+    }
+  }
   if (url.hostname === 'covers.openlibrary.org') return `ol${url.pathname}`;
   const id = url.searchParams.get('id');
   if (id) return `gb/${id}/${url.searchParams.get('zoom') ?? ''}/${url.searchParams.get('printsec') ?? ''}`;
@@ -343,7 +351,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (COVER_HOSTS.includes(url.hostname)) {
+  if (COVER_HOSTS.includes(url.hostname) || (url.origin === self.location.origin && url.pathname === '/api/portada')) {
     event.respondWith(serveCover(event));
     return;
   }
