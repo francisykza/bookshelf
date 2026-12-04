@@ -55,9 +55,17 @@ describe('las salas en el guardado', () => {
     const base = starterRoom();
     const casos = [
       [{ ...base, salas: { terraza: [], galeria: [] } }, true],
-      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 3, 7)] } }, true],
+      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 2, 6)] } }, true],
       // 1.205: la galería, de 9 × 9 (crece hacia fuera desde el arco)
-      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 7, 8)] } }, true],
+      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 7, 6)] } }, true],
+      // 1.206: la galería, un museo: los sitios de las miniaturas no se pisan (galeriaMuseo.js)
+      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 3, 7)] } }, false],
+      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 7, 8)] } }, false],
+      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 6, 2)] } }, true],
+      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 6, 3)] } }, false],
+      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 2, 1)] } }, false],
+      [{ ...base, salas: { galeria: [suelo(50, 'planta-grande', 8, 0)] } }, true],
+      [{ ...base, salas: { galeria: [suelo(50, 'planta-grande', 8, 1)] } }, false],
       [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 8, 8)] } }, false],
       [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 7, 9)] } }, false],
       [{ ...base, salas: { terraza: [suelo(50, 'mesa-baja', 4, 2)] } }, false],
@@ -140,7 +148,7 @@ describe('con las salas hechas', () => {
     // El cuarto ya tiene una planta: cabe otra en la galería, pero no dos
     await guardar(A, { ...casa, salas: { ...casa.salas, galeria: [suelo(60, 'planta-grande', 0, 0)] } });
     expect((await piso(A)).salas.galeria).toHaveLength(1);
-    expect(await rejects(guardar(A, { ...casa, salas: { ...casa.salas, galeria: [suelo(60, 'planta-grande', 0, 0), suelo(61, 'planta-grande', 4, 8)] } }))).toMatch(/copias suficientes/);
+    expect(await rejects(guardar(A, { ...casa, salas: { ...casa.salas, galeria: [suelo(60, 'planta-grande', 0, 0), suelo(61, 'planta-grande', 7, 6)] } }))).toMatch(/copias suficientes/);
   });
 
   it('una versión anterior de la app guarda sin salas y no se las lleva', async () => {

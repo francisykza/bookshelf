@@ -38,6 +38,7 @@ import { FACADE_HORA } from '../edificio/facade';
 import { useAtras } from '../../hooks/useAtras';
 import { cumplirMision } from '../edificio/misionesDia';
 import { esVitrina, fasesDePiezas, verVitrinaDe } from '../edificio/vitrinaMiniaturas';
+import { fasesDeSeries, verGaleriaDe } from '../edificio/galeriaMuseo';
 import { loadPisoVisita } from '../edificio/service';
 import { PantallaCarga } from '../../ui/PantallaCarga';
 import { VitrinaVista } from './VitrinaVista';
@@ -97,7 +98,15 @@ export default function VisitaPiso({ vecino, edificio, onVolver, onSin3d, regalo
     };
   }, [minis, vecino.user_id]);
   useMemo(() => verVitrinaDe(fasesDePiezas(minis ?? 0)), [minis]);
-  useEffect(() => () => verVitrinaDe(null), []);
+  // 1.206 · Y su galería: cada miniatura en su sitio, también las especiales (con lo que lleva de cada una)
+  useMemo(() => verGaleriaDe(minis && typeof minis === 'object' ? fasesDeSeries(minis) : fasesDePiezas(minis ?? 0)), [minis]);
+  useEffect(
+    () => () => {
+      verVitrinaDe(null);
+      verGaleriaDe(null);
+    },
+    [],
+  );
   const [vitrina, setVitrina] = useState(false);
   const room = useMemo(() => withDoorAndComputer(vecino.room), [vecino.room]);
   const nombre = vecino.alias ?? 'tu vecino';

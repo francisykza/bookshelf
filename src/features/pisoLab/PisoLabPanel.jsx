@@ -6,6 +6,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Button, FilterBar, SceneBackButton } from '../../components/ui';
 import { findFreeSpot, ladoDe } from '../edificio/room';
 import { SALAS, conSala, salaComoPiso, salasDe } from '../edificio/salas';
+import { esDePeana } from '../edificio/galeriaMuseo';
 import { nombreEnFrase } from '../celestino/miniaturasHoja';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -24,7 +25,10 @@ import { beginMount, cancelMount, markCode, markInteractive, markPortal, markPre
 import { playUiSound } from '../../audio/uiSounds';
 import { PortIcon } from '../../ui/PortIcon';
 import { Pixeles } from '../../components/ui/Pixeles.jsx';
-import { ESTANTERIA, PINCEL } from './iconosBarra';
+import { ESTANTERIA, PINCEL, SALA_CUARTO, SALA_GALERIA, SALA_TERRAZA } from './iconosBarra';
+
+/** 1.206 · El dibujo de cada sitio en la plaquita de los atajos. */
+const ICONO_SALA = { cuarto: SALA_CUARTO, terraza: SALA_TERRAZA, galeria: SALA_GALERIA };
 import './pisoLab.css';
 import { PisoLibrary, emptyLibraryMemory } from './PisoLibrary';
 import { roomLimit, toggleExhibit } from './roomSelection';
@@ -197,6 +201,9 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
   const [pointed, setPointed] = useState(null);
   // 1.178 · De pie en tu habitación ('sillon' o 'sitio': adónde vuelve el botón) o null, sentado
   const [dePie, setDePie] = useState(null);
+  // 1.206 · El acceso rápido a las habitaciones: dónde estás ('cuarto' o una sala)
+  const [donde, setDonde] = useState('cuarto');
+  const salas = salasDe(room);
   const host = useRef(null);
   const api = useRef(null);
   const [ready, setReady] = useState(false);
@@ -350,6 +357,15 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
     };
   }, [balda, ready]);
 
+  // Dónde estás, al moverte (cada dibujo de la escena); sin salas no hace falta
+  useEffect(() => {
+    if (!ready || !salas.length) return undefined;
+    const mirar = () => setDonde(api.current?.dondeEstas?.() ?? 'cuarto');
+    mirar();
+    api.current.onFrame(mirar, 'salas');
+    return () => api.current?.onFrame(null, 'salas');
+  }, [ready, salas.length]);
+
   return (
     <div ref={host} className="plab-stage" data-ready={ready || undefined} inert={listing}>
       {pointed && (pointed.name === 'Tablón' ? onBoard : onDesk) && (
@@ -358,6 +374,17 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
         </span>
       )}
       {!ready && <PantallaCarga mensaje={cargando ?? (piso.propio ? 'Abriendo tu piso…' : 'Entrando en el piso…')} />}
+      {/* 1.206 · Los atajos a cada habitación: una plaquita de madera colgada arriba a la derecha, con el dibujo de cada sitio; el
+          de donde estás, encendido (Francisco: «ocupan mucho espacio quiero que se vean más organicos y sutiles») */}
+      {ready && salas.length > 0 && !slots && !leaning && (
+        <div className="plab-salas" role="group" aria-label={piso.propio ? 'Ir a otra parte de tu casa' : 'Ir a otra parte de la casa'}>
+          {[{ id: 'cuarto', nombre: piso.propio ? 'Tu cuarto' : 'Su cuarto' }, ...salas.map((id) => ({ id, nombre: SALAS[id].corto }))].map(({ id, nombre }) => (
+            <button key={id} type="button" className="plab-salas__sitio" aria-label={nombre} title={nombre} aria-pressed={donde === id} onClick={() => api.current?.irA(id)}>
+              <Pixeles icono={ICONO_SALA[id]} size={28} />
+            </button>
+          ))}
+        </div>
+      )}
       {ready && dePie && !slots && (
         <button type="button" className="px-btn plab-sillon" onClick={() => api.current?.alSillon()}>
           {dePie === 'sillon' ? 'Volver al sillón' : 'Volver al sitio'}
@@ -893,7 +920,8 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
     const casa = casaRef.current;
     const fuera = (lista) => lista.filter((i) => i.uid !== item.uid);
     onChange(salaActual ? { ...casa, salas: { ...(casa.salas ?? {}), [salaActual]: fuera(casa.salas?.[salaActual] ?? []) } } : { ...casa, items: fuera(casa.items) });
-    setALaGaleria({ id: item.id, acabado: item.acabado ?? null });
+    // 1.206 · Una especial o una única tiene su peana en la galería (galeriaMuseo.js): basta con quitarla de aquí, aparece sola allí
+    setALaGaleria(esDePeana(item.id) ? null : { id: item.id, acabado: item.acabado ?? null });
     setSalaDecor('galeria');
   };
   // 1.197 · Antes de la obra, lo que quede por guardar sale ya (el servidor agranda el piso que tiene guardado)

@@ -12,7 +12,7 @@ import { loadInventario } from '../edificio/service';
 import { cachedMyPiso, loadMyPiso } from '../edificio/myPiso';
 import { useCommunity } from '../social/hooks/useCommunity';
 import './essentialItems';
-import { todosLosMuebles } from '../edificio/salas';
+import { itemsDeSala, todosLosMuebles } from '../edificio/salas';
 
 /** Las piezas que solo se dibujan: si aparecen en un guardado, se quitan antes de enviarlo. */
 /** `tablon`: desde que va montado en el escritorio, un tablón suelto de la pared ya no se dibuja ni se guarda. */
@@ -42,8 +42,16 @@ export function withDoorAndComputer(room) {
   return items === room.items ? room : { ...room, items };
 }
 
-/** Lo que se guarda: sin las piezas que solo se dibujan. */
-export const savable = (room) => (room.items.some((i) => DRAWN_ONLY.has(i.id)) ? { ...room, items: room.items.filter((i) => !DRAWN_ONLY.has(i.id)) } : room);
+/**
+ * Lo que se guarda: sin las piezas que solo se dibujan. 1.206: y la galería sin lo que pisa el sitio de una miniatura
+ * (itemsDeSala; vuelve a la balda), por si quedaba algo de antes del museo en este dispositivo.
+ */
+export function savable(room) {
+  const limpio = room.items.some((i) => DRAWN_ONLY.has(i.id)) ? { ...room, items: room.items.filter((i) => !DRAWN_ONLY.has(i.id)) } : room;
+  const galeria = limpio.salas?.galeria;
+  if (!Array.isArray(galeria) || itemsDeSala(limpio, 'galeria') === galeria) return limpio;
+  return { ...limpio, salas: { ...limpio.salas, galeria: itemsDeSala(limpio, 'galeria') } };
+}
 
 /**
  * `state`: 'loading' (sesión o piso en camino), 'signed-out' (sin cuenta o sin nube), 'no-member' (sin la comunidad

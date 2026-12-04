@@ -65,3 +65,66 @@ export const AGENDA = {
     'kkkkkkkkkkkkkk.',
   ],
 };
+
+// 1.206 · Los atajos a cada habitación (Francisco, 4-12-2026: «ocupan mucho espacio quiero que se vean más organicos y sutiles»):
+// un dibujo por sitio en la plaquita de madera colgada arriba a la derecha. Tu cuarto, el sillón rojo; la terracita, el limonero
+// en su maceta; la galería, una miniatura en su urna sobre la peana, entre dos postes con su cordón.
+export const SALA_CUARTO = {
+  paleta: { k: '#2b1d16', r: '#b0453a', R: '#8a3028', l: '#d06a50', w: '#5a3a22' },
+  filas: [
+    '..............',
+    '...kkkkkkkk...',
+    '..krllllllrk..',
+    '..krrrrrrrrk..',
+    '..krrrrrrrrk..',
+    'kkkrrrrrrrrkkk',
+    'krlkRRRRRRklrk',
+    'krrkllllllkrrk',
+    'krrkrrrrrrkrrk',
+    'krrkkkkkkkkrrk',
+    'kRRRRRRRRRRRRk',
+    'kkkkkkkkkkkkkk',
+    '.kwk......kwk.',
+    '.kkk......kkk.',
+  ],
+};
+
+export const SALA_TERRAZA = {
+  paleta: { k: '#2b1d16', g: '#4f8a4a', G: '#3a6a3a', y: '#e8c840', t: '#6b4c3a', p: '#c0603a', P: '#8a4028' },
+  filas: [
+    '.....kkkk.....',
+    '...kkggggkk...',
+    '..kggyggGggk..',
+    '.kgGgggggyggk.',
+    '.kggggGgggggk.',
+    '.kgyggggggGgk.',
+    '..kgGggyggGk..',
+    '...kkGgGgkk...',
+    '......tt......',
+    '......tt......',
+    '...kkkkkkkk...',
+    '...kppppppk...',
+    '....kPPPPk....',
+    '....kkkkkk....',
+  ],
+};
+
+export const SALA_GALERIA = {
+  paleta: { k: '#2b1d16', o: '#d0a040', O: '#9a7028', c: '#bfe0e8', w: '#f4f0e0', y: '#c89038', m: '#4f8a6a', M: '#3a6a52', r: '#b0453a' },
+  filas: [
+    '......kk......',
+    '.....kook.....',
+    '....kooook....',
+    '....kcwyck....',
+    '....kcyyck....',
+    '....kcyyck....',
+    '...kkooookk...',
+    '.o..kMmmMk..o.',
+    '.orrkMmmMkrro.',
+    '.o..kMmmMk..o.',
+    '.o..kMmmMk..o.',
+    '.o.kkkkkkkk.o.',
+    'oo.kOOOOOOk.oo',
+    '...kkkkkkkk...',
+  ],
+};

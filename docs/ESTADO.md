@@ -6,6 +6,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.206.0, la casa, más casa** (SPEC §206; 4-12-2026; **sin commit**; vio las evidencias de
+  `qa-report/v1206-museo-y-accesos/`; migración `20270119120000_galeria_museo.sql` **aplicada** el 4-12-2026, 5.582 B, SHA-256
+  `bd3d132b…5efae259` comprobado en la página; `piso_sala_paso_tapado` y `piso_retirados` dan 42501 al anónimo): la galería museo (un sitio fijo por miniatura, con peana o columna, placa y cordones), el acceso rápido
+  a cada habitación (una plaquita de madera colgada arriba a la derecha, con un dibujo por sitio), el tablón que ya no asoma desde las salas, los felpudos de las puertas en Decorar, la terracita con fondo en
+  capas y el sofá de vuelta como sillón. Sin verificar en móviles reales.
 - **Publicada en producción: 1.205.0, retoques de la casa** (SPEC §205; 4-12-2026, Francisco: «Sí, publícala»): commit
   `79b6daf` en la rama y en `main` (avance rápido, sin forzar, de `bda0daf`). Migración `20270118120000_galeria_grande.sql`
   **aplicada** (1.431 B, SHA-256 `ab5e48c1…eaf3cba7` comprobado en la página; `piso_sala_ancho` da 42501 al anónimo). Las portadas
@@ -1019,6 +1024,25 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-04 · 1.206.0, la casa, más casa (Claude, sin commit)
+
+- Francisco: la terraza «muy plana y vacía en cuanto al fondo», el tablón que se sigue viendo desde la galería, los sofás como
+  puntos de vista, un acceso rápido a las habitaciones (para él y para quien le visite), la galería «más espectacular» con
+  expositores y cordones de museo, y que Decorar enseñe dónde está la puerta de cada sala. Para la galería eligió «Peanas fijas
+  que se llenan solas».
+- Hecho (SPEC §206). El sofá estaba retirado desde el 9-11 (por eso no salía): rehecho con el mismo id. El tablón: la capa nítida
+  del corcho no comprobaba en qué sala estabas. De paso: la escena se desplazaba 100 px al pulsar «Galería» (el corcho escondido
+  la ensanchaba; ahora `overflow: clip`) y el saldo de Libocoins tapaba ese botón.
+- Vio las evidencias: todo bien salvo los atajos («ocupan mucho espacio quiero que se vean más organicos y sutiles»). Ahora son
+  una plaquita colgada arriba a la derecha con tres medallones de píxel (sillón, limonero, peana), sin letras a la vista.
+- Las miniaturas de la cola salen en su columna de la galería y también en los expositores de tu cuarto: es a propósito (la
+  galería enseña la colección entera).
+- Pruebas: unitarias (90, en 11 archivos) y e2e `v1206-museo-y-accesos`, `v1205-casa-retoques` (ajustada: Libo va a su peana),
+  `v1204-casa-crece`, `v1196-sillon` y `tablon` a 360 y 390: en verde. Build y lint limpios.
+- Migración aplicada con él («Sí, aplica la migración»; «Hecho, Success»): sin commit todavía, el SQL se pegó desde el archivo
+  (en base64, decodificado en la página) y su SHA-256 se comprobó allí.
+- Queda: commit y publicar, cuando lo pida.
 
 ### 2026-12-04 · 1.205.0, retoques de la casa (Claude; publicada, commit 79b6daf)
 

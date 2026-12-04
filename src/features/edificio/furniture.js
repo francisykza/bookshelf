@@ -17,6 +17,7 @@ import { arenaEnCupula } from './miniaturaArena';
 import { estatuaLibo } from './miniaturaLibo';
 import { estatuaMaestro } from './miniaturaMaestro';
 import { cama } from './cama';
+import { sofa } from './sofa';
 import { SHAPES_VITRINAS } from './vitrinaMiniaturas';
 
 const WOOD = [150, 98, 60];
@@ -101,7 +102,8 @@ function bookcase(T) {
 
 const SHAPES = {
   sillon: (T) => armchair(2, T),
-  sofa: (T) => armchair(3, T).concat([B(1.48, 0.64, 0.92, 1.52, 1.8, 0.94, shade(T, 0.9))]),
+  // 1.206 · El sofá, rehecho (sofa.js)
+  sofa: (T) => sofa(T),
   silla: (T) => [...legs(1, 1, 0.72, T, 0.14, 0.1), B(0.12, 0.12, 0.72, 0.88, 0.88, 0.82, T), B(0.14, 0.12, 0.82, 0.24, 0.24, 1.8, T), B(0.76, 0.12, 0.82, 0.86, 0.24, 1.8, T), B(0.14, 0.12, 1.45, 0.86, 0.22, 1.75, shade(T, 1.08))],
   banco: (T) => [B(0.25, 0.22, 0, 0.45, 0.78, 0.56, shade(T, 0.8)), B(1.55, 0.22, 0, 1.75, 0.78, 0.56, shade(T, 0.8)), B(0.05, 0.15, 0.56, 1.95, 0.85, 0.7, T)],
   'mesa-baja': (T) => [...legs(2, 1, 0.55, shade(T, 0.85), 0.15, 0.12), B(0.1, 0.1, 0.55, 1.9, 0.9, 0.7, T)],

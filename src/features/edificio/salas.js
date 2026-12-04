@@ -9,6 +9,7 @@
 // sala esté en `salas` quiere decir que la tienes: la pone el servidor al hacer la reforma (`piso_reforma`), como `tam` con las
 // obras. En las salas solo va lo de suelo (nada se cuelga) y los identificadores (`uid`) no se repiten en toda la casa.
 // Funciones puras, sin dibujo: las usan las reglas del piso (room.js), la escena 3D, Decorar y la hoja de reformas.
+import { libreDeSitios } from './galeriaMuseo';
 
 /** El grueso de las paredes de tu cuarto (en celdas), como en la escena 3D: la sala empieza al otro lado. */
 export const GRUESO = 0.14;
@@ -40,8 +41,11 @@ export const REFORMAS_DE_OBRA = Object.freeze({ 1: 0, 2: 2, 3: 2 });
 export const salasDe = (room) => ORDEN_SALAS.filter((id) => Array.isArray(room?.salas?.[id]));
 /** Cuántas reformas tiene hechas un piso (las salas van en orden). */
 export const reformasDe = (room) => salasDe(room).length;
-/** Lo que hay en la sala `id` de un piso. */
-export const itemsDeSala = (room, id) => (Array.isArray(room?.salas?.[id]) ? room.salas[id] : []);
+/**
+ * Lo que hay en la sala `id` de un piso. 1.206: en la galería, sin lo que pisa el sitio de una miniatura ni las miniaturas con peana
+ * propia (galeriaMuseo.js): esas se ven en la suya y su copia vuelve a la balda.
+ */
+export const itemsDeSala = (room, id) => (Array.isArray(room?.salas?.[id]) ? (id === 'galeria' ? libreDeSitios(room.salas[id]) : room.salas[id]) : []);
 /** Todo lo colocado en la casa: tu cuarto y sus salas. */
 export const todosLosMuebles = (room) => [...(room?.items ?? []), ...ORDEN_SALAS.flatMap((id) => itemsDeSala(room, id))];
 

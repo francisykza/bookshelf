@@ -68,7 +68,7 @@ describe('la caja del almacén', () => {
   it('sin saldo, con el total cambiado o con algo que no se vende, no se cobra nada', async () => {
     expect(await rejects(comprar(A, K(2), [{ id: 'mesa', n: 2 }], 40))).toMatch(/almacen:saldo/);
     expect(await rejects(comprar(A, K(3), [{ id: 'mesa', n: 1 }], 5))).toMatch(/almacen:precio/);
-    expect(await rejects(comprar(A, K(4), [{ id: 'sofa', n: 1 }], 40))).toMatch(/almacen:retirado/);
+    expect(await rejects(comprar(A, K(4), [{ id: 'silla', n: 1 }], 40))).toMatch(/almacen:retirado/);
     expect(await rejects(comprar(A, K(5), [{ id: 'no-existe', n: 1 }], 20))).toMatch(/almacen:no_se_vende/);
     for (const mal of [[], [{ id: 'mesa', n: 0 }], [{ id: 'mesa', n: 11 }], [{ id: 'mesa', n: 1.5 }], [{ id: 'mesa', n: 1 }, { id: 'mesa', n: 1 }], [{ id: 'mesa' }]]) {
       expect(await rejects(comprar(A, K(6), mal, 20))).toMatch(/almacen:(vacio|linea)/);
@@ -164,7 +164,7 @@ describe('visitar el almacén con un amigo', () => {
     expect(await pulso(B, sala)).toEqual({ estado: 'invitada', otros: [] });
     await unirse(B, sala);
     await pulso(A, sala, { x: 4.2, y: 22.4, yaw: 3.1, zona: 'caja', mira: 'sillon', mira_n: 2, sello: { modo: 'rapido', empezado: 123, marcas: [true, 'x', null, true], tickets: 99 } });
-    const v = await pulso(B, sala, { x: 99, y: -5, zona: 'otra', mira: 'sofa' });
+    const v = await pulso(B, sala, { x: 99, y: -5, zona: 'otra', mira: 'silla' });
     expect(v.estado).toBe('abierta');
     expect(v.otros).toHaveLength(1);
     const a = v.otros[0];

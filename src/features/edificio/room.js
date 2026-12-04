@@ -5,6 +5,7 @@
 import { acabadoOf, admiteAcabado } from './acabados';
 import { CATALOG, PAREDES, SUELOS, catalogItem } from './catalog';
 import { GRUESO, ORDEN_SALAS, SALAS, huecoEn, pasoDeSala, todosLosMuebles } from './salas';
+import { esDePeana, tapaSitio } from './galeriaMuseo';
 
 /** Medidas del piso en celdas; `wallH`: altura de las paredes (en celdas); `maxItems`: cosas como mucho. Las de un piso sin obras. */
 export const ROOM = { w: 9, d: 9, wallH: 4.2, maxItems: 40 };
@@ -97,6 +98,10 @@ export function check(room, item, { ignore = [] } = {}) {
   if (r.x0 < 0 || r.y0 < 0 || r.x1 > M.w || r.y1 > M.d) return { ok: false, reason: 'fuera' };
   // 1.204 · En una sala, nada de suelo justo detrás del paso: por ahí se entra
   if (room.sala && SALAS[room.sala] && cat.capa === 'suelo' && overlap(r, pasoDeSala(room.sala))) return { ok: false, reason: 'paso' };
+  // 1.206 · La galería, un museo: cada miniatura tiene su sitio fijo (galeriaMuseo.js); ahí no va nada de suelo, y las que tienen
+  // peana propia no se ponen sueltas (se ven solas en la suya)
+  if (room.sala === 'galeria' && esDePeana(item.id)) return { ok: false, reason: 'su-peana' };
+  if (room.sala === 'galeria' && cat.capa === 'suelo' && tapaSitio(r)) return { ok: false, reason: 'peana' };
   let support = null;
   if (cat.capa === 'encima') {
     support = others.find((o) => capaOf(o) === 'suelo' && catalogItem(o.id).sup && inside(r, rectOf(o)));
@@ -334,6 +339,10 @@ export function reasonText(reason, con = null, room = null) {
       return 'Ahí está el paso a otra sala de tu casa.';
     case 'paso':
       return 'Por ahí se entra a la sala: deja el paso libre.';
+    case 'peana':
+      return 'Ese sitio es de una miniatura, con su peana y sus cordones: ponlo en otra parte.';
+    case 'su-peana':
+      return 'Esta miniatura tiene su peana en la galería: se pone sola allí.';
     case 'sala-pared':
       return 'En esta sala no se cuelga nada: solo lo que va en el suelo.';
     default:

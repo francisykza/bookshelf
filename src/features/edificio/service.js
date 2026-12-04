@@ -12,6 +12,7 @@ import { CAMBIO, esMiniatura, miniaturaActual, miniaturaAlDia, miniaturasDe, MIN
 import { cumplirMision } from './misionesDia';
 import { publicarSaldo } from './saldo';
 import { empaquetar, leerPiso } from './retirados';
+import { recordarUnicas } from './galeriaMuseo';
 export { enlaceLlave, llaveBonita, llaveLimpia, mudarse, verLlave } from './llave';
 
 /**
@@ -27,6 +28,8 @@ function inventario(data) {
   if (inv?.tienda) publicarSaldo(inv.tickets);
   // 1.171: la fase de la librería en miniatura que tienes (savePiso pone al día la que recuerde el piso)
   if (inv) recordarMiniatura(miniaturasDe(inv));
+  // 1.206: y las únicas, para su peana de la galería (galeriaMuseo.js)
+  if (inv) recordarUnicas(inv);
   return inv;
 }
 

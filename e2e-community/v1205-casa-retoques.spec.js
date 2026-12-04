@@ -126,8 +126,9 @@ test('la casa, retocada: Decorar, la galería, las vistas y la portada', async (
   await shot(page, info, '07-libo-en-la-galeria');
   await page.getByRole('button', { name: 'Volver al sillón' }).click();
   await ready3d(page);
-  await expect.poll(() => suyo(mock).salas.galeria.map((i) => i.id)).toEqual(['libo-bruma-miniatura']);
-  expect(suyo(mock).items.some((i) => i.id === 'libo-bruma-miniatura')).toBe(false);
+  // 1.206 · Libo tiene su peana en la galería (galeriaMuseo.js): sale de tu cuarto y aparece sola allí, no suelta
+  await expect.poll(() => suyo(mock).items.some((i) => i.id === 'libo-bruma-miniatura')).toBe(false);
+  expect(suyo(mock).salas.galeria).toEqual([]);
 
   // La galería por dentro: verde del lado del arco y sin el cuadro de tu cuarto asomando
   await expect(page.getByRole('button', { name: 'Volver al sillón' })).toHaveCount(0, { timeout: 20000 });

@@ -4,7 +4,7 @@
 // junta en una sola malla con `pushBox`: no cuesta llamadas de dibujo. Los muebles de las salas los pone interior3d.js, como los
 // del cuarto. Coordenadas de la escena: x a lo ancho, z hacia delante (la y del piso), y la altura; las cajas de `pushBox` son
 // [x0, z0, alto0, x1, z1, alto1].
-import { GRUESO, SALAS, huecoEn, salasDe } from '../edificio/salas';
+import { GRUESO, SALAS, huecoEn, pasoDeSala, salasDe } from '../edificio/salas';
 import { medidas, origenSala } from '../edificio/room';
 
 /** Hasta dónde llega cada paso (en celdas): el arco de la galería y la puerta de cristal de la terracita. */
@@ -47,6 +47,197 @@ export function segmentosConPaso(largo, alto, hueco, pared) {
   return out.filter(([s0, s1]) => s1 - s0 > 1e-6);
 }
 
+/**
+ * 1.206 · Decorar enseña dónde está la puerta de cada sala (Francisco, 4-12-2026: «que en la vista de decorar se vea donde está la
+ * puerta de la sala para saber donde no poner cosas»). Desde arriba se quitan las paredes de delante y el paso no se veía: un
+ * felpudo de fibra en las casillas de delante del paso, en tu cuarto y en la sala; y en la sala, que se decora aparte y sin tu
+ * cuarto al lado, el hueco del arco o de la puerta de cristal pintado en su pared. `suelo`: la malla que no se corta;
+ * `paredDe`: la de cada pared (se quita con ella).
+ */
+export function marcasDePaso({ room, M, pushBox, linear, suelo, paredDe }) {
+  const borde = linear([92, 60, 38]);
+  const fibra = linear([184, 146, 90]);
+  const raya = linear([150, 112, 64]);
+  const felpudo = ([x0, z0, x1, z1], aLoLargo) => {
+    pushBox(suelo, [x0 + 0.08, z0 + 0.08, 0, x1 - 0.08, z1 - 0.08, 0.022], borde);
+    pushBox(suelo, [x0 + 0.16, z0 + 0.16, 0.022, x1 - 0.16, z1 - 0.16, 0.03], fibra);
+    // Unas rayas en el sentido en que se pasa: dice por dónde se entra
+    for (let k = 1; k < 4; k += 1) {
+      if (aLoLargo) {
+        const z = z0 + ((z1 - z0) * k) / 4;
+        pushBox(suelo, [x0 + 0.24, z - 0.035, 0.03, x1 - 0.24, z + 0.035, 0.034], raya);
+      } else {
+        const x = x0 + ((x1 - x0) * k) / 4;
+        pushBox(suelo, [x - 0.035, z0 + 0.24, 0.03, x + 0.035, z1 - 0.24, 0.034], raya);
+      }
+    }
+  };
+  if (room.sala && SALAS[room.sala]) {
+    const id = room.sala;
+    const p = pasoDeSala(id);
+    felpudo([p.x0, p.y0, p.x1, p.y1], SALAS[id].pared === 'der');
+    const { a, largo } = SALAS[id].hueco;
+    const pared = SALAS[id].pared;
+    const h = ALTO_PASO[pared];
+    if (pared === 'der') {
+      // La galería: el arco, en su pared de la izquierda, con su moldura dorada y, al fondo, la luz de tu cuarto
+      const w = paredDe('izq');
+      pushBox(w, [0, a, 0, 0.03, a + largo, h], linear([236, 214, 170]));
+      for (const [k, ancho] of ESCALONES_ARCO.entries()) {
+        const z0 = h - (k + 1) * ALTO_ESCALON;
+        const z1 = h - k * ALTO_ESCALON;
+        pushBox(w, [0, a, z0, 0.035, a + ancho, z1], linear(PARED_SALA.galeria));
+        pushBox(w, [0, a + largo - ancho, z0, 0.035, a + largo, z1], linear(PARED_SALA.galeria));
+      }
+      const oro = linear(ORO);
+      pushBox(w, [0, a - 0.1, 0, 0.05, a, h], oro);
+      pushBox(w, [0, a + largo, 0, 0.05, a + largo + 0.1, h], oro);
+      pushBox(w, [0, a - 0.1, h, 0.05, a + largo + 0.1, h + 0.1], oro);
+    } else {
+      // La terracita: la puerta de cristal de tu cuarto, en su pared del fondo
+      const w = paredDe('fondo');
+      const marco = linear(MARCO);
+      pushBox(w, [a, 0, 0, a + largo, 0.03, h], linear(CRISTAL));
+      pushBox(w, [a, 0, 0, a + 0.07, 0.05, h], marco);
+      pushBox(w, [a + largo - 0.07, 0, 0, a + largo, 0.05, h], marco);
+      pushBox(w, [a, 0, h - 0.07, a + largo, 0.05, h], marco);
+      pushBox(w, [a + largo / 2 - 0.03, 0, 0, a + largo / 2 + 0.03, 0.05, h], marco);
+    }
+    return;
+  }
+  const der = huecoEn(room, 'der');
+  if (der) felpudo([M.w - 1, der.a0, M.w, der.a1], true);
+  const frente = huecoEn(room, 'frente');
+  if (frente) felpudo([frente.a0, M.d - 1, frente.a1, M.d], false);
+}
+
+/** 1.206 · Lo alto de la peana de una miniatura grande y de la columna de una pequeña (donde se apoya la miniatura). */
+export const ALTO_PEANA = 0.32;
+export const ALTO_COLUMNA = 0.9;
+const MARMOL = [50, 82, 68];
+const MARMOL_CLARO = [88, 124, 104];
+const NOGAL_MUSEO = [84, 52, 36];
+const CORDON = [150, 30, 42];
+const VIDRIO_URNA = [206, 232, 230];
+const BRILLO_URNA = [246, 252, 250];
+const PANO_MUSEO = [214, 200, 176];
+const PAPEL_MUSEO = [244, 236, 214];
+
+/**
+ * 1.206 · La galería, un museo (galeriaMuseo.js): cada sitio con su peana (las grandes) o su columna con urna (las pequeñas), los
+ * postes de latón con su cordón rojo por los lados abiertos (no por el de la pared), el paño de las que aún no se tienen y la
+ * tarjeta de las que están en otra parte. `sitios`: los de sitiosDeGaleria; (`ox`, `oz`): la esquina de la galería en la escena.
+ * Devuelve dónde va la placa de cada sitio (el texto lo pone interior3d.js): { sitio, x, y, z, giro, ancho, alto }, con `giro` el
+ * de la miniatura (hacia dónde mira la placa).
+ */
+export function pintarMuseo({ sitios, ox, oz, pushBox, linear, solido, luz }) {
+  const nogal = linear(NOGAL_MUSEO);
+  const marmol = linear(MARMOL);
+  const claro = linear(MARMOL_CLARO);
+  const oro = linear(ORO);
+  const oroOscuro = linear(ORO_OSCURO);
+  const cordon = linear(CORDON);
+  const pano = linear(PANO_MUSEO);
+  const panoHondo = linear(PANO_MUSEO.map((v) => v * 0.82));
+  const placas = [];
+  for (const s of sitios) {
+    const X0 = ox + s.x;
+    const Z0 = oz + s.y;
+    const X1 = X0 + s.w;
+    const Z1 = Z0 + s.d;
+    const cx = (X0 + X1) / 2;
+    const cz = (Z0 + Z1) / 2;
+    // Por dónde mira la miniatura: ahí va la placa; por el lado contrario está la pared (sin cordón)
+    const frente = { 0: 'z1', 2: 'z0', 1: 'x0', 3: 'x1' }[s.rot];
+    const pared = { 0: 'z0', 2: 'z1', 1: 'x1', 3: 'x0' }[s.rot];
+    const caja = (inset, z0, z1, c, out = solido) => pushBox(out, [X0 + inset, Z0 + inset, z0, X1 - inset, Z1 - inset, z1], c);
+    // Un punto en la cara de delante, a `inset` del borde, y la placa ahí
+    const enFrente = (inset) => ({ z1: [cx, Z1 - inset], z0: [cx, Z0 + inset], x0: [X0 + inset, cz], x1: [X1 - inset, cz] })[frente];
+    const largo = frente[0] === 'z' ? s.w : s.d;
+    if (s.grande) {
+      caja(0.14, 0, 0.08, nogal);
+      caja(0.2, 0.08, 0.26, marmol);
+      caja(0.19, 0.235, 0.255, oro);
+      caja(0.16, 0.26, ALTO_PEANA, claro);
+      // El anillo de luz bajo la losa de arriba
+      caja(0.2, 0.255, 0.262, linear([255, 226, 160]), luz);
+      const [px, pz] = enFrente(0.2);
+      placas.push({ sitio: s, x: px, y: 0.17, z: pz, giro: s.rot, ancho: Math.min(1.1, largo - 0.6), alto: 0.15 });
+      if (s.estado === 'tapada') {
+        // El paño, cayendo sobre la peana, con sus pliegues y el nudo de arriba
+        caja(0.36, ALTO_PEANA, 1.1, pano);
+        caja(0.5, 1.1, 1.3, pano);
+        caja(0.72, 1.3, 1.42, panoHondo);
+        for (const t of [0.3, 0.5, 0.7]) {
+          const x = X0 + s.w * t;
+          pushBox(solido, [x - 0.03, Z0 + 0.35, ALTO_PEANA, x + 0.03, Z1 - 0.35, 1.1], panoHondo);
+        }
+      } else if (s.estado === 'fuera') {
+        // La tarjeta: «está en otra parte» (lo dice la placa)
+        pushBox(solido, [cx - 0.22, cz - 0.03, ALTO_PEANA, cx + 0.22, cz + 0.03, ALTO_PEANA + 0.3], linear(PAPEL_MUSEO));
+        pushBox(solido, [cx - 0.16, cz - 0.035, ALTO_PEANA + 0.18, cx + 0.16, cz + 0.035, ALTO_PEANA + 0.2], oroOscuro);
+      }
+    } else {
+      // La columna: basa, fuste de mármol con sus anillos y el capitel
+      caja(0.18, 0, 0.1, nogal);
+      caja(0.3, 0.1, ALTO_COLUMNA - 0.1, marmol);
+      caja(0.29, 0.12, 0.15, oro);
+      caja(0.29, ALTO_COLUMNA - 0.16, ALTO_COLUMNA - 0.12, oro);
+      caja(0.22, ALTO_COLUMNA - 0.1, ALTO_COLUMNA, nogal);
+      const [px, pz] = enFrente(0.3);
+      placas.push({ sitio: s, x: px, y: 0.48, z: pz, giro: s.rot, ancho: Math.min(0.7, largo - 0.66), alto: 0.12 });
+      if (s.estado === 'tapada') {
+        caja(0.3, ALTO_COLUMNA, ALTO_COLUMNA + 0.4, pano);
+        caja(0.38, ALTO_COLUMNA + 0.4, ALTO_COLUMNA + 0.52, panoHondo);
+      } else {
+        // La urna: sin cristal de verdad (las cajas no son transparentes), sus cantos claros, su tapa de latón y dos brillos
+        const u = 0.24;
+        const z0 = ALTO_COLUMNA;
+        const z1 = ALTO_COLUMNA + 0.72;
+        const vidrio = linear(VIDRIO_URNA);
+        for (const [x, z] of [[X0 + u, Z0 + u], [X1 - u, Z0 + u], [X0 + u, Z1 - u], [X1 - u, Z1 - u]]) pushBox(solido, [x - 0.015, z - 0.015, z0, x + 0.015, z + 0.015, z1], vidrio);
+        pushBox(solido, [X0 + u - 0.03, Z0 + u - 0.03, z1, X1 - u + 0.03, Z1 - u + 0.03, z1 + 0.05], oro);
+        pushBox(solido, [cx - 0.05, cz - 0.05, z1 + 0.05, cx + 0.05, cz + 0.05, z1 + 0.12], oroOscuro);
+        const [bx, bz] = enFrente(u);
+        const brillo = linear(BRILLO_URNA);
+        if (frente[0] === 'z') {
+          pushBox(solido, [bx - 0.18, bz - 0.004, z0 + 0.42, bx - 0.12, bz + 0.004, z0 + 0.62], brillo);
+          pushBox(solido, [bx - 0.1, bz - 0.004, z0 + 0.5, bx - 0.07, bz + 0.004, z0 + 0.62], brillo);
+        } else {
+          pushBox(solido, [bx - 0.004, bz - 0.18, z0 + 0.42, bx + 0.004, bz - 0.12, z0 + 0.62], brillo);
+          pushBox(solido, [bx - 0.004, bz - 0.1, z0 + 0.5, bx + 0.004, bz - 0.07, z0 + 0.62], brillo);
+        }
+      }
+    }
+    // Los postes de latón en las cuatro esquinas y el cordón rojo, combado, por los tres lados abiertos
+    const m = 0.06;
+    const esquinas = { a: [X0 + m, Z0 + m], b: [X1 - m, Z0 + m], c: [X1 - m, Z1 - m], d: [X0 + m, Z1 - m] };
+    for (const [x, z] of Object.values(esquinas)) {
+      pushBox(solido, [x - 0.07, z - 0.07, 0, x + 0.07, z + 0.07, 0.03], oroOscuro);
+      pushBox(solido, [x - 0.022, z - 0.022, 0.03, x + 0.022, z + 0.022, 0.72], oro);
+      pushBox(solido, [x - 0.045, z - 0.045, 0.72, x + 0.045, z + 0.045, 0.8], oro);
+    }
+    const lados = { z0: ['a', 'b'], x1: ['b', 'c'], z1: ['d', 'c'], x0: ['a', 'd'] };
+    for (const [lado, [p, q]] of Object.entries(lados)) {
+      if (lado === pared) continue;
+      const [ax, az] = esquinas[p];
+      const [bx, bz] = esquinas[q];
+      const N = 8;
+      for (let k = 0; k < N; k += 1) {
+        const t0 = k / N;
+        const t1 = (k + 1) / N;
+        const z = 0.68 - 0.12 * Math.sin(Math.PI * ((t0 + t1) / 2));
+        const xa = ax + (bx - ax) * t0;
+        const xb = ax + (bx - ax) * t1;
+        const za = az + (bz - az) * t0;
+        const zb = az + (bz - az) * t1;
+        pushBox(solido, [Math.min(xa, xb) - 0.018, Math.min(za, zb) - 0.018, z - 0.018, Math.max(xa, xb) + 0.018, Math.max(za, zb) + 0.018, z + 0.018], cordon);
+      }
+    }
+  }
+  return placas;
+}
+
 /** Los tramos [s0, s1] de una pared de `largo` sin el hueco del paso (`hueco`: { a0, a1 } o null). */
 export const tramosSin = (largo, hueco) => (hueco ? [[0, hueco.a0], [hueco.a1, largo]].filter(([a, b]) => b - a > 1e-6) : [[0, largo]]);
 
@@ -74,6 +265,18 @@ export function zonasDeAndar(room, margen = 0.9, dentro = margen) {
     else out.push({ x0: h.a0 + 0.3, z0: M.d - margen - 0.05, x1: h.a1 - 0.3, z1: M.d + GRUESO + dentro + 0.05 });
   }
   return out;
+}
+
+/**
+ * 1.206 · Adónde se va con el acceso rápido a una sala: un poco pasada su puerta, y hacia dónde se mira al llegar (la galería,
+ * hacia dentro; la terracita, a las vistas). { x, z, mira: [x, z] } en la escena, o null si no tienes esa sala.
+ */
+export function sitioEnSala(room, id) {
+  const s = suelosDeSalas(room).find((k) => k.id === id);
+  if (!s) return null;
+  const { a, largo } = SALAS[id].hueco;
+  if (SALAS[id].pared === 'der') return { x: s.x0 + 1.4, z: a + largo / 2, mira: [s.x0 + s.w * 0.7, s.z0 + s.d / 2] };
+  return { x: a + largo / 2, z: s.z0 + 1.3, mira: [a + largo / 2, s.z0 + 12] };
 }
 
 /** La sala donde cae el punto (x, z) de la escena, o null (tu cuarto o fuera). */
@@ -146,7 +349,7 @@ export function pintarPasos({ room, M, pushBox, linear, wallColor, paredDe, fuer
  * la terracita, sin techo, con barandilla de forja, toldo y la fachada encalada); en `luz`, las bombillas de la guirnalda, que
  * dan su propia luz. Sin techo desde arriba (Decorar), como tu cuarto. Devuelve dónde van sus luces: [[x, alto, z]].
  */
-export function pintarSalas({ room, M, pushBox, linear, solido, luz, arriba = false }) {
+export function pintarSalas({ room, M, pushBox, linear, solido, luz, arriba = false, sitios = null }) {
   const H = M.wallH;
   const terraza = salasDe(room).includes('terraza');
   // La fachada encalada, por fuera de la pared de delante: se ve desde la terracita
@@ -156,6 +359,8 @@ export function pintarSalas({ room, M, pushBox, linear, solido, luz, arriba = fa
     pushBox(solido, [-GRUESO, M.d + GRUESO, H, M.w + GRUESO, M.d + GRUESO + 0.25, H + 0.12], linear(PIEDRA));
   }
   const luces = [];
+  // 1.206 · Dónde va la placa de cada sitio de la galería (pintarMuseo)
+  luces.placas = [];
   for (const s of suelosDeSalas(room)) {
     if (s.id === 'galeria') galeria(s);
     else terracita(s);
@@ -250,8 +455,11 @@ export function pintarSalas({ room, M, pushBox, linear, solido, luz, arriba = fa
     for (const [a, b] of tramosSin(d, arco)) if (b - a >= 2) panel([x0 + 0.02, z0 + a + 0.35, x0 + 0.05, z0 + b - 0.35, 1.45, 3.4]);
     // La alfombra roja, del arco hacia el fondo (1.205; antes, a lo largo de la sala), con su orla dorada
     const [ca, cb] = arco ? [arco.a0, arco.a1] : [d / 2 - 1, d / 2 + 1];
-    pushBox(solido, [x0 + 0.02, z0 + ca + 0.12, 0, x1 - 0.42, z0 + cb - 0.12, 0.012], oroOscuro);
-    pushBox(solido, [x0 + 0.02, z0 + ca + 0.2, 0, x1 - 0.5, z0 + cb - 0.2, 0.016], linear(ALFOMBRA));
+    // 1.206: hasta la peana del fondo, la de la única (galeriaMuseo.js)
+    const tope = sitios ? x0 + Math.min(...sitios.filter((s) => s.y < cb && ca < s.y + s.d).map((s) => s.x), w) - 0.12 : x1 - 0.42;
+    pushBox(solido, [x0 + 0.02, z0 + ca + 0.12, 0, tope, z0 + cb - 0.12, 0.012], oroOscuro);
+    pushBox(solido, [x0 + 0.02, z0 + ca + 0.2, 0, tope - 0.08, z0 + cb - 0.2, 0.016], linear(ALFOMBRA));
+    if (sitios) luces.placas.push(...pintarMuseo({ sitios, ox: x0, oz: z0, pushBox, linear, solido, luz }));
   }
 
   function terracita({ x0, z0, w, d }) {

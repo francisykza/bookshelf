@@ -21,8 +21,8 @@ beforeAll(async () => {
     await as(db, u, (q) => q('insert into pisos (layout) values ($1::jsonb)', [JSON.stringify(starterRoom())]));
   }
   await db.query('update piso_cuentas set tickets = 500 where user_id = $1', [A]);
-  // A tiene tres sofás de antes de la reforma
-  await db.query("insert into piso_inventario (user_id, mueble, copias) values ($1, 'sofa', 3) on conflict (user_id, mueble) do update set copias = 3", [A]);
+  // A tiene tres sillas de antes de la reforma
+  await db.query("insert into piso_inventario (user_id, mueble, copias) values ($1, 'silla', 3) on conflict (user_id, mueble) do update set copias = 3", [A]);
 }, 60000);
 
 describe('la reforma en el servidor', () => {
@@ -48,7 +48,7 @@ describe('la reforma en el servidor', () => {
   });
 
   it('lo retirado no se compra; lo de la casa, sí', async () => {
-    expect(await rejects(call(A, "select piso_comprar('sofa')"))).toMatch(/en reforma/);
+    expect(await rejects(call(A, "select piso_comprar('silla')"))).toMatch(/en reforma/);
     expect(await rejects(call(A, "select piso_comprar('lampara-mesa')"))).toMatch(/en reforma/);
     await call(A, "select piso_comprar('sillon')");
     const { rows } = await db.query("select copias from piso_inventario where user_id = $1 and mueble = 'sillon'", [A]);
@@ -59,12 +59,12 @@ describe('la reforma en el servidor', () => {
     expect(await rejects(call(A, "select piso_casino_canjear($1::date, 'gramola')", [hoy()]))).toMatch(/en reforma/);
     expect(await rejects(call(A, "select piso_casino_canjear($1::date, 'mesa-tapete')", [hoy()]))).toMatch(/en reforma/);
     expect(await rejects(call(A, "select piso_casino_lata_canjear($1::date, 'tarro-garbanzos')", [hoy()]))).toMatch(/en reforma/);
-    expect(await rejects(call(A, "select piso_regalar($1, 'sofa')", [B]))).toMatch(/en reforma/);
-    expect(await rejects(call(A, "select piso_lonja_poner('sofa', null, 10)"))).toMatch(/en reforma/);
+    expect(await rejects(call(A, "select piso_regalar($1, 'silla')", [B]))).toMatch(/en reforma/);
+    expect(await rejects(call(A, "select piso_lonja_poner('silla', null, 10)"))).toMatch(/en reforma/);
   });
 
-  it('nada se borra: los sofás de A siguen ahí', async () => {
-    const { rows } = await db.query("select copias from piso_inventario where user_id = $1 and mueble = 'sofa'", [A]);
+  it('nada se borra: las sillas de A siguen ahí', async () => {
+    const { rows } = await db.query("select copias from piso_inventario where user_id = $1 and mueble = 'silla'", [A]);
     expect(rows[0].copias).toBe(3);
   });
 });

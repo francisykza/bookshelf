@@ -19,12 +19,13 @@ import { LAYERS, WATER_FRAMES, WATER_MS, PX_PER_CELL, layerMargins, layerPlane, 
 import { BALDA, furnitureSkinTexture, baldaShadowTexture, bookTexture, contactShadowTexture, floorTexture, footShadowTexture, grainTexture, lampTexture, pixelBook, pixelLamp, pixelTable, pixelWindow, shelfTexture, sillShadowTexture, tableTexture, upholsteredArmchair, upholsteryTexture, wallPlates, wallTexture, windowTexture, woodShelf, computerTexture, doorTexture, drawerTexture, pixelComputer, pixelDoor } from './materials';
 import { aBalda, claveExpositor, claveVitrina, colocacionEnVitrina, conExpositor, esVitrina, repartoDeExpositores } from '../edificio/vitrinaMiniaturas';
 import { repartoResuelto } from '../edificio/expositores';
-import { serieDe } from '../edificio/miniatura';
+import { faseDe, serieDe } from '../edificio/miniatura';
 import { CAJA, crearCaja } from './caja3d';
 import { camino, crearPlano, taparRect } from '../edificio/andarLibre';
 import { crearDecor } from './decorEscena';
-import { VISTA, VISTA_FASES, pintarNubes, pintarVistaTerraza } from './vistaTerraza';
-import { PARED_SALA, pintarPasos, segmentosConPaso, pintarSalas, salaEn, suelosDeSalas, tramosSin, zonasDeAndar } from './salas3d';
+import { CAPAS_VISTA, VISTA, VISTA_FASES, cilindroDeCapa, pintarNubes, pintarVistaTerraza } from './vistaTerraza';
+import { SITIOS_GALERIA, enGaleria, sitiosDeGaleria } from '../edificio/galeriaMuseo';
+import { ALTO_COLUMNA, ALTO_PEANA, PARED_SALA, marcasDePaso, pintarMuseo, pintarPasos, segmentosConPaso, pintarSalas, salaEn, sitioEnSala, suelosDeSalas, tramosSin, zonasDeAndar } from './salas3d';
 import { huecoEn, itemsDeSala, salaComoPiso, salasDe, todosLosMuebles } from '../edificio/salas';
 import { origenSala } from '../edificio/room';
 
@@ -365,6 +366,44 @@ function clothCover({ title, color }) {
   return c;
 }
 
+/**
+ * 1.206 · La placa de latón de un sitio de la galería: el nombre grabado y, debajo, cómo va (las piezas, si aún no la tiene, dónde
+ * está). Proporción del lienzo, la de la placa (`ancho` × `alto`, en celdas).
+ */
+function placaDeMuseo([nombre, segunda], ancho, alto) {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = Math.max(56, Math.round((512 * alto) / ancho));
+  const g = c.getContext('2d');
+  g.fillStyle = '#c9a04a';
+  g.fillRect(0, 0, c.width, c.height);
+  g.strokeStyle = '#7a5a22';
+  g.lineWidth = 8;
+  g.strokeRect(6, 6, c.width - 12, c.height - 12);
+  g.fillStyle = '#3a2410';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const lineas = segunda ? 2 : 1;
+  const ajustar = (texto, size, peso) => {
+    let t = size;
+    for (; t > 12; t -= 2) {
+      g.font = `${peso} ${t}px Lora, Georgia, serif`;
+      if (g.measureText(texto).width <= c.width - 40) break;
+    }
+    return t;
+  };
+  const base = Math.floor((c.height - 20) / (lineas === 2 ? 2.3 : 1.4));
+  const t1 = ajustar(nombre, base, 'bold');
+  g.font = `bold ${t1}px Lora, Georgia, serif`;
+  g.fillText(nombre, c.width / 2, lineas === 2 ? c.height * 0.36 : c.height / 2);
+  if (segunda) {
+    const t2 = ajustar(segunda, Math.round(base * 0.78), 'italic');
+    g.font = `italic ${t2}px Lora, Georgia, serif`;
+    g.fillText(segunda, c.width / 2, c.height * 0.72);
+  }
+  return c;
+}
+
 /** La cubierta reducida de antemano y con suavizado: se ve pequeña y, si no, sus letras se rompen. */
 function coverCanvas(image, width, height) {
   const small = document.createElement('canvas');
@@ -544,8 +583,16 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   const salasSolido = { pos: [], nor: [], col: [] };
   const salasLuz = { pos: [], nor: [], col: [] };
   pintarPasos({ room, M: ROOM, pushBox, linear, wallColor, paredDe: de, fuera: salasSolido });
+  if (arriba) marcasDePaso({ room, M: ROOM, pushBox, linear, suelo: shell, paredDe: de });
   // Las luces de las salas (la lámpara de la galería, la guirnalda), con las de las lámparas: se encienden según la hora
-  const lucesSalas = conSalas ? pintarSalas({ room, M: ROOM, pushBox, linear, solido: salasSolido, luz: salasLuz, arriba }) : [];
+  // 1.206 · La galería, un museo (galeriaMuseo.js): sus sitios fijos, con lo que enseña cada uno. En tu casa, con lo puesto en el
+  // cuarto y en la terracita; al decorar la galería, con lo de fuera de ella (sin saber en qué parte)
+  const conMuseo = (conSalas && salasDe(room).includes('galeria')) || room.sala === 'galeria';
+  const colocadas = !conMuseo ? [] : room.sala ? (room.fuera ?? []).map((i) => ({ id: i.id, donde: 'casa' })) : [...room.items.map((i) => ({ id: i.id, donde: 'cuarto' })), ...itemsDeSala(room, 'terraza').map((i) => ({ id: i.id, donde: 'terraza' }))];
+  const sitiosMuseo = conMuseo ? sitiosDeGaleria(enGaleria(), colocadas) : null;
+  const lucesSalas = conSalas ? pintarSalas({ room, M: ROOM, pushBox, linear, solido: salasSolido, luz: salasLuz, arriba, sitios: sitiosMuseo }) : [];
+  // Al decorar la galería, sus sitios en su suelo (no se quitan con las paredes)
+  const placasMuseo = room.sala === 'galeria' ? pintarMuseo({ sitios: sitiosMuseo, ox: 0, oz: 0, pushBox, linear, solido: shell, luz: shell }) : (lucesSalas.placas ?? []);
   // La cornisa, en cada pared (en el orden de NOMBRES_PARED)
   for (const [k, box] of [[0, 0, ROOM.w, 0.07], [0, 0, 0.07, ROOM.d], [ROOM.w - 0.07, 0, ROOM.w, ROOM.d], [0, ROOM.d - 0.07, ROOM.w, ROOM.d]].entries()) {
     pushBox(de(NOMBRES_PARED[k]), [box[0], box[1], ROOM.wallH - 0.12, box[2], box[3], ROOM.wallH], cornice);
@@ -610,6 +657,8 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   let nubesMat = null;
   let vistaMesh = null;
   let vistaFases = [];
+  // 1.206 · Las capas de más cerca (medio, cerca), cada una en su cilindro, con sus fases: { capa, mat, fases }
+  let capasVista = [];
   let vistaFase = 0;
   let vistaPasos = 0;
   const texturaVista = (lienzo = pintarVistaTerraza(hora, vistaFase)) => {
@@ -642,12 +691,33 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     nubes.position.copy(vista.position);
     nubes.userData = { vista: 'nubes' };
     scene.add(nubes);
+    // 1.206 · Con fondo: los tejados de media distancia y los de al lado, más cerca; al moverte se desplazan distinto que lo lejano
+    capasVista = CAPAS_VISTA.map(({ capa, radio, extra }) => {
+      const fases = [texturaVista(pintarVistaTerraza(hora, vistaFase, capa))];
+      const mat = own('materials', new MeshBasicMaterial({ map: fases[0], side: BackSide, fog: false, alphaTest: 0.5 }));
+      const { alto: altoCapa, centro } = cilindroDeCapa(radio, extra);
+      const malla = new Mesh(own('geometries', new CylinderGeometry(radio, radio, altoCapa, 48, 1, true, -VISTA.abre / 2, VISTA.abre)), mat);
+      malla.position.set(vista.position.x, centro, vista.position.z);
+      malla.userData = { vista: capa };
+      scene.add(malla);
+      return { capa, mat, fases };
+    });
   }
   /** La vista de la fase `k` de esta hora (se pinta la primera vez que hace falta). */
   const faseDeVista = (k) => (vistaFases[k] ??= texturaVista(pintarVistaTerraza(hora, k)));
+  const faseDeCapa = (c, k) => (c.fases[k] ??= texturaVista(pintarVistaTerraza(hora, k, c.capa)));
   const tirarFasesDeVista = () => {
     for (const t of vistaFases) t?.dispose();
     vistaFases = [];
+    for (const c of capasVista) {
+      for (const t of c.fases) t?.dispose();
+      c.fases = [];
+    }
+  };
+  /** Pone la fase `k` en la vista y en sus capas. */
+  const ponFaseDeVista = (k) => {
+    vistaMat.map = faseDeVista(k);
+    for (const c of capasVista) c.mat.map = faseDeCapa(c, k);
   };
 
   const woodMats = [];
@@ -729,6 +799,40 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
           lamps.push({ item, mesh, at: mesh.position.clone().add(new Vector3(lx, lz, ly)) });
         }
       }
+    }
+  }
+
+  // 1.206 · Las miniaturas de la galería, cada una sola en su sitio (a medio montar, como vaya), y la placa de cada sitio
+  if (sitiosMuseo) {
+    const o = room.sala === 'galeria' ? { x: 0, z: 0 } : origenSala(room, 'galeria');
+    for (const s of sitiosMuseo) {
+      if (s.estado !== 'aqui') continue;
+      const cat = catalogItem(s.id);
+      if (!cat) continue;
+      const geometry = catalogGeometry({ id: s.id, tono: 0, rot: s.rot, uid: 0 }, cat, false, true);
+      usedShared.add(geometry);
+      if (!geometry.boundingBox) geometry.computeBoundingBox();
+      const alto = Math.max(0.1, geometry.boundingBox.max.y);
+      const sc = s.grande ? 0.82 : Math.min(0.5, 0.64 / alto);
+      const mesh = new Mesh(geometry, [skinMat, glow]);
+      mesh.scale.setScalar(sc);
+      mesh.position.set(o.x + s.x + (s.w * (1 - sc)) / 2, s.grande ? ALTO_PEANA : ALTO_COLUMNA, o.z + s.y + (s.d * (1 - sc)) / 2);
+      mesh.userData = { id: s.id, peana: s.serie };
+      furniture.add(mesh);
+    }
+    const propio = Boolean(piso?.propio);
+    const lugar = { cuarto: propio ? 'Está en tu cuarto' : 'Está en su cuarto', terraza: 'Está en la terracita', casa: 'Está en otra parte de tu casa' };
+    for (const p of placasMuseo) {
+      const s = p.sitio;
+      const fase = s.id ? faseDe(s.id) : 0;
+      const segunda = s.estado === 'tapada' ? (propio ? 'Aún no la tienes' : 'Aún no la tiene') : s.estado === 'fuera' ? lugar[s.donde] ?? lugar.casa : fase && fase < 6 ? `${fase} de 6 piezas` : null;
+      const tex = own('textures', new CanvasTexture(placaDeMuseo([s.nombre, segunda], p.ancho, p.alto)));
+      tex.colorSpace = SRGBColorSpace;
+      const plano = new Mesh(own('geometries', new PlaneGeometry(p.ancho, p.alto)), tinted(new MeshBasicMaterial({ map: tex })));
+      const giro = { 0: 0, 2: Math.PI, 1: -Math.PI / 2, 3: Math.PI / 2 }[p.giro] ?? 0;
+      plano.rotation.y = giro;
+      plano.position.set(p.x + Math.sin(giro) * 0.008, p.y, p.z + Math.cos(giro) * 0.008);
+      scene.add(plano);
     }
   }
 
@@ -1702,7 +1806,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     aim();
     if (vistaEnPantalla()) {
       vistaFase = (vistaFase + 1) % VISTA_FASES;
-      vistaMat.map = faseDeVista(vistaFase);
+      ponFaseDeVista(vistaFase);
       // Las nubes, un píxel de su lienzo cada paso
       nubesMat.map.offset.x += 1 / nubesMat.map.image.width;
       vistaPasos += 1;
@@ -1930,7 +2034,13 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     const hw = CORK_W / 2;
     const hh = CORK_H / 2;
     const world = [[-hw, hh], [hw, hh], [hw, -hh], [-hw, -hh]].map(([x, y]) => boardGroup.localToWorld(new Vector3(x, y, CORK_Z)));
-    const inView = world.every((p) => p.clone().applyMatrix4(camera.matrixWorldInverse).z < -0.05);
+    // 1.205.1 · Y solo desde tu cuarto y por delante del corcho: las paredes no están entre lo que se comprueba abajo, y desde la
+    // galería (detrás de la pared) se veía el tablón a través de ella
+    const centro = boardGroup.localToWorld(new Vector3(0, 0, CORK_Z));
+    const delante = boardGroup.localToWorld(new Vector3(0, 0, CORK_Z + 1)).sub(centro);
+    const ojo = camera.getWorldPosition(new Vector3());
+    const deFrente = ojo.clone().sub(centro).dot(delante) > 0 && !(conSalas && salaEn(room, ojo.x, ojo.z));
+    const inView = deFrente && world.every((p) => p.clone().applyMatrix4(camera.matrixWorldInverse).z < -0.05);
     const now = performance.now();
     if (inView && now - boardCheckAt > 120) {
       boardCheckAt = now;
@@ -2063,6 +2173,11 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       const r = rectOf(item);
       taparRect(p, o.x + r.x0, o.z + r.y0, o.x + r.x1, o.z + r.y1);
     }
+    // 1.206 · Los sitios de las miniaturas de la galería, con sus cordones: no se pisan
+    if (conSalas && sitiosMuseo) {
+      const o = origenSala(room, 'galeria');
+      for (const s of SITIOS_GALERIA) taparRect(p, o.x + s.x, o.z + s.y, o.x + s.x + s.w, o.z + s.y + s.d);
+    }
     planoPiso = p;
     return p;
   }
@@ -2095,13 +2210,13 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
    * Andar hasta (x, z) por lo libre; si allí hay un mueble, hasta el sitio libre más cercano, y al llegar se le mira. Con
    * `sentarse`, se acaba en tu sitio de siempre (el sillón) y te sientas mirando al frente. Con movimiento reducido, directo.
    */
-  function andarA(x, z, { sentarse = false } = {}) {
+  function andarA(x, z, { sentarse = false, mirar = null } = {}) {
     const desde = pie ? [pie.x, pie.z] : [home.pos.x, home.pos.z];
     const r = camino(planoDelPiso(), desde, [x, z]);
     if (!r && !sentarse) return false;
     const pts = r ? r.pts.map(([a, b]) => [a, b]) : [];
     if (sentarse) pts.push([home.pos.x, home.pos.z]);
-    const mira = !sentarse && !r.exacto ? [x, z] : null;
+    const mira = mirar ?? (!sentarse && !r.exacto ? [x, z] : null);
     if (andando) cancelAnimationFrame(andando.raf);
     andando = null;
     if (!pie) {
@@ -2653,8 +2768,9 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       paintWindows();
       if (vistaMat) {
         tirarFasesDeVista();
-        vistaMat.map = faseDeVista(vistaFase);
+        ponFaseDeVista(vistaFase);
         vistaMat.needsUpdate = true;
+        for (const c of capasVista) c.mat.needsUpdate = true;
         const corrido = nubesMat.map.offset.x;
         nubesMat.map.dispose();
         nubesMat.map = texturaVista(pintarNubes(hora));
@@ -2826,6 +2942,22 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     alSillon() {
       if (pie) andarA(home.pos.x, home.pos.z, { sentarse: true });
     },
+    /**
+     * 1.206 · El acceso rápido a las habitaciones (Francisco, 4-12-2026: «cuando tienes varias habitaciones tanto tu como la
+     * persona que te visite estaría bien que tuviese un acceso rapido a las distintas habitaciones»): 'cuarto' vuelve a tu sitio;
+     * una sala, andando hasta pasar su puerta y mirando hacia dentro (con movimiento reducido, directo).
+     */
+    irA(id) {
+      if (destroyed) return false;
+      if (id === 'cuarto') {
+        if (pie) andarA(home.pos.x, home.pos.z, { sentarse: true });
+        return true;
+      }
+      const sitio = conSalas ? sitioEnSala(room, id) : null;
+      return sitio ? andarA(sitio.x, sitio.z, { mirar: sitio.mira }) : false;
+    },
+    /** 1.206 · Dónde estás: 'cuarto' (también sentado) o la sala que pisas. */
+    dondeEstas: () => (pie && conSalas ? salaEn(room, pie.x, pie.z)?.id ?? 'cuarto' : 'cuarto'),
     /** 1.178 · Para las pruebas: dónde estás de pie (o null, sentado), si aún andas, y andar hasta (x, z) como con un toque. */
     pieForTest: () => (pie ? { x: pie.x, z: pie.z, k: pie.k, andando: Boolean(andando) } : null),
     /** De pie, mirar hacia tu sillón (o tu sitio). */
@@ -3420,7 +3552,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         paused: paused(),
         contextLost: lost,
         restores,
-        exterior: { paintMs: Math.round(paintMs), layers: outside.length * 4, windows: outside.length, waterSteps, waterFrame, waterRunning: Boolean(waterTimer), vista: vistaMesh ? { pasos: vistaPasos, fase: vistaFase, corriendo: Boolean(vistaTimer), nubes: nubesMat.map.offset.x } : null, renders, renderMs: Math.round(renderMs * 10) / 10, inView: (aim(), windowInView()) },
+        exterior: { paintMs: Math.round(paintMs), layers: outside.length * 4, windows: outside.length, waterSteps, waterFrame, waterRunning: Boolean(waterTimer), vista: vistaMesh ? { pasos: vistaPasos, fase: vistaFase, corriendo: Boolean(vistaTimer), nubes: nubesMat.map.offset.x, capas: capasVista.map((c) => c.capa) } : null, renders, renderMs: Math.round(renderMs * 10) / 10, inView: (aim(), windowInView()) },
         hora,
         eye: camera.position.y,
       };

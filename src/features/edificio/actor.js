@@ -602,7 +602,8 @@ const SEATS = {
   'banco-forja': { at: [1, 0.5], h: 0.7 },
   'nido-lectura': { at: [1, 1.1], h: 0.44 },
   'chester-terciopelo': { at: [1.5, 1.1], h: 0.82 },
-  sofa: { at: [1.5, 1.05], h: 0.92 },
+  // 1.206 · El sofá rehecho (sofa.js): su asiento, más bajo
+  sofa: { at: [1.5, 1.1], h: 0.8 },
   banco: { at: [1, 0.5], h: 0.7 },
   puf: { at: [0.5, 0.5], h: 0.58 },
   mecedora: { at: [0.5, 0.55], h: 0.74 },

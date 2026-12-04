@@ -43,6 +43,9 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  /* 1.206 · Que no se pueda desplazar ni por programa: el corcho nítido escondido (con su matrix3d) la hacía más ancha y, al
+     pulsar el acceso a la galería, el navegador corría la escena 100 px a un lado (la franja oscura a la derecha) */
+  overflow: clip;
   background: #2a2432;
 }
 
@@ -995,4 +998,76 @@
 .ep-ranura {
   flex: none;
   padding: 4px var(--safe-right) 2px var(--safe-left);
+}
+
+/* 1.206 · Los atajos a cada habitación: una plaquita de madera colgada de un clavo arriba a la derecha, con un medallón por sitio
+   y su dibujo de píxel; el de donde estás, de pergamino y encendido, los demás, apagados en la madera. Pequeña y sin letras a la
+   vista (el nombre va en `aria-label` y `title`): Francisco, «ocupan mucho espacio quiero que se vean más organicos y sutiles». */
+.plab-salas {
+  --placa-linea: var(--bg-wood-dark);
+  --placa-madera: color-mix(in srgb, color-mix(in srgb, var(--accent-coffee) 68%, var(--accent-terracotta)) 80%, var(--bg-wood-dark));
+  position: absolute;
+  z-index: 3;
+  top: 22px;
+  right: max(10px, env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  border: 2px solid var(--placa-linea);
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 3px, color-mix(in srgb, var(--bg-wood-dark) 14%, transparent) 3px 4px, transparent 4px 9px),
+    linear-gradient(90deg, color-mix(in srgb, var(--placa-madera) 86%, var(--tono-luz)), var(--placa-madera) 45%);
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--placa-madera) 70%, var(--tono-luz)),
+    0 3px 0 color-mix(in srgb, var(--placa-linea) 55%, transparent);
+  opacity: 0.92;
+}
+/* El cordel, en V, hasta el clavo de latón */
+.plab-salas::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 22px;
+  height: 14px;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(circle at 50% 2px, color-mix(in srgb, var(--accent-amber) 70%, var(--tono-luz)) 0 2px, var(--placa-linea) 2px 3px, transparent 3px),
+    linear-gradient(to top right, transparent calc(50% - 1px), var(--placa-linea) calc(50% - 1px) calc(50% + 0.5px), transparent calc(50% + 0.5px)) left / 50% 100% no-repeat,
+    linear-gradient(to top left, transparent calc(50% - 1px), var(--placa-linea) calc(50% - 1px) calc(50% + 0.5px), transparent calc(50% + 0.5px)) right / 50% 100% no-repeat;
+  pointer-events: none;
+}
+.plab-salas__sitio {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--placa-linea) 22%, transparent);
+  cursor: pointer;
+}
+.plab-salas__sitio .lt-pixeles {
+  opacity: 0.62;
+  filter: saturate(0.7);
+  image-rendering: pixelated;
+}
+.plab-salas__sitio[aria-pressed='true'] {
+  border-color: var(--placa-linea);
+  background: radial-gradient(circle at 40% 35%, var(--tono-luz), var(--tono-oro-claro) 70%);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-amber) 65%, transparent);
+}
+.plab-salas__sitio[aria-pressed='true'] .lt-pixeles {
+  opacity: 1;
+  filter: none;
+}
+.plab-salas__sitio:active {
+  transform: translateY(1px);
+}
+.plab-salas__sitio:focus-visible {
+  outline: 2px solid var(--tono-luz);
+  outline-offset: 1px;
 }

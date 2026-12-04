@@ -10,6 +10,7 @@ import { acabadoOf } from './acabados';
 import { CATALOG, catalogItem } from './catalog';
 import { check, medidas, validateRoom } from './room';
 import { limpiarReparto } from './expositores';
+import { libreDeSitios } from './galeriaMuseo';
 
 /** 1.89: se retiran enteros farol, rosa y búho sobre peana, y el perrito sobre su cojín. */
 const MISTICOS_PLANOS = ['farol-azul', 'rosa-estrellas', 'buho-estrellas', 'perrito'];
@@ -20,7 +21,7 @@ const MISTICOS_PLANOS = ['farol-azul', 'rosa-estrellas', 'buho-estrellas', 'perr
  */
 export const EN_REFORMA = [
   // De suelo
-  'sofa', 'silla', 'banco', 'mesilla', 'estufa', 'planta-grande', 'gato', 'puf', 'mecedora', 'comoda', 'baul', 'farol', 'monstera',
+  'silla', 'banco', 'mesilla', 'estufa', 'planta-grande', 'gato', 'puf', 'mecedora', 'comoda', 'baul', 'farol', 'monstera',
   'perchero', 'cesto-mantas', 'chimenea', 'piano', 'telescopio', 'mesa-tapete', 'gramola', 'taburete-barra',
   // Encima de un mueble
   'lampara-mesa', 'planta-pequena', 'libros', 'radio', 'tetera', 'velas', 'cactus', 'pecera', 'globo', 'tocadiscos', 'taza', 'jarron',
@@ -29,6 +30,7 @@ export const EN_REFORMA = [
   'alfombra', 'alfombra-redonda', 'alfombra-rayas',
 ];
 // 1.200 · Vuelve rehecha la cama (Francisco, 4-12-2026: «añadas una cama»; cama.js), la primera de la reforma.
+// 1.206 · Vuelve rehecho el sofá (Francisco, 4-12-2026: «deberían salir tambien los sofas como puntos de vista»; sofa.js).
 const SAGAS = CATALOG.filter((c) => c.set).map((c) => c.id);
 export const RETIRADOS = new Set([...MISTICOS_PLANOS, ...EN_REFORMA, ...SAGAS]);
 /** Destellos de los acabados y animación encima de gramola y mesa de tapete: el mueble y su color se quedan, el efecto no. */
@@ -76,7 +78,12 @@ export function repartir(room, aparcados = null) {
 }
 
 /** Lo que llega del servidor: validado y repartido. */
-export function leerPiso(layout) {
+export function leerPiso(guardado) {
+  // 1.206 · La galería, un museo (galeriaMuseo.js): lo que estaba encima del sitio de una miniatura, o una especial suelta, vuelve a
+  // la balda al leer el piso (la migración 20270119120000 lo hace en el servidor; esto, por si llega de antes)
+  const galeria = guardado?.salas?.galeria;
+  const libre = Array.isArray(galeria) ? libreDeSitios(galeria) : galeria;
+  const layout = libre === galeria ? guardado : { ...guardado, salas: { ...guardado.salas, galeria: libre } };
   const room = repartir(validateRoom(layout), layout?.ocultos);
   // 1.192 · A qué expositor va cada miniatura (expositores.js)
   const reparto = room && limpiarReparto(layout?.expositores, room);

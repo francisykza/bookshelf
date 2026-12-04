@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.205.0 · 2026-12-04 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.206.0 · 2026-12-04 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -10770,3 +10770,45 @@ cargan ahora las portadas de los libros» y «tampoco veo lo que pusimos de pode
 - Pruebas: `portadaLegible.test.js`, `casa-crece.rls.test.js` (la galería de 9 × 9) y `salas.test.js`; e2e
   `v1205-casa-retoques.spec.js` (360 y 390), con `v1204-casa-crece`, `v1197-obras`, `v1201-maestro-y-alumno`, `v1196-sillon` y
   `v189-rincon`. Evidencias en `qa-report/v1205-casa-retoques/`.
+
+## 206. La casa, más casa: la galería museo, el acceso a cada habitación, la terracita con fondo y el sofá (1.206.0)
+
+Francisco, 4-12-2026: «la terraza se sigue viendo muy plana y vacía en cuanto al fondo», «Se sigue clipeando el tablón cuando
+entras a la sala de miniaturas», «deberían salir tambien los sofas como puntos de vista no solo los sillones», «cuando tienes
+varias habitaciones tanto tu como la persona que te visite estaría bien que tuviese un acceso rapido a las distintas
+habitaciones», «Que la sala de miniaturas sea más espectacular, que las miniaturas tengan sus expositores y que la habitación
+venga equipada con espacios preparados para guardar las miniaturas todas separadas por los tipicos cordones de museos» y «que en
+la vista de decorar se vea donde está la puerta de la sala para saber donde no poner cosas». Para la galería eligió «Peanas fijas
+que se llenan solas».
+
+- **La galería, un museo** (`galeriaMuseo.js`, `pintarMuseo` en `salas3d.js`). Diez sitios fijos (`SITIOS_GALERIA`), uno por
+  miniatura: las especiales y El maestro y el alumno, en una peana grande de mármol verde y nogal (2 × 2); las de la cola, en una
+  columna con su urna de cristal. Cada sitio, con cuatro postes de latón y cordón rojo por los lados que no dan a la pared, y una
+  placa de latón con el nombre (y una segunda línea: «Aún no la tienes», «N de 6 piezas», «Está en tu cuarto»…). Cada miniatura
+  aparece sola en el suyo tal como va; las que faltan, tapadas con un paño; una especial puesta en otra parte de la casa deja su
+  peana vacía con una tarjeta. El pasillo del arco al fondo queda libre (la alfombra roja lleva a la única). Lo de suelo no puede
+  pisar un sitio (`peana`) y una especial no se pone suelta en la galería (`su-peana`); lo que ya lo hacía vuelve a la balda al
+  cargar y al guardar (`libreDeSitios`, también en el servidor: migración `20270119120000_galeria_museo.sql`). «A la galería» con
+  una especial la quita de donde está: aparece en su peana. De visita, la galería enseña las miniaturas de quien vive allí.
+- **El acceso a cada habitación**: con salas, una plaquita de madera colgada de un clavo arriba a la derecha, con un medallón por
+  sitio y su dibujo de píxel (`SALA_CUARTO`, `SALA_TERRAZA`, `SALA_GALERIA` en `iconosBarra.js`): el sillón, el limonero y la
+  miniatura en su peana. El de donde estás, de pergamino y encendido; los demás, apagados en la madera. Sin letras a la vista (el
+  nombre, en `aria-label` y `title`; de visita, «Su cuarto»). La primera versión eran botones con su nombre abajo; Francisco: «ocupan
+  mucho espacio quiero que se vean más organicos y sutiles». Llevan andando hasta pasar la puerta, mirando hacia dentro (`irA`,
+  `sitioEnSala`); el del sillón te vuelve a sentar.
+- **El tablón, solo desde tu cuarto**: la versión nítida del corcho (encima del lienzo) no se pone si estás en una sala. Y la
+  escena ya no se puede desplazar (`overflow: clip`): el corcho escondido la hacía más ancha y, al pulsar «Galería», se corría
+  100 px a un lado.
+- **Decorar enseña las puertas**: un felpudo en las casillas de paso de tu cuarto hacia cada sala y, en cada sala, el suyo con el
+  arco (galería) o la puerta de cristal (terracita).
+- **La terracita con fondo** (`CAPAS_VISTA`): además del panorama lejano, dos cilindros más cerca, transparentes salvo lo pintado,
+  que al andar o girar se mueven distinto: a media distancia, la tercera fila de tejados, un campanario con reloj y campana y
+  gaviotas en círculo; al lado, la fila más cercana, con azoteas (ropa tendida que se mece, geranios, el depósito del agua, antenas
+  y algún gato dormido). En lo lejano, unas islas, un ferri con ojos de buey, un faro rayado en su espigón (de noche, encendido y
+  con su haz) y el muelle con farolas y barcos de vela que se mecen. Todas con sus cuatro fases y la luz de la hora.
+- **El sofá vuelve** (`sofa.js`, mismo id; deja de estar retirado, también en `piso_retirados()`): tres plazas con patas de nogal,
+  cojines con vivo, brazos enrollados, una manta de punto, dos cojines sueltos y un libro abierto. Es uno de los sillones: en
+  «Elige tu sillón» sale con «Sentarme aquí».
+- Pruebas: `galeriaMuseo.test.js`, `salas.test.js`, `casa-crece.rls.test.js` (los sitios en el servidor), `reforma.rls.test.js` y
+  `almacen.rls.test.js` (ya no usan el sofá de retirado); e2e `v1206-museo-y-accesos.spec.js` (360 y 390), con `v1205-casa-retoques`
+  (Libo va a su peana), `v1204-casa-crece`, `v1196-sillon` y `tablon`. Evidencias en `qa-report/v1206-museo-y-accesos/`.

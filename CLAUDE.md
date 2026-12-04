@@ -330,6 +330,11 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     del lado del arco; «A la galería» en las herramientas de una miniatura de suelo o un expositor; las pestañas de Decorar,
     **abajo, encima de la balda** (no arriba: «es incomodo con los menus arriba»); las vistas de la terracita con vida (fases y
     nubes que pasan). Las portadas de Google en la escena 3D van por `/api/portada` (Google no deja usarlas de textura).
+    **La galería es un museo desde la 1.206.0** (SPEC §206; eligió «Peanas fijas que se llenan solas»): un sitio fijo por
+    miniatura (`SITIOS_GALERIA`, `galeriaMuseo.js`, los mismos en `piso_sala_paso_tapado`), con peana o columna, placa y cordones;
+    nada de suelo encima y las especiales no van sueltas. Con salas, **acceso rápido** a cada habitación (también de visita): una
+    plaquita colgada arriba a la derecha con un dibujo por sitio, sin letras (no volver a una fila de botones con nombre: «ocupan
+    mucho espacio quiero que se vean más organicos y sutiles»). La terracita tiene **tres capas de fondo** (`CAPAS_VISTA`). **El sofá vuelve** como sillón.
     **El almacén, la cama y el huertecito** (Francisco, 4-12-2026: «mejorases la vista de los objetos cuando los ves en el almacén
     porque a veces se tapan los unos con los otros, añadas una cama y pensemos en un minijuego en 3D de cultivar tus semillas muy
     cozy y artesanal en macetas para tener tu propio huertecito»): **en la ficha del almacén, lo que tapa el mueble se vuelve
