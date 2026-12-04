@@ -6,11 +6,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **De la 1.195.0 a la 1.204.0, en dos commits sin publicar** (la 1.204, Francisco: «vamos a hacer commit de todo lo que haya
-  pendiente incluyendo esto») (Francisco, 4-12-2026: «Haz el commit»). Donde sus entradas dicen
-  «sin commit», ya lo tienen: está en la rama `1.90-escritorio-puerto` y **no en `main`**; producción sigue en la 1.194.0. Antes
-  de publicar, las siete migraciones se aplican en el SQL Editor con Francisco en el ordenador, en orden: 20270110, 20270111,
-  20270112, 20270113, 20270114, 20270115, 20270116 y 20270117. Aprobadas: la 1.199 y la 1.203; las demás, a la espera de su visto bueno.
+- **Publicada en producción: 1.204.0** (4-12-2026; Francisco: «vamos a hacer commit de todo lo que haya pendiente incluyendo
+  esto, hacer las migraciones y ponerme las mejoras», y «Sí, publicar»). Dos commits, `7ddff7a` (1.195–1.203) y `bda0daf` (1.204),
+  en la rama y en `main` (avance rápido, sin forzar, de `b956b61`); libotown.es sirve v1.204.0 y la dirección de antes sigue con
+  su 308. **Las ocho migraciones, aplicadas** (20270110 a 20270117, juntas, SHA-256 de cada una comprobado en la página;
+  `piso_reforma` y `piso_obra` dan 42501 al anónimo). Donde las entradas de abajo dicen «sin commit» o «sin aplicar», ya no.
+  La cuenta de Francisco, con un script fuera del repositorio (lleva su correo): 3 obras (12 × 12), las 2 reformas, El maestro
+  y el alumno y Libo en la bruma acabada (6 piezas); su saldo de Plumas no cambió. Sin verificar en móviles reales.
 - **1.204.0, la casa crece: la terracita y la galería de las miniaturas** (SPEC §204; Francisco, 4-12-2026, «Vamos con la 2»,
   propuesta A «Toda la casa a la vista» y «Miniaturas acabadas»; **sin commit**, pendiente de que vea las evidencias de
   `qa-report/v1204-casa-crece/`; migración `20270117120000_casa_crece.sql` **sin aplicar**, 31.422 B, SHA-256
@@ -1011,6 +1013,16 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-04 · Publicada la 1.204.0, migraciones aplicadas y la cuenta de Francisco (Claude)
+
+- Con «Sí, publicar» y «Las dos» (El maestro y el alumno y Libo en la bruma acabada). Las ocho migraciones, en el SQL Editor:
+  el portapapeles no llega al panel del navegador, así que se traen de `raw.githubusercontent.com` en el SHA del commit ya
+  subido, se ponen con `monaco.editor.getModels()[0].setValue()` y se comprueba su SHA-256 en la página; Francisco pulsa «Run».
+  Ojo: al montar SQL con `String.replace` de JS, `$$` se vuelve `$` (usar una función como reemplazo).
+- `main` avanzó a `bda0daf`; libotown.es sirve v1.204.0; la dirección de Vercel de antes, 308.
+- Su cuenta: obras 3, reformas 2, libo 6 piezas, lado 12, salas galería y terraza, las dos estatuas (×1 cada una).
+- Queda: el altillo y la azotea (bloques 3 y 4), las decisiones del huertecito y el correo legal.
 
 ### 2026-12-04 · Commit de la 1.204.0 (Claude)
 
