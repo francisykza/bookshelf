@@ -6,7 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.206.0, la casa, más casa** (SPEC §206; 4-12-2026; **sin commit**; vio las evidencias de
+- **Publicada en producción: 1.206.0, la casa, más casa** (SPEC §206; 4-12-2026, Francisco: «Sí, commit y publica»): commit
+  `86da284` en la rama y en `main` (avance rápido, sin forzar, de `79b6daf`); libotown.es sirve v1.206.0. Vio las evidencias de
   `qa-report/v1206-museo-y-accesos/`; migración `20270119120000_galeria_museo.sql` **aplicada** el 4-12-2026, 5.582 B, SHA-256
   `bd3d132b…5efae259` comprobado en la página; `piso_sala_paso_tapado` y `piso_retirados` dan 42501 al anónimo): la galería museo (un sitio fijo por miniatura, con peana o columna, placa y cordones), el acceso rápido
   a cada habitación (una plaquita de madera colgada arriba a la derecha, con un dibujo por sitio), el tablón que ya no asoma desde las salas, los felpudos de las puertas en Decorar, la terracita con fondo en
@@ -1025,7 +1026,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 2026-12-04 · 1.206.0, la casa, más casa (Claude, sin commit)
+### 2026-12-04 · 1.206.0, la casa, más casa (Claude; publicada, commit 86da284)
 
 - Francisco: la terraza «muy plana y vacía en cuanto al fondo», el tablón que se sigue viendo desde la galería, los sofás como
   puntos de vista, un acceso rápido a las habitaciones (para él y para quien le visite), la galería «más espectacular» con
@@ -1042,7 +1043,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   `v1204-casa-crece`, `v1196-sillon` y `tablon` a 360 y 390: en verde. Build y lint limpios.
 - Migración aplicada con él («Sí, aplica la migración»; «Hecho, Success»): sin commit todavía, el SQL se pegó desde el archivo
   (en base64, decodificado en la página) y su SHA-256 se comprobó allí.
-- Queda: commit y publicar, cuando lo pida.
+- Con «Sí, commit y publica»: commit `86da284`, `main` avanzado sin forzar y libotown.es con la v1.206.0.
 
 ### 2026-12-04 · 1.205.0, retoques de la casa (Claude; publicada, commit 79b6daf)
 
