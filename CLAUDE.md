@@ -373,7 +373,7 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     según sus estrellas, +1 con sol** (si ese día has leído), **como mucho 20 al día**. Es la **sexta excepción** a «los Libocoins
     solo se ganan leyendo»; las cifras, propuestas, **pendientes de su visto bueno**. Semillas y usos de la cosecha, los
     recomendados (bienvenida, las de cada cosecha y los sobres de don Celestino; la maceta a tu piso, el herbario y regalar un
-    ramito). **Bloque 1 hecho en la 1.210.0** (SPEC §210, aprobado el 5-12-2026 con sus cifras; sin commit; migración `20270122120000_huerto.sql` **aplicada** el 5-12-2026).
+    ramito). **Bloque 1 hecho en la 1.210.0** (SPEC §210, aprobado el 5-12-2026 con sus cifras; publicado en `944e1bc`; migración `20270122120000_huerto.sql` **aplicada** el 5-12-2026).
     **Las miniaturas únicas, premios de las reformas** (Francisco, 4-12-2026: «otra estatua esta vez con Celestino como el maestro
     mutenroshi musculoso y libo como Goku también muy musculoso, que sea una estatua única que solo se pueda conseguir al llegar al
     nivel intermedio de las reformas, las miniaturas únicas serán recompensas como de hitos de reformas»): **una miniatura única no

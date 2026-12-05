@@ -6,10 +6,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.210.0, tu huertecito en la terracita, con la cosecha diaria de Libocoins** (SPEC §210; Francisco, 5-12-2026: «ve con el
+- **Publicada en producción: 1.210.0, tu huertecito en la terracita, con la cosecha diaria de Libocoins** (SPEC §210; Francisco, 5-12-2026: «ve con el
   huertecito… que si la persona cuida sus plantas y hace los minijuegos bien cuando las coseche recoja monedas extra diarias»;
   eligió «La terracita», «Riego y sol», «Cosecha diaria» y «Hasta 20 al día»). **Aprobada con sus cifras** el 5-12-2026
-  («Sí, me gusta», tras ver las evidencias de `qa-report/v1210-huerto/`). **Sin commit.** Migración `20270122120000_huerto.sql` **aplicada** el 5-12-2026 (12.884 B, SHA-256
+  («Sí, me gusta», tras ver las evidencias de `qa-report/v1210-huerto/`). **Commit `944e1bc`** («Sí, haz el commit») y **publicada** («Sí, súbela»): `main` avanzó sin forzar de `9877ec8` a `944e1bc`; libotown.es sirve v1.210.0. Migración `20270122120000_huerto.sql` **aplicada** el 5-12-2026 (12.884 B, SHA-256
   `d2dad370…fb329e6ba7` comprobado en la página; Francisco pulsó «Run», «Success»; 42501 al anónimo). Es el bloque 1 de `docs/qa/huertecito.md` §8:
   la jardinera de seis macetas en la barandilla, tres semillas de bienvenida (albahaca, fresas, girasol), el riego manteniendo
   pulsado hasta la franja verde y la cosecha con estrellas y monedas (+1 por cosecha si has leído hoy), hasta 20 al día. Cifras
@@ -656,7 +656,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- **La 1.210.0 (el huertecito), sin commit.** Por orden: ~~que Francisco vea las evidencias y dé su visto bueno a las cifras~~
+- ~~**La 1.210.0 (el huertecito)**~~ **publicada el 5-12-2026** (`944e1bc`); lo que sigue es historia. Por orden: ~~que Francisco vea las evidencias y dé su visto bueno a las cifras~~
   **aprobadas el 5-12-2026** («Sí, me gusta»; albahaca, fresas y girasol maduran con 4 / 5 / 6 riegos; cada cosecha da 2 / 3 / 4 Libocoins con 1 / 2 / 3 estrellas, +1 si has leído hoy; tope 20 al día; están en
   `src/features/edificio/huerto.js` y en la migración, y `huerto.rls.test.js` comprueba que coinciden); ~~aplicar
   `20270122120000_huerto.sql`~~ **aplicada** el 5-12-2026 (42501 al anónimo en `piso_huerto*`); commit con `git
@@ -1080,7 +1080,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 2026-12-05 · 1.210.0, tu huertecito en la terracita (Claude; sin commit)
+### 2026-12-05 · Publicada la 1.210.0 (Claude)
+
+- «Sí, súbela»: `main` avanzó sin forzar de `9877ec8` a `944e1bc` (`git push origin 944e1bc:main`) y la rama, de `758777b` a
+  `944e1bc`. Desplegada: `https://libotown.es/sw.js` sirve v1.210.0 (20:12). Migración del huerto ya aplicada (abajo).
+
+### 2026-12-05 · 1.210.0, tu huertecito en la terracita (Claude; commit `944e1bc`)
 
 - Francisco: «ve con el huertecito, y además quiero que… si la persona cuida sus plantas y hace los minijuegos bien cuando las
   coseche recoja monedas extra diarias como recompensa». Eligió «La terracita», «Riego y sol», «Cosecha diaria» y «Hasta 20 al
@@ -1101,7 +1106,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   SQL Editor del proyecto `bookshelf`, 12.884 B y SHA-256
   `d2dad37066387f85f2fa5ffefc340155ebf42758d9f16a23810582fb329e6ba7` iguales a git en la página; Francisco pulsó «Run»:
   «Success». Con la clave pública: 42501 en `piso_huerto`, `_plantar`, `_regar`, `_recoger`, `_monedas` y `_listo`.
-- Queda: commit y publicar cuando lo pida; los bloques 2 y 3.
+- «Sí, haz el commit»: `944e1bc` en la rama (23 archivos, `git add` por rutas; sin `.claude/`, `_probe-*` ni correos).
+- Queda: los bloques 2 y 3 del huerto (cuando lo pida).
   Desde el sitio de la terracita el girasol queda cerca y tapa algo de las vistas. Sin verificar en móviles reales;
   `almacenAvisos.test.js` sigue fallando por `sofa` (código anterior).
 
