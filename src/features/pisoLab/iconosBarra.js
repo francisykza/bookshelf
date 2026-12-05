@@ -4,7 +4,7 @@
 
 // La estantería de madera oscura con dos baldas de libros finos de colores
 export const ESTANTERIA = {
-  paleta: { k: '#2b1d16', f: '#5a3a22', F: '#7a5030', d: '#241610', g: '#4f8a4a', r: '#b0453a', b: '#3d6ea8', c: '#e8d8b0', p: '#7b4f9e', t: '#3f8f8a', y: '#d0a040' },
+  paleta: { k: '#2b1a12', f: '#5c3a24', F: '#76502f', d: '#3a2418', g: '#4a6b4e', r: '#a84a3b', b: '#4f6d7a', c: '#e8d8b8', p: '#6b4256', t: '#5e7a6a', y: '#c99746' },
   filas: [
     'kkkkkkkkkkkkkk',
     'kFFFFFFFFFFFFk',
@@ -26,7 +26,7 @@ export const ESTANTERIA = {
 
 // El pincel: el mango oscuro en diagonal, la virola y la punta ancha de color tostado
 export const PINCEL = {
-  paleta: { k: '#2b1d16', h: '#4a3428', H: '#6b4c3a', m: '#b8b0a0', t: '#a0703c', T: '#7a5028' },
+  paleta: { k: '#2b1a12', h: '#8c5835', H: '#a86d45', m: '#c89f5d', t: '#5a3a24', T: '#43291a', a: '#e5a94c', c: '#f6efe2' },
   filas: [
     '...........kk.',
     '..........kHhk',
@@ -39,15 +39,15 @@ export const PINCEL = {
     '...ktttTk.....',
     '..kttttTk.....',
     '.kttttTk......',
-    '.ktttTk.......',
-    '.kttTk........',
+    '.kaatTk.......',
+    '.kcaTk........',
     '.kkkk.........',
   ],
 };
 
 // La agenda de cuero marrón con el lomo morado, la costura y la correa con su broche
 export const AGENDA = {
-  paleta: { k: '#2b1d16', s: '#5a3a6e', S: '#7a5590', b: '#8a5a3a', B: '#a8724a', d: '#6b4228', c: '#c89a6a', y: '#d8a83c' },
+  paleta: { k: '#2b1a12', s: '#5e3a4c', S: '#4e2f3e', b: '#6b4256', B: '#83546b', d: '#4e2f3e', c: '#c9a073', y: '#d9a54c', p: '#efe2c8' },
   filas: [
     'kkkkkkkkkkkkkk.',
     'kSsBBBBBBBBBBk.',
@@ -61,7 +61,7 @@ export const AGENDA = {
     'kSsbbbbbbbbbckk',
     'kSsbbbbbbbbbbk.',
     'kSsbbbbbbbbbck.',
-    'kSsddddddddddk.',
+    'kSsppppppppppk.',
     'kkkkkkkkkkkkkk.',
   ],
 };
@@ -129,26 +129,25 @@ export const SALA_GALERIA = {
   ],
 };
 
-// 1.211 · El HUD de tu piso, variante B: «Registrar lectura» lleva un libro abierto con una pluma blanca que escribe en la página
-// de la derecha (el plumín, dorado). 16 × 16, para dibujarlo a 32 px
+// 1.211 · El HUD de tu piso, variante B: «Registrar lectura» lleva un libro abierto con una pluma que escribe en la página de la
+// derecha. Desde la 1.211.1, 14 × 14 (a 28 px, 2 px por píxel) y con la paleta común de los cuatro iconos del dock
+// (Francisco, 5-12-2026): contorno #2B1A12 y tonos cálidos apagados, sin negro puro; páginas crema, tapas de cuero y pluma en miel
 export const LIBRO_PLUMA = {
-  paleta: { k: '#2b1d16', p: '#fbf3df', P: '#dcc69a', l: '#a88a63', c: '#9a4630', q: '#fffaf0', Q: '#c9b99c', n: '#3b281e', g: '#d99b38' },
+  paleta: { k: '#2b1a12', p: '#f6efe2', P: '#d8c29d', l: '#b09372', c: '#6e4427', q: '#e5a94c', Q: '#b98232', n: '#2b1a12', g: '#3b281e' },
   filas: [
-    '..............kk',
-    '.............kqk',
-    '............kqqk',
-    '............kqQk',
-    '...........kqqk.',
-    '...........kqQk.',
-    '..........kqqk..',
-    '.kkkkk....kqQkk.',
-    'kpppppkkkkpkpppk',
-    'kplllppPPppnpppk',
-    'kppppppPPppgllpk',
-    'kplllppPPppppppk',
-    'kppppppPPpplllpk',
-    'kpppppkPPkpppppk',
-    'kcccccckkcccccck',
-    '.kkkkkk..kkkkkk.',
+    '............kk',
+    '...........kqk',
+    '..........kqqk',
+    '..........kqQk',
+    '.........kqqk.',
+    '.........kqQk.',
+    '.kkkk...kqQkk.',
+    'kppppkkkknpppk',
+    'kplllpPPpgllpk',
+    'kpppppPPpppppk',
+    'kplllpPPplllpk',
+    'kppppkPPkppppk',
+    'kccccckkccccck',
+    '.kkkkk..kkkkk.',
   ],
 };

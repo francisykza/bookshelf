@@ -119,7 +119,9 @@ Todas suenan con el toque de madera global al tocarlas (1.180), sin sonido propi
   `--hud-tinta`, el libro abierto con pluma de `iconosBarra.js`) y Estantería · Decorar · Menú en una sola cápsula
   (`--hud-pergamino-dock` → `--hud-pergamino-dock-hondo`) en columnas iguales con divisores `--hud-divisor`. Los `--hud-*` tienen
   su versión de noche. Solo en tu piso (`.plab-bar`, `.plab-controls` en `pisoLab.css`): `SceneBackButton` y `BotonMapa` siguen
-  igual en las demás escenas.
+  igual en las demás escenas. **1.211.1**: bajo el libro y el texto de «Registrar lectura», la barra de lo leído
+  (`--hud-carril`, el relleno en `--accent-forest` con `--hud-progreso-brillo`), y los cuatro iconos del dock con la misma paleta
+  (contorno #2B1A12, sin negro puro).
 
 ## Comprobación
 

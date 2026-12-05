@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.211.0 · 2026-12-05 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.211.1 · 2026-12-05 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11058,3 +11058,20 @@ redondeadas, que chocan con el Design System; eligió la **opción A**: tokens n
   nombres sin tocar los bordes, Libo sobre la cápsula, título largo, noche y el pulsado, con vídeo) y `v1203-barra` adaptada, a
   360 y 390; y `ds-fase2`, `ds-fase3`, `libo-interfaz`, `mapa`, `v1161`, `v11791`, `v1180`, `v1184`, `v1189`, `v1190`, `v1206`,
   `v1208`, `v1209` y `v1210`, en verde. Evidencias en `qa-report/hud-piso-b/`. Sin verificar en móviles reales.
+
+### 211.1 La variante B final (1.211.1)
+
+Francisco (5-12-2026, con la referencia final del HUD; aprobó la lista de archivos, «Sí, adelante»):
+
+- **La barra de lo leído, dentro de «Registrar lectura»**: bajo el libro y el texto, a todo el ancho (el botón es una rejilla), un
+  carril hundido de 6 px (`--hud-carril`, borde de 1 px en `--hud-tinta`, esquinas de 3 px) con el relleno en `--accent-forest`
+  del ancho del porcentaje y un brillo de 1 px arriba (`--hud-progreso-brillo`). Las dos piezas, del mismo alto (62 px).
+- **La paleta común de los cuatro iconos** (`iconosBarra.js`): contorno #2B1A12, tonos cálidos apagados y sin negro puro. El libro,
+  páginas crema con sombras de pergamino, tapas de cuero y la pluma en miel, redibujado a 14 × 14 para verse a 28 px con 2 px por
+  píxel (también a 390); la estantería, madera oscura con lomos pizarra, teja, ocre y musgo; el pincel, mango de madera cálida,
+  virola de latón y cerdas oscuras con la punta crema y miel; el Menú, una libreta de cuero ciruela con cierre de latón y el canto
+  de las páginas en crema.
+- Las herramientas, `repeat(var(--tools), minmax(0, 1fr))`: tantas columnas iguales como herramientas.
+- Pruebas: `v1211-hud` (con la barra: alto, radio, debajo del texto, relleno del %, verde; y el mismo alto de las dos piezas) y
+  `v1203-barra` a 360 y 390, y la tanda del piso (71 de 72; `v1161` a 390 falló una vez esperando a que cargara la escena, antes
+  del HUD, y pasó al repetirla). Evidencias en `qa-report/hud-piso-b-final/`. Sin verificar en móviles reales.

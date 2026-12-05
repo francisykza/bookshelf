@@ -6,6 +6,9 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **Publicada en producción: 1.211.1, la variante B final del HUD de tu piso** (SPEC §211.1; Francisco, 5-12-2026: «Sí, adelante»,
+  «Sí, me gusta» y «Sí, commit y súbela»): la barra de lo leído dentro de «Registrar lectura» y la paleta común de los cuatro iconos
+  del dock. Evidencias en `qa-report/hud-piso-b-final/`. Sin verificar en móviles reales.
 - **Publicada en producción: 1.211.0, el HUD de tu piso, variante B** (SPEC §211; Francisco, 5-12-2026: «Sí, opción A» y,
   tras ver las evidencias de `qa-report/hud-piso-b/`, «Sí, me gusta» y «Sí, haz el commit»). «Al edificio» y el mapa, cápsulas
   de pergamino; abajo, sin bandeja, «Registrar lectura» en miel y Estantería · Decorar · Menú en una cápsula, con tokens `--hud-*`
@@ -1084,6 +1087,19 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-05 · 1.211.1, la variante B final del HUD de tu piso (Claude; con commit, publicada)
+
+- Encargo (con la referencia final, ya sobre la 1.211.0): la barra de progreso dentro de «Registrar lectura» y una paleta común para
+  los cuatro iconos del dock. Se le pasó la lista de archivos antes de editar: «Sí, adelante». Colores de la barra, como tokens
+  (`--hud-carril`, `--hud-progreso-brillo`; el relleno, `--accent-forest`), como en la opción A.
+- Hecho (SPEC §211.1): `tokens.css`, `pisoLab.css`, `PisoLabPanel.jsx` (solo el marcado del carril), `iconosBarra.js` (las cuatro
+  paletas; el libro, rehecho a 14 × 14 para verse a 28 px con 2 px por píxel), `v1211-hud.spec.js`. Versión 1.211.1.
+- Pruebas: `v1211-hud` y `v1203-barra` a 360 y 390, 4/4; la tanda del piso, 71 de 72 (`v1161` a 390 se quedó esperando la carga
+  de la escena, antes del HUD; repetida: una vez falló igual y otra pasó, 2/2). Build y oxlint en verde. Evidencias en
+  `qa-report/hud-piso-b-final/`.
+- **Aprobada** («Sí, me gusta», 5-12-2026) tras ver las evidencias. «Sí, commit y súbela»: commit en la rama (`git add` por
+  rutas) y `main` avanzado sin forzar. Sin verificar en móviles reales.
 
 ### 2026-12-05 · Publicada la 1.211.0 (Claude)
 

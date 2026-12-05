@@ -88,6 +88,10 @@
   --hud-brillo: rgb(255 255 255 / 0.45);
   --hud-brillo-miel: rgb(255 248 225 / 0.6);
   --hud-divisor: rgb(59 40 30 / 0.16);
+  /* 1.211.1 · La barra de progreso de «Registrar lectura»: carril hundido (borde --hud-tinta) y el relleno en --accent-forest con
+     su brillo de 1 px arriba */
+  --hud-carril: #3b281e;
+  --hud-progreso-brillo: #6d9271;
 
   /* Bordes, radios y sombras. Las piezas dibujan el borde y la sombra con --edge-px y --drop-px-*: el mismo borde de 2 px y
      la misma sombra dura, pero con las esquinas en escalón de píxel (sin redondear) */

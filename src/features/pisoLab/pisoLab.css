@@ -801,16 +801,18 @@
   color: var(--ink-secondary);
 }
 
-/* «Registrar lectura»: la cápsula de miel, con el libro abierto con pluma y dos líneas en tinta */
+/* «Registrar lectura»: la cápsula de miel, con el libro abierto con pluma y dos líneas en tinta y, debajo, a todo el ancho, la
+   barra de lo leído (1.211.1). Una rejilla: el libro y el texto arriba, la barra abajo */
 .plab-controls .plab-primary {
-  flex-direction: row;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
   align-items: center;
-  justify-content: flex-start;
-  gap: 6px;
+  gap: 5px 6px;
   min-width: 0;
-  min-height: 60px;
+  min-height: 62px;
   margin: 0 0 3px;
-  padding: 6px 8px 6px 6px;
+  padding: 5px 8px 6px 6px;
   border: 2px solid var(--line-ui);
   border-radius: var(--radius-lg);
   background: linear-gradient(180deg, var(--hud-miel), var(--hud-miel-hondo));
@@ -828,10 +830,26 @@
     0 1px 0 var(--line-ui);
 }
 .plab-primary .plab-primary__icono {
-  flex: none;
   width: 28px;
   height: 28px;
   image-rendering: pixelated;
+}
+/* La barra: carril hundido de 6 px con su borde de tinta y el relleno verde con un brillo de 1 px arriba */
+.plab-primary .plab-primary__barra {
+  grid-column: 1 / -1;
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border: 1px solid var(--hud-tinta);
+  border-radius: 3px;
+  background: var(--hud-carril);
+}
+.plab-primary__barra > i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent-forest);
+  box-shadow: inset 0 1px 0 var(--hud-progreso-brillo);
 }
 .plab-primary .plab-primary__texto {
   display: flex;
@@ -871,9 +889,11 @@
 /* Estantería, Decorar y Menú: una sola cápsula de pergamino, en columnas iguales con un divisor muy suave entre ellas; sin
    cajas dentro. Al pulsar, baja lo de la columna */
 .plab-controls .plab-tools {
+  --columna: 57px;
   display: grid;
-  grid-auto-columns: 57px;
-  grid-auto-flow: column;
+  /* Tantas columnas iguales como herramientas (tres en tu piso; --tools lo pone la barra) */
+  grid-template-columns: repeat(var(--tools, 3), minmax(0, 1fr));
+  width: calc(var(--tools, 3) * var(--columna) + 4px);
   min-width: 0;
   margin: 0 0 3px;
   border: 2px solid var(--line-ui);
@@ -886,9 +906,9 @@
 .plab-controls .plab-tool {
   width: auto;
   min-width: 0;
-  min-height: 56px;
+  min-height: 58px;
   gap: 2px;
-  padding: 5px 0 4px;
+  padding: 6px 0 4px;
   border: 0;
   border-radius: 0;
   background: none;
@@ -911,18 +931,14 @@
 .plab-tool__dibujo {
   image-rendering: pixelated;
 }
-/* A partir de 380 px hay sitio para el libro a 32 px, letra de 14 y columnas algo más anchas */
+/* A partir de 380 px, letra de 14 y columnas algo más anchas (el libro sigue a 28 px: 2 px por cada píxel de su dibujo) */
 @media (min-width: 380px) {
   .plab-controls .plab-tools {
-    grid-auto-columns: 60px;
+    --columna: 60px;
   }
   .plab-controls .plab-primary {
-    gap: 8px;
+    column-gap: 8px;
     padding-inline: 8px 10px;
-  }
-  .plab-primary .plab-primary__icono {
-    width: 32px;
-    height: 32px;
   }
   .plab-primary .plab-primary__accion {
     font-size: 14px;

@@ -2,6 +2,7 @@
 // de pergamino; abajo, sin bandeja, «Registrar lectura» en miel y una sola cápsula con Estantería, Decorar y Menú, en una fila
 // que cabe a 360 y 390 sin desbordarse (el título del libro se corta con puntos suspensivos). Libo y sus monedas, sobre la cápsula
 // de la derecha. Al pulsar, el botón baja 2 px. Supabase simulado; no sustituye a un móvil real.
+// 1.211.1 (la variante B final): la barra de lo leído dentro de «Registrar lectura» y la paleta común de los cuatro iconos.
 import { expect, test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -12,7 +13,7 @@ const ANA = {
   id: "11111111-1111-4111-8111-111111111111",
   email: "ana@ejemplo.test",
 };
-const DIR = join("qa-report", "hud-piso-b");
+const DIR = join("qa-report", "hud-piso-b-final");
 
 test.use({ video: "on" });
 
@@ -104,6 +105,8 @@ test("el HUD de tu piso: las cápsulas de arriba y las dos piezas flotantes de a
   expect(Math.round(ancho - ch.right)).toBe(10);
   expect(Math.round(ch.left - cl.right)).toBe(8);
   expect(Math.abs(cl.bottom - ch.bottom)).toBeLessThanOrEqual(1);
+  // 1.211.1 · las dos piezas, del mismo alto
+  expect(Math.abs(cl.height - ch.height)).toBeLessThanOrEqual(1);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -112,7 +115,8 @@ test("el HUD de tu piso: las cápsulas de arriba y las dos piezas flotantes de a
   // El libro, en miel; la acción entera y «título · XX%» debajo
   await expect(libro.locator(".plab-primary__icono")).toBeVisible();
   const icono = await caja(libro.locator(".plab-primary__icono"));
-  expect(icono.width).toBe(ancho < 380 ? 28 : 32);
+  // 1.211.1 · a 28 px en los dos anchos (2 px por cada píxel de su dibujo de 14)
+  expect(icono.width).toBe(28);
   const accion = await libro
     .locator(".plab-primary__accion")
     .evaluate((el) => ({
@@ -123,6 +127,31 @@ test("el HUD de tu piso: las cápsulas de arriba y las dos piezas flotantes de a
   const pct = (await libro.locator(".plab-primary__pct").textContent()).trim();
   expect(pct.startsWith("·")).toBe(true);
   expect(pct.endsWith("%")).toBe(true);
+  // 1.211.1 · la barra de lo leído: a todo el ancho bajo el libro y el texto, carril de 6 px, y el relleno verde del ancho del %
+  const lleva = parseInt(pct.replace(/[^0-9]/g, ""), 10);
+  const carril = libro.locator(".plab-primary__barra");
+  await expect(carril).toBeVisible();
+  const mb = await carril.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const s = getComputedStyle(el);
+    const i = el.firstElementChild;
+    return {
+      alto: r.height,
+      radio: s.borderTopLeftRadius,
+      debajo:
+        r.top >=
+        el.parentElement
+          .querySelector(".plab-primary__texto")
+          .getBoundingClientRect().bottom,
+      lleno: i.getBoundingClientRect().width / el.clientWidth,
+      verde: getComputedStyle(i).backgroundColor,
+    };
+  });
+  expect(mb.alto).toBe(6);
+  expect(mb.radio).toBe("3px");
+  expect(mb.debajo).toBe(true);
+  expect(Math.abs(mb.lleno * 100 - lleva)).toBeLessThanOrEqual(2);
+  expect(mb.verde).toBe("rgb(74, 107, 78)");
   // Estantería, Decorar y Menú en columnas iguales, con divisores entre ellas y los nombres sin tocar los bordes
   const columnas = [];
   for (const nombre of ["Ver tu estantería", "Decorar", "Menú de accesos"]) {
@@ -165,12 +194,10 @@ test("el HUD de tu piso: las cápsulas de arriba y las dos piezas flotantes de a
     el.textContent =
       "Una historia larguísima de un puerto, un faro y una librería que no cerraba nunca";
   });
-  const largo = await libro
-    .locator(".plab-primary__libro")
-    .evaluate((el) => ({
-      cortado: el.scrollWidth > el.clientWidth,
-      corte: getComputedStyle(el).textOverflow,
-    }));
+  const largo = await libro.locator(".plab-primary__libro").evaluate((el) => ({
+    cortado: el.scrollWidth > el.clientWidth,
+    corte: getComputedStyle(el).textOverflow,
+  }));
   expect(largo).toEqual({ cortado: true, corte: "ellipsis" });
   const [cl2, ch2] = [await caja(libro), await caja(herramientas)];
   expect(cl2.width).toBe(cl.width);

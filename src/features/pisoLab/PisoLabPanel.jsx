@@ -1272,7 +1272,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             {reading ? (
               <button type="button" className="plab-primary" aria-label={`Registrar lectura de ${reading.title}`} onClick={(e) => (e.detail ? openLog() : onRegister())}>
                 {/* 1.211 · Variante B: el libro abierto con pluma y, a su lado, dos líneas: la acción y «título · XX%» */}
-                <Pixeles icono={LIBRO_PLUMA} size={32} className="plab-primary__icono" />
+                <Pixeles icono={LIBRO_PLUMA} size={28} className="plab-primary__icono" />
                 <span className="plab-primary__texto">
                   <span className="plab-primary__accion">Registrar lectura</span>
                   <small>
@@ -1280,11 +1280,15 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
                     <b className="plab-primary__pct">·&nbsp;{progress(reading)}%</b>
                   </small>
                 </span>
+                {/* 1.211.1 · Debajo, a todo el ancho, la barra de lo leído: un carril hundido con el relleno verde */}
+                <span className="plab-primary__barra" aria-hidden="true">
+                  <i style={{ width: `${progress(reading)}%` }} />
+                </span>
               </button>
             ) : editable && !books.length && onAddBook ? (
               // Libo, bloque 4 (§3.5): sin libros, «Elegir una lectura» llevaba a una biblioteca vacía; el primer paso es añadir uno
               <button type="button" className="plab-primary" onClick={onAddBook}>
-                <Pixeles icono={LIBRO_PLUMA} size={32} className="plab-primary__icono" />
+                <Pixeles icono={LIBRO_PLUMA} size={28} className="plab-primary__icono" />
                 <span className="plab-primary__texto">
                   <span className="plab-primary__accion">Añade tu primer libro</span>
                   <small>Por título, autor o ISBN</small>
@@ -1292,7 +1296,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
               </button>
             ) : editable ? (
               <button type="button" className="plab-primary" onClick={() => (shelfBooks ? onSelect(`balda:${TOP_ROW}`) : abrirBiblioteca())}>
-                <Pixeles icono={LIBRO_PLUMA} size={32} className="plab-primary__icono" />
+                <Pixeles icono={LIBRO_PLUMA} size={28} className="plab-primary__icono" />
                 <span className="plab-primary__texto">
                   <span className="plab-primary__accion">Elegir una lectura</span>
                   <small>{shelfBooks ? 'En tu estantería' : 'En Mi biblioteca'}</small>
