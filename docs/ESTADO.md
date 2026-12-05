@@ -6,10 +6,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **En la rama, sin publicar: 1.211.0, el HUD de tu piso, variante B** (SPEC §211; Francisco, 5-12-2026: «Sí, opción A» y,
+- **Publicada en producción: 1.211.0, el HUD de tu piso, variante B** (SPEC §211; Francisco, 5-12-2026: «Sí, opción A» y,
   tras ver las evidencias de `qa-report/hud-piso-b/`, «Sí, me gusta» y «Sí, haz el commit»). «Al edificio» y el mapa, cápsulas
   de pergamino; abajo, sin bandeja, «Registrar lectura» en miel y Estantería · Decorar · Menú en una cápsula, con tokens `--hud-*`
-  y la excepción a las esquinas en escalón anotada. Publicar, cuando lo pida. Sin verificar en móviles reales.
+  y la excepción a las esquinas en escalón anotada. **Publicada** («Sí, súbela»): commit `8615d30`; `main` avanzó sin forzar de
+  `944e1bc` a `8615d30` y libotown.es sirve v1.211.0. Sin verificar en móviles reales.
 - **Publicada en producción: 1.210.0, tu huertecito en la terracita, con la cosecha diaria de Libocoins** (SPEC §210; Francisco, 5-12-2026: «ve con el
   huertecito… que si la persona cuida sus plantas y hace los minijuegos bien cuando las coseche recoja monedas extra diarias»;
   eligió «La terracita», «Riego y sol», «Cosecha diaria» y «Hasta 20 al día»). **Aprobada con sus cifras** el 5-12-2026
@@ -1083,6 +1084,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-05 · Publicada la 1.211.0 (Claude)
+
+- «Sí, súbela»: `main` avanzó sin forzar de `944e1bc` a `8615d30` (`git push origin 8615d30:main`) y la rama, de `6cd3462` a
+  `8615d30`. Desplegada: `https://libotown.es/sw.js` sirve v1.211.0 (20:46); la dirección de antes sigue con su 308. Sin migración.
 
 ### 2026-12-05 · 1.211.0, el HUD de tu piso, variante B (Claude; con commit)
 
