@@ -10,6 +10,7 @@ import { starterRoom } from '../src/features/edificio/demo.js';
 import { PRENDAS, ROPA_TIENDA } from '../src/features/edificio/actor.js';
 import { missionsOf } from '../src/features/edificio/dailyMissions.js';
 import { CASILLAS, LEYENDO, premioDe } from '../src/features/edificio/calendario.js';
+import { BIENVENIDA, PLANTAS, TOPE_DIA, estrellasDe, monedasDe } from '../src/features/edificio/huerto.js';
 import { CAMBIO, MINIATURAS, PIEZAS_MINIATURA, esEspecialSerie, idMiniatura, montandoDe, plumasDe } from '../src/features/edificio/miniatura.js';
 import { CAJA, CASINO, LATA, valor } from '../src/features/edificio/hotel/veintiuna.js';
 import { RULETA, RULETA_REPETIDO, lunesDe } from '../src/features/edificio/hotel/ruleta.js';
@@ -1095,6 +1096,64 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       }
       cu.tickets = (cu.tickets ?? 0) + gana;
       return json({ ganados: gana, inventario: inventarioDe(userId) });
+    }
+    // 1.210 · Tu huertecito (20270122120000_huerto.sql), como la migración; solo si la prueba lo pide con db.huerto (si no, como sin
+    // la migración). Con la terracita (reformas ≥ 1), el sobre de bienvenida; el sol, si ese día se ha cobrado la lectura.
+    // db.llamadasHuerto apunta lo que se pide
+    if (['rpc/piso_huerto', 'rpc/piso_huerto_plantar', 'rpc/piso_huerto_regar', 'rpc/piso_huerto_recoger'].includes(table)) {
+      if (!db.huerto) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
+      const falla = (message) => route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message }) });
+      const cu = ((db.piso_cuentas ??= {})[userId] ??= { tickets: 0 });
+      const body = req.postDataJSON() ?? {};
+      (db.llamadasHuerto ??= []).push({ fn: table.slice(4), ...body });
+      const d = body.dia;
+      const hu = (db.huerto[userId] ??= {});
+      const terraza = (cu.reformas ?? 0) >= 1;
+      if (terraza) {
+        hu.semillas ??= { ...BIENVENIDA };
+        hu.macetas ??= {};
+      }
+      const sol = (db.ganados?.[userId] ?? []).some((g) => g.clave === `leer:${d}`);
+      const llevas = hu.dia === d ? (hu.hoy ?? 0) : 0;
+      const estado = () =>
+        terraza
+          ? { terraza: true, macetas: Object.entries(hu.macetas).map(([k, x]) => ({ maceta: Number(k), planta: x.planta, fase: x.fase, riegos: x.riegos, mimo: x.mimo, regada: x.regada === d, recogida: x.recogida === d })), semillas: hu.semillas, ganado: hu.dia === d ? (hu.hoy ?? 0) : 0, tope: TOPE_DIA, sol, tickets: cu.tickets ?? 0 }
+          : { terraza: false, macetas: [], semillas: {}, ganado: 0, tope: TOPE_DIA, sol, tickets: cu.tickets ?? 0 };
+      if (table === 'rpc/piso_huerto') return json(estado());
+      if (!terraza) return falla('Tu huerto está en la terracita: primero, esa reforma.');
+      const k = body.maceta;
+      if (!(k >= 1 && k <= 6)) return falla('Esa maceta no está en tu jardinera.');
+      const punto = Math.max(1, Math.min(3, body.punto ?? 1));
+      const x = hu.macetas[k];
+      if (table === 'rpc/piso_huerto_plantar') {
+        if (!PLANTAS[body.planta]) return falla('Esa semilla no se puede plantar.');
+        if (x) return falla('Esa maceta ya tiene su planta.');
+        if (!(hu.semillas[body.planta] > 0)) return falla('No te quedan semillas de esa.');
+        hu.semillas[body.planta] -= 1;
+        hu.macetas[k] = { planta: body.planta, fase: 1, riegos: 1, mimo: punto, regada: d, recogida: null };
+        return json(estado());
+      }
+      if (!x) return falla('En esa maceta no hay nada plantado.');
+      const fases = PLANTAS[x.planta].fases;
+      if (table === 'rpc/piso_huerto_regar') {
+        if (x.regada === d) return falla('Hoy ya la has regado.');
+        x.regada = d;
+        x.riegos += 1;
+        x.mimo += punto;
+        x.fase = Math.min(fases, x.fase + 1);
+        return json({ ...estado(), punto });
+      }
+      if (x.fase < fases) return falla('Aún no ha dado fruto: sigue regándola.');
+      if (x.regada !== d) return falla('Riégala primero: así sigue dando fruto.');
+      if (x.recogida === d) return falla('Hoy ya la has recogido.');
+      const estrellas = estrellasDe(x.mimo, x.riegos);
+      const valen = monedasDe(estrellas, sol);
+      const dar = Math.max(0, Math.min(valen, TOPE_DIA - llevas));
+      hu.dia = d;
+      hu.hoy = llevas + dar;
+      cu.tickets = (cu.tickets ?? 0) + dar;
+      x.recogida = d;
+      return json({ ...estado(), ganados: dar, valen, estrellas, con_sol: sol });
     }
     // 1.70 (SPEC §70): armario y misiones del día, como la migración (solo si la prueba lo pide con db.diarias)
     // 1.195: también elegir miniatura y cambiar Libocoins por Plumas (20270110120000_miniaturas_elegir.sql)

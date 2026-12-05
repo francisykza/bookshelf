@@ -196,7 +196,7 @@
   }
 }
 
-body:has(.hcp-capa) :is(.lt-volver, .mapa-boton, .libo-rincon) {
+body:has(.hcp-capa) :is(.lt-volver, .mapa-boton, .libo-rincon, .plab-salas) {
   visibility: hidden;
 }
 

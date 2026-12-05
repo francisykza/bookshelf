@@ -6,6 +6,15 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.210.0, tu huertecito en la terracita, con la cosecha diaria de Libocoins** (SPEC §210; Francisco, 5-12-2026: «ve con el
+  huertecito… que si la persona cuida sus plantas y hace los minijuegos bien cuando las coseche recoja monedas extra diarias»;
+  eligió «La terracita», «Riego y sol», «Cosecha diaria» y «Hasta 20 al día»). **Aprobada con sus cifras** el 5-12-2026
+  («Sí, me gusta», tras ver las evidencias de `qa-report/v1210-huerto/`). **Sin commit.** Migración `20270122120000_huerto.sql` **aplicada** el 5-12-2026 (12.884 B, SHA-256
+  `d2dad370…fb329e6ba7` comprobado en la página; Francisco pulsó «Run», «Success»; 42501 al anónimo). Es el bloque 1 de `docs/qa/huertecito.md` §8:
+  la jardinera de seis macetas en la barandilla, tres semillas de bienvenida (albahaca, fresas, girasol), el riego manteniendo
+  pulsado hasta la franja verde y la cosecha con estrellas y monedas (+1 por cosecha si has leído hoy), hasta 20 al día. Cifras
+  pendientes de su visto bueno. Quedan los bloques 2 (semillas de cada cosecha y sobres de don Celestino) y 3 (maceta a tu piso,
+  herbario, regalar un ramito). Sin verificar en móviles reales.
 - **Publicada en producción: 1.209.0, con la 1.207 y la 1.208** (SPEC §207–§209; 5-12-2026, Francisco: «Me gusta, sigamos», «Sí,
   haz el commit» y «Sí, súbela»): commit `9877ec8` en la rama y en `main` (avance rápido, sin forzar, de `86da284`); libotown.es
   sirve v1.209.0. Las ventanas y el café (1.207); la hucha de cristal de las obras en tu cuarto, con las monedas sueltas, su
@@ -647,6 +656,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
+- **La 1.210.0 (el huertecito), sin commit.** Por orden: ~~que Francisco vea las evidencias y dé su visto bueno a las cifras~~
+  **aprobadas el 5-12-2026** («Sí, me gusta»; albahaca, fresas y girasol maduran con 4 / 5 / 6 riegos; cada cosecha da 2 / 3 / 4 Libocoins con 1 / 2 / 3 estrellas, +1 si has leído hoy; tope 20 al día; están en
+  `src/features/edificio/huerto.js` y en la migración, y `huerto.rls.test.js` comprueba que coinciden); ~~aplicar
+  `20270122120000_huerto.sql`~~ **aplicada** el 5-12-2026 (42501 al anónimo en `piso_huerto*`); commit con `git
+  add` por rutas y publicar cuando lo pida. Ojo: sin el bloque 2 no llegan semillas nuevas, así que cada maceta se planta una
+  vez (con las 3 de bienvenida, como mucho 15 al día).
 - **Traspaso del 5-12-2026 (para la otra cuenta): 1.207, 1.208 y 1.209 terminadas y sin commit.** Lo primero, por orden:
   1. ~~Esperar a que Francisco apruebe la 1.209 y sus cifras~~ **Aprobadas el 5-12-2026** (y sin carteles encima de la hucha y el calendario): calendario 20 / 25
      / 30 / 35 Libocoins al día según la semana, 80 / 100 / 120 en las visitas 7, 14 y 21, la 28 con la miniatura y 150 (en las
@@ -1064,6 +1079,31 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-05 · 1.210.0, tu huertecito en la terracita (Claude; sin commit)
+
+- Francisco: «ve con el huertecito, y además quiero que… si la persona cuida sus plantas y hace los minijuegos bien cuando las
+  coseche recoja monedas extra diarias como recompensa». Eligió «La terracita», «Riego y sol», «Cosecha diaria» y «Hasta 20 al
+  día»; semillas y usos, los recomendados (decisiones en `docs/qa/huertecito.md` §8; sexta excepción en CLAUDE.md). Hecho el
+  bloque 1 (SPEC §210).
+- Nuevos: `src/features/edificio/huerto.js` (reglas y cifras), `supabase/migrations/20270122120000_huerto.sql` (cuatro RPC
+  `piso_huerto*`, tope diario y el sol del día en el servidor), `src/features/pisoLab/huertoForma.js` (maceta, plantas por fases,
+  jardinera, regadera, sobres), `huertoTerraza.js` (la jardinera en la escena y sus animaciones), `HuertoEscena.jsx` y
+  `huerto.css` (el cartel y la capa de cerca: macetas, semillas, la jarra del riego y «¡Recoger!»), pruebas
+  `huerto.rls.test.js`, `huertoForma.test.js` y la e2e `v1210-huerto.spec.js` (con el mock de las RPC en `mockSupabase.js`).
+- Tocados: `service.js` (cargar, plantar, regar, recoger), `interior3d.js` (`pintarHuerto`, el toque «Tu huerto» y la API
+  `huerto`), `PisoLabPanel.jsx`, `huchaSfx.js` (sonidos de agua, semillas, brote y cosecha), `hucha.css` y `pisoLab.css`: la
+  plaquita de accesos (`.plab-salas`) sube a z-index 5 porque el cartel de la hucha (z-index 4) la tapaba desde la 1.208, y se
+  oculta bajo la capa de cerca. Versión 1.210.0 en `diag.js`, `package.json`, `sw.js` y SPEC.
+- Pruebas: e2e `v1210-huerto` a 360 y 390, 8/8; `v1206`, `v1208`, `v1209` y `v1210` a 390, 11/11; unitarias del huerto, 13/13;
+  build y oxlint en verde (los avisos que quedan son anteriores). Evidencias en `qa-report/v1210-huerto/` y el vídeo de la e2e.
+- Aprobada («Sí, me gusta») y migración **aplicada** el 5-12-2026 («Sí, hazlo tú»): Claude la pegó con `setValue` de Monaco en el
+  SQL Editor del proyecto `bookshelf`, 12.884 B y SHA-256
+  `d2dad37066387f85f2fa5ffefc340155ebf42758d9f16a23810582fb329e6ba7` iguales a git en la página; Francisco pulsó «Run»:
+  «Success». Con la clave pública: 42501 en `piso_huerto`, `_plantar`, `_regar`, `_recoger`, `_monedas` y `_listo`.
+- Queda: commit y publicar cuando lo pida; los bloques 2 y 3.
+  Desde el sitio de la terracita el girasol queda cerca y tapa algo de las vistas. Sin verificar en móviles reales;
+  `almacenAvisos.test.js` sigue fallando por `sofa` (código anterior).
 
 ### 2026-12-05 · Publicada la 1.209.0 (Claude)
 

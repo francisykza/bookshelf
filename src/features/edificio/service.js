@@ -4,6 +4,7 @@
 // validar aquí antes de dibujarlos; el que se guarda va siempre limpio (`validateRoom`).
 import { acabadoOf } from './acabados';
 import { calendarioDe } from './calendario';
+import { huertoDe } from './huerto';
 import { client, fail } from '../social/services/community';
 import { DEFAULT_AVATAR, PRENDAS, ROPA_CASINO, ROPA_CHISTERAS, ROPA_ESTIBA, ROPA_RULETA, ROPA_TIENDA, validateAvatar } from './actor';
 import { FIRMAS, catalogItem } from './catalog';
@@ -476,6 +477,51 @@ export async function marcarVisita(dia) {
   fail(error);
   const inv = inventario(data.inventario);
   return { ...calendarioDe(data), casilla: data.casilla, premio: { tickets: data.premio?.tickets ?? 0, mueble: data.premio?.mueble ?? null }, inventario: inv };
+}
+
+// 1.210 · Tu huertecito (huerto.js; 20270122120000_huerto.sql). Sin la migración, null (la app no enseña el huerto).
+const sinHuerto = (error) => error && (error.code === 'PGRST202' || error.code === '42883');
+const huertoCerrado = () => new Error('El huerto aún no está abierto. Prueba más adelante.');
+const conSaldo = (data) => {
+  if (Number.isInteger(data?.tickets)) publicarSaldo(data.tickets);
+  return huertoDe(data);
+};
+
+/** El huerto de tu terracita (`dia`: hoy en tu aparato, AAAA-MM-DD); sin la migración, null. */
+export async function cargarHuerto(dia) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_huerto', { dia });
+  if (sinHuerto(error)) return null;
+  fail(error);
+  return conSaldo(data);
+}
+
+/** Planta una semilla en una maceta vacía, con su primer riego (`punto`, 1 a 3): el huerto nuevo. */
+export async function plantarEnHuerto(maceta, planta, dia, punto) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_huerto_plantar', { maceta, planta, dia, punto });
+  if (sinHuerto(error)) throw huertoCerrado();
+  fail(error);
+  return conSaldo(data);
+}
+
+/** Riega una maceta (una vez al día; `punto`, 1 a 3): el huerto nuevo. */
+export async function regarHuerto(maceta, dia, punto) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_huerto_regar', { maceta, dia, punto });
+  if (sinHuerto(error)) throw huertoCerrado();
+  fail(error);
+  return conSaldo(data);
+}
+
+/** Recoge el fruto de una maceta madura: { ...huerto, ganados, valen, estrellas, conSol }. */
+export async function recogerHuerto(maceta, dia) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_huerto_recoger', { maceta, dia });
+  if (sinHuerto(error)) throw huertoCerrado();
+  fail(error);
+  const h = conSaldo(data);
+  return { ...h, ganados: data?.ganados ?? 0, valen: data?.valen ?? 0, estrellas: data?.estrellas ?? 1, conSol: Boolean(data?.con_sol) };
 }
 
 /** Lo ya cobrado leyendo: { leerHoy, librosSemana } (sin la migración, null). */

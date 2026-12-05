@@ -84,3 +84,29 @@ lo enseña con el tomatero).
   (una vez por maceta y día) y cosechar; las semillas, en el inventario. Migración nueva, probada con PGlite y aplicada por él.
 - Por bloques con evidencias: 1) el banco, plantar y regar con las tres semillas de bienvenida; 2) las seis semillas, la cosecha,
   la maceta a tu piso y el herbario; 3) los sobres de don Celestino y regalar un ramito.
+
+## 8. Decidido (Francisco, 5-12-2026) y bloque 1, hecho en la 1.210.0
+
+Francisco: «ve con el huertecito, y además quiero que el huertecito tenga otra función, que si la persona cuida sus plantas y
+hace los minijuegos bien cuando las coseche recoja monedas extra diarias como recompensa». Eligió:
+
+- **Dónde: «La terracita»** (no el banco en tu habitación). Para no quitar casillas de muebles, la jardinera va **a caballo sobre
+  la barandilla de delante**: una balda de tablas con escuadras de forja y seis macetas de barro, con su cartel colgado encima.
+- **Cómo crece: «Riego y sol»**. Una fase por cada día que la riegas (en días distintos); nada se muere ni se seca. Cada riego es
+  un minijuego (mantener el dedo; el agua sube; soltar en la franja verde) y vale de 1 a 3: sus **estrellas** son la media.
+  El **sol** son los días que lees: ese día, cada cosecha da uno más.
+- **Monedas: «Cosecha diaria»**. Hecha, la planta da fruto cada día que la riegas; al recogerlo, **2, 3 o 4 Libocoins** según sus
+  estrellas (1, 2 o 3), **+1 con sol**.
+- **Cuánto: «Hasta 20 al día»** entre todas las macetas (lo que pasa del tope se recoge igual, sin Libocoins).
+
+Es la **sexta excepción** a «los Libocoins solo se ganan leyendo», pedida por él. Semillas y usos de la cosecha, los recomendados
+(§6.3 y §6.4), para los bloques 2 y 3.
+
+**Bloque 1 (1.210.0, SPEC §210)**: la jardinera en la terracita, el sobre de bienvenida (una semilla de **albahaca** (4 riegos),
+**fresas** (5) y **girasol enano** (6)), sembrar (se elige la semilla, el sobre se sacude y caen las semillas; después, el primer
+riego), regar con su minijuego (la regadera de latón se inclina mientras mantienes; la tierra se oscurece y, si te pasas, rebosa)
+y recoger (saltan los frutos y los Libocoins). Lo cuenta el servidor: `20270122120000_huerto.sql` (tabla `piso_huerto` con RLS;
+`piso_huerto`, `_plantar`, `_regar`, `_recoger`; días válidos, hoy ± 1); las mismas cifras en `src/features/edificio/huerto.js`.
+
+Quedan: bloque 2 (las seis semillas, cosechar entera, la maceta a tu piso y el herbario) y bloque 3 (los sobres de don Celestino
+y regalar un ramito). Sin semillas nuevas, hoy cada maceta se planta una vez.

@@ -23,6 +23,7 @@ import { faseDe, serieDe } from '../edificio/miniatura';
 import { CAJA, crearCaja } from './caja3d';
 import { crearHucha } from './cerdoHucha';
 import { crearCalendario } from './calendarioPuerta';
+import { crearHuerto } from './huertoTerraza';
 import { camino, crearPlano, taparRect } from '../edificio/andarLibre';
 import { crearDecor } from './decorEscena';
 import { CAPAS_VISTA, VISTA, VISTA_FASES, cilindroDeCapa, pintarNubes, pintarVistaTerraza } from './vistaTerraza';
@@ -423,7 +424,7 @@ function coverCanvas(image, width, height) {
  * { id, title, color, thickness, height, coverLoad }; en un piso ajeno, null). Avisa con `onBook()`, `onShelf(balda)`, `onShelfTap()` (de cerca, fuera de un libro) y `onLost()` (se ha perdido la GPU).
  * Lanza un error si no se puede crear WebGL: quien monta ofrece entonces la salida en HTML.
  */
-export async function mountInterior(container, { room, piso, ventanas, book = null, shelfBooks = null, hora: startHora = 'tarde', startYaw = 0, onPie = () => {}, onBook = () => {}, onShelf = () => {}, onShelfTap = () => {}, onLost = () => {}, onDesk = null, onDoor = null, onBoard = null, onVitrina = null, onHucha = null, onCalendario = null, onPoint = null, arriba = false }) {
+export async function mountInterior(container, { room, piso, ventanas, book = null, shelfBooks = null, hora: startHora = 'tarde', startYaw = 0, onPie = () => {}, onBook = () => {}, onShelf = () => {}, onShelfTap = () => {}, onLost = () => {}, onDesk = null, onDoor = null, onBoard = null, onVitrina = null, onHucha = null, onCalendario = null, onHuerto = null, onPoint = null, arriba = false }) {
   // 1.197 · Las medidas de este piso, con sus obras (10 × 10 a 12 × 12): una obra vuelve a montar la escena
   const ROOM = medidas(room);
   const renderer = new WebGLRenderer({ antialias: false, powerPreference: 'low-power' });
@@ -1034,6 +1035,22 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     calendario.grupo.visible = true;
     for (const m of calendario.partes) m.visible = true;
     calendario.pintar(estado);
+  }
+
+  // 1.210 · Tu huertecito (huertoTerraza.js, HuertoEscena.jsx): la jardinera a caballo sobre la barandilla de la terracita, con sus
+  // seis macetas. Llega cuando el panel sabe cómo va (`pintarHuerto`); de cerca, todo pasa aquí: la cámara se pone delante de la
+  // maceta, la regadera riega, el sobre siembra y saltan los Libocoins al recoger. Solo en tu piso, con la terracita y la migración.
+  let huerto = null;
+  function pintarHuerto(h, crece = null) {
+    if (arriba || destroyed || !terrazaSuelo) return;
+    if (h == null || !h.terraza) {
+      if (huerto) huerto.grupo.visible = false;
+      invalidate();
+      return;
+    }
+    if (!huerto) huerto = crearHuerto({ scene, terraza: terrazaSuelo, geometryOf, mats: [skinMat, glow], color: linear, tinted, invalidate, reduced });
+    huerto.grupo.visible = true;
+    huerto.pintar(h, crece);
   }
 
   let hucha = null;
@@ -2200,6 +2217,11 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       // 1.172: la caja de cartón de una pieza, en el suelo junto a la puerta
       const dc = caja?.distancia(ray);
       if (dc != null && (!hits.length || dc < hits[0].distance)) return { object: { userData: { id: 'caja-paquete' } }, distance: dc };
+      // 1.210 · La jardinera del huerto, en la barandilla de la terracita
+      if (onHuerto && huerto?.grupo.visible) {
+        const dh = huerto.tocarRayo(ray);
+        if (dh && (!hits.length || dh.distance < hits[0].distance)) return { object: { userData: { id: 'huerto' } }, distance: dh.distance };
+      }
       // El monitor y el tablón los decide lo primero que se ve, justo bajo el dedo: nunca lo que hay detrás ni el hueco de al lado
       if (dx === 0 && dy === 0 && (hits[0]?.object.userData.id === 'ordenador' || hits[0]?.object.userData.id === 'tablon')) return hits[0];
       // Una mesa tapa lo que hay detrás: tocarla no abre la puerta ni la estantería del fondo
@@ -2396,7 +2418,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       // Con ratón, solo lo señalado se nombra; en el móvil basta un toque
       if (!press && e.pointerType === 'mouse' && !zoom && onPoint) {
         const seen = usableAt(e.clientX, e.clientY)?.object.userData.id;
-        const name = seen === 'ordenador' ? 'Ordenador' : seen === 'tablon' ? 'Tablón' : seen === 'hucha' ? 'Hucha' : seen === 'calendario' ? 'Calendario' : null;
+        const name = seen === 'ordenador' ? 'Ordenador' : seen === 'tablon' ? 'Tablón' : seen === 'hucha' ? 'Hucha' : seen === 'calendario' ? 'Calendario' : seen === 'huerto' ? 'Tu huerto' : null;
         canvas.style.cursor = name ? 'pointer' : '';
         const rect = canvas.getBoundingClientRect();
         onPoint(name ? { name, x: e.clientX - rect.left, y: e.clientY - rect.top } : null);
@@ -2440,6 +2462,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       else if (esVitrina(hit)) onVitrina?.();
       else if (hit === 'hucha') onHucha?.();
       else if (hit === 'calendario') onCalendario?.();
+      else if (hit === 'huerto') onHuerto?.();
       else if (hit === 'estanteria') onShelf(found.point.y - heightOf(room, shelf) < 1.17 ? 0 : found.point.y - heightOf(room, shelf) < 2.27 ? 1 : 2);
       else if (!found) {
         // 1.178 · Lo demás: andar hasta allí (o, de pie y tocando tu sillón, volver a sentarte)
@@ -2617,7 +2640,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       line.far = far;
       for (const { object } of line.intersectObjects(meshes, false)) {
         const u = object.userData;
-        if (!object.visible || u.pared || u.murete || u.id === 'libro' || u.id === 'hucha' || u.id === 'calendario' || (menos != null && u.uid === menos)) continue;
+        if (!object.visible || u.pared || u.murete || u.id === 'libro' || u.id === 'hucha' || u.id === 'calendario' || u.id === 'huerto' || (menos != null && u.uid === menos)) continue;
         veil.add(object);
       }
     }
@@ -3033,6 +3056,56 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       punto(n) {
         if (!calendario) return null;
         const q = calendario.celda(n).project(camera);
+        const r = canvas.getBoundingClientRect();
+        return { x: ((q.x + 1) / 2) * r.width + r.left, y: ((1 - q.y) / 2) * r.height + r.top };
+      },
+    },
+    /** 1.210 · El huerto de la terracita (`huertoDe`); null lo quita. `crece`: la maceta cuya planta acaba de brotar. */
+    pintarHuerto,
+    /**
+     * 1.210 · El huerto, en la escena (HuertoEscena.jsx): `ancla()`, dónde va su cartel; `acercar(k)` y `alejar()`, la cámara
+     * (delante de la maceta `k`); `tocar(x, y)`, si en ese punto (px del lienzo) está y qué maceta ({ maceta } o null);
+     * `verter(k, si)`, `agua(k, f)`, `secar(k)`, `sembrar(k, planta)` y `recoger(k, cuantas, fruto)`, lo que pasa.
+     */
+    huerto: {
+      hay: () => Boolean(huerto?.grupo.visible),
+      ancla() {
+        if (!huerto?.grupo.visible || destroyed) return null;
+        const q = huerto.arriba().project(camera);
+        const r = canvas.getBoundingClientRect();
+        return { x: ((q.x + 1) / 2) * r.width, y: ((1 - q.y) / 2) * r.height, width: r.width, height: r.height, dentro: q.z < 1 && Math.abs(q.x) < 0.92 && q.y < 0.95 && q.y > -0.9 };
+      },
+      async acercar(k = 1, ms = 900) {
+        if (!huerto) return;
+        onPoint?.(null);
+        canvas.style.cursor = '';
+        const v = huerto.vista(k);
+        despejar(v.pos, [huerto.maceta(k)]);
+        await fly(v, ms);
+      },
+      async alejar() {
+        await fly(null, 800);
+        showVeiled();
+      },
+      tocar(x, y) {
+        if (!huerto?.grupo.visible) return null;
+        const r = canvas.getBoundingClientRect();
+        for (const [dx, dy] of [[0, 0], [FINGER, 0], [-FINGER, 0], [0, FINGER], [0, -FINGER]]) {
+          ray.setFromCamera(new Vector2(((x + dx) / r.width) * 2 - 1, -((y + dy) / r.height) * 2 + 1), camera);
+          const t = huerto.tocar(ray);
+          if (t) return t;
+        }
+        return null;
+      },
+      verter: (k, si) => huerto?.verter(k, si) ?? Promise.resolve(),
+      agua: (k, f) => huerto?.agua(k, f),
+      secar: (k) => huerto?.secar(k),
+      sembrar: (k, planta) => huerto?.sembrar(k, planta) ?? Promise.resolve(),
+      recoger: (k, cuantas, fruto) => huerto?.recoger(k, cuantas, fruto) ?? Promise.resolve(),
+      /** Para las pruebas: dónde está la maceta `k` en la pantalla (px de la página). */
+      punto(k) {
+        if (!huerto) return null;
+        const q = huerto.maceta(k).project(camera);
         const r = canvas.getBoundingClientRect();
         return { x: ((q.x + 1) / 2) * r.width + r.left, y: ((1 - q.y) / 2) * r.height + r.top };
       },
@@ -3743,6 +3816,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       for (const g of usedShared) g.dispose();
       hucha?.destroy();
       calendario?.destroy();
+      huerto?.destroy();
       scene.clear();
       renderer.dispose();
       renderer.forceContextLoss();

@@ -1,0 +1,138 @@
+// 1.210 · Tu huertecito (20270122120000_huerto.sql), en un Postgres real (PGlite) con todas las migraciones: solo con la terracita,
+// el sobre de bienvenida, plantar, una fase por día regado, las estrellas y los Libocoins de la cosecha diaria (con su sol y el
+// tope de 20 al día), las mismas cifras que la app (huerto.js), y nadie toca la tabla ni las funciones sin sesión.
+import { beforeAll, describe, expect, it } from 'vitest';
+import { as, createDatabase, createUsers, rejects } from '../../social/__tests__/supabaseHarness';
+import { starterRoom } from '../demo';
+import { BIENVENIDA, PLANTAS, TOPE_DIA, estrellasDe, huertoDe, monedasDe, puntoDeRiego } from '../huerto';
+
+let db;
+let A;
+let B;
+const call = (u, sql, params) => as(db, u, (q) => q(sql, params)).then((r) => Object.values(r[0])[0]);
+const hoy = () => db.query('select current_date::text as d').then((r) => r.rows[0].d);
+const tickets = (u) => db.query('select tickets from piso_cuentas where user_id = $1', [u]).then((r) => r.rows[0].tickets);
+const huerto = (u, dia) => call(u, 'select piso_huerto($1::date) as r', [dia]);
+const plantar = (u, m, p, dia, punto = 3) => call(u, 'select piso_huerto_plantar($1, $2, $3::date, $4) as r', [m, p, dia, punto]);
+const regar = (u, m, dia, punto = 3) => call(u, 'select piso_huerto_regar($1, $2::date, $3) as r', [m, dia, punto]);
+const recoger = (u, m, dia) => call(u, 'select piso_huerto_recoger($1, $2::date) as r', [m, dia]);
+// Como si el último riego fuera de ayer (para pasar de día sin esperar)
+const ayerRegada = (u) => db.query('update piso_huerto set regada = current_date - 1 where user_id = $1', [u]);
+
+beforeAll(async () => {
+  db = await createDatabase();
+  [A, B] = await createUsers(db, 2);
+  for (const [i, u] of [A, B].entries()) {
+    await as(db, u, (q) => q("insert into profiles (alias, avatar_id, community_enabled) values ($1, 'gato-lector', true)", [`Lectora ${i}`]));
+    await as(db, u, (q) => q('select asignar_edificio()'));
+    await as(db, u, (q) => q('insert into pisos (layout) values ($1::jsonb)', [JSON.stringify(starterRoom())]));
+    await as(db, u, (q) => q('select piso_mi_inventario()'));
+  }
+}, 60000);
+
+describe('las cifras', () => {
+  it('son las mismas en el servidor y en la app', async () => {
+    for (const p of Object.values(PLANTAS)) expect((await db.query('select piso_huerto_fases($1) as n', [p.id])).rows[0].n, p.id).toBe(p.fases);
+    for (const [mimo, riegos] of [[0, 0], [3, 1], [10, 4], [9, 4], [7, 4], [6, 4], [5, 4], [4, 4], [12, 5], [8, 5]]) {
+      const n = (await db.query('select piso_huerto_estrellas($1, $2) as n', [mimo, riegos])).rows[0].n;
+      expect(n, `${mimo}/${riegos}`).toBe(estrellasDe(mimo, riegos));
+    }
+    for (const e of [1, 2, 3]) for (const sol of [false, true]) expect((await db.query('select piso_huerto_monedas($1, $2) as n', [e, sol])).rows[0].n).toBe(monedasDe(e, sol));
+    expect([1, 2, 3].map((e) => monedasDe(e))).toEqual([2, 3, 4]);
+    expect(TOPE_DIA).toBe(20);
+    // El riego en su punto vale 3; cerca, 2; de más o de menos, 1
+    expect([0, 0.3, 0.55, 0.7, 0.85, 0.99].map(puntoDeRiego)).toEqual([1, 1, 2, 3, 2, 1]);
+  });
+});
+
+describe('sin la terracita', () => {
+  it('no hay huerto ni se puede plantar', async () => {
+    const d = await hoy();
+    expect(await huerto(A, d)).toMatchObject({ terraza: false, macetas: [] });
+    expect(await rejects(as(db, A, (q) => q('select piso_huerto_plantar(1, $1, $2::date, 3)', ['albahaca', d])))).toMatch(/terracita/);
+  });
+});
+
+describe('con la terracita', () => {
+  it('llega el sobre de bienvenida y se planta: una semilla menos y la maceta, en su fase 1 y regada', async () => {
+    await db.query('update piso_cuentas set reformas = 1 where user_id = $1', [A]);
+    const d = await hoy();
+    const h0 = await huerto(A, d);
+    expect(h0).toMatchObject({ terraza: true, macetas: [], semillas: BIENVENIDA, ganado: 0, tope: TOPE_DIA });
+    const h1 = huertoDe(await plantar(A, 1, 'albahaca', d, 3));
+    expect(h1.semillas.albahaca).toBe(0);
+    expect(h1.macetas[0]).toMatchObject({ planta: 'albahaca', fase: 1, fases: 4, regada: true, madura: false, estrellas: 3 });
+    // Sin semillas de esa, ni en una maceta ocupada, ni una semilla que no existe
+    expect(await rejects(as(db, A, (q) => q('select piso_huerto_plantar(2, $1, $2::date, 3)', ['albahaca', d])))).toMatch(/No te quedan/);
+    expect(await rejects(as(db, A, (q) => q('select piso_huerto_plantar(1, $1, $2::date, 3)', ['fresas', d])))).toMatch(/ya tiene/);
+    expect(await rejects(as(db, A, (q) => q('select piso_huerto_plantar(2, $1, $2::date, 3)', ['tomate', d])))).toMatch(/no se puede plantar/);
+    expect(await rejects(as(db, A, (q) => q('select piso_huerto_plantar(9, $1, $2::date, 3)', ['fresas', d])))).toMatch(/no está en tu jardinera/);
+  });
+
+  it('se riega una vez al día y crece una fase; madura, no pasa de la suya', async () => {
+    const d = await hoy();
+    expect(await rejects(as(db, A, (q) => q('select piso_huerto_regar(1, $1::date, 3)', [d])))).toMatch(/ya la has regado/);
+    for (const fase of [2, 3, 4]) {
+      await ayerRegada(A);
+      expect(huertoDe(await regar(A, 1, d, 3)).macetas[0]).toMatchObject({ fase, regada: true });
+    }
+    expect(huertoDe(await huerto(A, d)).macetas[0]).toMatchObject({ fase: 4, madura: true });
+    await ayerRegada(A);
+    expect(huertoDe(await regar(A, 1, d, 3)).macetas[0].fase).toBe(4);
+    // Un día lejano, no
+    expect(await rejects(as(db, A, (q) => q("select piso_huerto_regar(1, current_date + 5, 3)")))).toMatch(/no se puede contar/);
+    expect(await rejects(as(db, A, (q) => q('select piso_huerto_regar(2, $1::date, 3)', [d])))).toMatch(/nada plantado/);
+  });
+
+  it('madura y regada hoy, se recoge una vez al día: Libocoins según sus estrellas, y uno más con sol', async () => {
+    const d = await hoy();
+    const antes = await tickets(A);
+    const r = await recoger(A, 1, d);
+    expect(r).toMatchObject({ ganados: 4, valen: 4, estrellas: 3, con_sol: false, ganado: 4 });
+    expect(await tickets(A)).toBe(antes + 4);
+    expect(await rejects(as(db, A, (q) => q('select piso_huerto_recoger(1, $1::date)', [d])))).toMatch(/ya la has recogido/);
+    // Al día siguiente, sin regar, no; regada, sí, y con su sol si ha cobrado la lectura
+    await db.query('update piso_huerto set regada = current_date - 1, recogida = current_date - 1 where user_id = $1', [A]);
+    expect(await rejects(as(db, A, (q) => q('select piso_huerto_recoger(1, $1::date)', [d])))).toMatch(/Riégala primero/);
+    await regar(A, 1, d, 3);
+    await call(A, 'select piso_cobrar_lectura($1::date) as r', [d]);
+    expect(await recoger(A, 1, d)).toMatchObject({ ganados: 5, con_sol: true, sol: true });
+  });
+
+  it('aún sin madurar no da fruto, y regar mal da menos estrellas', async () => {
+    const d = await hoy();
+    huertoDe(await plantar(A, 2, 'fresas', d, 1));
+    expect(await rejects(as(db, A, (q) => q('select piso_huerto_recoger(2, $1::date)', [d])))).toMatch(/Aún no ha dado fruto/);
+    expect(huertoDe(await huerto(A, d)).macetas[1]).toMatchObject({ planta: 'fresas', estrellas: 1 });
+  });
+
+  it('entre todas, como mucho 20 al día', async () => {
+    const d = await hoy();
+    // Seis macetas maduras y bien cuidadas, regadas hoy y sin recoger
+    await db.query('delete from piso_huerto where user_id = $1', [A]);
+    await db.query("update piso_cuentas set huerto_dia = null, huerto_hoy = 0 where user_id = $1", [A]);
+    for (let m = 1; m <= 6; m += 1) await db.query("insert into piso_huerto (user_id, maceta, planta, fase, riegos, mimo, plantada, regada) values ($1, $2, 'girasol', 6, 6, 18, current_date - 6, current_date)", [A, m]);
+    const antes = await tickets(A);
+    const dados = [];
+    for (let m = 1; m <= 6; m += 1) dados.push((await recoger(A, m, d)).ganados);
+    expect(dados.reduce((a, b) => a + b, 0)).toBe(TOPE_DIA);
+    expect(dados.at(-1)).toBe(0);
+    expect(await tickets(A)).toBe(antes + TOPE_DIA);
+    expect((await huerto(A, d)).ganado).toBe(TOPE_DIA);
+  });
+});
+
+describe('nadie de fuera', () => {
+  it('el huerto de cada uno es suyo y la tabla no se toca a pelo', async () => {
+    const d = await hoy();
+    // B no tiene terracita: no ve nada de A ni puede regar sus macetas
+    expect(await huerto(B, d)).toMatchObject({ terraza: false, macetas: [] });
+    expect(await rejects(as(db, B, (q) => q('select piso_huerto_regar(1, $1::date, 3)', [d])))).toMatch(/nada plantado/);
+    expect(await rejects(as(db, A, (q) => q('select * from piso_huerto')))).toMatch(/permission denied/);
+    expect(await rejects(as(db, A, (q) => q("update piso_huerto set fase = 6")))).toMatch(/permission denied/);
+    for (const f of ['piso_huerto_fases($1)', 'piso_huerto_estrellas(1, 1)', 'piso_huerto_monedas(1, true)', 'piso_huerto_listo($2)']) {
+      const sql = `select ${f.replace('$1', "'fresas'").replace('$2', `'${A}'::uuid`)}`;
+      expect(await rejects(as(db, A, (q) => q(sql))), f).toMatch(/permission denied/);
+    }
+  });
+});

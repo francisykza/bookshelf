@@ -38,7 +38,7 @@ import { PisoMenu } from './PisoMenu';
 import { demoLibraryActive } from './sampleLibrary';
 import { HOME_PISO } from './inicio';
 import { rememberMyPiso, saveMyPiso } from '../edificio/myPiso';
-import { abrirRegalo, cargarCalendario, cargarGanadoLeyendo, cargarHucha, regalosPorAbrir, salaPersonajes } from '../edificio/service';
+import { abrirRegalo, cargarCalendario, cargarGanadoLeyendo, cargarHucha, cargarHuerto, regalosPorAbrir, salaPersonajes } from '../edificio/service';
 import { pasoDeMeta } from '../edificio/obras';
 import { abrirPedido, llegaPedido, pedidosPorAbrir } from '../edificio/pedidosAlmacen';
 import { CATALOG } from '../edificio/catalog';
@@ -65,6 +65,7 @@ import { crearDecorar3d } from './decorar3d';
 import { ObrasPiso } from './ObrasPiso';
 import { HuchaEscena } from './HuchaEscena';
 import { CalendarioEscena } from './CalendarioEscena';
+import { HuertoEscena } from './HuertoEscena';
 import { vistaDe } from '../edificio/calendario';
 import { todayKey } from '../edificio/dailyMissions';
 import { weekKey } from '../../domain/dates';
@@ -203,7 +204,7 @@ function Tool({ icon, icono = null, name, short, onClick }) {
   );
 }
 
-export function Interior({ piso, room, hora, reading, balda, covered, leaning, listing, yawMemory, hint, shelfBooks, onBook, onShelf, onOpenBook, onLost, onApi, onDesk, onDoor, onBoard, onVitrina = null, onHucha = null, hucha = null, onCalendario = null, calendario = null, onReady, aviso = false, cargando = null }) {
+export function Interior({ piso, room, hora, reading, balda, covered, leaning, listing, yawMemory, hint, shelfBooks, onBook, onShelf, onOpenBook, onLost, onApi, onDesk, onDoor, onBoard, onVitrina = null, onHucha = null, hucha = null, onCalendario = null, calendario = null, onHuerto = null, huerto = null, onReady, aviso = false, cargando = null }) {
   const [picked, setPicked] = useState(null);
   const [pointed, setPointed] = useState(null);
   // 1.178 · De pie en tu habitación ('sillon' o 'sitio': adónde vuelve el botón) o null, sentado
@@ -224,7 +225,7 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
   };
   const handlers = useRef({});
   useEffect(() => {
-    handlers.current = { onBook, onShelf, onLost, onDesk, onDoor, onBoard, onVitrina, onHucha, onCalendario, onReady, onShelfTap: () => choose(null) };
+    handlers.current = { onBook, onShelf, onLost, onDesk, onDoor, onBoard, onVitrina, onHucha, onCalendario, onHuerto, onReady, onShelfTap: () => choose(null) };
   });
 
   useEffect(() => {
@@ -237,7 +238,7 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
         markCode();
         // Desmontado mientras llegaba el código (p. ej., al volver a montarse con una pieza nueva de la miniatura): nada que montar
         if (gone || !host.current) return null;
-        return mountInterior(host.current, { room, piso, ventanas: ventanasDe(piso, room), book: tableData(reading), shelfBooks: shelfScene(shelfBooks), hora, startYaw: yawMemory.current, onPie: setDePie, onBook: () => handlers.current.onBook(), onShelf: (row) => handlers.current.onShelf(row), onShelfTap: () => handlers.current.onShelfTap(), onLost: () => handlers.current.onLost(), onDesk: () => handlers.current.onDesk?.(), onDoor: () => handlers.current.onDoor?.(), onBoard: () => handlers.current.onBoard?.(), onVitrina: () => handlers.current.onVitrina?.(), onHucha: () => handlers.current.onHucha?.(), onCalendario: () => handlers.current.onCalendario?.(), onPoint: setPointed });
+        return mountInterior(host.current, { room, piso, ventanas: ventanasDe(piso, room), book: tableData(reading), shelfBooks: shelfScene(shelfBooks), hora, startYaw: yawMemory.current, onPie: setDePie, onBook: () => handlers.current.onBook(), onShelf: (row) => handlers.current.onShelf(row), onShelfTap: () => handlers.current.onShelfTap(), onLost: () => handlers.current.onLost(), onDesk: () => handlers.current.onDesk?.(), onDoor: () => handlers.current.onDoor?.(), onBoard: () => handlers.current.onBoard?.(), onVitrina: () => handlers.current.onVitrina?.(), onHucha: () => handlers.current.onHucha?.(), onCalendario: () => handlers.current.onCalendario?.(), onHuerto: () => handlers.current.onHuerto?.(), onPoint: setPointed });
       })
       .then((v) => {
         if (gone) return v?.destroy();
@@ -285,6 +286,12 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
     if (ready) api.current?.pintarCalendario?.(onCalendario ? calendario : null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [calendario?.marcadas, calendario?.vuelta, calendario?.hoy, ready, Boolean(onCalendario)]);
+
+  // 1.210 · Tu huertecito, en la barandilla de la terracita (null: sin huerto)
+  useEffect(() => {
+    if (ready) api.current?.pintarHuerto?.(onHuerto ? huerto : null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [huerto, ready, Boolean(onHuerto)]);
 
   // 1.109 · El compañero de quien vive aquí: si es el mapache crupier, se queda contigo en el suelo (en volúmenes, interior3d.js)
   const dueño = piso.userId ?? null;
@@ -526,6 +533,9 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   const [cal, setCal] = useState(null);
   const [leyendo, setLeyendo] = useState(null);
   const [abrirCal, setAbrirCal] = useState(0);
+  // 1.210 · Tu huertecito (HuertoEscena.jsx): cómo va (`huertoDe`; null sin la migración, y sin la terracita no sale) y cuándo se abre
+  const [huerto, setHuerto] = useState(null);
+  const [abrirHuerto, setAbrirHuerto] = useState(0);
   // 1.204 · La casa crece (docs/qa/casa-crece.md): en Decorar, qué parte de la casa decoras (null, tu cuarto; o una sala). Cada
   // sala se decora como un piso aparte, con el editor de siempre (salaComoPiso), y vuelve a la casa al guardar (conSala)
   const [salaDecor, setSalaDecor] = useState(null);
@@ -701,6 +711,18 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
     );
     cargarGanadoLeyendo(todayKey(), weekKey()).then(
       (g) => vivo && setLeyendo(g),
+      () => {},
+    );
+    return () => {
+      vivo = false;
+    };
+  }, [recibe]);
+  // 1.210 · El huerto: al entrar en tu piso se pregunta cómo va (sin la migración no sale)
+  useEffect(() => {
+    if (!recibe) return undefined;
+    let vivo = true;
+    cargarHuerto(todayKey()).then(
+      (h) => vivo && setHuerto(h),
       () => {},
     );
     return () => {
@@ -1159,6 +1181,8 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             hucha={llenoHucha}
             onCalendario={recibe && cal ? () => setAbrirCal((n) => n + 1) : null}
             calendario={cal ? vistaDe(cal) : null}
+            onHuerto={recibe && huerto?.terraza ? () => setAbrirHuerto((n) => n + 1) : null}
+            huerto={huerto}
             aviso={monitor}
             onReady={() => setBoardReady((n) => n + 1)}
             onDoor={home ? goOut : onBack}
@@ -1200,6 +1224,10 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
                 setCajasRev((k) => k + 1);
               }}
             />
+          )}
+          {/* 1.210 · Tu huertecito, en la barandilla de la terracita: su cartel y, al tocarlo, todo ahí mismo */}
+          {recibe && huerto?.terraza && (
+            <HuertoEscena apiRef={apiRef} listo={boardReady > 0} escena={boardReady} oculto={Boolean(select) || listing || vitrina || Boolean(anuncioLibo)} huerto={huerto} onHuerto={setHuerto} abrir={abrirHuerto} />
           )}
           {vitrina && (
             <VitrinaVista

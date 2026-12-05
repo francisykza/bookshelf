@@ -1007,7 +1007,8 @@
   --placa-linea: var(--bg-wood-dark);
   --placa-madera: color-mix(in srgb, color-mix(in srgb, var(--accent-coffee) 68%, var(--accent-terracotta)) 80%, var(--bg-wood-dark));
   position: absolute;
-  z-index: 3;
+  /* 1.210: por encima de los carteles colgados de la hucha, el calendario y el huerto (z-index 4), que podían taparla */
+  z-index: 5;
   top: 22px;
   right: max(10px, env(safe-area-inset-right));
   display: flex;

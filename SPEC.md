@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.209.0 · 2026-12-05 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.210.0 · 2026-12-05 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -10982,3 +10982,53 @@ encargo (§207, §208).
   150; sin la migración, no sale), y `v1208-hucha` a 360 y 390 y `v1172`, `v1193`, `v1201` y `v1202` a 390, en verde. Unitarias
   de `edificio`, `pisoLab` y `domain`, 543 en verde. Evidencias en `qa-report/v1209-calendario/` (con la lámina de la miniatura,
   `00-lamina-bosque.png`).
+
+## 210. Tu huertecito en la terracita, con la cosecha diaria de Libocoins (1.210.0)
+
+Francisco, 4-12-2026: «pensemos en un minijuego en 3D de cultivar tus semillas muy cozy y artesanal en macetas para tener tu propio
+huertecito»; el 5-12-2026: «ve con el huertecito, y además quiero que el huertecito tenga otra función, que si la persona cuida sus
+plantas y hace los minijuegos bien cuando las coseche recoja monedas extra diarias como recompensa». Eligió **«La terracita»**,
+**«Riego y sol»**, **«Cosecha diaria»** y **«Hasta 20 al día»** (`docs/qa/huertecito.md` §8). Es el bloque 1 de tres.
+
+- **Dónde** (`huertoForma.js`, `huertoTerraza.js`): con la terracita (la primera reforma), **una jardinera a caballo sobre la
+  barandilla de delante** (balda de tablas encima del pasamanos, escuadras de forja por los dos lados y una plaquita de latón con un
+  brote), con **seis macetas de barro**; no ocupa casillas de muebles. Mirando hacia fuera, la 1 a la izquierda. Encima, **su
+  cartel colgado** de un hilo dorado, como los de la hucha y el calendario: «¡A recoger! N», «N por regar» o «A sembrar», de oro
+  cuando hay algo que hacer; si no, «Al día». Tocar la jardinera o el cartel la abre.
+- **De cerca, en la escena** (`HuertoEscena.jsx`, `huerto.css`; sin hoja aparte, como la hucha): la cámara se pone delante de una
+  maceta (la primera que pide algo) desde dentro de la terracita. Arriba, «Tu huerto · Hoy: N de 20» y la planta; en medio, lo que
+  hacer; abajo, en la madera oscura con filete de oro, **la fila de las seis macetas** (cada una con su dibujo: vacía, una gota si
+  pide agua, el fruto si hay que recoger, un visto si está al día; tocar una, o tocarla en la escena, lleva la cámara a ella), la
+  planta elegida (nombre, fase con sus barritas, **sus estrellas** y lo que da al recoger) y lo que toca. Se sale con la ×,
+  Escape o Atrás (a mitad de la siembra, Atrás deja el riego). De cerca se apartan volver, el mapa, Libo y la plaquita de accesos.
+- **Las plantas** (`huerto.js`): el sobre de bienvenida trae **una semilla de albahaca (4 riegos), fresas (5) y girasol enano
+  (6)**. Cada día que la riegas crece una fase: la tierra con su etiqueta, el brote, la plantita, la planta joven (las fresas con
+  flores; el girasol, alto y luego con su capullo) y **hecha, con fruto** (las flores de la albahaca, las fresas rojas, el girasol
+  abierto). Recogida hoy, sin el fruto (la albahaca con menos hojas, el girasol sin pipas). **Nada se muere ni se seca.**
+- **Sembrar**: en una maceta vacía, los sobres de semillas (con las que te quedan; sin semillas de una, apagado). Al elegir, **el
+  sobre baja, se sacude y caen las semillas** con su sonido de papel; después, el primer riego.
+- **Regar, el minijuego**: **mantener el botón** («Mantén para regar») baja la regadera de latón, que se inclina y **echa agua**
+  mientras dura; la tierra se oscurece y el tubo de abajo se llena (de 0 a 1 en 1,9 s). **Soltar en la franja verde** (de 0,62 a
+  0,8) vale 3; cerca (±0,12), 2; de menos o de más, 1, y si te pasas, **el agua rebosa por la balda**. Un toque suelto (menos de
+  0,08) no riega. Una vez al día por maceta; **sus estrellas son la media de sus riegos** (2,5 o más, ★★★; 1,75, ★★; si no, ★).
+- **Recoger**: hecha y regada hoy, «¡Recoger!» (o tocar la planta): **un tironcito, saltan sus frutos y los Libocoins**, que caen
+  rodando por la terracita. Da **2, 3 o 4 Libocoins según sus estrellas** y **+1 con sol** (si ese día has leído: `leer:dia` en
+  `piso_ganados`); **como mucho 20 al día** entre todas, y lo que pasa del tope se recoge igual sin Libocoins (el botón lo dice:
+  «+2»). Una vez al día por maceta; mañana, si la riegas, vuelve a dar fruto. Es la **sexta excepción** a «los Libocoins solo se
+  ganan leyendo» (pedida por Francisco).
+- **Sonidos** (`huchaSfx.js`, sintetizados y bajitos): el agua (más llena cuanto más riegas), el papel y las semillas, el brote que
+  asoma con dos notas de madera y la tijera de la cosecha; las monedas, las del calendario.
+- **Servidor** (migración `20270122120000_huerto.sql`, la aplica Francisco): `piso_cuentas` gana `huerto_semillas`, `huerto_dia` y
+  `huerto_hoy`; la tabla `piso_huerto` (una fila por maceta: planta, fase, riegos, mimo, plantada, regada, recogida) con RLS y sin
+  permisos directos; `piso_huerto(dia)`, `piso_huerto_plantar(maceta, planta, dia, punto)`, `piso_huerto_regar(maceta, dia,
+  punto)` y `piso_huerto_recoger(maceta, dia)`, solo para `authenticated` (el día, hoy ± 1; el punto, de 1 a 3); las cifras, en
+  funciones internas revocadas (`piso_huerto_fases`, `_estrellas`, `_monedas`). Sin la terracita, `terraza: false` y no se planta.
+  **Sin la migración, el huerto no sale.**
+- **La plaquita de los accesos**, por encima de los carteles colgados (hucha, calendario y huerto), que podían taparla.
+- Pruebas: `huerto.rls.test.js` (PGlite, 8: las cifras iguales en el servidor y la app, sin terracita, plantar, regar una vez al
+  día, recoger con estrellas y sol, el tope de 20 y los permisos) y `huertoForma.test.js` (5); e2e `v1210-huerto.spec.js` a 360 y
+  390 (recoger con sol, regar en su punto y crecer, el toque suelto que no riega, regar de más, sembrar con su primer riego, el
+  tope de 20, sin terracita y sin la migración), y `v1206`, `v1208` y `v1209` a 390, en verde. Evidencias en
+  `qa-report/v1210-huerto/`.
+- Quedan (bloques 2 y 3): las seis semillas, cosechar la planta entera, la maceta a tu piso, el herbario, los sobres de don
+  Celestino y regalar un ramito. Hasta entonces, sin semillas nuevas: cada maceta se planta una vez.

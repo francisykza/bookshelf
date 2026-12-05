@@ -364,8 +364,16 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     cozy y artesanal en macetas para tener tu propio huertecito»): **en la ficha del almacén, lo que tapa el mueble se vuelve
     velo** (no volver a dejar que otro expositor tape el que miras); **la cama vuelve de la reforma rehecha** (`cama.js`, mismo id,
     en el Dormitorio azul); hecho en la 1.200.0 (SPEC §200, sin commit; migración `20270115120000_cama_rehecha.sql`, la aplica él).
-    **El huertecito, en propuesta** (`docs/qa/huertecito.md`): el banco de macetas en tu habitación, plantar con un gesto y un
-    objeto por paso, nada que se muera ni rachas; nada se construye hasta que elija en su §6.
+    **El huertecito** (`docs/qa/huertecito.md`): plantar con un gesto y un objeto por paso, nada que se muera ni rachas.
+    **Decidido** (Francisco, 5-12-2026: «quiero que el huertecito tenga otra función, que si la persona cuida sus plantas y hace
+    los minijuegos bien cuando las coseche recoja monedas extra diarias como recompensa»; eligió «La terracita», «Riego y sol»,
+    «Cosecha diaria» y «Hasta 20 al día»): **en la terracita**, una jardinera de seis macetas a caballo sobre la barandilla (no
+    quita casillas de muebles); crece una fase por día regado, **cada riego es un minijuego** (mantener y soltar en la franja
+    verde, de 1 a 3) y **sus estrellas son la media**; hecha, da fruto cada día que la riegas y al recogerlo **2, 3 o 4 Libocoins
+    según sus estrellas, +1 con sol** (si ese día has leído), **como mucho 20 al día**. Es la **sexta excepción** a «los Libocoins
+    solo se ganan leyendo»; las cifras, propuestas, **pendientes de su visto bueno**. Semillas y usos de la cosecha, los
+    recomendados (bienvenida, las de cada cosecha y los sobres de don Celestino; la maceta a tu piso, el herbario y regalar un
+    ramito). **Bloque 1 hecho en la 1.210.0** (SPEC §210, aprobado el 5-12-2026 con sus cifras; sin commit; migración `20270122120000_huerto.sql` **aplicada** el 5-12-2026).
     **Las miniaturas únicas, premios de las reformas** (Francisco, 4-12-2026: «otra estatua esta vez con Celestino como el maestro
     mutenroshi musculoso y libo como Goku también muy musculoso, que sea una estatua única que solo se pueda conseguir al llegar al
     nivel intermedio de las reformas, las miniaturas únicas serán recompensas como de hitos de reformas»): **una miniatura única no

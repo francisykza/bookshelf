@@ -118,6 +118,29 @@ const SONIDOS = {
     const notas = k > 1 ? [523.25, 659.25, 784, 1046.5] : [587.33, 739.99, 880];
     for (const [i, f] of notas.entries()) tono(b, { f, pico: 0.028, ataque: 0.006, caida: i === notas.length - 1 ? 0.5 : 0.18, d: 0.12 + i * 0.1 });
   },
+  // 1.210 · Los del huertecito (huertoTerraza.js)
+  /** El agua de la regadera sobre la tierra: un chorrito suave que se oye más lleno cuanto más has regado. */
+  agua: (b, f = 0) => {
+    ruido(b, { tipo: 'lowpass', f: 900 + f * 500, q: 0.8, pico: 0.05, ataque: 0.02, caida: 0.14 });
+    ruido(b, { f: 2400 + Math.random() * 900, q: 4, pico: 0.018, ataque: 0.002, caida: 0.03, d: 0.05 });
+    if (Math.random() < 0.35) tono(b, { f: 700 + Math.random() * 300, a: 1100, pico: 0.012, ataque: 0.002, caida: 0.05, d: 0.08 });
+  },
+  /** El sobre de semillas que se sacude: papel y semillitas que caen en la tierra. */
+  semillas: (b) => {
+    for (let i = 0; i < 5; i += 1) ruido(b, { f: 3800, q: 1.2, pico: 0.04, ataque: 0.004, caida: 0.05, barrido: 0.7, d: i * 0.13 });
+    for (let i = 0; i < 6; i += 1) ruido(b, { tipo: 'lowpass', f: 900, q: 1, pico: 0.035, ataque: 0.001, caida: 0.02, d: 0.25 + i * 0.09 });
+  },
+  /** Crecer: un brote que asoma, con dos notas de madera. */
+  brota: (b) => {
+    tono(b, { f: 392, a: 520, tipo: 'triangle', pico: 0.035, ataque: 0.004, caida: 0.12 });
+    tono(b, { f: 784, tipo: 'sine', pico: 0.02, ataque: 0.004, caida: 0.3, d: 0.1 });
+  },
+  /** Recoger: el chasquido de la tijera de podar y las hojas. */
+  cosecha: (b) => {
+    ruido(b, { f: 5200, q: 2.5, pico: 0.08, ataque: 0.001, caida: 0.025 });
+    tono(b, { f: 2900, a: 2400, pico: 0.02, ataque: 0.001, caida: 0.04 });
+    ruido(b, { f: 2600, q: 0.8, pico: 0.05, ataque: 0.01, caida: 0.12, barrido: 0.6, d: 0.04 });
+  },
   /** La hucha nueva que llega: un golpecito y dos notas de cajita de música. */
   nueva: (b) => {
     tono(b, { f: 660, a: 620, tipo: 'triangle', pico: 0.03, caida: 0.1, d: 0.42 });
