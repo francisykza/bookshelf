@@ -128,3 +128,27 @@ export const SALA_GALERIA = {
     '...kkkkkkkk...',
   ],
 };
+
+// 1.211 · El HUD de tu piso, variante B: «Registrar lectura» lleva un libro abierto con una pluma blanca que escribe en la página
+// de la derecha (el plumín, dorado). 16 × 16, para dibujarlo a 32 px
+export const LIBRO_PLUMA = {
+  paleta: { k: '#2b1d16', p: '#fbf3df', P: '#dcc69a', l: '#a88a63', c: '#9a4630', q: '#fffaf0', Q: '#c9b99c', n: '#3b281e', g: '#d99b38' },
+  filas: [
+    '..............kk',
+    '.............kqk',
+    '............kqqk',
+    '............kqQk',
+    '...........kqqk.',
+    '...........kqQk.',
+    '..........kqqk..',
+    '.kkkkk....kqQkk.',
+    'kpppppkkkkpkpppk',
+    'kplllppPPppnpppk',
+    'kppppppPPppgllpk',
+    'kplllppPPppppppk',
+    'kppppppPPpplllpk',
+    'kpppppkPPkpppppk',
+    'kcccccckkcccccck',
+    '.kkkkkk..kkkkkk.',
+  ],
+};

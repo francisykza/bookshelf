@@ -122,6 +122,10 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     - «Decorar» y la luz en las esquinas de la habitación, y las herramientas flotando junto al mueble;
     - el catálogo es una balda de madera de la que se arrastran los muebles.
     - No volver a botones redondeados sueltos alrededor del piso.
+      **Excepción, el HUD de tu piso** (Francisco, 5-12-2026, «Sí, opción A», encargo «variante B»): «Al edificio» y el mapa,
+      cápsulas de pergamino gemelas, y abajo dos piezas flotantes, «Registrar lectura» en miel y Estantería · Decorar · Menú en una
+      cápsula de pergamino, con el radio `--radius-lg` y sus tokens `--hud-*` (`src/theme/tokens.css`). Solo ahí; el resto sigue
+      con esquinas de píxel en escalón. El botón del mapa de tu piso pasa a tener fondo (en las demás escenas, Libo sin caja).
   - **Pantalla completa** (2-11-2026, «que la app ocupe toda la pantalla sin dejar un borde encima»): en el móvil, el
     edificio (portal, piso, tienda) llena la pantalla hasta arriba, con su color bajo la barra de estado; nada de hojas
     con un hueco encima.
@@ -795,7 +799,8 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     las escenas; 3) Mi Escritorio, Biblioteca, Ficha, Comunidad y Regalos/Notas. **Antes de escribir código, proponer los
     archivos; y enseñarle cada cambio según se hace** («muéstrame los cambios que vayas haciendo para ver si apruebo la
     dirección»): nada avanza de fase sin su visto bueno a lo enseñado. **Decisiones del 1-12-2026** («Sí, así» a la propuesta y su
-    maqueta): **esquinas de píxel en escalón**, nunca redondeadas (solo la cápsula de las divisas es redonda); **terracota
+    maqueta): **esquinas de píxel en escalón**, nunca redondeadas (solo la cápsula de las divisas es redonda; desde el 5-12-2026,
+    también el HUD de tu piso, ver «Controles del piso»); **terracota
     `#B04E38`** (la `#C65A42` de la especificación no llega a 4,5 con blanco); **PuertoPixel** para títulos, cabeceras y cifras y
     **Lora** para el texto y los botones (las demás letras se retiran al migrar cada pantalla; Caveat solo para lo escrito a mano
     dentro del mundo); arriba a la derecha, **la divisa del sitio** (donde está Libo, los Libocoins siguen junto a él); y **versión

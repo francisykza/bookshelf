@@ -13,7 +13,7 @@ diálogos y las listas. Escaparate: `/?piloto=ui` (solo fuera de producción).
 1. **Interfaz nueva, solo con estos valores y estas piezas.** Sin colores, bordes, sombras, letras ni `z-index` sueltos por escena.
    Si falta algo, se añade aquí (un token o una variante) y se usa desde aquí.
 2. **Esquinas de píxel en escalón**, nunca redondeadas (decisión de Francisco: «No volver a botones redondeados sueltos»). La única
-   pieza redonda es la cápsula de una divisa.
+   pieza redonda es la cápsula de una divisa; y, desde la 1.211, el HUD de tu piso (ver «Después de las fases»).
 3. **Dos letras**: PuertoPixel para títulos, cabeceras y cifras; Lora para el texto, las listas y los botones. Lo que no tiene
    PuertoPixel (¿ ¡ « » ·) lo pone Lora sola. Caveat se queda solo para lo escrito a mano dentro del mundo (las notas del tablón).
 4. **Nada informativo por debajo de 12 px.** Texto, 14 px; botones, 15; títulos de diálogo, 20.
@@ -110,6 +110,16 @@ Todas suenan con el toque de madera global al tocarlas (1.180), sin sonido propi
   fila del HUD, solo donde se ve volver. Su diálogo es un `ModalShell`. **Un `ModalShell` dentro de la app** tiene que ir por
   encima de los paneles, que viven en `#modal-root` en la capa 1000 (`panels.css`): el del mapa lo sube a 1000 + `--z-modal`, y su
   telón a 1000 + `--z-transition`. Con un `ModalShell` abierto, `PanelShell` le deja Escape y Tab.
+
+- **El HUD de tu piso, variante B** (1.211.0; Francisco, 5-12-2026, «Sí, opción A»): **la única excepción a las esquinas en
+  escalón fuera de las divisas**. Arriba, «Al edificio» y el mapa son dos cápsulas gemelas de pergamino tostado (`--hud-pergamino`
+  → `--hud-pergamino-hondo`), con el radio `--radius-lg`, borde de 2 px en `--line-ui`, brillo interior arriba (`--hud-brillo`)
+  y sombra dura de 3 px; el mapa, cuadrado, con Libo centrado y el aviso por fuera de la esquina. Abajo, sin bandeja, dos piezas
+  flotantes sobre la escena: «Registrar lectura» en miel (`--hud-miel` → `--hud-miel-hondo`, brillo `--hud-brillo-miel`, tinta
+  `--hud-tinta`, el libro abierto con pluma de `iconosBarra.js`) y Estantería · Decorar · Menú en una sola cápsula
+  (`--hud-pergamino-dock` → `--hud-pergamino-dock-hondo`) en columnas iguales con divisores `--hud-divisor`. Los `--hud-*` tienen
+  su versión de noche. Solo en tu piso (`.plab-bar`, `.plab-controls` en `pisoLab.css`): `SceneBackButton` y `BotonMapa` siguen
+  igual en las demás escenas.
 
 ## Comprobación
 

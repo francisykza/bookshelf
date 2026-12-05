@@ -6,6 +6,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **En la rama, sin publicar: 1.211.0, el HUD de tu piso, variante B** (SPEC §211; Francisco, 5-12-2026: «Sí, opción A» y,
+  tras ver las evidencias de `qa-report/hud-piso-b/`, «Sí, me gusta» y «Sí, haz el commit»). «Al edificio» y el mapa, cápsulas
+  de pergamino; abajo, sin bandeja, «Registrar lectura» en miel y Estantería · Decorar · Menú en una cápsula, con tokens `--hud-*`
+  y la excepción a las esquinas en escalón anotada. Publicar, cuando lo pida. Sin verificar en móviles reales.
 - **Publicada en producción: 1.210.0, tu huertecito en la terracita, con la cosecha diaria de Libocoins** (SPEC §210; Francisco, 5-12-2026: «ve con el
   huertecito… que si la persona cuida sus plantas y hace los minijuegos bien cuando las coseche recoja monedas extra diarias»;
   eligió «La terracita», «Riego y sol», «Cosecha diaria» y «Hasta 20 al día»). **Aprobada con sus cifras** el 5-12-2026
@@ -1079,6 +1083,22 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-05 · 1.211.0, el HUD de tu piso, variante B (Claude; con commit)
+
+- Encargo (con su captura): rediseñar el HUD de tu piso, solo interfaz y CSS. Antes de editar se le pasó la lista de archivos y
+  el choque con el Design System (colores en hex y cápsulas redondeadas); eligió **«Sí, opción A»**: tokens `--hud-*` nuevos (con
+  noche) y **el HUD de tu piso como excepción a las esquinas en escalón**, anotada en CLAUDE.md («Controles del piso») y en
+  `docs/DESIGN_SYSTEM.md`. No contestó a si conservar el canto dorado y la cinta de la 1.203: se quitaron, como dice el encargo.
+- Hecho (SPEC §211): `tokens.css`, `pisoLab.css` (sustituye al bloque de la barra de la 1.203), `PisoLabPanel.jsx` (solo el
+  marcado del botón principal), `iconosBarra.js` (`LIBRO_PLUMA`, dibujado en cuadrícula). Versión 1.211.0 en `diag.js`,
+  `package.json`, `sw.js` y SPEC.
+- Pruebas: `v1211-hud` (nueva) y `v1203-barra` (adaptada) a 360 y 390; la tanda `ds-fase2`, `ds-fase3`, `libo-interfaz`,
+  `mapa`, `v1161`, `v11791`, `v1180`, `v1184`, `v1189`, `v1190`, `v1206`, `v1208`, `v1209` y `v1210`: 70 de 72; fallaba
+  `v11791` (la moneda de Libo pisaba Decorar y el Menú) y se arregló apoyando a Libo justo en el borde; repetidas `v11791`,
+  `v1211`, `v1203` y `libo-interfaz`, 10/10. Build y oxlint en verde. Evidencias en `qa-report/hud-piso-b/`.
+- **Aprobada** («Sí, me gusta», 5-12-2026) tras ver las evidencias. «Sí, haz el commit»: en la rama
+  (`git add` por rutas; sin `.claude/` ni `_probe-*`). Queda publicarla, cuando lo pida. Sin verificar en móviles reales.
 
 ### 2026-12-05 · Publicada la 1.210.0 (Claude)
 

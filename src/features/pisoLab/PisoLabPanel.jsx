@@ -25,7 +25,7 @@ import { beginMount, cancelMount, markCode, markInteractive, markPortal, markPre
 import { playUiSound } from '../../audio/uiSounds';
 import { PortIcon } from '../../ui/PortIcon';
 import { Pixeles } from '../../components/ui/Pixeles.jsx';
-import { ESTANTERIA, PINCEL, SALA_CUARTO, SALA_GALERIA, SALA_TERRAZA } from './iconosBarra';
+import { ESTANTERIA, LIBRO_PLUMA, PINCEL, SALA_CUARTO, SALA_GALERIA, SALA_TERRAZA } from './iconosBarra';
 
 /** 1.206 · El dibujo de cada sitio en la plaquita de los atajos. */
 const ICONO_SALA = { cuarto: SALA_CUARTO, terraza: SALA_TERRAZA, galeria: SALA_GALERIA };
@@ -1271,33 +1271,32 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             )}
             {reading ? (
               <button type="button" className="plab-primary" aria-label={`Registrar lectura de ${reading.title}`} onClick={(e) => (e.detail ? openLog() : onRegister())}>
-                <span>Registrar lectura</span>
-                {/* 1.203 · El libro y, a su derecha, lo que llevas leído */}
-                <small>
-                  <span className="plab-primary__libro">{reading.title}</span>
-                  <b className="plab-primary__pct">{progress(reading)}&nbsp;%</b>
-                </small>
-                {/* La costura de la tapa, su cantonera y, al pie, el canto de las páginas: se dora con lo leído y la cinta del
-                    marcapáginas cuelga donde vas */}
-                <span className="plab-primary__costura" aria-hidden="true" />
-                <span className="plab-primary__cantonera" aria-hidden="true" />
-                <span className="plab-primary__paginas" aria-hidden="true" style={{ '--leido': `${progress(reading)}%` }}>
-                  <span className="plab-primary__progreso">
-                    <i style={{ width: `${progress(reading)}%` }} />
-                  </span>
-                  <span className="plab-primary__marca" />
+                {/* 1.211 · Variante B: el libro abierto con pluma y, a su lado, dos líneas: la acción y «título · XX%» */}
+                <Pixeles icono={LIBRO_PLUMA} size={32} className="plab-primary__icono" />
+                <span className="plab-primary__texto">
+                  <span className="plab-primary__accion">Registrar lectura</span>
+                  <small>
+                    <span className="plab-primary__libro">{reading.title}</span>
+                    <b className="plab-primary__pct">·&nbsp;{progress(reading)}%</b>
+                  </small>
                 </span>
               </button>
             ) : editable && !books.length && onAddBook ? (
               // Libo, bloque 4 (§3.5): sin libros, «Elegir una lectura» llevaba a una biblioteca vacía; el primer paso es añadir uno
               <button type="button" className="plab-primary" onClick={onAddBook}>
-                <span>Añade tu primer libro</span>
-                <small>Por título, autor o ISBN</small>
+                <Pixeles icono={LIBRO_PLUMA} size={32} className="plab-primary__icono" />
+                <span className="plab-primary__texto">
+                  <span className="plab-primary__accion">Añade tu primer libro</span>
+                  <small>Por título, autor o ISBN</small>
+                </span>
               </button>
             ) : editable ? (
               <button type="button" className="plab-primary" onClick={() => (shelfBooks ? onSelect(`balda:${TOP_ROW}`) : abrirBiblioteca())}>
-                <span>Elegir una lectura</span>
-                <small>{shelfBooks ? 'En tu estantería' : 'En Mi biblioteca'}</small>
+                <Pixeles icono={LIBRO_PLUMA} size={32} className="plab-primary__icono" />
+                <span className="plab-primary__texto">
+                  <span className="plab-primary__accion">Elegir una lectura</span>
+                  <small>{shelfBooks ? 'En tu estantería' : 'En Mi biblioteca'}</small>
+                </span>
               </button>
             ) : null}
             <div className="plab-tools" role="group" aria-label="Más acciones">

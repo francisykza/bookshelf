@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.210.0 · 2026-12-05 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.211.0 · 2026-12-05 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11032,3 +11032,29 @@ plantas y hace los minijuegos bien cuando las coseche recoja monedas extra diari
   `qa-report/v1210-huerto/`.
 - Quedan (bloques 2 y 3): las seis semillas, cosechar la planta entera, la maceta a tu piso, el herbario, los sobres de don
   Celestino y regalar un ramito. Hasta entonces, sin semillas nuevas: cada maceta se planta una vez.
+
+## 211. El HUD de tu piso, variante B (1.211.0)
+
+Encargo de Francisco (5-12-2026, con la captura de su piso): rediseñar el HUD de tu piso, solo la interfaz y el CSS, sin tocar la
+navegación, la escena 3D, los eventos, los estados, los modales ni las rutas. Sus colores venían en hex y con cápsulas
+redondeadas, que chocan con el Design System; eligió la **opción A**: tokens nuevos y una excepción anotada.
+
+- **Tokens** (`src/theme/tokens.css`, con su versión de noche, un poco más apagada): `--hud-pergamino` / `-hondo` (#EFE0C4 →
+  #DFC7A0), `--hud-pergamino-dock` / `-dock-hondo` (#F3E6CE → #E4CEA8), `--hud-miel` / `-hondo` (#F2C97D → #D99B38),
+  `--hud-tinta` (#2B1A12), `--hud-brillo`, `--hud-brillo-miel` y `--hud-divisor`. Borde y sombra, `--line-ui`; radio, `--radius-lg`.
+- **Arriba** (`.plab-bar`, solo en tu piso): «Al edificio», cápsula de pergamino con borde de 2 px, brillo interior arriba y
+  sombra dura de 3 px; el mapa, su gemelo cuadrado de 48 px con Libo a 40 px centrado y 2 px de aire a los cuatro lados, y el
+  punto de aviso 3 px por fuera de la esquina de arriba a la derecha.
+- **Abajo** (`.plab-controls`): sin la bandeja de madera de la 1.203; la fila flota sobre la escena (que ahora llega hasta abajo),
+  a 10 px de los lados, 8 px entre las piezas y `max(12px, env(safe-area-inset-bottom))` abajo; los huecos dejan pasar el dedo.
+  «Registrar lectura» en miel con el libro abierto con pluma (`LIBRO_PLUMA` en `iconosBarra.js`, 28 px a 360 y 32 desde 380) y
+  dos líneas en tinta: la acción en negrita y «título · XX%», con el título cortado con puntos suspensivos. Estantería, Decorar y
+  Menú, una sola cápsula de pergamino en columnas iguales (57 px; 60 desde 380) con divisores suaves, sin baldosas. Al pulsar,
+  bajan 2 px y la sombra se queda en 1 (en las herramientas, baja lo de la columna). Libo y su moneda, apoyados justo en el borde
+  de arriba de la cápsula de la derecha (no 3 px dentro, que metía el toque de la moneda en Decorar y el Menú).
+- Fuera: la tapa verde, la costura, la cantonera, el canto dorado y la cinta del marcapáginas de la 1.203.
+- `SceneBackButton` y `BotonMapa` no cambian en las demás escenas.
+- Pruebas: la nueva `e2e-community/v1211-hud.spec.js` (alturas y radios de arriba, una fila sin desbordarse, columnas iguales y
+  nombres sin tocar los bordes, Libo sobre la cápsula, título largo, noche y el pulsado, con vídeo) y `v1203-barra` adaptada, a
+  360 y 390; y `ds-fase2`, `ds-fase3`, `libo-interfaz`, `mapa`, `v1161`, `v11791`, `v1180`, `v1184`, `v1189`, `v1190`, `v1206`,
+  `v1208`, `v1209` y `v1210`, en verde. Evidencias en `qa-report/hud-piso-b/`. Sin verificar en móviles reales.

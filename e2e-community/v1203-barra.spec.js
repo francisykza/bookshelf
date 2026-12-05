@@ -2,6 +2,8 @@
 // tu habitación se vean asi»): el marco de madera, «Registrar lectura» como la tapa verde de un libro con su cinta y lo que
 // llevas leído al pie, y Estantería, Decorar y Menú en baldosas con su dibujo de píxel a color. A 360 cabe en una línea y la
 // letra de las baldosas no baja de 12 px. Supabase simulado; no sustituye a un móvil real.
+// Desde la 1.211 (el HUD de tu piso, variante B) «Registrar lectura» ya no es el libro verde con su cinta y su canto dorado: lo
+// nuevo lo comprueba v1211-hud.spec.js. Aquí queda lo que sigue valiendo: la acción que cabe, los dibujos, la letra y el Menú.
 import { expect, test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -36,17 +38,11 @@ test('la barra de tu habitación: el libro con su progreso y las tres baldosas c
   const libro = barra.locator('.plab-primary');
   await expect(libro).toContainText('Registrar lectura');
   // El título, en una línea y sin cortarse
-  const titulo = await libro.locator('span').first().evaluate((el) => ({ cabe: el.scrollWidth <= el.clientWidth, alto: el.getBoundingClientRect().height }));
+  const titulo = await libro.locator('.plab-primary__accion').evaluate((el) => ({ cabe: el.scrollWidth <= el.clientWidth, alto: el.getBoundingClientRect().height }));
   expect(titulo.cabe).toBe(true);
   expect(titulo.alto).toBeLessThan(24);
-  // Lo que llevas leído: la barrita al pie, del ancho de tu progreso
-  const progreso = libro.locator('.plab-primary__progreso i');
-  await expect(progreso).toHaveCount(1);
-  const ancho = await progreso.evaluate((el) => el.style.width);
-  expect(ancho).toMatch(/^\d+%$/);
-  // El canto se dora con lo leído: el tanto por ciento, en dorado junto al libro, y la cinta colgando de esa página
-  await expect(libro.locator('.plab-primary__pct')).toHaveText(ancho.replace('%', ' %'));
-  await expect(libro.locator('.plab-primary__marca')).toHaveCount(1);
+  // Lo que llevas leído, junto al libro
+  await expect(libro.locator('.plab-primary__pct')).toHaveText(/^·\s\d+%$/);
   // Las tres baldosas, cada una con su dibujo de píxel a color y su nombre en 12 px
   for (const nombre of ['Ver tu estantería', 'Decorar', 'Menú de accesos']) {
     const b = barra.getByRole('button', { name: nombre });
@@ -56,8 +52,7 @@ test('la barra de tu habitación: el libro con su progreso y las tres baldosas c
     const aire = await b.evaluate((el) => (el.clientWidth - el.querySelector(':scope > span').getBoundingClientRect().width) / 2);
     expect(aire, nombre).toBeGreaterThanOrEqual(2);
   }
-  // El dorado tarda algo más de un segundo en llegar a tu página
-  await page.waitForTimeout(2000);
+  await page.waitForTimeout(800);
   await page.screenshot({ path: join(DIR, info.project.name, '1-tu-habitacion.png') });
   await barra.screenshot({ path: join(DIR, info.project.name, '2-la-barra.png') });
   // El menú se sigue abriendo desde su baldosa

@@ -74,6 +74,20 @@
   --tono-rosa: #9c5b52;
   --tono-rosa-claro: #f1d6cf;
   --tono-luz: #f2d58a;
+  /* 1.211 · El HUD de tu piso (variante B; Francisco, 5-12-2026, «opción A»): pergamino tostado para «Al edificio» y el mapa,
+     uno más claro para la cápsula de Estantería, Decorar y Menú, y miel para «Registrar lectura», cada uno con un degradado
+     sutil de su tono a su «hondo». Brillo interior arriba, divisores suaves y la tinta del botón de lectura. El borde y la
+     sombra son --line-ui. De noche, el papel un poco apagado (como a la luz de la lámpara) y la misma tinta oscura */
+  --hud-pergamino: #efe0c4;
+  --hud-pergamino-hondo: #dfc7a0;
+  --hud-pergamino-dock: #f3e6ce;
+  --hud-pergamino-dock-hondo: #e4cea8;
+  --hud-miel: #f2c97d;
+  --hud-miel-hondo: #d99b38;
+  --hud-tinta: #2b1a12;
+  --hud-brillo: rgb(255 255 255 / 0.45);
+  --hud-brillo-miel: rgb(255 248 225 / 0.6);
+  --hud-divisor: rgb(59 40 30 / 0.16);
 
   /* Bordes, radios y sombras. Las piezas dibujan el borde y la sombra con --edge-px y --drop-px-*: el mismo borde de 2 px y
      la misma sombra dura, pero con las esquinas en escalón de píxel (sin redondear) */
@@ -131,4 +145,12 @@
   --tono-azul-claro: #2e3a48;
   --tono-oro-claro: #43341a;
   --tono-rosa-claro: #452b27;
+  --hud-pergamino: #dccaa8;
+  --hud-pergamino-hondo: #c6ab80;
+  --hud-pergamino-dock: #dfceb0;
+  --hud-pergamino-dock-hondo: #ccb38c;
+  --hud-miel: #e2b466;
+  --hud-miel-hondo: #c2852b;
+  --hud-brillo: rgb(255 255 255 / 0.28);
+  --hud-brillo-miel: rgb(255 248 225 / 0.4);
 }
