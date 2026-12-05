@@ -96,6 +96,7 @@ const CUPULA_PIZARRA = [70, 84, 96];
 const PEANA_PIEDRA = [40, 38, 48];
 const PEANA_LATON = [214, 170, 72];
 const PEANA_BRUMA = [120, 196, 255];
+const PEANA_MUSGO = [58, 74, 50];
 
 export const CATALOG = [
   { id: 'sillon', nombre: 'Sillón', cat: 'asientos', capa: 'suelo', w: 2, d: 2, tonos: [SALVIA, TERRACOTA, MOSTAZA, AZUL, ROSA] },
@@ -262,6 +263,9 @@ export const CATALOG = [
   // ── 1.201 · La primera miniatura única (miniaturaMaestro.js; Francisco, 4-12-2026): no se monta con Plumas ni se elige, se gana
   // con la segunda obra de tu piso (OBRAS en room.js; piso_obra en 20270116120000_maestro_y_alumno.sql). Entera, sobre su peana
   { id: 'maestro-miniatura', rareza: 'especial', nombre: 'El maestro y el alumno', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.5], tonos: [PEANA_PIEDRA], guino: 'Miniatura única: no se monta con Plumas, se gana con la segunda obra de tu piso. Don Celestino y Libo, sacando bíceps sobre su peana de piedra' },
+  // ── 1.209 · La miniatura del calendario de visitas (miniaturaBosque.js; Francisco, 5-12-2026: «Que la recompensa final del login sea
+  // una miniatura de una pelicula iconica»; eligió «Bosque bajo la lluvia»): única, se gana con la visita 28 (calendario.js)
+  { id: 'bosque-miniatura', rareza: 'especial', nombre: 'Bosque bajo la lluvia', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.5], tonos: [PEANA_MUSGO], guino: 'Miniatura única: no se monta con Plumas, se gana con la visita 28 de tu calendario. Una parada de autobús en el bosque, de noche y con lluvia, y un gran espíritu peludo esperando bajo un paraguas' },
   // ── 1.172 · Las vitrinas de las miniaturas (vitrinaMiniaturas.js): enseñan solas todas tus miniaturas. La de cristal llega gratis con tu
   //    primera pieza (especial); el aparador y la torre se compran en el almacén ──
   { id: 'vitrina-miniaturas', rareza: 'especial', nombre: 'Vitrina de miniaturas', cat: 'mesas', capa: 'suelo', w: 2, d: 1, tonos: [NOGAL, MADERA, CREMA], guino: 'Llega con tu primera miniatura y las enseña todas' },

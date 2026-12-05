@@ -8,35 +8,29 @@
 // 1.204 · La casa crece (docs/qa/casa-crece.md): entre las obras van las reformas, que añaden salas a tu casa (la terracita y la
 // galería; salas.js). La hoja enseña la escalera entera, en el orden en que se hace (`ESCALERA`), y el plano lleva la casa con sus
 // salas. La reforma la hace el servidor (piso_reforma, 20270117120000_casa_crece.sql).
+//
+// 1.208 · La hucha (HuchaEscena.jsx): lo que tengas ahorrado en ella cuenta para el presupuesto, y la obra se paga rompiéndola
+// (piso_hucha_romper: primero la hucha y lo que falte, de tu saldo). La escalera y sus cuentas viven en edificio/obras.js.
 import { useEffect, useId, useState } from 'react';
 import { Button, ModalShell } from '../../components/ui';
 import { playUiSound } from '../../audio/uiSounds';
 import { OBRAS, ladoDe, medidas } from '../edificio/room';
-import { PIEZAS_MINIATURA, faseDe, miniaturasDe } from '../edificio/miniatura';
-import { hacerObra, hacerReforma } from '../edificio/service';
-import { REFORMAS, SALAS, reformasDe, salasDe } from '../edificio/salas';
+import { hacerObra, hacerReforma, romperHucha } from '../edificio/service';
+import { REFORMAS, SALAS, salasDe } from '../edificio/salas';
+import { ESCALERA, acabadasDe, hecho, logroDe as logro, siguientePaso } from '../edificio/obras';
 import { CATALOG } from '../edificio/catalog';
 import { renderThumb } from '../edificio/render';
 import { useSaldoLibo } from '../libo/useSaldoLibo';
 import './obras.css';
 
 const NOMBRE = ['', 'Primera obra', 'Segunda obra', 'Tercera obra'];
-const CUANTAS = ['ninguna', 'una', 'dos', 'tres', 'cuatro', 'cinco'];
-const logro = (n) => `${CUANTAS[n] ?? n} miniatura${n === 1 ? '' : 's'} acabada${n === 1 ? '' : 's'}`;
 const mayuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const MONEDA = '/assets/libo/libocoin-48.webp';
 
-/** 1.204 · La escalera de tu casa: las obras y las reformas, en el orden en que se hacen. */
-const ESCALERA = [{ tipo: 'obra', ...OBRAS[0] }, ...REFORMAS.map((r) => ({ tipo: 'reforma', ...r })), ...OBRAS.slice(1).map((o) => ({ tipo: 'obra', ...o }))];
-const hecho = (room, paso) => (paso.tipo === 'obra' ? ladoDe(room) >= paso.lado : reformasDe(room) >= paso.n);
-/** Lo siguiente que toca en tu casa (una obra o una reforma), o null con todo hecho. */
-const siguientePaso = (room) => ESCALERA.find((p) => !hecho(room, p)) ?? null;
 /** Dónde está cada sala en el plano, en casillas, junto a un cuarto de `lado`: la galería a la derecha, la terracita delante. */
 const enPlano = (id, lado) => (id === 'galeria' ? { i0: lado + 0.4, j0: 0, w: SALAS.galeria.w, d: SALAS.galeria.d } : { i0: 0, j0: lado + 0.4, w: SALAS.terraza.w, d: SALAS.terraza.d });
 const PASO_SALA = { terraza: 'Una puerta de cristal en la pared de delante', galeria: 'Un arco en la pared de la derecha' };
 
-/** Las miniaturas que tienes acabadas (la sexta fase de cada serie), contadas en tu inventario como en el servidor. */
-const acabadasDe = (inventario) => miniaturasDe(inventario).filter((id) => faseDe(id) >= PIEZAS_MINIATURA).length;
 
 /**
  * El plano en isométrico: el piso de `actual` × `actual` (el suelo y las dos paredes del fondo, que no se mueven) y, con `nuevo`,
@@ -188,7 +182,7 @@ function DibujoPremio({ id, lado = 56 }) {
  * hecho la obra ({ obras, layout, inventario, premio }) o la reforma ({ reformas, sala, layout, quitados, inventario }); el piso de
  * detrás pasa a su lado nuevo o tiene su sala. `onDecorar(sala)`: «Decorar lo nuevo» (cierra la hoja; tras una reforma, con su sala).
  */
-export function ObrasPiso({ abierto, room, inventario, onCerrar, onHecha, onDecorar }) {
+export function ObrasPiso({ abierto, room, inventario, hucha = null, onCerrar, onHecha, onDecorar }) {
   const { tickets } = useSaldoLibo(abierto);
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState(null);
@@ -271,14 +265,23 @@ export function ObrasPiso({ abierto, room, inventario, onCerrar, onHecha, onDeco
   const reforma = paso.tipo === 'reforma';
   const sala = reforma ? SALAS[paso.sala] : null;
   const logroOk = acabadas >= paso.acabadas;
-  const llega = tickets == null || tickets >= paso.precio;
-  const pct = tickets == null ? 0 : Math.min(100, Math.round((tickets / paso.precio) * 100));
+  // 1.208 · Lo ahorrado en la hucha cuenta (con la hucha, la obra se paga rompiéndola)
+  const enHucha = hucha?.hucha ?? 0;
+  const llega = tickets == null || tickets + enHucha >= paso.precio;
+  const pct = tickets == null ? 0 : Math.min(100, Math.round(((tickets + enHucha) / paso.precio) * 100));
   const antes = medidas(room);
   const hacer = async () => {
     setOcupado(true);
     setAviso(null);
     try {
-      if (reforma) {
+      if (hucha) {
+        // 1.208 · Con la hucha: se rompe y el servidor hace la obra o la reforma con lo de dentro y lo que falte de tu saldo
+        const r = await romperHucha();
+        playUiSound('save');
+        if (r.tipo === 'reforma') setHecha({ tipo: 'reforma', sala: r.sala, salas: r.layout?.salas ?? { ...room.salas, [r.sala]: [] }, quitados: r.quitados });
+        else setHecha({ tipo: 'obra', n: r.obras, lado: r.layout?.tam ?? paso.lado, premio: r.premio ?? null });
+        onHecha(r);
+      } else if (reforma) {
         const r = await hacerReforma();
         playUiSound('save');
         setHecha({ tipo: 'reforma', sala: r.sala, salas: r.layout?.salas ?? { ...room.salas, [r.sala]: [] }, quitados: r.quitados });
@@ -382,7 +385,7 @@ export function ObrasPiso({ abierto, room, inventario, onCerrar, onHecha, onDeco
               <b style={{ width: `${pct}%` }} />
             </div>
             <small>
-              <span>{tickets == null ? 'Mirando tus Libocoins…' : `Tienes ${tickets} Libocoins`}</span>
+              <span>{tickets == null ? 'Mirando tus Libocoins…' : enHucha ? `Tienes ${tickets} y ${enHucha} en tu hucha` : `Tienes ${tickets} Libocoins`}</span>
               <span>de {paso.precio}</span>
             </small>
           </div>
@@ -404,10 +407,10 @@ export function ObrasPiso({ abierto, room, inventario, onCerrar, onHecha, onDeco
             </Button>
           ) : (
             <Button ancho variant="secondary" disabled>
-              {!logroOk ? `Antes: ${logro(paso.acabadas)}` : `Te faltan ${paso.precio - tickets} Libocoins`}
+              {!logroOk ? `Antes: ${logro(paso.acabadas)}` : `Te faltan ${paso.precio - tickets - enHucha} Libocoins`}
             </Button>
           )}
-          <p className="obp-nota">{reforma ? 'La reforma se hace al momento. Lo que cuelgue donde va el paso vuelve a tu balda.' : 'La obra se hace al momento. Lo que tienes no se mueve.'}</p>
+          <p className="obp-nota">{enHucha && logroOk && llega ? 'Se rompe tu hucha y lo que falte sale de tu saldo. ' : ''}{reforma ? 'La reforma se hace al momento. Lo que cuelgue donde va el paso vuelve a tu balda.' : 'La obra se hace al momento. Lo que tienes no se mueve.'}</p>
         </section>
       </div>
     </ModalShell>

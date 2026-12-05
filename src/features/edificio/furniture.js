@@ -16,6 +16,7 @@ import { dueloEnUrna } from './miniaturaBruma';
 import { arenaEnCupula } from './miniaturaArena';
 import { estatuaLibo } from './miniaturaLibo';
 import { estatuaMaestro } from './miniaturaMaestro';
+import { bosqueLluvia } from './miniaturaBosque';
 import { cama } from './cama';
 import { sofa } from './sofa';
 import { SHAPES_VITRINAS } from './vitrinaMiniaturas';
@@ -1076,6 +1077,8 @@ for (const [k, nombre] of ['uno', 'dos', 'tres', 'cuatro', 'cinco'].entries()) S
 SHAPES['libo-bruma-miniatura'] = () => estatuaLibo(6);
 // 1.201 · La primera miniatura única, el premio de la segunda obra
 SHAPES['maestro-miniatura'] = () => estatuaMaestro();
+// 1.209 · La miniatura del calendario de visitas (la visita 28)
+SHAPES['bosque-miniatura'] = () => bosqueLluvia();
 // 1.172 · Las vitrinas de las miniaturas: enseñan las que tienes (vitrinaMiniaturas.js)
 Object.assign(SHAPES, SHAPES_VITRINAS);
 for (const id of ['ebanisteria', 'tapiceria', 'faro', 'vivero', 'almoneda', 'menaje', 'heroes', ...TALLERES_COLECCIONES]) SHAPES[`placa-${id}`] = SHAPES['placa-suite'];

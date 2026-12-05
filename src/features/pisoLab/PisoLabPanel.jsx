@@ -38,7 +38,8 @@ import { PisoMenu } from './PisoMenu';
 import { demoLibraryActive } from './sampleLibrary';
 import { HOME_PISO } from './inicio';
 import { rememberMyPiso, saveMyPiso } from '../edificio/myPiso';
-import { abrirRegalo, regalosPorAbrir, salaPersonajes } from '../edificio/service';
+import { abrirRegalo, cargarCalendario, cargarGanadoLeyendo, cargarHucha, regalosPorAbrir, salaPersonajes } from '../edificio/service';
+import { pasoDeMeta } from '../edificio/obras';
 import { abrirPedido, llegaPedido, pedidosPorAbrir } from '../edificio/pedidosAlmacen';
 import { CATALOG } from '../edificio/catalog';
 import { renderThumb } from '../edificio/render';
@@ -62,6 +63,12 @@ import { VitrinaVista } from './VitrinaVista';
 import { CajaMiniatura } from './CajaMiniatura';
 import { crearDecorar3d } from './decorar3d';
 import { ObrasPiso } from './ObrasPiso';
+import { HuchaEscena } from './HuchaEscena';
+import { CalendarioEscena } from './CalendarioEscena';
+import { vistaDe } from '../edificio/calendario';
+import { todayKey } from '../edificio/dailyMissions';
+import { weekKey } from '../../domain/dates';
+import { llenadoDe } from './huchaForma';
 import { EncargosCelestino } from '../celestino/EncargosCelestino';
 import { CelestinoRincon } from '../celestino/CelestinoRincon';
 import { poseCelestinoUrl } from '../celestino/poses';
@@ -196,7 +203,7 @@ function Tool({ icon, icono = null, name, short, onClick }) {
   );
 }
 
-export function Interior({ piso, room, hora, reading, balda, covered, leaning, listing, yawMemory, hint, shelfBooks, onBook, onShelf, onOpenBook, onLost, onApi, onDesk, onDoor, onBoard, onVitrina = null, onReady, aviso = false, cargando = null }) {
+export function Interior({ piso, room, hora, reading, balda, covered, leaning, listing, yawMemory, hint, shelfBooks, onBook, onShelf, onOpenBook, onLost, onApi, onDesk, onDoor, onBoard, onVitrina = null, onHucha = null, hucha = null, onCalendario = null, calendario = null, onReady, aviso = false, cargando = null }) {
   const [picked, setPicked] = useState(null);
   const [pointed, setPointed] = useState(null);
   // 1.178 · De pie en tu habitación ('sillon' o 'sitio': adónde vuelve el botón) o null, sentado
@@ -217,7 +224,7 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
   };
   const handlers = useRef({});
   useEffect(() => {
-    handlers.current = { onBook, onShelf, onLost, onDesk, onDoor, onBoard, onVitrina, onReady, onShelfTap: () => choose(null) };
+    handlers.current = { onBook, onShelf, onLost, onDesk, onDoor, onBoard, onVitrina, onHucha, onCalendario, onReady, onShelfTap: () => choose(null) };
   });
 
   useEffect(() => {
@@ -230,7 +237,7 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
         markCode();
         // Desmontado mientras llegaba el código (p. ej., al volver a montarse con una pieza nueva de la miniatura): nada que montar
         if (gone || !host.current) return null;
-        return mountInterior(host.current, { room, piso, ventanas: ventanasDe(piso, room), book: tableData(reading), shelfBooks: shelfScene(shelfBooks), hora, startYaw: yawMemory.current, onPie: setDePie, onBook: () => handlers.current.onBook(), onShelf: (row) => handlers.current.onShelf(row), onShelfTap: () => handlers.current.onShelfTap(), onLost: () => handlers.current.onLost(), onDesk: () => handlers.current.onDesk?.(), onDoor: () => handlers.current.onDoor?.(), onBoard: () => handlers.current.onBoard?.(), onVitrina: () => handlers.current.onVitrina?.(), onPoint: setPointed });
+        return mountInterior(host.current, { room, piso, ventanas: ventanasDe(piso, room), book: tableData(reading), shelfBooks: shelfScene(shelfBooks), hora, startYaw: yawMemory.current, onPie: setDePie, onBook: () => handlers.current.onBook(), onShelf: (row) => handlers.current.onShelf(row), onShelfTap: () => handlers.current.onShelfTap(), onLost: () => handlers.current.onLost(), onDesk: () => handlers.current.onDesk?.(), onDoor: () => handlers.current.onDoor?.(), onBoard: () => handlers.current.onBoard?.(), onVitrina: () => handlers.current.onVitrina?.(), onHucha: () => handlers.current.onHucha?.(), onCalendario: () => handlers.current.onCalendario?.(), onPoint: setPointed });
       })
       .then((v) => {
         if (gone) return v?.destroy();
@@ -266,6 +273,18 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
   useEffect(() => {
     api.current?.setCovered(covered);
   }, [covered, ready]);
+
+  // 1.208 · La hucha de las obras, encima de tu estantería, con lo lleno que esté (null: sin hucha)
+  useEffect(() => {
+    if (ready) api.current?.llenarHucha?.(onHucha ? hucha : null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hucha, ready, Boolean(onHucha)]);
+
+  // 1.209 · El calendario de visitas, por dentro de tu puerta (null: sin calendario)
+  useEffect(() => {
+    if (ready) api.current?.pintarCalendario?.(onCalendario ? calendario : null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [calendario?.marcadas, calendario?.vuelta, calendario?.hoy, ready, Boolean(onCalendario)]);
 
   // 1.109 · El compañero de quien vive aquí: si es el mapache crupier, se queda contigo en el suelo (en volúmenes, interior3d.js)
   const dueño = piso.userId ?? null;
@@ -499,6 +518,14 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   // se vuelve a montar Decorar con el piso más grande
   const [obras, setObras] = useState(false);
   const obraNueva = useRef(false);
+  // 1.208 · La hucha de las obras (HuchaEscena.jsx): lo que tiene dentro ({ hucha, tickets, meta }; null sin la migración) y cuándo se abre
+  const [hucha, setHucha] = useState(null);
+  const [abrirHucha, setAbrirHucha] = useState(0);
+  // 1.209 · El calendario de visitas (CalendarioEscena.jsx): cómo va ({ visitas, marcadas, vuelta, puede }; null sin la migración),
+  // lo ya cobrado leyendo y cuándo se abre
+  const [cal, setCal] = useState(null);
+  const [leyendo, setLeyendo] = useState(null);
+  const [abrirCal, setAbrirCal] = useState(0);
   // 1.204 · La casa crece (docs/qa/casa-crece.md): en Decorar, qué parte de la casa decoras (null, tu cuarto; o una sala). Cada
   // sala se decora como un piso aparte, con el editor de siempre (salaComoPiso), y vuelve a la casa al guardar (conSala)
   const [salaDecor, setSalaDecor] = useState(null);
@@ -652,6 +679,35 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
       { piezas: true },
     );
   }, [recibe]);
+  // 1.208 · La hucha: al entrar en tu piso se pregunta lo que tiene dentro (sin la migración no sale, y Obras sigue como antes)
+  useEffect(() => {
+    if (!recibe) return undefined;
+    let vivo = true;
+    cargarHucha().then(
+      (h) => vivo && setHucha(h),
+      () => {},
+    );
+    return () => {
+      vivo = false;
+    };
+  }, [recibe]);
+  // 1.209 · El calendario: al entrar en tu piso se pregunta cómo va, y lo que llevas cobrado leyendo (sin la migración no sale)
+  useEffect(() => {
+    if (!recibe) return undefined;
+    let vivo = true;
+    cargarCalendario(todayKey()).then(
+      (c) => vivo && setCal(c),
+      () => {},
+    );
+    cargarGanadoLeyendo(todayKey(), weekKey()).then(
+      (g) => vivo && setLeyendo(g),
+      () => {},
+    );
+    return () => {
+      vivo = false;
+    };
+  }, [recibe]);
+  const llenoHucha = hucha ? (pasoDeMeta(hucha.meta) ? llenadoDe(hucha.hucha, hucha.meta.precio) : 0) : null;
   // Un visitante nunca llega al editor, aunque el historial lo pida
   const listing = select === 'toda' && editable;
   // Tu piso abre la biblioteca actual; la de siempre queda solo para quien no tiene piso que mostrar
@@ -942,6 +998,13 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
     obraNueva.current = true;
   };
   const obraHecha = (r) => {
+    // 1.208 · La hucha, con la meta nueva (la trae el servidor al romperla; si no, se pregunta)
+    if (r.hucha !== undefined) setHucha(r.hucha);
+    else
+      cargarHucha().then(
+        (h) => setHucha(h),
+        () => {},
+      );
     if (r.sala) {
       reformaHecha(r);
       return;
@@ -1029,7 +1092,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
               ) : null
             }
           />
-          {real && view === 'decorar' && <ObrasPiso abierto={obras} room={room} inventario={inventario} onCerrar={cerrarObras} onHecha={obraHecha} onDecorar={(sala) => (sala && setSalaDecor(sala), cerrarObras())} />}
+          {real && view === 'decorar' && <ObrasPiso abierto={obras} room={room} inventario={inventario} hucha={hucha} onCerrar={cerrarObras} onHecha={obraHecha} onDecorar={(sala) => (sala && setSalaDecor(sala), cerrarObras())} />}
           {real && view === 'decorar' && (
             <p className="ed-saving plab-saving" role="status" aria-live="polite">
               {saving}
@@ -1092,12 +1155,52 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             onDesk={editable ? openDesk : null}
             onBoard={editable ? openBoard : null}
             onVitrina={() => setVitrina(true)}
+            onHucha={recibe && hucha ? () => setAbrirHucha((n) => n + 1) : null}
+            hucha={llenoHucha}
+            onCalendario={recibe && cal ? () => setAbrirCal((n) => n + 1) : null}
+            calendario={cal ? vistaDe(cal) : null}
             aviso={monitor}
             onReady={() => setBoardReady((n) => n + 1)}
             onDoor={home ? goOut : onBack}
             onLost={() => setNoGpu(true)}
           />
           {/* 1.166: lo que te regalan espera envuelto junto a tu puerta hasta que lo abres */}
+          {/* 1.208 · La hucha de las obras, encima de tu estantería: su cartelito y, al tocarla, todo ahí mismo */}
+          {recibe && hucha && (
+            <HuchaEscena
+              apiRef={apiRef}
+              listo={boardReady > 0}
+              escena={boardReady}
+              oculto={Boolean(select) || listing || vitrina || Boolean(anuncioLibo)}
+              hucha={hucha}
+              inventario={inventario}
+              abrir={abrirHucha}
+              onHucha={setHucha}
+              onHecha={obraHecha}
+              onDecorar={(sala) => {
+                if (sala) setSalaDecor(sala);
+                onSelect('decorar');
+              }}
+            />
+          )}
+          {/* 1.209 · El calendario de visitas, por dentro de tu puerta: su cartelito y, al tocarlo, todo ahí mismo */}
+          {recibe && cal && (
+            <CalendarioEscena
+              apiRef={apiRef}
+              listo={boardReady > 0}
+              escena={boardReady}
+              oculto={Boolean(select) || listing || vitrina || Boolean(anuncioLibo)}
+              cal={cal}
+              onCal={setCal}
+              leyendo={leyendo}
+              abrir={abrirCal}
+              onPremio={(mueble) => {
+                // La miniatura llega envuelta junto a la puerta, como el premio de una obra, y Libo lo anuncia
+                llegaPedido(real.userId, `calendario-${mueble}`, [{ id: mueble, n: 1 }], { premio: 28, origen: 'calendario' });
+                setCajasRev((k) => k + 1);
+              }}
+            />
+          )}
           {vitrina && (
             <VitrinaVista
               serie={vitrinaSerie}
@@ -1338,6 +1441,20 @@ function logroDePieza(mueble, fase, cola) {
 function anuncioDePaquete(p) {
   const nombre = (id) => CATALOG.find((c) => c.id === id)?.nombre ?? 'Un mueble';
   // 1.201 · El premio de una obra: la miniatura única, envuelta
+  // 1.209 · El premio del calendario de visitas: la miniatura de la visita 28
+  if (p.tipo === 'premio' && p.origen === 'calendario') {
+    return {
+      id: p.id,
+      tipo: 'paquete',
+      pose: 'celebra',
+      partes: ['¡Tu visita 28 trae premio! Una miniatura única, de las que no se montan con Plumas.'],
+      albaran: { titulo: 'Premio', marca: null, sello: null, de: 'tu calendario de visitas', trae: nombre(p.muebles[0]) },
+      logro: { nivel: 'unica', cinta: '¡Nueva miniatura!', etiqueta: '¡Única!', nombre: nombre(p.muebles[0]), dibujar: dibujoDe(p.muebles[0]) },
+      gracia: 'Solo se gana viniendo a verme 28 días. Te la he dejado junto a la puerta.',
+      boton: '¡Ver mi premio!',
+      cerrar: 'Luego',
+    };
+  }
   if (p.tipo === 'premio') {
     return {
       id: p.id,

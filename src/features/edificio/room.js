@@ -343,6 +343,8 @@ export function reasonText(reason, con = null, room = null) {
       return 'Ese sitio es de una miniatura, con su peana y sus cordones: ponlo en otra parte.';
     case 'su-peana':
       return 'Esta miniatura tiene su peana en la galería: se pone sola allí.';
+    case 'ventana':
+      return 'Ahí taparía la ventana: lo alto, mejor en una pared sin ventana o un poco más adelante.';
     case 'sala-pared':
       return 'En esta sala no se cuelga nada: solo lo que va en el suelo.';
     default:

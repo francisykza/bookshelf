@@ -3,6 +3,7 @@
 // (`asignar_edificio`), y el portal llega en una sola consulta (`edificio_portal`). Los pisos que llegan se vuelven a
 // validar aquí antes de dibujarlos; el que se guarda va siempre limpio (`validateRoom`).
 import { acabadoOf } from './acabados';
+import { calendarioDe } from './calendario';
 import { client, fail } from '../social/services/community';
 import { DEFAULT_AVATAR, PRENDAS, ROPA_CASINO, ROPA_CHISTERAS, ROPA_ESTIBA, ROPA_RULETA, ROPA_TIENDA, validateAvatar } from './actor';
 import { FIRMAS, catalogItem } from './catalog';
@@ -411,6 +412,108 @@ export async function hacerReforma() {
   if (error && (error.code === 'PGRST202' || error.code === '42883')) throw new Error('Las reformas aún no están abiertas. Prueba más adelante.');
   fail(error);
   return { reformas: data.reformas, sala: data.sala, layout: data.layout, quitados: data.quitados ?? 0, inventario: inventario(data.inventario) };
+}
+
+// ── 1.208 · La hucha de las obras (20270120120000_hucha.sql) ──
+const sinHucha = (error) => error && (error.code === 'PGRST202' || error.code === '42883');
+function huchaDe(data) {
+  if (!data) return null;
+  publicarSaldo(data.tickets);
+  const meta = data.meta && ['obra', 'reforma'].includes(data.meta.tipo) ? { tipo: data.meta.tipo, n: data.meta.n, precio: data.meta.precio, acabadas: data.meta.acabadas } : null;
+  return { hucha: Number.isInteger(data.hucha) ? data.hucha : 0, tickets: Number.isInteger(data.tickets) ? data.tickets : 0, meta, echados: data.echados ?? 0 };
+}
+
+/** Lo que hay en tu hucha, tu saldo y la siguiente obra o reforma ({ hucha, tickets, meta }); sin la migración, null. */
+export async function cargarHucha() {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_hucha');
+  if (sinHucha(error)) return null;
+  fail(error);
+  return huchaDe(data);
+}
+
+/** Echa hasta `cuantos` Libocoins en la hucha (nunca más que el precio de la meta): { hucha, tickets, meta, echados }. */
+export async function echarEnHucha(cuantos) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_hucha_echar', { cuantos });
+  if (sinHucha(error)) throw new Error('La hucha aún no está abierta. Prueba más adelante.');
+  fail(error);
+  return huchaDe(data);
+}
+
+/**
+ * Rompe la hucha: con ella y tu saldo llegando al precio, el servidor hace la obra o la reforma. Devuelve lo mismo que
+ * `hacerObra` o `hacerReforma`, con `tipo` y la hucha nueva (`hucha`, ya para la siguiente meta).
+ */
+export async function romperHucha() {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_hucha_romper');
+  if (sinHucha(error)) throw new Error('La hucha aún no está abierta. Prueba más adelante.');
+  fail(error);
+  const hucha = huchaDe(data.hucha);
+  const base = { tipo: data.tipo, layout: data.layout, inventario: inventario(data.inventario), hucha };
+  return data.tipo === 'reforma' ? { ...base, reformas: data.reformas, sala: data.sala, quitados: data.quitados ?? 0 } : { ...base, obras: data.obras, premio: data.premio ?? null };
+}
+
+// 1.209 · El calendario de visitas (calendario.js; 20270121120000_calendario_visitas.sql). Sin la migración, null.
+const sinCalendario = (error) => error && (error.code === 'PGRST202' || error.code === '42883');
+
+/** El calendario: { visitas, marcadas, vuelta, puede, tickets } (`dia`: hoy en tu aparato, AAAA-MM-DD); sin la migración, null. */
+export async function cargarCalendario(dia) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_calendario', { dia });
+  if (sinCalendario(error)) return null;
+  fail(error);
+  if (Number.isInteger(data?.tickets)) publicarSaldo(data.tickets);
+  return calendarioDe(data);
+}
+
+/** Marca la visita de hoy: { ...calendario, casilla, premio: { tickets, mueble }, inventario }. */
+export async function marcarVisita(dia) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_calendario_marcar', { dia });
+  if (sinCalendario(error)) throw new Error('El calendario aún no está abierto. Prueba más adelante.');
+  fail(error);
+  const inv = inventario(data.inventario);
+  return { ...calendarioDe(data), casilla: data.casilla, premio: { tickets: data.premio?.tickets ?? 0, mueble: data.premio?.mueble ?? null }, inventario: inv };
+}
+
+/** Lo ya cobrado leyendo: { leerHoy, librosSemana } (sin la migración, null). */
+export async function cargarGanadoLeyendo(dia, semana) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_ganado_leyendo', { dia, semana });
+  if (sinCalendario(error)) return null;
+  fail(error);
+  if (Number.isInteger(data?.tickets)) publicarSaldo(data.tickets);
+  return { leerHoy: Boolean(data?.leer_hoy), librosSemana: Number.isInteger(data?.libros_semana) ? data.libros_semana : 0 };
+}
+
+/** Cobra la lectura del día (una vez por día): los Libocoins ganados (0 si ya estaba). */
+export async function cobrarLectura(dia) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_cobrar_lectura', { dia });
+  if (sinCalendario(error)) {
+    const e = new Error('unavailable');
+    e.code = 'unavailable';
+    throw e;
+  }
+  fail(error);
+  inventario(data.inventario);
+  return data.ganados ?? 0;
+}
+
+/** Cobra un libro terminado (una vez por libro, hasta 3 por semana): los Libocoins ganados (0 si no tocaba). */
+export async function cobrarLibro(libro, semana) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_cobrar_libro', { libro, semana });
+  if (sinCalendario(error)) {
+    const e = new Error('unavailable');
+    e.code = 'unavailable';
+    throw e;
+  }
+  fail(error);
+  inventario(data.inventario);
+  return data.ganados ?? 0;
 }
 
 /** 1.195 · Cambia Libocoins por Plumas (`cuantas`: 10, 20 o 30; 2 Libocoins cada una, hasta 30 por semana). Con `inventario` (tu saldo). */

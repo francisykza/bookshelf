@@ -6,6 +6,17 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **Sin commit: 1.209.0, el calendario de visitas, «Bosque bajo la lluvia» y más Libocoins leyendo** (SPEC §209; 5-12-2026).
+  Evidencias en `qa-report/v1209-calendario/`, pendientes de que Francisco las vea y apruebe **las cifras** (calendario 20/25/30/35
+  al día, 80/100/120 cada 7, la 28 con la miniatura y 150, luego 300; leyendo +10 al día y +40 por libro, hasta 3 a la semana).
+  **Migración `20270121120000_calendario_visitas.sql` sin aplicar** (la aplica él; sin ella no sale el calendario ni se cobra
+  leyendo). Con la 1.207 y la 1.208, se publican juntas cuando lo pida, con las dos migraciones aplicadas antes.
+- **Sin commit: 1.208.0, la hucha de las obras** (SPEC §208; 5-12-2026), rehecha **dentro de la escena de tu cuarto** como pidió al
+  ver la primera versión. Evidencias nuevas en `qa-report/v1208-hucha/`, aprobadas («Sí, sigue con la 1.209»); **migración `20270120120000_hucha.sql` sin aplicar** (la aplica él; sin ella la hucha no sale). Sigue la
+  1.209 (el calendario de 28 visitas con la miniatura «Bosque bajo la lluvia» y más formas de ganar Libocoins).
+- **Sin commit: 1.207.0, las ventanas, a la vista, y el café que no se queda colgado** (SPEC §207; 5-12-2026). Evidencias en
+  `qa-report/v1207-ventanas-y-cafe/`, pendientes de que Francisco las vea; sin migración. Siguen, del mismo encargo, la 1.208
+  (la hucha de las obras en tu cuarto) y la 1.209 (el calendario de 28 visitas con la miniatura «Bosque bajo la lluvia»).
 - **Publicada en producción: 1.206.0, la casa, más casa** (SPEC §206; 4-12-2026, Francisco: «Sí, commit y publica»): commit
   `86da284` en la rama y en `main` (avance rápido, sin forzar, de `79b6daf`); libotown.es sirve v1.206.0. Vio las evidencias de
   `qa-report/v1206-museo-y-accesos/`; migración `20270119120000_galeria_museo.sql` **aplicada** el 4-12-2026, 5.582 B, SHA-256
@@ -639,6 +650,37 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
+- **Traspaso del 5-12-2026 (para la otra cuenta): 1.207, 1.208 y 1.209 terminadas y sin commit.** Lo primero, por orden:
+  1. ~~Esperar a que Francisco apruebe la 1.209 y sus cifras~~ **Aprobadas el 5-12-2026** (y sin carteles encima de la hucha y el calendario): calendario 20 / 25
+     / 30 / 35 Libocoins al día según la semana, 80 / 100 / 120 en las visitas 7, 14 y 21, la 28 con la miniatura y 150 (en las
+     vueltas siguientes, 300); leyendo, +10 el día que apuntas y +40 por libro terminado, hasta 3 a la semana. Se le avisó de que
+     «terminar un libro» se marca a mano (como en las reformas, que no quería): el tope deja sacar 120 a la semana así; puede
+     pedir bajarlo o quitarlo. **Si cambia alguna cifra**, cambiarla en los dos sitios a la vez: `premioDe` y `LEYENDO` de
+     `src/features/edificio/calendario.js` y `piso_calendario_premio`, `piso_cobrar_lectura` y `piso_cobrar_libro` de la migración
+     `20270121120000_calendario_visitas.sql` (`calendario.rls.test.js` comprueba que coinciden); luego esa prueba, la e2e
+     `v1209-calendario` a 360 y 390 (sus capturas dicen «+20», «+80»…) y el SPEC §209.
+  2. **Las dos migraciones, aplicadas el 5-12-2026** (SQL Editor del proyecto `bookshelf`, «Sí, hazlo tú»: Claude las pegó con
+     `setValue` de Monaco y bytes y SHA-256 comprobados en la página; Francisco pulsó «Run» en cada una, «Success»):
+     `20270120120000_hucha.sql` (5.804 B, `3e3adbeb…6b80cfe5`) y `20270121120000_calendario_visitas.sql` (10.271 B,
+     `5ff88103…62bf8489`). Con la clave pública, el anónimo recibe 42501 en `piso_hucha`, `piso_hucha_echar`,
+     `piso_hucha_romper`, `piso_hucha_meta`, `piso_calendario`, `piso_calendario_marcar`, `piso_calendario_premio`,
+     `piso_cobrar_lectura`, `piso_cobrar_libro`, `piso_ganado_leyendo` y la tabla `piso_ganados`; una función inexistente da
+     PGRST202. Ojo: la app publicada (1.206) aún no los usa; con la 1.209 publicada, la hucha y el calendario salen ya.
+  3. **Commit cuando lo pida** (sin `Co-Authored-By`; `git add` solo con rutas): los modificados de `git status` (CLAUDE.md,
+     SPEC.md, docs/ESTADO.md, package.json, public/sw.js, src/diag.js, e2e-community/mockSupabase.js y v189-rincon.spec.js, y los
+     de `src/features/edificio/` y `src/features/pisoLab/`) y los nuevos: `e2e-community/v1207-ventanas-y-cafe.spec.js`,
+     `v1208-hucha.spec.js`, `v1209-calendario.spec.js`; `src/services/sesionAlDia.js`; en `src/features/edificio/`:
+     `calendario.js`, `miniaturaBosque.js`, `obras.js`, `ventanaLibre.js` y en `__tests__/` `cafeSesion.test.js`,
+     `calendario.rls.test.js`, `hucha.rls.test.js`, `ventanaLibre.test.js`; en `src/features/pisoLab/`: `CalendarioEscena.jsx`,
+     `HuchaEscena.jsx`, `calendario.css`, `calendarioPuerta.js`, `cerdoHucha.js`, `hucha.css`, `huchaForma.js`, `huchaSfx.js` y
+     `__tests__/huchaForma.test.js`; y las dos migraciones. **Nunca** `.claude/` ni `e2e-community/_probe-*`.
+  4. **Publicar cuando lo pida**: avance rápido de `main` (sin forzar) y comprobar que `https://libotown.es/sw.js` dice v1.209.0.
+     Mejor con las migraciones ya aplicadas.
+  - Ojo: todas las e2e de comunidad escriben en `qa-report/test-results-community/` y la siguiente pasada borra los vídeos de la
+    anterior: copiarlos a la carpeta de evidencias justo después. Las evidencias de las tres entregas están en
+    `qa-report/v1207-ventanas-y-cafe/`, `qa-report/v1208-hucha/` y `qa-report/v1209-calendario/`.
+  - Lint: los únicos errores son los de `src/vendor/pixelfx/core/rig.js`, que ya estaban.
+
 - **Encargos del 4-12-2026, en propuesta** (detalle en CLAUDE.md, «Dos encargos del 4-12-2026»):
   1. **«Libo en la bruma»**, estatua de coleccionista (2 × 2): en dibujo en `src/features/edificio/miniaturaLibo.js` (`estatuaLibo()`,
      esculpida; aún no está en `catalog.js`, `furniture.js`, la cola ni el servidor). Láminas en `qa-report/libo-estatua-propuesta/dibujo/`.
@@ -1025,6 +1067,115 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-05 · Migraciones de la hucha y del calendario aplicadas (Claude)
+
+- Francisco aprobó la entrega («Me gusta, sigamos») y «Sí, hazlo tú». Él inició sesión en el panel del navegador; Claude pegó
+  `20270120120000_hucha.sql` y luego `20270121120000_calendario_visitas.sql` en el SQL Editor del proyecto `bookshelf`, con bytes y
+  SHA-256 iguales a git comprobados en la página; Francisco pulsó «Run» en cada una: «Success». Comprobado con la clave pública
+  (la de la build de producción): 42501 al anónimo en las diez funciones nuevas y en `piso_ganados`; PGRST202 en una inexistente.
+- Siguen: el commit de la 1.207 a la 1.209 (cuando lo pida) y publicar; después, que `https://libotown.es/sw.js` diga v1.209.0.
+
+### 2026-12-05 · 1.208/1.209: monedas sueltas, la hoja de la hucha y el calendario como login diario (Claude; sin commit)
+
+- Francisco, al ver el cristal: «Si me gusta todo, lo único que cambiaría es que las monedas dentro de la hucha se ven muy raras,
+  no naturales, y el menú de la hucha no me gusta estéticamente, el del calendario creo que podría parecerse más al de un login
+  diario de un gacha». Detalle en SPEC §209.
+- **Monedas sueltas** (`huchaForma.js` `MONEDAS`/`cuantasMonedas`, `cerdoHucha.js` con un `InstancedMesh`; la unitaria
+  `huchaForma.test.js` rehecha, 4 pruebas).
+- **Hoja de la hucha** en madera oscura y oro (`hucha.css` desde «La hoja de cerca», `HuchaEscena.jsx`: `Hitos` con `--camino`,
+  la moneda en el tubo, los montones como `.hcp-monton` con `--pila`). Mismos textos y etiquetas que comprueba la e2e.
+- **Calendario como login diario** (`CalendarioEscena.jsx`: `Premio`, `Semana`, `GranPremio`; `calendario.css`). El botón es
+  `.cal-recoger` («¡Recoger! Marcar la visita N · +20»): su latido no puede cambiar de tamaño (Playwright no lo pulsaba, «not
+  stable»); late con un halo y un brillo. La lista «Tus semanas de visitas» (4) vive ahora en la barra del gran premio.
+- Pruebas: `v1208-hucha` y `v1209-calendario` a 360 y 390, 12 de 12; vídeos `v1208-hucha-romper-*` y
+  `v1209-marcar-la-visita-*` copiados y enviados con capturas. Ojo: `almacenAvisos.test.js` falla por `sofa` (de siempre y con
+  llegada a la vez o ninguna), en código ya commiteado (`hotel/estiba.js`); no es de esta entrega, pendiente de mirar.
+- Pendiente de que Francisco lo vea. Siguen las dos migraciones, el commit y publicar.
+
+### 2026-12-05 · 1.208/1.209: la hucha de cristal e indicadores nuevos encima (Claude, la otra cuenta; sin commit)
+
+- Francisco, tras quitar los carteles: «quiero que tengan indicadores atractivos encima cada uno y la hucha en lugar de ser así
+  podría ser de cristal, para que se vean las monedas llenarlo». Sustituye a la entrada de abajo (los carteles quitados).
+- **La hucha, de cristal** (`huchaForma.js`, `cerdoHucha.js`): lo que no es cristal se esculpe como antes (el montón de monedas
+  dentro del hueco hasta lo echado, la ranura, la naricilla y los zapatitos de latón, los ojos y la cinta roja); el vidrio son
+  piezas lisas de Three (`CRISTAL`) con un `ShaderMaterial` propio (más denso en los bordes, en tres escalones, y un brillo),
+  colgadas de la malla del montón (se esconden con ella y su `raycast` cuenta como tocar la hucha). Al romperse, esquirlas de
+  cristal; sonidos de vidrio en `huchaSfx.js` (asienta, golpe, rompe).
+- **Indicadores nuevos** (`hucha.css`, `calendario.css`): cuelgan de un hilo dorado y se mecen (`translate`, que no pisa el
+  `transform` con que se colocan). Hucha: plaquita de madera oscura con filete de oro, la moneda que gira, la meta, el tubo con
+  cuatro marcas y el %; llena, en ámbar con destellos. Calendario: sello de lacre terracota con la huella de Libo (SVG de píxel) y
+  cinta verde «¡Hoy! +20» (lo de `premioDe`); marcado, en papel con «6/28» y quieto. Con movimiento reducido, quietos.
+- Pruebas: `v1208-hucha` y `v1209-calendario` a 360 y 390, 12 de 12; `huchaForma`, `hucha.rls` y `calendario.rls`, 22 de 22;
+  build bien. Capturas rehechas y vídeos `v1208-hucha-romper-*` y `v1209-marcar-la-visita-*` copiados (los de «sin miniatura»,
+  «la visita 28» y «miniatura y lectura» son de antes del cambio).
+- Pendiente de que Francisco lo vea. Siguen las dos migraciones, el commit y publicar.
+
+### 2026-12-05 · 1.209.0, sin carteles encima de la hucha y del calendario; cifras aprobadas (Claude, la otra cuenta; sin commit)
+
+- Retomado el traspaso. Francisco **aprobó las cifras de la 1.209** («apruebo las cifras»): calendario 20/25/30/35 al día,
+  80/100/120 en las visitas 7, 14 y 21, la 28 con la miniatura y 150 (luego 300); leyendo, +10 al día y +40 por libro, hasta 3
+  a la semana. No cambia ninguna cifra.
+- Lo único que no le gustó: **el «¡Hoy!» encima del calendario y el cartelito encima del cerdito afean la escena**. Quitados de la
+  vista (`hucha.css`, `.hcp-cartel:not(:focus-visible)`): el botón sigue en la página, de 1 px y sin recibir toques, solo para el
+  teclado y los lectores de pantalla (se ve al llegar a él con Tab); la hucha y el calendario se abren tocándolos en la escena,
+  como ya pasaba. Regla anotada en CLAUDE.md.
+- Pruebas: `v1208-hucha` y `v1209-calendario` a 360 y 390, 12 de 12 (comprueban que el cartelito existe y mide menos de 2 px);
+  build bien. Capturas `01-…` de las dos carpetas de evidencias, rehechas sin cartel; los vídeos de antes aún lo enseñan.
+- Siguen: las dos migraciones sin aplicar, commit y publicar cuando lo pida (ver «Pendiente»).
+
+### 2026-12-05 · 1.209.0, el calendario de visitas y «Bosque bajo la lluvia» (Claude; sin commit)
+
+- Francisco aprobó la 1.208 («Sí, sigue con la 1.209»).
+- Hecha la 1.209 (SPEC §209): el calendario de 28 visitas, sin racha, colgado por dentro de la puerta de tu piso
+  (`calendarioPuerta.js`, `CalendarioEscena.jsx`), con su cartelito y, de cerca, el sello de la pata de Libo y las monedas que
+  saltan; las semanas como hitos. La miniatura «Bosque bajo la lluvia» (`miniaturaBosque.js`, especial, 2 × 2) llega envuelta en
+  la visita 28 y Libo la anuncia (`origen: 'calendario'` en `pedidosAlmacen.js`). Leyendo, +10 al día y +40 por libro terminado
+  (hasta 3 a la semana), solos desde `MisionesSync.jsx`. Servidor: `20270121120000_calendario_visitas.sql` (sin aplicar).
+- Decidido aquí (decírselo): las cifras (propuestas, ver «Estado actual»); el premio se entrega al cerrar el calendario (si no,
+  el aviso de Libo se perdía con el calendario abierto); los cartelitos de la hucha y del calendario se apartan mientras Libo
+  anuncia algo. Una tabla nueva, `piso_ganados`, porque `piso_reclamos` solo admite claves `mision:`.
+- Pruebas: `calendario.rls` (10), `hucha.rls`, `edificio.rls`, `inventario.rls` y otras; unitarias de `edificio`, `pisoLab` y
+  `domain` (543); e2e `v1209-calendario` y `v1208-hucha` a 360 y 390, y `v1172`, `v1193`, `v1201` y `v1202` a 390: en verde. Lint
+  sin avisos nuevos (los errores de `src/vendor/pixelfx` ya estaban). Build limpio.
+- Sin commit (tampoco la 1.207 ni la 1.208).
+
+### 2026-12-05 · 1.208.0, la hucha de las obras (Claude; sin commit)
+
+- Francisco aprobó la entrega de la 1.207 («Sí, sigue con la hucha»).
+- Hecha la 1.208 (SPEC §208): el cerdito de cerámica encima de tu estantería; de cerca, se echan Libocoins (caen, suenan, se menea
+  y sube el oro por su ojo de buey) y, llena y con las miniaturas que pide, se rompe y la obra o la reforma queda hecha. En Obras,
+  lo de la hucha cuenta. Servidor: migración `20270120120000_hucha.sql` (sin aplicar).
+- Decidido aquí (decírselo): lo echado no se saca de la hucha; se rompe solo llena (lo que falta se echa antes, con su botón).
+- Pruebas: `hucha.rls` (9) y `huchaForma` (3); e2e `v1208-hucha` a 360 y 390 y `v1197-obras`, `v1201` y `v1204` a 390: en
+  verde. Build limpio.
+- Francisco vio esa primera versión (una hoja aparte con el cerdito en su propio lienzo) y pidió: «No querría que se viese en 3d
+  en la habitación, con sus mecanicas integradas en 3d como la caja y demás, y, que veas el progreso facilmente como un
+  milestone». Rehecha: sin hoja; un cartelito con la meta, un tubito y la cifra encima del cerdito; al tocarlo, la cámara se
+  acerca en la propia escena (`cerdoHucha.js`, API `hucha` de `interior3d.js`, `HuchaEscena.jsx`; fuera `HuchaPiso.jsx` y
+  `hucha3d.js`); tocar el cerdito echa 10; abajo, el camino de obras y reformas como hitos y los montones; llena, tres
+  golpecitos (o el botón) y se rompe en la escena, con las monedas rebotando en la estantería y el suelo. `onHecha` espera a
+  que se cierre (la escena se rehace con el cuarto nuevo).
+- Ojo en Windows: `huchaEscena.js` y `HuchaEscena.jsx` chocaban (mismo nombre sin mayúsculas: Vite importaba el que no era);
+  por eso la escena es `cerdoHucha.js`.
+- Pruebas de la versión nueva: e2e `v1208-hucha` (rehecha) a 360 y 390 y `v1197-obras`, `v1201`, `v1204` y `v1207` a 360 y
+  390; `huchaForma` y `hucha.rls`; build.
+- Francisco vio las evidencias nuevas y la aprobó («Sí, sigue con la 1.209»). Sin commit (la 1.207 tampoco): se publican juntas
+  cuando lo pida, con las migraciones aplicadas antes.
+
+### 2026-12-05 · 1.207.0, las ventanas y el café (Claude; sin commit)
+
+- Francisco, con capturas de su pareja: que los muebles altos (una escalera de macetas) no tapen las ventanas; en el café, «No se
+  ha podido guardar. Vuelve a intentarlo.» al servir; que la opción de las reformas no se ve (quiere una hucha 3D donde echar
+  monedas hasta la siguiente obra); un calendario de visitas con más formas de ganar Libocoins, dejando sitio a la suscripción, y
+  como premio final la miniatura de una película icónica. Eligió: «No dejar ponerlos», «Hucha en tu cuarto», «28 visitas, sin
+  racha» y «Bosque bajo la lluvia» (anotado en CLAUDE.md). Tres entregas: 1.207, 1.208 y 1.209.
+- Hecho la 1.207 (SPEC §207): `ventanaLibre.js` en la `guard` del piso (lo guardado se queda) y `sesionAlDia.js` en el café
+  (sesión caducada, renovada y repetida una vez; cortes de red dichos claro; el reintento tras un «ya servido» ya no se atasca).
+- La causa exacta del aviso de su pareja no está confirmada: el panel de Supabase pedía iniciar sesión y no se entró.
+- Pruebas: unitarias (`ventanaLibre`, `cafeSesion` y las de la habitación) y e2e `v1207-ventanas-y-cafe` a 360 y 390 y `v189-rincon` a 390
+  (ajustada: movía la estantería justo delante de la ventana, que ahora no se deja): en verde. Build limpio.
+- Sin commit: esperando que vea las evidencias.
 
 ### 2026-12-04 · 1.206.0, la casa, más casa (Claude; publicada, commit 86da284)
 

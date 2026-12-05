@@ -240,8 +240,9 @@ test('vídeo: Decorar, mover un esencial, volver a 3D y recargar', async ({ brow
   await page.waitForTimeout(800);
   await card(page, 'estanteria').getByRole('button', { name: 'Elegir' }).click();
   await page.waitForTimeout(700);
-  await arrastra(page, 3, 2.5, 0.5);
-  await expect.poll(() => mine(mock).items.find((i) => i.uid === 3).x, { timeout: 8000 }).toBe(2);
+  // 1.207 · Delante de la ventana (casillas 2 y 3) ya no se puede: a la esquina de al lado
+  await arrastra(page, 3, 0.5, 0.5);
+  await expect.poll(() => mine(mock).items.find((i) => i.uid === 3).x, { timeout: 8000 }).toBe(0);
   await page.waitForTimeout(800);
   await page.getByRole('button', { name: 'Volver al sillón' }).click();
   await ready3d(page);
@@ -249,6 +250,6 @@ test('vídeo: Decorar, mover un esencial, volver a 3D y recargar', async ({ brow
   await page.reload();
   await ready3d(page);
   await page.waitForTimeout(1500);
-  expect((await debug(page)).shelfAt).toMatchObject({ x: 2, y: 0 });
+  expect((await debug(page)).shelfAt).toMatchObject({ x: 0, y: 0 });
   await context.close();
 });

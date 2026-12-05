@@ -947,7 +947,23 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
   // 1.143: a quien pide comida, tras la bebida, la pieza (`comida`, la receta que le llevas): sus granos se suman a lo ganado
   const servir = async ({ receta, libro, ok, comida = null }) => {
     const c = clienteAtendido;
-    const r = c.influencer ? await entregarInfluencer(diaJuego, c.influencer.nivel, receta, libro?.clave ?? null, ok) : await entregarCliente(diaJuego, c.n, receta, libro?.clave ?? null, ok);
+    let r;
+    try {
+      r = c.influencer ? await entregarInfluencer(diaJuego, c.influencer.nivel, receta, libro?.clave ?? null, ok) : await entregarCliente(diaJuego, c.n, receta, libro?.clave ?? null, ok);
+    } catch (e) {
+      // 1.207: si un intento anterior sí llegó (la red se cortó a la vuelta), el servidor ya lo tiene: el día, al día
+      if (/cafe:servido/.test(String(e?.message ?? ''))) {
+        cargarDia(diaJuego).then(
+          (d) => {
+            if (d?.dia) setDia(d.dia);
+            if (d?.libros) setLibrosCafe(d.libros);
+            if (d?.cafe) setLocal(d.cafe);
+          },
+          () => {},
+        );
+      }
+      throw e;
+    }
     let dado = r.dado;
     if (comida && !c.influencer) {
       try {

@@ -1,6 +1,7 @@
 // 1.171 · Las misiones del día por toda la app (misionesDia.js): con sesión y la comunidad activada, cuenta en el servidor las
 // que avisa cada sitio, una vez por sesión, y reparte lo que vuelve. La de leer la mira aquí: en cuanto tu registro tiene una
 // lectura de hoy apuntada por ti (las de muestra de una biblioteca nueva no cuentan). Sin la migración, no hace nada.
+// 1.209 · Y cobra lo que se gana leyendo: 10 Libocoins el primer día que lees y 40 por libro terminado (hasta 3 por semana).
 import { useEffect } from 'react';
 import { useLibrary } from '../../state/useLibrary';
 import { useCommunity } from '../social/hooks/useCommunity';
@@ -10,10 +11,22 @@ import { conectarMisiones, cumplirMision, publicarMision } from './misionesDia';
 import { miniaturaAlDia } from './miniatura';
 import { llegaPieza } from './paquetesMiniatura';
 import { cachedMyPiso, rememberMyPiso } from './myPisoCache';
-import { contarDiaria } from './service';
+import { cobrarLectura, cobrarLibro, contarDiaria } from './service';
+import { isInWeek, weekKey } from '../../domain/dates';
 
 const contadas = new Set();
 let sinMigracion = false;
+// 1.209 · Lo que se gana leyendo (piso_cobrar_lectura / piso_cobrar_libro): una vez por sesión cada cosa; sin la migración, nada
+const cobradas = new Set();
+let sinLeyendo = false;
+function cobrar(clave, pedir) {
+  if (sinLeyendo || cobradas.has(clave)) return;
+  cobradas.add(clave);
+  // El saldo nuevo lo publica el servicio y Libo celebra lo ganado (saldo.js)
+  pedir().catch((e) => {
+    if (e?.code === 'unavailable') sinLeyendo = true;
+  });
+}
 
 export function MisionesSync() {
   const { state } = useLibrary();
@@ -54,5 +67,19 @@ export function MisionesSync() {
   useEffect(() => {
     if (leyoHoy) cumplirMision('leer');
   }, [leyoHoy, hoy]);
+  // 1.209 · Leer da Libocoins: el primer día que apuntas lectura, y cada libro que terminas esta semana (hasta 3, lo cuenta el servidor)
+  useEffect(() => {
+    if (leyoHoy) cobrar(uid + ':leer:' + hoy, () => cobrarLectura(hoy));
+  }, [leyoHoy, hoy, uid]);
+  const semana = weekKey();
+  const terminados = activo
+    ? state.books
+        .filter((b) => b.status === 'read' && isInWeek(b.finishedAt, semana) && /^[A-Za-z0-9_-]{1,64}$/.test(String(b.id)))
+        .map((b) => b.id)
+        .join(',')
+    : '';
+  useEffect(() => {
+    for (const id of terminados ? terminados.split(',') : []) cobrar(uid + ':libro:' + id, () => cobrarLibro(id, semana));
+  }, [terminados, semana, uid]);
   return null;
 }

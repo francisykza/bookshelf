@@ -653,6 +653,13 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
       setDado(res);
       setPaso('gracias');
     } catch (e) {
+      // 1.207: ya estaba servido (el intento anterior llegó aunque se cortara la red): nada que repetir
+      if (/cafe:servido/.test(String(e?.message ?? ''))) {
+        escena?.llevar(null);
+        setError('');
+        setPaso('ya-servido');
+        return;
+      }
       setError(errorCafe(e));
       setPaso('libro');
     }
@@ -942,6 +949,14 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
   } else if (paso === 'sirviendo' && (hayLibreria || hayVitrina)) {
     texto = '«¡Qué buena pinta!»';
     botones = null;
+  } else if (paso === 'ya-servido') {
+    texto = '«¡Ya me lo habías traído! Gracias.»';
+    extra = <p className="cf3-fichas__vacia">Se guardó a la primera, aunque la conexión tardara en responder.</p>;
+    botones = (
+      <button key="seguir" type="button" className="cf3-btn cf3-btn--verde" onClick={onCerrar}>
+        Seguir
+      </button>
+    );
   } else if (paso === 'libro' && entrega) {
     // No se pudo servir (sin red, p. ej.): se vuelve a intentar con lo mismo
     texto = '«¡Qué buena pinta!»';
@@ -1075,7 +1090,7 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
 
   const def = gesto ? GESTOS[gesto] : null;
   // 1.132: el reloj de arena, a la vista desde la barra hasta que le sirves (en la librería, el camino y al servir también)
-  const verArena = Boolean(inf && arena) && paso !== 'pide' && paso !== 'gracias';
+  const verArena = Boolean(inf && arena) && paso !== 'pide' && paso !== 'gracias' && paso !== 'ya-servido';
   const tema = raro ? rgb(raro.tema) : inf ? rgb(inf.tema) : null;
   return (
     <>

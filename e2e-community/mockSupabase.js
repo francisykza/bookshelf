@@ -9,6 +9,7 @@ import { PREMIUM, SOBRES, isDeHabitacionEspecial, isPremium } from '../src/featu
 import { starterRoom } from '../src/features/edificio/demo.js';
 import { PRENDAS, ROPA_TIENDA } from '../src/features/edificio/actor.js';
 import { missionsOf } from '../src/features/edificio/dailyMissions.js';
+import { CASILLAS, LEYENDO, premioDe } from '../src/features/edificio/calendario.js';
 import { CAMBIO, MINIATURAS, PIEZAS_MINIATURA, esEspecialSerie, idMiniatura, montandoDe, plumasDe } from '../src/features/edificio/miniatura.js';
 import { CAJA, CASINO, LATA, valor } from '../src/features/edificio/hotel/veintiuna.js';
 import { RULETA, RULETA_REPETIDO, lunesDe } from '../src/features/edificio/hotel/ruleta.js';
@@ -1045,11 +1046,103 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       const reclamadas = (db.piso_reclamos ?? []).filter((k) => k.startsWith(`${uid}:`)).map((k) => `mision:${k.split(':').slice(1).join(':')}`).sort();
       return { inicio_elegido: c.inicio_elegido ?? true, tickets: c.tickets ?? 0, sin_raro: c.sin_raro ?? 0, acabados: db.piso_acabados?.[uid] ?? {}, reclamadas, copias: db.piso_inventario?.[uid] ?? {} };
     };
+    // 1.209 · El calendario de visitas y lo que se gana leyendo (20270121120000_calendario_visitas.sql), como la migración; solo si la
+    // prueba lo pide con db.calendario (si no, como sin la migración). db.llamadasCalendario apunta lo que se pide
+    const CAL_RPC = ['rpc/piso_calendario', 'rpc/piso_calendario_marcar', 'rpc/piso_ganado_leyendo', 'rpc/piso_cobrar_lectura', 'rpc/piso_cobrar_libro'];
+    if (CAL_RPC.includes(table)) {
+      if (!db.calendario) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
+      const falla = (message) => route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message }) });
+      const cu = ((db.piso_cuentas ??= {})[userId] ??= { tickets: 0 });
+      const cal = (db.calendario[userId] ??= { visitas: 0, dia: null });
+      const ganados = (db.ganados ??= {});
+      const body = req.postDataJSON() ?? {};
+      (db.llamadasCalendario ??= []).push(table.slice(4));
+      const estadoCal = (dia) => ({
+        visitas: cal.visitas,
+        marcadas: cal.visitas === 0 ? 0 : ((cal.visitas - 1) % CASILLAS) + 1,
+        vuelta: cal.visitas === 0 ? 1 : Math.floor((cal.visitas - 1) / CASILLAS) + 1,
+        ultimo: cal.dia,
+        puede: !cal.dia || (dia ?? cal.hoy ?? '9999') > cal.dia,
+        tickets: cu.tickets ?? 0,
+      });
+      if (table === 'rpc/piso_calendario') return json(estadoCal(body.dia));
+      if (table === 'rpc/piso_calendario_marcar') {
+        if (cal.dia && body.dia <= cal.dia) return falla('Hoy ya has marcado tu visita.');
+        cal.visitas += 1;
+        cal.dia = body.dia;
+        const n = ((cal.visitas - 1) % CASILLAS) + 1;
+        const vuelta = Math.floor((cal.visitas - 1) / CASILLAS) + 1;
+        const pr = premioDe(n, vuelta);
+        cu.tickets = (cu.tickets ?? 0) + pr.tickets;
+        let mueble = pr.mueble;
+        if (mueble) {
+          const inv = ((db.piso_inventario ??= {})[userId] ??= {});
+          if (inv[mueble] > 0) mueble = null;
+          else inv[mueble] = 1;
+        }
+        return json({ ...estadoCal(body.dia), casilla: n, premio: { tickets: pr.tickets, mueble }, inventario: inventarioDe(userId) });
+      }
+      const mios = (ganados[userId] ??= []);
+      if (table === 'rpc/piso_ganado_leyendo') return json({ leer_hoy: mios.some((g) => g.clave === `leer:${body.dia}`), libros_semana: mios.filter((g) => g.semana === body.semana).length, tickets: cu.tickets ?? 0 });
+      let gana = 0;
+      if (table === 'rpc/piso_cobrar_lectura' && !mios.some((g) => g.clave === `leer:${body.dia}`)) {
+        mios.push({ clave: `leer:${body.dia}` });
+        gana = LEYENDO.dia;
+      }
+      if (table === 'rpc/piso_cobrar_libro' && mios.filter((g) => g.semana === body.semana).length < LEYENDO.librosSemana && !mios.some((g) => g.clave === `libro:${body.libro}`)) {
+        mios.push({ clave: `libro:${body.libro}`, semana: body.semana });
+        gana = LEYENDO.libro;
+      }
+      cu.tickets = (cu.tickets ?? 0) + gana;
+      return json({ ganados: gana, inventario: inventarioDe(userId) });
+    }
     // 1.70 (SPEC §70): armario y misiones del día, como la migración (solo si la prueba lo pide con db.diarias)
     // 1.195: también elegir miniatura y cambiar Libocoins por Plumas (20270110120000_miniaturas_elegir.sql)
-    // 1.197 · Las obras de tu piso (20270112120000_obras.sql): la siguiente, con su logro y sus Libocoins; el piso pasa a su lado
-    if (table === 'rpc/piso_obra') {
+    // 1.208 · La hucha de las obras (20270120120000_hucha.sql): se echa de tu saldo hasta el precio de la siguiente obra o reforma;
+    // al romperla, vuelve a tu saldo y se hace con la de siempre (aquí, las dos de abajo). Si falla, la hucha queda como estaba
+    const metaHucha = (c) => {
+      const o = c.obras ?? 0;
+      const r = c.reformas ?? 0;
+      const ref = REFORMAS.find((x) => x.n === r + 1);
+      if (ref && o >= ref.obras) return { tipo: 'reforma', n: ref.n, precio: ref.precio, acabadas: ref.acabadas };
+      const ob = OBRAS.find((x) => x.n === o + 1);
+      if (ob && r >= (REFORMAS_DE_OBRA[ob.n] ?? 0)) return { tipo: 'obra', n: ob.n, precio: ob.precio, acabadas: ob.acabadas };
+      return null;
+    };
+    const estadoHucha = (c) => ({ hucha: c.hucha ?? 0, tickets: c.tickets ?? 0, meta: metaHucha(c) });
+    let romper = null;
+    if (['rpc/piso_hucha', 'rpc/piso_hucha_echar', 'rpc/piso_hucha_romper'].includes(table)) {
+      if (db.sinHucha) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
       const falla = (message) => route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message }) });
+      const c = ((db.piso_cuentas ??= {})[userId] ??= { tickets: 0 });
+      c.hucha ??= 0;
+      (db.llamadasHucha ??= []).push(table.slice(4));
+      if (table === 'rpc/piso_hucha') return json(estadoHucha(c));
+      const meta = metaHucha(c);
+      if (!meta) return falla('Tu casa ya tiene todas las obras y reformas.');
+      if (table === 'rpc/piso_hucha_echar') {
+        const cuantos = req.postDataJSON()?.cuantos;
+        if (!Number.isInteger(cuantos) || cuantos < 1 || cuantos > 1000) return falla('Eso no se puede echar en la hucha.');
+        const van = Math.min(cuantos, c.tickets ?? 0, meta.precio - c.hucha);
+        if (van <= 0) return falla(c.hucha >= meta.precio ? 'La hucha ya está llena.' : 'No tienes Libocoins suficientes.');
+        c.tickets -= van;
+        c.hucha += van;
+        return json({ ...estadoHucha(c), echados: van });
+      }
+      if (c.hucha + (c.tickets ?? 0) < meta.precio) return falla(`Aún no llega: faltan ${meta.precio - c.hucha - (c.tickets ?? 0)} Libocoins.`);
+      const antes = { tickets: c.tickets ?? 0, hucha: c.hucha };
+      c.tickets = antes.tickets + antes.hucha;
+      c.hucha = 0;
+      romper = { tipo: meta.tipo, deshacer: () => Object.assign(c, antes), cuenta: c };
+    }
+    const fallaObra = (message) => {
+      romper?.deshacer();
+      return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message }) });
+    };
+    const conHucha = (data) => (romper ? { ...data, tipo: romper.tipo, hucha: estadoHucha(romper.cuenta) } : data);
+    // 1.197 · Las obras de tu piso (20270112120000_obras.sql): la siguiente, con su logro y sus Libocoins; el piso pasa a su lado
+    if (table === 'rpc/piso_obra' || romper?.tipo === 'obra') {
+      const falla = fallaObra;
       const cuenta = (db.piso_cuentas ??= {})[userId] ?? (db.piso_cuentas[userId] = { tickets: 0 });
       const obra = OBRAS.find((o) => o.n === (cuenta.obras ?? 0) + 1);
       if (!obra) return falla('Tu piso ya tiene todas las obras.');
@@ -1073,11 +1166,11 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
           premio = obra.premio;
         }
       }
-      return json({ obras: obra.n, layout: suyo?.layout ?? null, inventario: inventarioDe(userId), premio });
+      return json(conHucha({ obras: obra.n, layout: suyo?.layout ?? null, inventario: inventarioDe(userId), premio }));
     }
     // 1.204 · La casa crece (20270117120000_casa_crece.sql): la reforma siguiente, como la del servidor
-    if (table === 'rpc/piso_reforma') {
-      const falla = (message) => route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message }) });
+    if (table === 'rpc/piso_reforma' || romper?.tipo === 'reforma') {
+      const falla = fallaObra;
       const cuenta = (db.piso_cuentas ??= {})[userId] ?? (db.piso_cuentas[userId] = { tickets: 0 });
       const reforma = REFORMAS.find((r) => r.n === (cuenta.reformas ?? 0) + 1);
       if (!reforma) return falla('Tu casa ya tiene todas las reformas.');
@@ -1096,7 +1189,7 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       cuenta.tickets -= reforma.precio;
       cuenta.reformas = reforma.n;
       suyo.layout = { ...suyo.layout, items, salas: { ...(suyo.layout.salas ?? {}), [reforma.sala]: [] } };
-      return json({ reformas: reforma.n, sala: reforma.sala, layout: suyo.layout, quitados: antes.length - items.length, inventario: inventarioDe(userId) });
+      return json(conHucha({ reformas: reforma.n, sala: reforma.sala, layout: suyo.layout, quitados: antes.length - items.length, inventario: inventarioDe(userId) }));
     }
     if (['rpc/piso_mi_armario', 'rpc/piso_mision_diaria', 'rpc/piso_miniatura_elegir', 'rpc/piso_plumas_cambiar'].includes(table)) {
       if (!db.diarias) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function in the schema cache' }) });

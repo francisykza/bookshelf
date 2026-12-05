@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.206.0 · 2026-12-04 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.209.0 · 2026-12-05 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -10812,3 +10812,173 @@ que se llenan solas».
 - Pruebas: `galeriaMuseo.test.js`, `salas.test.js`, `casa-crece.rls.test.js` (los sitios en el servidor), `reforma.rls.test.js` y
   `almacen.rls.test.js` (ya no usan el sofá de retirado); e2e `v1206-museo-y-accesos.spec.js` (360 y 390), con `v1205-casa-retoques`
   (Libo va a su peana), `v1204-casa-crece`, `v1196-sillon` y `tablon`. Evidencias en `qa-report/v1206-museo-y-accesos/`.
+
+## 207. Las ventanas, a la vista, y el café que no se queda colgado (1.207.0)
+
+Francisco, 5-12-2026, con dos capturas de su pareja: «Me dice mi compañera que si podemos hacer que los muebles como esos de las
+plantas no tapen las ventanas» (una escalera de macetas delante de la ventana del cuarto) y, en el café, el aviso «No se ha
+podido guardar. Vuelve a intentarlo.» al servir. Para las ventanas eligió «No dejar ponerlos». Es la primera de tres entregas del
+mismo encargo (1.208, la hucha de las obras; 1.209, el calendario de visitas con su miniatura).
+
+- **Lo alto no va delante de una ventana** (`src/features/edificio/ventanaLibre.js`): en Decorar, un mueble de suelo más alto que
+  el alféizar (el cristal empieza a 1,42 del suelo, `pixelWindow`) no se puede poner en la fila pegada a la pared de una ventana
+  (fondo o izquierda) en las dos casillas que ocupa, ni siquiera solapando una; tampoco se puede colgar una ventana detrás de algo
+  alto. Lo alto de cada mueble sale de su propio dibujo (`altoDe`: la caja más alta de `shapeOf`, guardada). Al llevarlo ahí se
+  ve en rojo y, al soltar, «Ahí taparía la ventana: lo alto, mejor en una pared sin ventana o un poco más adelante» y vuelve a su
+  sitio. Al lado de la ventana, una fila más adelante o en otra pared, sí; lo bajo (mesa baja, cómoda, escritorio…), también.
+  Es una regla de la `guard` del piso (`GUARDIA.check` en `esenciales.js`, reason `ventana`), no de `validateRoom`: **lo que
+  ya estaba delante de una ventana se queda** hasta que lo muevas y ningún piso deja de cargar; el servidor no cambia.
+  Quedan fuera, entre otros: la escalera de macetas, las plantas grandes, el limonero, la estantería, las lámparas de pie, el
+  perchero, los sillones de respaldo alto y las miniaturas especiales de suelo.
+- **El café, a prueba de móvil dormido** (`src/services/sesionAlDia.js`): con la app en segundo plano, el temporizador que renueva
+  la sesión se duerme y la primera llamada al volver llega con la sesión caducada (`PGRST301`, «JWT expired»). Todas las llamadas
+  del café (`cafeService.js`) pasan ahora por `conSesionAlDia`: si el servidor dice que la sesión ha caducado (no llegó a hacer
+  nada), se renueva y se repite una vez, sin que se vea. Cualquier otro error no se repite solo (podría cobrarse dos veces).
+- **Lo que falla, dicho claro** (`errorCafe`): un corte de red (Chrome «Failed to fetch», Safari «Load failed», Firefox
+  «NetworkError») dice «Se ha cortado la conexión. Cuando vuelva la red, inténtalo otra vez: no se pierde nada.»; la sesión que no
+  se puede renovar, «Tu sesión ha caducado. Sal del café y vuelve a entrar: no se pierde nada.». El «No se ha podido guardar»
+  queda solo para lo que de verdad no se sabe.
+- **«Volver a intentarlo» no se atasca**: si el primer intento sí llegó al servidor y lo que se perdió fue la respuesta, al
+  repetir el servidor dice `cafe:servido`. Antes, eso dejaba el cuadro atascado con «A este cliente ya lo has atendido hoy» en
+  los dos botones; ahora el cliente dice «¡Ya me lo habías traído! Gracias.» con «Seguir», y el día se vuelve a cargar (granos y
+  quién queda, al día).
+- No se ha podido leer el registro del servidor de esa tarde (el panel de Supabase pedía iniciar sesión): la causa exacta del
+  aviso de su pareja no está confirmada. Lo arreglado cubre las dos causas probables sin cambiar el servidor.
+- Pruebas: `ventanaLibre.test.js` y `cafeSesion.test.js` (unitarias), con `zonaLibro`, `room`, `salas`, `retirados`,
+  `galeriaMuseo` y `cafeClientes`; e2e `v1207-ventanas-y-cafe.spec.js` (las ventanas a 360 y 390; el café a 390, con la sesión
+  caducada, un corte de red provocado y el reintento) y `v189-rincon` (ajustada: llevaba la estantería justo delante de la ventana;
+  ahora, a la esquina de al lado). Evidencias en `qa-report/v1207-ventanas-y-cafe/`.
+
+## 208. La hucha de las obras (1.208.0)
+
+Francisco, 5-12-2026: «no veo la opción de las reformas, estaría bien tener como una hucha y que tu metas las monedas y tenga una
+animación divertida 3D de la hucha progresando hasta el siguiente objetivo»; eligió «Hucha en tu cuarto». Segunda de las tres
+entregas del encargo (§207).
+
+Al ver la primera versión (una hoja aparte con el cerdito en su propio lienzo), pidió: «No querría que se viese en 3d en la
+habitación, con sus mecanicas integradas en 3d como la caja y demás, y, que veas el progreso facilmente como un milestone». Así
+que **todo pasa en la escena de tu cuarto**, como la caja de las miniaturas, sin hoja aparte, y el progreso se ve como hitos.
+
+- **El cerdito, en tu estantería** (`huchaForma.js`): un cerdito de cerámica vidriada esculpido (`esculpir.js`, como las
+  miniaturas), crema con una greca y flores de azul cobalto, hocico rosa, patas con pezuñas azules, ranura ribeteada de latón y, en
+  cada costado, **un ojo de buey de cristal por el que se ve subir el montón de Libocoins** (doce pasos de llenado, cada uno
+  esculpido una sola vez). En tu cuarto (`interior3d.js`, `llenarHucha`) va encima de la estantería, a lo largo de ella y con un
+  ojo de buey hacia el cuarto, en la casilla de arriba más cerca del centro que no tenga nada encima, un 25 % más grande que de
+  verdad para que se vea desde el sillón. Solo en tu piso (no en las visitas) y solo si el servidor tiene la hucha.
+- **El cartelito, en tu cuarto** (`HuchaEscena.jsx`): encima del cerdito, siempre a la vista desde el sillón, a qué obra o
+  reforma va (`10 × 10`, `Terracita`…), un tubito y la cifra (`0/1200`); llena, en ámbar y latiendo («¡Llena!»). Tocarlo (o
+  tocar el cerdito) acerca la cámara.
+- **De cerca, en la escena** (`cerdoHucha.js`, desde `interior3d.js`: `hucha.acercar/alejar/tocar/echar/golpe/romper`): la
+  cámara vuela hasta el cerdito encima de la estantería (lo que estorba se aparta, como con la caja). Arriba, la banda «Tu hucha ·
+  N dentro» con la meta y la ×; debajo, lo que hacer («Toca la hucha para echar 10 Libocoins»). **Tocar el cerdito echa 10.**
+  Abajo, **el camino de obras y reformas como hitos** (10 × 10, Terracita, Galería, 11 × 11, 12 × 12): los hechos con ✓, el de
+  ahora llenándose de ámbar con su porcentaje; luego la meta, el tubo («X de precio Libocoins», «Faltan N»), lo que pide (las
+  miniaturas acabadas) y los montones **+10, +50, +100, +1000** y **lo que falta** (hasta 1.000 de una vez). Al echar, caen de una
+  a seis monedas girando hasta la ranura, entran con su tintineo, el cerdito da un saltito y se menea y por el ojo de buey sube
+  el oro. Se sale con la ×, Escape o Atrás, y la cámara vuelve al sillón.
+- **Llena, se rompe a golpecitos**: con la hucha llena y las miniaturas que pide, «¡Llena! Dale tres golpecitos para romperla»;
+  cada toque la hace temblar y sonar («¡Otro golpecito!», «¡Uno más!») y al tercero («¡Crac!»), o con «Romper la hucha», salta en
+  tejitas de cerámica (vidriado por fuera, barro por dentro) y una lluvia de monedas que rebota en la estantería y cae al suelo de
+  tu cuarto; llega una hucha nueva, vacía, para la siguiente, y la obra o la reforma queda hecha («¡Obra hecha!», el hito con ✓).
+  Después, «Seguir» o «Decorar lo nuevo» (o la sala nueva); la escena se rehace con el cuarto nuevo al salir. **Lo echado no se
+  saca**: se queda dentro hasta romperla (lo dice la nota). Sin las miniaturas, llena, solo dice lo que pide.
+- **Sonidos propios** (`huchaSfx.js`, por `uiSfxBus`): las monedas al salir de la mano, cada moneda al entrar (dos parciales
+  metálicos, un poco distinta cada una), la cerámica que se asienta, cada golpecito, el temblor, la rotura, la lluvia de monedas y la hucha nueva.
+  Con movimiento reducido, todo pasa sin animación.
+- **En Obras** (`ObrasPiso.jsx`): lo de la hucha cuenta para el presupuesto («Tienes N y M en tu hucha») y, con hucha, la obra se
+  paga rompiéndola (primero lo de dentro y lo que falte, de tu saldo). La escalera y sus cuentas, ya solo en `edificio/obras.js`.
+- **Servidor** (migración `20270120120000_hucha.sql`, la aplica Francisco): `piso_cuentas.hucha` (0 a 100.000), `piso_hucha()`,
+  `piso_hucha_echar(cuantos)` (de 1 a 1.000; nunca más que tu saldo ni que el precio de la meta) y `piso_hucha_romper()` (con la
+  hucha y tu saldo llegando al precio, devuelve lo de dentro a tu saldo y llama a `piso_obra()` o `piso_reforma()` de siempre, con
+  sus reglas; si algo falla, no se hace nada y la hucha sigue igual). La meta la decide `piso_hucha_meta`, la misma escalera que la
+  app. **Sin la migración, la hucha no sale** y Obras sigue como antes.
+- Pruebas: `hucha.rls.test.js` (PGlite, 9) y `huchaForma.test.js` (3); e2e `v1208-hucha.spec.js` a 360 y 390 (el cartelito,
+  acercarse, tocar el cerdito, los montones, llenar, tres golpecitos, los hitos y el cartelito nuevo; sin la miniatura no se rompe; Obras con la hucha; sin la migración, no sale) y `v1197-obras`, `v1201` y
+  `v1204` a 360 y 390, en verde. Evidencias en `qa-report/v1208-hucha/`.
+
+## 209. El calendario de visitas, «Bosque bajo la lluvia» y más Libocoins leyendo (1.209.0)
+
+**Revisión de Francisco (5-12-2026)**: «apruebo las cifras» (las de abajo quedan tal cual) y «lo único que no me gusta es que se vea
+el indicador de hoy encima en el calendario afeando la escena, y el cerdito hucha igual». Sin cartelitos a la vista encima del
+calendario ni de la hucha (1.208): el botón queda solo para el teclado y los lectores de pantalla (`.hcp-cartel:not(:focus-visible)`
+en `hucha.css`, 1 px y sin toques); los dos se abren tocándolos en la escena.
+
+**Después, el mismo día**: «quiero que tengan indicadores atractivos encima cada uno y la hucha en lugar de ser así podría ser de
+cristal, para que se vean las monedas llenarlo». Lo anterior queda sustituido: **los indicadores vuelven, rehechos**, colgados de un
+hilo dorado y meciéndose: la hucha, una plaquita de madera oscura con filete de oro, la moneda que gira, la meta, su tubo con cuatro
+marcas y el %, en ámbar con destellos al llenarse; el calendario, un sello de lacre terracota con la huella de Libo y una cinta verde
+«¡Hoy! +20» (el premio de la casilla de hoy), en papel con «N/28» ya marcado. **La hucha (§208) pasa a ser de cristal**: un cerdito
+de vidrio soplado con ranura, naricilla y zapatitos de latón, ojos de azabache y una cinta roja; dentro, el montón de Libocoins sube
+con lo echado (doce pasos) y se ve entero; al romperse salta en esquirlas, con sonidos de vidrio. Con movimiento reducido, quietos.
+
+**Al verlo, el mismo día**: «Si me gusta todo, lo único que cambiaría es que las monedas dentro de la hucha se ven muy raras, no
+naturales, y el menú de la hucha no me gusta estéticamente, el del calendario creo que podría parecerse más al de un login diario de
+un gacha para que sea más adictivo». Tres cambios:
+- **Las monedas de dentro, sueltas** (`huchaForma.js` `MONEDAS` y `cuantasMonedas`; `cerdoHucha.js`): en vez de un montón macizo
+  con rayas, 529 monedas una a una (un `InstancedMesh`), en capas sueltas de abajo arriba con un azar con semilla (la de todo el
+  mundo, igual y en su sitio), cada una inclinada y girada (más en los bordes, que se apoyan en el cristal) y con su tono; se ven
+  tantas como lo echado y, al echar, van apareciendo poco a poco.
+- **La hoja de cerca de la hucha, a juego con su indicador** (`hucha.css`, `HuchaEscena.jsx`): la banda, lo que hacer y la hoja
+  de abajo, de madera oscura con vetas y filete de oro (no cambian con el tema); el camino de obras y reformas como medallones de
+  esquinas de píxel sobre un camino que se dora hasta el de ahora (el de ahora, más grande, llenándose de oro y brillando); la meta
+  en una placa hundida; el tubo de cristal con sus marcas y **la moneda montada en la punta del oro**, y el % junto a lo que falta;
+  lo que tienes en una chapita, y **los montones como botones de oro con su pila de monedas**, más alta cuanto más echan.
+- **El calendario de cerca, como el login diario de un juego** (`CalendarioEscena.jsx`, `calendario.css`): **la fila de premios
+  de la semana que toca** (siete tarjetas: las cobradas, atenuadas con la huella de Libo sellada encima y la recién cobrada
+  sellándose; la de hoy, de oro y botando con «¡Hoy!»; la séptima, un cofre de píxel; sin nada que cobrar hoy, la siguiente dice
+  «Próxima» y parpadea), lo de hoy o cuánto falta y «Sin racha…», **el botón grande de oro «¡Recoger!»** («Marcar la visita N ·
+  +20», con un halo que late y un brillo que lo cruza; no cambia de tamaño, para que se pulse a la primera), **el gran premio de la
+  vuelta** (el paraguas en su marco con destellos, «Gran premio · visita 28», «Bosque bajo la lluvia» o, en las vueltas siguientes,
+  sus 300 Libocoins, «M/28» y las cuatro semanas como una barra de cuatro tramos) y «Más Libocoins, leyendo», sobre la misma madera.
+
+Francisco, 5-12-2026: «Había pensado en introducir un login y metodos para conseguir monedas porque actualmente son muy pocas las
+maneras de conseguir monedas y que deje cancha para conseguir más con la suscripción futura» y «Que la recompensa final del login
+sea una miniatura de una pelicula iconica». Eligió «28 visitas, sin racha» y «Bosque bajo la lluvia». Tercera y última entrega del
+encargo (§207, §208).
+
+- **El calendario, colgado por dentro de tu puerta** (`calendarioPuerta.js`, desde `interior3d.js`, API `calendario`): una hoja
+  de papel con anillas sobre un cartón, en la puerta del piso (la de la pared del fondo o la de la izquierda), con «Tus visitas»,
+  «Vuelta N» y 28 casillas en 4 filas de 7. Las marcadas llevan **el sello de la pata de Libo** en rojo; las casillas 7, 14 y 21,
+  una moneda; la 28 de la primera vuelta, un paraguas rojo bajo la lluvia (la miniatura); la de hoy, en ámbar y con su marco
+  latiendo. Solo en tu piso (no en las visitas) y solo si el servidor tiene el calendario.
+- **El cartelito** (`CalendarioEscena.jsx`): encima del calendario, como el de la hucha: «¡Hoy!» o «Visitas», un tubito y
+  «M/28». Tocarlo (o tocar el calendario) acerca la cámara. Se aparta mientras Libo anuncia algo.
+- **De cerca, en la escena** (como la hucha y la caja, sin hoja aparte): la banda «Tus visitas · M de 28», lo que hacer («Toca la
+  casilla de hoy para marcarla») y **tocar la casilla de hoy la marca**: baja el sello, estampa la pata con su golpe y saltan
+  monedas que rebotan en el suelo; «¡+20 Libocoins!». Debajo, **las semanas como hitos** (7 · +80, 14 · +100, 21 · +120, 28 ·
+  Miniatura), lo de hoy o cuánto falta para el siguiente, **«Sin racha: saltarte un día no quita nada»**, el botón «Marcar la
+  visita N» (lo mismo que tocar la casilla) y **«Más Libocoins, leyendo»** con lo que se gana leyendo y lo que ya llevas (ver
+  abajo). Se sale con la ×, Escape o Atrás.
+- **Sin racha**: cada día que entras puedes marcar una casilla; no tienen que ser seguidos y saltarte uno no quita nada. Una
+  vuelta son 28 visitas; llena, empieza otra.
+- **Lo que da cada casilla** (cifras propuestas, **pendientes de su visto bueno**; `premioDe` en `edificio/calendario.js`, las
+  mismas que `piso_calendario_premio`): las casillas normales, **20 / 25 / 30 / 35** Libocoins según la semana; las de cada
+  semana, **80 / 100 / 120**; la 28 de la primera vuelta, **150 y la miniatura**; en las vueltas siguientes, **300**. Una vuelta
+  da 1.110 Libocoins (la primera, más la miniatura) y 1.260 las siguientes, unos 40 al día de media.
+- **«Bosque bajo la lluvia»** (`miniaturaBosque.js`, `bosque-miniatura`, 2 × 2, de suelo, «especial»): una parada de autobús en
+  el bosque, de noche y con lluvia, sobre una peana de nogal con canto de latón. Un camino de tierra mojada con charcos, cedros y
+  helechos, el poste con su señal redonda sin letras y un farol encendido, y **un gran espíritu de musgo de diseño propio**
+  (esculpido, con ojos ámbar que brillan, cuernos de ramitas y setas en el hombro) esperando bajo un paraguas de papel rojo; la
+  lluvia, quieta. Del ambiente de la película, solo el género y la atmósfera: nunca sus personajes, su logotipo ni sus escenas.
+  **Solo se gana en la visita 28** de la primera vuelta: no se compra, no sale en sobres, no se monta con Plumas ni se regala.
+  **Llega envuelta junto a la puerta**, como el premio de una obra: al cerrar el calendario, la caja aparece (`llegaPedido` con
+  `origen: 'calendario'`) y **Libo la anuncia** con la tarjeta de las únicas («¡Tu visita 28 trae premio!», de «tu calendario
+  de visitas»); la caja dice «El premio de tus 28 visitas» y se abre como las demás.
+- **Más Libocoins, leyendo** (`MisionesSync.jsx`, solo, sin tocar nada): **+10 el día que apuntas una lectura** (una vez al día)
+  y **+40 por cada libro que terminas, hasta 3 a la semana** (de lunes a domingo). Libo lo celebra como cualquier ganancia. Son
+  lectura, así que no son una excepción a «los Libocoins solo se ganan leyendo»; **el calendario sí lo es** (la quinta, aprobada
+  al elegir «28 visitas, sin racha»). Hasta 190 a la semana leyendo, más el calendario: el hueco para que la suscripción futura
+  acelere sin vender lo que no se puede ganar. **Ojo**: terminar un libro se marca a mano; el tope semanal limita lo que se puede
+  sacar marcándolos de golpe (120 a la semana).
+- **Servidor** (migración `20270121120000_calendario_visitas.sql`, la aplica Francisco): `piso_cuentas.visitas` y `visita_dia`;
+  `piso_calendario(dia)` y `piso_calendario_marcar(dia)` (el día, hoy ± 1 y posterior al último marcado: una casilla por día, sin
+  marcar dos veces ni días atrás; da los Libocoins y, una sola vez, la miniatura); la tabla `piso_ganados` (con RLS y sin
+  permisos directos) y `piso_ganado_leyendo`, `piso_cobrar_lectura(dia)` (+10, una vez por día) y `piso_cobrar_libro(libro,
+  semana)` (+40, una vez por libro, hasta 3 por semana; la semana, un lunes de hace 8 días como mucho). La fila de
+  `bosque-miniatura` en `piso_catalogo`. Solo para `authenticated`. **Sin la migración, el calendario no sale** y no se cobra nada
+  leyendo.
+- Pruebas: `calendario.rls.test.js` (PGlite, 10); e2e `v1209-calendario.spec.js` a 360 y 390 (marcar la casilla de hoy, el sello
+  y las monedas; la visita 28 con la caja y el aviso de Libo; la miniatura colocada en tu cuarto y los Libocoins de leer, 100 →
+  150; sin la migración, no sale), y `v1208-hucha` a 360 y 390 y `v1172`, `v1193`, `v1201` y `v1202` a 390, en verde. Unitarias
+  de `edificio`, `pisoLab` y `domain`, 543 en verde. Evidencias en `qa-report/v1209-calendario/` (con la lámina de la miniatura,
+  `00-lamina-bosque.png`).

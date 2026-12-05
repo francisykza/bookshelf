@@ -29,12 +29,12 @@ export const unoPorCopia = (articulos) => articulos.flatMap(({ id, n }) => Array
  * Pagado un pedido (`clave`, la de la compra; `articulos`, [{ id, n }]): espera en su caja junto a tu puerta. 1.201: con
  * `{ premio: n }`, es el premio de la obra `n` (la miniatura única), que llega envuelto.
  */
-export function llegaPedido(uid, clavePedido, articulos, { premio = null } = {}) {
+export function llegaPedido(uid, clavePedido, articulos, { premio = null, origen = null } = {}) {
   if (!uid || !clavePedido) return;
   const limpios = (articulos ?? []).filter((a) => a && typeof a.id === 'string').map((a) => ({ id: a.id, n: Math.max(1, Math.floor(a.n) || 1) }));
   if (!limpios.length) return;
   const v = leer(uid).filter((p) => p.clave !== clavePedido);
-  escribir(uid, [...v, { clave: clavePedido, articulos: limpios, creado: new Date().toISOString(), ...(Number.isInteger(premio) ? { premio } : null) }].slice(-MAX));
+  escribir(uid, [...v, { clave: clavePedido, articulos: limpios, creado: new Date().toISOString(), ...(Number.isInteger(premio) ? { premio } : null), ...(origen ? { origen } : null) }].slice(-MAX));
 }
 
 /** Los pedidos que esperan su caja, del más antiguo al más nuevo: [{ tipo: 'pedido', id, clave, muebles }] (el premio de una obra, `tipo: 'premio'` y `obra`). */
@@ -47,6 +47,8 @@ export function pedidosPorAbrir(uid) {
     muebles: unoPorCopia(p.articulos),
     creado: p.creado ?? null,
     ...(Number.isInteger(p.premio) ? { obra: p.premio } : null),
+    // 1.209 · De dónde viene el premio: de una obra (sin origen) o del calendario de visitas
+    ...(p.origen ? { origen: p.origen } : null),
   }));
 }
 

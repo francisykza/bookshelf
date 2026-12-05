@@ -1,11 +1,15 @@
 // El café-librería del bajo (1.120, SPEC §120): las llamadas al servidor (`20261210120000_cafe_local.sql`). Sin la
 // migración aplicada, `cargarCafe` devuelve null y el bajo sigue como en la 1.119 (el local en traspaso, sin Decorar).
-import { client, fail } from '../../social/services/community';
+import { client as clienteBase, fail } from '../../social/services/community';
+import { conSesionAlDia, esSesionCaducada, esSinRed } from '../../../services/sesionAlDia';
 import { cumplirMision } from '../misionesDia';
 import { anfitrion } from './cafePersonaje';
 import { CAFE_MUEBLES, cabe, deCasa, medidas } from './cafeCatalogo';
 import { encargoDe } from './cafeTaller';
 import { pilarDe } from './cafeCuaderno';
+
+// 1.207: con la sesión caducada (el móvil dormido), se renueva y se repite la llamada una vez (sesionAlDia.js)
+const client = async () => conSesionAlDia(await clienteBase());
 
 const sinMigracion = (error) => error && (error.code === 'PGRST202' || error.code === '42883');
 
@@ -565,6 +569,10 @@ export function errorCafe(e) {
   if (/cafe:nivel/.test(m)) return 'El escaparate se abre en el nivel 5.';
   if (/cafe:pendientes/.test(m)) return 'Aún queda alguien por atender en esta jornada.';
   if (/cafe:probador/.test(m)) return 'Las jornadas de prueba solo están en la cuenta de pruebas.';
+  // 1.207: lo que no es del café, dicho claro (antes, todo era «No se ha podido guardar»)
+  if (esSinRed(e)) return 'Se ha cortado la conexión. Cuando vuelva la red, inténtalo otra vez: no se pierde nada.';
+  if (esSesionCaducada(e)) return 'Tu sesión ha caducado. Sal del café y vuelve a entrar: no se pierde nada.';
+  if (e?.code === 'off') return 'Sin conexión con la nube en esta versión.';
   return 'No se ha podido guardar. Vuelve a intentarlo.';
 }
 

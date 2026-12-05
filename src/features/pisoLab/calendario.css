@@ -1,0 +1,560 @@
+/* 1.209 · El calendario de visitas (CalendarioEscena.jsx): usa el hilo del indicador, la banda, la capa y los hitos de la hucha (hucha.css);
+   aquí, solo lo suyo: la fila de premios, el botón de recoger, el gran premio y las formas de ganar Libocoins leyendo. Solo tokens. */
+
+/* ── De cerca, como el login diario de un juego (Francisco, 5-12-2026: «podría parecerse más al de un login diario de un gacha
+   para que sea más adictivo»). Sobre la madera oscura de la hoja de la hucha: la fila de premios de la semana, el botón de oro
+   para recoger, el gran premio de la 28 con sus cuatro semanas y lo de leer. ── */
+.cal-pie {
+  gap: 10px;
+}
+
+.cal-dias {
+  --cal-esquinas: polygon(3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px), 0 3px);
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cal-dia {
+  position: relative;
+  display: grid;
+  grid-template-rows: 14px 26px 14px;
+  justify-items: center;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 1px 5px;
+  border: 2px solid rgb(255 255 255 / 0.14);
+  background: rgb(0 0 0 / 0.35) padding-box;
+  clip-path: var(--cal-esquinas);
+  color: var(--hcp-crema);
+  font: 11px/1 var(--font-ui-display);
+}
+
+.cal-dia__n {
+  color: var(--hcp-tenue);
+  white-space: nowrap;
+}
+
+.cal-dia__cuanto {
+  color: var(--tono-luz);
+}
+
+/* La séptima, más rica: borde de oro */
+.cal-dia[data-gordo] {
+  border-color: var(--accent-amber);
+  background: color-mix(in srgb, var(--accent-amber) 16%, rgb(0 0 0 / 0.4)) padding-box;
+}
+
+/* La de hoy: de oro y botando */
+.cal-dia[data-estado='hoy'] {
+  border-color: var(--tono-luz);
+  background: linear-gradient(to bottom, var(--tono-luz), var(--accent-amber)) padding-box;
+  color: var(--bg-wood-dark);
+  animation: cal-bota 1.4s ease-in-out infinite;
+}
+
+.cal-dia[data-estado='hoy'] .cal-dia__n,
+.cal-dia[data-estado='hoy'] .cal-dia__cuanto {
+  color: var(--bg-wood-dark);
+}
+
+@keyframes cal-bota {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  45% {
+    translate: 0 -4px;
+  }
+  60% {
+    translate: 0 0;
+  }
+  70% {
+    translate: 0 -1px;
+  }
+}
+
+/* La próxima, cuando hoy ya está cobrada: su borde de oro parpadea, para volver */
+.cal-dia[data-proxima] {
+  border-color: var(--accent-amber);
+  animation: cal-espera 1.2s steps(2) infinite;
+}
+
+.cal-dia[data-proxima] .cal-dia__n {
+  color: var(--accent-amber);
+  font-size: 9px;
+}
+
+@keyframes cal-espera {
+  50% {
+    border-color: var(--tono-luz);
+  }
+}
+
+/* Las cobradas: atenuadas, con la huella de Libo sellada encima */
+.cal-dia[data-estado='cobrada'] > :not(.cal-dia__sello, .hcp-sr) {
+  opacity: 0.4;
+}
+
+.cal-dia__sello {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  translate: -50% -50%;
+  rotate: -12deg;
+  background: var(--accent-terracotta);
+  box-shadow:
+    inset 0 0 0 2px rgb(0 0 0 / 0.25),
+    2px 2px 0 0 rgb(0 0 0 / 0.35);
+  color: var(--ink-on-accent);
+}
+
+/* La recién cobrada: el sello cae desde arriba y estampa */
+.cal-dia[data-recien] .cal-dia__sello {
+  animation: cal-estampa 520ms cubic-bezier(0.3, 1.6, 0.6, 1) backwards;
+}
+
+@keyframes cal-estampa {
+  from {
+    scale: 2.4;
+    opacity: 0;
+  }
+  60% {
+    scale: 0.9;
+    opacity: 1;
+  }
+}
+
+/* Las monedas del día: más pila cuanto más avanza la semana */
+.cal-pila {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+
+.cal-pila img {
+  position: relative;
+  z-index: 1;
+  image-rendering: pixelated;
+}
+
+.cal-pila::after {
+  content: '';
+  width: 14px;
+  height: calc(var(--pila, 1) * 3px);
+  margin-top: -4px;
+  background: repeating-linear-gradient(to top, var(--tono-oro) 0 2px, var(--accent-amber) 2px 3px);
+}
+
+/* El cofre de la séptima, de píxel: madera, flejes y cerradura de oro */
+.cal-cofre {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 17px;
+  background:
+    linear-gradient(to bottom, transparent 0 6px, var(--bg-wood-dark) 6px 7px, transparent 7px),
+    linear-gradient(90deg, transparent 0 3px, var(--accent-amber) 3px 5px, transparent 5px 17px, var(--accent-amber) 17px 19px, transparent 19px),
+    var(--accent-coffee);
+  box-shadow:
+    0 0 0 2px var(--bg-wood-dark),
+    inset 0 2px 0 0 rgb(255 255 255 / 0.2);
+}
+
+.cal-cofre::after {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 5px;
+  width: 4px;
+  height: 5px;
+  background: var(--tono-luz);
+  box-shadow: 0 0 0 1px var(--bg-wood-dark);
+}
+
+.cal-cofre[data-gordo] {
+  scale: 1.3;
+}
+
+/* El paraguas de la miniatura, de píxel */
+.cal-paraguas {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 14px;
+}
+
+.cal-paraguas::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 16px;
+  height: 7px;
+  background: var(--accent-forest);
+  box-shadow: 0 -1px 0 0 var(--tono-luz);
+  clip-path: polygon(0 100%, 12% 40%, 30% 10%, 50% 0, 70% 10%, 88% 40%, 100% 100%);
+}
+
+.cal-paraguas::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 7px;
+  width: 2px;
+  height: 7px;
+  background: var(--tono-luz);
+  box-shadow: -2px 5px 0 0 var(--tono-luz);
+}
+
+.cal-dia[data-estado='hoy'] .cal-paraguas::after {
+  background: var(--bg-wood-dark);
+  box-shadow: -2px 5px 0 0 var(--bg-wood-dark);
+}
+
+.cal-cifras {
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+
+/* Recoger: el botón grande de oro, con un halo que late y un brillo que lo cruza (el botón no se mueve: se pulsa a la primera) */
+.cal-recoger {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 56px;
+  padding: 7px 10px 9px;
+  border: 0;
+  background: linear-gradient(to bottom, var(--tono-luz), var(--accent-amber) 55%);
+  box-shadow:
+    inset 0 -4px 0 0 var(--tono-oro),
+    0 0 0 2px var(--bg-wood-dark),
+    0 0 0 4px var(--accent-amber),
+    4px 6px 0 0 rgb(0 0 0 / 0.45);
+  color: var(--bg-wood-dark);
+  cursor: pointer;
+  animation: cal-halo 1.6s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cal-recoger::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -30%;
+  width: 18%;
+  background: rgb(255 255 255 / 0.35);
+  skew: -20deg;
+  pointer-events: none;
+  animation: cal-brillo 2.4s ease-in-out infinite;
+}
+
+.cal-recoger b {
+  font: 20px/1 var(--font-ui-display);
+  letter-spacing: 0.04em;
+}
+
+.cal-recoger span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 12px/1 var(--font-ui-display);
+}
+
+.cal-recoger img {
+  image-rendering: pixelated;
+}
+
+.cal-recoger:active:not(:disabled) {
+  translate: 2px 3px;
+}
+
+.cal-recoger:disabled,
+.cal-recoger:disabled::after {
+  animation: none;
+  opacity: 0.7;
+  cursor: default;
+}
+
+.cal-recoger:focus-visible {
+  outline: 3px solid var(--hcp-crema);
+  outline-offset: 5px;
+}
+
+@keyframes cal-halo {
+  50% {
+    box-shadow:
+      inset 0 -4px 0 0 var(--tono-oro),
+      0 0 0 2px var(--bg-wood-dark),
+      0 0 0 4px var(--tono-luz),
+      0 0 14px 6px color-mix(in srgb, var(--accent-amber) 55%, transparent),
+      4px 6px 0 0 rgb(0 0 0 / 0.45);
+  }
+}
+
+@keyframes cal-brillo {
+  0%,
+  45% {
+    left: -30%;
+  }
+  85%,
+  100% {
+    left: 115%;
+  }
+}
+
+/* El gran premio de la vuelta: su marco con el premio, lo que llevas y las cuatro semanas en tramos */
+.cal-gran {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px 8px 7px;
+  background: rgb(0 0 0 / 0.3);
+  box-shadow:
+    inset 0 2px 0 0 rgb(0 0 0 / 0.35),
+    0 0 0 2px color-mix(in srgb, var(--accent-amber) 55%, transparent);
+}
+
+.cal-gran__premio {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: color-mix(in srgb, var(--accent-forest) 55%, var(--bg-wood-dark));
+  box-shadow:
+    0 0 0 2px var(--accent-amber),
+    inset 0 0 0 2px rgb(0 0 0 / 0.3);
+}
+
+.cal-gran__premio .cal-paraguas {
+  scale: 1.4;
+}
+
+/* Destellos de píxel alrededor */
+.cal-gran__premio::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 2px;
+  height: 2px;
+  background: var(--tono-luz);
+  box-shadow:
+    33px 4px 0 0 var(--tono-luz),
+    30px 32px 0 0 var(--ink-on-accent),
+    2px 30px 0 0 var(--tono-luz);
+  animation: hcp-destello 1.3s steps(2) infinite;
+}
+
+.cal-gran__texto {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.cal-gran__texto p {
+  margin: 0;
+}
+
+.cal-gran__de {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--hcp-tenue);
+  font-size: var(--text-min);
+}
+
+.cal-gran__de b {
+  color: var(--accent-amber);
+  font: 13px/1 var(--font-ui-display);
+}
+
+.cal-gran__que {
+  color: var(--tono-luz);
+  font: 14px/1.15 var(--font-ui-display);
+}
+
+/* Las cuatro semanas, una barra de cuatro tramos que se llenan de oro */
+.cal-semanas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cal-tramo {
+  height: 8px;
+  background: linear-gradient(90deg, var(--accent-amber) var(--pct, 0%), rgb(0 0 0 / 0.55) var(--pct, 0%));
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.12),
+    inset 0 -2px 0 rgb(0 0 0 / 0.25);
+}
+
+.cal-tramo[data-estado='hecho'] {
+  background: var(--accent-amber);
+  box-shadow:
+    0 0 0 1px var(--tono-luz),
+    inset 0 -2px 0 var(--tono-oro);
+}
+
+/* Más Libocoins, leyendo */
+.cal-ganar {
+  display: grid;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 2px solid rgb(0 0 0 / 0.35);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
+.cal-ganar__titulo {
+  margin: 0;
+  color: var(--tono-luz);
+  font: 13px/1.2 var(--font-ui-display);
+}
+
+.cal-ganar ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cal-ganar li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--hcp-tenue);
+  font-size: var(--text-min);
+}
+
+.cal-ganar li i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 32px;
+  height: 20px;
+  padding: 0 3px;
+  background: rgb(0 0 0 / 0.4);
+  box-shadow: 0 0 0 1px var(--tono-oro);
+  color: var(--accent-amber);
+  font: 12px/1 var(--font-ui-display);
+  font-style: normal;
+}
+
+.cal-ganar li[data-ok] i {
+  background: var(--accent-forest);
+  box-shadow: none;
+  color: var(--ink-on-accent);
+}
+
+.cal-ganar li[data-ok] {
+  color: var(--hcp-crema);
+}
+
+/* ── Su indicador, colgado encima: un sello de lacre con la huella de Libo y una cinta verde con cola de golondrina. Cuando hoy toca
+   marcar, «¡Hoy! +20» y el sello se balancea; ya marcado, en papel y quieto, con las visitas. ── */
+.cal-cartel__todo {
+  display: flex;
+  align-items: center;
+}
+
+.cal-cartel__sello {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-right: -6px;
+  background: var(--accent-terracotta);
+  color: var(--ink-on-accent);
+  box-shadow: 0 -2px 0 0 var(--accent-terracotta), 0 2px 0 0 var(--accent-terracotta), -2px 0 0 0 var(--accent-terracotta), 2px 0 0 0 var(--accent-terracotta), inset 0 0 0 2px rgb(0 0 0 / 0.22), 3px 4px 0 0 rgb(0 0 0 / 0.35);
+  animation: cal-balancea 2.4s ease-in-out infinite;
+}
+
+@keyframes cal-balancea {
+  0%,
+  60%,
+  100% {
+    rotate: 0deg;
+  }
+  70% {
+    rotate: -9deg;
+  }
+  80% {
+    rotate: 7deg;
+  }
+  90% {
+    rotate: -3deg;
+  }
+}
+
+.cal-cartel__cinta {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 22px;
+  padding: 3px 16px 3px 12px;
+  background: var(--accent-forest);
+  color: var(--ink-on-accent);
+  font: 12px/1 var(--font-ui-display);
+  white-space: nowrap;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%);
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.14), inset 0 -2px 0 rgb(0 0 0 / 0.25);
+}
+
+.cal-cartel__moneda {
+  width: 14px;
+  height: 14px;
+  margin-left: 4px;
+  image-rendering: pixelated;
+}
+
+/* Ya marcado: en papel, quieto */
+.cal-cartel__todo--hecho {
+  animation: none;
+}
+
+.cal-cartel__todo--hecho .cal-cartel__sello {
+  width: 24px;
+  height: 24px;
+  background: var(--bg-cream);
+  color: var(--accent-terracotta);
+  box-shadow: var(--edge-px), 2px 3px 0 0 rgb(0 0 0 / 0.3);
+  animation: none;
+}
+
+.cal-cartel__todo--hecho .cal-cartel__cinta {
+  min-height: 18px;
+  background: var(--bg-paper);
+  color: var(--ink-primary);
+  box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cal-dia[data-estado='hoy'],
+  .cal-dia[data-proxima],
+  .cal-dia[data-recien] .cal-dia__sello,
+  .cal-recoger,
+  .cal-recoger::after,
+  .cal-gran__premio::after {
+    animation: none;
+  }
+}

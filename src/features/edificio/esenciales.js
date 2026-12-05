@@ -8,6 +8,7 @@ import { catalogItem } from './catalog';
 import { check, findFreeSpot, footprint, itemsOn, moveItem, rectOf } from './room';
 import { readingTable } from '../pisoLab/essentials';
 import { isRetirado } from './retirados';
+import { vetoVentana } from './ventanaLibre';
 
 export const ESENCIALES_TAB = 'esenciales';
 export const ROLES = [
@@ -114,7 +115,10 @@ export const GUARDIA = {
   },
   turnsWithTops: (tops, item) => Boolean(item && rolDe(item.id)) && tops.every((t) => catalogItem(t.id).w === 1 && catalogItem(t.id).d === 1),
   // 1.89.3: nada puede ponerse en la celda del libro de lectura
+  // 1.207: y nada alto delante de una ventana (ventanaLibre.js; solo al colocar, lo guardado se queda)
   check: (room, item, support) => {
+    const ventana = vetoVentana(room, item);
+    if (ventana) return ventana;
     if (support == null || catalogItem(item.id)?.capa !== 'encima') return null;
     const zona = zonaLibro(room);
     return zona && zona.mesa.uid === support && tocaCelda(rectOf(item), zona.celda) ? { ok: false, reason: 'libro' } : null;

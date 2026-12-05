@@ -21,6 +21,8 @@ import { aBalda, claveExpositor, claveVitrina, colocacionEnVitrina, conExpositor
 import { repartoResuelto } from '../edificio/expositores';
 import { faseDe, serieDe } from '../edificio/miniatura';
 import { CAJA, crearCaja } from './caja3d';
+import { crearHucha } from './cerdoHucha';
+import { crearCalendario } from './calendarioPuerta';
 import { camino, crearPlano, taparRect } from '../edificio/andarLibre';
 import { crearDecor } from './decorEscena';
 import { CAPAS_VISTA, VISTA, VISTA_FASES, cilindroDeCapa, pintarNubes, pintarVistaTerraza } from './vistaTerraza';
@@ -421,7 +423,7 @@ function coverCanvas(image, width, height) {
  * { id, title, color, thickness, height, coverLoad }; en un piso ajeno, null). Avisa con `onBook()`, `onShelf(balda)`, `onShelfTap()` (de cerca, fuera de un libro) y `onLost()` (se ha perdido la GPU).
  * Lanza un error si no se puede crear WebGL: quien monta ofrece entonces la salida en HTML.
  */
-export async function mountInterior(container, { room, piso, ventanas, book = null, shelfBooks = null, hora: startHora = 'tarde', startYaw = 0, onPie = () => {}, onBook = () => {}, onShelf = () => {}, onShelfTap = () => {}, onLost = () => {}, onDesk = null, onDoor = null, onBoard = null, onVitrina = null, onPoint = null, arriba = false }) {
+export async function mountInterior(container, { room, piso, ventanas, book = null, shelfBooks = null, hora: startHora = 'tarde', startYaw = 0, onPie = () => {}, onBook = () => {}, onShelf = () => {}, onShelfTap = () => {}, onLost = () => {}, onDesk = null, onDoor = null, onBoard = null, onVitrina = null, onHucha = null, onCalendario = null, onPoint = null, arriba = false }) {
   // 1.197 · Las medidas de este piso, con sus obras (10 × 10 a 12 × 12): una obra vuelve a montar la escena
   const ROOM = medidas(room);
   const renderer = new WebGLRenderer({ antialias: false, powerPreference: 'low-power' });
@@ -1006,6 +1008,60 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     foot.position.set(shelf.x + (fx0 + fx1) / 2, heightOf(room, shelf) + 0.004, shelf.y + (fy0 + fy1) / 2);
     foot.userData = { id: 'estanteria' };
     furniture.add(foot);
+  }
+
+  // 1.208 · La hucha de las obras (cerdoHucha.js, HuchaEscena.jsx): el cerdito de cerámica encima de tu estantería, a lo largo de
+  // ella y con un ojo de buey hacia el cuarto, en la casilla de arriba más cerca del centro que no tenga nada encima. Llega cuando
+  // el panel sabe lo que tiene dentro (`llenarHucha`) y todo lo suyo pasa aquí: la cámara se acerca, caen las monedas, se rompe
+  // 1.209 · El calendario de visitas (calendarioPuerta.js, CalendarioEscena.jsx): colgado por dentro de la puerta de tu cuarto. Llega
+  // cuando el panel sabe cómo va (`pintarCalendario`); de cerca, todo pasa aquí: la cámara se acerca, el sello estampa la casilla
+  // y saltan las monedas. Solo en tu piso y con la migración.
+  let calendario = null;
+  function pintarCalendario(estado) {
+    if (arriba || destroyed) return;
+    const door = room.items.find((i) => i.id === 'puerta-piso');
+    if (!door || (door.pared !== 'fondo' && door.pared !== 'izq')) return;
+    if (estado == null) {
+      if (calendario) for (const m of calendario.partes) m.visible = false;
+      if (calendario) calendario.grupo.visible = false;
+      invalidate();
+      return;
+    }
+    if (!calendario) {
+      calendario = crearCalendario({ scene, puerta: door, tinted, invalidate, reduced });
+      meshes.push(...calendario.partes);
+    }
+    calendario.grupo.visible = true;
+    for (const m of calendario.partes) m.visible = true;
+    calendario.pintar(estado);
+  }
+
+  let hucha = null;
+  function llenarHucha(f) {
+    if (!shelf || arriba || destroyed) return;
+    if (f == null) {
+      if (hucha) hucha.mesh.visible = false;
+      invalidate();
+      return;
+    }
+    if (!hucha) {
+      const rc = rectOf(shelf);
+      const aLoLargo = rc.x1 - rc.x0 >= rc.y1 - rc.y0;
+      const celdas = aLoLargo ? [[rc.x0 + 0.5, (rc.y0 + rc.y1) / 2], [rc.x1 - 0.5, (rc.y0 + rc.y1) / 2]] : [[(rc.x0 + rc.x1) / 2, rc.y0 + 0.5], [(rc.x0 + rc.x1) / 2, rc.y1 - 0.5]];
+      const ocupada = ([cx, cy]) => room.items.some((o) => o.uid !== shelf.uid && catalogItem(o.id)?.capa === 'encima' && ((r) => cx > r.x0 && cx < r.x1 && cy > r.y0 && cy < r.y1)(rectOf(o)));
+      // La más cerca del centro del cuarto primero, que se ve mejor desde el sillón
+      const lejos = ([cx, cy]) => Math.hypot(cx - ROOM.w / 2, cy - ROOM.d / 2);
+      const orden = [...celdas].sort((a, b) => lejos(a) - lejos(b));
+      const [cx, cy] = orden.find((c) => !ocupada(c)) ?? orden[0];
+      const tope = heightOf(room, shelf) + (catalogItem('estanteria').sup ?? 3.4);
+      // Lo que salta al romperla rebota en la estantería y, si cae fuera, sigue hasta el suelo
+      const suelo = (x, z) => (x > rc.x0 && x < rc.x1 && z > rc.y0 && z < rc.y1 ? tope : 0);
+      hucha = crearHucha({ scene, sitio: { x: cx, y: tope, z: cy, rot: aLoLargo ? 0 : Math.PI / 2 }, suelo, geometryOf, mats: [skinMat, glow], color: linear, tinted, invalidate, reduced });
+      meshes.push(hucha.mesh);
+    }
+    hucha.mesh.visible = true;
+    hucha.llenar(f);
+    invalidate();
   }
 
   // Tus libros (1.88): cada ejemplar es el mismo modelo que el libro de la mesa, de pie, con el lomo hacia ti y la portada
@@ -2149,7 +2205,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       // Una mesa tapa lo que hay detrás: tocarla no abre la puerta ni la estantería del fondo
       const table = hits.findIndex(({ object: { userData: u } }) => PIXEL_TABLES.has(u.id));
       if (dx === 0 && dy === 0 && table === 0) onTable = true;
-      const found = (table < 0 ? hits : hits.slice(0, table)).find(({ object: { userData: u } }) => u.id === 'libro' || (!onTable && (u.id === 'puerta-piso' || u.id === 'estanteria' || (onVitrina && esVitrina(u.id)))));
+      const found = (table < 0 ? hits : hits.slice(0, table)).find(({ object: { userData: u } }) => u.id === 'libro' || (!onTable && (u.id === 'puerta-piso' || u.id === 'estanteria' || (onVitrina && esVitrina(u.id)) || (onHucha && u.id === 'hucha') || (onCalendario && u.id === 'calendario'))));
       if (found) return found;
     }
     return null;
@@ -2340,7 +2396,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       // Con ratón, solo lo señalado se nombra; en el móvil basta un toque
       if (!press && e.pointerType === 'mouse' && !zoom && onPoint) {
         const seen = usableAt(e.clientX, e.clientY)?.object.userData.id;
-        const name = seen === 'ordenador' ? 'Ordenador' : seen === 'tablon' ? 'Tablón' : null;
+        const name = seen === 'ordenador' ? 'Ordenador' : seen === 'tablon' ? 'Tablón' : seen === 'hucha' ? 'Hucha' : seen === 'calendario' ? 'Calendario' : null;
         canvas.style.cursor = name ? 'pointer' : '';
         const rect = canvas.getBoundingClientRect();
         onPoint(name ? { name, x: e.clientX - rect.left, y: e.clientY - rect.top } : null);
@@ -2382,6 +2438,8 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       else if (hit === 'ordenador') onDesk?.();
       else if (hit === 'tablon') onBoard?.();
       else if (esVitrina(hit)) onVitrina?.();
+      else if (hit === 'hucha') onHucha?.();
+      else if (hit === 'calendario') onCalendario?.();
       else if (hit === 'estanteria') onShelf(found.point.y - heightOf(room, shelf) < 1.17 ? 0 : found.point.y - heightOf(room, shelf) < 2.27 ? 1 : 2);
       else if (!found) {
         // 1.178 · Lo demás: andar hasta allí (o, de pie y tocando tu sillón, volver a sentarte)
@@ -2559,7 +2617,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       line.far = far;
       for (const { object } of line.intersectObjects(meshes, false)) {
         const u = object.userData;
-        if (!object.visible || u.pared || u.murete || u.id === 'libro' || (menos != null && u.uid === menos)) continue;
+        if (!object.visible || u.pared || u.murete || u.id === 'libro' || u.id === 'hucha' || u.id === 'calendario' || (menos != null && u.uid === menos)) continue;
         veil.add(object);
       }
     }
@@ -2930,6 +2988,102 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       return { x, y, hit: usableAt(x, y)?.object.userData.id ?? null };
     },
     hitAt: (x, y) => usableAt(x, y)?.object.userData.id ?? null,
+    /** 1.209 · El calendario de la puerta: { marcadas, vuelta, hoy }; null lo quita. */
+    pintarCalendario,
+    /**
+     * 1.209 · El calendario, en la escena (CalendarioEscena.jsx): `ancla()`, dónde va su cartelito (px del lienzo, y si se ve);
+     * `acercar()` y `alejar()`, la cámara; `tocar(x, y)`, si en ese punto (px del lienzo) está y en qué casilla ({ casilla } o
+     * null); `marcar(n, premio, estado)`, el sello y las monedas.
+     */
+    calendario: {
+      hay: () => Boolean(calendario?.grupo.visible),
+      ancla() {
+        if (!calendario?.grupo.visible || destroyed) return null;
+        const q = calendario.arriba().project(camera);
+        const r = canvas.getBoundingClientRect();
+        return { x: ((q.x + 1) / 2) * r.width, y: ((1 - q.y) / 2) * r.height, width: r.width, height: r.height, dentro: q.z < 1 && Math.abs(q.x) < 0.92 && q.y < 0.95 && q.y > -0.9 };
+      },
+      async acercar() {
+        if (!calendario) return;
+        onPoint?.(null);
+        canvas.style.cursor = '';
+        const v = calendario.vista();
+        despejar(v.pos, [calendario.centro(), calendario.arriba()]);
+        calendario.activo(true);
+        await fly(v, 900);
+      },
+      async alejar() {
+        calendario?.activo(false);
+        await fly(null, 800);
+        showVeiled();
+      },
+      tocar(x, y) {
+        if (!calendario?.grupo.visible) return null;
+        const r = canvas.getBoundingClientRect();
+        // Primero justo en el dedo y, si no, un poco alrededor
+        for (const [dx, dy] of [[0, 0], [FINGER, 0], [-FINGER, 0], [0, FINGER], [0, -FINGER]]) {
+          ray.setFromCamera(new Vector2(((x + dx) / r.width) * 2 - 1, -((y + dy) / r.height) * 2 + 1), camera);
+          const t = calendario.tocar(ray);
+          if (t) return t;
+        }
+        return null;
+      },
+      marcar: (n, premio, estado) => calendario?.marcar(n, premio, estado) ?? Promise.resolve(),
+      /** Para las pruebas: dónde está la casilla `n` en la pantalla (px de la página). */
+      punto(n) {
+        if (!calendario) return null;
+        const q = calendario.celda(n).project(camera);
+        const r = canvas.getBoundingClientRect();
+        return { x: ((q.x + 1) / 2) * r.width + r.left, y: ((1 - q.y) / 2) * r.height + r.top };
+      },
+    },
+    /** 1.208 · La hucha encima de tu estantería, con lo lleno que esté (0 a 1); null la quita. */
+    llenarHucha,
+    /**
+     * 1.208 · La hucha, en la escena (HuchaEscena.jsx): `ancla()`, dónde va su cartelito (px del lienzo, y si se ve);
+     * `acercar()` y `alejar()`, la cámara; `tocar(x, y)`, si en ese punto (px del lienzo) está el cerdito; `echar(n, lleno)`,
+     * `golpe(k)`, `calmar()` y `romper(hayOtra)`, lo que le pasa.
+     */
+    hucha: {
+      hay: () => Boolean(hucha?.mesh.visible),
+      ancla() {
+        if (!hucha?.mesh.visible || destroyed) return null;
+        aim();
+        camera.updateMatrixWorld();
+        const q = hucha.arriba().project(camera);
+        const r = canvas.getBoundingClientRect();
+        return { x: ((q.x + 1) / 2) * r.width, y: ((1 - q.y) / 2) * r.height, width: r.width, height: r.height, dentro: q.z < 1 && Math.abs(q.x) < 0.92 && q.y < 0.95 && q.y > -0.9 };
+      },
+      async acercar() {
+        if (!hucha) return;
+        // Sin la etiqueta de «Hucha» que dejó el ratón al señalarla
+        onPoint?.(null);
+        canvas.style.cursor = '';
+        const v = hucha.vista(home.pos);
+        despejar(v.pos, [hucha.centro(), hucha.arriba()]);
+        await fly(v, 900);
+      },
+      async alejar() {
+        hucha?.calmar();
+        await fly(null, 800);
+        showVeiled();
+      },
+      tocar(x, y) {
+        if (!hucha?.mesh.visible) return false;
+        const r = canvas.getBoundingClientRect();
+        aim();
+        camera.updateMatrixWorld();
+        for (const [dx, dy] of [[0, 0], [FINGER * 2, 0], [-FINGER * 2, 0], [0, FINGER * 2], [0, -FINGER * 2]]) {
+          ray.setFromCamera(new Vector2(((x + dx) / r.width) * 2 - 1, -((y + dy) / r.height) * 2 + 1), camera);
+          if (ray.intersectObject(hucha.mesh, false).length) return true;
+        }
+        return false;
+      },
+      echar: (n, lleno) => hucha?.echar(n, lleno) ?? Promise.resolve(),
+      golpe: (k) => hucha?.golpe(k),
+      calmar: () => hucha?.calmar(),
+      romper: (otra) => hucha?.romper(otra) ?? Promise.resolve(),
+    },
     /** 1.184 · Sentado, mirar al frente (como al llegar): la bienvenida de Libo empieza así para señalar la mesa y el escritorio. */
     mirarAlFrente() {
       if (pie || zoom) return;
@@ -3587,6 +3741,8 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       nubesMat?.map?.dispose();
       for (const g of owned.geometries) g.dispose();
       for (const g of usedShared) g.dispose();
+      hucha?.destroy();
+      calendario?.destroy();
       scene.clear();
       renderer.dispose();
       renderer.forceContextLoss();

@@ -255,6 +255,8 @@ function AbrirPaquete({ apiRef, caja, quedan, onAbierta, onTerminar, onCerrar })
   const capaRef = useRef(null);
   const regalo = caja.tipo === 'regalo';
   const premio = caja.tipo === 'premio';
+  // 1.209 · El premio del calendario de visitas (la miniatura de la visita 28), no de una obra
+  const deVisitas = premio && caja.origen === 'calendario';
   const muebles = regalo ? [caja.mueble] : caja.muebles;
   const id = muebles[Math.min(k, muebles.length - 1)];
   const modelo = useMemo(() => {
@@ -325,7 +327,7 @@ function AbrirPaquete({ apiRef, caja, quedan, onAbierta, onTerminar, onCerrar })
   const pasos = PASO_DE[caja.tipo] ?? PASO;
   const ultimo = k >= muebles.length - 1;
   const manos = etapa === 'cinta' || etapa === 'solapas' || etapa === 'viruta' || etapa === 'sacar';
-  const titulo = regalo ? `Un regalo de ${caja.alias}` : premio ? 'Tu premio de las obras' : 'Tu pedido del Almacén del Puerto';
+  const titulo = regalo ? `Un regalo de ${caja.alias}` : premio ? (deVisitas ? 'Tu premio de las visitas' : 'Tu premio de las obras') : 'Tu pedido del Almacén del Puerto';
   return (
     <section className="caja-mini__capa" role="dialog" aria-modal="true" aria-label={titulo} data-etapa={etapa} data-tipo={caja.tipo} data-escape-local="open">
       <header className="caja-mini__banda">
@@ -337,7 +339,7 @@ function AbrirPaquete({ apiRef, caja, quedan, onAbierta, onTerminar, onCerrar })
           <img src="/assets/libo/libocoin-48.webp" alt="" width={28} height={28} />
         )}
         <div>
-          <p className="caja-mini__de">{regalo ? `Un regalo de ${caja.alias}` : premio ? 'El premio de tu obra' : `Del Almacén del Puerto · ${quedan > 1 ? `${quedan} paquetes` : 'tu pedido'}`}</p>
+          <p className="caja-mini__de">{regalo ? `Un regalo de ${caja.alias}` : premio ? (deVisitas ? 'El premio de tus 28 visitas' : 'El premio de tu obra') : `Del Almacén del Puerto · ${quedan > 1 ? `${quedan} paquetes` : 'tu pedido'}`}</p>
           <p className="caja-mini__para">{premio && etapa !== 'pieza' ? 'Una miniatura única' : etapa === 'pieza' || !regalo ? (muebles.length > 1 && etapa !== 'pieza' ? `${muebles.length} muebles` : nombreMueble(id)) : 'Una sorpresa'}</p>
         </div>
         <button type="button" className="caja-mini__x" onClick={salir} aria-label={etapa === 'pieza' ? 'Cerrar (lo de dentro, a tu balda de Decorar)' : 'Cerrar (la caja te espera junto a la puerta)'}>
@@ -369,7 +371,7 @@ function AbrirPaquete({ apiRef, caja, quedan, onAbierta, onTerminar, onCerrar })
               {modelo && <img src={modelo} alt="" width={56} height={56} />}
             </div>
             <div className="caja-mini__texto">
-              <p className="caja-mini__num">{regalo ? `Un regalo de ${caja.alias}` : premio ? 'Miniatura única · el premio de tu obra' : `Tu pedido · ${k + 1} de ${muebles.length}`}</p>
+              <p className="caja-mini__num">{regalo ? `Un regalo de ${caja.alias}` : premio ? (deVisitas ? 'Miniatura única · el premio de tus visitas' : 'Miniatura única · el premio de tu obra') : `Tu pedido · ${k + 1} de ${muebles.length}`}</p>
               <h2>{nombreMueble(id)}</h2>
               <p>{premio ? 'Solo se gana con las obras. Ya es tuya: colócala ahora o déjala en tu balda de Decorar.' : 'Ya es tuyo: colócalo ahora o déjalo en tu balda de Decorar.'}</p>
             </div>
@@ -575,7 +577,7 @@ export function CajaMiniatura({ apiRef, listo, escena = 0, oculto = false, cajas
   return (
     <>
       {conCaja && (
-        <button ref={etiquetaRef} type="button" className="caja-mini__suelo" data-tipo={primera.tipo ?? 'miniatura'} aria-label={`${primera.tipo === 'pedido' ? 'Abrir tu pedido del Almacén del Puerto' : primera.tipo === 'regalo' ? `Abrir el regalo de ${primera.alias}` : primera.tipo === 'premio' ? 'Abrir el premio de tu obra' : 'Abrir el paquete del taller de Olmo'}${quedan > 1 ? ` (tienes ${quedan})` : ''}`} onClick={abrirla}>
+        <button ref={etiquetaRef} type="button" className="caja-mini__suelo" data-tipo={primera.tipo ?? 'miniatura'} aria-label={`${primera.tipo === 'pedido' ? 'Abrir tu pedido del Almacén del Puerto' : primera.tipo === 'regalo' ? `Abrir el regalo de ${primera.alias}` : primera.tipo === 'premio' ? (primera.origen === 'calendario' ? 'Abrir el premio de tus visitas' : 'Abrir el premio de tu obra') : 'Abrir el paquete del taller de Olmo'}${quedan > 1 ? ` (tienes ${quedan})` : ''}`} onClick={abrirla}>
           <span className="caja-mini__etiqueta" aria-hidden="true">
             {quedan > 1 ? `${quedan} paquetes` : primera.tipo === 'pedido' ? 'Tu pedido' : primera.tipo === 'regalo' ? 'Un regalo' : primera.tipo === 'premio' ? 'Tu premio' : 'Un paquete'}
           </span>

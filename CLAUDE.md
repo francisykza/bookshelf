@@ -335,6 +335,30 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     nada de suelo encima y las especiales no van sueltas. Con salas, **acceso rápido** a cada habitación (también de visita): una
     plaquita colgada arriba a la derecha con un dibujo por sitio, sin letras (no volver a una fila de botones con nombre: «ocupan
     mucho espacio quiero que se vean más organicos y sutiles»). La terracita tiene **tres capas de fondo** (`CAPAS_VISTA`). **El sofá vuelve** como sillón.
+    **Encargo del 5-12-2026** (Francisco, con capturas; tres entregas: 1.207, 1.208 y 1.209, cada una con sus evidencias):
+    1) **Las ventanas, a la vista** (su pareja: «que los muebles como esos de las plantas no tapen las ventanas»; eligió «No dejar
+    ponerlos»): en Decorar, un mueble de suelo más alto que el alféizar no se puede poner pegado a la pared delante de una ventana
+    (aviso al intentarlo); lo ya colocado se queda hasta que se mueva y ningún piso deja de cargar (`ventanaLibre.js`, regla de la
+    `guard`, no de `validateRoom`). 2) **El café que no se queda colgado al guardar** (a su pareja: «No se ha podido guardar»):
+    reintentar con la sesión renovada y mensajes claros si falla la red. 3) **La hucha de las obras** («no veo la opción de las
+    reformas»; eligió «Hucha en tu cuarto»): una hucha de cerámica en tu cuarto; al tocarla se acerca en 3D, se le echan monedas
+    poco a poco (caen con su tintineo, se agita y se llena) y debajo dice la siguiente obra o reforma y cuánto falta; llena, se
+    rompe con gracia y la obra queda lista. 4) **Un calendario de visitas y más formas de ganar Libocoins**, dejando sitio a la
+    suscripción futura (eligió «28 visitas, sin racha»): cada día que entras suma una casilla, sin tener que ser seguidos y sin
+    perder nada por saltarte uno; Libocoins casi cada día, algo mejor cada 7, y en la visita 28 **una miniatura de una película
+    icónica**, elegida **«Bosque bajo la lluvia»**: una parada de autobús en el bosque, de noche y con lluvia, con un gran espíritu
+    peludo esperando bajo un paraguas. Del ambiente de Totoro, solo el género y la atmósfera: nunca sus personajes, logotipos ni
+    escenas copiadas; el espíritu es de diseño propio.
+    **La hucha, hecha en la 1.208.0** (SPEC §208; migración `20270120120000_hucha.sql`, la aplica él): el cerdito encima
+    de tu estantería (`huchaForma.js`), **de cristal** (Francisco, 5-12-2026: «podría ser de cristal, para que se vean las monedas llenarlo y ver así el progreso más fácilmente»: el montón de Libocoins sube dentro y se ve entero; no volver a la cerámica con ojo de buey), con **un indicador atractivo colgado encima** (Francisco, el mismo día: la tarjetita crema «afeaba la escena» y después «quiero que tengan indicadores atractivos encima cada uno»: la plaquita de madera con filete de oro, la moneda que gira, la meta, su tubo y el %, de un hilo dorado; no volver a una tarjeta crema lisa); **las monedas de dentro, sueltas** (el montón macizo con rayas «se ve muy raro, no natural»: una a una, inclinadas y apiladas) y **la hoja de cerca a juego con el indicador** (madera oscura con filete de oro, medallones, el tubo con la moneda en la punta y los montones de oro; la crema de antes «no me gusta estéticamente»); **todo pasa en la escena de tu cuarto, como la caja** (Francisco, al ver la versión con hoja aparte: «No querría que se viese en 3d en la habitación, con sus mecanicas integradas en 3d como la caja y demás, y, que veas el progreso facilmente como un milestone»; no volver a una hoja con su propio lienzo): la cámara se acerca (`cerdoHucha.js`, `HuchaEscena.jsx`), tocarla echa 10, llena se rompe a tres golpecitos y el camino de obras se ve como hitos; lo echado no se saca y se rompe solo llena; en Obras, lo de
+    la hucha cuenta. La escalera de obras y reformas vive en `edificio/obras.js` (la misma que `piso_hucha_meta` del servidor).
+    **El calendario, hecho en la 1.209.0** (SPEC §209; migración `20270121120000_calendario_visitas.sql`, la aplica él): colgado por
+    dentro de la puerta de tu piso, con su indicador colgado encima (el sello de lacre con la huella de Libo y una cinta verde, «¡Hoy! +20» cuando toca; marcado, en papel con las visitas; no la tarjetita crema de antes) y, de cerca, **como el login diario de un juego** (Francisco, 5-12-2026: «podría parecerse más al de un login diario de un gacha para que sea más adictivo»: la fila de premios de la semana con las cobradas selladas, la de hoy de oro y la séptima un cofre, el botón de oro «¡Recoger!» y el gran premio de la 28 con sus cuatro semanas; no volver a los hitos sueltos), en la propia escena como la hucha (`calendarioPuerta.js`,
+    `CalendarioEscena.jsx`); tocar la casilla de hoy la marca con el sello de la pata de Libo. **Es la quinta excepción a «los
+    Libocoins solo se ganan leyendo»** (al elegir «28 visitas, sin racha»); las cifras de §209, **aprobadas** (Francisco, 5-12-2026, «apruebo las cifras»).
+    «Bosque bajo la lluvia» (`miniaturaBosque.js`) es especial y solo se gana en la visita 28 de la primera vuelta: llega envuelta
+    junto a la puerta y Libo la anuncia. **Más Libocoins leyendo**: +10 el día que apuntas lectura y +40 por libro terminado, hasta 3
+    a la semana (lo cobra el servidor, `piso_ganados`); el hueco que queda es para que la suscripción futura acelere.
     **El almacén, la cama y el huertecito** (Francisco, 4-12-2026: «mejorases la vista de los objetos cuando los ves en el almacén
     porque a veces se tapan los unos con los otros, añadas una cama y pensemos en un minijuego en 3D de cultivar tus semillas muy
     cozy y artesanal en macetas para tener tu propio huertecito»): **en la ficha del almacén, lo que tapa el mueble se vuelve
