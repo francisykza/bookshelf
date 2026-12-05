@@ -8,7 +8,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 - **Publicada en producción: 1.211.1, la variante B final del HUD de tu piso** (SPEC §211.1; Francisco, 5-12-2026: «Sí, adelante»,
   «Sí, me gusta» y «Sí, commit y súbela»): la barra de lo leído dentro de «Registrar lectura» y la paleta común de los cuatro iconos
-  del dock. Evidencias en `qa-report/hud-piso-b-final/`. Sin verificar en móviles reales.
+  del dock. Commit `03e8848`, `main` avanzó sin forzar y libotown.es sirve v1.211.1. Evidencias en `qa-report/hud-piso-b-final/`.
+  Sin verificar en móviles reales.
 - **Publicada en producción: 1.211.0, el HUD de tu piso, variante B** (SPEC §211; Francisco, 5-12-2026: «Sí, opción A» y,
   tras ver las evidencias de `qa-report/hud-piso-b/`, «Sí, me gusta» y «Sí, haz el commit»). «Al edificio» y el mapa, cápsulas
   de pergamino; abajo, sin bandeja, «Registrar lectura» en miel y Estantería · Decorar · Menú en una cápsula, con tokens `--hud-*`
@@ -1087,6 +1088,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-05 · Publicada la 1.211.1 (Claude)
+
+- «Sí, commit y súbela»: commit `03e8848`; `main` avanzó sin forzar de `8615d30` a `03e8848` y la rama, de `8cc8276` a `03e8848`.
+  Desplegada: `https://libotown.es/sw.js` sirve v1.211.1 (21:10); la dirección de antes sigue con su 308. Sin migración.
 
 ### 2026-12-05 · 1.211.1, la variante B final del HUD de tu piso (Claude; con commit, publicada)
 
