@@ -6,17 +6,14 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **Sin commit: 1.209.0, el calendario de visitas, «Bosque bajo la lluvia» y más Libocoins leyendo** (SPEC §209; 5-12-2026).
-  Evidencias en `qa-report/v1209-calendario/`, pendientes de que Francisco las vea y apruebe **las cifras** (calendario 20/25/30/35
-  al día, 80/100/120 cada 7, la 28 con la miniatura y 150, luego 300; leyendo +10 al día y +40 por libro, hasta 3 a la semana).
-  **Migración `20270121120000_calendario_visitas.sql` sin aplicar** (la aplica él; sin ella no sale el calendario ni se cobra
-  leyendo). Con la 1.207 y la 1.208, se publican juntas cuando lo pida, con las dos migraciones aplicadas antes.
-- **Sin commit: 1.208.0, la hucha de las obras** (SPEC §208; 5-12-2026), rehecha **dentro de la escena de tu cuarto** como pidió al
-  ver la primera versión. Evidencias nuevas en `qa-report/v1208-hucha/`, aprobadas («Sí, sigue con la 1.209»); **migración `20270120120000_hucha.sql` sin aplicar** (la aplica él; sin ella la hucha no sale). Sigue la
-  1.209 (el calendario de 28 visitas con la miniatura «Bosque bajo la lluvia» y más formas de ganar Libocoins).
-- **Sin commit: 1.207.0, las ventanas, a la vista, y el café que no se queda colgado** (SPEC §207; 5-12-2026). Evidencias en
-  `qa-report/v1207-ventanas-y-cafe/`, pendientes de que Francisco las vea; sin migración. Siguen, del mismo encargo, la 1.208
-  (la hucha de las obras en tu cuarto) y la 1.209 (el calendario de 28 visitas con la miniatura «Bosque bajo la lluvia»).
+- **Publicada en producción: 1.209.0, con la 1.207 y la 1.208** (SPEC §207–§209; 5-12-2026, Francisco: «Me gusta, sigamos», «Sí,
+  haz el commit» y «Sí, súbela»): commit `9877ec8` en la rama y en `main` (avance rápido, sin forzar, de `86da284`); libotown.es
+  sirve v1.209.0. Las ventanas y el café (1.207); la hucha de cristal de las obras en tu cuarto, con las monedas sueltas, su
+  indicador colgado y la hoja de cerca de madera oscura y oro (1.208); el calendario de 28 visitas sin racha, «Bosque bajo la
+  lluvia» en la 28 y más Libocoins leyendo, de cerca como un login diario (1.209). Cifras aprobadas. Migraciones
+  `20270120120000_hucha.sql` y `20270121120000_calendario_visitas.sql` **aplicadas** el 5-12-2026 (SHA-256 comprobado en la
+  página, Francisco pulsó «Run»; 42501 al anónimo). Evidencias en `qa-report/v1207-ventanas-y-cafe/`, `v1208-hucha/` y
+  `v1209-calendario/`. Sin verificar en móviles reales. Ojo: `almacenAvisos.test.js` falla por `sofa` (código anterior).
 - **Publicada en producción: 1.206.0, la casa, más casa** (SPEC §206; 4-12-2026, Francisco: «Sí, commit y publica»): commit
   `86da284` en la rama y en `main` (avance rápido, sin forzar, de `79b6daf`); libotown.es sirve v1.206.0. Vio las evidencias de
   `qa-report/v1206-museo-y-accesos/`; migración `20270119120000_galeria_museo.sql` **aplicada** el 4-12-2026, 5.582 B, SHA-256
@@ -1067,6 +1064,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-05 · Publicada la 1.209.0 (Claude)
+
+- «Sí, haz el commit»: `9877ec8` en `1.90-escritorio-puerto` (45 archivos, con `git add` por rutas; sin `.claude/` ni `_probe-*`; sin
+  correos ni claves). «Sí, súbela»: `main` avanzó sin forzar de `86da284` a `9877ec8` (`git push origin 1.90-escritorio-puerto:main`)
+  y la rama, de `6f7933c` a `9877ec8`. Desplegada: `https://libotown.es/sw.js` sirve v1.209.0 (19:26). Migraciones ya aplicadas (abajo).
 
 ### 2026-12-05 · Migraciones de la hucha y del calendario aplicadas (Claude)
 
