@@ -11,12 +11,14 @@ import { giftable, REGALABLES, TODAY_GIFT } from '../edificio/VecinoMesa';
 import { PortIcon } from '../../ui/PortIcon';
 import { Button } from '../../components/ui';
 import { CajaRegalo } from './CajaRegalo';
+import { RamitoRegalo } from './RamitoRegalo';
 
 const LADO = 48;
 // Tarjetas apagadas que se enseñan como mucho (lo que tienes una sola vez): para entender qué no se regala, sin llenar la hoja
 const APAGADAS = 3;
 
-export function RegaloVisita({ alias, inventory, myRoom, myId, onRegalar, onHecho }) {
+// 1.214 · Debajo, el ramito de tu huerto (RamitoRegalo.jsx), aparte del mueble del día: `paraId`, a quién se le deja
+export function RegaloVisita({ alias, inventory, myRoom, myId, paraId = null, onRegalar, onHecho }) {
   const [gift, setGift] = useState(null);
   const [error, setError] = useState('');
   const [hecho, setHecho] = useState('');
@@ -66,6 +68,7 @@ export function RegaloVisita({ alias, inventory, myRoom, myId, onRegalar, onHech
         <p role="status" aria-live="polite">
           {hecho || error || TODAY_GIFT}
         </p>
+        <RamitoRegalo paraId={paraId} alias={alias} />
       </div>
     );
   }
@@ -128,6 +131,7 @@ export function RegaloVisita({ alias, inventory, myRoom, myId, onRegalar, onHech
           {busy ? 'Envolviendo…' : 'Envolverlo y dejárselo'}
         </Button>
       )}
+      <RamitoRegalo paraId={paraId} alias={alias} />
     </div>
   );
 }

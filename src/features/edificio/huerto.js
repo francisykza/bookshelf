@@ -69,6 +69,34 @@ export function herbarioDe(r) {
   return out;
 }
 
+// 1.214 · Bloque 3 (20270125120000_huerto_sobres_ramitos.sql; Francisco, 6-12-2026: «Uno al día» y «Al cosechar entera»): el día
+// que haces los tres encargos de don Celestino, su sobre trae una semilla (primero, de lo que aún no está en tu herbario), y cada
+// planta cosechada entera deja un ramito, que se regala uno al día a un amigo o a un vecino (le llega envuelto: un jarrito de adorno).
+
+/** De qué planta trae antes la semilla el sobre de don Celestino, a igualdad. */
+export const ORDEN_SOBRE = Object.freeze(['menta', 'tomatitos', 'lavanda', 'albahaca', 'fresas', 'girasol']);
+/** Lo más que se guarda de cada semilla y de cada ramito. */
+export const TOPE_SEMILLAS = 99;
+export const TOPE_RAMITOS = 9;
+/** El adorno que le llega a quien recibe un ramito de `planta`. */
+export const muebleDeRamito = (planta) => `ramito-${planta}`;
+
+/**
+ * La semilla del próximo sobre (la misma regla que piso_huerto_sobre): primero, las plantas que no están en tu herbario; entre
+ * ellas, la que menos tienes (semillas y macetas plantadas); a igualdad, en el orden de ORDEN_SOBRE. Con todo a 99, null.
+ */
+export function plantaDelSobre(h) {
+  const cuantas = (id) => (h?.semillas?.[id] ?? 0) + (h?.macetas ?? []).filter((m) => m?.planta === id).length;
+  const quedan = ORDEN_SOBRE.filter((id) => (h?.semillas?.[id] ?? 0) < TOPE_SEMILLAS);
+  if (!quedan.length) return null;
+  const clave = (id) => [h?.herbario?.[id] ? 1 : 0, cuantas(id), ORDEN_SOBRE.indexOf(id)];
+  return quedan.reduce((a, b) => {
+    const [x, y] = [clave(a), clave(b)];
+    for (let k = 0; k < 3; k += 1) if (x[k] !== y[k]) return x[k] < y[k] ? a : b;
+    return a;
+  });
+}
+
 /** El riego, en su minijuego: cuánta agua (0 a 1) está en su punto, casi, o no. */
 export const RIEGO = Object.freeze({ desde: 0.62, hasta: 0.8, casi: 0.12 });
 
@@ -92,8 +120,9 @@ export const monedasDe = (estrellas, sol = false, perfecta = false) => ([0, 2, 3
 
 /**
  * El huerto tal y como lo da el servidor, ya limpio: { terraza, macetas: [{ maceta, planta, fase, fases, riegos, estrellas, regada,
- * recogida, madura, perfecta }], semillas, ganado, tope, sol, efecto, herbario, tickets }, o null si no vale (sin la migración, la app no
- * enseña el huerto). `efecto`: hoy has llevado una planta perfecta a tu piso (leer da 20).
+ * recogida, madura, perfecta }], semillas, ganado, tope, sol, efecto, herbario, ramitos, ramitoHoy, tickets }, o null si no vale (sin la
+ * migración, la app no enseña el huerto). `efecto`: hoy has llevado una planta perfecta a tu piso (leer da 20). `ramitos`: los que
+ * guardas de cada planta (1.214; null sin su migración); `ramitoHoy`: ya has regalado uno hoy.
  */
 export function huertoDe(r) {
   if (!r || typeof r !== 'object' || !Array.isArray(r.macetas)) return null;
@@ -106,6 +135,12 @@ export function huertoDe(r) {
   });
   const semillas = {};
   for (const id of ORDEN_PLANTAS) semillas[id] = Math.max(0, Number(r.semillas?.[id]) || 0);
+  // Sin la migración de la 1.214, null (la app no habla de ramitos)
+  let ramitos = null;
+  if (r.ramitos && typeof r.ramitos === 'object') {
+    ramitos = {};
+    for (const id of ORDEN_PLANTAS) ramitos[id] = Math.max(0, Math.min(TOPE_RAMITOS, Number(r.ramitos[id]) || 0));
+  }
   return {
     terraza: Boolean(r.terraza),
     macetas,
@@ -115,6 +150,8 @@ export function huertoDe(r) {
     sol: Boolean(r.sol),
     efecto: Boolean(r.efecto),
     herbario: herbarioDe(r.herbario),
+    ramitos,
+    ramitoHoy: Boolean(r.ramito_hoy),
     tickets: Number.isInteger(r.tickets) ? r.tickets : 0,
   };
 }

@@ -274,6 +274,14 @@ export const CATALOG = [
   // 1.213 · Las de los sobres de don Celestino (20270124120000_huerto_cosecha_herbario.sql)
   { id: 'planta-perfecta-menta', rareza: 'especial', nombre: 'Menta perfecta', cat: 'plantas', capa: 'suelo', w: 1, d: 1, tonos: [TERRACOTA], guino: 'De tu huerto: salió perfecta y la trajiste de la terracita. El día que la trajiste, leer te dio el doble' },
   { id: 'planta-perfecta-tomatitos', rareza: 'especial', nombre: 'Tomatitos perfectos', cat: 'plantas', capa: 'suelo', w: 1, d: 1, tonos: [TERRACOTA], guino: 'De tu huerto: salieron perfectos y los trajiste de la terracita. El día que los trajiste, leer te dio el doble' },
+  // ── 1.214 · El ramito del huerto (huerto.js, ramitoForma.js; 20270125120000_huerto_sobres_ramitos.sql): cosechar entera guarda
+  // uno, y se regala uno al día a un amigo o a un vecino; a quien lo recibe le llega envuelto. Especial: no se compra ni se recicla
+  { id: 'ramito-albahaca', rareza: 'especial', nombre: 'Ramito de albahaca', cat: 'plantas', capa: 'encima', w: 1, d: 1, tonos: [CREMA], guino: 'De un huerto amigo: llegó envuelto, en su jarrito de loza con el cordel. Salió de una planta cosechada entera' },
+  { id: 'ramito-fresas', rareza: 'especial', nombre: 'Ramito de fresas', cat: 'plantas', capa: 'encima', w: 1, d: 1, tonos: [CREMA], guino: 'De un huerto amigo: llegó envuelto, en su jarrito de loza con el cordel. Salió de una planta cosechada entera' },
+  { id: 'ramito-girasol', rareza: 'especial', nombre: 'Ramito de girasoles', cat: 'plantas', capa: 'encima', w: 1, d: 1, tonos: [CREMA], guino: 'De un huerto amigo: llegó envuelto, en su jarrito de loza con el cordel. Salió de una planta cosechada entera' },
+  { id: 'ramito-menta', rareza: 'especial', nombre: 'Ramito de menta', cat: 'plantas', capa: 'encima', w: 1, d: 1, tonos: [CREMA], guino: 'De un huerto amigo: llegó envuelto, en su jarrito de loza con el cordel. Salió de una planta cosechada entera' },
+  { id: 'ramito-tomatitos', rareza: 'especial', nombre: 'Ramito de tomatitos', cat: 'plantas', capa: 'encima', w: 1, d: 1, tonos: [CREMA], guino: 'De un huerto amigo: llegó envuelto, en su jarrito de loza con el cordel. Salió de una planta cosechada entera' },
+  { id: 'ramito-lavanda', rareza: 'especial', nombre: 'Ramito de lavanda', cat: 'plantas', capa: 'encima', w: 1, d: 1, tonos: [CREMA], guino: 'De un huerto amigo: llegó envuelto, en su jarrito de loza con el cordel. Salió de una planta cosechada entera' },
   { id: 'planta-perfecta-lavanda', rareza: 'especial', nombre: 'Lavanda perfecta', cat: 'plantas', capa: 'suelo', w: 1, d: 1, tonos: [TERRACOTA], guino: 'De tu huerto: salió perfecta y la trajiste de la terracita. El día que la trajiste, leer te dio el doble' },
   // ── 1.172 · Las vitrinas de las miniaturas (vitrinaMiniaturas.js): enseñan solas todas tus miniaturas. La de cristal llega gratis con tu
   //    primera pieza (especial); el aparador y la torre se compran en el almacén ──

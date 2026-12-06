@@ -390,7 +390,8 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     que haces los tres encargos** (primero, las plantas que aún no has cultivado), y **menta, tomatitos y lavanda salen solo de
     esos sobres**; **el ramito sale al cosechar entera** y se regala **uno al día** a un amigo o vecino: llega envuelto y queda como
     adorno (un jarrito con su ramito). Por bloques con evidencias: 2) las seis plantas, cosechar entera y el herbario; 3) los
-    sobres de don Celestino y el ramito.
+    sobres de don Celestino y el ramito (**hecho en la 1.214.0**, SPEC §214: el sobre, si tienes la terracita, primero de lo que no
+    está en tu herbario; el ramito, hasta 9 de cada, se regala desde «Un regalo» de la visita **aparte del mueble del día**).
     **Más vida en los menús, del huerto y el herbario** (Francisco, 6-12-2026: «dale más vida a los menús»; eligió «Huerto y
     herbario» con **movimiento** (entradas con rebote, todo quieto con «reducir movimiento»), **ilustración y color** (dibujos de
     píxel, papel y madera con tokens) y **personajes** (Libo asoma con frases de verdad, solo en los momentos buenos; si Libo

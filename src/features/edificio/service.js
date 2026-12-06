@@ -4,7 +4,7 @@
 // validar aquí antes de dibujarlos; el que se guarda va siempre limpio (`validateRoom`).
 import { acabadoOf } from './acabados';
 import { calendarioDe } from './calendario';
-import { huertoDe } from './huerto';
+import { PLANTAS, huertoDe } from './huerto';
 import { client, fail } from '../social/services/community';
 import { DEFAULT_AVATAR, PRENDAS, ROPA_CASINO, ROPA_CHISTERAS, ROPA_ESTIBA, ROPA_RULETA, ROPA_TIENDA, validateAvatar } from './actor';
 import { FIRMAS, catalogItem } from './catalog';
@@ -309,6 +309,8 @@ const normalizeArmario = (d) => ({
   plumas: Number.isInteger(d?.plumas) && d.plumas >= 0 ? d.plumas : null,
   piezas: Number.isInteger(d?.piezas) ? Math.max(0, Math.min(PIEZAS_TOTALES, d.piezas)) : 0,
   pieza: esMiniatura(d?.pieza) ? d.pieza : null,
+  // 1.214 · Con los tres encargos, el sobre de don Celestino trae una semilla de esta planta para tu huerto
+  sobre: PLANTAS[d?.sobre] ? d.sobre : null,
   inventario: d?.inventario ? inventario(d.inventario) : null,
   ...miniaturasDelArmario(d),
 });
@@ -537,6 +539,16 @@ export async function llevarPerfecta(maceta, dia) {
   return { ...h, llevada: data?.llevada ?? null, mueble: data?.mueble ?? null, extra: data?.extra ?? 0, laminaNueva: Boolean(data?.lamina_nueva), inventario: inventario(data?.inventario) };
 }
 
+// 1.214 · El ramito del huerto (20270125120000_huerto_sobres_ramitos.sql)
+/** Le deja a un amigo o a un vecino un ramito de `planta` (uno al día; le llega envuelto): el huerto nuevo, con `regalado`. */
+export async function regalarRamito(para, planta, dia) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_huerto_regalar_ramito', { para, planta, dia });
+  if (sinHuerto(error)) throw new Error('Aún no se pueden regalar ramitos. Prueba más adelante.');
+  fail(error);
+  return { ...conSaldo(data), regalado: data?.regalado ?? null };
+}
+
 // 1.213 · Cosechar entera y el herbario (20270124120000_huerto_cosecha_herbario.sql)
 /** Cosecha entera la planta madura de una maceta: { ...huerto, cosechada, semillasVuelven, estrellas, laminaNueva }. */
 export async function cosecharHuerto(maceta, dia) {
@@ -545,7 +557,7 @@ export async function cosecharHuerto(maceta, dia) {
   if (sinPerfecta(error)) throw new Error('Aún no se pueden cosechar enteras. Prueba más adelante.');
   fail(error);
   const h = conSaldo(data);
-  return { ...h, cosechada: data?.cosechada ?? null, semillasVuelven: data?.semillas_vuelven ?? 0, estrellas: data?.estrellas ?? 1, laminaNueva: Boolean(data?.lamina_nueva) };
+  return { ...h, cosechada: data?.cosechada ?? null, semillasVuelven: data?.semillas_vuelven ?? 0, estrellas: data?.estrellas ?? 1, laminaNueva: Boolean(data?.lamina_nueva), ramito: PLANTAS[data?.ramito] ? data.ramito : null };
 }
 
 /**

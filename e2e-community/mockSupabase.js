@@ -10,7 +10,7 @@ import { starterRoom } from '../src/features/edificio/demo.js';
 import { PRENDAS, ROPA_TIENDA } from '../src/features/edificio/actor.js';
 import { missionsOf } from '../src/features/edificio/dailyMissions.js';
 import { CASILLAS, LEYENDO, premioDe } from '../src/features/edificio/calendario.js';
-import { BIENVENIDA, PERFECTA, PLANTAS, TOPE_DIA, estrellasDe, monedasDe, muebleDePerfecta, semillasDeCosecha } from '../src/features/edificio/huerto.js';
+import { BIENVENIDA, PERFECTA, PLANTAS, TOPE_DIA, TOPE_RAMITOS, estrellasDe, monedasDe, muebleDePerfecta, muebleDeRamito, plantaDelSobre, semillasDeCosecha } from '../src/features/edificio/huerto.js';
 import { CAMBIO, MINIATURAS, PIEZAS_MINIATURA, esEspecialSerie, idMiniatura, montandoDe, plumasDe } from '../src/features/edificio/miniatura.js';
 import { CAJA, CASINO, LATA, valor } from '../src/features/edificio/hotel/veintiuna.js';
 import { RULETA, RULETA_REPETIDO, lunesDe } from '../src/features/edificio/hotel/ruleta.js';
@@ -1104,7 +1104,9 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
     // 1.212 · La planta perfecta (20270123120000_huerto_perfecta_y_visitas.sql): con tres estrellas, sale si db.huertoSuerte < 0,2
     // (sin él, nunca: las pruebas la ponen a mano), da el doble y se lleva a tu piso con piso_huerto_llevar
     // 1.213 · Cosechar entera y el herbario (20270124120000_huerto_cosecha_herbario.sql); db.sinCosecha, como sin esa migración
-    if (['rpc/piso_huerto', 'rpc/piso_huerto_plantar', 'rpc/piso_huerto_regar', 'rpc/piso_huerto_recoger', 'rpc/piso_huerto_llevar', 'rpc/piso_huerto_cosechar'].includes(table)) {
+    // 1.214 · El ramito de cada cosecha entera y regalarlo (20270125120000_huerto_sobres_ramitos.sql); db.sinRamitos, como sin ella
+    if (['rpc/piso_huerto', 'rpc/piso_huerto_plantar', 'rpc/piso_huerto_regar', 'rpc/piso_huerto_recoger', 'rpc/piso_huerto_llevar', 'rpc/piso_huerto_cosechar', 'rpc/piso_huerto_regalar_ramito'].includes(table)) {
+      if (table === 'rpc/piso_huerto_regalar_ramito' && db.sinRamitos) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
       if (table === 'rpc/piso_huerto_cosechar' && db.sinCosecha) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
       if (!db.huerto) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
       const falla = (message) => route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message }) });
@@ -1119,6 +1121,8 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
         hu.macetas ??= {};
       }
       hu.herbario ??= {};
+      hu.ramitos ??= {};
+      const ramitoHoy = () => (db.piso_regalos ?? []).some((r) => r.de === userId && String(r.mueble).startsWith('ramito-') && Date.now() - Date.parse(r.creado) < 864e5);
       const anotar = (planta, estrellas, perfecta) => {
         const antes = hu.herbario[planta];
         hu.herbario[planta] = { dia: antes?.dia ?? d, veces: (antes?.veces ?? 0) + 1, estrellas: Math.max(antes?.estrellas ?? 0, estrellas), perfecta: Boolean(antes?.perfecta || perfecta) };
@@ -1128,9 +1132,22 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       const llevas = hu.dia === d ? (hu.hoy ?? 0) : 0;
       const estado = () =>
         terraza
-          ? { terraza: true, macetas: Object.entries(hu.macetas).map(([k, x]) => ({ maceta: Number(k), planta: x.planta, fase: x.fase, riegos: x.riegos, mimo: x.mimo, perfecta: Boolean(x.perfecta), regada: x.regada === d, recogida: x.recogida === d })), semillas: hu.semillas, ganado: hu.dia === d ? (hu.hoy ?? 0) : 0, tope: TOPE_DIA, sol, efecto: hu.efecto === d, herbario: db.sinCosecha ? undefined : hu.herbario, tickets: cu.tickets ?? 0 }
-          : { terraza: false, macetas: [], semillas: {}, ganado: 0, tope: TOPE_DIA, sol, efecto: hu.efecto === d, herbario: {}, tickets: cu.tickets ?? 0 };
+          ? { terraza: true, macetas: Object.entries(hu.macetas).map(([k, x]) => ({ maceta: Number(k), planta: x.planta, fase: x.fase, riegos: x.riegos, mimo: x.mimo, perfecta: Boolean(x.perfecta), regada: x.regada === d, recogida: x.recogida === d })), semillas: hu.semillas, ganado: hu.dia === d ? (hu.hoy ?? 0) : 0, tope: TOPE_DIA, sol, efecto: hu.efecto === d, herbario: db.sinCosecha ? undefined : hu.herbario, ...(db.sinRamitos ? {} : { ramitos: hu.ramitos, ramito_hoy: ramitoHoy() }), tickets: cu.tickets ?? 0 }
+          : { terraza: false, macetas: [], semillas: {}, ganado: 0, tope: TOPE_DIA, sol, efecto: hu.efecto === d, herbario: {}, ramitos: {}, ramito_hoy: ramitoHoy(), tickets: cu.tickets ?? 0 };
       if (table === 'rpc/piso_huerto') return json(estado());
+      if (table === 'rpc/piso_huerto_regalar_ramito') {
+        const { para, planta } = body;
+        if (!PLANTAS[planta]) return falla('Ese ramito no existe.');
+        if (!(vecinoDe(para) || amigosEntre(userId, para))) return falla('Solo se puede regalar a un amigo o a un vecino de tu edificio.');
+        if (ramitoHoy()) return falla('Ya has regalado tu ramito de hoy; mañana, otro.');
+        if (!((hu.ramitos[planta] ?? 0) > 0)) return falla('No te quedan ramitos de esa planta: salen al cosecharla entera.');
+        hu.ramitos[planta] -= 1;
+        const mueble = muebleDeRamito(planta);
+        const inv = ((db.piso_inventario ??= {})[para] ??= {});
+        inv[mueble] = (inv[mueble] ?? 0) + 1;
+        (db.piso_regalos ??= []).push({ id: (db.piso_regalos?.length ?? 0) + 1, de: userId, para, mueble, creado: new Date().toISOString(), abierto: null });
+        return json({ ...estado(), regalado: planta });
+      }
       if (!terraza) return falla('Tu huerto está en la terracita: primero, esa reforma.');
       const k = body.maceta;
       if (!(k >= 1 && k <= 6)) return falla('Esa maceta no está en tu jardinera.');
@@ -1182,7 +1199,12 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
         delete hu.macetas[k];
         hu.semillas[x.planta] = Math.min(99, (hu.semillas[x.planta] ?? 0) + vuelven);
         const laminaNueva = anotar(x.planta, estrellas, Boolean(x.perfecta));
-        return json({ ...estado(), cosechada: x.planta, semillas_vuelven: vuelven, estrellas, lamina_nueva: laminaNueva });
+        let ramito = null;
+        if (!db.sinRamitos && (hu.ramitos[x.planta] ?? 0) < TOPE_RAMITOS) {
+          hu.ramitos[x.planta] = (hu.ramitos[x.planta] ?? 0) + 1;
+          ramito = x.planta;
+        }
+        return json({ ...estado(), cosechada: x.planta, semillas_vuelven: vuelven, estrellas, lamina_nueva: laminaNueva, ...(db.sinRamitos ? {} : { ramito }) });
       }
       if (x.fase < fases) return falla('Aún no ha dado fruto: sigue regándola.');
       if (x.regada !== d) return falla('Riégala primero: así sigue dando fruto.');
@@ -1376,6 +1398,7 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       let nueva = null;
       let tickets = 0;
       let pieza = null;
+      let sobre = null;
       if (!hechas.includes(body.mision)) {
         hechas.push(body.mision);
         // 10 Plumas por misión; a las 90, la pieza siguiente (tu copia y la del piso, colocada o aparcada, pasan a la fase nueva)
@@ -1391,9 +1414,17 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
             db.diarias_tickets = (db.diarias_tickets ?? 0) + tickets;
             if (db.piso_cuentas?.[userId]) db.piso_cuentas[userId].tickets += tickets;
           }
+          // 1.214 · El sobre de don Celestino para tu huerto (piso_huerto_sobre), si tienes la terracita
+          if (db.huerto && !db.sinRamitos && (db.piso_cuentas?.[userId]?.reformas ?? 0) >= 1) {
+            const hu = (db.huerto[userId] ??= {});
+            hu.semillas ??= { ...BIENVENIDA };
+            hu.macetas ??= {};
+            sobre = plantaDelSobre({ semillas: hu.semillas, herbario: hu.herbario ?? {}, macetas: Object.values(hu.macetas) });
+            if (sobre) hu.semillas[sobre] = (hu.semillas[sobre] ?? 0) + 1;
+          }
         }
       }
-      return json(armario(body.dia, nueva, tickets, pieza));
+      return json({ ...armario(body.dia, nueva, tickets, pieza), sobre });
     }
     // 1.66 (SPEC §66): inventario de muebles, como la migración (solo si la prueba lo pide con `db.piso_cuentas`)
     // 1.67 (SPEC §67): tickets, tienda y sobres. El sorteo del mock es fijo: la prueba pone los premios en `db.piso_sorteo`.
@@ -1659,7 +1690,7 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
         if (!visible && !amigo) return fail(db.regalosAmigos ? 'Solo se puede regalar a un amigo o a un vecino de tu edificio.' : 'Solo se puede regalar a un vecino de tu edificio.');
         // 1.78: solo hasta «raro», uno al día y solo si tienes más de uno
         if (!cat(mueble) || !['comun', 'poco-comun', 'raro'].includes(rareza(mueble))) return fail('Ese mueble no se puede regalar: solo hasta «raro».');
-        if ((db.piso_regalos ?? []).some((r) => r.de === userId && Date.now() - Date.parse(r.creado) < 864e5)) return fail('Ya has hecho tu regalo de hoy; mañana, otro.');
+        if ((db.piso_regalos ?? []).some((r) => r.de === userId && !String(r.mueble).startsWith('ramito-') && Date.now() - Date.parse(r.creado) < 864e5)) return fail('Ya has hecho tu regalo de hoy; mañana, otro.');
         const tengo = db.piso_inventario[userId][mueble] ?? 0;
         if (tengo < 2) return fail('Solo se regala un mueble del que tengas más de uno.');
         const puestos = (db.pisos.find((p) => p.user_id === userId)?.layout.items ?? []).filter((i) => i.id === mueble).length;

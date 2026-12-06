@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.213.0 · 2026-12-06 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.214.0 · 2026-12-06 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11176,3 +11176,44 @@ Francisco, 6-12-2026: «Vamos con los bloques 2 y 3 del huerto». Eligió **«So
   `huertoForma.test.js` (+ las tres plantas), en verde; e2e nueva `v1213-cosecha-herbario.spec.js` a 360 y 390 (4 de 4) y la tanda
   `v1210`, `v1211` y `v1212` a 360 y 390 (16 de 16; en la `v1210`, la indicación nueva «…o cosecharla entera»). Evidencias en
   `qa-report/v1213-cosecha-herbario/`. Sin verificar en móviles reales.
+
+## 214. El huerto, bloque 3: los sobres de don Celestino y el ramito (1.214.0)
+
+Francisco, 6-12-2026: «Vamos con los bloques 2 y 3 del huerto»; para este bloque eligió **«Uno al día»** (los sobres de don
+Celestino) y **«Al cosechar entera»** (el ramito), y tras publicar la 1.213, «Sí, el bloque 3».
+
+- **El sobre de don Celestino** (`piso_huerto_sobre`, `piso_mision_diaria`): el día que haces sus **tres encargos**, además del
+  premio de siempre (la prenda o los 5 Libocoins), su sobre trae **una semilla para tu huerto**, si tienes la terracita. Primero,
+  de las plantas que **aún no están en tu herbario**, la que menos tienes (contando semillas y macetas plantadas); a igualdad, en
+  este orden: menta, tomatitos, lavanda, albahaca, fresas y girasol. Con el herbario completo, de la que menos tienes; con todo a 99,
+  ninguno. **Menta, tomatitos y lavanda solo llegan así** (y de su propia cosecha). La misma regla en la app (`plantaDelSobre` en
+  `huerto.js`), comprobada contra el servidor. Su aviso lo dice: «Prenda nueva en tu armario: Bufanda. Y un sobre para tu huerto:
+  una semilla de tomatitos.» (`aviso.js`), y el huerto se vuelve a preguntar al momento, sin salir del piso (`PisoLabPanel.jsx`).
+- **El ramito** (`piso_huerto_cosechar`): **cosechar entera guarda un ramito** de esa planta (hasta 9 de cada). El huerto lo dice
+  antes («+2 semillas de menta · un ramito · lámina nueva»; al confirmar, «… y un ramito») y después («¡Cosechada! +2 semillas de
+  menta y un ramito para regalar · Lámina nueva en tu herbario»), y abajo, cuántos guardas: «✿ Un ramito para regalar · uno al día,
+  al visitar a un amigo o a un vecino» (o «hoy ya has regalado uno»).
+- **Regalar un ramito** (`RamitoRegalo.jsx`, nuevo; `piso_huerto_regalar_ramito`): en la hoja **«Un regalo»** de la visita a un
+  amigo o a un vecino, debajo del mueble del día, «Y un ramito de tu huerto»: tus ramitos en tarjetas, con su jarrito dibujado y
+  cuántos tienes, y «Dejarle el ramito». **Uno al día** (en 24 horas, como los regalos), **aparte del mueble del día** (se pueden
+  dejar los dos). Si aún no tienes, «Cuando cosechas entera una planta de tu huerto, guardas un ramito para regalar»; sin la
+  terracita, no sale. A quien lo recibe **le llega envuelto** por el camino de siempre (la caja verde junto a su puerta) y al
+  abrirlo sale **su jarrito con el ramito**: un adorno de «encima» (`ramito-<planta>`, especial: no se compra, no se recicla ni se
+  vuelve a regalar).
+- **El jarrito** (`ramitoForma.js`, nuevo): un jarrito de loza con su franja azul y un cordel con lazo, y dentro el ramito de la
+  planta con los colores de la jardinera: albahaca con sus cogollos y florecitas blancas, fresas con flores y alguna fresa, dos
+  girasoles, menta con sus puntas lilas, tomatitos con racimos rojos y espigas de lavanda. En las tarjetas y al abrir el regalo se
+  encuadra de cerca (es pequeño: va encima de un mueble).
+- **Textos del huerto y del herbario**: sin semillas, «No te quedan semillas: cosecha entera una planta o haz los tres encargos de
+  don Celestino»; en el herbario, la lámina que falta y no tienes su semilla, «Te la trae don Celestino en su sobre, el día que
+  haces sus tres encargos» (sustituye a «Su semilla aún no ha llegado»).
+- **Servidor** (migración `20270125120000_huerto_sobres_ramitos.sql`, la aplica Francisco): las seis filas `ramito-*` del
+  catálogo, `piso_cuentas.huerto_ramitos`, `piso_huerto_ramito_hoy` y `piso_huerto_sobre` (revocadas), `piso_mision_diaria` con
+  `sobre`, `piso_huerto` con `ramitos` y `ramito_hoy`, `piso_huerto_cosechar` con `ramito`, `piso_huerto_regalar_ramito(para,
+  planta, dia)` nueva (solo `authenticated`; amigo o vecino, uno al día, si te queda) y `piso_regalar`, que ya no cuenta el ramito
+  como el regalo del día. **Sin la migración**, la app no habla de ramitos (`ramitos` null) y el sobre no llega; el resto, como antes.
+- Pruebas: `huerto.rls.test.js` (PGlite, 26: + el sobre con los tres encargos y su regla, sin terracita, el ramito y su tope,
+  regalarlo a un amigo, uno al día y aparte del mueble, y nadie a pelo), `aviso.test.js` (+ el sobre), y la tanda de PGlite de
+  `diarias`, `regalosAmigos`, `miniatura`, `miniaturas-elegir` y `edificio` (paridad del catálogo), en verde; e2e nueva
+  `v1214-sobres-ramitos.spec.js` a 360 y 390 (6 de 6) y `v1213-cosecha-herbario` con los textos nuevos (4 de 4), y la tanda `v1166`, `v1179`, `v1182`, `v1193`, `v1210` y `v1212` a 360 y 390 (33 de 34 con la tanda; la que falló, «andando todavía no habla» de `v1179` a 390, pasa a solas: es de tiempos). Evidencias en
+  `qa-report/v1214-sobres-ramitos/`. Sin verificar en móviles reales.

@@ -4,7 +4,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { as, createDatabase, createUsers, rejects } from '../../social/__tests__/supabaseHarness';
 import { starterRoom } from '../demo';
-import { BIENVENIDA, ORDEN_PLANTAS, PERFECTA, PLANTAS, TOPE_DIA, estrellasDe, huertoDe, monedasDe, muebleDePerfecta, puntoDeRiego, semillasDeCosecha } from '../huerto';
+import { BIENVENIDA, ORDEN_PLANTAS, ORDEN_SOBRE, PERFECTA, PLANTAS, TOPE_DIA, TOPE_RAMITOS, estrellasDe, huertoDe, monedasDe, muebleDePerfecta, muebleDeRamito, plantaDelSobre, puntoDeRiego, semillasDeCosecha } from '../huerto';
 
 let db;
 let A;
@@ -285,5 +285,117 @@ describe('cosechar entera y el herbario', () => {
     expect(await rejects(as(db, B, (q) => q('select piso_huerto_cosechar(2, $1::date)', [d])))).toMatch(/nada plantado/);
     expect(await rejects(as(db, A, (q) => q(`select piso_huerto_anotar('${A}'::uuid, 'menta', current_date, 3, true)`)))).toMatch(/permission denied/);
     expect(await rejects(as(db, A, (q) => q("select piso_huerto_cosechar(2, current_date + 5)")))).toMatch(/no se puede contar/);
+  });
+});
+
+// 1.214 · Bloque 3 (20270125120000_huerto_sobres_ramitos.sql): el sobre de don Celestino con los tres encargos (primero, lo que no
+// está en tu herbario; la misma regla en la app), el ramito de cada cosecha entera y regalarlo, uno al día, a un amigo o a un vecino
+describe('los sobres de don Celestino y el ramito', () => {
+  const lamina = { dia: '2026-12-01', veces: 1, estrellas: 2, perfecta: false };
+  const contar = (u, m, d) => call(u, 'select piso_mision_diaria($1, $2::date) as r', [m, d]);
+  const misiones = (d) => db.query('select piso_diarias_del_dia($1::date) as m', [d]).then((r) => r.rows[0].m);
+  const cosechar = (u, m, d) => call(u, 'select piso_huerto_cosechar($1, $2::date) as r', [m, d]);
+  const ramito = (u, para, planta, d) => call(u, 'select piso_huerto_regalar_ramito($1, $2, $3::date) as r', [para, planta, d]);
+  const cuenta = (u) => db.query('select huerto_semillas as s, huerto_ramitos as r from piso_cuentas where user_id = $1', [u]).then((x) => x.rows[0]);
+  const poner = (u, semillas, herbario, ramitos = null) =>
+    db.query('update piso_cuentas set huerto_semillas = $2::jsonb, huerto_herbario = $3::jsonb, huerto_ramitos = $4::jsonb where user_id = $1', [u, JSON.stringify(semillas), herbario && JSON.stringify(herbario), ramitos && JSON.stringify(ramitos)]);
+  const copias = (u, mueble) => db.query('select copias from piso_inventario where user_id = $1 and mueble = $2', [u, mueble]).then((r) => r.rows[0]?.copias ?? 0);
+
+  it('los ramitos, en el catálogo; y el orden del sobre, el de la app', async () => {
+    const { rows } = await db.query("select id, capa, rareza from piso_catalogo where id like 'ramito-%' order by id");
+    expect(rows.map((r) => r.id)).toEqual(ORDEN_PLANTAS.map(muebleDeRamito).sort());
+    expect(rows.every((r) => r.capa === 'encima' && r.rareza === 'especial')).toBe(true);
+    expect(ORDEN_SOBRE).toEqual(['menta', 'tomatitos', 'lavanda', 'albahaca', 'fresas', 'girasol']);
+    expect(TOPE_RAMITOS).toBe(9);
+  });
+
+  it('con los tres encargos de hoy llega un sobre: primero, de lo que aún no está en tu herbario (y la app lo sabe)', async () => {
+    const d = await hoy();
+    await db.query('delete from piso_diarias where user_id = $1', [A]);
+    await db.query('delete from piso_huerto where user_id = $1', [A]);
+    await poner(A, { albahaca: 1, fresas: 0, girasol: 2, menta: 0, tomatitos: 0, lavanda: 0 }, { albahaca: lamina, fresas: lamina, girasol: lamina });
+    // La menta ya está plantada: el sobre trae tomatitos
+    await db.query("insert into piso_huerto (user_id, maceta, planta, fase, riegos, mimo, plantada, regada) values ($1, 1, 'menta', 1, 1, 3, current_date, current_date)", [A]);
+    expect(plantaDelSobre(huertoDe(await huerto(A, d)))).toBe('tomatitos');
+    const [m1, m2, m3] = await misiones(d);
+    expect((await contar(A, m1, d)).sobre).toBeNull();
+    expect((await contar(A, m2, d)).sobre).toBeNull();
+    expect((await contar(A, m3, d)).sobre).toBe('tomatitos');
+    expect((await cuenta(A)).s.tomatitos).toBe(1);
+    // Contarla otra vez no trae otro
+    expect((await contar(A, m3, d)).sobre).toBeNull();
+    expect((await cuenta(A)).s.tomatitos).toBe(1);
+  });
+
+  it('con el herbario completo, de la que menos tienes; con todo a 99, ninguno', async () => {
+    const d = await hoy();
+    await db.query('delete from piso_huerto where user_id = $1', [A]);
+    const todas = Object.fromEntries(ORDEN_PLANTAS.map((id) => [id, lamina]));
+    const semillas = { albahaca: 5, fresas: 5, girasol: 5, menta: 5, tomatitos: 5, lavanda: 2 };
+    await poner(A, semillas, todas);
+    expect(plantaDelSobre(huertoDe(await huerto(A, d)))).toBe('lavanda');
+    expect((await db.query('select piso_huerto_sobre($1) as p', [A])).rows[0].p).toBe('lavanda');
+    expect((await cuenta(A)).s.lavanda).toBe(3);
+    await poner(A, Object.fromEntries(ORDEN_PLANTAS.map((id) => [id, 99])), todas);
+    expect(plantaDelSobre(huertoDe(await huerto(A, d)))).toBeNull();
+    expect((await db.query('select piso_huerto_sobre($1) as p', [A])).rows[0].p).toBeNull();
+  });
+
+  it('sin la terracita, los encargos dan lo de siempre y ningún sobre', async () => {
+    const d = await hoy();
+    await db.query('update piso_cuentas set reformas = 0, huerto_semillas = null where user_id = $1', [B]);
+    for (const m of await misiones(d)) expect((await contar(B, m, d)).sobre).toBeNull();
+    expect((await cuenta(B)).s).toBeNull();
+  });
+
+  it('cosechar entera guarda un ramito de esa planta, hasta 9', async () => {
+    const d = await hoy();
+    await db.query('delete from piso_huerto where user_id = $1', [A]);
+    await poner(A, { albahaca: 0 }, null);
+    const madura = "insert into piso_huerto (user_id, maceta, planta, fase, riegos, mimo, plantada, regada) values ($1, $2, 'albahaca', 4, 4, 8, current_date - 4, current_date)";
+    await db.query(madura, [A, 1]);
+    const r1 = await cosechar(A, 1, d);
+    expect(r1).toMatchObject({ cosechada: 'albahaca', ramito: 'albahaca' });
+    expect(huertoDe(r1)).toMatchObject({ ramitos: { albahaca: 1 }, ramitoHoy: false });
+    await db.query("update piso_cuentas set huerto_ramitos = '{\"albahaca\": 9}'::jsonb where user_id = $1", [A]);
+    await db.query(madura, [A, 2]);
+    expect(await cosechar(A, 2, d)).toMatchObject({ cosechada: 'albahaca', ramito: null });
+    expect((await cuenta(A)).r.albahaca).toBe(9);
+  });
+
+  it('el ramito se regala uno al día a un amigo o a un vecino: le llega envuelto y no quita el regalo de mueble del día', async () => {
+    const d = await hoy();
+    await db.query('delete from piso_regalos');
+    await db.query("update piso_cuentas set huerto_ramitos = '{\"menta\": 2}'::jsonb where user_id = $1", [A]);
+    // A un desconocido, a ti mismo o algo que no existe, no
+    expect(await rejects(ramito(A, B, 'menta', d))).toMatch(/amigo o a un vecino/);
+    expect(await rejects(ramito(A, A, 'menta', d))).toMatch(/amigo o a un vecino/);
+    expect(await rejects(ramito(A, B, 'tomate', d))).toMatch(/no existe/);
+    await as(db, A, (q) => q('insert into follows (followed) values ($1)', [B]));
+    await as(db, B, (q) => q('insert into follows (followed) values ($1)', [A]));
+    expect(await rejects(ramito(A, B, 'lavanda', d))).toMatch(/No te quedan/);
+    const r = await ramito(A, B, 'menta', d);
+    expect(r).toMatchObject({ regalado: 'menta' });
+    expect(huertoDe(r)).toMatchObject({ ramitoHoy: true, ramitos: { menta: 1 } });
+    expect(await copias(B, 'ramito-menta')).toBe(1);
+    expect(await call(B, 'select piso_regalos_por_abrir() as r')).toEqual([expect.objectContaining({ de: A, mueble: 'ramito-menta' })]);
+    // Uno al día
+    expect(await rejects(ramito(A, B, 'menta', d))).toMatch(/ramito de hoy/);
+    // El regalo de mueble del día sigue libre
+    const mueble = (await db.query("select id from piso_catalogo where rareza = 'comun' and saga is null and not piso_retirado(id) order by id limit 1")).rows[0].id;
+    await db.query('insert into piso_inventario (user_id, mueble, copias) values ($1, $2, 3) on conflict (user_id, mueble) do update set copias = 3', [A, mueble]);
+    await call(A, 'select piso_regalar($1, $2) as r', [B, mueble]);
+    expect(await copias(B, mueble)).toBeGreaterThanOrEqual(1);
+    // Y mañana, otro ramito
+    await db.query("update piso_regalos set creado = creado - interval '2 days'");
+    expect(huertoDe(await ramito(A, B, 'menta', d)).ramitos.menta).toBe(0);
+    // Quien lo recibe no lo vuelve a regalar: es especial
+    expect(await rejects(call(B, 'select piso_regalar($1, $2) as r', [A, 'ramito-menta']))).toMatch(/solo hasta/);
+  });
+
+  it('nadie da sobres ni toca los ramitos a pelo', async () => {
+    expect(await rejects(as(db, A, (q) => q(`select piso_huerto_sobre('${A}'::uuid)`)))).toMatch(/permission denied/);
+    expect(await rejects(as(db, A, (q) => q(`select piso_huerto_ramito_hoy('${A}'::uuid)`)))).toMatch(/permission denied/);
+    expect(await rejects(as(db, A, (q) => q("select piso_huerto_regalar_ramito($1, 'menta', current_date + 5)", [B])))).toMatch(/no se puede contar/);
   });
 });

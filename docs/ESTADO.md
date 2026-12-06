@@ -6,6 +6,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **Hecha, sin commit ni publicar: 1.214.0, el huerto, bloque 3: los sobres de don Celestino y el ramito** (SPEC §214; Francisco,
+  6-12-2026: «Sí, el bloque 3»). Migración `20270125120000_huerto_sobres_ramitos.sql` **aplicada** (6-12-2026, pegada en base64 con
+  SHA-256 `1dd33200…7d95f0a0` comprobado en la página; las siete funciones dan 42501 al anónimo). Evidencias en
+  `qa-report/v1214-sobres-ramitos/`, aprobadas («Sí, me gusta»). Sin verificar en móviles reales.
 - **Publicada en producción: 1.213.0, el huerto, bloque 2: seis plantas, cosechar entera y tu herbario; más vida en el huerto y
   el herbario (con Libo), y en la sala el libro elegido se queda y el reloj se puede quitar** (SPEC §213; Francisco, 6-12-2026). Migración `20270124120000_huerto_cosecha_herbario.sql`
   aplicada (42501 al anónimo). Evidencias en `qa-report/v1213-cosecha-herbario/` y
@@ -1097,6 +1101,22 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-06 · 1.214.0, el huerto, bloque 3: los sobres de don Celestino y el ramito (Claude; sin commit)
+
+- Encargo: «Sí, el bloque 3» (decidido antes: «Uno al día» y «Al cosechar entera»).
+- Hecho (SPEC §214, sin publicar): migración `20270125120000_huerto_sobres_ramitos.sql` (sin aplicar; la aplica Francisco);
+  `huerto.js` (`plantaDelSobre`, `ORDEN_SOBRE`, `TOPE_RAMITOS`, `muebleDeRamito`, `ramitos`/`ramitoHoy` en `huertoDe`),
+  `ramitoForma.js` y `RamitoRegalo.jsx` (nuevos), `catalog.js` y `furniture.js` (`ramito-*`), `service.js` (`sobre` en el armario,
+  `ramito` al cosechar, `regalarRamito`), `aviso.js` (el sobre en el aviso), `HuertoEscena.jsx`, `Herbario.jsx`, `huerto.css`,
+  `RegaloVisita.jsx`, `VisitaPiso.jsx` (`paraId`), `visitaHojas.css`, `CajaMiniatura.jsx` (encuadre del ramito) y
+  `PisoLabPanel.jsx` (el huerto se recarga al llegar un sobre). Simulador: `mockSupabase.js`.
+- Ojo: en `piso_cuentas` ya hay una columna `elegida` (la miniatura que montas); una variable plpgsql con ese nombre da
+  «column reference is ambiguous».
+- Pruebas: PGlite `huerto` 26 de 26 (más `diarias`, `regalosAmigos`, `miniatura`, `miniaturas-elegir` y `edificio`, 46),
+  unitarias de pisoLab, Celestino y edificio en verde; e2e `v1214-sobres-ramitos` (6/6) y `v1213-cosecha-herbario` (4/4) a 360 y
+  390, y la tanda `v1166`, `v1179`, `v1182`, `v1193`, `v1210` y `v1212` a 360 y 390 (33 de 34 con la tanda; la que falló, «andando todavía no habla» de `v1179` a 390, pasa a solas: es de tiempos). Build sin errores; oxlint, solo los de `src/vendor/pixelfx` de antes. Sin verificar en móviles reales.
+- Falta: que Francisco vea las evidencias (`qa-report/v1214-sobres-ramitos/`), la migración, el commit y publicar.
 
 ### 2026-12-06 · Publicada la 1.213.0 (Claude)
 

@@ -261,7 +261,8 @@ function AbrirPaquete({ apiRef, caja, quedan, onAbierta, onTerminar, onCerrar })
   const id = muebles[Math.min(k, muebles.length - 1)];
   const modelo = useMemo(() => {
     try {
-      return urlDe(renderThumb(id, 0, 56, regalo ? (caja.acabado ?? null) : null, 22));
+      // 1.214 · El ramito es pequeño (va encima de un mueble): se encuadra más de cerca para que se vea
+      return urlDe(renderThumb(id, 0, 56, regalo ? (caja.acabado ?? null) : null, String(id).startsWith('ramito-') ? 90 : 22));
     } catch {
       return null;
     }

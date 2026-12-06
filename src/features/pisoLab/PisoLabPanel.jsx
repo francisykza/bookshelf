@@ -732,8 +732,18 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
       (h) => vivo && setHuerto(h),
       () => {},
     );
+    // 1.214 · Con los tres encargos, el sobre de don Celestino trae una semilla: se vuelve a preguntar
+    const deja = oirMisiones((ev) => {
+      if (!ev?.armario?.sobre) return undefined;
+      cargarHuerto(todayKey()).then(
+        (h) => vivo && setHuerto(h),
+        () => {},
+      );
+      return undefined;
+    });
     return () => {
       vivo = false;
+      deja();
     };
   }, [recibe]);
   const llenoHucha = hucha ? (pasoDeMeta(hucha.meta) ? llenadoDe(hucha.hucha, hucha.meta.precio) : 0) : null;

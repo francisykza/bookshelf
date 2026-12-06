@@ -19,7 +19,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAtras } from '../../hooks/useAtras';
 import { cosecharHuerto, llevarPerfecta, plantarEnHuerto, recogerHuerto, regarHuerto } from '../edificio/service';
-import { DE_BIENVENIDA, ORDEN_PLANTAS, PERFECTA, PLANTAS, RIEGO, monedasDe, pendientesDe, perfectaDe, puntoDeRiego, queToca, semillasDeCosecha } from '../edificio/huerto';
+import { DE_BIENVENIDA, ORDEN_PLANTAS, PERFECTA, PLANTAS, RIEGO, TOPE_RAMITOS, monedasDe, pendientesDe, perfectaDe, puntoDeRiego, queToca, semillasDeCosecha } from '../edificio/huerto';
 import { Herbario, IconoHerbario, Prensada } from './Herbario';
 import { LiboHuerto } from './LiboHuerto';
 import { liboDelHuerto } from './liboDelHuerto';
@@ -357,7 +357,7 @@ export function HuertoEscena({ apiRef, listo, escena = 0, oculto = false, huerto
       await apiRef.current?.huerto?.arrancar(sel, r.semillasVuelven, planta);
       apiRef.current?.pintarHuerto?.(r);
       onHuerto(r);
-      setResultado({ tipo: 'cosechada', planta, semillas: r.semillasVuelven, nueva: r.laminaNueva });
+      setResultado({ tipo: 'cosechada', planta, semillas: r.semillasVuelven, nueva: r.laminaNueva, ramito: r.ramito });
     } catch (e) {
       setAviso(e?.message || 'No se ha podido cosechar. Prueba otra vez.');
     } finally {
@@ -398,6 +398,9 @@ export function HuertoEscena({ apiRef, listo, escena = 0, oculto = false, huerto
 
   // ── De cerca ──
   const p = m?.planta ? PLANTAS[m.planta] : null;
+  // 1.214 · Cosechar entera también guarda un ramito (hasta 9 de cada), que se regala al visitar a un amigo o a un vecino
+  const conRamito = Boolean(m?.planta && h?.ramitos) && (h.ramitos[m.planta] ?? 0) < TOPE_RAMITOS;
+  const ramitos = Object.values(h?.ramitos ?? {}).reduce((a, b) => a + b, 0);
   const hayLista = toca === 'recoger' || toca === 'regar' || (toca === 'plantar' && Object.values(h?.semillas ?? {}).some((n) => n > 0));
   const indicacion = (() => {
     if (aviso) return aviso;
@@ -407,11 +410,11 @@ export function HuertoEscena({ apiRef, listo, escena = 0, oculto = false, huerto
       if (resultado.perfecta) return `${dicho} · ¡Planta perfecta! Da el doble y puedes llevarla a tu piso`;
       return resultado.planta ? `${dicho} · Sembrada. Riégala cada día y crecerá` : resultado.crece ? `${dicho} · ¡Ha crecido!` : `${dicho} · Regada`;
     }
-    if (confirmar) return `¿Cosecharla entera? Se arranca y la maceta queda libre · ${semillasTexto(semillasDeCosecha(m.estrellas), m.planta)}`;
-    if (resultado?.tipo === 'cosechada') return `¡Cosechada! +${semillasTexto(resultado.semillas, resultado.planta)}${resultado.nueva ? ' · Lámina nueva en tu herbario' : ''}`;
+    if (confirmar) return `¿Cosecharla entera? Se arranca y la maceta queda libre · ${semillasTexto(semillasDeCosecha(m.estrellas), m.planta)}${conRamito ? ' y un ramito' : ''}`;
+    if (resultado?.tipo === 'cosechada') return `¡Cosechada! +${semillasTexto(resultado.semillas, resultado.planta)}${resultado.ramito ? ' y un ramito para regalar' : ''}${resultado.nueva ? ' · Lámina nueva en tu herbario' : ''}`;
     if (resultado?.tipo === 'llevada') return `¡Ya está en tu piso! Colócala en Decorar · Hoy, leer da +${PERFECTA.leer}${resultado.extra > 0 ? ` (+${resultado.extra} ya)` : ''}`;
     if (resultado?.tipo === 'cosecha') return resultado.ganados > 0 ? `¡+${resultado.ganados} Libocoins${resultado.conSol ? ', con su sol' : ''}!` : 'Recogida. Hoy el huerto ya ha dado sus 20';
-    if (toca === 'plantar') return Object.values(h?.semillas ?? {}).some((n) => n > 0) ? 'Elige una semilla para esta maceta' : 'No te quedan semillas: cosecha entera una planta y te dará más';
+    if (toca === 'plantar') return Object.values(h?.semillas ?? {}).some((n) => n > 0) ? 'Elige una semilla para esta maceta' : 'No te quedan semillas: cosecha entera una planta o haz los tres encargos de don Celestino';
     if (toca === 'regar') return m.madura ? 'Riégala y hoy dará fruto' : 'Hoy aún no la has regado';
     if (toca === 'recoger') return 'Toca la planta o «¡Recoger!»';
     return m.madura ? 'Mañana vuelve a dar fruto si la riegas, o cosecharla entera' : 'Regada. Mañana crece otra fase';
@@ -558,6 +561,7 @@ export function HuertoEscena({ apiRef, listo, escena = 0, oculto = false, huerto
               <b>{ocupado ? 'Cosechando…' : confirmar ? 'Sí, cosecharla entera' : 'Cosechar entera'}</b>
               <span>
                 +{semillasTexto(semillasDeCosecha(m.estrellas), m.planta)}
+                {conRamito ? ' · un ramito' : ''}
                 {h.herbario?.[m.planta] ? '' : ' · lámina nueva'}
               </span>
             </button>
@@ -592,6 +596,11 @@ export function HuertoEscena({ apiRef, listo, escena = 0, oculto = false, huerto
             {h.sol ? '☀ Hoy has leído: +1 por cosecha' : '☀ Lee hoy y cada cosecha da +1'}
           </span>
           {h.efecto ? <span className="hue-efecto">✦ Lectura con premio: hoy, leer da +{PERFECTA.leer}</span> : null}
+          {ramitos > 0 ? (
+            <span className="hue-ramitos" data-sube={resultado?.tipo === 'cosechada' && resultado.ramito ? true : undefined}>
+              ✿ {ramitos === 1 ? 'Un ramito' : `${ramitos} ramitos`} para regalar · {h.ramitoHoy ? 'hoy ya has regalado uno' : 'uno al día, al visitar a un amigo o a un vecino'}
+            </span>
+          ) : null}
         </p>
         {aviso && !riego ? (
           <p className="hcp-aviso" role="alert">

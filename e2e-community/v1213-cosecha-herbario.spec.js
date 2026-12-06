@@ -95,12 +95,12 @@ test('cosechar entera: se confirma, se arranca, vuelven semillas según sus estr
   await expect(c.getByRole('button', { name: 'Tu herbario: 2 de 6 plantas' })).toBeVisible();
   const si = c.locator('.hue-cosechar__si');
   await expect(si).toContainText('Cosechar entera');
-  await expect(si).toContainText('+2 semillas de menta · lámina nueva');
+  await expect(si).toContainText('+2 semillas de menta · un ramito · lámina nueva');
   await shot(page, info, '01-menta-madura');
 
   // El primer toque solo pregunta; «Ahora no» lo deja como estaba
   await si.click();
-  await expect(c.locator('.hcp-indica')).toHaveText('¿Cosecharla entera? Se arranca y la maceta queda libre · 2 semillas de menta');
+  await expect(c.locator('.hcp-indica')).toHaveText('¿Cosecharla entera? Se arranca y la maceta queda libre · 2 semillas de menta y un ramito');
   await expect(si).toContainText('Sí, cosecharla entera');
   await shot(page, info, '02-confirmar');
   await c.getByRole('button', { name: 'Ahora no' }).click();
@@ -111,7 +111,7 @@ test('cosechar entera: se confirma, se arranca, vuelven semillas según sus estr
   // Ahora sí: tres estrellas, dos semillas, y su lámina nueva
   await si.click();
   await c.getByRole('button', { name: /Sí, cosecharla entera/ }).click();
-  await expect(c.locator('.hcp-indica')).toHaveText('¡Cosechada! +2 semillas de menta · Lámina nueva en tu herbario', { timeout: 8000 });
+  await expect(c.locator('.hcp-indica')).toHaveText('¡Cosechada! +2 semillas de menta y un ramito para regalar · Lámina nueva en tu herbario', { timeout: 8000 });
   expect(mock.db.huerto[ANA.id].macetas[1]).toBeUndefined();
   expect(mock.db.huerto[ANA.id].semillas.menta).toBe(2);
   expect(mock.db.huerto[ANA.id].herbario.menta).toMatchObject({ dia: dia(), veces: 1, estrellas: 3, perfecta: false });
@@ -139,7 +139,7 @@ test('cosechar entera: se confirma, se arranca, vuelven semillas según sus estr
   await expect(laminas.filter({ hasText: 'Girasol' }).getByText('✦ Salió perfecto')).toBeVisible();
   await expect(laminas.filter({ hasText: 'Albahaca' }).getByText('Desde el 20 de noviembre de 2026')).toBeVisible();
   await expect(laminas.filter({ hasText: 'Fresas' }).getByText('Ya tienes su semilla: plántala y coséchala entera')).toBeVisible();
-  await expect(laminas.filter({ hasText: 'Tomatitos' }).getByText('Su semilla aún no ha llegado')).toBeVisible();
+  await expect(laminas.filter({ hasText: 'Tomatitos' }).getByText('Te la trae don Celestino en su sobre, el día que haces sus tres encargos')).toBeVisible();
   await expect(hb.locator('.hue-libo')).toContainText('¡La menta, recién prensada! Llevas 3 de 6.');
   await page.waitForTimeout(1500);
   await shot(page, info, '04-herbario');
@@ -175,7 +175,7 @@ test('cosechar entera: se confirma, se arranca, vuelven semillas según sus estr
   await expect(c.locator('.hue-cosechar__si')).not.toContainText('lámina nueva');
   await c.locator('.hue-cosechar__si').click();
   await c.getByRole('button', { name: /Sí, cosecharla entera/ }).click();
-  await expect(c.locator('.hcp-indica')).toHaveText('¡Cosechada! +1 semilla de albahaca', { timeout: 8000 });
+  await expect(c.locator('.hcp-indica')).toHaveText('¡Cosechada! +1 semilla de albahaca y un ramito para regalar', { timeout: 8000 });
   await expect(c.getByRole('button', { name: 'Ver tu herbario' })).toHaveCount(0);
   // Sin lámina nueva, Libo no sale; en el herbario, lo que falta
   await expect(c.locator('.hue-libo')).toHaveCount(0);

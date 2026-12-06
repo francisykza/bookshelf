@@ -184,7 +184,7 @@ function falta(planta, semillas) {
   if ((semillas?.[planta] ?? 0) > 0)
     return "Ya tienes su semilla: plántala y coséchala entera";
   if (DE_BIENVENIDA.includes(planta)) return "Cultívala y coséchala entera";
-  return "Su semilla aún no ha llegado";
+  return "Te la trae don Celestino en su sobre, el día que haces sus tres encargos";
 }
 
 /**

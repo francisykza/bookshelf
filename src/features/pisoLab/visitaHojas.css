@@ -652,3 +652,32 @@
     translate: 0 -5px;
   }
 }
+
+/* 1.214 · Un ramito de tu huerto, debajo del regalo del día (RamitoRegalo.jsx): separado por una costura de puntos */
+.vh-ramitos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 2px dashed var(--vh-borde, #7a5a36);
+}
+.vh-regalo--hecho .vh-ramitos {
+  flex: 1 1 100%;
+}
+.vh-regalo--hecho:has(.vh-ramitos) {
+  flex-wrap: wrap;
+}
+.vh-ramitos__titulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--accent-forest);
+  font: 400 var(--text-body) / 1.2 var(--font-ui-display);
+}
+.vh-ramitos__dice {
+  margin: 0;
+  color: var(--vh-suave);
+  font-size: var(--text-body);
+}

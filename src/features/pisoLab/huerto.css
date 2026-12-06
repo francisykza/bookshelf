@@ -411,6 +411,16 @@
   font-weight: 700;
 }
 
+/* 1.214 · Los ramitos que guardas para regalar (al cosechar uno, late una vez) */
+.hue-ramitos {
+  color: var(--accent-forest);
+  font-weight: 700;
+}
+
+.hue-ramitos[data-sube] {
+  animation: hue-late-sobre 520ms ease-in-out 2;
+}
+
 /* 1.213 · Cosechar entera (un botón de pergamino, más sobrio que el oro de recoger; al confirmar, en terracota) y el herbario */
 .hue-cosechar {
   display: flex;
@@ -1034,6 +1044,7 @@
   .hue-llevar,
   .hue-cosechar[data-confirmar] .hue-cosechar__si,
   .hue-sobre[data-sube],
+  .hue-ramitos[data-sube],
   .hue-sobre__mas,
   .hue-libo img,
   .hue-libo[data-pose='celebra'] img,

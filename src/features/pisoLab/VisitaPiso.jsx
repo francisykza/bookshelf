@@ -226,7 +226,7 @@ export default function VisitaPiso({ vecino, edificio, onVolver, onSin3d, regalo
   let tituloNota = '';
   if (nota === 'regalo') {
     tituloNota = `Un regalo para ${nombre}`;
-    contenidoNota = <RegaloVisita alias={nombre} inventory={regalo.inventory} myRoom={regalo.myRoom} myId={regalo.myId} onRegalar={regalo.onRegalar} onHecho={() => setRegalado(true)} />;
+    contenidoNota = <RegaloVisita alias={nombre} inventory={regalo.inventory} myRoom={regalo.myRoom} myId={regalo.myId} paraId={vecino.user_id} onRegalar={regalo.onRegalar} onHecho={() => setRegalado(true)} />;
   } else if (nota === 'postit') {
     if (visitaTablon) {
       // Escribir o dibujar: dos pestañas (FilterBar, Design System, Fase 3) mientras aún se le puede dejar algo hoy
