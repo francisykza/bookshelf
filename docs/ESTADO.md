@@ -6,16 +6,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **Hecha, aprobada y con commit (sin publicar): 1.212.0, el libro de ahora, Página o %, la sala como tu piso, las visitas enteras
-  y la planta perfecta** (SPEC §212; Francisco, 6-12-2026; eligió «Como tu piso», «Elegir página o %», «1 de cada 5 con 3★» y
-  «Lectura con premio»; al ver las evidencias, «Sí, me gusta»). **Migración aplicada** el 6-12-2026 («Sí, hazlo tú»):
-  `20270123120000_huerto_perfecta_y_visitas.sql` (14.073 B, SHA-256 `085dfca00bb8bf94f9779efb166ddabae1d1903ef17ab58f6af7550f08b77961`),
-  pegada en el SQL Editor del proyecto `bookshelf` con bytes y SHA-256 iguales a git comprobados en la página; Francisco pulsó
-  «Run»: «Success». Con la clave pública de la build de producción, 42501 al anónimo en `piso_huerto_llevar`, `piso_visita_casa`,
-  `piso_huerto_suerte`, `piso_huerto`, `_regar`, `_recoger` y `piso_cobrar_lectura`; PGRST202 en una inexistente. Commit hecho («Sí, haz el
-  commit»); falta publicar (cuando lo pida). Evidencias en
-  `qa-report/v1212-perfecta-y-visitas/`, `qa-report/v1212-sala/` y `qa-report/v1212-visita/`. Sin verificar en móviles reales.
-- **Publicada en producción: 1.211.1, la variante B final del HUD de tu piso** (SPEC §211.1; Francisco, 5-12-2026: «Sí, adelante»,
+- **Publicada en producción: 1.212.0, el libro de ahora, Página o %, la sala como tu piso, las visitas enteras y la planta
+  perfecta** (SPEC §212; Francisco, 6-12-2026: «Sí, me gusta», «Sí, hazlo tú», «Sí, haz el commit» y «Sí, súbela»). Migración
+  `20270123120000_huerto_perfecta_y_visitas.sql` aplicada (42501 al anónimo). Commit `53ef1a0`, `main` avanzó sin forzar y
+  libotown.es sirve v1.212.0. Evidencias en `qa-report/v1212-perfecta-y-visitas/`, `qa-report/v1212-sala/` y
+  `qa-report/v1212-visita/`. Sin verificar en móviles reales.
+- Anterior: **1.211.1, la variante B final del HUD de tu piso** (SPEC §211.1; Francisco, 5-12-2026: «Sí, adelante»,
   «Sí, me gusta» y «Sí, commit y súbela»): la barra de lo leído dentro de «Registrar lectura» y la paleta común de los cuatro iconos
   del dock. Commit `03e8848`, `main` avanzó sin forzar y libotown.es sirve v1.211.1. Evidencias en `qa-report/hud-piso-b-final/`.
   Sin verificar en móviles reales.
@@ -1097,6 +1093,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-06 · Publicada la 1.212.0 (Claude)
+
+- «Sí, súbela»: `main` avanzó sin forzar de `03e8848` a `53ef1a0` (`git push origin 53ef1a0:main`) y la rama, de `264e0d9` a
+  `53ef1a0`. Desplegada: `https://libotown.es/sw.js` sirve v1.212.0 (18:20); la dirección de antes sigue con su 308. Migración ya
+  aplicada (abajo).
 
 ### 2026-12-06 · 1.212.0, el libro de ahora, Página o %, la sala, las visitas y la planta perfecta (Claude; con commit, sin publicar)
 
