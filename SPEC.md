@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.211.1 · 2026-12-05 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.212.0 · 2026-12-06 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11075,3 +11075,50 @@ Francisco (5-12-2026, con la referencia final del HUD; aprobó la lista de archi
 - Pruebas: `v1211-hud` (con la barra: alto, radio, debajo del texto, relleno del %, verde; y el mismo alto de las dos piezas) y
   `v1203-barra` a 360 y 390, y la tanda del piso (71 de 72; `v1161` a 390 falló una vez esperando a que cargara la escena, antes
   del HUD, y pasó al repetirla). Evidencias en `qa-report/hud-piso-b-final/`. Sin verificar en móviles reales.
+
+## 212. El libro de ahora, Página o %, la sala como tu piso, las visitas enteras y la planta perfecta (1.212.0)
+
+Francisco, 6-12-2026: «En la biblioteca no sale la lectura que estas leyendo, sale siempre la misma aunque la cambies. La foto
+muestra el menú muy desactualizado Y añadir que puedas avanzar el porcentaje de lectura no las paginas. Además los accesos rapidos
+y el nombre del piso se solapan cuando visitas a alguien, no salen todas sus miniaturas, ni la hucha ni las plantas. Y estaría bien
+lo siguiente: Si consigues una planta perfecta que tenga x porcentaje de salir, te de el doble de monedas y la puedas traspasar a
+tu hogar y te de un efecto durante un día aparte de ser decorativa». Eligió **«Como tu piso»**, **«Elegir página o %»**, **«1 de
+cada 5 con 3★»** y **«Lectura con premio»**.
+
+- **El libro de ahora** (`useLibrary.jsx`): apuntar lectura (la página, el registro completo) de otro libro que estás leyendo, o
+  empezar un pendiente, lo hace **el libro de ahora** (`settings.currentBookId`). Reordenar la balda o editar uno que ya leías, no.
+  Antes, el elegido una vez se quedaba para siempre y la sala, la mesa y la bandeja traían siempre el mismo.
+- **Página o %** (`apuntarEn.js`, `PomodoroTray.jsx`, `ReadingEntryForm.jsx`): en «¡Sesión completada!» (bandeja y sala), un
+  interruptor «Página | %» (`role="radiogroup"`, «Apuntar por»); en %, «¿Por qué porcentaje vas?» con «% · pág. N de M» al lado (se
+  guarda la página que toca; nunca menos de la que llevas). En «Registrar lectura», el modo % de siempre sale primero si lo elegiste.
+  La elección se recuerda en el dispositivo (`bookshelf:apuntar-en`).
+- **La sala de lectura, como tu piso** (`salaHud.css`): las mismas piezas que el HUD de tu piso (§211): «Al Gran Hotel» y el
+  mapa, gemelos de pergamino; «Plano», «Levantarte», «Pausar» y «Ahora no», cápsulas de pergamino (adiós al rojo de casino); lo
+  principal (empezar, seguir, invitar, «Apuntar»), en miel; la franja de la sesión, «¡Sesión completada!», la nota de la librería
+  y los avisos, tarjetas de pergamino con el título en PuertoPixel. Otra excepción a las esquinas en escalón, solo en la sala.
+- **Las visitas** (`VisitaPiso.jsx`, `pisoLab.css`, `PisoLabPanel.jsx`): la plaquita de las salas cuelga más abajo (74 px) y ya no
+  pisa el nombre del piso; **su galería enseña todas sus miniaturas** (antes solo se pedían si tenía vitrina); y se ven **su hucha**
+  (lo llena que está, no lo que hay dentro) y **las plantas de su terracita**, solo para mirar (`Interior` con `deVisita`: sin
+  carteles ni toques; tocar ahí es andar).
+- **La planta perfecta** (`huerto.js`, `HuertoEscena.jsx`, `huertoForma.js`, `huertoTerraza.js`): la planta que madura con **tres
+  estrellas** sale **perfecta 1 de cada 5** (lo sortea el servidor con el riego con el que madura). Se ve con **un aro de latón y
+  chispitas doradas**; al salir, «¡Planta perfecta! Da el doble y puedes llevarla a tu piso». **Cada cosecha suya da el doble**
+  (4 + 1 de sol → 10), dentro del tope de 20 al día.
+- **Llevarla a tu piso**: «Llevar a tu piso» (cuando no queda nada que recoger) deja la maceta libre y la manda a Decorar como
+  **adorno de suelo 1 × 1** (`planta-perfecta-albahaca`, `-fresas`, `-girasol`; especiales: no se compran, ni se regalan ni se
+  reciclan; `plantaPerfecta.js`, la misma planta hecha un poco más grande, con su aro y sus chispitas, que se encienden de tarde).
+- **«Lectura con premio»**: el día que la llevas, **apuntar lectura da 20 Libocoins en vez de 10**; si ese día ya la habías
+  cobrado, al llevarla se pagan los 10 que faltan (una vez). El huerto lo dice («✦ Lectura con premio: hoy, leer da +20»), el
+  calendario cuenta +20, y **tus plantas perfectas brillan** ese día (un halo dorado que late despacio; quieto con «reducir
+  movimiento»; `brilloPerfecta` en `interior3d.js`).
+- **Servidor** (migración `20270123120000_huerto_perfecta_y_visitas.sql`, la aplica Francisco): `piso_huerto.perfecta`,
+  `piso_cuentas.huerto_efecto`, las tres filas del catálogo; `piso_huerto`, `_regar`, `_recoger` y `piso_cobrar_lectura`
+  redefinidas; `piso_huerto_llevar(maceta, dia)` y `piso_visita_casa(lector)` nuevas (solo `authenticated`; la visita, con los mismos
+  permisos que `piso_visita`); la suerte, en `piso_huerto_suerte()` (revocada; las pruebas la fijan). **Sin la migración**, ni
+  perfecta ni hucha y plantas de visita: todo sigue como antes.
+- Pruebas: `huerto.rls.test.js` (PGlite, 14: + la planta perfecta: cifras y catálogo, sale solo con tres estrellas y suerte, el
+  doble con su tope, llevarla y los 20 de leer), `pisoVisita.rls.test.js` (+2: lo que ve una vecina y quién no), `libroDeAhora.test.js`
+  (5) y `edificio`, `calendario` y `almacenEspeciales` (paridad del catálogo), en verde; e2e nueva `v1212-perfecta-y-visitas.spec.js`
+  a 360 y 390 (sala con el libro de ahora y el %, visita, planta perfecta; 6 de 6) y la tanda `v183`, `v1116`, `v1172-miniaturas`,
+  `v1206`, `v1208`, `v1209`, `v1210` y `v1211` a 360 y 390 (40 de 40). Evidencias en `qa-report/v1212-perfecta-y-visitas/`,
+  `qa-report/v1212-sala/` y `qa-report/v1212-visita/`. Sin verificar en móviles reales.

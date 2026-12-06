@@ -10,7 +10,7 @@ import { starterRoom } from '../src/features/edificio/demo.js';
 import { PRENDAS, ROPA_TIENDA } from '../src/features/edificio/actor.js';
 import { missionsOf } from '../src/features/edificio/dailyMissions.js';
 import { CASILLAS, LEYENDO, premioDe } from '../src/features/edificio/calendario.js';
-import { BIENVENIDA, PLANTAS, TOPE_DIA, estrellasDe, monedasDe } from '../src/features/edificio/huerto.js';
+import { BIENVENIDA, PERFECTA, PLANTAS, TOPE_DIA, estrellasDe, monedasDe, muebleDePerfecta } from '../src/features/edificio/huerto.js';
 import { CAMBIO, MINIATURAS, PIEZAS_MINIATURA, esEspecialSerie, idMiniatura, montandoDe, plumasDe } from '../src/features/edificio/miniatura.js';
 import { CAJA, CASINO, LATA, valor } from '../src/features/edificio/hotel/veintiuna.js';
 import { RULETA, RULETA_REPETIDO, lunesDe } from '../src/features/edificio/hotel/ruleta.js';
@@ -1087,8 +1087,9 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       if (table === 'rpc/piso_ganado_leyendo') return json({ leer_hoy: mios.some((g) => g.clave === `leer:${body.dia}`), libros_semana: mios.filter((g) => g.semana === body.semana).length, tickets: cu.tickets ?? 0 });
       let gana = 0;
       if (table === 'rpc/piso_cobrar_lectura' && !mios.some((g) => g.clave === `leer:${body.dia}`)) {
-        mios.push({ clave: `leer:${body.dia}` });
-        gana = LEYENDO.dia;
+        // 1.212 · El día que llevas tu planta perfecta a casa, 20
+        gana = db.huerto?.[userId]?.efecto === body.dia ? PERFECTA.leer : LEYENDO.dia;
+        mios.push({ clave: `leer:${body.dia}`, tickets: gana });
       }
       if (table === 'rpc/piso_cobrar_libro' && mios.filter((g) => g.semana === body.semana).length < LEYENDO.librosSemana && !mios.some((g) => g.clave === `libro:${body.libro}`)) {
         mios.push({ clave: `libro:${body.libro}`, semana: body.semana });
@@ -1100,7 +1101,9 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
     // 1.210 · Tu huertecito (20270122120000_huerto.sql), como la migración; solo si la prueba lo pide con db.huerto (si no, como sin
     // la migración). Con la terracita (reformas ≥ 1), el sobre de bienvenida; el sol, si ese día se ha cobrado la lectura.
     // db.llamadasHuerto apunta lo que se pide
-    if (['rpc/piso_huerto', 'rpc/piso_huerto_plantar', 'rpc/piso_huerto_regar', 'rpc/piso_huerto_recoger'].includes(table)) {
+    // 1.212 · La planta perfecta (20270123120000_huerto_perfecta_y_visitas.sql): con tres estrellas, sale si db.huertoSuerte < 0,2
+    // (sin él, nunca: las pruebas la ponen a mano), da el doble y se lleva a tu piso con piso_huerto_llevar
+    if (['rpc/piso_huerto', 'rpc/piso_huerto_plantar', 'rpc/piso_huerto_regar', 'rpc/piso_huerto_recoger', 'rpc/piso_huerto_llevar'].includes(table)) {
       if (!db.huerto) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
       const falla = (message) => route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message }) });
       const cu = ((db.piso_cuentas ??= {})[userId] ??= { tickets: 0 });
@@ -1117,8 +1120,8 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       const llevas = hu.dia === d ? (hu.hoy ?? 0) : 0;
       const estado = () =>
         terraza
-          ? { terraza: true, macetas: Object.entries(hu.macetas).map(([k, x]) => ({ maceta: Number(k), planta: x.planta, fase: x.fase, riegos: x.riegos, mimo: x.mimo, regada: x.regada === d, recogida: x.recogida === d })), semillas: hu.semillas, ganado: hu.dia === d ? (hu.hoy ?? 0) : 0, tope: TOPE_DIA, sol, tickets: cu.tickets ?? 0 }
-          : { terraza: false, macetas: [], semillas: {}, ganado: 0, tope: TOPE_DIA, sol, tickets: cu.tickets ?? 0 };
+          ? { terraza: true, macetas: Object.entries(hu.macetas).map(([k, x]) => ({ maceta: Number(k), planta: x.planta, fase: x.fase, riegos: x.riegos, mimo: x.mimo, perfecta: Boolean(x.perfecta), regada: x.regada === d, recogida: x.recogida === d })), semillas: hu.semillas, ganado: hu.dia === d ? (hu.hoy ?? 0) : 0, tope: TOPE_DIA, sol, efecto: hu.efecto === d, tickets: cu.tickets ?? 0 }
+          : { terraza: false, macetas: [], semillas: {}, ganado: 0, tope: TOPE_DIA, sol, efecto: hu.efecto === d, tickets: cu.tickets ?? 0 };
       if (table === 'rpc/piso_huerto') return json(estado());
       if (!terraza) return falla('Tu huerto está en la terracita: primero, esa reforma.');
       const k = body.maceta;
@@ -1137,23 +1140,43 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       const fases = PLANTAS[x.planta].fases;
       if (table === 'rpc/piso_huerto_regar') {
         if (x.regada === d) return falla('Hoy ya la has regado.');
+        const madura = x.fase < fases && x.fase + 1 >= fases;
+        const sale = madura && !x.perfecta && estrellasDe(x.mimo + punto, x.riegos + 1) === PERFECTA.estrellas && (db.huertoSuerte ?? 1) < PERFECTA.prob;
         x.regada = d;
         x.riegos += 1;
         x.mimo += punto;
         x.fase = Math.min(fases, x.fase + 1);
-        return json({ ...estado(), punto });
+        x.perfecta = Boolean(x.perfecta || sale);
+        return json({ ...estado(), punto, perfecta: sale });
+      }
+      if (table === 'rpc/piso_huerto_llevar') {
+        if (!x.perfecta) return falla('Solo las plantas perfectas se pueden llevar a tu piso.');
+        if (x.fase < fases) return falla('Aún no ha madurado.');
+        delete hu.macetas[k];
+        const mueble = muebleDePerfecta(x.planta);
+        const inv = ((db.piso_inventario ??= {})[userId] ??= {});
+        inv[mueble] = (inv[mueble] ?? 0) + 1;
+        hu.efecto = d;
+        const leido = (db.ganados?.[userId] ?? []).find((g) => g.clave === `leer:${d}`);
+        let extra = 0;
+        if (leido && (leido.tickets ?? LEYENDO.dia) < PERFECTA.leer) {
+          leido.tickets = PERFECTA.leer;
+          extra = PERFECTA.leer - LEYENDO.dia;
+          cu.tickets = (cu.tickets ?? 0) + extra;
+        }
+        return json({ ...estado(), llevada: x.planta, mueble, extra, inventario: inventarioDe(userId) });
       }
       if (x.fase < fases) return falla('Aún no ha dado fruto: sigue regándola.');
       if (x.regada !== d) return falla('Riégala primero: así sigue dando fruto.');
       if (x.recogida === d) return falla('Hoy ya la has recogido.');
       const estrellas = estrellasDe(x.mimo, x.riegos);
-      const valen = monedasDe(estrellas, sol);
+      const valen = monedasDe(estrellas, sol, Boolean(x.perfecta));
       const dar = Math.max(0, Math.min(valen, TOPE_DIA - llevas));
       hu.dia = d;
       hu.hoy = llevas + dar;
       cu.tickets = (cu.tickets ?? 0) + dar;
       x.recogida = d;
-      return json({ ...estado(), ganados: dar, valen, estrellas, con_sol: sol });
+      return json({ ...estado(), ganados: dar, valen, estrellas, con_sol: sol, perfecta: Boolean(x.perfecta) });
     }
     // 1.70 (SPEC §70): armario y misiones del día, como la migración (solo si la prueba lo pide con db.diarias)
     // 1.195: también elegir miniatura y cambiar Libocoins por Plumas (20270110120000_miniaturas_elegir.sql)
@@ -1169,6 +1192,23 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       return null;
     };
     const estadoHucha = (c) => ({ hucha: c.hucha ?? 0, tickets: c.tickets ?? 0, meta: metaHucha(c) });
+    // 1.212 · Lo que ve quien te visita (piso_visita_casa): lo llena que está tu hucha y tus plantas; los mismos permisos que
+    // piso_visita. Sin la migración (db.sinVisitaCasa), como un servidor sin ella
+    if (table === 'rpc/piso_visita_casa') {
+      if (db.sinVisitaCasa) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
+      const lector = req.postDataJSON()?.lector;
+      const yo = db.edificio_vecinos.find((v) => v.user_id === userId);
+      const suyo = db.edificio_vecinos.find((v) => v.user_id === lector);
+      const perfil = db.profiles.find((p) => p.user_id === lector);
+      const puede = lector !== userId && perfil?.community_enabled && !blockedWith(lector) && (suyo?.edificio === yo?.edificio || db.follows.some((f) => f.follower === userId && f.followed === lector));
+      if (!puede) return json(null);
+      const c = db.piso_cuentas?.[lector] ?? {};
+      const meta = metaHucha(c);
+      const hoy = new Date().toISOString().slice(0, 10);
+      const terraza = (c.reformas ?? 0) >= 1;
+      const macetas = terraza ? Object.entries(db.huerto?.[lector]?.macetas ?? {}).map(([k, x]) => ({ maceta: Number(k), planta: x.planta, fase: x.fase, riegos: x.riegos, mimo: x.mimo, perfecta: Boolean(x.perfecta), regada: x.regada === hoy, recogida: x.recogida === hoy })) : [];
+      return json({ hucha: meta && meta.precio > 0 ? Math.round(Math.min(1, (c.hucha ?? 0) / meta.precio) * 100) / 100 : 0, huerto: { terraza, macetas } });
+    }
     let romper = null;
     if (['rpc/piso_hucha', 'rpc/piso_hucha_echar', 'rpc/piso_hucha_romper'].includes(table)) {
       if (db.sinHucha) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });

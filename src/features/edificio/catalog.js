@@ -266,6 +266,11 @@ export const CATALOG = [
   // ── 1.209 · La miniatura del calendario de visitas (miniaturaBosque.js; Francisco, 5-12-2026: «Que la recompensa final del login sea
   // una miniatura de una pelicula iconica»; eligió «Bosque bajo la lluvia»): única, se gana con la visita 28 (calendario.js)
   { id: 'bosque-miniatura', rareza: 'especial', nombre: 'Bosque bajo la lluvia', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.5], tonos: [PEANA_MUSGO], guino: 'Miniatura única: no se monta con Plumas, se gana con la visita 28 de tu calendario. Una parada de autobús en el bosque, de noche y con lluvia, y un gran espíritu peludo esperando bajo un paraguas' },
+  // ── 1.212 · La planta perfecta de tu huerto (huerto.js; Francisco, 6-12-2026: «la puedas traspasar a tu hogar»): sale 1 de cada 5
+  // con tres estrellas, y al llevarla de la terracita a tu piso llega aquí. Especial: no se compra, ni se regala ni se recicla
+  { id: 'planta-perfecta-albahaca', rareza: 'especial', nombre: 'Albahaca perfecta', cat: 'plantas', capa: 'suelo', w: 1, d: 1, tonos: [TERRACOTA], guino: 'De tu huerto: salió perfecta y la trajiste de la terracita. El día que la trajiste, leer te dio el doble' },
+  { id: 'planta-perfecta-fresas', rareza: 'especial', nombre: 'Fresas perfectas', cat: 'plantas', capa: 'suelo', w: 1, d: 1, tonos: [TERRACOTA], guino: 'De tu huerto: salieron perfectas y las trajiste de la terracita. El día que las trajiste, leer te dio el doble' },
+  { id: 'planta-perfecta-girasol', rareza: 'especial', nombre: 'Girasol perfecto', cat: 'plantas', capa: 'suelo', w: 1, d: 1, tonos: [TERRACOTA], guino: 'De tu huerto: salió perfecto y lo trajiste de la terracita. El día que lo trajiste, leer te dio el doble' },
   // ── 1.172 · Las vitrinas de las miniaturas (vitrinaMiniaturas.js): enseñan solas todas tus miniaturas. La de cristal llega gratis con tu
   //    primera pieza (especial); el aparador y la torre se compran en el almacén ──
   { id: 'vitrina-miniaturas', rareza: 'especial', nombre: 'Vitrina de miniaturas', cat: 'mesas', capa: 'suelo', w: 2, d: 1, tonos: [NOGAL, MADERA, CREMA], guino: 'Llega con tu primera miniatura y las enseña todas' },

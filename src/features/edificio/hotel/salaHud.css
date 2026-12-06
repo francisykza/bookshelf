@@ -1,0 +1,285 @@
+/* 1.212 · La sala de lectura, al estilo del HUD de tu piso (Francisco, 6-12-2026: «La foto muestra el menú muy desactualizado»;
+   eligió «Como tu piso»). Las mismas piezas que la variante B (pisoLab.css, tokens --hud-*): cápsulas de pergamino tostado con
+   borde de 2 px, brillo interior arriba y sombra dura de 3 px, y lo principal en miel. Arriba, «Al Gran Hotel» y el mapa,
+   gemelos; «Plano», «Levantarte» y «Volver», cápsulas; la franja de la sesión y «¡Sesión completada!», una tarjeta de
+   pergamino con «Apuntar» en miel. Es otra excepción a las esquinas de píxel (CLAUDE.md, «Controles del piso»), solo en la sala. */
+
+/* ── Las piezas ── */
+.panel--edificio:has(.gh-lect) > .ed-hud > .ed-bar__back,
+.gh-lect .sl3-plano,
+.gh-lect .sl3-levantarse,
+.gh-lect .gh-21btn,
+.gh-lect .stamp-btn,
+.gh-lect .sl3-mapa button {
+  min-height: 44px;
+  margin: 0 0 3px;
+  padding: 0 16px;
+  border: 2px solid var(--line-ui);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--hud-pergamino), var(--hud-pergamino-hondo));
+  color: var(--hud-tinta);
+  box-shadow:
+    inset 0 2px 0 var(--hud-brillo),
+    0 3px 0 var(--line-ui);
+  font: 700 0.95rem/1.1 var(--font-ui-body, 'Lora'), Georgia, serif;
+  letter-spacing: 0;
+  text-shadow: none;
+  text-transform: none;
+  animation: none;
+  filter: none;
+  transition:
+    transform 80ms linear,
+    box-shadow 80ms linear;
+}
+.panel--edificio:has(.gh-lect) > .ed-hud > .ed-bar__back {
+  min-height: 48px;
+  padding-inline: 14px 18px;
+}
+
+/* Pausar y levantarte, pergamino como los demás (antes, rojo de casino) */
+.gh-lect .gh-21btn.is-stand {
+  background: linear-gradient(180deg, var(--hud-pergamino), var(--hud-pergamino-hondo));
+  color: var(--hud-tinta);
+}
+
+/* Lo principal (empezar, seguir, invitar, apuntar), en miel */
+.gh-lect .gh-21btn.is-deal,
+.gh-lect .stamp-btn,
+.gh-lect .tray__ask button[type='submit'] {
+  background: linear-gradient(180deg, var(--hud-miel), var(--hud-miel-hondo));
+  box-shadow:
+    inset 0 2px 0 var(--hud-brillo-miel),
+    0 3px 0 var(--line-ui);
+}
+
+@media (hover: hover) {
+  .panel--edificio:has(.gh-lect) > .ed-hud > .ed-bar__back:hover:not(:disabled),
+  .gh-lect .sl3-plano:hover:not(:disabled),
+  .gh-lect .sl3-levantarse:hover:not(:disabled),
+  .gh-lect .gh-21btn:hover:not(:disabled) {
+    filter: brightness(1.04);
+  }
+}
+
+.panel--edificio:has(.gh-lect) > .ed-hud > .ed-bar__back:active:not(:disabled),
+.panel--edificio:has(.gh-lect) > .ed-hud > .ed-bar__back[data-pulsado],
+.gh-lect .sl3-plano:active:not(:disabled),
+.gh-lect .sl3-levantarse:active:not(:disabled),
+.gh-lect .gh-21btn:active:not(:disabled),
+.gh-lect .stamp-btn:active:not(:disabled),
+.gh-lect .sl3-mapa button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 0 var(--hud-brillo),
+    0 1px 0 var(--line-ui);
+}
+
+.gh-lect .gh-21btn:disabled,
+.gh-lect .sl3-mapa button:disabled {
+  opacity: 0.6;
+  filter: saturate(0.6);
+}
+
+.gh-lect .gh-21btn:focus-visible,
+.gh-lect .stamp-btn:focus-visible,
+.gh-lect .sl3-mapa button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+/* El mapa: el gemelo cuadrado de volver, con Libo centrado (como en tu piso) */
+.panel--edificio:has(.gh-lect) > .ed-hud > .ed-bar__mapa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 0 3px;
+  padding: 2px;
+  border: 2px solid var(--line-ui);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--hud-pergamino), var(--hud-pergamino-hondo));
+  box-shadow:
+    inset 0 2px 0 var(--hud-brillo),
+    0 3px 0 var(--line-ui);
+}
+.panel--edificio:has(.gh-lect) > .ed-hud > .ed-bar__mapa .mapa-boton__libo {
+  position: static;
+  width: 40px;
+  height: 40px;
+  filter: none;
+  transform: none;
+}
+.panel--edificio:has(.gh-lect) > .ed-hud > .ed-bar__mapa .mapa-boton__punto {
+  top: -5px;
+  right: -5px;
+}
+
+/* «Plano» y «Levantarte», un poco más abajo: volver ahora es una cápsula de 48 */
+.gh-lect .sl3-plano,
+.gh-lect .sl3-levantarse {
+  top: calc(var(--hud-alto) + 10px);
+  min-height: 40px;
+}
+
+/* El plano abierto: una tarjeta de pergamino con los sitios en cápsulas */
+.gh-lect .sl3-mapa {
+  top: calc(var(--hud-alto) + 58px);
+  gap: 6px;
+  padding: 8px;
+  border: 2px solid var(--line-ui);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--hud-pergamino-dock), var(--hud-pergamino-dock-hondo));
+  box-shadow:
+    inset 0 2px 0 var(--hud-brillo),
+    0 3px 0 var(--line-ui);
+}
+.gh-lect .sl3-mapa button {
+  justify-content: space-between;
+  min-height: 40px;
+  margin: 0 0 2px;
+  font-size: 0.86rem;
+}
+
+/* ── Las tarjetas: la franja de la sesión, «¡Sesión completada!», la librería y los avisos ── */
+.gh-lect .sl3 .sl3-sit__panel,
+.gh-lect .sl3-lib__nota,
+.gh-lect .sl3-sesion:has(> .gh-lect__clock),
+.gh-lect .sl3-aviso {
+  border: 2px solid var(--line-ui);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--hud-pergamino-dock), var(--hud-pergamino-dock-hondo));
+  box-shadow:
+    inset 0 2px 0 var(--hud-brillo),
+    0 3px 0 var(--line-ui);
+  color: var(--hud-tinta);
+}
+.gh-lect .sl3 .sl3-sit__panel {
+  bottom: max(12px, env(safe-area-inset-bottom));
+  padding: 10px 12px 12px;
+}
+.gh-lect .sl3 .sl3-sit__panel:has(> .gh-lect__clock),
+.gh-lect .sl3-sesion:has(> .gh-lect__clock) {
+  padding: 8px 10px 8px 14px;
+}
+.gh-lect .sl3-sesion:has(> .gh-lect__clock) {
+  max-width: 440px;
+  margin: 10px auto 12px;
+}
+.gh-lect .gh-lect__clock p,
+.gh-lect .gh-lect__clock strong {
+  color: var(--hud-tinta);
+  text-shadow: none;
+}
+.gh-lect .gh-lect__clock p:first-child {
+  font-weight: 700;
+}
+.gh-lect .gh-lect__clock strong {
+  font-family: var(--font-ui-display);
+}
+.gh-lect .sl3-sit__panel > .gh-21__acts .gh-21btn,
+.gh-lect .sl3-sesion > .gh-21__acts .gh-21btn {
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 0.86rem;
+  letter-spacing: 0;
+}
+.gh-lect .sl3-lib__nota .gh-21link,
+.gh-lect .gh-lect__paper .gh-21link {
+  color: var(--hud-tinta);
+}
+.gh-lect .sl3-sit__hola {
+  border-radius: var(--radius-md);
+  background: var(--hud-pergamino);
+  box-shadow: 0 0 0 2px var(--line-ui);
+  color: var(--hud-tinta);
+}
+
+/* La duración: fichas de pergamino; la elegida, en miel */
+.gh-lect .gh-lect__dura {
+  gap: 6px;
+  margin-top: 4px;
+}
+.gh-lect .gh-lect__dura button {
+  min-width: 40px;
+  min-height: 34px;
+  border: 2px solid var(--line-ui);
+  border-radius: var(--radius-md);
+  background: var(--hud-pergamino);
+  box-shadow: 0 2px 0 var(--line-ui);
+  color: var(--hud-tinta);
+  font-weight: 700;
+}
+.gh-lect .gh-lect__dura button[aria-pressed='true'] {
+  background: linear-gradient(180deg, var(--hud-miel), var(--hud-miel-hondo));
+  box-shadow: 0 2px 0 var(--line-ui);
+}
+.gh-lect .gh-lect__dura span {
+  color: var(--hud-tinta);
+  opacity: 0.75;
+}
+
+/* ── «¡Sesión completada!»: el papel de dentro deja de ser otra caja; todo sobre el pergamino ── */
+.gh-lect .gh-lect__paper {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--hud-tinta);
+}
+.gh-lect .gh-lect__paper .tray__ask {
+  margin: 0;
+  padding: 2px 0 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--hud-tinta);
+}
+.gh-lect .tray__ask .tray__report-title {
+  font-family: var(--font-ui-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+.gh-lect .tray__ask select,
+.gh-lect .tray__page input {
+  min-height: 40px;
+  border: 2px solid var(--line-ui);
+  border-radius: var(--radius-md);
+  background: var(--hud-pergamino);
+  color: var(--hud-tinta);
+}
+.gh-lect .tray__page {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.gh-lect .tray__delta {
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-style: italic;
+  font-weight: 700;
+  color: var(--accent-terracotta);
+}
+.gh-lect .tray__modo {
+  border: 2px solid var(--line-ui);
+  border-radius: var(--radius-md);
+  box-shadow: 0 2px 0 var(--line-ui);
+}
+.gh-lect .tray__modo-btn {
+  min-height: 34px;
+  background: var(--hud-pergamino);
+  color: var(--hud-tinta);
+}
+.gh-lect .tray__modo-btn + .tray__modo-btn {
+  border-left: 2px solid var(--line-ui);
+}
+.gh-lect .tray__modo-btn[aria-checked='true'] {
+  background: linear-gradient(180deg, var(--hud-miel), var(--hud-miel-hondo));
+  color: var(--hud-tinta);
+}
+.gh-lect .tray__ask .stamp-btn {
+  min-width: 120px;
+}
+.gh-lect .tray__ask .link-btn {
+  color: var(--hud-tinta);
+  font-weight: 700;
+}

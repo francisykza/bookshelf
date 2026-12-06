@@ -4,7 +4,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { as, createDatabase, createUsers, rejects } from '../../social/__tests__/supabaseHarness';
 import { starterRoom } from '../demo';
-import { BIENVENIDA, PLANTAS, TOPE_DIA, estrellasDe, huertoDe, monedasDe, puntoDeRiego } from '../huerto';
+import { BIENVENIDA, ORDEN_PLANTAS, PERFECTA, PLANTAS, TOPE_DIA, estrellasDe, huertoDe, monedasDe, muebleDePerfecta, puntoDeRiego } from '../huerto';
 
 let db;
 let A;
@@ -134,5 +134,91 @@ describe('nadie de fuera', () => {
       const sql = `select ${f.replace('$1', "'fresas'").replace('$2', `'${A}'::uuid`)}`;
       expect(await rejects(as(db, A, (q) => q(sql))), f).toMatch(/permission denied/);
     }
+  });
+});
+
+// 1.212 · La planta perfecta (20270123120000_huerto_perfecta_y_visitas.sql): con tres estrellas, 1 de cada 5 al madurar (la suerte
+// se fija aquí); el doble en cada cosecha, dentro del tope; se lleva a tu piso y ese día leer da 20 (o los 10 que faltan)
+describe('la planta perfecta', () => {
+  const suerte = (v) => db.query(`create or replace function piso_huerto_suerte() returns double precision language sql volatile set search_path = '' as $$ select ${v}::float8 $$`);
+  const llevar = (u, m, dia) => call(u, 'select piso_huerto_llevar($1, $2::date) as r', [m, dia]);
+  const inv = (u, id) => db.query('select copias from piso_inventario where user_id = $1 and mueble = $2', [u, id]).then((r) => r.rows[0]?.copias ?? 0);
+
+  it('las cifras, las mismas que la app', async () => {
+    expect(PERFECTA).toEqual({ prob: 0.2, estrellas: 3, cosecha: 2, leer: 20 });
+    expect(monedasDe(3, true, true)).toBe(10);
+    expect(muebleDePerfecta('fresas')).toBe('planta-perfecta-fresas');
+    const { rows } = await db.query("select id, capa, w, d, rareza from piso_catalogo where id like 'planta-perfecta-%' order by id");
+    expect(rows.map((r) => r.id)).toEqual(ORDEN_PLANTAS.map(muebleDePerfecta).sort());
+    for (const r of rows) expect(r).toMatchObject({ capa: 'suelo', w: 1, d: 1, rareza: 'especial' });
+  });
+
+  it('sale al madurar con tres estrellas si toca; con menos estrellas o sin suerte, no', async () => {
+    const d = await hoy();
+    await db.query('delete from piso_huerto where user_id = $1', [A]);
+    await db.query("update piso_cuentas set huerto_dia = null, huerto_hoy = 0, huerto_efecto = null where user_id = $1", [A]);
+    // Tres estrellas a punto de madurar (girasol, fase 5 de 6) en la 1; dos estrellas en la 2
+    await db.query("insert into piso_huerto (user_id, maceta, planta, fase, riegos, mimo, plantada, regada) values ($1, 1, 'girasol', 5, 5, 15, current_date - 5, current_date - 1), ($1, 2, 'girasol', 5, 5, 10, current_date - 5, current_date - 1), ($1, 3, 'girasol', 5, 5, 15, current_date - 5, current_date - 1)", [A]);
+    await suerte(0.5);
+    const sin = await regar(A, 3, d, 3);
+    expect(sin.perfecta).toBe(false);
+    await suerte(0.1);
+    const r = await regar(A, 1, d, 3);
+    expect(r.perfecta).toBe(true);
+    expect(huertoDe(r).macetas[0]).toMatchObject({ madura: true, perfecta: true, estrellas: 3 });
+    expect((await regar(A, 2, d, 3)).perfecta).toBe(false);
+    expect(huertoDe(await huerto(A, d)).macetas.map((m) => Boolean(m.perfecta))).toEqual([true, false, false, false, false, false]);
+    // Ya madura, regarla otro día no vuelve a sortear (ni se la quita)
+    await suerte(0.9);
+    await db.query('update piso_huerto set regada = current_date - 1 where user_id = $1 and maceta = 1', [A]);
+    expect(huertoDe(await regar(A, 1, d, 3)).macetas[0].perfecta).toBe(true);
+  });
+
+  it('da el doble al recogerla, dentro del tope de 20', async () => {
+    const d = await hoy();
+    const sol = (await huerto(A, d)).sol;
+    const r = await recoger(A, 1, d);
+    expect(r).toMatchObject({ perfecta: true, valen: monedasDe(3, sol, true), ganados: monedasDe(3, sol, true) });
+    await db.query('update piso_cuentas set huerto_hoy = 18 where user_id = $1', [A]);
+    await db.query('update piso_huerto set recogida = null where user_id = $1 and maceta = 1', [A]);
+    expect((await recoger(A, 1, d)).ganados).toBe(2);
+  });
+
+  it('solo la perfecta y madura se lleva a tu piso: deja la maceta libre y llega a tu inventario', async () => {
+    const d = await hoy();
+    expect(await rejects(as(db, A, (q) => q('select piso_huerto_llevar(2, $1::date)', [d])))).toMatch(/Solo las plantas perfectas/);
+    expect(await rejects(as(db, A, (q) => q('select piso_huerto_llevar(5, $1::date)', [d])))).toMatch(/nada plantado/);
+    expect(await rejects(as(db, B, (q) => q('select piso_huerto_llevar(1, $1::date)', [d])))).toMatch(/nada plantado/);
+    const antes = await inv(A, 'planta-perfecta-girasol');
+    const r = await llevar(A, 1, d);
+    expect(r).toMatchObject({ llevada: 'girasol', mueble: 'planta-perfecta-girasol', efecto: true });
+    expect(huertoDe(r).macetas[0].planta).toBeNull();
+    expect(await inv(A, 'planta-perfecta-girasol')).toBe(antes + 1);
+  });
+
+  it('ese día, leer da 20; si ya lo habías cobrado, al llevarla se pagan los 10 que faltan (una vez)', async () => {
+    const d = await hoy();
+    // A cobró su lectura antes (en «madura y regada hoy…»): al llevarla hoy ya recibió los 10 que faltaban
+    const fila = await db.query("select tickets from piso_ganados where user_id = $1 and clave = 'leer:' || to_char(current_date, 'YYYY-MM-DD')", [A]);
+    expect(fila.rows[0].tickets).toBe(20);
+    // Otra perfecta el mismo día: ya no hay nada que pagar de más
+    await db.query("insert into piso_huerto (user_id, maceta, planta, fase, riegos, mimo, plantada, regada, perfecta) values ($1, 4, 'fresas', 5, 5, 15, current_date - 5, current_date, true)", [A]);
+    const antes = await tickets(A);
+    expect((await llevar(A, 4, d)).extra).toBe(0);
+    expect(await tickets(A)).toBe(antes);
+    // Sin haber leído: llevarla no paga nada y leer luego da 20
+    await db.query("update piso_cuentas set huerto_efecto = null, reformas = 1 where user_id = $1", [B]);
+    await db.query("insert into piso_huerto (user_id, maceta, planta, fase, riegos, mimo, plantada, regada, perfecta) values ($1, 1, 'albahaca', 4, 4, 12, current_date - 4, current_date, true)", [B]);
+    const b0 = await tickets(B);
+    expect((await llevar(B, 1, d)).extra).toBe(0);
+    expect(await tickets(B)).toBe(b0);
+    expect(await call(B, 'select piso_cobrar_lectura($1::date) as r', [d])).toMatchObject({ ganados: 20 });
+    expect(await tickets(B)).toBe(b0 + 20);
+    // Otro día, como siempre
+    expect(await call(B, 'select piso_cobrar_lectura(current_date - 1) as r')).toMatchObject({ ganados: 10 });
+  });
+
+  it('nadie llama a la suerte a pelo', async () => {
+    expect(await rejects(as(db, A, (q) => q('select piso_huerto_suerte()')))).toMatch(/permission denied/);
   });
 });

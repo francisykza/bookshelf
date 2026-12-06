@@ -14,10 +14,14 @@ import { completesReading, formatPercent, newId, percentRead, progressLabel, tra
 import { parseDay } from '../../domain/dates';
 import { MODES, buildEntry, defaultMode, modesFor, previewLines } from '../../domain/reading';
 import { useLibrary } from '../../state/useLibrary';
+import { apuntarEn, recordarApuntar } from '../../domain/apuntarEn';
 import { PixelControl } from '../../ui/PixelIcon';
 import { PortIcon } from '../../ui/PortIcon';
 
 const ROOM_MODES = { added: 'He leído', page: 'Página', percent: '%' };
+
+// 1.212 · Si lo último que usaste en este dispositivo fue el %, se empieza en % (en los libros por páginas que lo admiten)
+const modoInicial = (b, log) => (apuntarEn() === 'percent' && trackUnit(b) === 'pages' && modesFor(b).includes('percent') ? 'percent' : defaultMode(b, log));
 
 const fmtDate = (key) => parseDay(key).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
 
@@ -34,7 +38,7 @@ export function ReadingEntryForm({ date, bookId: fixedId, source = 'form', onDon
   const [savedAt, setSavedAt] = useState(0);
   const book = state.books.find((b) => b.id === (fixedId ?? bookId));
   const missing = Boolean(bookId) && !book;
-  const [mode, setMode] = useState(() => (book ? defaultMode(book, log) : 'added'));
+  const [mode, setMode] = useState(() => (book ? modoInicial(book, log) : 'added'));
   // Un valor por modalidad: cambiar entre página y porcentaje no borra lo escrito en la otra
   const [texts, setTexts] = useState({});
   const [declared, setDeclared] = useState(true);
@@ -85,7 +89,7 @@ export function ReadingEntryForm({ date, bookId: fixedId, source = 'form', onDon
     if (!stale) return;
     setBookId(nextActive);
     const next = state.books.find((b) => b.id === nextActive);
-    if (next) setMode(defaultMode(next, log));
+    if (next) setMode(modoInicial(next, log));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stale, nextActive]);
 
@@ -93,7 +97,7 @@ export function ReadingEntryForm({ date, bookId: fixedId, source = 'form', onDon
     playUiSound('select');
     setBookId(id);
     const next = state.books.find((b) => b.id === id);
-    if (next) setMode(defaultMode(next, log));
+    if (next) setMode(modoInicial(next, log));
     setTexts({});
     setTouched(false);
     setConfirmCorrection(false);
@@ -247,6 +251,7 @@ export function ReadingEntryForm({ date, bookId: fixedId, source = 'form', onDon
               aria-checked={activeMode === m}
               onClick={() => {
                 if (m !== activeMode) playUiSound('select');
+                recordarApuntar(m);
                 setMode(m);
                 setTouched(false);
                 setConfirmCorrection(false);

@@ -110,3 +110,16 @@ y recoger (saltan los frutos y los Libocoins). Lo cuenta el servidor: `202701221
 
 Quedan: bloque 2 (las seis semillas, cosechar entera, la maceta a tu piso y el herbario) y bloque 3 (los sobres de don Celestino
 y regalar un ramito). Sin semillas nuevas, hoy cada maceta se planta una vez.
+
+## 9. La planta perfecta (Francisco, 6-12-2026), hecha en la 1.212.0
+
+«Si consigues una planta perfecta que tenga x porcentaje de salir, te de el doble de monedas y la puedas traspasar a tu hogar y te
+de un efecto durante un día aparte de ser decorativa». Eligió **«1 de cada 5 con 3★»** y **«Lectura con premio»**:
+
+- Al madurar con tres estrellas, el servidor sortea un 20 % (`piso_huerto_suerte`). La perfecta lleva aro de latón y chispitas.
+- Cada cosecha suya, el doble (dentro del tope de 20 al día).
+- «Llevar a tu piso»: deja la maceta libre y llega a Decorar como adorno (`planta-perfecta-<planta>`, especial).
+- Ese día, apuntar lectura da 20 en vez de 10 (si ya lo habías cobrado, los 10 que faltan) y tus plantas perfectas brillan.
+- De visita, las plantas de tu terracita (y tu hucha) se ven, solo para mirar.
+
+Detalle en SPEC §212; migración `20270123120000_huerto_perfecta_y_visitas.sql` (la aplica Francisco).

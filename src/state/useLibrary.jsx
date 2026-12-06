@@ -157,7 +157,22 @@ function withQuick(state, id, target, source = 'quick') {
 }
 
 /** Exportado solo para las pruebas de dominio (doble toque, reversión); la app usa `useLibrary`. */
+// 1.212 · «El libro que lees» es el último que apuntas o eliges (Francisco, 6-12-2026: en la sala de lectura «sale siempre la
+// misma aunque la cambies»): apuntar lectura de un libro, ponerlo en «Leyendo» o empezar a releerlo lo hace el libro de ahora en
+// todas partes (la barra de tu piso, la mesita de la sala, «¡Sesión completada!»). Reordenar o valorar no lo cambia.
+const TOCAN_LIBRO = new Set(['setPage', 'logReading', 'updateBook', 'moveBook', 'startReread']);
 export function reducer(state, action) {
+  const next = reducerBase(state, action);
+  if (next === state || !TOCAN_LIBRO.has(action.type)) return next;
+  const id = action.type === 'logReading' ? action.entry?.bookId : action.id;
+  const ahora = next.books.find((b) => b.id === id);
+  if (!ahora || ahora.status !== 'reading' || next.settings?.currentBookId === id) return next;
+  const antes = state.books.find((b) => b.id === id);
+  if ((action.type === 'updateBook' || action.type === 'moveBook') && antes?.status === 'reading') return next;
+  return { ...next, settings: { ...next.settings, currentBookId: id } };
+}
+
+function reducerBase(state, action) {
   switch (action.type) {
     case 'addBook': {
       // 1.54 (SPEC §52.1): un libro nuevo no puede estrenar la edición visual retirada

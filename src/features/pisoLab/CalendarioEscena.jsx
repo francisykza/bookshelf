@@ -118,7 +118,7 @@ function GranPremio({ marcadas, vuelta }) {
  * lo ya cobrado leyendo ({ leerHoy, librosSemana }, o null). `abrir`: un número que, al cambiar, lo abre (al tocarlo en la escena).
  * `onPremio(mueble)`: la casilla trajo la miniatura (llega envuelta junto a la puerta; se avisa al volver al sillón).
  */
-export function CalendarioEscena({ apiRef, listo, escena = 0, oculto = false, cal, onCal, leyendo = null, abrir = 0, onPremio }) {
+export function CalendarioEscena({ apiRef, listo, escena = 0, oculto = false, cal, onCal, leyendo = null, leerVale = LEYENDO.dia, abrir = 0, onPremio }) {
   const [abierto, setAbierto] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState(null);
@@ -335,8 +335,8 @@ export function CalendarioEscena({ apiRef, listo, escena = 0, oculto = false, ca
           <p className="cal-ganar__titulo">Más Libocoins, leyendo</p>
           <ul aria-label="Más formas de ganar Libocoins">
             <li data-ok={leyendo?.leerHoy || undefined}>
-              <i aria-hidden="true">{leyendo?.leerHoy ? '✓' : `+${LEYENDO.dia}`}</i>
-              <span>{leyendo?.leerHoy ? `Hoy ya has leído: +${LEYENDO.dia}` : `Apunta tu lectura de hoy: +${LEYENDO.dia}`}</span>
+              <i aria-hidden="true">{leyendo?.leerHoy ? '✓' : `+${leerVale}`}</i>
+              <span>{leyendo?.leerHoy ? `Hoy ya has leído: +${leerVale}` : `Apunta tu lectura de hoy: +${leerVale}`}</span>
             </li>
             <li data-ok={(leyendo?.librosSemana ?? 0) >= LEYENDO.librosSemana || undefined}>
               <i aria-hidden="true">{`${leyendo?.librosSemana ?? 0}/${LEYENDO.librosSemana}`}</i>

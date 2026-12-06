@@ -226,6 +226,25 @@ export function cajasPlanta(m) {
   return [...out, ...girasol(fase, m.recogida)];
 }
 
+/** 1.212 · El dorado de la planta perfecta (huerto.js), con el origen en la tierra: un aro de latón bajo el borde de la maceta y
+ * unas chispitas alrededor de la planta que se encienden (`glow`). */
+export const DORADO = [255, 214, 110];
+export function cajasPerfecta() {
+  const r = MACETA.r1 + 0.035;
+  const g = 0.025;
+  const z0 = MACETA.alto - 0.13 - SUELO_MACETA;
+  const z1 = z0 + 0.04;
+  const out = [B(-r, -r, z0, r, -r + g, z1, LATON, true), B(-r, r - g, z0, r, r, z1, LATON, true), B(-r, -r, z0, -r + g, r, z1, LATON, true), B(r - g, -r, z0, r, r, z1, LATON, true)];
+  for (const [x, y, z] of [
+    [-0.3, -0.1, 0.35],
+    [0.28, 0.05, 0.52],
+    [-0.12, 0.26, 0.66],
+    [0.16, -0.24, 0.42],
+  ])
+    out.push({ ...B(x - 0.022, y - 0.022, z - 0.022, x + 0.022, y + 0.022, z + 0.022, DORADO, true), glow: true });
+  return out;
+}
+
 /**
  * La jardinera, sin macetas, para una terracita de `ancho` casillas: la balda de tablas a caballo sobre el pasamanos (que va de
  * y = 0 a y = 0,12), sus escuadras de forja por los dos lados y un listón que impide que las macetas resbalen. Origen: el borde

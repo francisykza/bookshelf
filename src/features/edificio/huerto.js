@@ -8,6 +8,11 @@
 // 1 a 3 (en su punto, casi, o de más o de menos): la media son sus estrellas. Ya madura, cada día que la riegas da fruto y, al
 // recogerlo, Libocoins según sus estrellas (y uno más si ese día has leído: su sol). Entre todas las macetas, como mucho 20 al día.
 
+// 1.212 · La planta perfecta (20270123120000_huerto_perfecta_y_visitas.sql; Francisco, 6-12-2026: «Si consigues una planta perfecta
+// que tenga x porcentaje de salir, te de el doble de monedas y la puedas traspasar a tu hogar y te de un efecto durante un día»;
+// eligió «1 de cada 5 con 3★» y «Lectura con premio»). La que madura con tres estrellas sale perfecta 1 de cada 5 veces (lo sortea
+// el servidor); da el doble en cada cosecha (dentro del tope) y se puede llevar a tu piso como adorno: ese día, leer da 20.
+
 /** Las macetas de la jardinera de la terracita. */
 export const MACETAS = 6;
 /** Lo más que da el huerto en un día, entre todas las macetas. */
@@ -23,6 +28,11 @@ export const PLANTAS = Object.freeze({
   girasol: Object.freeze({ id: 'girasol', nombre: 'Girasol enano', fases: 6, maceta: 'barro', fruto: 'pipas' }),
 });
 export const ORDEN_PLANTAS = Object.freeze(['albahaca', 'fresas', 'girasol']);
+/** La planta perfecta: lo que sale (1 de cada 5, solo con tres estrellas), lo que multiplica la cosecha y lo que da leer el día que la llevas a tu piso. */
+export const PERFECTA = Object.freeze({ prob: 0.2, estrellas: 3, cosecha: 2, leer: 20 });
+/** El adorno de tu piso con la planta perfecta de `planta`. */
+export const muebleDePerfecta = (planta) => `planta-perfecta-${planta}`;
+
 /** El sobre de bienvenida: una semilla de cada. */
 export const BIENVENIDA = Object.freeze({ albahaca: 1, fresas: 1, girasol: 1 });
 
@@ -45,11 +55,12 @@ export function estrellasDe(mimo, riegos) {
 }
 
 /** Lo que da recoger una planta madura: 2, 3 o 4 Libocoins según sus estrellas, y uno más con sol (si ese día has leído). */
-export const monedasDe = (estrellas, sol = false) => [0, 2, 3, 4][Math.max(1, Math.min(3, estrellas))] + (sol ? 1 : 0);
+export const monedasDe = (estrellas, sol = false, perfecta = false) => ([0, 2, 3, 4][Math.max(1, Math.min(3, estrellas))] + (sol ? 1 : 0)) * (perfecta ? PERFECTA.cosecha : 1);
 
 /**
  * El huerto tal y como lo da el servidor, ya limpio: { terraza, macetas: [{ maceta, planta, fase, fases, riegos, estrellas, regada,
- * recogida, madura }], semillas, ganado, tope, sol, tickets }, o null si no vale (sin la migración, la app no enseña el huerto).
+ * recogida, madura, perfecta }], semillas, ganado, tope, sol, efecto, tickets }, o null si no vale (sin la migración, la app no
+ * enseña el huerto). `efecto`: hoy has llevado una planta perfecta a tu piso (leer da 20).
  */
 export function huertoDe(r) {
   if (!r || typeof r !== 'object' || !Array.isArray(r.macetas)) return null;
@@ -58,7 +69,7 @@ export function huertoDe(r) {
     const p = m && PLANTAS[m.planta];
     if (!p) return { maceta: k + 1, planta: null };
     const fase = Math.max(0, Math.min(p.fases, Number(m.fase) || 0));
-    return { maceta: k + 1, planta: p.id, fase, fases: p.fases, riegos: m.riegos ?? 0, estrellas: estrellasDe(m.mimo ?? 0, m.riegos ?? 0), regada: Boolean(m.regada), recogida: Boolean(m.recogida), madura: fase >= p.fases };
+    return { maceta: k + 1, planta: p.id, fase, fases: p.fases, riegos: m.riegos ?? 0, estrellas: estrellasDe(m.mimo ?? 0, m.riegos ?? 0), regada: Boolean(m.regada), recogida: Boolean(m.recogida), madura: fase >= p.fases, perfecta: Boolean(m.perfecta) && fase >= p.fases };
   });
   const semillas = {};
   for (const id of ORDEN_PLANTAS) semillas[id] = Math.max(0, Number(r.semillas?.[id]) || 0);
@@ -69,6 +80,7 @@ export function huertoDe(r) {
     ganado: Math.max(0, Number(r.ganado) || 0),
     tope: Number.isInteger(r.tope) ? r.tope : TOPE_DIA,
     sol: Boolean(r.sol),
+    efecto: Boolean(r.efecto),
     tickets: Number.isInteger(r.tickets) ? r.tickets : 0,
   };
 }

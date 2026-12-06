@@ -17,6 +17,7 @@ import { arenaEnCupula } from './miniaturaArena';
 import { estatuaLibo } from './miniaturaLibo';
 import { estatuaMaestro } from './miniaturaMaestro';
 import { bosqueLluvia } from './miniaturaBosque';
+import { plantaPerfecta } from './plantaPerfecta';
 import { cama } from './cama';
 import { sofa } from './sofa';
 import { SHAPES_VITRINAS } from './vitrinaMiniaturas';
@@ -1079,6 +1080,8 @@ SHAPES['libo-bruma-miniatura'] = () => estatuaLibo(6);
 SHAPES['maestro-miniatura'] = () => estatuaMaestro();
 // 1.209 · La miniatura del calendario de visitas (la visita 28)
 SHAPES['bosque-miniatura'] = () => bosqueLluvia();
+// 1.212 · La planta perfecta de tu huerto, llevada a tu piso (plantaPerfecta.js)
+for (const planta of ['albahaca', 'fresas', 'girasol']) SHAPES[`planta-perfecta-${planta}`] = () => plantaPerfecta(planta);
 // 1.172 · Las vitrinas de las miniaturas: enseñan las que tienes (vitrinaMiniaturas.js)
 Object.assign(SHAPES, SHAPES_VITRINAS);
 for (const id of ['ebanisteria', 'tapiceria', 'faro', 'vivero', 'almoneda', 'menaje', 'heroes', ...TALLERES_COLECCIONES]) SHAPES[`placa-${id}`] = SHAPES['placa-suite'];

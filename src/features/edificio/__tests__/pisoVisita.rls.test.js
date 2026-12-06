@@ -52,3 +52,41 @@ describe('piso_visita', () => {
     expect(await ver(A, C)).toBeNull();
   });
 });
+
+// 1.212 · Lo que ve quien te visita (20270123120000_huerto_perfecta_y_visitas.sql): lo llena que está tu hucha (no lo que hay
+// dentro) y las plantas de tu terracita, con los mismos permisos que piso_visita
+describe('piso_visita_casa', () => {
+  const casa = async (yo, lector) => {
+    let r;
+    await as(db, yo, async (q) => {
+      r = (await q('select piso_visita_casa($1) as r', [lector]))[0].r;
+    });
+    return r;
+  };
+
+  it('una vecina ve tu hucha (de 0 a 1) y tus plantas; sin terracita, ninguna', async () => {
+    await as(db, B, (q) => q('select piso_mi_inventario()'));
+    await db.query('update piso_cuentas set reformas = 0, obras = 0, hucha = 0 where user_id = $1', [B]);
+    expect(await casa(A, B)).toEqual({ hucha: 0, huerto: { terraza: false, macetas: [] } });
+    await db.query('update piso_cuentas set reformas = 1, hucha = 7 where user_id = $1', [B]);
+    await db.query("insert into piso_huerto (user_id, maceta, planta, fase, riegos, mimo, plantada, regada, perfecta) values ($1, 2, 'girasol', 6, 6, 18, current_date - 6, current_date, true)", [B]);
+    const precio = (await db.query("select (piso_hucha_meta(obras, reformas) ->> 'precio')::numeric as p from piso_cuentas where user_id = $1", [B])).rows[0].p;
+    const r = await casa(A, B);
+    expect(r.hucha).toBeCloseTo(precio ? Math.round((7 / Number(precio)) * 100) / 100 : 0, 5);
+    expect(r.huerto.terraza).toBe(true);
+    expect(r.huerto.macetas).toEqual([{ maceta: 2, planta: 'girasol', fase: 6, riegos: 6, mimo: 18, perfecta: true, regada: true, recogida: false }]);
+    // Nunca lo que hay dentro ni tu saldo
+    expect(Object.keys(r).sort()).toEqual(['hucha', 'huerto']);
+  });
+
+  it('a ti mismo, a quien no es vecino ni seguido, o con bloqueo, nada', async () => {
+    expect(await casa(B, B)).toBeNull();
+    expect(await casa(C, B)).toBeNull();
+    expect(await casa(A, C)).toBeNull();
+    await db.query('update piso_cuentas set reformas = 1 where user_id = $1', [A]);
+    expect(await casa(B, A)).not.toBeNull();
+    await as(db, A, (q) => q('insert into blocks (blocked) values ($1)', [B]));
+    expect(await casa(B, A)).toBeNull();
+    expect(await casa(A, B)).toBeNull();
+  });
+});

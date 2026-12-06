@@ -375,3 +375,18 @@
     animation: none;
   }
 }
+
+/* 1.212 · La planta perfecta: su ficha, en oro; «Llevar a tu piso», el botón grande de oro; y el aviso de «Lectura con premio» */
+.hue-ficha[data-perfecta] .hue-ficha__nombre,
+.hue-ficha[data-perfecta] .hue-ficha__fase {
+  color: var(--accent-amber);
+}
+
+.hue-llevar b {
+  font-size: 18px;
+}
+
+.hue-efecto {
+  color: var(--accent-amber);
+  font-weight: 700;
+}

@@ -8,7 +8,7 @@
 // movimiento reducido, todo es directo.
 import { BoxGeometry, CylinderGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { MACETAS, RIEGO } from '../edificio/huerto';
-import { AGUA, BALDA, BOCA_REGADERA, COLOR_FRUTO, MACETA, SUELO_MACETA, cajasJardinera, cajasMaceta, cajasPlanta, cajasRegadera, cajasSobre, xDeMaceta } from './huertoForma';
+import { AGUA, BALDA, BOCA_REGADERA, COLOR_FRUTO, MACETA, SUELO_MACETA, cajasJardinera, cajasMaceta, cajasPerfecta, cajasPlanta, cajasRegadera, cajasSobre, xDeMaceta } from './huertoForma';
 import { sonarHucha } from './huchaSfx';
 
 const REGADERA_ESCALA = 0.62;
@@ -78,11 +78,12 @@ export function crearHuerto({ scene, terraza, geometryOf, mats, color, tinted, i
       partes.push(s.maceta);
       s.clave = clave;
     }
-    const clavePlanta = m?.planta ? `${m.planta}:${m.fase}:${m.recogida ? 1 : 0}` : '';
+    // 1.212 · La perfecta, con su aro de latón y sus chispitas doradas
+    const clavePlanta = m?.planta ? `${m.planta}:${m.fase}:${m.recogida ? 1 : 0}:${m.perfecta ? 1 : 0}` : '';
     if (clavePlanta !== s.clavePlanta) {
       quitar(s.planta, s.plantaMesh);
       s.plantaMesh = null;
-      const cajas = cajasPlanta(m);
+      const cajas = [...cajasPlanta(m), ...(m?.planta && m.perfecta ? cajasPerfecta() : [])];
       if (cajas.length) {
         s.plantaMesh = new Mesh(geometryOf(cajas), mats);
         s.plantaMesh.userData = data;

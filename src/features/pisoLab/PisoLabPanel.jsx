@@ -66,7 +66,8 @@ import { ObrasPiso } from './ObrasPiso';
 import { HuchaEscena } from './HuchaEscena';
 import { CalendarioEscena } from './CalendarioEscena';
 import { HuertoEscena } from './HuertoEscena';
-import { vistaDe } from '../edificio/calendario';
+import { LEYENDO, vistaDe } from '../edificio/calendario';
+import { PERFECTA } from '../edificio/huerto';
 import { todayKey } from '../edificio/dailyMissions';
 import { weekKey } from '../../domain/dates';
 import { llenadoDe } from './huchaForma';
@@ -204,7 +205,7 @@ function Tool({ icon, icono = null, name, short, onClick }) {
   );
 }
 
-export function Interior({ piso, room, hora, reading, balda, covered, leaning, listing, yawMemory, hint, shelfBooks, onBook, onShelf, onOpenBook, onLost, onApi, onDesk, onDoor, onBoard, onVitrina = null, onHucha = null, hucha = null, onCalendario = null, calendario = null, onHuerto = null, huerto = null, onReady, aviso = false, cargando = null }) {
+export function Interior({ piso, room, hora, reading, balda, covered, leaning, listing, yawMemory, hint, shelfBooks, onBook, onShelf, onOpenBook, onLost, onApi, onDesk, onDoor, onBoard, onVitrina = null, onHucha = null, hucha = null, onCalendario = null, calendario = null, onHuerto = null, huerto = null, deVisita = false, onReady, aviso = false, cargando = null }) {
   const [picked, setPicked] = useState(null);
   const [pointed, setPointed] = useState(null);
   // 1.178 · De pie en tu habitación ('sillon' o 'sitio': adónde vuelve el botón) o null, sentado
@@ -238,7 +239,8 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
         markCode();
         // Desmontado mientras llegaba el código (p. ej., al volver a montarse con una pieza nueva de la miniatura): nada que montar
         if (gone || !host.current) return null;
-        return mountInterior(host.current, { room, piso, ventanas: ventanasDe(piso, room), book: tableData(reading), shelfBooks: shelfScene(shelfBooks), hora, startYaw: yawMemory.current, onPie: setDePie, onBook: () => handlers.current.onBook(), onShelf: (row) => handlers.current.onShelf(row), onShelfTap: () => handlers.current.onShelfTap(), onLost: () => handlers.current.onLost(), onDesk: () => handlers.current.onDesk?.(), onDoor: () => handlers.current.onDoor?.(), onBoard: () => handlers.current.onBoard?.(), onVitrina: () => handlers.current.onVitrina?.(), onHucha: () => handlers.current.onHucha?.(), onCalendario: () => handlers.current.onCalendario?.(), onHuerto: () => handlers.current.onHuerto?.(), onPoint: setPointed });
+        // 1.212 · De visita, la hucha y el huerto solo se miran: sin tocarlos (tocar ahí es andar hasta allí)
+        return mountInterior(host.current, { room, piso, ventanas: ventanasDe(piso, room), book: tableData(reading), shelfBooks: shelfScene(shelfBooks), hora, startYaw: yawMemory.current, onPie: setDePie, onBook: () => handlers.current.onBook(), onShelf: (row) => handlers.current.onShelf(row), onShelfTap: () => handlers.current.onShelfTap(), onLost: () => handlers.current.onLost(), onDesk: () => handlers.current.onDesk?.(), onDoor: () => handlers.current.onDoor?.(), onBoard: () => handlers.current.onBoard?.(), onVitrina: () => handlers.current.onVitrina?.(), onHucha: deVisita ? null : () => handlers.current.onHucha?.(), onCalendario: deVisita ? null : () => handlers.current.onCalendario?.(), onHuerto: deVisita ? null : () => handlers.current.onHuerto?.(), onPoint: setPointed });
       })
       .then((v) => {
         if (gone) return v?.destroy();
@@ -277,9 +279,9 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
 
   // 1.208 · La hucha de las obras, encima de tu estantería, con lo lleno que esté (null: sin hucha)
   useEffect(() => {
-    if (ready) api.current?.llenarHucha?.(onHucha ? hucha : null);
+    if (ready) api.current?.llenarHucha?.(onHucha || deVisita ? hucha : null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hucha, ready, Boolean(onHucha)]);
+  }, [hucha, ready, Boolean(onHucha), deVisita]);
 
   // 1.209 · El calendario de visitas, por dentro de tu puerta (null: sin calendario)
   useEffect(() => {
@@ -289,9 +291,14 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
 
   // 1.210 · Tu huertecito, en la barandilla de la terracita (null: sin huerto)
   useEffect(() => {
-    if (ready) api.current?.pintarHuerto?.(onHuerto ? huerto : null);
+    if (ready) api.current?.pintarHuerto?.(onHuerto || deVisita ? huerto : null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [huerto, ready, Boolean(onHuerto)]);
+  }, [huerto, ready, Boolean(onHuerto), deVisita]);
+  // 1.212 · El día que traes tu planta perfecta, brilla (solo en tu piso)
+  const brilla = Boolean(!deVisita && onHuerto && huerto?.efecto);
+  useEffect(() => {
+    if (ready) api.current?.brilloPerfecta?.(brilla);
+  }, [brilla, ready]);
 
   // 1.109 · El compañero de quien vive aquí: si es el mapache crupier, se queda contigo en el suelo (en volúmenes, interior3d.js)
   const dueño = piso.userId ?? null;
@@ -1217,6 +1224,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
               cal={cal}
               onCal={setCal}
               leyendo={leyendo}
+              leerVale={huerto?.efecto ? PERFECTA.leer : LEYENDO.dia}
               abrir={abrirCal}
               onPremio={(mueble) => {
                 // La miniatura llega envuelta junto a la puerta, como el premio de una obra, y Libo lo anuncia
@@ -1227,7 +1235,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
           )}
           {/* 1.210 · Tu huertecito, en la barandilla de la terracita: su cartel y, al tocarlo, todo ahí mismo */}
           {recibe && huerto?.terraza && (
-            <HuertoEscena apiRef={apiRef} listo={boardReady > 0} escena={boardReady} oculto={Boolean(select) || listing || vitrina || Boolean(anuncioLibo)} huerto={huerto} onHuerto={setHuerto} abrir={abrirHuerto} />
+            <HuertoEscena apiRef={apiRef} listo={boardReady > 0} escena={boardReady} oculto={Boolean(select) || listing || vitrina || Boolean(anuncioLibo)} huerto={huerto} onHuerto={setHuerto} onInventario={(inv) => inv && setInventarioNuevo(inv)} abrir={abrirHuerto} />
           )}
           {vitrina && (
             <VitrinaVista

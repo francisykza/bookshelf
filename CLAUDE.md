@@ -378,6 +378,16 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     solo se ganan leyendo»; las cifras, propuestas, **pendientes de su visto bueno**. Semillas y usos de la cosecha, los
     recomendados (bienvenida, las de cada cosecha y los sobres de don Celestino; la maceta a tu piso, el herbario y regalar un
     ramito). **Bloque 1 hecho en la 1.210.0** (SPEC §210, aprobado el 5-12-2026 con sus cifras; publicado en `944e1bc`; migración `20270122120000_huerto.sql` **aplicada** el 5-12-2026).
+    **La planta perfecta** (Francisco, 6-12-2026: «Si consigues una planta perfecta que tenga x porcentaje de salir, te de el doble
+    de monedas y la puedas traspasar a tu hogar y te de un efecto durante un día aparte de ser decorativa»; eligió «1 de cada 5
+    con 3★» y «Lectura con premio»): al madurar una planta **con 3 estrellas**, el servidor sortea **un 20 %** de que salga
+    perfecta; perfecta, **cada cosecha da el doble** (dentro del tope de 20 al día) y **se puede llevar a tu piso** (deja la maceta
+    libre) como adorno; **el día que la llevas, apuntar lectura da +20 Libocoins en vez de +10**, y brilla mientras dura.
+    **Otros encargos del 6-12-2026**: la sala de lectura enseña **el libro que lees de verdad** (el último que apuntas o eliges);
+    **la sala, al estilo del HUD de tu piso** («Como tu piso»: cápsulas de pergamino y «Apuntar» en miel, otra excepción a las
+    esquinas de píxel); **apuntar por página o por %** («Elegir página o %», en «¡Sesión completada!» y en «Registrar lectura»,
+    recordado en el dispositivo); y **en la visita a un piso**, que no se solapen la plaquita de accesos y el nombre, y que se
+    vean todas sus miniaturas, su hucha y sus plantas (solo mirar).
     **Las miniaturas únicas, premios de las reformas** (Francisco, 4-12-2026: «otra estatua esta vez con Celestino como el maestro
     mutenroshi musculoso y libo como Goku también muy musculoso, que sea una estatua única que solo se pueda conseguir al llegar al
     nivel intermedio de las reformas, las miniaturas únicas serán recompensas como de hitos de reformas»): **una miniatura única no

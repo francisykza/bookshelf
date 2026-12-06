@@ -12,6 +12,8 @@ import { useLibrary } from '../../state/useLibrary';
 import { playUiSound } from '../../audio/uiSounds';
 import { DRINKS, Drink } from './Drinks';
 import { PanelShell } from './PanelShell';
+import { apuntarEn, recordarApuntar } from '../../domain/apuntarEn';
+const conComa = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
 
 /**
  * Fin de una sesión: "¿por qué página vas?" con una estimación según tu velocidad, y después un resumen
@@ -26,6 +28,8 @@ export function SessionReport({ book, onDone, onOpenCalendar }) {
     ? Math.min(chosen.pageCount, chosen.currentPage + Math.round((state.settings.focusMinutes * state.settings.pagesPerHour) / 60))
     : 0;
   const [page, setPage] = useState(estimate);
+  const [modo, setModo] = useState(apuntarEn);
+  const [pct, setPct] = useState(() => (chosen?.pageCount ? conComa((estimate / chosen.pageCount) * 100) : ''));
   const [report, setReport] = useState(null);
   const today = summarize(
     state.progress.readingLog.filter((e) => e.date === dayKey()),
@@ -92,7 +96,19 @@ export function SessionReport({ book, onDone, onOpenCalendar }) {
     );
   }
 
-  const target = Math.max(chosen.currentPage, Math.min(chosen.pageCount, Number(page) || 0));
+  // En %, la página que le toca (por dentro se apunta igual)
+  const pctNum = Number(String(pct).replace(',', '.'));
+  const porPct = modo === 'percent' && Number.isFinite(pctNum) ? Math.round((Math.max(0, Math.min(100, pctNum)) / 100) * chosen.pageCount) : null;
+  const target = Math.max(chosen.currentPage, Math.min(chosen.pageCount, modo === 'percent' ? (porPct ?? 0) : Number(page) || 0));
+  const cambiarModo = (m) => {
+    if (m === modo) return;
+    playUiSound('select');
+    recordarApuntar(m);
+    setModo(m);
+    // Lo escrito pasa al otro modo, para no empezar de cero
+    if (m === 'percent') setPct(conComa(chosen.pageCount ? (target / chosen.pageCount) * 100 : 0));
+    else setPage(target);
+  };
   const delta = target - chosen.currentPage;
   return (
     <form
@@ -106,14 +122,18 @@ export function SessionReport({ book, onDone, onOpenCalendar }) {
       }}
     >
       <p className="tray__report-title">¡Sesión completada!</p>
-      <p>¿Por qué página vas?</p>
+      <p>{modo === 'percent' ? '¿Por qué porcentaje vas?' : '¿Por qué página vas?'}</p>
       {reading.length > 1 && (
         <select
           value={bookId}
           onChange={(e) => {
             const next = state.books.find((b) => b.id === e.target.value);
             setBookId(e.target.value);
-            if (next) setPage(Math.min(next.pageCount, next.currentPage + Math.round((state.settings.focusMinutes * state.settings.pagesPerHour) / 60)));
+            if (next) {
+              const est = Math.min(next.pageCount, next.currentPage + Math.round((state.settings.focusMinutes * state.settings.pagesPerHour) / 60));
+              setPage(est);
+              setPct(next.pageCount ? conComa((est / next.pageCount) * 100) : '');
+            }
           }}
           aria-label="Libro que has leído"
         >
@@ -124,19 +144,43 @@ export function SessionReport({ book, onDone, onOpenCalendar }) {
           ))}
         </select>
       )}
-      <label className="tray__page">
-        <span>Página</span>
-        <input
-          type="number"
-          min={chosen.currentPage}
-          max={chosen.pageCount}
-          value={page}
-          onChange={(e) => setPage(e.target.value)}
-          className="ink-input ink-input--num"
-          aria-label="Página por la que vas"
-        />
-        <span>de {chosen.pageCount}</span>
-      </label>
+      <div className="tray__modo" role="radiogroup" aria-label="Apuntar por">
+        {[
+          ['page', 'Página'],
+          ['percent', '%'],
+        ].map(([m, nombre]) => (
+          <button key={m} type="button" role="radio" aria-checked={modo === m} className="tray__modo-btn" onClick={() => cambiarModo(m)}>
+            {nombre}
+          </button>
+        ))}
+      </div>
+      {modo === 'percent' ? (
+        <label className="tray__page">
+          <input
+            type="text"
+            inputMode="decimal"
+            value={pct}
+            onChange={(e) => setPct(e.target.value)}
+            className="ink-input ink-input--num"
+            aria-label="Porcentaje por el que vas"
+          />
+          <span>% · pág. {target} de {chosen.pageCount}</span>
+        </label>
+      ) : (
+        <label className="tray__page">
+          <span>Página</span>
+          <input
+            type="number"
+            min={chosen.currentPage}
+            max={chosen.pageCount}
+            value={page}
+            onChange={(e) => setPage(e.target.value)}
+            className="ink-input ink-input--num"
+            aria-label="Página por la que vas"
+          />
+          <span>de {chosen.pageCount}</span>
+        </label>
+      )}
       <span className="tray__delta">{delta > 0 ? `= ${delta} ${delta === 1 ? 'pág. leída' : 'págs. leídas'}` : 'Sin páginas nuevas'}</span>
       <div className="tray__ask-actions">
         <button type="submit" className="stamp-btn stamp-btn--small">

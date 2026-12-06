@@ -3,7 +3,7 @@
 // mismas coordenadas, giros y colores del `layout` que dibuja `render.js`, así que lo que mueves en el editor es lo que
 // ves aquí. La geometría de cada pieza del catálogo se comparte entre pisos; lo demás (materiales, texturas, luces y el
 // lienzo) es de cada montaje y `destroy()` lo libera. Solo se dibuja cuando algo cambia.
-import { Sprite, SpriteMaterial, AmbientLight, BackSide, Box3, BoxGeometry, CylinderGeometry, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, Float32BufferAttribute, Group, HemisphereLight, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NearestFilter, PerspectiveCamera, Plane, PlaneGeometry, PointLight, Raycaster, RepeatWrapping, SRGBColorSpace, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
+import { AdditiveBlending, Sprite, SpriteMaterial, AmbientLight, BackSide, Box3, BoxGeometry, CylinderGeometry, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, Float32BufferAttribute, Group, HemisphereLight, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NearestFilter, PerspectiveCamera, Plane, PlaneGeometry, PointLight, Raycaster, RepeatWrapping, SRGBColorSpace, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
 import { PAREDES, catalogItem } from '../edificio/catalog';
 import { SILLON_CAPA_BASE, shapeOf } from '../edificio/furniture';
 import { tintar } from '../edificio/acabados';
@@ -1051,6 +1051,56 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     if (!huerto) huerto = crearHuerto({ scene, terraza: terrazaSuelo, geometryOf, mats: [skinMat, glow], color: linear, tinted, invalidate, reduced });
     huerto.grupo.visible = true;
     huerto.pintar(h, crece);
+  }
+
+  // 1.212 · «Lectura con premio» (huerto.js): el día que traes tu planta perfecta a casa, brilla. Un halo dorado sobre cada planta
+  // perfecta de tu piso que late despacio (quieto con «reducir movimiento»); al día siguiente, ya no
+  let halos = [];
+  let haloTimer = 0;
+  let haloMat = null;
+  function brilloPerfecta(on) {
+    if (arriba || destroyed) return;
+    clearInterval(haloTimer);
+    haloTimer = 0;
+    for (const h of halos) scene.remove(h);
+    halos = [];
+    // Las del cuarto y las de las salas (la terracita…): sus mallas, estén donde estén
+    const plantas = on ? meshes.filter((m) => typeof m.userData?.id === 'string' && m.userData.id.startsWith('planta-perfecta-')) : [];
+    if (plantas.length) {
+      if (!haloMat) {
+        const c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        const g = c.getContext('2d');
+        const grad = g.createRadialGradient(32, 32, 2, 32, 32, 31);
+        grad.addColorStop(0, 'rgba(255, 232, 160, 0.9)');
+        grad.addColorStop(0.45, 'rgba(255, 206, 110, 0.38)');
+        grad.addColorStop(1, 'rgba(255, 190, 90, 0)');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 64, 64);
+        const tex = own('textures', new CanvasTexture(c));
+        tex.colorSpace = SRGBColorSpace;
+        haloMat = own('materials', new SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0.9 }));
+      }
+      for (const m of plantas) {
+        const caja = new Box3().setFromObject(m);
+        const s = new Sprite(haloMat);
+        s.position.set((caja.min.x + caja.max.x) / 2, (caja.min.y + caja.max.y) / 2 + 0.15, (caja.min.z + caja.max.z) / 2);
+        s.scale.set(2.4, 2.4, 1);
+        s.userData = { id: 'halo-perfecta' };
+        scene.add(s);
+        halos.push(s);
+      }
+      if (!reduced()) {
+        const t0 = performance.now();
+        haloTimer = setInterval(() => {
+          if (destroyed) return clearInterval(haloTimer);
+          haloMat.opacity = 0.75 + 0.25 * Math.sin((performance.now() - t0) / 700);
+          invalidate();
+        }, 120);
+      }
+    }
+    invalidate();
   }
 
   let hucha = null;
@@ -3112,6 +3162,9 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     },
     /** 1.208 · La hucha encima de tu estantería, con lo lleno que esté (0 a 1); null la quita. */
     llenarHucha,
+    /** 1.212 · El brillo de tus plantas perfectas, el día que traes una (true) o no (false); `halosForTest()`, cuántas brillan. */
+    brilloPerfecta,
+    halosForTest: () => halos.length,
     /**
      * 1.208 · La hucha, en la escena (HuchaEscena.jsx): `ancla()`, dónde va su cartelito (px del lienzo, y si se ve);
      * `acercar()` y `alejar()`, la cámara; `tocar(x, y)`, si en ese punto (px del lienzo) está el cerdito; `echar(n, lleno)`,
@@ -3787,6 +3840,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      clearInterval(haloTimer);
       caja?.destroy();
       decor?.destroy();
       boardSharp?.remove();

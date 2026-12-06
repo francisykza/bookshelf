@@ -31,6 +31,7 @@ import { gestoDe, tiempoJuntos } from './gestos';
 import { useCitaSala } from './useCitaSala';
 import { SalaLibreria } from './SalaLibreria';
 import './sala3d.css';
+import './salaHud.css';
 import { PantallaCarga } from '../../../ui/PantallaCarga';
 import { pulsarAtras, useAtras } from '../../../hooks/useAtras';
 import { bucleLumina } from '../../../audio/lumina';

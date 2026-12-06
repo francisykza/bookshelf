@@ -986,6 +986,11 @@
     0 3px 0 color-mix(in srgb, var(--placa-linea) 55%, transparent);
   opacity: 0.92;
 }
+/* 1.212 · De visita, arriba a la derecha va el nombre del piso: la plaquita cuelga debajo (Francisco, 6-12-2026: «los accesos
+   rapidos y el nombre del piso se solapan cuando visitas a alguien») */
+.ed-visita3d .plab-salas {
+  top: calc(env(safe-area-inset-top, 0px) + 74px);
+}
 /* El cordel, en V, hasta el clavo de latón */
 .plab-salas::before {
   content: '';

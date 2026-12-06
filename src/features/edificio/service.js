@@ -521,7 +521,34 @@ export async function recogerHuerto(maceta, dia) {
   if (sinHuerto(error)) throw huertoCerrado();
   fail(error);
   const h = conSaldo(data);
-  return { ...h, ganados: data?.ganados ?? 0, valen: data?.valen ?? 0, estrellas: data?.estrellas ?? 1, conSol: Boolean(data?.con_sol) };
+  return { ...h, ganados: data?.ganados ?? 0, valen: data?.valen ?? 0, estrellas: data?.estrellas ?? 1, conSol: Boolean(data?.con_sol), perfecta: Boolean(data?.perfecta) };
+}
+
+// 1.212 · La planta perfecta y lo que ve quien te visita (20270123120000_huerto_perfecta_y_visitas.sql)
+const sinPerfecta = (error) => error && (error.code === 'PGRST202' || error.code === '42883');
+
+/** Lleva la planta perfecta de una maceta a tu piso: { ...huerto, llevada, mueble, extra, inventario }. */
+export async function llevarPerfecta(maceta, dia) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_huerto_llevar', { maceta, dia });
+  if (sinPerfecta(error)) throw new Error('Aún no se pueden llevar plantas a tu piso. Prueba más adelante.');
+  fail(error);
+  const h = conSaldo(data);
+  return { ...h, llevada: data?.llevada ?? null, mueble: data?.mueble ?? null, extra: data?.extra ?? 0, inventario: inventario(data?.inventario) };
+}
+
+/**
+ * Lo que ve quien visita el piso de `lector`: { hucha (lo llena que está, de 0 a 1), huerto (como `huertoDe`, solo para mirar) };
+ * sin la migración o sin permiso, null (y la visita sigue como antes).
+ */
+export async function cargarVisitaCasa(lector) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_visita_casa', { lector });
+  if (sinPerfecta(error)) return null;
+  fail(error);
+  if (!data || typeof data !== 'object') return null;
+  const hucha = Number(data.hucha);
+  return { hucha: Number.isFinite(hucha) ? Math.max(0, Math.min(1, hucha)) : 0, huerto: huertoDe(data.huerto) };
 }
 
 /** Lo ya cobrado leyendo: { leerHoy, librosSemana } (sin la migración, null). */
