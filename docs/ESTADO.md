@@ -6,8 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **En commit, sin publicar: 1.215.0, pulido del piso y la estantería** (SPEC §215; Francisco, 6-12-2026: «Pulido final
-  de UI en el Piso y Estantería»): la tarjeta del libro elegido, 18 px sobre la fila de abajo; los carteles flotantes, nunca bajo
+- **Publicada en producción: 1.215.0, pulido del piso y la estantería** (SPEC §215; Francisco, 6-12-2026: «Pulido final
+  de UI en el Piso y Estantería»; publicada el 6-12-2026, main avanzó de d4110c7 a eebe2c6, libotown.es sirve la 1.215.0): la tarjeta del libro elegido, 18 px sobre la fila de abajo; los carteles flotantes, nunca bajo
   «Al edificio» ni el mapa (`cartelFlotante.js`); en «Mi lectura», el % una vez arriba, las páginas debajo y los atajos +5, +10 y
   +25; Libo y sus monedas, 4 px más arriba. Sin migración. Evidencias en `qa-report/v1215-pulido/`, aprobadas («Sí, me gusta»). Sin
   verificar en móviles reales.
@@ -1107,7 +1107,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 2026-12-06 · 1.215.0, pulido del piso y la estantería (Claude; con commit)
+### 2026-12-06 · 1.215.0, pulido del piso y la estantería (Claude; commit eebe2c6, publicada)
 
 - Encargo: «Pulido final de UI en el Piso y Estantería — Libotown», cuatro ajustes de sitio y texto sin tocar estado ni 3D.
 - Hecho (SPEC §215): `cartelFlotante.js` (nuevo; `colocarCartel` y `zonaDelHud`) en `HuchaEscena.jsx`, `CalendarioEscena.jsx`,
@@ -1118,7 +1118,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 - Pruebas: `cartelFlotante.test.js` (5), unitarias de `pisoLab` y `panels` (96), e2e `v1215-pulido` (6/6 a 360 y 390) y la tanda
   de `v1211-hud`, `v190-comprobaciones`, `v1208-hucha`, `v1209-calendario`, `v1210-huerto` y `v1213-cosecha-herbario` (32 en
   verde). Sonda fuera de commits: `e2e-community/_probe-pulido.spec.js` (y `qa-report/_sonda-pulido/`).
-- Aprobada («Sí, me gusta»); falta publicar.
+- Aprobada («Sí, me gusta») y publicada (main en eebe2c6).
 
 ### 2026-12-06 · 1.214.0, el huerto, bloque 3: los sobres de don Celestino y el ramito (Claude; commit d4110c7, publicada)
 
