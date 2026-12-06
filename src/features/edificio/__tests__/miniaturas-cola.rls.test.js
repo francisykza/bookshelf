@@ -40,8 +40,8 @@ beforeAll(async () => {
 describe('la cola', () => {
   it('cinco miniaturas de seis fases, las mismas en el servidor y en catalog.js, todas especiales', async () => {
     expect(COLA.map((c) => c.serie)).toEqual(['libreria', 'victoriana', 'barco', 'dragon', 'bar']);
-    // 1.195: más la casa de baños, que no va en la cola de las vitrinas (miniaturas-elegir.rls.test.js); 1.196: y el duelo y la arena; 1.199: y Libo en la bruma
-    expect(PIEZAS_TOTALES).toBe(54);
+    // 1.195: más la casa de baños, que no va en la cola de las vitrinas (miniaturas-elegir.rls.test.js); 1.196: y el duelo y la arena; 1.199: y Libo en la bruma; 1.216: y la botica
+    expect(PIEZAS_TOTALES).toBe(60);
     const { rows } = await db.query('select n, piso_miniatura_id(n) as id from generate_series(0, 31) as n');
     const ids = rows.map((r) => r.id);
     expect(ids[0]).toBeNull();
@@ -139,7 +139,7 @@ describe('la cola', () => {
   it('con las 30, ya no llegan más: las Plumas se guardan', async () => {
     const r = await siguiente(A, 30);
     expect(r).toMatchObject({ plumas: PLUMAS_PIEZA, piezas: 30, pieza: null });
-    expect(await rejects(db.query('update piso_cuentas set miniatura = 55 where user_id = $1', [A]))).toMatch(/piso_cuentas_miniatura_check/);
+    expect(await rejects(db.query('update piso_cuentas set miniatura = 61 where user_id = $1', [A]))).toMatch(/piso_cuentas_miniatura_check/);
   });
 });
 

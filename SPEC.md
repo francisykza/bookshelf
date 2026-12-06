@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.215.0 · 2026-12-06 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.216.0 · 2026-12-06 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11241,3 +11241,34 @@ ni el 3D.
 - Pruebas: `cartelFlotante.test.js` (5: la zona, lejos de los botones, bajar hasta el borde, desvanecerse y volver, fuera de la
   escena) y e2e nueva `v1215-pulido.spec.js` a 360 y 390 (6 de 6), más la tanda de `v1211-hud`, `v190-comprobaciones`, `v1208-hucha`, `v1209-calendario`, `v1210-huerto` y `v1213-cosecha-herbario` (32 en verde, 6 saltadas por tamaño), y las unitarias de `pisoLab` y `panels` (96). Evidencias en `qa-report/v1215-pulido/`
   (y el antes en `antes/`). Sin migración. Sin verificar en móviles reales.
+
+## 216. La botica del palacio, la quinta especial (1.216.0)
+
+Francisco, 6-12-2026: «una miniatura inspirada en lo más iconico de el anime de los diarios de la boticaria». Eligió la botica del
+palacio, especial con su propio expositor (como la casa de baños) y Libo de aprendiz; al verla en dibujo y en su cuarto, «Sí,
+pártela». Del anime, solo el género y el ambiente: nunca sus personajes, nombres, emblemas, ropa reconocible ni escenas.
+
+- **La miniatura** (`miniaturaBotica.js`, 2 × 2, de suelo): un patio de losas con farol de piedra y una terraza de mármol con
+  escalinata; el pabellón de columnas rojas con la pared de cajoncitos de hierbas; vigas pintadas y un tejado verde doble de
+  esquinas alzadas con campanillas y una placa sin letras con un mortero de oro; tarros de porcelana y el mostrador lacado con
+  recetas y sobres de papel; en el patio, la mesa de trabajo con la balanza de latón y un cesto de hierbas, el ciruelo en flor,
+  el secadero de bambú, la tinaja y los manojos colgados; y en la última pieza, **Libo de aprendiz** (esculpido, con mandil de lino
+  y bufanda) moliendo en el mortero, una taza con una aguja de plata y los farolillos encendidos.
+- **Su vitrina de palacio** llega con la primera pieza: base lacada con una fila de luces y nubes de oro, fondo de seda con montes,
+  luna y una rama de ciruelo, columnas lacadas y un tejadillo verde en anillo con campanillas y un farol colgado de cuatro cordones.
+  El vuelo de las tejas se recoge para que nada salga de sus 2 × 2 (ni pise al vecino ni se meta en la pared).
+- **Cómo se consigue**, como las demás especiales: se elige en «¿Qué miniatura montas?» (la quinta de la colección especial, la
+  última sin elegir), **150 Plumas por pieza**, «Ver en tu piso» sin guardar nada, y cada pieza llega en su caja con su paso
+  (`PASOS.botica`). No se vende, no se regala ni se recicla. `BOTICA` en `miniatura.js`; el total de piezas pasa a **60**.
+- **En la galería**, su sitio fijo de 2 × 2 en (7, 5), junto a la única y mirando al arco, con su placa «Botica del palacio» y sus
+  cordones (`SITIOS_GALERIA`).
+- **Migración** `20270126120000_botica_del_palacio.sql` (aplicada el 6-12-2026): las seis filas del catálogo, `elegida` admite
+  `'botica'` y `miniatura` llega a 60, y se redefinen `piso_miniaturas_orden`, `piso_miniaturas_especiales`,
+  `piso_miniatura_fase_id`, `piso_miniatura_una` (tope 60) y `piso_sala_paso_tapado` (el sitio nuevo). Lo de suelo que estuviera en
+  esas casillas de una galería vuelve a la balda, como en la 1.206 (la copia sigue siendo de quien la tenía). Sin la migración, la
+  botica sale en el selector pero el servidor no la deja elegir.
+- Pruebas: `miniatura-botica.rls.test.js` (6, PGlite con todas las migraciones: catálogo, precio, orden, la primera pieza en su
+  vitrina, entera hasta 60 y el sitio de la galería igual en el servidor y en la app); al día las de Libo, la cola, elegir y la
+  casa (88 + 65 en verde con las demás de miniaturas, galería y catálogo); e2e nueva `v1216-botica.spec.js` a 360 y 390 (3 en
+  verde) y al día `v1195` y `v1199` (diez miniaturas, cinco especiales). Evidencias en `qa-report/v1216-botica/` (vídeos, capturas,
+  las seis fases y la galería) y el dibujo en `qa-report/botica-dibujo/`. Sin verificar en móviles reales.

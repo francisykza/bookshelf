@@ -14,6 +14,7 @@ const NOMBRE = {
   bruma: 'El duelo en la bruma',
   arena: 'La arena de la laguna',
   libo: 'La estatua de Libo en la bruma',
+  botica: 'La botica del palacio',
 };
 export const nombreMiniatura = (serie) => NOMBRE[serie] ?? '';
 /** 1.199 · El nombre en mitad de una frase: solo la primera letra en minúscula (Libo sigue con la suya). */

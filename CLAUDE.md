@@ -367,6 +367,14 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     «Bosque bajo la lluvia» (`miniaturaBosque.js`) es especial y solo se gana en la visita 28 de la primera vuelta: llega envuelta
     junto a la puerta y Libo la anuncia. **Más Libocoins leyendo**: +10 el día que apuntas lectura y +40 por libro terminado, hasta 3
     a la semana (lo cobra el servidor, `piso_ganados`); el hueco que queda es para que la suscripción futura acelere.
+    **La botica del palacio** (Francisco, 6-12-2026: «una miniatura inspirada en lo más iconico de el anime de los diarios de la
+    boticaria»; eligió las tres recomendadas): **la botica de un palacio oriental** (pabellón de columnas rojas y tejado verde de
+    esquinas alzadas, la pared de cajoncitos de hierbas, tarros de porcelana, el mostrador lacado con recetas y sobres de papel, la
+    balanza de latón, el ciruelo en flor, el secadero de bambú, farolillos), **especial y con su propio expositor** como la casa de
+    baños (su vitrina de palacio: base lacada, fondo de seda con montes y luna, tejado verde con campanillas y un farol colgado;
+    6 piezas a **150 Plumas**) y **Libo de aprendiz** (mandil de lino, moliendo hierbas en un mortero; en la mesa, una taza con una
+    aguja de plata). Del anime, solo el género y el ambiente: nunca sus personajes, nombres, emblemas, ropa reconocible ni escenas.
+    Aprobado el dibujo («Sí, pártela»): **partida en seis piezas en la 1.216.0** (SPEC §216), como la estatua de Libo, con su sitio en la galería.
     **El almacén, la cama y el huertecito** (Francisco, 4-12-2026: «mejorases la vista de los objetos cuando los ves en el almacén
     porque a veces se tapan los unos con los otros, añadas una cama y pensemos en un minijuego en 3D de cultivar tus semillas muy
     cozy y artesanal en macetas para tener tu propio huertecito»): **en la ficha del almacén, lo que tapa el mueble se vuelve

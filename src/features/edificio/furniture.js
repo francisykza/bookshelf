@@ -22,6 +22,7 @@ import { ramitoDe } from './ramitoForma';
 import { cama } from './cama';
 import { sofa } from './sofa';
 import { SHAPES_VITRINAS } from './vitrinaMiniaturas';
+import { boticaEnVitrina } from './miniaturaBotica';
 
 const WOOD = [150, 98, 60];
 const WOOD_DARK = [110, 70, 46];
@@ -1077,6 +1078,9 @@ for (const [pre, dibujo] of [
 // 1.199 · Libo en la bruma sobre su peana, una forma por fase
 for (const [k, nombre] of ['uno', 'dos', 'tres', 'cuatro', 'cinco'].entries()) SHAPES[`libo-bruma-miniatura-${nombre}`] = () => estatuaLibo(k + 1);
 SHAPES['libo-bruma-miniatura'] = () => estatuaLibo(6);
+// 1.216 · La botica del palacio en su vitrina, una forma por fase
+for (const [k, nombre] of ['uno', 'dos', 'tres', 'cuatro', 'cinco'].entries()) SHAPES[`botica-palacio-miniatura-${nombre}`] = (T) => boticaEnVitrina(T, k + 1);
+SHAPES['botica-palacio-miniatura'] = (T) => boticaEnVitrina(T, 6);
 // 1.201 · La primera miniatura única, el premio de la segunda obra
 SHAPES['maestro-miniatura'] = () => estatuaMaestro();
 // 1.209 · La miniatura del calendario de visitas (la visita 28)

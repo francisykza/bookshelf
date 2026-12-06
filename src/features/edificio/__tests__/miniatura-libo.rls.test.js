@@ -40,8 +40,9 @@ describe('Libo en la bruma en el catálogo', () => {
   it('seis fases de suelo, 2 × 2 y especiales, las mismas en el servidor y en catalog.js; la última de todas y fuera de las vitrinas', async () => {
     expect(LIBO.especial).toBe(true);
     expect(esEspecialSerie('libo')).toBe(true);
-    expect(MINIATURAS.at(-1)).toBe(LIBO);
-    expect(PIEZAS_TOTALES).toBe(54);
+    // 1.216: detrás va la botica del palacio (miniatura-botica.rls.test.js)
+    expect(MINIATURAS.at(-2)).toBe(LIBO);
+    expect(PIEZAS_TOTALES).toBe(60);
     expect(PLUMAS_DE.libo).toBe(150);
     expect(PASOS.libo).toHaveLength(6);
     const { rows } = await db.query("select id, capa, w, d, rareza from piso_catalogo where id like 'libo-bruma-miniatura%' order by id");
@@ -97,12 +98,12 @@ describe('montarla', () => {
     expect(await copias(A)).toEqual({ 'libo-bruma-miniatura-uno': 1 });
   });
 
-  it('entera de una vez con Plumas de sobra: con todo acabado, 54 piezas y ninguna más', async () => {
+  it('entera de una vez con Plumas de sobra: 54 piezas, y después la botica', async () => {
     await limpiar(A);
     await poner(A, { plumas: 2000, series: TODAS_MENOS_LIBO, miniatura: 48 });
     const a = await elegir(A, 'libo');
-    expect(a).toMatchObject({ pieza: 'libo-bruma-miniatura', piezas: 54, montando: null, precio: null, plumas: 2000 - 6 * 150 });
+    expect(a).toMatchObject({ pieza: 'libo-bruma-miniatura', piezas: 54, montando: 'botica', precio: 150, plumas: 2000 - 6 * 150 });
     expect((await copias(A))['libo-bruma-miniatura']).toBe(1);
-    expect(await call(A, 'select piso_mi_armario(current_date)')).toMatchObject({ plumas: 1100, montando: null });
+    expect(await call(A, 'select piso_mi_armario(current_date)')).toMatchObject({ plumas: 1100, montando: 'botica' });
   });
 });

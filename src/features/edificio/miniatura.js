@@ -26,14 +26,16 @@ export const BRUMA = { serie: 'bruma', nombre: 'duelo en la bruma', una: 'un due
 export const ARENA = { serie: 'arena', nombre: 'arena de la laguna', una: 'una arena de la laguna', el: 'la arena de la laguna', acabada: 'acabada', especial: true, expositor: 'su cúpula de paneles' };
 // 1.199 · La estatua de Libo en la bruma, sobre su peana de luz (miniaturaLibo.js)
 export const LIBO = { serie: 'libo', nombre: 'estatua de Libo', una: 'una estatua de Libo', el: 'la estatua de Libo', acabada: 'acabada', especial: true, expositor: 'su peana de luz' };
+// 1.216 · La botica del palacio, en su vitrina de palacio (miniaturaBotica.js)
+export const BOTICA = { serie: 'botica', nombre: 'botica del palacio', una: 'una botica del palacio', el: 'la botica del palacio', acabada: 'acabada', especial: true, expositor: 'su vitrina de palacio' };
 /** 1.195 · Todas las miniaturas que se pueden elegir, en el orden de siempre (el que sigue el servidor si no eliges). */
-export const MINIATURAS = [...COLA, BANOS, BRUMA, ARENA, LIBO];
+export const MINIATURAS = [...COLA, BANOS, BRUMA, ARENA, LIBO, BOTICA];
 /** 1.196 · Si una serie es de las especiales (traen su expositor y no van en vitrinas). */
 export const esEspecialSerie = (serie) => MINIATURAS.some((c) => c.serie === serie && c.especial);
 /** Todas las piezas que hay (cuando las tengas, ya no llegan más). */
 export const PIEZAS_TOTALES = PIEZAS_MINIATURA * MINIATURAS.length;
 /** 1.195 · Lo que cuesta cada pieza de una miniatura, en Plumas (las mismas que `piso_miniatura_precio`). */
-export const PLUMAS_DE = Object.freeze({ libreria: 90, victoriana: 90, barco: 90, dragon: 90, bar: 90, banos: 150, bruma: 150, arena: 150, libo: 150 });
+export const PLUMAS_DE = Object.freeze({ libreria: 90, victoriana: 90, barco: 90, dragon: 90, bar: 90, banos: 150, bruma: 150, arena: 150, libo: 150, botica: 150 });
 export const plumasDe = (serie) => PLUMAS_DE[serie] ?? 90;
 /** 1.195 · Libocoins por Plumas: 2 por Pluma, de 10 en 10, hasta 30 Plumas a la semana (las mismas que `piso_plumas_cambiar`). */
 export const CAMBIO = Object.freeze({ libocoins: 2, paso: 10, semana: 30 });

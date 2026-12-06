@@ -26,6 +26,8 @@ export const SITIOS_GALERIA = Object.freeze([
   Object.freeze({ serie: 'arena', x: 1, y: 7, w: 2, d: 2, rot: 2, grande: true }),
   Object.freeze({ serie: 'libo', x: 4, y: 7, w: 2, d: 2, rot: 2, grande: true }),
   Object.freeze({ serie: 'maestro', x: 7, y: 3, w: 2, d: 2, rot: 1, grande: true }),
+  // 1.216 · La botica del palacio, junto a la única, mirando al arco
+  Object.freeze({ serie: 'botica', x: 7, y: 5, w: 2, d: 2, rot: 1, grande: true }),
   Object.freeze({ serie: 'libreria', x: 3, y: 0, w: 1, d: 1, rot: 0 }),
   Object.freeze({ serie: 'victoriana', x: 6, y: 0, w: 1, d: 1, rot: 0 }),
   Object.freeze({ serie: 'barco', x: 3, y: 8, w: 1, d: 1, rot: 2 }),

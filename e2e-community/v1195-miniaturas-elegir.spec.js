@@ -80,13 +80,14 @@ test('eliges la miniatura, cambias Libocoins por Plumas, la ves en tu piso y la 
   await montas.getByRole('button', { name: 'Cambiar' }).click();
   await expect(elegir(page)).toBeVisible();
   const filas = elegir(page).locator('.cel-mini');
-  // 1.196: ocho, con el duelo en la bruma y la arena de la laguna detrás de la casa de baños; 1.199: y Libo en la bruma, nueve
-  await expect(filas).toHaveCount(9);
+  // 1.196: ocho, con el duelo en la bruma y la arena de la laguna detrás de la casa de baños; 1.199: y Libo en la bruma, nueve;
+  // 1.216: y la botica del palacio, diez
+  await expect(filas).toHaveCount(10);
   await expect(filas.nth(0)).toContainText('Acabada');
   await expect(filas.nth(1)).toContainText('La quemontas');
   await expect(filas.nth(1)).toContainText('2 de 6 piezas · 90 Plumas por pieza');
   const especiales = elegir(page).locator('.cel-mini--especial');
-  await expect(especiales).toHaveCount(4);
+  await expect(especiales).toHaveCount(5);
   const banos = especiales.nth(0);
   await expect(banos).toContainText('Colección especial');
   await expect(banos).toContainText('Llega en su pabellón con luces. 150 Plumas por pieza.');

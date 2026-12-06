@@ -52,15 +52,15 @@ test('Libo en la bruma: su tarjeta especial, verla en tu piso y la primera pieza
   await page.goto('/?inicio=habitacion');
   await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 30000 });
 
-  // 1 · «¿Qué miniatura montas?»: nueve, y Libo en la bruma la última de la colección especial
+  // 1 · «¿Qué miniatura montas?»: Libo en la bruma, la cuarta de la colección especial (1.216: detrás, la botica)
   await page.getByRole('button', { name: 'Menú de accesos' }).click();
   await page.getByRole('button', { name: 'Encargos de don Celestino' }).click();
   await expect(encargos(page)).toBeVisible();
   await encargos(page).locator('.cel-montas').getByRole('button', { name: 'Cambiar' }).click();
   await expect(elegir(page)).toBeVisible();
-  await expect(elegir(page).locator('.cel-mini')).toHaveCount(9);
+  await expect(elegir(page).locator('.cel-mini')).toHaveCount(10);
   const especiales = elegir(page).locator('.cel-mini--especial');
-  await expect(especiales).toHaveCount(4);
+  await expect(especiales).toHaveCount(5);
   const libo = especiales.nth(3);
   await expect(libo).toContainText('La estatua de Libo en la bruma');
   await expect(libo).toContainText('Colección especial');

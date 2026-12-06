@@ -50,7 +50,7 @@ beforeAll(async () => {
 
 describe('la casa de baños en el catálogo', () => {
   it('seis fases de suelo, 2 × 2 y especiales, las mismas en el servidor y en catalog.js; fuera de la cola de las vitrinas', async () => {
-    expect(MINIATURAS.map((c) => c.serie)).toEqual(['libreria', 'victoriana', 'barco', 'dragon', 'bar', 'banos', 'bruma', 'arena', 'libo']);
+    expect(MINIATURAS.map((c) => c.serie)).toEqual(['libreria', 'victoriana', 'barco', 'dragon', 'bar', 'banos', 'bruma', 'arena', 'libo', 'botica']);
     expect(COLA.some((c) => c.serie === 'banos')).toBe(false);
     expect(BANOS.especial).toBe(true);
     const { rows } = await db.query("select id, capa, w, d, rareza from piso_catalogo where id like 'casa-banos-miniatura%' order by id");

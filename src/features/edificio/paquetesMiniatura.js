@@ -36,6 +36,8 @@ export const PASOS = Object.freeze({
   arena: ['La cúpula, la laguna y la playa', 'La isla y las pasarelas de piedra', 'La selva, el risco y la cascada', 'La caracola dorada y las provisiones', 'El árbol del rayo y la niebla dorada', 'El rayo, los paracaídas y los pájaros'],
   // 1.199 · Libo en la bruma, que llega sobre su peana con la primera pieza
   libo: ['La peana y sus anillos de luz', 'La ciudad de ceniza y el cráter', 'El remolino de bruma', 'Libo, con su capa y su libro', 'La luz del libro y el abanico de monedas', 'El estallido, la bruma y la ceniza'],
+  // 1.216 · La botica del palacio, que llega en su vitrina de palacio con la primera pieza
+  botica: ['La vitrina, el patio y la terraza de mármol', 'El pabellón y la pared de cajoncitos', 'Las vigas pintadas y el tejado verde', 'Los tarros y el mostrador lacado', 'La mesa del patio, el ciruelo y el secadero', 'Libo de aprendiz, el mortero y los farolillos'],
 });
 /** El paso de la pieza `id` («Los mástiles y las velas»), o null. */
 export const pasoDe = (id) => PASOS[serieDe(id)]?.[faseDe(id) - 1] ?? null;
