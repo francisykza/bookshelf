@@ -6,8 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **Hecha, sin commit ni publicar: 1.214.0, el huerto, bloque 3: los sobres de don Celestino y el ramito** (SPEC §214; Francisco,
-  6-12-2026: «Sí, el bloque 3»). Migración `20270125120000_huerto_sobres_ramitos.sql` **aplicada** (6-12-2026, pegada en base64 con
+- **Publicada en producción: 1.214.0, el huerto, bloque 3: los sobres de don Celestino y el ramito** (SPEC §214; Francisco,
+  6-12-2026: «Sí, el bloque 3»; publicada el 6-12-2026, main avanzó de 137b030 a d4110c7, libotown.es sirve la 1.214.0). Migración `20270125120000_huerto_sobres_ramitos.sql` **aplicada** (6-12-2026, pegada en base64 con
   SHA-256 `1dd33200…7d95f0a0` comprobado en la página; las siete funciones dan 42501 al anónimo). Evidencias en
   `qa-report/v1214-sobres-ramitos/`, aprobadas («Sí, me gusta»). Sin verificar en móviles reales.
 - **Publicada en producción: 1.213.0, el huerto, bloque 2: seis plantas, cosechar entera y tu herbario; más vida en el huerto y
@@ -1102,7 +1102,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 2026-12-06 · 1.214.0, el huerto, bloque 3: los sobres de don Celestino y el ramito (Claude; sin commit)
+### 2026-12-06 · 1.214.0, el huerto, bloque 3: los sobres de don Celestino y el ramito (Claude; commit d4110c7, publicada)
 
 - Encargo: «Sí, el bloque 3» (decidido antes: «Uno al día» y «Al cosechar entera»).
 - Hecho (SPEC §214, sin publicar): migración `20270125120000_huerto_sobres_ramitos.sql` (sin aplicar; la aplica Francisco);
