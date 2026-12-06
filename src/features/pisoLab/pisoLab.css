@@ -173,6 +173,11 @@
   display: none;
 }
 
+/* 1.215 · Bajo «Al edificio» o el mapa, la indicación no se ve (cartelFlotante.js) */
+.plab-hint[data-tapado] {
+  opacity: 0;
+}
+
 .plab-note {
   flex-basis: 100%;
   margin: 2px 0 0;
@@ -791,7 +796,17 @@
 /* Libo y su moneda, apoyados justo en el borde de arriba de la cápsula de la derecha: sin el marco de madera de antes, bajar 3 px
    metía la zona de toque de la moneda (44 px) en Decorar y el Menú */
 .plab-room > .plab-controls > .libo-rincon[data-variante='barra'] {
-  bottom: 100%;
+  /* 1.215 · 4 px por encima del borde, para que la cifra no muerda el borde crema de la cápsula */
+  bottom: calc(100% + 4px);
+}
+
+/* 1.215 · Lo que mide la fila de abajo: las piezas (62 px y los 3 px de «Registrar lectura») y su margen con el borde */
+.plab-room {
+  --plab-dock: calc(65px + max(12px, env(safe-area-inset-bottom)));
+}
+/* El libro que eliges en la balda, siempre 18 px por encima de la fila de abajo (antes quedaba cortado detrás) */
+.plab-room:has(> .plab-controls) .plab-pick {
+  bottom: calc(var(--plab-dock) + 18px);
 }
 .plab-controls > .plab-note {
   grid-column: 1 / -1;

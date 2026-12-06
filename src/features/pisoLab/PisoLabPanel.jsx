@@ -75,6 +75,7 @@ import { EncargosCelestino } from '../celestino/EncargosCelestino';
 import { CelestinoRincon } from '../celestino/CelestinoRincon';
 import { poseCelestinoUrl } from '../celestino/poses';
 import { BotonMapa } from '../mapa/BotonMapa';
+import { colocarCartel } from './cartelFlotante';
 
 /** 1.179 · Adónde lleva el «Ir» de cada encargo de don Celestino (lo que entiende `onLibo`). */
 const ENCARGO_IR = { leer: 'registrar', cafe: 'cafe', casino: 'casino', albaran: 'almacen-hotel', tablon: 'tablon', visita: 'comunidad', decorar: 'decorar', armario: 'misiones' };
@@ -346,10 +347,8 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
     const place = () => {
       const at = api.current?.bookAnchor();
       if (!at) return;
-      el.hidden = !at.shown;
-      // Sin salirse por los lados: el texto mide lo que mide
-      const half = el.offsetWidth / 2 + 6;
-      el.style.transform = `translate(${Math.round(Math.max(half, Math.min(at.width - half, at.x)))}px, ${Math.round(at.y)}px) translate(-50%, -100%)`;
+      // Sin salirse por los lados (el texto mide lo que mide) ni meterse bajo «Al edificio» o el mapa (1.215)
+      colocarCartel(el, { ...at, dentro: at.shown }, { arriba: 0, abajo: 0 });
     };
     place();
     api.current.onFrame(place);

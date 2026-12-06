@@ -3299,7 +3299,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       const rect = container.getBoundingClientRect();
       const x = ((q.x + 1) / 2) * rect.width;
       const y = ((1 - q.y) / 2) * rect.height;
-      return { shown: !zoom && q.z < 1 && x > 0 && x < rect.width && y > 0 && y < rect.height, x, y, width: rect.width };
+      return { shown: !zoom && q.z < 1 && x > 0 && x < rect.width && y > 0 && y < rect.height, x, y, width: rect.width, height: rect.height };
     },
     /** Avisa después de cada dibujo: lo que hay en HTML pegado a la escena se recoloca solo si la escena se ha movido. */
     onFrame(fn, clave = 'principal') {

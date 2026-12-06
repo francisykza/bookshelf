@@ -25,6 +25,20 @@
   display: none;
 }
 
+/* 1.215 · Lo que señala ha quedado bajo «Al edificio» o el mapa: el cartel se desvanece y no se toca (cartelFlotante.js) */
+.hcp-cartel {
+  transition: opacity 160ms ease-out;
+}
+.hcp-cartel[data-tapado] {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hcp-cartel {
+    transition: none;
+  }
+}
+
 .hcp-cartel:focus-visible {
   outline: none;
 }

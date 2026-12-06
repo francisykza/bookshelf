@@ -6,6 +6,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **En commit, sin publicar: 1.215.0, pulido del piso y la estantería** (SPEC §215; Francisco, 6-12-2026: «Pulido final
+  de UI en el Piso y Estantería»): la tarjeta del libro elegido, 18 px sobre la fila de abajo; los carteles flotantes, nunca bajo
+  «Al edificio» ni el mapa (`cartelFlotante.js`); en «Mi lectura», el % una vez arriba, las páginas debajo y los atajos +5, +10 y
+  +25; Libo y sus monedas, 4 px más arriba. Sin migración. Evidencias en `qa-report/v1215-pulido/`, aprobadas («Sí, me gusta»). Sin
+  verificar en móviles reales.
 - **Publicada en producción: 1.214.0, el huerto, bloque 3: los sobres de don Celestino y el ramito** (SPEC §214; Francisco,
   6-12-2026: «Sí, el bloque 3»; publicada el 6-12-2026, main avanzó de 137b030 a d4110c7, libotown.es sirve la 1.214.0). Migración `20270125120000_huerto_sobres_ramitos.sql` **aplicada** (6-12-2026, pegada en base64 con
   SHA-256 `1dd33200…7d95f0a0` comprobado en la página; las siete funciones dan 42501 al anónimo). Evidencias en
@@ -1101,6 +1106,19 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-06 · 1.215.0, pulido del piso y la estantería (Claude; con commit)
+
+- Encargo: «Pulido final de UI en el Piso y Estantería — Libotown», cuatro ajustes de sitio y texto sin tocar estado ni 3D.
+- Hecho (SPEC §215): `cartelFlotante.js` (nuevo; `colocarCartel` y `zonaDelHud`) en `HuchaEscena.jsx`, `CalendarioEscena.jsx`,
+  `HuertoEscena.jsx` y la indicación de `PisoLabPanel.jsx` (`bookAnchor` de `interior3d.js` devuelve también `height`);
+  `hucha.css` y `pisoLab.css` (`data-tapado`, `--plab-dock`, `.plab-pick` sobre la fila, `.libo-rincon` 4 px más arriba);
+  `ReadingEntryForm.jsx` (`detalle`, `CHIPS`) y `puerto-pixel.css` (`.reading-form__chips`, `.reading-form__chip`).
+- No se ha puesto la estimación de Libocoins bajo la barra (era una alternativa): el registro no sabe aún cuántos dará.
+- Pruebas: `cartelFlotante.test.js` (5), unitarias de `pisoLab` y `panels` (96), e2e `v1215-pulido` (6/6 a 360 y 390) y la tanda
+  de `v1211-hud`, `v190-comprobaciones`, `v1208-hucha`, `v1209-calendario`, `v1210-huerto` y `v1213-cosecha-herbario` (32 en
+  verde). Sonda fuera de commits: `e2e-community/_probe-pulido.spec.js` (y `qa-report/_sonda-pulido/`).
+- Aprobada («Sí, me gusta»); falta publicar.
 
 ### 2026-12-06 · 1.214.0, el huerto, bloque 3: los sobres de don Celestino y el ramito (Claude; commit d4110c7, publicada)
 

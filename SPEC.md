@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.214.0 · 2026-12-06 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.215.0 · 2026-12-06 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11217,3 +11217,27 @@ Celestino) y **«Al cosechar entera»** (el ramito), y tras publicar la 1.213, �
   `diarias`, `regalosAmigos`, `miniatura`, `miniaturas-elegir` y `edificio` (paridad del catálogo), en verde; e2e nueva
   `v1214-sobres-ramitos.spec.js` a 360 y 390 (6 de 6) y `v1213-cosecha-herbario` con los textos nuevos (4 de 4), y la tanda `v1166`, `v1179`, `v1182`, `v1193`, `v1210` y `v1212` a 360 y 390 (33 de 34 con la tanda; la que falló, «andando todavía no habla» de `v1179` a 390, pasa a solas: es de tiempos). Evidencias en
   `qa-report/v1214-sobres-ramitos/`. Sin verificar en móviles reales.
+
+## 215. Pulido del piso y la estantería (1.215.0)
+
+Francisco, 6-12-2026: «Pulido final de UI en el Piso y Estantería», cuatro ajustes de sitio y de texto sin tocar la lógica de estado
+ni el 3D.
+
+- **La tarjeta del libro elegido en la balda** (`.plab-pick`): desde que la fila de abajo flota sobre la escena (1.211), quedaba
+  cortada detrás. Ahora va siempre **18 px por encima** de «Registrar lectura» y de la cápsula de la derecha
+  (`--plab-dock` en `.plab-room`: las piezas, 62 px y los 3 px de «Registrar lectura», más su margen con el borde y el área segura).
+- **Los carteles flotantes nunca bajo «Al edificio» ni el mapa** (`cartelFlotante.js`, nuevo): la hucha, el calendario, el huerto
+  y «Toca para registrar» comparten `colocarCartel`. Arriba hay una zona prohibida: los dos botones con 12 px de aire y, como poco,
+  **110 px** desde arriba. Si el cartel la pisaría (y está a la altura de los botones), baja hasta su borde; si lo que señala ha
+  quedado debajo de los botones, **se desvanece** (`data-tapado`, `opacity: 0`, `inert`) y vuelve al girar. Donde no hay botones
+  encima (a la derecha del mapa), cuelga como siempre. Con «reducir movimiento», sin fundido.
+- **«Mi lectura»** (`ReadingEntryForm.jsx`, solo la hoja de tu piso): el porcentaje sale **una sola vez, arriba** de la barra («43,8 %
+  leído»), y debajo, **las páginas exactas**: «Pág. 184 de 420» o, al escribir, «Llegarás a la página 224 de 420» (antes, «Pág. … »
+  arriba y «43,8 % completado» abajo, o «% leído» y «% completado» en los libros por porcentaje). Sin número de páginas, solo el %.
+  Debajo del − 0 +, **atajos +5, +10 y +25** que suman páginas de un toque (con «He leído» y con «Página», desde la página en la
+  que vas; con «%» no salen, porque no son páginas). Papel con borde de píxel en escalón, 44 px de alto, solo tokens del Design
+  System. No se ha puesto la estimación de Libocoins: el registro no sabe aún cuántos dará.
+- **Libo y sus monedas, 4 px más arriba** sobre la cápsula de Estantería, Decorar y Menú, para que la cifra no muerda su borde crema.
+- Pruebas: `cartelFlotante.test.js` (5: la zona, lejos de los botones, bajar hasta el borde, desvanecerse y volver, fuera de la
+  escena) y e2e nueva `v1215-pulido.spec.js` a 360 y 390 (6 de 6), más la tanda de `v1211-hud`, `v190-comprobaciones`, `v1208-hucha`, `v1209-calendario`, `v1210-huerto` y `v1213-cosecha-herbario` (32 en verde, 6 saltadas por tamaño), y las unitarias de `pisoLab` y `panels` (96). Evidencias en `qa-report/v1215-pulido/`
+  (y el antes en `antes/`). Sin migración. Sin verificar en móviles reales.

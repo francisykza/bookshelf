@@ -126,6 +126,10 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
       cápsulas de pergamino gemelas, y abajo dos piezas flotantes, «Registrar lectura» en miel y Estantería · Decorar · Menú en una
       cápsula de pergamino, con el radio `--radius-lg` y sus tokens `--hud-*` (`src/theme/tokens.css`). Solo ahí; el resto sigue
       con esquinas de píxel en escalón. El botón del mapa de tu piso pasa a tener fondo (en las demás escenas, Libo sin caja).
+      **Pulido del 6-12-2026 (1.215.0)**: lo que flota sobre la escena (carteles de la hucha, el calendario, el huerto, «Toca para
+      registrar») se coloca con `colocarCartel` (`src/features/pisoLab/cartelFlotante.js`), que nunca lo mete bajo «Al edificio»
+      ni el mapa (zona de 110 px como poco; si lo señalado queda debajo, se desvanece). Lo que va sobre la fila de abajo se sube con
+      `--plab-dock` (la tarjeta del libro elegido, a 18 px). Libo y sus monedas, 4 px por encima de la cápsula de la derecha.
   - **Pantalla completa** (2-11-2026, «que la app ocupe toda la pantalla sin dejar un borde encima»): en el móvil, el
     edificio (portal, piso, tienda) llena la pantalla hasta arriba, con su color bajo la barra de estado; nada de hojas
     con un hueco encima.

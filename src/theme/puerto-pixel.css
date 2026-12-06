@@ -853,7 +853,45 @@
 
 .panel--log .reading-form__pct {
   color: var(--pp-ink);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+/* 1.215 · Los atajos +5, +10 y +25 bajo el − 0 +: papel con borde de píxel en escalón (solo tokens del Design System) */
+.panel--log .reading-form__chips {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 12px 0 0;
+}
+
+.panel.panel--log .reading-form__chip {
+  min-width: 60px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg-paper);
+  box-shadow: var(--edge-px), 0 4px 0 0 var(--line-ui);
+  color: var(--ink-primary);
+  font: 700 var(--text-button) / 1 var(--font-ui-body);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.panel.panel--log .reading-form__chip:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: var(--edge-px), 0 2px 0 0 var(--line-ui);
+}
+
+.panel.panel--log .reading-form__chip:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.panel.panel--log .reading-form__chip:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .panel.panel--log .reading-form__error {

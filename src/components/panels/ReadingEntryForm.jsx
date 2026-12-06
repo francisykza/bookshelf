@@ -19,6 +19,8 @@ import { PixelControl } from '../../ui/PixelIcon';
 import { PortIcon } from '../../ui/PortIcon';
 
 const ROOM_MODES = { added: 'He leído', page: 'Página', percent: '%' };
+/** 1.215 · Los atajos de «Mi lectura»: páginas que se suman de un toque. */
+const CHIPS = [5, 10, 25];
 
 // 1.212 · Si lo último que usaste en este dispositivo fue el %, se empieza en % (en los libros por páginas que lo admiten)
 const modoInicial = (b, log) => (apuntarEn() === 'percent' && trackUnit(b) === 'pages' && modesFor(b).includes('percent') ? 'percent' : defaultMode(b, log));
@@ -229,6 +231,9 @@ export function ReadingEntryForm({ date, bookId: fixedId, source = 'form', onDon
           ? `Llegarás a la página ${Math.round((to / 100) * book.pageCount)} de ${book.pageCount}`
           : `Llegarás al ${formatPercent(to)}`;
   const percentAt = !valid ? percentRead(book) : unit === 'pages' ? (book.pageCount ? Math.min(100, (to / book.pageCount) * 100) : null) : Math.min(100, to);
+  // 1.215 · Debajo de la barra, las páginas: dónde estás o a cuál llegarás. Sin número de páginas, solo si no hay barra (el % ya
+  // va arriba)
+  const detalle = book.pageCount ? (valid ? summary : `Pág. ${book.currentPage || 0} de ${book.pageCount}`) : percentAt == null ? summary : '';
   const conversion =
     draft?.entry?.entered?.percent != null
       ? `= página ${draft.entry.to} de ${book.pageCount} · ${formatPercent((draft.entry.to / book.pageCount) * 100)}`
@@ -292,6 +297,16 @@ export function ReadingEntryForm({ date, bookId: fixedId, source = 'form', onDon
           )}
           <span className="reading-form__suffix">{suffix}</span>
         </span>
+        {/* 1.215 · Sumar páginas de un toque (con «He leído» y con «Página»; en % no son páginas) */}
+        {room && activeMode !== 'percent' && (
+          <span className="reading-form__chips" role="group" aria-label="Sumar páginas de un toque">
+            {CHIPS.map((n) => (
+              <button key={n} type="button" className="reading-form__chip" aria-label={`Sumar ${n} páginas`} disabled={saving} onClick={() => step(n)}>
+                +{n}
+              </button>
+            ))}
+          </span>
+        )}
         <small className="reading-form__help">{MODES[activeMode].help}</small>
         {error && (
           <small id={errorId} className="reading-form__error" role="alert">
@@ -305,13 +320,14 @@ export function ReadingEntryForm({ date, bookId: fixedId, source = 'form', onDon
       {/* Sin nada escrito, una pista; con un valor inválido manda su error (nunca «Escribe un valor») */}
       {room && (
         <div className="reading-form__preview reading-form__preview--room" data-correction={draft?.correction || undefined} aria-live="polite">
-          <span className="reading-form__summary">{summary}</span>
+          {/* 1.215 · Arriba, el porcentaje; debajo de la barra, las páginas exactas (antes «% leído» y «% completado», repetidos) */}
+          {percentAt != null && <span className="reading-form__pct">{formatPercent(percentAt)} leído</span>}
           {percentAt != null && (
             <span className="pp-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(percentAt)} aria-label="Progreso tras este registro">
               <i style={{ width: `${percentAt}%` }} />
             </span>
           )}
-          {percentAt != null && <span className="reading-form__pct">{formatPercent(percentAt)} completado</span>}
+          {detalle && <span className="reading-form__summary">{detalle}</span>}
           {preview && draft.correction && previewLines(draft.entry).map((line, i) => <span key={i}>{line}</span>)}
           {preview && !draft.correction && draft.entry.from == null && draft.entry.kind === 'read' && !(draft.entry.delta > 0) && <span>Sin posición anterior conocida</span>}
           {preview && draft.conflict && (

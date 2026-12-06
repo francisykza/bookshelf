@@ -16,6 +16,7 @@ import { SALAS } from '../edificio/salas';
 import { medidas } from '../edificio/room';
 import { llenadoDe } from './huchaForma';
 import './hucha.css';
+import { colocarCartel } from './cartelFlotante';
 
 const MONEDA = '/assets/libo/libocoin-48.webp';
 const Moneda = ({ lado = 18 }) => <img className="hcp-moneda" src={MONEDA} alt="" width={lado} height={lado} />;
@@ -83,14 +84,8 @@ export function HuchaEscena({ apiRef, listo, escena = 0, oculto = false, hucha, 
     if (!api?.hucha || !conCartel) return undefined;
     const poner = () => {
       const el = cartelRef.current;
-      const p = apiRef.current?.hucha?.ancla();
-      if (!el) return;
-      el.hidden = !p?.dentro;
-      if (!p?.dentro) return;
-      const mitad = Math.ceil(el.offsetWidth / 2) + 6;
-      const x = Math.round(Math.max(mitad, Math.min(p.width - mitad, p.x)));
-      const y = Math.round(Math.max(ARRIBA, Math.min(p.height - ABAJO, p.y)));
-      el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+      // 1.215 · Sin meterse bajo «Al edificio» ni el mapa (cartelFlotante.js)
+      if (el) colocarCartel(el, apiRef.current?.hucha?.ancla(), { arriba: ARRIBA, abajo: ABAJO });
     };
     poner();
     api.onFrame(poner, 'hucha-cartel');
