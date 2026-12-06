@@ -6,11 +6,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **Hecha, sin commit: 1.216.0, la botica del palacio, la quinta especial** (SPEC §216; Francisco, 6-12-2026: «una miniatura
-  inspirada en lo más iconico de el anime de los diarios de la boticaria»; al verla en dibujo, «Sí, pártela»): en su vitrina de
+- **Publicada en producción: 1.216.0, la botica del palacio, la quinta especial** (SPEC §216; Francisco, 6-12-2026: «una miniatura
+  inspirada en lo más iconico de el anime de los diarios de la boticaria»; al verla en dibujo, «Sí, pártela»; publicada el 6-12-2026,
+  main avanzó de eebe2c6 a dd60877, libotown.es sirve la 1.216.0): en su vitrina de
   palacio, 6 piezas a 150 Plumas, Libo de aprendiz en la última, y su sitio en la galería. Migración
   `20270126120000_botica_del_palacio.sql` **aplicada** el 6-12-2026 (SHA-256 comprobado, él pulsó «Run»; el anónimo, 42501). Evidencias en
-  `qa-report/v1216-botica/`, esperando su visto bueno. Sin verificar en móviles reales.
+  `qa-report/v1216-botica/`. Sin verificar en móviles reales.
 - **Publicada en producción: 1.215.0, pulido del piso y la estantería** (SPEC §215; Francisco, 6-12-2026: «Pulido final
   de UI en el Piso y Estantería»; publicada el 6-12-2026, main avanzó de d4110c7 a eebe2c6, libotown.es sirve la 1.215.0): la tarjeta del libro elegido, 18 px sobre la fila de abajo; los carteles flotantes, nunca bajo
   «Al edificio» ni el mapa (`cartelFlotante.js`); en «Mi lectura», el % una vez arriba, las páginas debajo y los atajos +5, +10 y
@@ -1112,7 +1113,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 2026-12-06 · 1.216.0, la botica del palacio (Claude; sin commit, esperando su visto bueno)
+### 2026-12-06 · 1.216.0, la botica del palacio (Claude; commit dd60877, publicada)
 
 - Encargo: una miniatura inspirada en el anime de la boticaria; eligió la botica del palacio, especial con su expositor y Libo de
   aprendiz (decisión en `CLAUDE.md`, junto a «Bosque bajo la lluvia»). Tras verla en dibujo y en su cuarto: «Sí, pártela».
@@ -1121,7 +1122,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   (7, 5) en la galería. Migración `20270126120000_botica_del_palacio.sql` (SHA-256 empieza por `1d6c5780aa701de4`), **aplicada** el 6-12-2026: «Success»; con la clave pública, las cinco funciones tocadas dan 42501.
 - Pruebas: `miniatura-botica.rls.test.js` nueva; al día las de Libo, la cola, elegir y la casa (cambiaban 54 → 60 y un mueble de
   prueba que caía en el sitio nuevo); e2e `v1216-botica` a 360 y 390 y al día `v1195` y `v1199`. Build y lint en verde.
-- Queda: commit y publicar (cuando lo pida). Sondas `_probe-botica*` fuera de git.
+- Migración aplicada («Sí, hazlo tú»), commit («Sí, haz el commit») y publicada («Sí, súbela»; main en dd60877). Sondas `_probe-botica*` fuera de git.
 
 ### 2026-12-06 · 1.215.0, pulido del piso y la estantería (Claude; commit eebe2c6, publicada)
 
