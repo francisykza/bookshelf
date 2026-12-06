@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **En curso (sin commit): 1.213.0, el huerto, bloque 2: seis plantas, cosechar entera y tu herbario; más vida en el huerto y
+- **Publicada en producción: 1.213.0, el huerto, bloque 2: seis plantas, cosechar entera y tu herbario; más vida en el huerto y
   el herbario (con Libo), y en la sala el libro elegido se queda y el reloj se puede quitar** (SPEC §213; Francisco, 6-12-2026). Migración `20270124120000_huerto_cosecha_herbario.sql`
   aplicada (42501 al anónimo). Evidencias en `qa-report/v1213-cosecha-herbario/` y
   `qa-report/v1213-sala-libro-reloj/`, aprobadas («Sí, me gusta»). Después, el bloque 3 (sobres y ramito).
@@ -1098,7 +1098,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 2026-12-06 · 1.213.0, más vida en el huerto y el herbario, y la sala: el libro elegido y quitar el reloj (Claude; sin commit)
+### 2026-12-06 · Publicada la 1.213.0 (Claude)
+
+- «Sí, súbela»: `main` avanzó sin forzar de `53ef1a0` a `137b030` (`git push origin 137b030:main`) y la rama, de `47b66d7` a
+  `137b030`. Desplegada: `https://libotown.es/sw.js` sirve v1.213.0 (19:17). Migración ya aplicada (abajo).
+
+### 2026-12-06 · 1.213.0, más vida en el huerto y el herbario, y la sala: el libro elegido y quitar el reloj (Claude; commit `137b030`)
 
 - Encargo: «dale más vida a los menús y una cosa de lo que te pedí antes cuanod eliges un libro en la biblioteca aunque lo cambies
   despues al leer no cambia y no se puede quitar el timer». Sobre los menús eligió «Huerto y herbario» con «Movimiento»,
@@ -1115,9 +1120,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 - **Aprobada** («Sí, me gusta», 6-12-2026) tras ver las evidencias, junto con el bloque 2. Migración **aplicada** el mismo día
   («Sí, hazlo tú»): Claude la pegó en el SQL Editor del proyecto `bookshelf` (9968 bytes, SHA-256 igual a git); Francisco pulsó
   «Run», «Success. No rows returned»; con la clave pública, 42501 en `piso_huerto`, `_cosechar`, `_llevar`, `_anotar` y
-  `_fases` (PGRST202 en una inexistente). Falta: el commit y publicar; después, el bloque 3.
+  `_fases` (PGRST202 en una inexistente). «Sí, haz el commit»: commit `137b030` en la rama, con `git add` por rutas (sin
+  `.claude/` ni `_probe-*`). **Publicada** («Sí, súbela»): `main` avanzó sin forzar de `53ef1a0` a `137b030` y libotown.es
+  sirve v1.213.0. Siguiente: el bloque 3 (los sobres de don Celestino y el ramito).
 
-### 2026-12-06 · 1.213.0, el huerto, bloque 2: seis plantas, cosechar entera y tu herbario (Claude; sin commit)
+### 2026-12-06 · 1.213.0, el huerto, bloque 2: seis plantas, cosechar entera y tu herbario (Claude; commit `137b030`)
 
 - Encargo: «Vamos con los bloques 2 y 3 del huerto». Eligió «Solo la perfecta», «Según estrellas», «Uno al día» y «Al cosechar
   entera» (anotado en CLAUDE.md y en `docs/qa/huertecito.md` §10). Por bloques con evidencias; este es el 2.
