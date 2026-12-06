@@ -1,6 +1,8 @@
 // Sentarse a leer en el salón (1.62, SPEC §62.2): una sola elección, la misma desde el sillón de la escena y desde la
 // pestaña «Salón». «Mi alias y mi lectura actual» (con un selector visible de tus libros en curso) o «Solo mi alias».
 // Con «Solo mi alias» el título no sale del dispositivo. Sentarse no registra páginas ni empieza una sesión contable.
+// 1.213 (Francisco, 6-12-2026: «cuando eliges un libro en la biblioteca aunque lo cambies despues al leer no cambia»): el libro
+// que eliges aquí pasa a ser tu libro de ahora (`settings.currentBookId`), el de la mesita, el reloj y «¡Sesión completada!».
 import { ChevronDown } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
 import { PhysicalBook } from '../../../components/shelf/BookItem';
@@ -15,7 +17,7 @@ export function readingBooks(books, settings) {
 }
 
 export function SeatChoice({ onSit, busy = false, titleId }) {
-  const { state } = useLibrary();
+  const { state, actions } = useLibrary();
   const reading = useMemo(() => readingBooks(state.books, state.settings), [state.books, state.settings]);
   const [share, setShare] = useState(true);
   const [bookId, setBookId] = useState(null);
@@ -29,7 +31,9 @@ export function SeatChoice({ onSit, busy = false, titleId }) {
       className="seat-choice"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!busy) onSit({ shareBook: withBook, bookTitle: withBook ? book.title : null });
+        if (busy) return;
+        if (withBook && book.id !== reading[0]?.id) actions.setSettings({ currentBookId: book.id });
+        onSit({ shareBook: withBook, bookTitle: withBook ? book.title : null });
       }}
     >
       <fieldset className="seat-choice__options">

@@ -16,7 +16,8 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
  * `terraza`: el suelo de la terracita en la escena ({ x0, z0, w, d }). Devuelve { partes, grupo, pintar(huerto, cambio), centro(),
- * arriba(), vista(k), tocar(ray), maceta(k), verter(si), agua(f), sembrar(k, planta), recoger(k, cuantas), destroy() }.
+ * arriba(), vista(k), tocar(ray), maceta(k), verter(si), agua(f), sembrar(k, planta), recoger(k, cuantas), arrancar(k, semillas, fruto),
+ * destroy() }.
  */
 export function crearHuerto({ scene, terraza, geometryOf, mats, color, tinted, invalidate, reduced = () => false, sonar = sonarHucha }) {
   const ox = terraza.x0;
@@ -181,10 +182,13 @@ export function crearHuerto({ scene, terraza, geometryOf, mats, color, tinted, i
   const frutoMat = Object.fromEntries(Object.entries(COLOR_FRUTO).map(([id, c]) => [id, mat(c)]));
   const semillaMat = mat([236, 220, 170]);
   const sueltas = [];
-  function saltar(desde, cuantas, fruto) {
-    for (let n = 0; n < cuantas; n += 1) {
-      const esFruto = Boolean(frutoMat[fruto]) && n < 3;
-      const m = esFruto ? new Mesh(frutoGeo, frutoMat[fruto]) : new Mesh(monedaGeo, [oroCanto, oro, oro]);
+  // 1.213 · `semillas`: además, las semillas que vuelven al cosechar entera (granitos claros)
+  function saltar(desde, cuantas, fruto, semillas = 0) {
+    for (let n = 0; n < cuantas + semillas; n += 1) {
+      const esSemilla = n >= cuantas;
+      const esFruto = !esSemilla && Boolean(frutoMat[fruto]) && n < 3;
+      const m = esSemilla ? new Mesh(frutoGeo, semillaMat) : esFruto ? new Mesh(frutoGeo, frutoMat[fruto]) : new Mesh(monedaGeo, [oroCanto, oro, oro]);
+      if (esSemilla) m.scale.set(0.55, 0.35, 0.55);
       m.position.copy(desde);
       m.rotation.set(Math.PI / 2, Math.random() * Math.PI, 0);
       grupo.add(m);
@@ -393,6 +397,36 @@ export function crearHuerto({ scene, terraza, geometryOf, mats, color, tinted, i
       if (!reduced()) saltar(desde, Math.max(1, Math.min(8, cuantas)) + 3, fruto);
       if (cuantas > 0) sonar('premio', 1);
       await espera(reduced() ? 0 : 450);
+    },
+    /**
+     * 1.213 · Cosecha entera la maceta `k`: la planta se arranca con un tirón (sube, se balancea y se va) y saltan sus frutos y
+     * las `semillas` que vuelven. Después hay que pintar el huerto (ya sin ella).
+     */
+    async arrancar(k, semillas, fruto) {
+      const i = k - 1;
+      const p = macetas[i].planta;
+      sonar('cosecha');
+      if (!reduced()) {
+        await durante(240, (e) => {
+          const s = 1 + Math.sin(e * Math.PI * 2) * 0.08;
+          p.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s));
+        });
+        await durante(620, (e) => {
+          p.position.y = SUELO_MACETA + 0.5 * e * e;
+          p.rotation.z = Math.sin(e * Math.PI * 3) * 0.18 * (1 - e);
+          const s = e < 0.6 ? 1 : Math.max(0.01, 1 - (e - 0.6) / 0.4);
+          p.scale.setScalar(s);
+        });
+      }
+      p.position.y = SUELO_MACETA;
+      p.rotation.z = 0;
+      p.scale.set(1, 1, 1);
+      // Hasta que se pinte de nuevo, la planta ya no se ve
+      if (macetas[i].plantaMesh) macetas[i].plantaMesh.visible = false;
+      const desde = centroMaceta(i).add(new Vector3(0, 0.45, -0.08));
+      if (!reduced()) saltar(desde, 3, fruto, Math.max(1, semillas) * 3);
+      sonar('semillas');
+      await espera(reduced() ? 0 : 500);
     },
     /** De cerca, solo cuenta lo de la maceta (las otras siguen ahí). */
     hay: () => Boolean(estado?.terraza),

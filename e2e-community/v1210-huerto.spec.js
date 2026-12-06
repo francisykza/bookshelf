@@ -171,7 +171,7 @@ test('el huerto de la terracita: recoger, regar en su punto y crecer, y sembrar 
 
   // Las fresas de la 5, ya recogidas hoy: mañana vuelven a dar fruto
   await c.getByRole('button', { name: 'Maceta 5: Fresas, al día' }).click();
-  await expect(c.locator('.hcp-indica')).toHaveText('Mañana vuelve a dar fruto si la riegas');
+  await expect(c.locator('.hcp-indica')).toHaveText('Mañana vuelve a dar fruto si la riegas, o cosecharla entera'); // 1.213: y se puede cosechar entera
   await page.waitForTimeout(800);
   await shot(page, info, '12-las-fresas-de-ayer');
 

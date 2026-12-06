@@ -9,10 +9,22 @@
 // cada día que la riegas; hecha, cada día que la riegas da fruto, y al recogerlo saltan los Libocoins: 2, 3 o 4 según sus estrellas
 // (la media de sus riegos) y uno más con sol (si ese día has leído). Entre todas, como mucho 20 al día. Nada se muere ni se seca.
 // Lo cuenta el servidor (20270122120000_huerto.sql): aquí solo se enseña.
+//
+// 1.213 · Bloque 2 (Francisco, 6-12-2026; eligió «Solo la perfecta» y «Según estrellas»): madura, una planta se puede cosechar entera
+// (se arranca, la maceta queda libre y vuelven semillas según sus estrellas: una, o dos con tres estrellas) y se apunta en tu
+// herbario, el cuaderno con una lámina por planta cultivada hasta el final (Herbario.jsx). Tres plantas más: menta, tomatitos y lavanda.
+// Con más vida («dale más vida a los menús»: movimiento, ilustración y color, y personajes): las macetas brotan, los sobres caen
+// con su planta dibujada, la indicación salta al cambiar, el sobre que recibe semillas dice «+2», y Libo asoma en los momentos
+// buenos (liboDelHuerto.js). Todo quieto con «reducir movimiento».
 import { useEffect, useRef, useState } from 'react';
 import { useAtras } from '../../hooks/useAtras';
-import { llevarPerfecta, plantarEnHuerto, recogerHuerto, regarHuerto } from '../edificio/service';
-import { ORDEN_PLANTAS, PERFECTA, PLANTAS, RIEGO, monedasDe, pendientesDe, puntoDeRiego, queToca } from '../edificio/huerto';
+import { cosecharHuerto, llevarPerfecta, plantarEnHuerto, recogerHuerto, regarHuerto } from '../edificio/service';
+import { DE_BIENVENIDA, ORDEN_PLANTAS, PERFECTA, PLANTAS, RIEGO, monedasDe, pendientesDe, perfectaDe, puntoDeRiego, queToca, semillasDeCosecha } from '../edificio/huerto';
+import { Herbario, IconoHerbario, Prensada } from './Herbario';
+import { LiboHuerto } from './LiboHuerto';
+import { liboDelHuerto } from './liboDelHuerto';
+import { useLibrary } from '../../state/useLibrary';
+import { estaVisible } from '../libo/libo';
 import { todayKey } from '../edificio/dailyMissions';
 import './hucha.css';
 import './calendario.css';
@@ -65,9 +77,9 @@ const Estrellas = ({ n }) => (
   </span>
 );
 
-// 1.212 · La perfecta, con su concordancia (la albahaca, las fresas, el girasol)
-const PERFECTA_DE = { albahaca: 'perfecta', fresas: 'perfectas', girasol: 'perfecto' };
-const nombreDe = (m) => (m?.planta ? `${PLANTAS[m.planta].nombre}${m.perfecta ? ` ${PERFECTA_DE[m.planta]}` : ''}` : 'Maceta vacía');
+// 1.212 · La perfecta, con su concordancia (la albahaca, las fresas, el girasol, los tomatitos)
+const nombreDe = (m) => (m?.planta ? `${PLANTAS[m.planta].nombre}${m.perfecta ? ` ${perfectaDe(m.planta)}` : ''}` : 'Maceta vacía');
+const semillasTexto = (n, planta) => `${n} ${n === 1 ? 'semilla' : 'semillas'} de ${PLANTAS[planta].nombre.toLowerCase()}`;
 /** La que conviene mirar primero al abrirlo: algo por recoger, por regar o por plantar (con semillas); si no, la primera. */
 function primeraQueToca(h) {
   const ms = h?.macetas ?? [];
@@ -105,6 +117,11 @@ export function HuertoEscena({ apiRef, listo, escena = 0, oculto = false, huerto
   const [vertiendo, setVertiendo] = useState(false);
   const [resultado, setResultado] = useState(null);
   const [aviso, setAviso] = useState(null);
+  // 1.213 · Cosechar entera pide confirmarlo (se arranca la planta); el herbario, abierto encima
+  const [confirmar, setConfirmar] = useState(false);
+  const [herbario, setHerbario] = useState(false);
+  const { state: biblioteca } = useLibrary();
+  const conLibo = estaVisible(biblioteca.settings);
   const cartelRef = useRef(null);
   const bajada = useRef(null);
   const chorro = useRef(null);
@@ -145,6 +162,8 @@ export function HuertoEscena({ apiRef, listo, escena = 0, oculto = false, huerto
     setAviso(null);
     setResultado(null);
     setRiego(null);
+    setConfirmar(false);
+    setHerbario(false);
     apiRef.current?.huerto?.acercar(k);
   };
   const abrirloRef = useRef(abrirlo);
@@ -172,6 +191,15 @@ export function HuertoEscena({ apiRef, listo, escena = 0, oculto = false, huerto
   };
   const cerrar = async () => {
     if (ocupado) return;
+    // Primero se cierra lo último abierto: el herbario, la confirmación
+    if (herbario) {
+      setHerbario(false);
+      return;
+    }
+    if (confirmar) {
+      setConfirmar(false);
+      return;
+    }
     if (riego) {
       // A mitad del riego, Atrás solo lo deja (sin regar)
       cancelarRiego();
@@ -199,6 +227,7 @@ export function HuertoEscena({ apiRef, listo, escena = 0, oculto = false, huerto
     setSel(k);
     setResultado(null);
     setAviso(null);
+    setConfirmar(false);
     apiRef.current?.huerto?.acercar(k, 520);
   };
 
@@ -303,10 +332,36 @@ export function HuertoEscena({ apiRef, listo, escena = 0, oculto = false, huerto
       apiRef.current?.pintarHuerto?.(r);
       onHuerto(r);
       onInventario?.(r.inventario);
-      setResultado({ tipo: 'llevada', planta, extra: r.extra });
+      setResultado({ tipo: 'llevada', planta, extra: r.extra, nueva: r.laminaNueva });
     } catch (e) {
       setAviso(e?.message || 'No se ha podido llevar. Prueba otra vez.');
     } finally {
+      setOcupado(false);
+    }
+  };
+
+  // 1.213 · Cosechar entera: se arranca, la maceta queda libre, vuelven semillas y se apunta en el herbario
+  const cosechar = async () => {
+    if (ocupado || riego || !m?.madura) return;
+    if (!confirmar) {
+      setConfirmar(true);
+      setResultado(null);
+      setAviso(null);
+      return;
+    }
+    setOcupado(true);
+    setAviso(null);
+    try {
+      const planta = m.planta;
+      const r = await cosecharHuerto(sel, todayKey());
+      await apiRef.current?.huerto?.arrancar(sel, r.semillasVuelven, planta);
+      apiRef.current?.pintarHuerto?.(r);
+      onHuerto(r);
+      setResultado({ tipo: 'cosechada', planta, semillas: r.semillasVuelven, nueva: r.laminaNueva });
+    } catch (e) {
+      setAviso(e?.message || 'No se ha podido cosechar. Prueba otra vez.');
+    } finally {
+      setConfirmar(false);
       setOcupado(false);
     }
   };
@@ -352,13 +407,17 @@ export function HuertoEscena({ apiRef, listo, escena = 0, oculto = false, huerto
       if (resultado.perfecta) return `${dicho} · ¡Planta perfecta! Da el doble y puedes llevarla a tu piso`;
       return resultado.planta ? `${dicho} · Sembrada. Riégala cada día y crecerá` : resultado.crece ? `${dicho} · ¡Ha crecido!` : `${dicho} · Regada`;
     }
+    if (confirmar) return `¿Cosecharla entera? Se arranca y la maceta queda libre · ${semillasTexto(semillasDeCosecha(m.estrellas), m.planta)}`;
+    if (resultado?.tipo === 'cosechada') return `¡Cosechada! +${semillasTexto(resultado.semillas, resultado.planta)}${resultado.nueva ? ' · Lámina nueva en tu herbario' : ''}`;
     if (resultado?.tipo === 'llevada') return `¡Ya está en tu piso! Colócala en Decorar · Hoy, leer da +${PERFECTA.leer}${resultado.extra > 0 ? ` (+${resultado.extra} ya)` : ''}`;
     if (resultado?.tipo === 'cosecha') return resultado.ganados > 0 ? `¡+${resultado.ganados} Libocoins${resultado.conSol ? ', con su sol' : ''}!` : 'Recogida. Hoy el huerto ya ha dado sus 20';
-    if (toca === 'plantar') return Object.values(h?.semillas ?? {}).some((n) => n > 0) ? 'Elige una semilla para esta maceta' : 'No te quedan semillas: pronto llegarán más';
+    if (toca === 'plantar') return Object.values(h?.semillas ?? {}).some((n) => n > 0) ? 'Elige una semilla para esta maceta' : 'No te quedan semillas: cosecha entera una planta y te dará más';
     if (toca === 'regar') return m.madura ? 'Riégala y hoy dará fruto' : 'Hoy aún no la has regado';
     if (toca === 'recoger') return 'Toca la planta o «¡Recoger!»';
-    return m.madura ? 'Mañana vuelve a dar fruto si la riegas' : 'Regada. Mañana crece otra fase';
+    return m.madura ? 'Mañana vuelve a dar fruto si la riegas, o cosecharla entera' : 'Regada. Mañana crece otra fase';
   })();
+  // Libo, solo en los momentos buenos (una perfecta, una lámina nueva…)
+  const dicho = conLibo && !riego ? liboDelHuerto(resultado, h.herbario) : null;
 
   return (
     <section className="hcp-capa hue-capa" role="dialog" aria-modal="true" aria-label="Tu huerto" data-lista={(hayLista && !resultado && !riego) || undefined} data-escape-local="open">
@@ -372,21 +431,28 @@ export function HuertoEscena({ apiRef, listo, escena = 0, oculto = false, huerto
             {sel}. {nombreDe(m)}
           </p>
         </div>
+        <button type="button" className="hue-abre-herbario" onClick={() => setHerbario(true)} disabled={ocupado || Boolean(riego)} aria-label={`Tu herbario: ${Object.keys(h.herbario ?? {}).length} de ${ORDEN_PLANTAS.length} plantas`}>
+          <IconoHerbario />
+          <span aria-hidden="true">{Object.keys(h.herbario ?? {}).length}/{ORDEN_PLANTAS.length}</span>
+        </button>
         <button type="button" className="hcp-x" onClick={cerrar} disabled={ocupado} aria-label={riego ? 'Dejar el riego' : 'Cerrar (volver)'}>
           ×
         </button>
       </header>
       <div className="hcp-toque" tabIndex={-1} aria-hidden="true" onPointerDown={alBajar} onPointerUp={alSoltar} onPointerCancel={() => (bajada.current = null)} />
       <p className="hcp-indica" role="status">
-        {indicacion}
+        <span key={indicacion} className="hue-indica__t">
+          {indicacion}
+        </span>
       </p>
 
       <div className="hcp-pie hue-pie">
+        {dicho ? <LiboHuerto key={dicho.texto} pose={dicho.pose} texto={dicho.texto} /> : null}
         <ol className="hue-macetas" aria-label="Tus macetas">
-          {h.macetas.map((x) => {
+          {h.macetas.map((x, k) => {
             const q = queToca(x);
             return (
-              <li key={x.maceta}>
+              <li key={x.maceta} style={{ '--i': k }}>
                 <button type="button" className="hue-maceta" data-toca={q} aria-current={x.maceta === sel || undefined} disabled={Boolean(riego) || ocupado} onClick={() => elegir(x.maceta)} aria-label={`Maceta ${x.maceta}: ${nombreDe(x)}${q === 'recoger' ? ', para recoger' : q === 'regar' ? ', por regar' : q === 'plantar' ? ', vacía' : ', al día'}`}>
                   {q === 'plantar' ? <Hueco /> : q === 'regar' ? <Gota /> : q === 'recoger' ? <Fruto /> : <Visto />}
                 </button>
@@ -396,7 +462,7 @@ export function HuertoEscena({ apiRef, listo, escena = 0, oculto = false, huerto
         </ol>
 
         {p && !riego ? (
-          <div className="hue-ficha" data-perfecta={m.perfecta || undefined}>
+          <div key={`${sel}-${m.planta}-${m.madura}`} className="hue-ficha" data-perfecta={m.perfecta || undefined}>
             <div>
               <p className="hue-ficha__nombre">{p.nombre}</p>
               <p className="hue-ficha__fase">
@@ -419,12 +485,20 @@ export function HuertoEscena({ apiRef, listo, escena = 0, oculto = false, huerto
 
         {toca === 'plantar' && !riego ? (
           <ul className="hue-semillas" aria-label="Tus semillas">
-            {ORDEN_PLANTAS.map((id) => {
+            {ORDEN_PLANTAS.filter((id) => DE_BIENVENIDA.includes(id) || (h.semillas[id] ?? 0) > 0).map((id, k) => {
               const n = h.semillas[id] ?? 0;
+              const sube = resultado?.tipo === 'cosechada' && resultado.planta === id && resultado.semillas > 0 ? resultado.semillas : 0;
               return (
-                <li key={id}>
-                  <button type="button" className="hue-sobre" data-planta={id} disabled={n < 1 || ocupado} onClick={() => sembrar(id)} aria-label={`Sembrar ${PLANTAS[id].nombre} (te quedan ${n}; da fruto con ${PLANTAS[id].fases} riegos)`}>
-                    <i aria-hidden="true" />
+                <li key={id} style={{ '--i': k }}>
+                  <button type="button" className="hue-sobre" data-planta={id} data-sube={sube > 0 || undefined} disabled={n < 1 || ocupado} onClick={() => sembrar(id)} aria-label={`Sembrar ${PLANTAS[id].nombre} (te quedan ${n}; da fruto con ${PLANTAS[id].fases} riegos)`}>
+                    <i aria-hidden="true">
+                      <Prensada planta={id} ancho={20} className="hue-sobre__dibujo" />
+                    </i>
+                    {sube > 0 ? (
+                      <em className="hue-sobre__mas" aria-hidden="true">
+                        +{sube}
+                      </em>
+                    ) : null}
                     <b>{PLANTAS[id].nombre}</b>
                     <span>
                       ×{n} · {PLANTAS[id].fases} riegos
@@ -471,10 +545,33 @@ export function HuertoEscena({ apiRef, listo, escena = 0, oculto = false, huerto
           </div>
         ) : null}
 
-        {m?.perfecta && m.madura && !enRiego && toca !== 'recoger' ? (
+        {m?.perfecta && m.madura && !enRiego && toca !== 'recoger' && !confirmar ? (
           <button type="button" className="cal-recoger hue-llevar" disabled={ocupado} onClick={llevar}>
             <b>{ocupado ? 'Llevando…' : 'Llevar a tu piso'}</b>
             <span>De adorno · hoy, leer da +{PERFECTA.leer}</span>
+          </button>
+        ) : null}
+
+        {m?.madura && !enRiego && toca !== 'recoger' ? (
+          <div className="hue-cosechar" data-confirmar={confirmar || undefined}>
+            <button type="button" className="hue-cosechar__si" disabled={ocupado} onClick={cosechar}>
+              <b>{ocupado ? 'Cosechando…' : confirmar ? 'Sí, cosecharla entera' : 'Cosechar entera'}</b>
+              <span>
+                +{semillasTexto(semillasDeCosecha(m.estrellas), m.planta)}
+                {h.herbario?.[m.planta] ? '' : ' · lámina nueva'}
+              </span>
+            </button>
+            {confirmar ? (
+              <button type="button" className="hue-cosechar__no" disabled={ocupado} onClick={() => setConfirmar(false)}>
+                Ahora no
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+
+        {(resultado?.tipo === 'cosechada' || resultado?.tipo === 'llevada') && resultado.nueva ? (
+          <button type="button" className="hue-ver-herbario" onClick={() => setHerbario(true)}>
+            <IconoHerbario /> Ver tu herbario
           </button>
         ) : null}
 
@@ -502,6 +599,7 @@ export function HuertoEscena({ apiRef, listo, escena = 0, oculto = false, huerto
           </p>
         ) : null}
       </div>
+      {herbario ? <Herbario herbario={h.herbario} semillas={h.semillas} nueva={resultado?.nueva ? resultado.planta : null} libo={conLibo} onCerrar={() => setHerbario(false)} /> : null}
     </section>
   );
 }

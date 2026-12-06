@@ -271,6 +271,10 @@ export const CATALOG = [
   { id: 'planta-perfecta-albahaca', rareza: 'especial', nombre: 'Albahaca perfecta', cat: 'plantas', capa: 'suelo', w: 1, d: 1, tonos: [TERRACOTA], guino: 'De tu huerto: salió perfecta y la trajiste de la terracita. El día que la trajiste, leer te dio el doble' },
   { id: 'planta-perfecta-fresas', rareza: 'especial', nombre: 'Fresas perfectas', cat: 'plantas', capa: 'suelo', w: 1, d: 1, tonos: [TERRACOTA], guino: 'De tu huerto: salieron perfectas y las trajiste de la terracita. El día que las trajiste, leer te dio el doble' },
   { id: 'planta-perfecta-girasol', rareza: 'especial', nombre: 'Girasol perfecto', cat: 'plantas', capa: 'suelo', w: 1, d: 1, tonos: [TERRACOTA], guino: 'De tu huerto: salió perfecto y lo trajiste de la terracita. El día que lo trajiste, leer te dio el doble' },
+  // 1.213 · Las de los sobres de don Celestino (20270124120000_huerto_cosecha_herbario.sql)
+  { id: 'planta-perfecta-menta', rareza: 'especial', nombre: 'Menta perfecta', cat: 'plantas', capa: 'suelo', w: 1, d: 1, tonos: [TERRACOTA], guino: 'De tu huerto: salió perfecta y la trajiste de la terracita. El día que la trajiste, leer te dio el doble' },
+  { id: 'planta-perfecta-tomatitos', rareza: 'especial', nombre: 'Tomatitos perfectos', cat: 'plantas', capa: 'suelo', w: 1, d: 1, tonos: [TERRACOTA], guino: 'De tu huerto: salieron perfectos y los trajiste de la terracita. El día que los trajiste, leer te dio el doble' },
+  { id: 'planta-perfecta-lavanda', rareza: 'especial', nombre: 'Lavanda perfecta', cat: 'plantas', capa: 'suelo', w: 1, d: 1, tonos: [TERRACOTA], guino: 'De tu huerto: salió perfecta y la trajiste de la terracita. El día que la trajiste, leer te dio el doble' },
   // ── 1.172 · Las vitrinas de las miniaturas (vitrinaMiniaturas.js): enseñan solas todas tus miniaturas. La de cristal llega gratis con tu
   //    primera pieza (especial); el aparador y la torre se compran en el almacén ──
   { id: 'vitrina-miniaturas', rareza: 'especial', nombre: 'Vitrina de miniaturas', cat: 'mesas', capa: 'suelo', w: 2, d: 1, tonos: [NOGAL, MADERA, CREMA], guino: 'Llega con tu primera miniatura y las enseña todas' },

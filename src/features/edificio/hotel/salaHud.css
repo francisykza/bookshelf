@@ -188,6 +188,11 @@
 .gh-lect .gh-lect__paper .gh-21link {
   color: var(--hud-tinta);
 }
+/* 1.213 · «Quitar el reloj» / «Saltar el descanso», en tinta sobre el pergamino de la tarjeta */
+.gh-lect .gh-lect__quitar {
+  color: var(--hud-tinta);
+  text-shadow: none;
+}
 .gh-lect .sl3-sit__hola {
   border-radius: var(--radius-md);
   background: var(--hud-pergamino);

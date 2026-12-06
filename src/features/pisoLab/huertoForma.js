@@ -124,7 +124,7 @@ const tallo = (x, y, z0, z1, c = HOJA_OSC, g = 0.014) => B(x - g, y - g, z0, x +
 function etiqueta(x, y, color) {
   return [B(x - 0.011, y - 0.006, -0.06, x + 0.011, y + 0.006, 0.1, MADERA_CLARA, true), B(x - 0.055, y - 0.008, 0.1, x + 0.055, y + 0.008, 0.19, MADERA_CLARA), B(x - 0.028, y - 0.01, 0.125, x + 0.028, y - 0.008, 0.165, color, true)];
 }
-const COLOR_ETIQUETA = { albahaca: [86, 150, 70], fresas: [214, 58, 44], girasol: [244, 178, 40] };
+const COLOR_ETIQUETA = { albahaca: [86, 150, 70], fresas: [214, 58, 44], girasol: [244, 178, 40], menta: [64, 176, 140], tomatitos: [236, 104, 44], lavanda: [146, 104, 196] };
 
 function brote() {
   return [tallo(0, 0, 0, 0.13, HOJA_C), B(-0.1, -0.035, 0.11, -0.01, 0.035, 0.14, HOJA_C), B(0.01, -0.035, 0.12, 0.1, 0.035, 0.15, HOJA)];
@@ -177,6 +177,108 @@ function fresas(conFruto) {
   return out;
 }
 
+// 1.213 · Las tres plantas de los sobres de don Celestino
+const MENTA = [104, 192, 120];
+const MENTA_C = [150, 216, 150];
+const MENTA_OSC = [62, 140, 92];
+const LILA = [176, 150, 214];
+
+/** La menta: una mata baja de hojitas claras que se descuelgan por el borde de la maceta (recogida hoy, más rala). */
+function menta(recogida) {
+  const out = copa(0, 0, 0.02, recogida ? 0.18 : 0.26, recogida ? 0.24 : 0.3, recogida ? 55 : 85, 17, [MENTA, MENTA_C, MENTA_OSC], 0.075);
+  // Los tallos que caen por fuera del borde, con sus hojas
+  const rnd = azar(23);
+  const caen = recogida ? 4 : 7;
+  for (let n = 0; n < caen; n += 1) {
+    const a = -Math.PI * 0.95 + (n / (caen - 1)) * Math.PI * 1.9 + (rnd() - 0.5) * 0.3;
+    const largo = 3 + Math.floor(rnd() * 3);
+    for (let k = 0; k < largo; k += 1) {
+      const r = 0.25 + k * 0.025;
+      const z = 0.03 - k * 0.07;
+      const x = Math.cos(a) * r;
+      const y = Math.sin(a) * r;
+      out.push(B(x - 0.04, y - 0.04, z - 0.012, x + 0.04, y + 0.04, z + 0.012, k % 2 ? MENTA_C : MENTA));
+    }
+  }
+  if (!recogida)
+    for (const [dx, dy] of [
+      [-0.08, -0.06],
+      [0.1, 0.02],
+      [0.0, 0.12],
+    ])
+      out.push(tallo(dx, dy, 0.2, 0.31, MENTA_OSC, 0.008), B(dx - 0.016, dy - 0.016, 0.29, dx + 0.016, dy + 0.016, 0.36, LILA));
+  return out;
+}
+
+/** Los tomatitos: la mata trepando por su caña con lazos de rafia; flores amarillas y, hechos, racimos de tomatitos rojos. */
+function tomatitos(fase, recogida) {
+  const alto = fase >= 5 ? 0.8 : 0.66;
+  const out = [B(0.07, 0.06, -0.1, 0.095, 0.085, alto, MADERA_CLARA, true), B(0.06, 0.05, alto - 0.015, 0.105, 0.095, alto + 0.01, MADERA)];
+  out.push(...copa(0, 0, 0.04, alto - 0.08, 0.2, fase >= 5 ? 95 : 70, 29, [HOJA, HOJA_OSC, HOJA_C], 0.075));
+  // La rafia que la ata a la caña
+  for (const z of [0.22, 0.42, alto - 0.14]) out.push(B(0.05, 0.04, z, 0.115, 0.105, z + 0.025, [222, 196, 132], true));
+  const flores = [
+    [-0.12, -0.12, 0.34],
+    [0.14, -0.06, 0.5],
+    [-0.05, -0.16, 0.56],
+  ];
+  if (fase < 5 || recogida) for (const [x, y, z] of flores) out.push(B(x - 0.022, y - 0.022, z - 0.022, x + 0.022, y + 0.022, z + 0.022, [248, 214, 60]));
+  if (fase >= 5) {
+    // Los racimos, por la cara que se ve (hacia -y); recogidos hoy, solo quedan los verdes
+    for (const [cx, cz, n] of [
+      [-0.14, 0.28, 4],
+      [0.1, 0.4, 3],
+      [-0.06, 0.52, 3],
+      [0.16, 0.6, 2],
+    ])
+      for (let k = 0; k < n; k += 1) {
+        const x = cx + (k % 2) * 0.05 - 0.02;
+        const z = cz - k * 0.045;
+        const y = -0.19 + (k % 2) * 0.02;
+        const verde = recogida ? k === n - 1 : k === n - 1 && n > 3;
+        if (recogida && !verde) continue;
+        out.push(B(x - 0.028, y - 0.028, z - 0.028, x + 0.028, y + 0.028, z + 0.028, verde ? [150, 186, 70] : k % 2 ? [214, 48, 34] : [232, 64, 40]));
+      }
+  }
+  return out;
+}
+
+/** La lavanda: una mata gris verdosa de hojas finas; luego, sus espigas, verdes y al final moradas (recogida hoy, menos). */
+function lavanda(fase, recogida) {
+  const out = [];
+  const rnd = azar(41);
+  const verdes = [
+    [120, 152, 112],
+    [100, 134, 100],
+    [140, 168, 128],
+  ];
+  for (let n = 0; n < 46; n += 1) {
+    const a = rnd() * Math.PI * 2;
+    const r = Math.sqrt(rnd()) * 0.2;
+    const x = Math.cos(a) * r;
+    const y = Math.sin(a) * r;
+    const h = 0.12 + rnd() * 0.16;
+    out.push(B(x - 0.012, y - 0.012, 0, x + 0.012, y + 0.012, h, verdes[n % 3], true));
+  }
+  if (fase <= 4) return out;
+  const espigas = fase >= 6 && recogida ? 6 : 13;
+  for (let n = 0; n < espigas; n += 1) {
+    const a = (n / espigas) * Math.PI * 2 + rnd() * 0.4;
+    const r = 0.06 + rnd() * 0.14;
+    const x = Math.cos(a) * r;
+    const y = Math.sin(a) * r;
+    const top = 0.42 + rnd() * 0.16;
+    out.push(B(x - 0.007, y - 0.007, 0.1, x + 0.007, y + 0.007, top, HOJA_OSC, true));
+    const morada = fase >= 6;
+    for (let k = 0; k < 4; k += 1) {
+      const z = top + k * 0.032;
+      const g = 0.02 - k * 0.003;
+      out.push(B(x - g, y - g, z, x + g, y + g, z + 0.028, morada ? (k % 2 ? [128, 88, 184] : [152, 112, 206]) : k % 2 ? [120, 156, 104] : [140, 176, 118]));
+    }
+  }
+  return out;
+}
+
 /** El girasol: en la fase 4, un tallo con hojas; en la 5, con el capullo; en la 6, la flor (cosechada hoy, sin sus pipas). */
 function girasol(fase, recogida) {
   const alto = fase <= 4 ? 0.5 : fase === 5 ? 0.68 : 0.78;
@@ -223,6 +325,9 @@ export function cajasPlanta(m) {
   if (fase === 3) return [...out, ...plantita()];
   if (p.id === 'albahaca') return [...out, ...albahaca(m.recogida)];
   if (p.id === 'fresas') return [...out, ...fresas(fase >= p.fases && !m.recogida)];
+  if (p.id === 'menta') return [...out, ...menta(m.recogida)];
+  if (p.id === 'tomatitos') return [...out, ...tomatitos(fase, fase >= p.fases && m.recogida)];
+  if (p.id === 'lavanda') return [...out, ...lavanda(fase, fase >= p.fases && m.recogida)];
   return [...out, ...girasol(fase, m.recogida)];
 }
 
@@ -316,4 +421,6 @@ export function cajasSobre(planta) {
 }
 
 /** Las monedas del cartel y los frutos que saltan al recoger: el color de cada fruto. */
-export const COLOR_FRUTO = Object.freeze({ albahaca: [132, 190, 96], fresas: [222, 44, 52], girasol: [104, 66, 36] });
+export const COLOR_FRUTO = Object.freeze({ albahaca: [132, 190, 96], fresas: [222, 44, 52], girasol: [104, 66, 36], menta: [150, 216, 150], tomatitos: [226, 58, 38], lavanda: [140, 100, 196] });
+/** 1.213 · El color de cada planta (su etiqueta y su sobre), para la app. */
+export const COLOR_PLANTA = Object.freeze(COLOR_ETIQUETA);

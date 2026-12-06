@@ -4,7 +4,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { as, createDatabase, createUsers, rejects } from '../../social/__tests__/supabaseHarness';
 import { starterRoom } from '../demo';
-import { BIENVENIDA, ORDEN_PLANTAS, PERFECTA, PLANTAS, TOPE_DIA, estrellasDe, huertoDe, monedasDe, muebleDePerfecta, puntoDeRiego } from '../huerto';
+import { BIENVENIDA, ORDEN_PLANTAS, PERFECTA, PLANTAS, TOPE_DIA, estrellasDe, huertoDe, monedasDe, muebleDePerfecta, puntoDeRiego, semillasDeCosecha } from '../huerto';
 
 let db;
 let A;
@@ -220,5 +220,70 @@ describe('la planta perfecta', () => {
 
   it('nadie llama a la suerte a pelo', async () => {
     expect(await rejects(as(db, A, (q) => q('select piso_huerto_suerte()')))).toMatch(/permission denied/);
+  });
+});
+
+// 1.213 · Bloque 2 (20270124120000_huerto_cosecha_herbario.sql): las seis plantas, cosechar entera (la maceta queda libre y vuelven
+// semillas según sus estrellas) y el herbario (una lámina por planta, la primera fecha, las veces, las mejores estrellas y si salió
+// perfecta)
+describe('cosechar entera y el herbario', () => {
+  const cosechar = (u, m, dia) => call(u, 'select piso_huerto_cosechar($1, $2::date) as r', [m, dia]);
+  const semillas = (u) => db.query('select huerto_semillas as s from piso_cuentas where user_id = $1', [u]).then((r) => r.rows[0].s);
+
+  it('las seis plantas, con sus riegos, las mismas que la app; y sus perfectas, en el catálogo', async () => {
+    expect(ORDEN_PLANTAS).toEqual(['albahaca', 'fresas', 'girasol', 'menta', 'tomatitos', 'lavanda']);
+    for (const id of ORDEN_PLANTAS) expect((await db.query('select piso_huerto_fases($1) as n', [id])).rows[0].n, id).toBe(PLANTAS[id].fases);
+    expect([1, 2, 3].map(semillasDeCosecha)).toEqual([1, 1, 2]);
+    const { rows } = await db.query("select id from piso_catalogo where id like 'planta-perfecta-%' order by id");
+    expect(rows.map((r) => r.id)).toEqual(ORDEN_PLANTAS.map(muebleDePerfecta).sort());
+  });
+
+  it('aún sin madurar, no; madura, se arranca, la maceta queda libre y vuelven semillas según sus estrellas', async () => {
+    const d = await hoy();
+    await db.query('delete from piso_huerto where user_id = $1', [A]);
+    await db.query("update piso_cuentas set huerto_semillas = '{\"albahaca\": 0, \"fresas\": 0, \"girasol\": 0}'::jsonb, huerto_herbario = null where user_id = $1", [A]);
+    // Tres estrellas (girasol hecho), dos (menta hecha) y una sin madurar (tomatitos)
+    await db.query(
+      "insert into piso_huerto (user_id, maceta, planta, fase, riegos, mimo, plantada, regada) values ($1, 1, 'girasol', 6, 6, 18, current_date - 6, current_date), ($1, 2, 'menta', 4, 4, 8, current_date - 4, current_date - 1), ($1, 3, 'tomatitos', 3, 3, 9, current_date - 3, current_date)",
+      [A],
+    );
+    expect(await rejects(as(db, A, (q) => q('select piso_huerto_cosechar(3, $1::date)', [d])))).toMatch(/Aún no ha madurado/);
+    expect(await rejects(as(db, A, (q) => q('select piso_huerto_cosechar(5, $1::date)', [d])))).toMatch(/nada plantado/);
+    const r1 = await cosechar(A, 1, d);
+    expect(r1).toMatchObject({ cosechada: 'girasol', semillas_vuelven: 2, estrellas: 3, lamina_nueva: true });
+    expect(huertoDe(r1).macetas[0].planta).toBeNull();
+    expect((await semillas(A)).girasol).toBe(2);
+    const r2 = await cosechar(A, 2, d);
+    expect(r2).toMatchObject({ cosechada: 'menta', semillas_vuelven: 1, estrellas: 2, lamina_nueva: true });
+    expect((await semillas(A)).menta).toBe(1);
+    // Con su semilla, la menta se vuelve a plantar en la maceta libre
+    expect(huertoDe(await plantar(A, 2, 'menta', d, 3)).macetas[1]).toMatchObject({ planta: 'menta', fase: 1, fases: 4 });
+    // El herbario, en lo que se ve
+    const h = huertoDe(await huerto(A, d));
+    expect(h.herbario).toEqual({ girasol: { dia: d, veces: 1, estrellas: 3, perfecta: false }, menta: { dia: d, veces: 1, estrellas: 2, perfecta: false } });
+  });
+
+  it('la segunda vez suma: la fecha de la primera, una vez más y las mejores estrellas; la perfecta, en su lámina', async () => {
+    const d = await hoy();
+    await db.query("insert into piso_huerto (user_id, maceta, planta, fase, riegos, mimo, plantada, regada, perfecta) values ($1, 4, 'girasol', 6, 6, 8, current_date - 6, current_date, true)", [A]);
+    await db.query("update piso_cuentas set huerto_herbario = jsonb_set(huerto_herbario, '{girasol,dia}', '\"2026-01-02\"') where user_id = $1", [A]);
+    const r = await cosechar(A, 4, d);
+    expect(r).toMatchObject({ lamina_nueva: false, semillas_vuelven: 1 });
+    expect(huertoDe(r).herbario.girasol).toEqual({ dia: '2026-01-02', veces: 2, estrellas: 3, perfecta: true });
+  });
+
+  it('llevar la perfecta a tu piso también la apunta en el herbario', async () => {
+    const d = await hoy();
+    await db.query("insert into piso_huerto (user_id, maceta, planta, fase, riegos, mimo, plantada, regada, perfecta) values ($1, 5, 'lavanda', 6, 6, 18, current_date - 6, current_date, true)", [A]);
+    const r = await call(A, 'select piso_huerto_llevar(5, $1::date) as r', [d]);
+    expect(r).toMatchObject({ llevada: 'lavanda', mueble: 'planta-perfecta-lavanda', lamina_nueva: true });
+    expect(huertoDe(r).herbario.lavanda).toMatchObject({ veces: 1, estrellas: 3, perfecta: true });
+  });
+
+  it('nadie cosecha lo de otro, ni toca el herbario a pelo', async () => {
+    const d = await hoy();
+    expect(await rejects(as(db, B, (q) => q('select piso_huerto_cosechar(2, $1::date)', [d])))).toMatch(/nada plantado/);
+    expect(await rejects(as(db, A, (q) => q(`select piso_huerto_anotar('${A}'::uuid, 'menta', current_date, 3, true)`)))).toMatch(/permission denied/);
+    expect(await rejects(as(db, A, (q) => q("select piso_huerto_cosechar(2, current_date + 5)")))).toMatch(/no se puede contar/);
   });
 });

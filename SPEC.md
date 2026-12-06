@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.212.0 · 2026-12-06 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.213.0 · 2026-12-06 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11122,3 +11122,57 @@ cada 5 con 3★»** y **«Lectura con premio»**.
   a 360 y 390 (sala con el libro de ahora y el %, visita, planta perfecta; 6 de 6) y la tanda `v183`, `v1116`, `v1172-miniaturas`,
   `v1206`, `v1208`, `v1209`, `v1210` y `v1211` a 360 y 390 (40 de 40). Evidencias en `qa-report/v1212-perfecta-y-visitas/`,
   `qa-report/v1212-sala/` y `qa-report/v1212-visita/`. Sin verificar en móviles reales.
+
+## 213. El huerto, bloque 2: seis plantas, cosechar entera y tu herbario; más vida en el huerto, y la sala: el libro elegido y quitar el reloj (1.213.0)
+
+Francisco, 6-12-2026: «Vamos con los bloques 2 y 3 del huerto». Eligió **«Solo la perfecta»** (a tu piso solo va la perfecta),
+**«Según estrellas»** (las semillas al cosechar entera), **«Uno al día»** (los sobres de don Celestino) y **«Al cosechar entera»**
+(el ramito). Por bloques con evidencias: este es el **bloque 2**; los sobres y el ramito, el bloque 3.
+
+- **Tres plantas más** (`huerto.js`, `huertoForma.js`, `Herbario.jsx`): **menta** (4 riegos; una mata baja con tallos que se
+  descuelgan por el borde y flores lilas), **tomatitos** (5; caña con rafia, flores amarillas y racimos rojos al madurar) y
+  **lavanda** (6; mata gris verdosa con espigas verdes que se vuelven moradas). De bienvenida siguen siendo albahaca, fresas y
+  girasol; en «Tus semillas» solo salen esas tres y las que tengas. Sus semillas llegarán con los sobres de don Celestino
+  (bloque 3). Tienen su perfecta, como las otras (`planta-perfecta-menta`, `-tomatitos`, `-lavanda`).
+- **Cosechar entera** (`HuertoEscena.jsx`, `huertoTerraza.js`): con la planta madura (y nada que recoger), «Cosechar entera» y
+  lo que da («+2 semillas de menta · lámina nueva»). El primer toque pregunta («¿Cosecharla entera? Se arranca y la maceta queda
+  libre · …», en terracota, con «Ahora no»); el segundo **la arranca** (un tirón, se balancea y se encoge; saltan sus frutos y
+  sus semillas), la maceta queda libre y vuelven **semillas de lo mismo según sus estrellas: una con 1 o 2★, dos con 3★** (hasta
+  99). No da Libocoins. «¡Cosechada! +2 semillas de menta · Lámina nueva en tu herbario». Sin semillas, la maceta vacía lo dice:
+  «No te quedan semillas: cosecha entera una planta y te dará más».
+- **Tu herbario** (`Herbario.jsx`, nuevo): un cuaderno de madera con **una lámina por planta** que has cultivado hasta el final
+  (cosechada entera o llevada a tu piso por perfecta): la planta prensada en píxel, «Desde el 6 de diciembre de 2026» (la primera
+  vez), cuántas veces, sus mejores estrellas y, si alguna salió perfecta, el sello «✦ Salió perfecta». La lámina recién llegada,
+  con «¡Nueva!». Las que faltan, en gris, con lo que hace falta (de verdad): «Ya tienes su semilla: plántala y coséchala entera»,
+  «Cultívala y coséchala entera» o «Su semilla aún no ha llegado». Se abre desde la banda del huerto (el cuaderno y «n/6») o con
+  «Ver tu herbario» tras una lámina nueva.
+- **Servidor** (migración `20270124120000_huerto_cosecha_herbario.sql`, la aplica Francisco): las tres filas del catálogo, la
+  restricción con las seis plantas, `piso_huerto_fases` con sus riegos, `piso_cuentas.huerto_herbario`,
+  `piso_huerto_anotar` (revocada), `piso_huerto` con `herbario`, `piso_huerto_cosechar(maceta, dia)` nueva y `piso_huerto_llevar`
+  que además apunta en el herbario (solo `authenticated`). **Sin la migración**, cosechar entera avisa («Aún no se pueden cosechar
+  enteras. Prueba más adelante.») y la planta sigue en su maceta; el resto, como antes.
+- **Más vida en el huerto y el herbario** (Francisco, 6-12-2026: «dale más vida a los menús»; eligió **«Huerto y herbario»** con
+  **movimiento**, **ilustración y color** y **personajes**). Movimiento: las macetas brotan una a una, los sobres caen, la
+  indicación salta al cambiar, la ficha entra y sus estrellas se encienden, «Cosechar entera» tiembla al pedir confirmación, el
+  sobre que recibe semillas late con su «+2», el cuaderno del herbario se abre, sus láminas se posan una a una, la nueva se sella
+  («¡Nueva!») y su planta se mece. Todo quieto con «reducir movimiento». Ilustración y color: cada sobre lleva su planta dibujada
+  y la solapa de su color; el herbario, lomo verde cosido, cabecera verde con su ramita, papel con grano y esquineros de álbum, y
+  las láminas que faltan con borde de puntos. Personajes: **Libo** (`liboDelHuerto.js`, `LiboHuerto.jsx`) asoma encima de la hoja
+  solo en los momentos buenos («¡Qué bien la has cuidado! Con tres estrellas, sale 1 de cada 5.», «¡A prensarla! Ya llevas 3 de 6
+  en tu herbario.», «¡Las seis plantas!…», y al llevar una perfecta, si su lámina ya lleva el sello) y al pie del herbario
+  («¡La menta, recién prensada! Llevas 3 de 6.», «Llevas 3 de 6. Te faltan las fresas, los tomatitos y la lavanda.», o «Aún está en
+  blanco…»). Si Libo está «descansando», no sale.
+- **La sala de lectura: el libro que eliges y quitar el reloj** (Francisco, 6-12-2026: «cuando eliges un libro en la biblioteca
+  aunque lo cambies despues al leer no cambia y no se puede quitar el timer»). El libro que eliges en «Sentarme a leer»
+  (`SeatChoice.jsx`) solo se compartía con la sala; ahora **pasa a ser tu libro de ahora** (el del reloj, la mesita y «¡Sesión
+  completada!»), también desde la pestaña «Salón». Si cambias de libro sentada (por ejemplo, apuntando otro), **tu asiento comparte
+  el nuevo**. Y con la sesión empezada o en pausa, **«Quitar el reloj»** la acaba sin apuntar nada (vuelve a su duración); en el
+  descanso, **«Saltar el descanso»** (`SalaLectura.jsx`). En el sofá con un amigo, no: ese reloj es el de la cita.
+- Pruebas (además): `liboDelHuerto.test.js` (5, nueva) y e2e nueva `v1213-sala-libro-reloj.spec.js` a 360 y 390 (2 de 2); la de
+  la cosecha comprueba también a Libo y el «+2». Tanda a 360 y 390: `v1210`, `v1212`, `v1116-sala3d`, `v1118-sala-placa`,
+  `libo-atras-salas` y `v162`, en verde salvo tres de `v162` que ya fallaban (buscan «Ver el rincón de…», y la app ya dice
+  «Visitar el piso de…»). Evidencias también en `qa-report/v1213-sala-libro-reloj/`.
+- Pruebas: `huerto.rls.test.js` (PGlite, 19: + cosechar entera y el herbario), `huertoHerbario.test.js` (nueva) y
+  `huertoForma.test.js` (+ las tres plantas), en verde; e2e nueva `v1213-cosecha-herbario.spec.js` a 360 y 390 (4 de 4) y la tanda
+  `v1210`, `v1211` y `v1212` a 360 y 390 (16 de 16; en la `v1210`, la indicación nueva «…o cosecharla entera»). Evidencias en
+  `qa-report/v1213-cosecha-herbario/`. Sin verificar en móviles reales.

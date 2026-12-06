@@ -31,6 +31,20 @@ describe('las plantas', () => {
     // La albahaca recogida, con menos hojas
     expect(cajasPlanta({ planta: 'albahaca', fase: 4, recogida: true }).length).toBeLessThan(cajasPlanta({ planta: 'albahaca', fase: 4 }).length);
   });
+  // 1.213 · Las de los sobres de don Celestino
+  it('la menta se descuelga por el borde; los tomatitos, rojos solo hechos; la lavanda, morada solo al final', () => {
+    const fuera = cajasPlanta({ planta: 'menta', fase: 4 }).filter(({ b }) => b[5] < 0 && Math.hypot((b[0] + b[3]) / 2, (b[1] + b[4]) / 2) > MACETA.r1);
+    expect(fuera.length).toBeGreaterThan(10);
+    const tomates = (cajas) => cajas.filter(({ c }) => c[0] > 200 && c[1] < 70 && c[2] < 50).length;
+    expect(tomates(cajasPlanta({ planta: 'tomatitos', fase: 4 }))).toBe(0);
+    expect(tomates(cajasPlanta({ planta: 'tomatitos', fase: 5 }))).toBeGreaterThan(6);
+    expect(tomates(cajasPlanta({ planta: 'tomatitos', fase: 5, recogida: true }))).toBe(0);
+    const morado = (cajas) => cajas.filter(({ c }) => c[2] > 170 && c[0] < 160 && c[1] < 120).length;
+    // (la etiqueta, lila, cuenta una)
+    expect(morado(cajasPlanta({ planta: 'lavanda', fase: 5 }))).toBe(1);
+    expect(morado(cajasPlanta({ planta: 'lavanda', fase: 6 }))).toBeGreaterThan(20);
+    expect(morado(cajasPlanta({ planta: 'lavanda', fase: 6, recogida: true }))).toBeLessThan(morado(cajasPlanta({ planta: 'lavanda', fase: 6 })));
+  });
   it('una maceta vacía o una planta que no existe no dibujan nada', () => {
     expect(cajasPlanta({ planta: null })).toEqual([]);
     expect(cajasPlanta({ planta: 'tomate', fase: 2 })).toEqual([]);

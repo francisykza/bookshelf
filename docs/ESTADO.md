@@ -6,6 +6,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **En curso (sin commit): 1.213.0, el huerto, bloque 2: seis plantas, cosechar entera y tu herbario; más vida en el huerto y
+  el herbario (con Libo), y en la sala el libro elegido se queda y el reloj se puede quitar** (SPEC §213; Francisco, 6-12-2026). Migración `20270124120000_huerto_cosecha_herbario.sql`
+  aplicada (42501 al anónimo). Evidencias en `qa-report/v1213-cosecha-herbario/` y
+  `qa-report/v1213-sala-libro-reloj/`, aprobadas («Sí, me gusta»). Después, el bloque 3 (sobres y ramito).
 - **Publicada en producción: 1.212.0, el libro de ahora, Página o %, la sala como tu piso, las visitas enteras y la planta
   perfecta** (SPEC §212; Francisco, 6-12-2026: «Sí, me gusta», «Sí, hazlo tú», «Sí, haz el commit» y «Sí, súbela»). Migración
   `20270123120000_huerto_perfecta_y_visitas.sql` aplicada (42501 al anónimo). Commit `53ef1a0`, `main` avanzó sin forzar y
@@ -1093,6 +1097,41 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-06 · 1.213.0, más vida en el huerto y el herbario, y la sala: el libro elegido y quitar el reloj (Claude; sin commit)
+
+- Encargo: «dale más vida a los menús y una cosa de lo que te pedí antes cuanod eliges un libro en la biblioteca aunque lo cambies
+  despues al leer no cambia y no se puede quitar el timer». Sobre los menús eligió «Huerto y herbario» con «Movimiento»,
+  «Ilustración y color» y «Personajes» (anotado en CLAUDE.md).
+- Hecho (SPEC §213, dentro de la misma 1.213.0, sin publicar): `liboDelHuerto.js` y `LiboHuerto.jsx` (nuevos), `Herbario.jsx`
+  (`Prensada` exportada, ramita, Libo al pie), `HuertoEscena.jsx`, `huerto.css`; `SeatChoice.jsx` (el libro elegido pasa a ser el
+  de ahora) y `SalaLectura.jsx` (el asiento sigue al libro; «Quitar el reloj» y «Saltar el descanso»).
+- Ojo en Windows: `LiboHuerto.jsx` y un `liboHuerto.js` chocaban por las mayúsculas (vite resolvía el que no era); por eso las
+  reglas se llaman `liboDelHuerto.js`.
+- Pruebas: `liboDelHuerto` (5), `huertoForma`, social y pisoLab en verde (la PGlite `huerto`, 19 de 19 a solas; con la tanda,
+  dos se pasan de tiempo); e2e `v1213-cosecha-herbario` (4/4) y `v1213-sala-libro-reloj` (2/2, nueva) y la tanda `v1210`, `v1212`,
+  `v1116-sala3d`, `v1118-sala-placa`, `libo-atras-salas` y `v162` (41 pasan; fallan 3 de `v162` que ya estaban rotas: buscan «Ver el
+  rincón de…»). Build y oxlint sin errores nuevos. Sin verificar en móviles reales.
+- **Aprobada** («Sí, me gusta», 6-12-2026) tras ver las evidencias, junto con el bloque 2. Migración **aplicada** el mismo día
+  («Sí, hazlo tú»): Claude la pegó en el SQL Editor del proyecto `bookshelf` (9968 bytes, SHA-256 igual a git); Francisco pulsó
+  «Run», «Success. No rows returned»; con la clave pública, 42501 en `piso_huerto`, `_cosechar`, `_llevar`, `_anotar` y
+  `_fases` (PGRST202 en una inexistente). Falta: el commit y publicar; después, el bloque 3.
+
+### 2026-12-06 · 1.213.0, el huerto, bloque 2: seis plantas, cosechar entera y tu herbario (Claude; sin commit)
+
+- Encargo: «Vamos con los bloques 2 y 3 del huerto». Eligió «Solo la perfecta», «Según estrellas», «Uno al día» y «Al cosechar
+  entera» (anotado en CLAUDE.md y en `docs/qa/huertecito.md` §10). Por bloques con evidencias; este es el 2.
+- Hecho (SPEC §213): `huerto.js` (tres plantas, `DE_BIENVENIDA`, `perfectaDe`, `semillasDeCosecha`, `herbarioDe`), `service.js`
+  (`cosecharHuerto`; `llevarPerfecta` con `laminaNueva`), `huertoForma.js` (menta, tomatitos, lavanda), `huertoTerraza.js`
+  (`arrancar`), `interior3d.js`, `HuertoEscena.jsx`, `Herbario.jsx` (nuevo), `huerto.css`, `catalog.js`, `furniture.js`, el mock
+  (`db.sinCosecha`) y la migración `20270124120000_huerto_cosecha_herbario.sql` (**sin aplicar**; SHA-256
+  `13e8cc95ba79210bfa0dc9e2f0710e57e11c88206f7ff89ecab1cbd9b69d0b9b`). Versión 1.213.0 en `diag.js`, `package.json`, `sw.js` y SPEC.
+- Pruebas: PGlite `huerto` (19), `huertoHerbario` y `huertoForma`, en verde; e2e nueva `v1213-cosecha-herbario` a 360 y 390 (4/4)
+  y la tanda `v1210`, `v1211`, `v1212` (16/16; `v1210` actualizada a la indicación nueva). Build y oxlint sin errores nuevos. Los
+  fallos de vitest de siempre (`cafe-libreria` reparto y `almacenAvisos`, ya en HEAD; `sala-parejas`, `lonja` y `sala-lectura`
+  pasan a solas).
+- Falta: que Francisco vea las evidencias (`qa-report/v1213-cosecha-herbario/`), la migración, el commit y publicar; después, el
+  bloque 3 (los sobres de don Celestino y el ramito). Sin verificar en móviles reales.
 
 ### 2026-12-06 · Publicada la 1.212.0 (Claude)
 

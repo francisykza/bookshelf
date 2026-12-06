@@ -123,3 +123,18 @@ de un efecto durante un día aparte de ser decorativa». Eligió **«1 de cada 5
 - De visita, las plantas de tu terracita (y tu hucha) se ven, solo para mirar.
 
 Detalle en SPEC §212; migración `20270123120000_huerto_perfecta_y_visitas.sql` (la aplica Francisco).
+
+## 10. Bloques 2 y 3 (Francisco, 6-12-2026); el bloque 2, hecho en la 1.213.0
+
+«Vamos con los bloques 2 y 3 del huerto». Eligió **«Solo la perfecta»**, **«Según estrellas»**, **«Uno al día»** y **«Al
+cosechar entera»**.
+
+- **Bloque 2 (1.213.0)**: menta (4 riegos), tomatitos (5) y lavanda (6); «Cosechar entera» (con confirmación) arranca la planta
+  madura, deja la maceta libre y devuelve una semilla con 1–2★ y dos con 3★; y **tu herbario**, una lámina por planta cultivada
+  hasta el final (cosechada entera o llevada a tu piso por perfecta). A tu piso solo va la perfecta.
+- **Bloque 3 (pendiente)**: don Celestino da **un sobre con una semilla cada día que haces sus tres encargos**, primero de las
+  plantas que aún no has cultivado (menta, tomatitos y lavanda solo salen de esos sobres). **El ramito** sale al cosechar entera;
+  se regala uno al día a un amigo o vecino, llega envuelto y queda como adorno (un jarrito con su ramito). En el herbario, «Su
+  semilla aún no ha llegado» pasará a decir que la trae don Celestino.
+
+Detalle en SPEC §213; migración `20270124120000_huerto_cosecha_herbario.sql` (la aplica Francisco).

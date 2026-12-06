@@ -383,6 +383,18 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     con 3★» y «Lectura con premio»): al madurar una planta **con 3 estrellas**, el servidor sortea **un 20 %** de que salga
     perfecta; perfecta, **cada cosecha da el doble** (dentro del tope de 20 al día) y **se puede llevar a tu piso** (deja la maceta
     libre) como adorno; **el día que la llevas, apuntar lectura da +20 Libocoins en vez de +10**, y brilla mientras dura.
+    **Bloques 2 y 3 del huerto, decididos** (Francisco, 6-12-2026, «Vamos con los bloques 2 y 3 del huerto»; las cuatro
+    recomendadas): **a tu piso solo va la planta perfecta** (las normales no: lo especial sigue siendo de la perfecta); **cosechar
+    entera** arranca la planta madura y deja la maceta libre, y devuelve **semillas según sus estrellas** (1 o 2★, una; 3★, dos),
+    **su lámina del herbario** la primera vez de cada planta y **un ramito**; **don Celestino da un sobre con una semilla cada día
+    que haces los tres encargos** (primero, las plantas que aún no has cultivado), y **menta, tomatitos y lavanda salen solo de
+    esos sobres**; **el ramito sale al cosechar entera** y se regala **uno al día** a un amigo o vecino: llega envuelto y queda como
+    adorno (un jarrito con su ramito). Por bloques con evidencias: 2) las seis plantas, cosechar entera y el herbario; 3) los
+    sobres de don Celestino y el ramito.
+    **Más vida en los menús, del huerto y el herbario** (Francisco, 6-12-2026: «dale más vida a los menús»; eligió «Huerto y
+    herbario» con **movimiento** (entradas con rebote, todo quieto con «reducir movimiento»), **ilustración y color** (dibujos de
+    píxel, papel y madera con tokens) y **personajes** (Libo asoma con frases de verdad, solo en los momentos buenos; si Libo
+    descansa, no sale). En la sala, **el libro que eliges al sentarte pasa a ser el de ahora** y **el reloj se puede quitar**.
     **Otros encargos del 6-12-2026**: la sala de lectura enseña **el libro que lees de verdad** (el último que apuntas o eliges);
     **la sala, al estilo del HUD de tu piso** («Como tu piso»: cápsulas de pergamino y «Apuntar» en miel, otra excepción a las
     esquinas de píxel); **apuntar por página o por %** («Elegir página o %», en «¡Sesión completada!» y en «Registrar lectura»,

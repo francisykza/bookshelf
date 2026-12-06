@@ -197,8 +197,8 @@
   justify-items: center;
   gap: 3px;
   width: 100%;
-  min-height: 72px;
-  padding: 18px 4px 7px;
+  min-height: 92px;
+  padding: 36px 4px 7px;
   border: 0;
   background: var(--ink-on-accent);
   box-shadow:
@@ -209,23 +209,30 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* La solapa del sobre y su dibujo de color */
+/* La solapa del sobre, del color de su planta, y su planta dibujada (1.213: antes, una franja) */
 .hue-sobre::before {
   content: '';
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 6px;
-  background: color-mix(in srgb, black 12%, var(--ink-on-accent));
+  height: 7px;
+  background: color-mix(in srgb, var(--hue-color, var(--accent-forest)) 55%, var(--ink-on-accent));
+  box-shadow: inset 0 -2px 0 0 color-mix(in srgb, black 12%, var(--hue-color, var(--accent-forest)));
 }
 
 .hue-sobre i {
   position: absolute;
   top: 9px;
-  width: 26px;
-  height: 6px;
-  background: var(--hue-color, var(--accent-forest));
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 27px;
+  background: color-mix(in srgb, var(--hue-color, var(--accent-forest)) 14%, var(--ink-on-accent));
+}
+
+.hue-sobre:disabled .hue-sobre__dibujo {
+  filter: grayscale(1);
 }
 
 .hue-sobre[data-planta='fresas'] {
@@ -234,6 +241,19 @@
 
 .hue-sobre[data-planta='girasol'] {
   --hue-color: var(--accent-amber);
+}
+
+/* 1.213 · Las de los sobres de don Celestino */
+.hue-sobre[data-planta='menta'] {
+  --hue-color: color-mix(in srgb, var(--accent-forest) 55%, var(--tono-azul-claro));
+}
+
+.hue-sobre[data-planta='tomatitos'] {
+  --hue-color: color-mix(in srgb, var(--accent-terracotta) 65%, var(--accent-amber));
+}
+
+.hue-sobre[data-planta='lavanda'] {
+  --hue-color: color-mix(in srgb, var(--tono-azul) 55%, var(--tono-rosa));
 }
 
 .hue-sobre b {
@@ -389,4 +409,640 @@
 .hue-efecto {
   color: var(--accent-amber);
   font-weight: 700;
+}
+
+/* 1.213 · Cosechar entera (un botón de pergamino, más sobrio que el oro de recoger; al confirmar, en terracota) y el herbario */
+.hue-cosechar {
+  display: flex;
+  gap: 8px;
+}
+
+.hue-cosechar__si {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-height: 52px;
+  padding: 7px 10px 8px;
+  border: 0;
+  background: var(--ink-on-accent);
+  box-shadow:
+    inset 0 -3px 0 0 color-mix(in srgb, black 16%, var(--ink-on-accent)),
+    0 0 0 2px var(--bg-wood-dark),
+    3px 4px 0 0 rgb(0 0 0 / 0.4);
+  color: var(--bg-wood-dark);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hue-cosechar__si b {
+  font: 16px/1 var(--font-ui-display);
+}
+
+.hue-cosechar__si span {
+  font-size: var(--text-min);
+}
+
+.hue-cosechar[data-confirmar] .hue-cosechar__si {
+  background: var(--accent-terracotta);
+  box-shadow:
+    inset 0 -3px 0 0 color-mix(in srgb, black 22%, var(--accent-terracotta)),
+    0 0 0 2px var(--bg-wood-dark),
+    3px 4px 0 0 rgb(0 0 0 / 0.4);
+  color: var(--ink-on-accent);
+}
+
+.hue-cosechar__no {
+  flex: none;
+  min-width: 96px;
+  min-height: 52px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--hcp-tenue);
+  color: var(--hcp-crema);
+  font: 14px/1.1 var(--font-ui-display);
+  cursor: pointer;
+}
+
+.hue-cosechar__si:active:not(:disabled),
+.hue-cosechar__no:active:not(:disabled),
+.hue-ver-herbario:active:not(:disabled) {
+  translate: 2px 3px;
+}
+
+.hue-cosechar__si:focus-visible,
+.hue-cosechar__no:focus-visible,
+.hue-ver-herbario:focus-visible,
+.hue-abre-herbario:focus-visible {
+  outline: 3px solid var(--accent-amber);
+  outline-offset: 3px;
+}
+
+/* El botón del herbario, en la banda de arriba: el cuaderno y cuántas láminas llevas */
+.hue-abre-herbario {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: color-mix(in srgb, black 22%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent-amber) 55%, transparent);
+  color: var(--hcp-crema);
+  font: 13px/1 var(--font-ui-display);
+  cursor: pointer;
+}
+
+.hue-ver-herbario {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 0;
+  background: var(--accent-forest);
+  box-shadow:
+    inset 0 -3px 0 0 color-mix(in srgb, black 22%, var(--accent-forest)),
+    3px 4px 0 0 rgb(0 0 0 / 0.4);
+  color: var(--ink-on-accent);
+  font: 15px/1 var(--font-ui-display);
+  cursor: pointer;
+}
+
+/* El cuaderno: madera con su filete, encima de todo el huerto, y sus láminas de papel */
+.hue-herbario {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  padding: max(12px, var(--safe-top)) 12px max(12px, var(--safe-bottom));
+  background: var(--veil-ui);
+}
+
+.hue-herbario__cuaderno {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding-left: 12px;
+  width: 100%;
+  max-width: 440px;
+  max-height: 100%;
+  min-height: 0;
+  background: var(--hcp-madera);
+  box-shadow: var(--hcp-filete), 5px 6px 0 0 rgb(0 0 0 / 0.4);
+  color: var(--hcp-crema);
+}
+
+.hue-herbario__cabecera {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px 6px 12px;
+  border-bottom: 2px solid var(--tono-oro);
+  background: color-mix(in srgb, var(--accent-forest) 32%, transparent);
+}
+
+.hue-herbario__cabecera > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.hue-herbario__cabecera h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--tono-luz);
+  font: 18px/1.1 var(--font-ui-display);
+}
+
+.hue-herbario__cabecera p {
+  margin: 0;
+  color: var(--tono-luz);
+  font-size: var(--text-min);
+}
+
+.hue-herbario__laminas {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  min-height: 0;
+  margin: 0;
+  padding: 12px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.hue-lamina {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-height: 150px;
+  padding: 10px 6px 9px;
+  background: var(--ink-on-accent);
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, black 10%, var(--ink-on-accent)),
+    3px 4px 0 0 rgb(0 0 0 / 0.35);
+  color: var(--bg-wood-dark);
+  text-align: center;
+  font-size: var(--text-min);
+}
+
+/* La cinta que sujeta la planta prensada */
+.hue-lamina::before {
+  content: '';
+  position: absolute;
+  top: 46px;
+  left: calc(50% - 15px);
+  width: 30px;
+  height: 7px;
+  background: color-mix(in srgb, var(--accent-amber) 45%, transparent);
+}
+
+.hue-lamina b {
+  font: 15px/1.1 var(--font-ui-display);
+}
+
+.hue-lamina__dibujo {
+  margin-bottom: 2px;
+}
+
+.hue-lamina__fila {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hue-lamina .hue-estrellas i {
+  color: color-mix(in srgb, var(--bg-wood-dark) 30%, var(--ink-on-accent));
+  text-shadow: none;
+}
+
+.hue-lamina .hue-estrellas i[data-on] {
+  color: var(--tono-oro);
+}
+
+.hue-lamina__sello {
+  padding: 2px 6px;
+  background: var(--bg-wood-dark);
+  color: var(--accent-amber);
+  font-weight: 700;
+}
+
+.hue-lamina[data-vacia] {
+  background: color-mix(in srgb, var(--ink-on-accent) 55%, var(--bg-wood-dark));
+  color: color-mix(in srgb, var(--bg-wood-dark) 75%, transparent);
+}
+
+.hue-lamina[data-vacia]::before {
+  display: none;
+}
+
+.hue-lamina[data-vacia] .hue-lamina__dibujo {
+  color: color-mix(in srgb, var(--bg-wood-dark) 35%, transparent);
+}
+
+.hue-lamina[data-nueva] {
+  box-shadow:
+    inset 0 0 0 2px var(--accent-amber),
+    0 0 0 2px var(--tono-oro),
+    3px 4px 0 0 rgb(0 0 0 / 0.35);
+}
+
+.hue-lamina__nueva {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  padding: 2px 6px;
+  background: var(--accent-terracotta);
+  color: var(--ink-on-accent);
+  font: 12px/1.2 var(--font-ui-display);
+  font-style: normal;
+  rotate: 6deg;
+}
+
+/* ── 1.213 · Más vida (Francisco: «dale más vida a los menús»; huerto y herbario, con movimiento, ilustración y color, y Libo) ── */
+
+/* El lomo cosido del cuaderno */
+.hue-herbario__cuaderno::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 12px;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 7px, var(--ink-on-accent) 7px 10px) 5px 0 / 2px 100% no-repeat,
+    var(--accent-forest);
+  box-shadow: inset -3px 0 0 0 color-mix(in srgb, black 30%, var(--accent-forest));
+}
+
+.hue-herbario__ramita {
+  flex: none;
+}
+
+/* Papel con su grano y esquineros de álbum */
+.hue-lamina {
+  background-color: var(--ink-on-accent);
+  background-image: radial-gradient(color-mix(in srgb, var(--tono-oro) 16%, transparent) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+.hue-lamina::after {
+  --esq: color-mix(in srgb, var(--bg-wood-dark) 45%, transparent);
+  content: '';
+  position: absolute;
+  inset: 4px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--esq), var(--esq)) top left / 9px 2px no-repeat,
+    linear-gradient(var(--esq), var(--esq)) top left / 2px 9px no-repeat,
+    linear-gradient(var(--esq), var(--esq)) top right / 9px 2px no-repeat,
+    linear-gradient(var(--esq), var(--esq)) top right / 2px 9px no-repeat,
+    linear-gradient(var(--esq), var(--esq)) bottom left / 9px 2px no-repeat,
+    linear-gradient(var(--esq), var(--esq)) bottom left / 2px 9px no-repeat,
+    linear-gradient(var(--esq), var(--esq)) bottom right / 9px 2px no-repeat,
+    linear-gradient(var(--esq), var(--esq)) bottom right / 2px 9px no-repeat;
+}
+
+.hue-lamina[data-vacia] {
+  background-image: none;
+  outline: 2px dashed color-mix(in srgb, var(--bg-wood-dark) 30%, transparent);
+  outline-offset: -7px;
+}
+
+.hue-lamina[data-vacia]::after {
+  display: none;
+}
+
+/* Libo: asoma encima de la hoja del huerto en los momentos buenos, y al pie del herbario */
+.hue-libo {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.hue-libo img {
+  flex: none;
+  width: 84px;
+  height: 80px;
+}
+
+.hue-libo__dice {
+  position: relative;
+  margin: 0 0 18px;
+  padding: 6px 9px 7px;
+  background: var(--ink-on-accent);
+  box-shadow:
+    0 0 0 2px var(--bg-wood-dark),
+    3px 4px 0 0 rgb(0 0 0 / 0.35);
+  color: var(--bg-wood-dark);
+  font-size: var(--text-min);
+  line-height: 1.3;
+}
+
+.hue-libo__dice b {
+  display: block;
+  color: var(--accent-forest);
+  font: 12px/1.1 var(--font-ui-display);
+}
+
+/* La colita del bocadillo, en escalón, hacia Libo */
+.hue-libo__dice::after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  width: 6px;
+  height: 6px;
+  background: var(--ink-on-accent);
+  box-shadow: 0 2px 0 0 var(--bg-wood-dark);
+}
+
+.hue-libo[data-donde='pie'] {
+  position: absolute;
+  right: max(6px, calc((100% - 440px) / 2));
+  bottom: calc(100% + 4px);
+  flex-direction: row-reverse;
+  max-width: min(330px, calc(100% - 12px));
+}
+
+.hue-libo[data-donde='pie'] .hue-libo__dice::after {
+  right: -6px;
+  box-shadow:
+    0 2px 0 0 var(--bg-wood-dark),
+    2px 0 0 0 var(--bg-wood-dark);
+}
+
+.hue-herbario__pie {
+  padding: 2px 10px 0 2px;
+  border-top: 2px solid var(--tono-oro);
+  background: color-mix(in srgb, black 18%, transparent);
+}
+
+.hue-libo[data-donde='herbario'] img {
+  width: 63px;
+  height: 60px;
+}
+
+.hue-libo[data-donde='herbario'] .hue-libo__dice {
+  margin-bottom: 12px;
+}
+
+.hue-libo[data-donde='herbario'] .hue-libo__dice::after {
+  left: -6px;
+  box-shadow:
+    0 2px 0 0 var(--bg-wood-dark),
+    -2px 0 0 0 var(--bg-wood-dark);
+}
+
+/* El «+2» del sobre que acaba de recibir semillas */
+.hue-sobre__mas {
+  position: absolute;
+  top: -9px;
+  right: -5px;
+  z-index: 1;
+  padding: 2px 6px;
+  background: var(--accent-forest);
+  box-shadow: 2px 3px 0 0 rgb(0 0 0 / 0.35);
+  color: var(--ink-on-accent);
+  font: 14px/1.1 var(--font-ui-display);
+  font-style: normal;
+}
+
+.hue-sobre[data-sube] {
+  box-shadow:
+    inset 0 -3px 0 0 color-mix(in srgb, black 14%, var(--ink-on-accent)),
+    0 0 0 2px var(--accent-forest),
+    3px 4px 0 0 rgb(0 0 0 / 0.4);
+}
+
+/* ── El movimiento: todo entra con un poco de rebote, y quieto con «reducir movimiento» ── */
+.hue-macetas li {
+  animation: hue-brota 380ms calc(220ms + var(--i, 0) * 45ms) cubic-bezier(0.3, 1.5, 0.6, 1) backwards;
+}
+
+@keyframes hue-brota {
+  from {
+    transform: translateY(10px) scale(0.6);
+    opacity: 0;
+  }
+}
+
+.hue-semillas li {
+  animation: hue-cae 440ms calc(var(--i, 0) * 60ms) cubic-bezier(0.3, 1.4, 0.6, 1) backwards;
+}
+
+@keyframes hue-cae {
+  from {
+    transform: translateY(-18px) rotate(-6deg);
+    opacity: 0;
+  }
+  65% {
+    transform: translateY(3px) rotate(2deg);
+    opacity: 1;
+  }
+}
+
+.hue-indica__t {
+  display: inline-block;
+  animation: hue-dice 380ms cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+
+@keyframes hue-dice {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+
+.hue-ficha {
+  animation: hue-entra 300ms ease-out;
+}
+
+@keyframes hue-entra {
+  from {
+    transform: translateX(-12px);
+    opacity: 0;
+  }
+}
+
+.hue-ficha .hue-estrellas i[data-on] {
+  animation: hue-estrella 420ms 160ms cubic-bezier(0.3, 1.8, 0.6, 1) backwards;
+}
+
+.hue-ficha .hue-estrellas i[data-on]:nth-child(2) {
+  animation-delay: 250ms;
+}
+
+.hue-ficha .hue-estrellas i[data-on]:nth-child(3) {
+  animation-delay: 340ms;
+}
+
+@keyframes hue-estrella {
+  from {
+    transform: scale(0) rotate(-40deg);
+  }
+}
+
+.hue-cosechar,
+.hue-ver-herbario,
+.hue-llevar {
+  animation: hue-sube 300ms ease-out backwards;
+}
+
+@keyframes hue-sube {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+.hue-cosechar[data-confirmar] .hue-cosechar__si {
+  animation: hue-tiembla 380ms steps(6);
+}
+
+@keyframes hue-tiembla {
+  20%,
+  60% {
+    transform: translateX(-3px);
+  }
+  40%,
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+.hue-sobre[data-sube] {
+  animation: hue-late-sobre 520ms ease-in-out 2;
+}
+
+@keyframes hue-late-sobre {
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+.hue-sobre__mas {
+  animation: hue-flota 700ms cubic-bezier(0.3, 1.6, 0.6, 1) backwards;
+}
+
+@keyframes hue-flota {
+  from {
+    transform: translateY(14px) scale(0.5);
+    opacity: 0;
+  }
+}
+
+.hue-libo img {
+  animation: hue-libo-llega 560ms cubic-bezier(0.3, 1.5, 0.6, 1) backwards;
+}
+
+.hue-libo[data-pose='celebra'] img {
+  animation:
+    hue-libo-llega 560ms cubic-bezier(0.3, 1.5, 0.6, 1) backwards,
+    hue-bota 1.3s 700ms ease-in-out infinite;
+}
+
+@keyframes hue-libo-llega {
+  from {
+    transform: translateY(36px);
+    opacity: 0;
+  }
+}
+
+@keyframes hue-bota {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-5px);
+  }
+}
+
+.hue-libo__dice {
+  animation: hue-dice 360ms 320ms cubic-bezier(0.3, 1.6, 0.6, 1) backwards;
+}
+
+.hue-herbario {
+  animation: hcp-aparece 260ms ease-out;
+}
+
+.hue-herbario__cuaderno {
+  animation: hue-abre 440ms cubic-bezier(0.25, 1.3, 0.5, 1);
+}
+
+@keyframes hue-abre {
+  from {
+    transform: translateY(36px) scale(0.9);
+    opacity: 0;
+  }
+}
+
+.hue-lamina {
+  animation: hue-posa 400ms calc(200ms + var(--i, 0) * 70ms) cubic-bezier(0.3, 1.35, 0.6, 1) backwards;
+}
+
+@keyframes hue-posa {
+  from {
+    transform: translateY(-14px) scale(1.08);
+    opacity: 0;
+  }
+}
+
+.hue-lamina__nueva {
+  animation: hue-sella 420ms calc(620ms + var(--i, 0) * 70ms) cubic-bezier(0.2, 1.7, 0.5, 1) backwards;
+}
+
+@keyframes hue-sella {
+  from {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.hue-lamina[data-nueva] .hue-lamina__dibujo {
+  transform-origin: 50% 100%;
+  animation: hue-mece-hoja 2.8s ease-in-out infinite;
+}
+
+@keyframes hue-mece-hoja {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hue-macetas li,
+  .hue-semillas li,
+  .hue-indica__t,
+  .hue-ficha,
+  .hue-ficha .hue-estrellas i[data-on],
+  .hue-cosechar,
+  .hue-ver-herbario,
+  .hue-llevar,
+  .hue-cosechar[data-confirmar] .hue-cosechar__si,
+  .hue-sobre[data-sube],
+  .hue-sobre__mas,
+  .hue-libo img,
+  .hue-libo[data-pose='celebra'] img,
+  .hue-libo__dice,
+  .hue-herbario,
+  .hue-herbario__cuaderno,
+  .hue-lamina,
+  .hue-lamina__nueva,
+  .hue-lamina[data-nueva] .hue-lamina__dibujo {
+    animation: none;
+  }
 }

@@ -101,6 +101,18 @@ export function SalaLectura({ onStreet, timer, askPages = false, onPagesDone = (
   // La duración de la sesión la eliges tú (Francisco, 11-11-2026): es el mismo ajuste que el Pomodoro de la app
   const minutos = state.settings.focusMinutes;
   const ponerMinutos = (m) => actions.setSettings({ focusMinutes: Math.max(5, Math.min(120, m)) });
+  // 1.213 · Si cambias de libro sentada (en la ficha, al apuntar otro…), la sala lo ve: tu asiento comparte el de ahora
+  const compartido = useRef(null);
+  useEffect(() => {
+    if (!me?.share_book || !book?.title || me.book_title === book.title || compartido.current === book.title) return;
+    compartido.current = book.title;
+    sitDownNow({ shareBook: true, bookTitle: book.title });
+  }, [me?.share_book, me?.book_title, book?.title]);
+  // 1.213 (Francisco: «no se puede quitar el timer») · Quitar el reloj: la sesión (o el descanso) se acaba sin apuntar nada
+  const quitarReloj = () => {
+    timer.reset();
+    setAviso('Reloj quitado. Cuando quieras, empieza otra sesión.');
+  };
 
   // ── 1.116 · La sala en 3D; sin WebGL, el dibujo isométrico de siempre ──
   const host = useRef(null);
@@ -706,6 +718,11 @@ export function SalaLectura({ onStreet, timer, askPages = false, onPagesDone = (
             </button>
           )}
         </div>
+      )}
+      {enSesion && !eligiendo && !leyendoSofa && (
+        <button type="button" className="gh-21link gh-lect__quitar" onClick={quitarReloj}>
+          {timer.phase === 'break' ? 'Saltar el descanso' : 'Quitar el reloj'}
+        </button>
       )}
     </>
   );

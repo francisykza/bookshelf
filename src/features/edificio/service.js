@@ -534,7 +534,18 @@ export async function llevarPerfecta(maceta, dia) {
   if (sinPerfecta(error)) throw new Error('Aún no se pueden llevar plantas a tu piso. Prueba más adelante.');
   fail(error);
   const h = conSaldo(data);
-  return { ...h, llevada: data?.llevada ?? null, mueble: data?.mueble ?? null, extra: data?.extra ?? 0, inventario: inventario(data?.inventario) };
+  return { ...h, llevada: data?.llevada ?? null, mueble: data?.mueble ?? null, extra: data?.extra ?? 0, laminaNueva: Boolean(data?.lamina_nueva), inventario: inventario(data?.inventario) };
+}
+
+// 1.213 · Cosechar entera y el herbario (20270124120000_huerto_cosecha_herbario.sql)
+/** Cosecha entera la planta madura de una maceta: { ...huerto, cosechada, semillasVuelven, estrellas, laminaNueva }. */
+export async function cosecharHuerto(maceta, dia) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_huerto_cosechar', { maceta, dia });
+  if (sinPerfecta(error)) throw new Error('Aún no se pueden cosechar enteras. Prueba más adelante.');
+  fail(error);
+  const h = conSaldo(data);
+  return { ...h, cosechada: data?.cosechada ?? null, semillasVuelven: data?.semillas_vuelven ?? 0, estrellas: data?.estrellas ?? 1, laminaNueva: Boolean(data?.lamina_nueva) };
 }
 
 /**

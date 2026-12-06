@@ -3152,6 +3152,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       secar: (k) => huerto?.secar(k),
       sembrar: (k, planta) => huerto?.sembrar(k, planta) ?? Promise.resolve(),
       recoger: (k, cuantas, fruto) => huerto?.recoger(k, cuantas, fruto) ?? Promise.resolve(),
+      arrancar: (k, semillas, fruto) => huerto?.arrancar(k, semillas, fruto) ?? Promise.resolve(),
       /** Para las pruebas: dónde está la maceta `k` en la pantalla (px de la página). */
       punto(k) {
         if (!huerto) return null;

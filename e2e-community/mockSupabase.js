@@ -10,7 +10,7 @@ import { starterRoom } from '../src/features/edificio/demo.js';
 import { PRENDAS, ROPA_TIENDA } from '../src/features/edificio/actor.js';
 import { missionsOf } from '../src/features/edificio/dailyMissions.js';
 import { CASILLAS, LEYENDO, premioDe } from '../src/features/edificio/calendario.js';
-import { BIENVENIDA, PERFECTA, PLANTAS, TOPE_DIA, estrellasDe, monedasDe, muebleDePerfecta } from '../src/features/edificio/huerto.js';
+import { BIENVENIDA, PERFECTA, PLANTAS, TOPE_DIA, estrellasDe, monedasDe, muebleDePerfecta, semillasDeCosecha } from '../src/features/edificio/huerto.js';
 import { CAMBIO, MINIATURAS, PIEZAS_MINIATURA, esEspecialSerie, idMiniatura, montandoDe, plumasDe } from '../src/features/edificio/miniatura.js';
 import { CAJA, CASINO, LATA, valor } from '../src/features/edificio/hotel/veintiuna.js';
 import { RULETA, RULETA_REPETIDO, lunesDe } from '../src/features/edificio/hotel/ruleta.js';
@@ -1103,7 +1103,9 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
     // db.llamadasHuerto apunta lo que se pide
     // 1.212 · La planta perfecta (20270123120000_huerto_perfecta_y_visitas.sql): con tres estrellas, sale si db.huertoSuerte < 0,2
     // (sin él, nunca: las pruebas la ponen a mano), da el doble y se lleva a tu piso con piso_huerto_llevar
-    if (['rpc/piso_huerto', 'rpc/piso_huerto_plantar', 'rpc/piso_huerto_regar', 'rpc/piso_huerto_recoger', 'rpc/piso_huerto_llevar'].includes(table)) {
+    // 1.213 · Cosechar entera y el herbario (20270124120000_huerto_cosecha_herbario.sql); db.sinCosecha, como sin esa migración
+    if (['rpc/piso_huerto', 'rpc/piso_huerto_plantar', 'rpc/piso_huerto_regar', 'rpc/piso_huerto_recoger', 'rpc/piso_huerto_llevar', 'rpc/piso_huerto_cosechar'].includes(table)) {
+      if (table === 'rpc/piso_huerto_cosechar' && db.sinCosecha) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
       if (!db.huerto) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
       const falla = (message) => route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message }) });
       const cu = ((db.piso_cuentas ??= {})[userId] ??= { tickets: 0 });
@@ -1116,12 +1118,18 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
         hu.semillas ??= { ...BIENVENIDA };
         hu.macetas ??= {};
       }
+      hu.herbario ??= {};
+      const anotar = (planta, estrellas, perfecta) => {
+        const antes = hu.herbario[planta];
+        hu.herbario[planta] = { dia: antes?.dia ?? d, veces: (antes?.veces ?? 0) + 1, estrellas: Math.max(antes?.estrellas ?? 0, estrellas), perfecta: Boolean(antes?.perfecta || perfecta) };
+        return !antes;
+      };
       const sol = (db.ganados?.[userId] ?? []).some((g) => g.clave === `leer:${d}`);
       const llevas = hu.dia === d ? (hu.hoy ?? 0) : 0;
       const estado = () =>
         terraza
-          ? { terraza: true, macetas: Object.entries(hu.macetas).map(([k, x]) => ({ maceta: Number(k), planta: x.planta, fase: x.fase, riegos: x.riegos, mimo: x.mimo, perfecta: Boolean(x.perfecta), regada: x.regada === d, recogida: x.recogida === d })), semillas: hu.semillas, ganado: hu.dia === d ? (hu.hoy ?? 0) : 0, tope: TOPE_DIA, sol, efecto: hu.efecto === d, tickets: cu.tickets ?? 0 }
-          : { terraza: false, macetas: [], semillas: {}, ganado: 0, tope: TOPE_DIA, sol, efecto: hu.efecto === d, tickets: cu.tickets ?? 0 };
+          ? { terraza: true, macetas: Object.entries(hu.macetas).map(([k, x]) => ({ maceta: Number(k), planta: x.planta, fase: x.fase, riegos: x.riegos, mimo: x.mimo, perfecta: Boolean(x.perfecta), regada: x.regada === d, recogida: x.recogida === d })), semillas: hu.semillas, ganado: hu.dia === d ? (hu.hoy ?? 0) : 0, tope: TOPE_DIA, sol, efecto: hu.efecto === d, herbario: db.sinCosecha ? undefined : hu.herbario, tickets: cu.tickets ?? 0 }
+          : { terraza: false, macetas: [], semillas: {}, ganado: 0, tope: TOPE_DIA, sol, efecto: hu.efecto === d, herbario: {}, tickets: cu.tickets ?? 0 };
       if (table === 'rpc/piso_huerto') return json(estado());
       if (!terraza) return falla('Tu huerto está en la terracita: primero, esa reforma.');
       const k = body.maceta;
@@ -1164,7 +1172,17 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
           extra = PERFECTA.leer - LEYENDO.dia;
           cu.tickets = (cu.tickets ?? 0) + extra;
         }
-        return json({ ...estado(), llevada: x.planta, mueble, extra, inventario: inventarioDe(userId) });
+        const laminaNueva = db.sinCosecha ? false : anotar(x.planta, estrellasDe(x.mimo, x.riegos), true);
+        return json({ ...estado(), llevada: x.planta, mueble, extra, lamina_nueva: laminaNueva, inventario: inventarioDe(userId) });
+      }
+      if (table === 'rpc/piso_huerto_cosechar') {
+        if (x.fase < fases) return falla('Aún no ha madurado: sigue regándola.');
+        const estrellas = estrellasDe(x.mimo, x.riegos);
+        const vuelven = semillasDeCosecha(estrellas);
+        delete hu.macetas[k];
+        hu.semillas[x.planta] = Math.min(99, (hu.semillas[x.planta] ?? 0) + vuelven);
+        const laminaNueva = anotar(x.planta, estrellas, Boolean(x.perfecta));
+        return json({ ...estado(), cosechada: x.planta, semillas_vuelven: vuelven, estrellas, lamina_nueva: laminaNueva });
       }
       if (x.fase < fases) return falla('Aún no ha dado fruto: sigue regándola.');
       if (x.regada !== d) return falla('Riégala primero: así sigue dando fruto.');
