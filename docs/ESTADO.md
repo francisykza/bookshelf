@@ -6,7 +6,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **Publicada en producción (7-12-2026, «Sí, publícala»; main `cd436d3`): 1.219.0, una economía que reconforte, bloque 3: las otras estanterías y mesitas** (SPEC §219;
+- **Publicada en producción (7-12-2026, «Sí, publícala»; main `2cec62b`; `libotown.es/sw.js` sirve la 1.220.0): 1.220.0, varios paquetes, una
+  caja más grande** (SPEC §220, `docs/qa/caja-grande.md`). Sin migración. Evidencias en `qa-report/v1220-caja-grande/`. Sin verificar en móviles
+  reales. **No queda nada a medias**; lo siguiente, cuando lo pida, las colecciones (C2 de `docs/qa/economia-reconfortante.md`).
+- **Publicada antes (7-12-2026, «Sí, publícala»; main `cd436d3`): 1.219.0, una economía que reconforte, bloque 3: las otras estanterías y mesitas** (SPEC §219;
   Francisco: «Sí, constrúyelas» a los doce dibujos, precios e hitos). Ocho de pago en el almacén, sin rebajas; cuatro de regalo con las obras,
   envueltas junto a la puerta; se cambian en Decorar → Esenciales o al sacarlas de su caja. Migración
   `20270129120000_variantes_lectura.sql` **APLICADA** el 7-12-2026 (al anónimo, 42501 en la tabla y las dos funciones). Evidencias en `qa-report/v1219-lectura/`, **aprobadas**
@@ -706,7 +709,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- **Varios paquetes, una caja más grande** (Francisco, 7-12-2026: «hacer que cuando tengas varios paquetes la caja que te espera
+- ~~**Varios paquetes, una caja más grande**~~ **publicado en la 1.220.0**; lo que sigue es historia (Francisco, 7-12-2026: «hacer que cuando tengas varios paquetes la caja que te espera
   sea más grande y puedas abrirlos mas rapido»). **Propuesta escrita en `docs/qa/caja-grande.md`, aprobada y construida en la 1.220.0** (7-12-2026, «Sí, constrúyela»; la cuenta
   que la escribió iba al 96 % de su uso semanal y pidió dejarlo listo para que siga la otra). Hoy las cajas esperan en fila junto a la puerta y se abren a
   mano de una en una (`CajaMiniatura.jsx`, `caja3d.js`, la cola de `PisoLabPanel.jsx` con `pedidosPorAbrir`, regalos, piezas, premios y
@@ -1136,7 +1139,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 7-12-2026 · 1.220.0, la caja grande (Claude; aprobada; traspaso a la otra cuenta)
+### 7-12-2026 · 1.220.0, la caja grande (Claude; aprobada y publicada; traspaso a la otra cuenta)
 
 - **Para seguir**: la 1.219.0 está publicada y comprobada, y su migración aplicada. La 1.220.0 va en su propio commit
   (sin `.claude/` ni las sondas `_probe-*`, que nunca van en commits).
