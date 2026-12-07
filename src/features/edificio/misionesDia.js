@@ -12,6 +12,19 @@ let piezaPendiente = null;
 // Solo en desarrollo, para las pruebas: lo que avisa cada sitio (aunque no sea de hoy) y cumplir una a mano
 if (import.meta.env?.DEV && typeof window !== 'undefined') window.__misiones = { vistas: [], cumplir: (id) => cumplirMision(id) };
 
+// 1.217 · Tus tres de hoy según el servidor (con «Otro encargo», pueden no ser las de todo el mundo): { dia, ids }
+let diarias = null;
+
+/** El servidor ha dicho cuáles son tus tres de `dia` (service.js, al cargar o contar el armario). */
+export function fijarDiarias(dia, ids) {
+  diarias = { dia, ids: [...ids] };
+}
+
+/** Los ids de tus tres de `dia`: los que dijo el servidor o, si aún no ha dicho nada, `deTodos` (los de todo el mundo). */
+export function idsDeHoy(dia, deTodos) {
+  return diarias?.dia === dia ? diarias.ids : deTodos;
+}
+
 /** Avisa de que acabas de hacer algo que puede ser una misión del día. */
 export function cumplirMision(id) {
   try {

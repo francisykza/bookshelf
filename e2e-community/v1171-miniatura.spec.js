@@ -123,12 +123,13 @@ test.beforeEach(async ({ page }, info) => {
 
 test('con las Plumas de las misiones: la primera con la caja, se coloca, la segunda se monta donde está y la sexta la acaba', async ({ page }, info) => {
   test.setTimeout(240000);
-  const mock = seed({ plumas: 80 });
+  // 1.217: la de leer da 20, así que se empieza con 70
+  const mock = seed({ plumas: 70 });
   const errores = [];
   page.on('pageerror', (e) => errores.push(String(e)));
   await piso(page, mock);
 
-  // 1 · Hoy has leído: la misión de leer da 10 Plumas, llegas a 90 y llega la primera pieza; Libo lo cuenta
+  // 1 · Hoy has leído: la misión de leer da 20 Plumas (desde la 1.217), llegas a 90 y llega la primera pieza; Libo lo cuenta
   await expect(bocadillo(page)).toContainText('Pieza 1 de 6', { timeout: 15000 });
   await expect(bocadillo(page)).toContainText('Tus 90 Plumas ya son una miniatura nueva');
   expect(hechasHoy(mock)).toEqual(['leer']);
@@ -194,9 +195,9 @@ test('con las Plumas de las misiones: la primera con la caja, se coloca, la segu
   await page.waitForTimeout(500);
   await shot(page, info, '5-lo-de-hoy-plumas');
 
-  // 5 · Días después: ya van cinco piezas, te faltan 10 Plumas y la lectura de hoy trae la sexta, la acabada
+  // 5 · Días después: ya van cinco piezas, te faltan 20 Plumas y la lectura de hoy trae la sexta, la acabada
   yo(mock).dias = {};
-  Object.assign(yo(mock), { plumas: 80, piezas: 5 });
+  Object.assign(yo(mock), { plumas: 70, piezas: 5 });
   mock.db.piso_inventario[ANA.id]['libreria-miniatura-dos'] = 0;
   mock.db.piso_inventario[ANA.id]['libreria-miniatura-cinco'] = 1;
   const p = mock.db.pisos.find((x) => x.user_id === ANA.id);

@@ -32,3 +32,16 @@ export const pasoDeMeta = (meta) => (meta ? (ESCALERA.find((p) => p.tipo === met
 
 /** Los montones que se pueden echar de una vez en la hucha (el último, lo que falte). */
 export const MONTONES = [10, 50, 100];
+
+/**
+ * 1.217 · La hucha engorda (Francisco, 7-12-2026, «Sí, 5 % con tope 40»): cada lunes, 1 de cada 20 Libocoins que haya dentro, como
+ * mucho 40 y nunca más de lo que falte para la meta; si no la miras en semanas, las que falten, hasta 4. Las mismas cifras que
+ * `piso_hucha_engordar` (20270127120000_economia_diaria.sql).
+ */
+export const ENGORDE = Object.freeze({ cada: 20, tope: 40, semanas: 4 });
+/** Lo que echa Libo en `semanas` lunes con `hucha` dentro y la meta a `precio`. */
+export function engordeDe(hucha, precio, semanas = 1) {
+  let h = hucha;
+  for (let k = 0; k < Math.min(ENGORDE.semanas, semanas); k += 1) h += Math.max(0, Math.min(ENGORDE.tope, Math.floor(h / ENGORDE.cada), precio - h));
+  return h - hucha;
+}

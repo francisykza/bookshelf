@@ -16,6 +16,7 @@ import { renderThumb } from '../render';
 import { comoEscaparate, esVitrina } from '../vitrinaMiniaturas';
 import { ReaderAvatar } from '../../../components/avatars/ReaderAvatar';
 import { todayKey } from '../dailyMissions';
+import { cumplirMision } from '../misionesDia';
 import { almacenAmigos, almacenComprar, almacenRopaComprar, almacenEmpezar, almacenInvitar, almacenPulso, almacenSalir, almacenSellar, almacenUnirse, loadAlmacen, loadArmario, loadInventario, loadMiPersonaje, miUid, savePersonaje } from '../service';
 import { llegaPedido } from '../pedidosAlmacen';
 import { Caja, CarritoHoja, SellaAlbaran } from './AlmacenCaja';
@@ -519,6 +520,8 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
     if (!e) return;
     const t = tono ?? e.tono;
     setFicha({ i, tono: t });
+    // 1.217 · El encargo del almacén ya no pide comprar: basta con mirar un mueble de cerca
+    cumplirMision('albaran');
     setPapel('ficha');
     setError('');
   }, []);

@@ -8,7 +8,7 @@ import { CATALOG } from '../src/features/edificio/catalog.js';
 import { PREMIUM, SOBRES, isDeHabitacionEspecial, isPremium } from '../src/features/edificio/economy.js';
 import { starterRoom } from '../src/features/edificio/demo.js';
 import { PRENDAS, ROPA_TIENDA } from '../src/features/edificio/actor.js';
-import { missionsOf } from '../src/features/edificio/dailyMissions.js';
+import { missionsOf, otroEncargo, plumasDe as plumasDeMision } from '../src/features/edificio/dailyMissions.js';
 import { CASILLAS, LEYENDO, premioDe } from '../src/features/edificio/calendario.js';
 import { BIENVENIDA, PERFECTA, PLANTAS, TOPE_DIA, TOPE_RAMITOS, estrellasDe, monedasDe, muebleDePerfecta, muebleDeRamito, plantaDelSobre, semillasDeCosecha } from '../src/features/edificio/huerto.js';
 import { CAMBIO, MINIATURAS, PIEZAS_MINIATURA, esEspecialSerie, idMiniatura, montandoDe, plumasDe } from '../src/features/edificio/miniatura.js';
@@ -1231,7 +1231,20 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       if (ob && r >= (REFORMAS_DE_OBRA[ob.n] ?? 0)) return { tipo: 'obra', n: ob.n, precio: ob.precio, acabadas: ob.acabadas };
       return null;
     };
-    const estadoHucha = (c) => ({ hucha: c.hucha ?? 0, tickets: c.tickets ?? 0, meta: metaHucha(c) });
+    // 1.217: y lo que echó Libo este lunes (la prueba lo pone en `engorde`)
+    const estadoHucha = (c) => ({ hucha: c.hucha ?? 0, tickets: c.tickets ?? 0, meta: metaHucha(c), engorde: c.engorde ?? 0 });
+    // 1.217 · El tique del día (piso_hoy, 20270127120000_economia_diaria.sql): solo si la prueba lo pide con `db.tique`
+    // ({ [usuario]: { leer: 10, … } }); las Plumas de los encargos, de db.diarias; la hucha y su meta, de piso_cuentas
+    if (table === 'rpc/piso_hoy') {
+      if (!db.tique) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
+      const dia = req.postDataJSON()?.dia;
+      const c = db.piso_cuentas?.[userId] ?? {};
+      const mia = db.diarias?.[userId];
+      const ids = mia?.otro?.[dia] ? missionsOf(dia).map((m) => (m.id === mia.otro[dia].quita ? mia.otro[dia].pone : m.id)) : missionsOf(dia).map((m) => m.id);
+      const hechas = (mia?.dias?.[dia] ?? []).filter((m) => ids.includes(m));
+      const lineas = { calendario: 0, leer: 0, libros: 0, encargos: 0, semana: 0, cafe: 0, huerto: 0, hucha: 0, ...(db.tique[userId] ?? {}) };
+      return json({ dia, lineas, plumas: hechas.reduce((n, m) => n + plumasDeMision(m), 0), encargos: hechas.length, tickets: c.tickets ?? 0, hucha: c.hucha ?? 0, meta: metaHucha(c) });
+    }
     // 1.212 · Lo que ve quien te visita (piso_visita_casa): lo llena que está tu hucha y tus plantas; los mismos permisos que
     // piso_visita. Sin la migración (db.sinVisitaCasa), como un servidor sin ella
     if (table === 'rpc/piso_visita_casa') {
@@ -1330,7 +1343,7 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       suyo.layout = { ...suyo.layout, items, salas: { ...(suyo.layout.salas ?? {}), [reforma.sala]: [] } };
       return json(conHucha({ reformas: reforma.n, sala: reforma.sala, layout: suyo.layout, quitados: antes.length - items.length, inventario: inventarioDe(userId) }));
     }
-    if (['rpc/piso_mi_armario', 'rpc/piso_mision_diaria', 'rpc/piso_miniatura_elegir', 'rpc/piso_plumas_cambiar'].includes(table)) {
+    if (['rpc/piso_mi_armario', 'rpc/piso_mision_diaria', 'rpc/piso_miniatura_elegir', 'rpc/piso_plumas_cambiar', 'rpc/piso_diaria_otra'].includes(table)) {
       if (!db.diarias) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function in the schema cache' }) });
       const body = req.postDataJSON();
       const mine = (db.diarias[userId] ??= { prendas: [], dias: {} });
@@ -1341,11 +1354,14 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       if (!mine.series || Object.values(mine.series).reduce((n, v) => n + v, 0) !== mine.piezas) mine.series = seriesDeCola(mine.piezas);
       mine.elegida ??= null;
       mine.cambiadas ??= 0;
+      // 1.217 · Tus tres de cada día, con el encargo que hayas cambiado (piso_mis_diarias)
+      mine.otro ??= {};
+      const misDiarias = (dia) => missionsOf(dia).map((m) => (mine.otro[dia] && m.id === mine.otro[dia].quita ? mine.otro[dia].pone : m.id));
       const fail = (message) => route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message }) });
       // 1.171: también tus Plumas y tus piezas de la librería en miniatura (20270105120000_miniatura_libreria.sql)
       const armario = (dia, nueva = null, tickets = 0, pieza = null) => {
         const montando = montandoDe(mine.series, mine.elegida);
-        return { prendas: [...mine.prendas], hechas: [...(mine.dias[dia] ?? [])], nueva, tickets, plumas: mine.plumas, piezas: mine.piezas, series: { ...mine.series }, montando, precio: montando ? plumasDe(montando) : null, cambiadas: mine.cambiadas, pieza, ...(pieza ? { inventario: inventarioDe(userId) } : {}) };
+        return { prendas: [...mine.prendas], hechas: [...(mine.dias[dia] ?? [])], nueva, tickets, plumas: mine.plumas, piezas: mine.piezas, series: { ...mine.series }, montando, precio: montando ? plumasDe(montando) : null, cambiadas: mine.cambiadas, ...(db.sinEconomiaDiaria ? {} : { diarias: misDiarias(dia), otra: !mine.otro[dia] }), pieza, ...(pieza ? { inventario: inventarioDe(userId) } : {}) };
       };
       // Las piezas que den tus Plumas, de la que montas (como piso_miniatura_avanzar): la última, o null
       const avanzar = () => {
@@ -1392,7 +1408,20 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
         const pieza = avanzar();
         return json({ ...armario(body.dia, null, 0, pieza), inventario: inventarioDe(userId) });
       }
-      const hoy = missionsOf(body.dia).map((m) => m.id);
+      // 1.217 · Pedir otro encargo (piso_diaria_otra): uno de los que rotan, sin hacer, una vez al día. Con `db.sinEconomiaDiaria`,
+      // un servidor de antes (sin «diarias» ni «otra» en el armario)
+      if (table === 'rpc/piso_diaria_otra') {
+        if (db.sinEconomiaDiaria) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
+        const ids = misDiarias(body.dia);
+        if (body.mision === 'leer') return fail('El de leer no se cambia.');
+        if (!ids.includes(body.mision)) return fail('Esa no es una misión de ese día.');
+        if (mine.otro[body.dia]) return fail('Hoy ya has cambiado un encargo.');
+        if ((mine.dias[body.dia] ?? []).includes(body.mision)) return fail('Ese encargo ya está hecho.');
+        const pone = otroEncargo(ids, body.mision);
+        mine.otro[body.dia] = { quita: body.mision, pone };
+        return json({ ...armario(body.dia), cambiada: body.mision, nueva: pone });
+      }
+      const hoy = misDiarias(body.dia);
       if (!hoy.includes(body.mision)) return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message: 'Esa no es una misión de ese día.' }) });
       const hechas = (mine.dias[body.dia] ??= []);
       let nueva = null;
@@ -1402,7 +1431,8 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       if (!hechas.includes(body.mision)) {
         hechas.push(body.mision);
         // 10 Plumas por misión; a las 90, la pieza siguiente (tu copia y la del piso, colocada o aparcada, pasan a la fase nueva)
-        mine.plumas += 10;
+        // 1.217: la de leer, 20
+        mine.plumas += plumasDeMision(body.mision);
         // 1.195: de la que montas (la elegida o, sin elegir, la primera sin acabar en el orden de siempre)
         pieza = avanzar();
         if (hoy.every((m) => hechas.includes(m))) {

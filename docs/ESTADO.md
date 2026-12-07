@@ -6,6 +6,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **Hecha y sin commit: 1.217.0, una economía que reconforte, bloque 1: lo diario** (SPEC §217; Francisco, 7-12-2026: «Lo diario
+  primero» y sus tres cifras): leer da 20 Plumas; «Otro» encargo una vez al día; el albarán se cumple mirando un mueble; las
+  misiones de la semana en la hoja de don Celestino; el tique del día en «Lo de hoy»; y la hucha engorda (1 de cada 20 cada lunes,
+  hasta 40; séptima excepción). Migración `20270127120000_economia_diaria.sql` **aplicada** el 7-12-2026 (15.682 B, SHA-256 `f30c503c…c6f1a6a3` comprobado en
+  el editor; él pulsó «Run», «Success»; el anónimo, 42501). Evidencias en
+  `qa-report/v1217-economia-diaria/`, **aprobadas** (7-12-2026, «Sí, me gusta»). Sin verificar en móviles reales.
 - **Publicada en producción: 1.216.0, la botica del palacio, la quinta especial** (SPEC §216; Francisco, 6-12-2026: «una miniatura
   inspirada en lo más iconico de el anime de los diarios de la boticaria»; al verla en dibujo, «Sí, pártela»; publicada el 6-12-2026,
   main avanzó de eebe2c6 a dd60877, libotown.es sirve la 1.216.0): en su vitrina de
@@ -1112,6 +1118,38 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-07 · 1.217.0, una economía que reconforte, bloque 1: lo diario (Claude; sin commit)
+
+- Encargo: tras la propuesta (`docs/qa/economia-reconfortante.md`), Francisco eligió empezar por lo diario y aprobó «Sí, 20
+  Plumas», «Sí, 5 % con tope 40» y «Sí, con las paredes» (los regalos a mitad de camino de la hucha van con el bloque de las
+  paredes). Decisiones anotadas en `CLAUDE.md` («Una economía que reconforte»).
+- Hecho (SPEC §217): migración `20270127120000_economia_diaria.sql` (tus tres del día con el cambio, `piso_diaria_otra`, leer a 20,
+  `piso_hucha_engordar`, `piso_hoy`); en la app, `misionesDeHoy` en todas partes, «Otro» e «Ir» en la hoja de don Celestino,
+  `EncargoSemana.jsx`, el albarán al abrir la ficha de un mueble del almacén, `TiqueDelDia.jsx` en «Lo de hoy», la línea del
+  engorde en la hucha y, de paso, los carteles de la escena ya no tapan la «×» de «Lo de hoy» (pasaba desde antes).
+- Pruebas: `economia-diaria.rls.test.js` (11, PGlite) y al día las de miniatura, cola, elegir y hucha; Vitest de Libo y don
+  Celestino al día (el aviso con +20 y, de paso, `loDeHoy.test.js`, que fallaba desde la 1.216 por contar 48 piezas en vez de 60);
+  e2e nueva `v1217-economia-diaria.spec.js` a 360 y 390 (4 en verde); al día `v1179`, `v170` y `v1171` (+20 Plumas; en `v170`,
+  además, «ningún ticket» se comprueba en el saldo, porque desde la 1.208 la hucha abre la cuenta con 0) y en verde `v1158`, `v1195`
+  y `v1208` (13 a 390; la de don Celestino falló una vez por tiempo y pasó al repetirla). Build y lint en verde (los errores de
+  `src/vendor/pixelfx` son de antes).
+- **Aprobada** por Francisco (7-12-2026, «Sí, me gusta»). **Migración aplicada** el mismo día («Sí, hazlo tú»): Claude la pegó en
+  el SQL Editor del proyecto `bookshelf` (gzip + base64 descomprimido en la página y `setValue` de Monaco; 15.682 B y SHA-256
+  `f30c503ce5624c1af2c12415b20c090e014a69559d42aa553910436fc6f1a6a3`, iguales al archivo) y Francisco pulsó «Run» («Success. No
+  rows returned»). Con la clave pública (la `sb_publishable_` del build de producción) dan 42501 al anónimo `piso_hoy`,
+  `piso_diaria_otra`, `piso_mis_diarias`, `piso_plumas_de`, `piso_hucha_engordar`, `piso_mi_armario`, `piso_mision_diaria`,
+  `piso_hucha` y la tabla `piso_diarias_otro`. Ojo: producción sigue en la 1.216 hasta publicar; esa versión ya recibe 20 Plumas
+  por leer del servidor (su texto dice +10) y no usa lo demás. Queda: commit y publicar cuando lo pida. Sin commit: todo en disco.
+
+### 2026-12-07 · Propuesta: una economía que reconforte (Claude; sin commit, sin código)
+
+- Encargo de Francisco: reestructurar la economía para que lo del día a día reconforte y no frustre; más tipos de pared y
+  colecciones de muebles; variantes caras o por hitos de reforma de la estantería y de la mesita del libro.
+- Hecho: solo la propuesta, `docs/qa/economia-reconfortante.md` (lo que entra y sale hoy, cuánto se tarda en cada obra, dónde
+  frustra, y tres ritmos: A lo diario, B metas cerca, C paredes, colecciones y variantes). Nada de código ni migraciones.
+- Esperando sus decisiones (§5 de ese documento): Plumas del encargo de leer, hitos y «la hucha engorda», revestimientos de
+  pared, qué colecciones, variantes con precios e hitos, y por qué bloque empezar. Sin commit: el documento se queda en disco.
 
 ### 2026-12-06 · 1.216.0, la botica del palacio (Claude; commit dd60877, publicada)
 

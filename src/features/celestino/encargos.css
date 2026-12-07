@@ -1015,3 +1015,174 @@
   font-size: 13px;
   line-height: 1.35;
 }
+
+/* ── 1.217 · Una economía que reconforte, bloque 1: «Otro» encargo y los de la semana (tokens de src/theme/tokens.css) ── */
+.cel-encargo__texto small b {
+  color: var(--tono-oro);
+  font-family: var(--font-ui-display);
+  font-weight: normal;
+}
+
+.cel-encargo__botones {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+}
+
+.cel-encargo__otro {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: var(--tono-oro-claro);
+  box-shadow: inset 0 -3px 0 var(--hud-pergamino-hondo);
+  color: var(--ink-primary);
+  font: var(--text-min) / 1 var(--font-ui-display);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.cel-encargo__otro:active {
+  box-shadow: inset 0 -1px 0 var(--hud-pergamino-hondo);
+  transform: translateY(2px);
+}
+
+.cel-encargo__otro:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.cel-encargo__otro:focus-visible,
+.cel-semana__cobrar:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.cel-encargos__aviso {
+  margin: 0 0 8px;
+  color: var(--accent-terracotta);
+  font-size: var(--text-min);
+}
+
+.cel-semana {
+  margin-top: 10px;
+  padding: 8px 10px 6px;
+  background: var(--bg-paper);
+  box-shadow: inset 0 -3px 0 var(--hud-pergamino-hondo);
+  clip-path: var(--cel-esquinas-p);
+}
+
+.cel-semana__titulo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 4px;
+  color: var(--ink-primary);
+  font: 14px/1.2 var(--font-ui-display);
+  font-weight: normal;
+  letter-spacing: 0.5px;
+}
+
+.cel-semana__titulo small {
+  color: var(--ink-secondary);
+  font: var(--text-min) / 1.2 var(--font-ui-body);
+}
+
+.cel-semana__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cel-semana__fila {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 3px 0;
+  border-top: 2px dashed var(--hud-pergamino-hondo);
+}
+
+.cel-semana__fila:first-child {
+  border-top: 0;
+}
+
+.cel-semana__texto {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cel-semana__texto b {
+  color: var(--ink-primary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.cel-semana__avance {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.cel-semana__avance small {
+  flex: none;
+  color: var(--ink-secondary);
+  font: var(--text-min) / 1 var(--font-ui-display);
+}
+
+.cel-semana__barra {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  background: var(--hud-pergamino-hondo);
+}
+
+.cel-semana__barra::after {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--p, 0%);
+  background: var(--accent-forest);
+  content: '';
+}
+
+.cel-semana__fila[data-cobrada] .cel-semana__texto b {
+  color: var(--ink-secondary);
+}
+
+.cel-semana__ok {
+  flex: none;
+  color: var(--accent-forest);
+  font: var(--text-min) / 1 var(--font-ui-display);
+  text-transform: uppercase;
+}
+
+.cel-semana__cobrar {
+  flex: none;
+  min-width: 52px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: var(--accent-forest);
+  box-shadow: inset 0 -4px 0 var(--accent-forest-hover);
+  color: var(--ink-on-accent);
+  font: var(--text-button) / 1 var(--font-ui-display);
+  cursor: pointer;
+}
+
+.cel-semana__cobrar:active {
+  box-shadow: inset 0 -1px 0 var(--accent-forest-hover);
+  transform: translateY(2px);
+}
+
+.cel-semana__msg {
+  margin: 4px 0 0;
+  color: var(--ink-secondary);
+  font-size: var(--text-min);
+}

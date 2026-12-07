@@ -11,7 +11,7 @@ import { FIRMAS, catalogItem } from './catalog';
 import { rarezaOf } from './economy';
 import { normalizeInventory } from './inventory';
 import { CAMBIO, esMiniatura, miniaturaActual, miniaturaAlDia, miniaturasDe, MINIATURAS, montandoDe, PIEZAS_MINIATURA, PIEZAS_TOTALES, plumasDe, recordarMiniatura } from './miniatura';
-import { cumplirMision } from './misionesDia';
+import { cumplirMision, fijarDiarias } from './misionesDia';
 import { publicarSaldo } from './saldo';
 import { empaquetar, leerPiso } from './retirados';
 import { recordarUnicas } from './galeriaMuseo';
@@ -312,6 +312,10 @@ const normalizeArmario = (d) => ({
   // 1.214 · Con los tres encargos, el sobre de don Celestino trae una semilla de esta planta para tu huerto
   sobre: PLANTAS[d?.sobre] ? d.sobre : null,
   inventario: d?.inventario ? inventario(d.inventario) : null,
+  // 1.217 · Tus tres de hoy, con el encargo que cambiaste (null con un servidor de antes: los de todo el mundo) y si aún puedes
+  // pedir otro hoy
+  diarias: Array.isArray(d?.diarias) && d.diarias.length === 3 && d.diarias.every((id) => typeof id === 'string') ? d.diarias : null,
+  otra: d?.otra === true,
   ...miniaturasDelArmario(d),
 });
 
@@ -367,7 +371,49 @@ export async function loadArmario(dia) {
   const { data, error } = await sb.rpc('piso_mi_armario', { dia });
   if (error && (error.code === 'PGRST202' || error.code === '42883')) return null;
   fail(error);
-  return normalizeArmario(data);
+  return conDiarias(dia, normalizeArmario(data));
+}
+
+/** 1.217 · Lo que se sabe de tus tres de hoy se apunta para quien cuenta los encargos (misionesDia.js). */
+function conDiarias(dia, armario) {
+  if (armario?.diarias) fijarDiarias(dia, armario.diarias);
+  return armario;
+}
+
+/**
+ * 1.217 · «Otro encargo» (piso_diaria_otra): cambia uno de los que rotan, sin hacer, por otro; una vez al día. Devuelve el armario
+ * con tus tres nuevas, `cambiada` y `nueva`.
+ */
+export async function pedirOtroEncargo(mision, dia) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_diaria_otra', { mision, dia });
+  if (error && (error.code === 'PGRST202' || error.code === '42883')) throw new Error('Don Celestino aún no puede cambiar encargos.');
+  fail(error);
+  return { ...conDiarias(dia, normalizeArmario(data)), cambiada: data?.cambiada ?? null, nuevaMision: data?.nueva ?? null };
+}
+
+const LINEAS_HOY = ['calendario', 'leer', 'libros', 'encargos', 'semana', 'cafe', 'huerto', 'hucha'];
+/**
+ * 1.217 · El tique del día (piso_hoy): { lineas: { calendario, leer, libros, encargos, semana, cafe, huerto, hucha }, plumas,
+ * encargos, tickets, hucha, meta }, lo ganado hoy en cada sitio. Sin la migración o sin red, null (Libo no lo enseña).
+ */
+export async function cargarHoy(dia) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_hoy', { dia });
+  if (error && (error.code === 'PGRST202' || error.code === '42883')) return null;
+  fail(error);
+  if (!data || typeof data.lineas !== 'object') return null;
+  const lineas = Object.fromEntries(LINEAS_HOY.map((k) => [k, Number.isInteger(data.lineas[k]) && data.lineas[k] > 0 ? data.lineas[k] : 0]));
+  const meta = data.meta && ['obra', 'reforma'].includes(data.meta.tipo) ? { tipo: data.meta.tipo, n: data.meta.n, precio: data.meta.precio } : null;
+  if (Number.isInteger(data.tickets)) publicarSaldo(data.tickets);
+  return {
+    lineas,
+    plumas: Number.isInteger(data.plumas) ? data.plumas : 0,
+    encargos: Number.isInteger(data.encargos) ? data.encargos : 0,
+    hucha: Number.isInteger(data.hucha) ? data.hucha : 0,
+    tickets: Number.isInteger(data.tickets) ? data.tickets : 0,
+    meta,
+  };
 }
 
 /** Cuenta una misión del día. Si con ella están las tres, `nueva` trae la prenda ganada (o `tickets`, sin ropa por ganar). */
@@ -375,7 +421,7 @@ export async function contarDiaria(mision, dia) {
   const sb = await client();
   const { data, error } = await sb.rpc('piso_mision_diaria', { mision, dia });
   fail(error);
-  return normalizeArmario(data);
+  return conDiarias(dia, normalizeArmario(data));
 }
 
 /**
@@ -423,7 +469,8 @@ function huchaDe(data) {
   if (!data) return null;
   publicarSaldo(data.tickets);
   const meta = data.meta && ['obra', 'reforma'].includes(data.meta.tipo) ? { tipo: data.meta.tipo, n: data.meta.n, precio: data.meta.precio, acabadas: data.meta.acabadas } : null;
-  return { hucha: Number.isInteger(data.hucha) ? data.hucha : 0, tickets: Number.isInteger(data.tickets) ? data.tickets : 0, meta, echados: data.echados ?? 0 };
+  // 1.217 · `engorde`: lo que Libo echó este lunes (la hucha engorda); 0 si nada
+  return { hucha: Number.isInteger(data.hucha) ? data.hucha : 0, tickets: Number.isInteger(data.tickets) ? data.tickets : 0, meta, echados: data.echados ?? 0, engorde: Number.isInteger(data.engorde) && data.engorde > 0 ? data.engorde : 0 };
 }
 
 /** Lo que hay en tu hucha, tu saldo y la siguiente obra o reforma ({ hucha, tickets, meta }); sin la migración, null. */

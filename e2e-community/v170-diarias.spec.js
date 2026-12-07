@@ -100,7 +100,7 @@ test('misiones del día: la hoja, las tres hechas y la prenda en el armario', as
   const today = missionsOf(todayKey());
   expect(today[0].id).toBe('leer');
 
-  // La hoja de hoy: la lectura de hoy ya cuenta (10 Plumas); las otras dos, con dónde se hacen, y la prenda que llega
+  // La hoja de hoy: la lectura de hoy ya cuenta (20 Plumas desde la 1.217); las otras dos, con dónde se hacen, y la prenda que llega
   const hoy = mine.getByRole('button', { name: /^Hoy en tu piso \(1 de 3\)/ });
   await expect(hoy).toBeVisible({ timeout: 15000 });
   await hoy.click();
@@ -108,7 +108,7 @@ test('misiones del día: la hoja, las tres hechas y la prenda en el armario', as
   for (const m of today) await expect(card.getByText(m.texto)).toBeVisible();
   for (const m of today.slice(1)) await expect(card.getByText(m.donde)).toBeVisible();
   await expect(card.locator('li.is-done')).toHaveCount(1);
-  await expect(card.getByText('10 de 90 Plumas · +10 por misión')).toBeVisible();
+  await expect(card.getByText('20 de 90 Plumas · leer +20, otras +10')).toBeVisible();
   await expect(card.getByText('Bufanda')).toBeVisible();
   await page.waitForTimeout(600);
   await shot(page, info, 'v1171-hoja-plumas');
@@ -129,16 +129,16 @@ test('misiones del día: la hoja, las tres hechas y la prenda en el armario', as
   await expect.poll(() => vistas(page), { timeout: 10000 }).toContain('armario');
   await lasQueFaltan(page, mine, mock, today);
   await expect(mine.getByRole('button', { name: /^Hoy en tu piso \(3 de 3\)/ })).toBeAttached({ timeout: 8000 });
-  expect(mock.db.diarias[ANA.id].plumas).toBe(30);
+  expect(mock.db.diarias[ANA.id].plumas).toBe(40);
   // La hoja se abre sola con la prenda ganada
   await expect(card.getByText('Nueva: Bufanda')).toBeVisible();
   expect(mock.db.diarias[ANA.id].prendas).toEqual(['complemento:bufanda']);
-  // Ningún ticket por las misiones del día
-  expect(mock.db.piso_cuentas).toBeUndefined();
+  // Ningún ticket por las misiones del día (la hucha, desde la 1.208, abre su cuenta con 0: lo que cuenta es que no hay tickets)
+  expect(mock.db.piso_cuentas?.[ANA.id]?.tickets ?? 0).toBe(0);
   await expect(card.locator('li.is-done')).toHaveCount(3);
   await decorating(mine, false);
   if (!(await card.isVisible())) await mine.getByRole('button', { name: /^Hoy en tu piso/ }).click();
-  await expect(card.getByText('30 de 90 Plumas · +10 por misión')).toBeVisible();
+  await expect(card.getByText('40 de 90 Plumas · leer +20, otras +10')).toBeVisible();
   await shot(page, info, 'v170-hecho');
   await mine.getByRole('button', { name: /^Hoy en tu piso/ }).click();
 

@@ -22,7 +22,8 @@ async function siguiente(u, piezas) {
   await db.query('delete from piso_diarias where user_id = $1', [u]);
   await db.query("update piso_cuentas set plumas = $2, miniatura = $3::integer, series = jsonb_build_object('libreria', greatest(0, least(6, $3::integer)), 'victoriana', greatest(0, least(6, $3::integer - 6)), 'barco', greatest(0, least(6, $3::integer - 12)), 'dragon', greatest(0, least(6, $3::integer - 18)), 'bar', greatest(0, least(6, $3::integer - 24))), elegida = null where user_id = $1", [u, PLUMAS_PIEZA - PLUMAS_MISION, piezas]);
   const d = await dia(0);
-  return contar(u, missionsOf(d)[0].id, d);
+  // 1.217: uno de los que rotan (10 Plumas); el de leer da 20
+  return contar(u, missionsOf(d)[1].id, d);
 }
 const darFase = (u, id) => db.query('insert into piso_inventario (user_id, mueble, copias) values ($1, $2, 1) on conflict (user_id, mueble) do update set copias = 1', [u, id]);
 

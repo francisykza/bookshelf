@@ -4,14 +4,15 @@
 // (`piso_mi_armario`), sin cifras nuevas ni migración. Sin la migración de las misiones, lo dice y no inventa nada.
 // 1.195 · Encima de tus Plumas, la miniatura que montas con «Cambiar», que abre «¿Qué miniatura montas?» (SelectorMiniaturas.jsx):
 // elegirla, verla en tu piso y cambiar Libocoins por Plumas.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PanelShell } from '../../components/panels/PanelShell';
 import { playUiSound } from '../../audio/uiSounds';
 import { PixelControl } from '../../ui/PixelIcon';
 import { PRENDAS, prendaNombre } from '../edificio/actor';
-import { DIARIA_TICKETS, PLUMAS_PIEZA, missionsOf, todayKey } from '../edificio/dailyMissions';
+import { DIARIA_TICKETS, PLUMAS_LEER, PLUMAS_MISION, PLUMAS_PIEZA, misionesDeHoy, plumasDe, todayKey } from '../edificio/dailyMissions';
 import { oirMisiones, publicarMision } from '../edificio/misionesDia';
-import { cambiarPlumas, elegirMiniatura, loadArmario } from '../edificio/service';
+import { cambiarPlumas, elegirMiniatura, loadArmario, pedirOtroEncargo } from '../edificio/service';
+import { EncargoSemana } from './EncargoSemana';
 import { useSaldoLibo } from '../libo/useSaldoLibo';
 import { Pips, SelectorMiniaturas } from './SelectorMiniaturas';
 import { dibujoMiniatura, nombreMiniatura } from './miniaturasHoja';
@@ -39,13 +40,14 @@ function Plumillas({ plumas, de = PLUMAS_PIEZA }) {
  * `cambiar`, lo mismo para elegir miniatura y cambiar Libocoins por Plumas; `onVer(serie)`, «Ver en tu piso» (sin ella, no sale);
  * `vista`: con qué hoja se abre ('encargos' o 'elegir', al volver de verla en tu piso).
  */
-export function EncargosCelestino({ onClose, onIr, cargar = loadArmario, elegir = elegirMiniatura, cambiar = cambiarPlumas, onVer = null, vista: vistaInicial = 'encargos', ahora = null }) {
+export function EncargosCelestino({ onClose, onIr, cargar = loadArmario, elegir = elegirMiniatura, cambiar = cambiarPlumas, otro = pedirOtroEncargo, onVer = null, vista: vistaInicial = 'encargos', ahora = null }) {
   // La hora de abrir la hoja (una vez: su pose y lo que dice no cambian solas mientras la miras)
   const [abierta] = useState(() => ahora ?? new Date());
   const dia = todayKey(abierta);
-  const misiones = useMemo(() => missionsOf(dia), [dia]);
   // undefined mientras llega; null sin la migración o sin red
   const [armario, setArmario] = useState(undefined);
+  // 1.217 · Tus tres de hoy, con el encargo que hayas cambiado
+  const misiones = misionesDeHoy(dia, armario);
   const [recien, setRecien] = useState(() => !reducido());
   const [vista, setVista] = useState(vistaInicial);
   // Lo que se está pidiendo (la serie que eliges o 'cambio') y lo que ha dicho el servidor si no ha salido
@@ -164,22 +166,38 @@ export function EncargosCelestino({ onClose, onIr, cargar = loadArmario, elegir 
                     </span>
                     <span className="cel-encargo__texto">
                       <strong>{m.texto}</strong>
-                      <small>{m.donde}</small>
+                      <small>
+                        {m.donde} · <b>+{plumasDe(m.id)}</b>
+                      </small>
                     </span>
                     {hecha ? (
                       <span className="cel-encargo__sello">Hecho</span>
                     ) : (
-                      <button type="button" className="cel-encargo__ir" onClick={() => ir(m)} aria-label={`Ir: ${m.texto.toLowerCase()}`}>
-                        Ir
-                      </button>
+                      <span className="cel-encargo__botones">
+                        {/* 1.217 · «Otro encargo»: uno de los que rotan, una vez al día (piso_diaria_otra) */}
+                        {armario.otra && m.id !== 'leer' && (
+                          <button type="button" className="cel-encargo__otro" disabled={Boolean(ocupado)} onClick={() => pedir('otro', () => otro(m.id, dia))} aria-label={`Pedir otro encargo en lugar de «${m.texto.toLowerCase()}»`}>
+                            {ocupado === 'otro' ? '…' : 'Otro'}
+                          </button>
+                        )}
+                        <button type="button" className="cel-encargo__ir" onClick={() => ir(m)} aria-label={`Ir: ${m.texto.toLowerCase()}`}>
+                          Ir
+                        </button>
+                      </span>
                     )}
                   </li>
                 );
               })}
             </ol>
             <p className="cel-encargos__premio">
-              Cada encargo, <strong>+10 Plumas</strong>. {hechas === total ? 'El premio de los tres de hoy ya es tuyo.' : `Con los tres, ${premio}.`}
+              Leer, <strong>+{PLUMAS_LEER} Plumas</strong>; los otros, <strong>+{PLUMAS_MISION}</strong>. {hechas === total ? 'El premio de los tres de hoy ya es tuyo.' : `Con los tres, ${premio}.`}
+              {armario.otra && hechas < total ? ' Si uno no te viene bien, pídeme otro (uno al día).' : ''}
             </p>
+            {aviso && vista === 'encargos' ? (
+              <p className="cel-encargos__aviso" role="alert">
+                {aviso}
+              </p>
+            ) : null}
             {armario.elegir && armario.montando && (
               <div className="cel-montas">
                 <img src={dibujoMiniatura(armario.montando, armario.series?.[armario.montando] ?? 0)} alt="" width={48} height={48} />
@@ -215,6 +233,8 @@ export function EncargosCelestino({ onClose, onIr, cargar = loadArmario, elegir 
                 </button>
               )}
             </footer>
+            {/* 1.217 · Las misiones de la semana, a la vista (antes solo en el ordenador) */}
+            <EncargoSemana />
           </>
         )}
       </div>

@@ -5,7 +5,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { as, createDatabase, createUsers, rejects } from '../../social/__tests__/supabaseHarness';
 import { CATALOG, isEspecial } from '../catalog';
-import { PLUMAS_MISION, PLUMAS_PIEZA, missionsOf } from '../dailyMissions';
+import { PLUMAS_LEER, PLUMAS_MISION, PLUMAS_PIEZA, missionsOf } from '../dailyMissions';
 import { starterRoom } from '../demo';
 import { idMiniatura, faseDe, miniaturaAlDia } from '../miniatura';
 
@@ -74,32 +74,37 @@ describe('las Plumas', () => {
     expect(await copias(A)).toEqual({});
   });
 
-  it('cada misión del día da 10, una vez; las tres siguen dando la prenda', async () => {
+  // 1.217: la de leer da 20 (Francisco, 7-12-2026); las otras, 10
+  it('cada misión del día da 10 (la de leer, 20), una vez; las tres siguen dando la prenda', async () => {
     const { d, ids } = await misiones(0);
     expect(ids[0]).toBe('leer');
     let r = await contar(A, ids[0], d);
-    expect(r).toMatchObject({ plumas: PLUMAS_MISION, piezas: 0, pieza: null });
+    expect(r).toMatchObject({ plumas: PLUMAS_LEER, piezas: 0, pieza: null });
     expect(r.inventario).toBeUndefined();
     r = await contar(A, ids[0], d);
-    expect(r.plumas).toBe(PLUMAS_MISION);
+    expect(r.plumas).toBe(PLUMAS_LEER);
     await contar(A, ids[1], d);
     r = await contar(A, ids[2], d);
-    expect(r).toMatchObject({ plumas: 3 * PLUMAS_MISION, pieza: null });
+    expect(r).toMatchObject({ plumas: PLUMAS_LEER + 2 * PLUMAS_MISION, pieza: null });
     expect(r.nueva).toBeTruthy();
   });
 
   it('a las 90 llega la primera pieza sola (fase 1), con el inventario nuevo', async () => {
-    // Ayer y mañana (lo que el servidor admite): seis misiones más, y en la novena la pieza
+    // Ayer y mañana (lo que el servidor admite): seis misiones más; al pasar de 90 llega la pieza y sobra lo demás
     let r;
     for (const k of [-1, 1]) {
       const { d, ids } = await misiones(k);
-      for (const m of ids) r = await contar(A, m, d);
+      for (const m of ids) {
+        const x = await contar(A, m, d);
+        if (x.pieza) r = x;
+      }
     }
     expect(PLUMAS_PIEZA).toBe(9 * PLUMAS_MISION);
-    expect(r).toMatchObject({ plumas: 0, piezas: 1, pieza: 'libreria-miniatura-uno' });
+    const sobran = 3 * PLUMAS_LEER + 6 * PLUMAS_MISION - PLUMAS_PIEZA;
+    expect(r).toMatchObject({ piezas: 1, pieza: 'libreria-miniatura-uno' });
     expect(r.inventario.copias['libreria-miniatura-uno']).toBe(1);
     expect(await copias(A)).toEqual({ 'libreria-miniatura-uno': 1 });
-    expect(await cuenta(A)).toEqual({ plumas: 0, miniatura: 1 });
+    expect(await cuenta(A)).toEqual({ plumas: sobran, miniatura: 1 });
   });
 
   it('colocada, pasa a la fase siguiente en el piso con la pieza nueva', async () => {
@@ -137,7 +142,7 @@ describe('las Plumas', () => {
     const sin = { ...layout, items: layout.items.filter((i) => i.uid !== 99), ocultos: [{ uid: 99, id: 'libreria-miniatura-cinco', x: 0, y: 0, rot: 2, tono: 1 }] };
     await db.query('update pisos set layout = $1::jsonb where user_id = $2', [JSON.stringify(sin), A]);
     const { d, ids } = await misiones(0);
-    const r = await contar(A, ids[0], d);
+    const r = await contar(A, ids[2], d);
     expect(r).toMatchObject({ plumas: 0, piezas: 6, pieza: 'libreria-miniatura' });
     expect((await piso(A)).ocultos).toEqual([{ uid: 99, id: 'libreria-miniatura', x: 0, y: 0, rot: 2, tono: 1 }]);
     expect(await copias(A)).toEqual({ 'libreria-miniatura': 1 });
@@ -174,7 +179,7 @@ describe('es especial y es tuya', () => {
     const { d, ids } = await misiones(0);
     expect(await rejects(contar(H, ids[0], d))).toMatch(/Activa la comunidad/);
     await contar(B, ids[0], d);
-    expect((await cuenta(B)).plumas).toBe(PLUMAS_MISION);
+    expect((await cuenta(B)).plumas).toBe(PLUMAS_LEER);
     await db.query('set role anon');
     try {
       expect(await rejects(db.query("select piso_mision_diaria('leer', current_date)"))).toMatch(/permission denied/);

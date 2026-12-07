@@ -1,6 +1,6 @@
 // 1.179 · Lo que dice don Celestino al contar una misión del día (AvisoCelestino.jsx). Reglas puras, sin React.
 import { prendaNombre } from '../edificio/actor';
-import { PLUMAS_MISION, missionsOf } from '../edificio/dailyMissions';
+import { misionesDeHoy, plumasDe } from '../edificio/dailyMissions';
 import { PLANTAS } from '../edificio/huerto';
 
 /** Cuánto se queda a la vista (ms). */
@@ -11,7 +11,7 @@ export const textoDelSobre = (planta) => (PLANTAS[planta] ? ` Y un sobre para tu
 
 /** Lo que dice al contar una misión: la de ahora y, con las tres, el premio del día (y el sobre, si llega). */
 export function textoDelAviso({ mision, dia, armario }) {
-  const misiones = missionsOf(dia);
+  const misiones = misionesDeHoy(dia, armario);
   const m = misiones.find((x) => x.id === mision);
   const hechas = misiones.filter((x) => armario?.hechas?.includes(x.id)).length;
   const sobre = textoDelSobre(armario?.sobre);
@@ -19,7 +19,7 @@ export function textoDelAviso({ mision, dia, armario }) {
   if (armario?.tickets) return { titulo: '¡Los tres encargos de hoy!', texto: `Ya tienes toda la ropa: +${armario.tickets} Libocoins.${sobre}`, hechas, total: misiones.length };
   if (sobre) return { titulo: '¡Los tres encargos de hoy!', texto: sobre.trim(), hechas, total: misiones.length };
   if (!m) return null;
-  return { titulo: hechas >= misiones.length ? '¡Los tres encargos de hoy!' : '¡Encargo hecho!', texto: `${m.texto} · +${PLUMAS_MISION} Plumas`, hechas, total: misiones.length };
+  return { titulo: hechas >= misiones.length ? '¡Los tres encargos de hoy!' : '¡Encargo hecho!', texto: `${m.texto} · +${plumasDe(m.id)} Plumas`, hechas, total: misiones.length };
 }
 
 // Mientras estás en tu piso, donde don Celestino se asoma (CelestinoRincon.jsx), los avisos los da él asomándose y no baja el

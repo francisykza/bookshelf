@@ -197,7 +197,7 @@ test('los encargos de don Celestino: se asoma en tu piso, desde el Menú y desde
   await expect(asomo).toHaveAttribute('data-tipo', 'aviso');
   await expect(asomo).toHaveAttribute('data-pose', 'celebra');
   await expect(bocadillo).toContainText('¡Encargo hecho!');
-  await expect(bocadillo).toContainText(`${hoy[0].texto} · +10 Plumas`);
+  await expect(bocadillo).toContainText(`${hoy[0].texto} · +20 Plumas`);
   await expect(page.getByRole('button', { name: 'Don Celestino: tus encargos de hoy (quedan 2)' })).toBeVisible();
   await expect(aviso(page)).toHaveCount(0);
   expect(await bocadillo.evaluate((a) => getComputedStyle(a).pointerEvents)).toBe('none');
@@ -217,7 +217,7 @@ test('los encargos de don Celestino: se asoma en tu piso, desde el Menú y desde
   await expect(hoja(page).locator('.cel-encargo[data-hecha]')).toHaveCount(1);
   await expect(hoja(page).locator('.cel-encargo[data-hecha]')).toContainText(hoy[0].texto);
   await expect(hoja(page).locator('.cel-encargo[data-hecha] .cel-encargo__sello')).toHaveText('Hecho');
-  await expect(hoja(page).getByText('50 de 90 Plumas')).toBeVisible();
+  await expect(hoja(page).getByText('60 de 90 Plumas')).toBeVisible();
   await imagenesListas(page);
   await shot(page, info, '05-hoja-desde-libo');
 
@@ -242,8 +242,8 @@ test('los encargos de don Celestino: se asoma en tu piso, desde el Menú y desde
   await expect(aviso(page)).toContainText('Prenda nueva en tu armario');
   await expect(hoja(page).getByRole('list', { name: 'Encargos de hoy, 3 de 3 hechos' })).toBeVisible();
   await expect(hoja(page).locator('.cel-encargo[data-hecha]')).toHaveCount(3);
-  await expect(hoja(page).getByText('70 de 90 Plumas')).toBeVisible();
-  expect(mock.db.diarias[ANA.id].plumas).toBe(70);
+  await expect(hoja(page).getByText('80 de 90 Plumas')).toBeVisible();
+  expect(mock.db.diarias[ANA.id].plumas).toBe(80);
   await avisoQuieto(page);
   await imagenesListas(page);
   await expect(hoja(page).locator('.cel-encargos')).toBeInViewport();

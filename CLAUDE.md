@@ -375,6 +375,14 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     6 piezas a **150 Plumas**) y **Libo de aprendiz** (mandil de lino, moliendo hierbas en un mortero; en la mesa, una taza con una
     aguja de plata). Del anime, solo el género y el ambiente: nunca sus personajes, nombres, emblemas, ropa reconocible ni escenas.
     Aprobado el dibujo («Sí, pártela»): **partida en seis piezas en la 1.216.0** (SPEC §216), como la estatua de Libo, con su sitio en la galería.
+    **Una economía que reconforte** (Francisco, 7-12-2026: «Que se sienta reconfortante y no frustrante las recompensas que se
+    puedan conseguir en el día a día», con más paredes, colecciones y variantes de estantería y mesita; propuesta en
+    `docs/qa/economia-reconfortante.md`). Eligió **empezar por lo diario** y aprobó, el mismo día: **el encargo de leer da 20
+    Plumas** (los otros dos siguen con 10; sustituye a «cada misión da 10 Plumas» solo para ese); **«la hucha engorda»**: cada
+    lunes, 1 de cada 20 Libocoins que haya dentro, como mucho 40 a la semana (**séptima excepción** a «los Libocoins solo se ganan
+    leyendo»); y **regalos a mitad de camino en la hucha** (una pared nueva en la mitad de cada obra o reforma), que se hacen con el
+    bloque de las paredes. Lo demás del bloque 1 no cambia cifras: el tique del día en «Lo de hoy», encargos que siempre se pueden
+    hacer (y pedir otro una vez al día) y las misiones semanales a la vista en la hoja de don Celestino.
     **El almacén, la cama y el huertecito** (Francisco, 4-12-2026: «mejorases la vista de los objetos cuando los ves en el almacén
     porque a veces se tapan los unos con los otros, añadas una cama y pensemos en un minijuego en 3D de cultivar tus semillas muy
     cozy y artesanal en macetas para tener tu propio huertecito»): **en la ficha del almacén, lo que tapa el mueble se vuelve

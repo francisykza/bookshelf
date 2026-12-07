@@ -4,8 +4,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAlmacenHoy } from '../edificio/hotel/almacenHoy';
 import { resumenAlmacen, vistosDelAlmacen } from '../edificio/hotel/almacenAvisos';
-import { loadArmario, loadCasino, loadRuleta, loadSocial } from '../edificio/service';
-import { missionsOf, todayKey } from '../edificio/dailyMissions';
+import { cargarHoy, loadArmario, loadCasino, loadRuleta, loadSocial } from '../edificio/service';
+import { misionesDeHoy, todayKey } from '../edificio/dailyMissions';
 import { correoLeido, correoSinLeer } from '../edificio/correo';
 import { avisosDeLibo, leerCafeLibo } from './sugerencias';
 import { loadAmigos } from '../social/services/amigos';
@@ -60,7 +60,14 @@ export function cargarHoyLibo(userId, dia = todayKey()) {
   if (!userId) return Promise.resolve(null);
   if (hoyCache?.uid === userId && hoyCache.dia === dia && Date.now() - hoyCache.t < HOY_FRESCO_MS) return hoyCache.promesa;
   const nulo = (p) => p.then((x) => x ?? null, () => null);
-  const promesa = Promise.all([nulo(loadCasino(dia)), nulo(loadRuleta(dia)), nulo(loadArmario(dia))]).then(([casino, ruleta, armario]) => ({ casino, ruleta, armario, misiones: missionsOf(dia).map((m) => m.id) }));
+  // 1.217 · Y el tique del día (piso_hoy): lo ganado hoy en cada sitio
+  const promesa = Promise.all([nulo(loadCasino(dia)), nulo(loadRuleta(dia)), nulo(loadArmario(dia)), nulo(cargarHoy(dia))]).then(([casino, ruleta, armario, tique]) => ({
+    casino,
+    ruleta,
+    armario,
+    tique,
+    misiones: misionesDeHoy(dia, armario).map((m) => m.id),
+  }));
   hoyCache = { uid: userId, dia, t: Date.now(), promesa };
   return promesa;
 }

@@ -7,11 +7,11 @@ import { useLibrary } from '../../state/useLibrary';
 import { useCommunity } from '../social/hooks/useCommunity';
 import { isActive } from '../../domain/reading';
 import { missionsOf, todayKey } from './dailyMissions';
-import { conectarMisiones, cumplirMision, publicarMision } from './misionesDia';
+import { conectarMisiones, cumplirMision, idsDeHoy, publicarMision } from './misionesDia';
 import { miniaturaAlDia } from './miniatura';
 import { llegaPieza } from './paquetesMiniatura';
 import { cachedMyPiso, rememberMyPiso } from './myPisoCache';
-import { cobrarLectura, cobrarLibro, contarDiaria } from './service';
+import { cobrarLectura, cobrarLibro, contarDiaria, loadArmario } from './service';
 import { isInWeek, weekKey } from '../../domain/dates';
 
 const contadas = new Set();
@@ -34,11 +34,15 @@ export function MisionesSync() {
   const uid = community.userId;
   const activo = Boolean(community.status === 'ready' && community.member && uid);
 
+  // 1.217 · Tus tres de hoy pueden llevar el encargo que cambiaste: se pregunta al empezar (loadArmario las apunta)
+  useEffect(() => {
+    if (activo) loadArmario(todayKey()).catch(() => {});
+  }, [activo, uid]);
   useEffect(() => {
     if (!activo) return undefined;
     return conectarMisiones((id) => {
       const dia = todayKey();
-      if (sinMigracion || !missionsOf(dia).some((m) => m.id === id)) return;
+      if (sinMigracion || !idsDeHoy(dia, missionsOf(dia).map((m) => m.id)).includes(id)) return;
       const clave = `${uid}:${dia}:${id}`;
       if (contadas.has(clave)) return;
       contadas.add(clave);

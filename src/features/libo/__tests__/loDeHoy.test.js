@@ -75,7 +75,7 @@ describe('Lo de hoy · lo que dice el servidor', () => {
     ).toBe('Te queda la última');
     // 1.171: con las Plumas, cuánto falta para la próxima pieza (y nada más con la miniatura acabada)
     expect(hoyDeLibo({ armario: { hechas: ['leer'], plumas: 40, piezas: 2 }, misiones: MISIONES }).pendientes[0].gracia).toBe('Te quedan dos · 40 de 90 Plumas');
-    expect(hoyDeLibo({ armario: { hechas: [], plumas: 40, piezas: 48 }, misiones: MISIONES }).pendientes[0].gracia).toBe('Una lectura y dos cosas por la app');
+    expect(hoyDeLibo({ armario: { hechas: [], plumas: 40, piezas: 60 }, misiones: MISIONES }).pendientes[0].gracia).toBe('Una lectura y dos cosas por la app');
     // 1.195: la que montas, con su precio; con todas acabadas (`montando` null), nada
     expect(hoyDeLibo({ armario: { hechas: ['leer'], plumas: 40, montando: 'banos', precio: 150 }, misiones: MISIONES }).pendientes[0].gracia).toBe('Te quedan dos · 40 de 150 Plumas');
     expect(hoyDeLibo({ armario: { hechas: [], plumas: 40, montando: null }, misiones: MISIONES }).pendientes[0].gracia).toBe('Una lectura y dos cosas por la app');

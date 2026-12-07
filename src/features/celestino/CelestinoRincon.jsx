@@ -10,7 +10,7 @@
 // ni quede poco orgánico»; de tres maquetas eligió la A): ya no se asoma tras un poste; entra andando por el suelo de tu piso desde
 // la izquierda (su pose «camina»), se para con la pose del momento y su bocadillo, y se va andando de espaldas por donde vino.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { missionsOf, todayKey } from '../edificio/dailyMissions';
+import { misionesDeHoy, todayKey } from '../edificio/dailyMissions';
 import { oirMisiones } from '../edificio/misionesDia';
 import { loadArmario } from '../edificio/service';
 import { AVISO_MS, celestinoEnEsquina, textoDelAviso } from './aviso';
@@ -94,7 +94,7 @@ export function CelestinoRincon({ onAbrir, cargar = loadArmario }) {
     };
   }, [cargar, dia]);
 
-  const misiones = missionsOf(dia);
+  const misiones = misionesDeHoy(dia, armario);
   const hechas = armario ? misiones.filter((m) => armario.hechas?.includes(m.id)).length : 0;
   const quedan = misiones.length - hechas;
 

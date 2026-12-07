@@ -30,7 +30,8 @@ const armario = async (u) => call(u, 'select piso_mi_armario($1::date)', [await 
 async function mision(u) {
   await db.query('delete from piso_diarias where user_id = $1', [u]);
   const d = await hoy();
-  return call(u, 'select piso_mision_diaria($1, $2::date)', [missionsOf(d)[0].id, d]);
+  // 1.217: uno de los que rotan (10 Plumas); el de leer da 20
+  return call(u, 'select piso_mision_diaria($1, $2::date)', [missionsOf(d)[1].id, d]);
 }
 const limpiar = async (u) => {
   await db.query("update piso_inventario set copias = 0 where user_id = $1 and (mueble like '%miniatura%' or mueble like 'vitrina%')", [u]);

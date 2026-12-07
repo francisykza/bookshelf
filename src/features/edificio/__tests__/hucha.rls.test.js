@@ -104,7 +104,7 @@ describe('romper la hucha', () => {
 
   it('con todo hecho, la hucha se queda quieta', async () => {
     await poner(B, { tickets: 50, hucha: 0, obras: 3, reformas: 2 });
-    expect(await call(B, 'select piso_hucha() as r')).toEqual({ hucha: 0, tickets: 50, meta: null });
+    expect(await call(B, 'select piso_hucha() as r')).toEqual({ hucha: 0, tickets: 50, meta: null, engorde: 0 });
     expect(await rejects(echar(B, 10))).toMatch(/todas las obras/);
     expect(await rejects(call(B, 'select piso_hucha_romper() as r'))).toMatch(/todas las obras/);
   });

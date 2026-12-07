@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.216.0 · 2026-12-06 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.217.0 · 2026-12-07 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11272,3 +11272,39 @@ pártela». Del anime, solo el género y el ambiente: nunca sus personajes, nomb
   casa (88 + 65 en verde con las demás de miniaturas, galería y catálogo); e2e nueva `v1216-botica.spec.js` a 360 y 390 (3 en
   verde) y al día `v1195` y `v1199` (diez miniaturas, cinco especiales). Evidencias en `qa-report/v1216-botica/` (vídeos, capturas,
   las seis fases y la galería) y el dibujo en `qa-report/botica-dibujo/`. Sin verificar en móviles reales.
+
+## 217. Una economía que reconforte: lo diario (1.217.0)
+
+Francisco, 7-12-2026: «Que se sienta reconfortante y no frustrante las recompensas que se puedan conseguir en el día a día».
+Propuesta en `docs/qa/economia-reconfortante.md`; eligió empezar por **lo diario** y aprobó sus tres cifras el mismo día. Las
+paredes (con los regalos a mitad de camino de la hucha), las variantes de estantería y mesita y las colecciones van en bloques
+aparte.
+
+- **Leer da 20 Plumas** («Sí, 20 Plumas»): el encargo de apuntar una lectura da 20; los otros dos siguen con 10
+  (`PLUMAS_LEER`, `plumasDe` en `dailyMissions.js`; `piso_plumas_de` en el servidor). Con los tres, 40 al día: una pieza de 90
+  algo más de cada dos días.
+- **Encargos que siempre se pueden hacer**: si uno de los dos que rotan no te viene bien, en la hoja de don Celestino sale
+  «Otro» junto a «Ir» y se cambia por el siguiente de la lista que no tengas hoy (**uno al día**; el de leer no se cambia; uno ya
+  hecho, tampoco). Lo guarda el servidor (`piso_diarias_otro`, `piso_mis_diarias`, `piso_diaria_otra`); el armario trae
+  `diarias` (tus tres) y `otra` (si aún puedes cambiar). Toda la app usa tus tres (`misionesDeHoy`): la hoja, el aviso, «Lo de
+  hoy», el edificio y `MisionesSync`.
+- **El albarán ya no pide comprar**: el encargo del almacén se cumple al mirar un mueble de cerca («Mira un mueble en el
+  almacén»; `Almacen.jsx`, al abrir su ficha).
+- **Las misiones de la semana, a la vista**: debajo de los encargos del día, «Los de la semana» con su avance y «+12» para
+  cobrar (`EncargoSemana.jsx`; las mismas cifras y el mismo cobro que la app del ordenador).
+- **El tique del día** en «Lo de hoy» de Libo (`TiqueDelDia.jsx`, `tique.css`): plegado, «Tu tique de hoy» con el total de
+  Libocoins y Plumas; abierto, una línea por sitio con puntitos hasta la cifra (calendario, leer, libros terminados, los tres
+  encargos, los de la semana, café, huerto y lo que echó Libo en tu hucha), las Plumas de los encargos y cuánto le falta a tu
+  hucha para la siguiente obra o reforma. Lo cuenta el servidor (`piso_hoy`, hora de Madrid); sin la migración, no sale.
+- **La hucha engorda** («Sí, 5 % con tope 40»; **séptima excepción** a «los Libocoins solo se ganan leyendo»): cada lunes, Libo
+  echa 1 de cada 20 Libocoins que haya dentro, **como mucho 40** y nunca más de lo que falte para la meta; si pasan semanas sin
+  mirarla, las que falten, hasta 4. La primera vez solo se apunta el lunes (no echa nada de golpe). Lo hace el servidor al leer la
+  hucha o el tique (`piso_hucha_engordar`); de cerca, la hucha dice «Este lunes, Libo echó +N en tu hucha» y, al pie, la regla
+  (`ENGORDE`, `engordeDe` en `obras.js`).
+- **Los carteles de la escena, debajo de Libo**: con un bocadillo de Libo abierto, la fila de abajo pasa por encima de los
+  carteles de la hucha, el calendario y el huerto, que antes podían tapar la «×» de «Lo de hoy» (`pisoLab.css`).
+- **Migración** `20270127120000_economia_diaria.sql` (la aplica Francisco): columnas `hucha_lunes`, `hucha_engorde` y
+  `hucha_engorde_dia` en `piso_cuentas`; tabla `piso_diarias_otro` (RLS, sin permisos directos); funciones `piso_mis_diarias`,
+  `piso_plumas_de`, `piso_diaria_otra`, `piso_hucha_engordar` y `piso_hoy`, y se redefinen `piso_mi_armario`,
+  `piso_mision_diaria` y `piso_hucha`. Todo solo para `authenticated`. Sin ella, la app sigue como antes (sin tique ni «Otro»; la
+  de leer cuenta 10 en el servidor viejo).

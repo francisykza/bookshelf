@@ -25,6 +25,7 @@ import { pedirSenal } from './senal';
 import { PixelIcon } from '../../ui/PixelIcon';
 import { Pixeles } from '../../components/ui/Pixeles.jsx';
 import { AvisoLogro } from './AvisoLogro';
+import { TiqueDelDia } from './TiqueDelDia';
 import './libo.css';
 
 export { colocar };
@@ -349,7 +350,7 @@ function ComoHago({ lista, onElegir, onVolver, onCerrar }) {
  * lleva a su sitio; lo ya hecho hoy va al final, en verde y sin botón. Como mucho cinco filas a la vista («ver todo» enseña el
  * resto) y, al pie, la sugerencia del día (o la idea que le pides).
  */
-function LoDeHoy({ saludo, pendientes, hechas, cargando, sugerencia, onIr, onSugerencia, onCerrar, children }) {
+function LoDeHoy({ saludo, pendientes, hechas, cargando, sugerencia, tique = null, onIr, onSugerencia, onCerrar, children }) {
   const [todo, setTodo] = useState(false);
   const filas = [...pendientes.map((f) => ({ ...f, hecha: false })), ...hechas.map((f) => ({ ...f, hecha: true }))];
   const vistas = todo ? filas : filas.slice(0, MAX_FILAS);
@@ -412,6 +413,8 @@ function LoDeHoy({ saludo, pendientes, hechas, cargando, sugerencia, onIr, onSug
           {mas === 1 ? 'y 1 cosa más' : `y ${mas} cosas más`} · <u>ver todo</u>
         </button>
       )}
+      {/* 1.217 · Lo ganado hoy en cada sitio, plegado (piso_hoy) */}
+      <TiqueDelDia tique={tique} />
       </div>
       {sugerencia ? (
         <div className="libo-hoy__idea" data-sugerencia={sugerencia.id}>
@@ -1054,6 +1057,7 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
                 hechas={hechasHoy}
                 cargando={mirando && !datosHoy}
                 sugerencia={idea ?? deHoy}
+                tique={datosHoy?.tique ?? null}
                 onIr={alAviso}
                 onSugerencia={alSugerencia}
                 onCerrar={() => {

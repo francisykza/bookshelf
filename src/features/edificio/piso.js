@@ -13,7 +13,7 @@
 // lista «En el piso» elige cualquier cosa sin tocar el dibujo.
 import './edificio.css';
 import { createSfx } from '../minigames/libreria-puerto/audio';
-import { DIARIA_TICKETS, PLUMAS_MISION, PLUMAS_PIEZA } from './dailyMissions';
+import { DIARIA_TICKETS, PLUMAS_LEER, PLUMAS_MISION, PLUMAS_PIEZA } from './dailyMissions';
 import { PIEZAS_TOTALES } from './miniatura';
 import { CATALOG, CATEGORIES, COMPANEROS, PAREDES, SETS, SUELOS, ZONAS, ZONA_PAREDES, catalogItem, zonaOf } from './catalog';
 import { createCompanion, misticoThumb } from './misticos';
@@ -793,7 +793,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
       'p',
       { class: 'ep-today__plumas' },
       el('span', { class: 'ep-today__pluma', 'aria-hidden': 'true' }),
-      el('span', { text: acabada ? `${today.plumas} Plumas · todas las miniaturas acabadas` : `${today.plumas} de ${today.precio ?? PLUMAS_PIEZA} Plumas · +${PLUMAS_MISION} por misión` }),
+      el('span', { text: acabada ? `${today.plumas} Plumas · todas las miniaturas acabadas` : `${today.plumas} de ${today.precio ?? PLUMAS_PIEZA} Plumas · leer +${PLUMAS_LEER}, otras +${PLUMAS_MISION}` }),
     );
   }
 

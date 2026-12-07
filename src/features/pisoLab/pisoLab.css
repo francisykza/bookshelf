@@ -1053,3 +1053,9 @@
   outline: 2px solid var(--tono-luz);
   outline-offset: 1px;
 }
+
+/* 1.217 · Con un bocadillo de Libo abierto («Lo de hoy», su anuncio), la fila de abajo pasa por encima de los carteles de la
+   escena (hucha, calendario, huerto: z-index 4), para que ninguno tape la tarjeta ni su «×» */
+.plab-room > .plab-controls:has(.libo-bocadillo) {
+  z-index: 5;
+}

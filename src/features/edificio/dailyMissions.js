@@ -15,6 +15,12 @@ export const DIARIA_TICKETS = 5;
 /** Las Plumas de cada misión y lo que cuesta una pieza (los mismos que en el servidor). */
 export const PLUMAS_MISION = 10;
 export const PLUMAS_PIEZA = 90;
+/**
+ * 1.217 (Francisco, 7-12-2026, «Sí, 20 Plumas»): el encargo de leer da 20; los otros dos, 10 (`piso_plumas_de` en el servidor,
+ * 20270127120000_economia_diaria.sql).
+ */
+export const PLUMAS_LEER = 20;
+export const plumasDe = (id) => (id === 'leer' ? PLUMAS_LEER : PLUMAS_MISION);
 
 /** La de todos los días. */
 export const LEER = { id: 'leer', texto: 'Apunta una lectura', donde: 'En tu sillón o en tu biblioteca' };
@@ -23,7 +29,8 @@ export const LEER = { id: 'leer', texto: 'Apunta una lectura', donde: 'En tu sil
 export const DAILY = [
   { id: 'cafe', texto: 'Atiende a un cliente en tu café', donde: 'En el café del bajo' },
   { id: 'casino', texto: 'Juega una mano en el casino', donde: 'En el sótano del hotel' },
-  { id: 'albaran', texto: 'Sella el albarán del almacén', donde: 'En la caja del almacén del hotel' },
+  // 1.217 · Ya no pide comprar: vale mirar de cerca un mueble del almacén (o sellar el albarán al pagar, como antes)
+  { id: 'albaran', texto: 'Mira un mueble en el almacén', donde: 'En el almacén del Gran Hotel' },
   { id: 'tablon', texto: 'Guarda un cambio en tu tablón', donde: 'Sobre el ordenador de tu piso' },
   { id: 'visita', texto: 'Visita el piso de otro lector', donde: 'Desde la Comunidad o el portal' },
   { id: 'decorar', texto: 'Cambia algo de tu piso', donde: 'Con «Decorar», en tu piso' },
@@ -45,3 +52,23 @@ export function missionsOf(day) {
   const len = DAILY.length;
   return [LEER, ...[0, 3].map((k) => DAILY[(((n + k) % len) + len) % len])];
 }
+
+/**
+ * 1.217 · «Otro encargo» (piso_diaria_otra): el encargo nuevo que sustituye a `quita` en los de hoy (`ids`): el siguiente de la
+ * lista que no tengas ya. El de leer no se cambia (null).
+ */
+export function otroEncargo(ids, quita) {
+  const n = DAILY.findIndex((m) => m.id === quita);
+  if (quita === 'leer' || n < 0) return null;
+  for (let k = 1; k < DAILY.length; k += 1) {
+    const id = DAILY[(n + k) % DAILY.length].id;
+    if (!ids.includes(id)) return id;
+  }
+  return null;
+}
+
+/** Las misiones de unos ids (las de hoy que da el servidor, con tu cambio), en su orden; las que no conoce, fuera. */
+export const misionesDe = (ids) => ids.map((id) => (id === LEER.id ? LEER : DAILY.find((m) => m.id === id))).filter(Boolean);
+
+/** Tus tres de `day`: las del armario si el servidor las dice (con tu cambio), o las de todo el mundo. */
+export const misionesDeHoy = (day, armario) => (armario?.diarias ? misionesDe(armario.diarias) : missionsOf(day));

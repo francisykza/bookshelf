@@ -1,0 +1,135 @@
+/* 1.217 · El tique del día, en «Lo de hoy» de Libo (TiqueDelDia.jsx). Solo con los tokens de src/theme/tokens.css. */
+.tique-dia {
+  --tique-esquinas: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  margin: 8px 0 4px;
+}
+
+.tique-dia__cab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 0;
+  background: var(--tono-oro-claro);
+  box-shadow: inset 0 -3px 0 var(--hud-pergamino-hondo);
+  color: var(--ink-primary);
+  text-align: left;
+  cursor: pointer;
+  clip-path: var(--tique-esquinas);
+}
+
+.tique-dia__cab:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: -3px;
+}
+
+.tique-dia__textos {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+
+.tique-dia__titulo {
+  color: var(--ink-secondary);
+  font: 12px/1.1 var(--font-ui-display);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.tique-dia__total {
+  color: var(--tono-oro);
+  font: 600 15px/1.2 var(--font-ui-body);
+}
+
+.tique-dia__pico {
+  flex: none;
+  width: 10px;
+  height: 6px;
+  fill: var(--ink-secondary);
+  transition: transform 160ms ease;
+}
+
+.tique-dia[data-abierto] .tique-dia__pico {
+  transform: rotate(180deg);
+}
+
+/* El papel del tique: borde de dientes abajo, como el que sale de la caja */
+.tique-dia__papel {
+  margin: 0 6px;
+  padding: 10px 12px 16px;
+  background: var(--bg-paper);
+  color: var(--ink-primary);
+  font: 13px/1.35 var(--font-ui-body);
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 6px) no-repeat, conic-gradient(from 135deg at 50% 0, #000 90deg, #0000 0) bottom / 12px 6px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 6px) no-repeat, conic-gradient(from 135deg at 50% 0, #000 90deg, #0000 0) bottom / 12px 6px repeat-x;
+  animation: tique-sale 220ms ease-out;
+}
+
+@keyframes tique-sale {
+  from {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tique-dia__papel {
+    animation: none;
+  }
+
+  .tique-dia__pico {
+    transition: none;
+  }
+}
+
+.tique-dia__lineas {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tique-dia__lineas li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+/* Los puntitos entre el sitio y la cifra */
+.tique-dia__lineas i {
+  flex: 1;
+  min-width: 12px;
+  border-bottom: 2px dotted var(--hud-pergamino-hondo);
+}
+
+.tique-dia__lineas b {
+  flex: none;
+  color: var(--tono-oro);
+  font: 13px/1 var(--font-ui-display);
+}
+
+.tique-dia__vacio,
+.tique-dia__plumas,
+.tique-dia__meta {
+  margin: 10px 0 0;
+  color: var(--ink-secondary);
+}
+
+.tique-dia__vacio {
+  margin-top: 0;
+  font-style: italic;
+}
+
+.tique-dia__meta {
+  padding-top: 8px;
+  border-top: 2px dashed var(--hud-pergamino-hondo);
+}
+
+.tique-dia__plumas b,
+.tique-dia__meta b {
+  color: var(--ink-primary);
+}

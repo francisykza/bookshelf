@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/ui';
 import { useAtras } from '../../hooks/useAtras';
 import { echarEnHucha, romperHucha } from '../edificio/service';
-import { ESCALERA, MONTONES, acabadasDe, logroDe, nombreDePaso, pasoDeMeta, queTrae } from '../edificio/obras';
+import { ENGORDE, ESCALERA, MONTONES, acabadasDe, logroDe, nombreDePaso, pasoDeMeta, queTrae } from '../edificio/obras';
 import { SALAS } from '../edificio/salas';
 import { medidas } from '../edificio/room';
 import { llenadoDe } from './huchaForma';
@@ -315,6 +315,13 @@ export function HuchaEscena({ apiRef, listo, escena = 0, oculto = false, hucha, 
                   {logroOk ? `Tienes ${logroDe(paso.acabadas)}, lo que pide ${que}` : `Para romperla: ${logroDe(paso.acabadas)} (tienes ${acabadas})`}
                 </p>
               </div>
+              {/* 1.217 · La hucha engorda: lo que echó Libo este lunes */}
+              {hucha?.engorde > 0 ? (
+                <p className="hcp-engorde">
+                  <Moneda />
+                  Este lunes, Libo echó <b>+{hucha.engorde}</b> en tu hucha.
+                </p>
+              ) : null}
               {aviso ? (
                 <p className="hcp-aviso" role="alert">
                   {aviso}
@@ -347,7 +354,9 @@ export function HuchaEscena({ apiRef, listo, escena = 0, oculto = false, hucha, 
                   {ocupado ? 'Rompiendo…' : 'Romper la hucha'}
                 </Button>
               ) : null}
-              <p className="hcp-nota">Lo que echas se queda dentro hasta que la rompas: no se saca.</p>
+              <p className="hcp-nota">
+                Lo que echas se queda dentro hasta que la rompas: no se saca. Cada lunes, Libo echa 1 de cada {ENGORDE.cada} que haya dentro (hasta {ENGORDE.tope}).
+              </p>
             </>
           ) : (
             <p className="hcp-texto">Tu casa ya tiene todas las obras y reformas. La hucha descansa en su estantería.</p>

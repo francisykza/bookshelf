@@ -7,11 +7,13 @@ const dia = '2026-11-30';
 const [a, b, c] = missionsOf(dia).map((m) => m.id);
 
 describe('el aviso de don Celestino', () => {
-  it('una misión: cuál y sus 10 Plumas', () => {
+  it('una misión: cuál y sus Plumas (desde la 1.217, leer da 20 y las otras 10)', () => {
     const t = textoDelAviso({ mision: a, dia, armario: { hechas: [a] } });
+    expect(a).toBe('leer');
     expect(t.titulo).toBe('¡Encargo hecho!');
-    expect(t.texto).toMatch(/\+10 Plumas$/);
+    expect(t.texto).toMatch(/\+20 Plumas$/);
     expect(t.hechas).toBe(1);
+    expect(textoDelAviso({ mision: b, dia, armario: { hechas: [a, b] } }).texto).toMatch(/\+10 Plumas$/);
   });
 
   it('con las tres, el premio del día: la prenda o, con toda la ropa, los Libocoins', () => {
