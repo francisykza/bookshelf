@@ -1,0 +1,78 @@
+/* 1.218 · El muestrario de paredes del almacén (ParedesMuestrario.jsx). Las filas y el pie, los del directorio del almacén. */
+.alm-muestrario__lista {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alm-muestrario__item img,
+.alm-muestrario__regalo img {
+  image-rendering: pixelated;
+}
+
+.alm-muestrario__item[aria-pressed='true'] {
+  outline: 3px solid var(--accent-forest);
+  outline-offset: -3px;
+}
+
+.alm-muestrario__item:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.alm-muestrario__item[data-mia] b {
+  background: var(--accent-forest);
+}
+
+.alm-muestrario__regalo {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  align-items: center;
+  min-height: 54px;
+  padding: 6px 8px 6px 6px;
+  border: 1px dashed var(--line-ui);
+}
+
+.alm-muestrario__regalo img {
+  grid-row: span 2;
+  width: 40px;
+  height: 40px;
+}
+
+.alm-muestrario__regalo:not([data-mia]) img {
+  filter: grayscale(0.6) brightness(0.9);
+}
+
+.alm-muestrario__regalo span {
+  font-weight: 600;
+  font-size: 0.88rem;
+  line-height: 1.15;
+}
+
+.alm-muestrario__regalo small {
+  color: var(--ink-secondary);
+  font-size: 0.78rem;
+}
+
+.alm-muestrario__pie {
+  display: grid;
+  gap: 6px;
+}
+
+.alm-muestrario__saldo {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.alm-muestrario__hecha {
+  color: var(--accent-forest);
+  font-weight: 600;
+}
+
+.alm-muestrario__error {
+  color: var(--accent-terracotta);
+}

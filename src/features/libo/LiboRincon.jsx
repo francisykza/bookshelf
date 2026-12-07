@@ -641,7 +641,7 @@ const SITIOS = ['edificio', 'cafe', 'hotel'];
  * `saldo` (1.161, Libocoins bloque 2): la moneda con tu saldo a su lado, con la comunidad activa (no en la cabecera de los
  * cuadernos ni en el telefonillo, que ya van llenos).
  */
-export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = true, espera = null, respiro = 600, raiz = null, onAjustes, variante = 'barra', hub = false, avisos = SIN_AVISOS, amigos = null, onIr = null, cargarHoy = null, saldo = true, anuncio = null, onAnuncio = null, fiesta = 0, escena = null }) {
+export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = true, espera = null, respiro = 600, raiz = null, onAjustes, variante = 'barra', hub = false, avisos = SIN_AVISOS, amigos = null, onIr = null, cargarHoy = null, saldo = true, anuncio = null, onAnuncio = null, onAnunciando = null, fiesta = 0, escena = null }) {
   const { state, actions } = useLibrary();
   const community = useCommunity();
   const { tickets, ganado } = useSaldoLibo(saldo && variante !== 'cabecera' && lugar !== 'telefonillo' && community.status === 'ready' && community.member);
@@ -854,18 +854,28 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
   // 1.171 · Un anuncio de algo que acaba de pasar (la pieza de la librería en miniatura): abre su bocadillo una vez, sin sonido,
   // en cuanto la escena está lista y no hay guía; se cierra como el bocadillo de siempre
   const [anunciando, setAnunciando] = useState(null);
+  // 1.218 · Si Libo está apartado (la hucha, el calendario o el huerto de cerca lo esconden), el anuncio espera a que vuelva
+  const [otraVez, setOtraVez] = useState(0);
   useEffect(() => {
     if (!anuncio || memoria.anuncios.has(anuncio.id) || !listo || !hayEscena || !visible || pasos) return undefined;
     const id = setTimeout(() => {
+      if (rincon.current && getComputedStyle(rincon.current).visibility === 'hidden') return setOtraVez((n) => n + 1);
       memoria.anuncios.add(anuncio.id);
       setAnunciando(anuncio);
       setAbierto(true);
     }, 400);
     return () => clearTimeout(id);
-  }, [anuncio, listo, hayEscena, visible, pasos]);
+  }, [anuncio, listo, hayEscena, visible, pasos, otraVez]);
   useEffect(() => {
     if (!abierto) setAnunciando(null);
   }, [abierto]);
+  // 1.218 · Quien le pasa el anuncio sabe cuándo está a la vista (para apartar lo que flota mientras habla) y cuándo se ha cerrado
+  useEffect(() => {
+    if (!anunciando || !onAnunciando) return undefined;
+    onAnunciando(true);
+    // Al cerrarse, o si Libo se va de la pantalla con el bocadillo abierto
+    return () => onAnunciando(false);
+  }, [anunciando, onAnunciando]);
   // 1.172 · Lo celebra cuando acabas algo fuera de su bocadillo (la pieza de una caja, colocada en su sitio)
   const fiestaVista = useRef(fiesta);
   useEffect(() => {

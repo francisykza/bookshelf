@@ -3,7 +3,7 @@
 // comparados en edificio.rls.test.js) antes de guardar un piso o enseñarlo: solo muebles del catálogo, dentro de la
 // cuadrícula y sin solapes.
 import { acabadoOf, admiteAcabado } from './acabados';
-import { CATALOG, PAREDES, SUELOS, catalogItem } from './catalog';
+import { CATALOG, PAREDES, REVESTIMIENTOS, SUELOS, catalogItem } from './catalog';
 import { GRUESO, ORDEN_SALAS, SALAS, huecoEn, pasoDeSala, todosLosMuebles } from './salas';
 import { esDePeana, tapaSitio } from './galeriaMuseo';
 
@@ -231,6 +231,13 @@ export function setWall(room, pared) {
   return PAREDES.some((p) => p.id === pared) ? { ...room, pared } : room;
 }
 
+/** 1.218 · El revestimiento de la pared; el liso no se guarda (es el de siempre). */
+export function setRevest(room, revest) {
+  if (!REVESTIMIENTOS.some((r) => r.id === revest)) return room;
+  const { revest: _fuera, ...resto } = room;
+  return revest === 'liso' ? resto : { ...room, revest };
+}
+
 export function setFloor(room, suelo) {
   return SUELOS.some((s) => s.id === suelo) ? { ...room, suelo } : room;
 }
@@ -290,7 +297,10 @@ export function validateRoom(data) {
   }
   const conSalas = Object.keys(salas).length ? { salas } : null;
   // Tu cuarto, con las salas ya puestas (sus huecos en la pared cuentan)
-  return colocarTodo(createRoom({ pared: data.pared, suelo: data.suelo, ...(data.tam !== undefined ? { tam: data.tam } : null), ...conSalas }), clean);
+  // 1.218 · El revestimiento: uno de la lista, o ninguno (liso)
+  if (data.revest !== undefined && !REVESTIMIENTOS.some((r) => r.id === data.revest && r.id !== 'liso')) return null;
+  const revest = data.revest !== undefined ? { revest: data.revest } : null;
+  return colocarTodo(createRoom({ pared: data.pared, suelo: data.suelo, ...revest, ...(data.tam !== undefined ? { tam: data.tam } : null), ...conSalas }), clean);
 }
 
 export const exportRoom = (room) => JSON.stringify(room);

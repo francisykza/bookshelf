@@ -408,6 +408,16 @@
   font: 600 0.95rem/1.2 'Cormorant Garamond', Georgia, serif;
 }
 
+/* 1.218 · Dónde hay más paredes */
+.ep-house__nota {
+  flex: none;
+  align-self: end;
+  width: 132px;
+  margin: 0 4px 6px;
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
 /* 1.197 · Las obras de tu piso: lo que mide y «Ver las obras» */
 .ep-obras {
   display: grid;
@@ -445,6 +455,10 @@
   color: var(--ep-ink);
   font: 600 0.74rem/1.15 'Lora', Georgia, serif;
   cursor: pointer;
+}
+
+.ep-swatch[hidden] {
+  display: none;
 }
 
 .ep-swatch[aria-pressed='true'] {

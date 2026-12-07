@@ -6,6 +6,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **Aprobada y en publicación: 1.218.0, una economía que reconforte, bloque 2: las paredes** (SPEC §218; Francisco, 7-12-2026:
+  «Sí, las paredes», «Sí, sigue» al dibujo y «Sí, apruébalas» a las evidencias): revestimiento × color, cinco de compra y dos
+  colores nuevos en el muestrario del almacén, y cinco regalos de la hucha a mitad de cada paso, envueltos junto a la puerta.
+  Migración `20270128120000_paredes.sql` **aplicada** el 7-12-2026. Evidencias en `qa-report/v1218-paredes/`. Sin verificar en
+  móviles reales. Siguen, de la misma propuesta, las variantes de estantería y mesita (C3) y las colecciones (C2).
 - **Publicada en producción: 1.217.0, una economía que reconforte, bloque 1: lo diario** (SPEC §217; Francisco, 7-12-2026: «Lo diario
   primero» y sus tres cifras; «Sí, commit y súbela»: main avanzó de dd60877 a bbb8f82, libotown.es sirve la 1.217.0): leer da 20 Plumas; «Otro» encargo una vez al día; el albarán se cumple mirando un mueble; las
   misiones de la semana en la hoja de don Celestino; el tique del día en «Lo de hoy»; y la hucha engorda (1 de cada 20 cada lunes,
@@ -1118,6 +1123,38 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 2026-12-07 · 1.218.0, una economía que reconforte, bloque 2: las paredes (Claude; aprobada y publicada)
+
+- Encargo: el bloque de las paredes de `docs/qa/economia-reconfortante.md` (§C1 y los regalos B1). Francisco: «Sí, las paredes»
+  (revestimiento × color con esos precios; regalos con el terciopelo y el mural; que lleguen al entrar a quien ya los pasó;
+  comprarlas «En el almacén»). Decisiones en `CLAUDE.md`. Primero el dibujo de las trece en un cuarto
+  (`qa-report/v1218-paredes-dibujo/`, desde el sillón y desde arriba); lo aprobó con «Sí, sigue».
+- Hecho (SPEC §218): `pisoLab/revestimientos.js` (los diez dibujos, `muestraPared` y el rollo de la caja), `wallTexture` con
+  `revest`, `setRevest` en la escena; `REVESTIMIENTOS` y los dos colores en `catalog.js`, `setRevest`/`validateRoom` en `room.js`;
+  Decorar con la fila «Revestimiento» y solo lo tuyo (`piso.js`, `decorar3d.js`); el atril del muestrario en el almacén
+  (`almacenLayout.js`, `almacen3d.js`, `Almacen.jsx`, `ParedesMuestrario.jsx`, `muestrario.css`); los regalos en la cola de cajas
+  de la puerta con su anuncio de Libo y «Ponerla ahora» (`PisoLabPanel.jsx`, `CajaMiniatura.jsx`, `interior3d.js`); `cargarParedes`,
+  `comprarPared` y `abrirPared` en `service.js`; el mock con las tres funciones y la comprobación al guardar.
+- Migración `20270128120000_paredes.sql`: `piso_paredes`, `piso_mis_paredes`, `piso_comprar_pared`, `piso_abrir_pared`,
+  `piso_valido` (copiada de la 1.204 con `revest` y los dos colores) y el disparador `pisos_paredes_tuyas`. **Sin aplicar.**
+- Pruebas: `paredes.rls.test.js` (5, PGlite) y `revestimientos.test.js` (4); en verde las RLS que guardan pisos (acabados, casa
+  crece, esenciales, expositores, hucha y obras: 49). e2e nueva `v1218-paredes.spec.js` (4: el muestrario, Decorar, el regalo de
+  la hucha abierto a mano y los regalos de quien ya pasó pasos). Sondas `_probe-paredes.spec.js` fuera de git.
+- Arreglo de paso que destapó la regresión (`v1208-hucha` fallaba): en cuanto Libo anunciaba un paquete, el indicador de la
+  hucha, el del calendario y el cartel del huerto se quedaban ocultos hasta volver a entrar (`anuncioLibo` nunca se vaciaba).
+  Ahora se apartan solo mientras el bocadillo está abierto (`onAnunciando` en `LiboRincon.jsx`); el anuncio que llega con la hucha
+  de cerca espera a que Libo vuelva a verse, y la etiqueta de la caja no asoma de cerca (`hucha.css`). `v1208-hucha` recibe el
+  aviso del regalo al salir.
+- Comprobado: build; oxlint sin avisos nuevos; e2e en verde `v1218-paredes`, `v1208-hucha`, `v1193-caja-pedido-regalo` y
+  `v1209-calendario` a 360 y 390 (24), y `v1173-decorar3d`, `v1175-almacen` y `v199-almacen` a 390. En Vitest de edificio, pisoLab,
+  celestino y libo fallan `almacenAvisos`, `casino` y `cafe-libreria` igual que en HEAD (no son de esto); `miniatura-libo` es un
+  límite de 5 s con carga. Solo emulación de Playwright, no móviles reales.
+- Aprobada («Sí, apruébalas», 7-12-2026). Migración aplicada por el SQL Editor (pegada con `setValue` de Monaco, 14.163 B y
+  SHA-256 `01f437e6…5e298aa` comprobados en la página; Francisco pulsó «Run», «Success»); con la clave pública, `piso_paredes` y
+  las funciones `piso_mis_paredes`, `piso_comprar_pared`, `piso_abrir_pared`, `piso_pared_precio` y `piso_paredes_regalar` dan
+  42501 al anónimo. Su cuenta recibirá los regalos de los pasos que ya pasó al entrar en su piso.
+- Queda: las variantes de estantería y mesita (C3) y las colecciones (C2) de `docs/qa/economia-reconfortante.md`.
 
 ### 2026-12-07 · 1.217.0, una economía que reconforte, bloque 1: lo diario (Claude; commit bbb8f82, publicada)
 

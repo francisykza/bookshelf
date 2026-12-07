@@ -19,7 +19,7 @@ import { createRaster, hash, noise, rgb } from '../../minigames/libreria-puerto/
 import { DEFAULT_AVATAR, JERSEYS, PANTALONES, PIELES, actorBoxes } from '../actor';
 import { catalogItem } from '../catalog';
 import { shapeOf } from '../furniture';
-import { AD, AH, AMBIENTES, AW, BAJO, CAJA, DIRECTORIO, ESCALERA, EXPOSITORES, EYE, GABINETE, HAB, HABITACIONES, INICIO, PLAZA, ISLA, MUELLE, MURO, NODOS, PASO, PROBADOR, PUERTA, RACKS, RINCON, TRAMOS, dentro, enPuertaGabinete, ladoDeX, onNet, plantaDe, route, zEscalera } from './almacenLayout';
+import { AD, AH, AMBIENTES, AW, BAJO, CAJA, DIRECTORIO, ESCALERA, MUESTRARIO, EXPOSITORES, EYE, GABINETE, HAB, HABITACIONES, INICIO, PLAZA, ISLA, MUELLE, MURO, NODOS, PASO, PROBADOR, PUERTA, RACKS, RINCON, TRAMOS, dentro, enPuertaGabinete, ladoDeX, onNet, plantaDe, route, zEscalera } from './almacenLayout';
 import { COLA } from '../miniatura';
 import { cajasDeEscena, cajasDeKit, camino, crearPlano, libreEn, taparCajas, taparRect } from '../andarLibre';
 import { anchoMiniatura, comoEscaparate, esVitrina, miniaturaAcabada } from '../vitrinaMiniaturas';
@@ -666,6 +666,42 @@ function buildDirectorio() {
   [[86, 112, 142], [184, 98, 70], [204, 158, 70], [128, 150, 112]].forEach((c, k) => {
     pushBox(s, [x + 0.12, y - 0.6, 2.3 - k * 0.36, x + 0.14, y + 0.6, 2.5 - k * 0.36], PAPER);
     pushBox(s, [x + 0.14, y - 0.6, 2.32 - k * 0.36, x + 0.15, y - 0.4, 2.48 - k * 0.36], c);
+  });
+  return s;
+}
+
+/**
+ * 1.218 · El muestrario de paredes: un atril de roble con el libro de muestras abierto encima (rayas, ramitos, ladrillo, azulejo)
+ * y, en el muro de detrás, una tira de muestras colgadas en los colores de la casa. Está en el pasillo de la derecha.
+ */
+function buildMuestrario() {
+  const s = kit();
+  const { x, y } = MUESTRARIO;
+  // El pie, la tabla y su canto de latón
+  pushBox(s, [x - 0.08, y - 0.08, 0, x + 0.08, y + 0.08, 0.98], OAK);
+  pushBox(s, [x - 0.32, y - 0.32, 0, x + 0.32, y + 0.32, 0.05], STEEL_D);
+  pushBox(s, [x - 0.34, y - 0.5, 0.98, x + 0.34, y + 0.5, 1.04], OAK);
+  pushBox(s, [x - 0.36, y - 0.52, 0.96, x + 0.36, y + 0.52, 0.98], BRASS);
+  // El libro abierto: el lomo en medio y, a cada lado, una página con su muestra (rayas, ramitos, ladrillo, azulejo)
+  pushBox(s, [x - 0.3, y - 0.46, 1.04, x + 0.3, y + 0.46, 1.07], [110, 70, 46]);
+  pushBox(s, [x - 0.27, y - 0.43, 1.07, x + 0.27, y - 0.02, 1.09], PAPER);
+  pushBox(s, [x - 0.27, y + 0.02, 1.07, x + 0.27, y + 0.43, 1.09], PAPER);
+  const muestras = [
+    [[170, 184, 154], [128, 150, 112]],
+    [[222, 186, 176], [196, 96, 100]],
+    [[168, 92, 68], [210, 196, 178]],
+    [[226, 204, 178], [96, 108, 132]],
+  ];
+  muestras.forEach(([a, b], k) => {
+    const x0 = x - 0.23 + (k % 2) * 0.24;
+    const y0 = k < 2 ? y - 0.39 : y + 0.06;
+    pushBox(s, [x0, y0, 1.09, x0 + 0.2, y0 + 0.33, 1.095], a);
+    for (let r = 0; r < 4; r += 1) pushBox(s, [x0 + 0.02 + r * 0.05, y0 + 0.03, 1.095, x0 + 0.04 + r * 0.05, y0 + 0.3, 1.1], b);
+  });
+  // Las muestras colgadas en el muro, en los colores de la casa
+  [[226, 204, 178], [170, 184, 154], [222, 186, 176], [96, 108, 132], [196, 132, 104], [72, 104, 84]].forEach((c, k) => {
+    pushBox(s, [MURO.x1, y - 0.9 + k * 0.3, 1.45, MURO.x1 + 0.03, y - 0.66 + k * 0.3, 2.35], c);
+    pushBox(s, [MURO.x1, y - 0.9 + k * 0.3, 2.35, MURO.x1 + 0.05, y - 0.66 + k * 0.3, 2.41], BRASS);
   });
   return s;
 }
@@ -2138,6 +2174,8 @@ const ZONAS = {
 export const SITIOS = {
   caja: { box: [CAJA.x0, CAJA.y0 - 0.1, 0, CAJA.x1, CAJA.cajero[1] + 0.5, 2.3], tag: [4.4, 22.4, 3.3] },
   directorio: { box: [DIRECTORIO.x - 0.2, DIRECTORIO.y - 0.85, 0, DIRECTORIO.x + 0.2, DIRECTORIO.y + 0.85, 2.8], tag: [DIRECTORIO.x, DIRECTORIO.y, 2.85] },
+  // 1.218 · El muestrario de paredes
+  muestrario: { box: [MUESTRARIO.x - 0.45, MUESTRARIO.y - 0.8, 0, MUESTRARIO.x + 0.4, MUESTRARIO.y + 0.8, 2.35], tag: [MUESTRARIO.x, MUESTRARIO.y, 2.5] },
   // 1.198 · Con la Lonja cerrada (lonjaCerrada.js), el muelle no se toca ni lleva cartel
   ...(LONJA_ABIERTA ? { mercadillo: { box: [MUELLE.x0, 0, 0, MUELLE.x1, 0.4, MUELLE.alto], tag: [(MUELLE.x0 + MUELLE.x1) / 2, 0.2, MUELLE.alto + 0.7] } } : null),
   // 1.102 · El probador: el espejo y las dos cabinas
@@ -2445,6 +2483,7 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
   scene.add(new Mesh(own(geometryOf(buildShell())), flat));
   scene.add(new Mesh(own(geometryOf(buildCaja())), flat));
   scene.add(new Mesh(own(geometryOf(buildDirectorio())), flat));
+  scene.add(new Mesh(own(geometryOf(buildMuestrario())), flat));
 
   // ── 2.ª ampliación · La planta de abajo (suelo, techo con el hueco y sus cuatro paredes) y las escaleras mecánicas ──
   plane(AW, AD, paintFloorBajo(), (m) => {

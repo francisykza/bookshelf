@@ -4,7 +4,7 @@
 // recorrer las pantallas con una sesión iniciada. Imita lo que la app necesita: filtros eq/neq/in, orden,
 // límite, objeto único, upsert con conflicto y la vista de estadísticas.
 import { randomUUID } from 'node:crypto';
-import { CATALOG } from '../src/features/edificio/catalog.js';
+import { CATALOG, PAREDES, REVESTIMIENTOS } from '../src/features/edificio/catalog.js';
 import { PREMIUM, SOBRES, isDeHabitacionEspecial, isPremium } from '../src/features/edificio/economy.js';
 import { starterRoom } from '../src/features/edificio/demo.js';
 import { PRENDAS, ROPA_TIENDA } from '../src/features/edificio/actor.js';
@@ -1262,6 +1262,37 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       const macetas = terraza ? Object.entries(db.huerto?.[lector]?.macetas ?? {}).map(([k, x]) => ({ maceta: Number(k), planta: x.planta, fase: x.fase, riegos: x.riegos, mimo: x.mimo, perfecta: Boolean(x.perfecta), regada: x.regada === hoy, recogida: x.recogida === hoy })) : [];
       return json({ hucha: meta && meta.precio > 0 ? Math.round(Math.min(1, (c.hucha ?? 0) / meta.precio) * 100) / 100 : 0, huerto: { terraza, macetas } });
     }
+    // 1.218 · Las paredes (20270128120000_paredes.sql): `db.paredes[userId]` = { id: 'compra' | 'envuelta' | 'abierta' }. Los
+    // regalos de la hucha, uno por paso hecho y el del paso en curso si la hucha pasa de la mitad. Con `db.sinParedes`, un
+    // servidor de antes
+    if (['rpc/piso_mis_paredes', 'rpc/piso_comprar_pared', 'rpc/piso_abrir_pared'].includes(table)) {
+      if (db.sinParedes) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
+      const falla = (message) => route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message }) });
+      const c = ((db.piso_cuentas ??= {})[userId] ??= { tickets: 0 });
+      const mias = ((db.paredes ??= {})[userId] ??= {});
+      const HITOS = REVESTIMIENTOS.filter((r) => r.hito).map((r) => r.id);
+      const meta = metaHucha(c);
+      const pasados = (c.obras ?? 0) + (c.reformas ?? 0) + (meta && (c.hucha ?? 0) * 2 >= meta.precio ? 1 : 0);
+      for (const id of HITOS.slice(0, Math.min(5, pasados))) mias[id] ??= 'envuelta';
+      const ORDEN = [...REVESTIMIENTOS, ...PAREDES].map((x) => x.id);
+      const lista = (f) => Object.keys(mias).filter((id) => f(mias[id])).sort((x, y) => ORDEN.indexOf(x) - ORDEN.indexOf(y));
+      const estado = () => ({ paredes: lista((v) => v !== 'envuelta'), envueltas: lista((v) => v === 'envuelta'), tickets: c.tickets ?? 0 });
+      (db.llamadasParedes ??= []).push(table.slice(4));
+      if (table === 'rpc/piso_mis_paredes') return json(estado());
+      const cual = req.postDataJSON()?.cual;
+      if (table === 'rpc/piso_abrir_pared') {
+        if (mias[cual] !== 'envuelta') return falla('No hay ningún regalo así en tu puerta.');
+        mias[cual] = 'abierta';
+        return json({ ...estado(), abierta: cual });
+      }
+      const precio = [...REVESTIMIENTOS, ...PAREDES].find((x) => x.id === cual)?.precio;
+      if (!precio) return falla('Esa pared no está a la venta.');
+      if (mias[cual]) return falla('Esa pared ya es tuya.');
+      if ((c.tickets ?? 0) < precio) return falla('No tienes Libocoins suficientes.');
+      c.tickets -= precio;
+      mias[cual] = 'compra';
+      return json({ ...estado(), comprada: cual, precio });
+    }
     let romper = null;
     if (['rpc/piso_hucha', 'rpc/piso_hucha_echar', 'rpc/piso_hucha_romper'].includes(table)) {
       if (db.sinHucha) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
@@ -1813,6 +1844,16 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       return send(rows);
     }
     const body = req.postDataJSON();
+    // 1.218 · Como pisos_paredes_tuyas: el piso solo se guarda con las paredes que tienes y ya has abierto
+    if (table === 'pisos' && (req.method() === 'POST' || req.method() === 'PATCH') && db.paredes) {
+      const mias = db.paredes[userId] ?? {};
+      const deCompra = (id) => REVESTIMIENTOS.some((r) => r.id === id && r.id !== 'liso') || PAREDES.some((p) => p.id === id && p.precio);
+      for (const raw of Array.isArray(body) ? body : [body]) {
+        for (const cual of [raw?.layout?.pared, raw?.layout?.revest]) {
+          if (deCompra(cual) && (!mias[cual] || mias[cual] === 'envuelta')) return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message: 'Esa pared aún no es tuya: se consigue en el almacén.' }) });
+        }
+      }
+    }
     if (req.method() === 'POST') {
       const conflict = url.searchParams.get('on_conflict')?.split(',');
       const out = [];

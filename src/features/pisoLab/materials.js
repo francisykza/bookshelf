@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { createRaster, noise, rgb } from '../minigames/libreria-puerto/raster';
 import { floorColor } from '../edificio/render';
+import { revestimiento } from './revestimientos';
 import { ROOM as ROOM_BASE } from '../edificio/room';
 
 const FLOOR_PX = 32; // por celda de la habitación
@@ -74,11 +75,13 @@ export function grainTexture(tono, seed = 3) {
  * La luz de la lámpara sobre una pared, con la fórmula de la tarde de `evening` (render.js): el tono del catálogo, por una
  * luz que va del malva de la habitación a la calidez junto a la lámpara. Va por bandas, y el tramado Bayer solo cubre el
  * paso de una banda a otra. Mismos píxeles por celda que el suelo, y pegados a la pared: no bailan al girar.
- * `lights`: [{ s, z, depth }] en celdas, a lo largo de la pared, en altura y separada de ella.
+ * `lights`: [{ s, z, depth }] en celdas, a lo largo de la pared, en altura y separada de ella. `revest`: el revestimiento
+ * (revestimientos.js; sin él, el liso de siempre), dibujado en el color de la pared antes de sombras y luz.
  */
-export function wallTexture(tono, { w, h, lights, hora, warmth = 0, panes = [] }) {
+export function wallTexture(tono, { w, h, lights, hora, warmth = 0, panes = [], revest = null }) {
   const r = probe();
   const ramp = r.rampOf(tono);
+  const pinta = revestimiento(revest, tono, r);
   const BANDS = 5;
   const BLEND = 0.2;
   // Cuánta luz lleva cada banda: las de fuera, más cerca entre sí para que el halo se funda con el malva
@@ -115,7 +118,8 @@ export function wallTexture(tono, { w, h, lights, hora, warmth = 0, panes = [] }
       ? 0.92
       : 1;
     const shadow = patch * foot * crown * seam * around;
-    const tone = multiply(band >= BANDS - 1 ? ramp[4] : top ? ramp[2] : ramp[3], [shadow, shadow, shadow]);
+    const propio = pinta?.({ x, y: size[1] - 1 - y, s, z, w, h, luz: band });
+    const tone = multiply(propio ?? (band >= BANDS - 1 ? ramp[4] : top ? ramp[2] : ramp[3]), [shadow, shadow, shadow]);
     if (hora === 'dia') return tone;
     if (hora === 'noche') return multiply(tone, [0.29 + warmth * 0.02 + k * 1.0, 0.29 + warmth * 0.01 + k * 0.74, 0.47 - warmth * 0.03 + k * 0.08]);
     // Tarde: atenúa sin cambiar el matiz; con el malva de antes, salvia, yeso y rosa acababan casi iguales

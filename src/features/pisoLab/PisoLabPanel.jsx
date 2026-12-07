@@ -4,7 +4,7 @@
 // funciona. La ficha y el registro se abren encima con el interior montado: al cerrarlos sigues con el mismo encuadre.
 import { ArrowLeft } from 'lucide-react';
 import { Button, FilterBar, SceneBackButton } from '../../components/ui';
-import { findFreeSpot, ladoDe } from '../edificio/room';
+import { findFreeSpot, ladoDe, setRevest } from '../edificio/room';
 import { SALAS, conSala, salaComoPiso, salasDe } from '../edificio/salas';
 import { esDePeana } from '../edificio/galeriaMuseo';
 import { nombreEnFrase } from '../celestino/miniaturasHoja';
@@ -38,10 +38,10 @@ import { PisoMenu } from './PisoMenu';
 import { demoLibraryActive } from './sampleLibrary';
 import { HOME_PISO } from './inicio';
 import { rememberMyPiso, saveMyPiso } from '../edificio/myPiso';
-import { abrirRegalo, cargarCalendario, cargarGanadoLeyendo, cargarHucha, cargarHuerto, regalosPorAbrir, salaPersonajes } from '../edificio/service';
+import { abrirPared, abrirRegalo, cargarCalendario, cargarGanadoLeyendo, cargarHucha, cargarHuerto, cargarParedes, regalosPorAbrir, salaPersonajes } from '../edificio/service';
 import { pasoDeMeta } from '../edificio/obras';
 import { abrirPedido, llegaPedido, pedidosPorAbrir } from '../edificio/pedidosAlmacen';
-import { CATALOG } from '../edificio/catalog';
+import { CATALOG, PAREDES, REVESTIMIENTOS } from '../edificio/catalog';
 import { renderThumb } from '../edificio/render';
 import { marcarSalida } from '../edificio/salida';
 import { useMonitorAlmacen } from '../edificio/hotel/almacenHoy';
@@ -121,7 +121,7 @@ function Portal({ onOpen, onPress, doorRef }) {
  * antigua de app», la isométrica, y confunde): con `tres` ({ book, shelfBooks, hora }) el editor dibuja sobre la misma
  * habitación 3D vista desde arriba (decorar3d.js). Sin 3D en el dispositivo, el dibujo isométrico de siempre.
  */
-function VistaActual({ piso, room, editable, evening, inventory = null, onChange, onView, tres = null, onObras = null, onGaleria = null, placeId = null, placeAcabado = null, pestanas = null }) {
+function VistaActual({ piso, room, editable, evening, inventory = null, paredes = null, onChange, onView, tres = null, onObras = null, onGaleria = null, placeId = null, placeAcabado = null, pestanas = null }) {
   const ref = useRef(null);
   // 1.205 · El hueco del editor encima de la balda, para las pestañas de las salas
   const [ranura, setRanura] = useState(null);
@@ -137,7 +137,7 @@ function VistaActual({ piso, room, editable, evening, inventory = null, onChange
     const escena3d = en3d ? (el) => crearDecorar3d(el, { montar, alListo: () => setListo(true), alFallo: () => setSin3d(true) }) : null;
     setListo(!en3d);
     // Tu piso real: tus copias de cada mueble, como al decorar en el edificio (el servidor decide al guardar)
-    const view = mountPiso(ref.current, { room, editable, decorate: editable, inside: true, evening, label: `Piso ${doorLabel(piso)}`, onChange, stackTaps: true, inventory, escena3d, onObras, onGaleria, placeId, placeAcabado });
+    const view = mountPiso(ref.current, { room, editable, decorate: editable, inside: true, evening, label: `Piso ${doorLabel(piso)}`, onChange, stackTaps: true, inventory, paredes, escena3d, onObras, onGaleria, placeId, placeAcabado });
     api.current = view;
     setRanura(view.ranura ?? null);
     if (import.meta.env.DEV) window.__edificioPiso = view;
@@ -153,6 +153,10 @@ function VistaActual({ piso, room, editable, evening, inventory = null, onChange
   useEffect(() => {
     if (inventory) api.current?.setInventory(inventory);
   }, [inventory]);
+  // 1.218 · Las paredes que tienes (las compradas y los regalos ya abiertos)
+  useEffect(() => {
+    api.current?.setParedes?.(paredes);
+  }, [paredes]);
   return (
     <>
       <div ref={ref} className={en3d ? 'ed-piso ed-piso--3d' : 'ed-piso'} />
@@ -549,6 +553,9 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   const [aLaGaleria, setALaGaleria] = useState(null);
   const inventario = inventarioNuevo ?? real?.inventory ?? null;
   const [anuncioLibo, setAnuncioLibo] = useState(null);
+  // 1.218 · Lo que flota en la escena (la hucha, el calendario, el huerto) se aparta solo mientras su bocadillo está abierto;
+  // antes se quedaba oculto toda la visita en cuanto Libo anunciaba algo
+  const [liboHabla, setLiboHabla] = useState(false);
   // 1.172 · Tus miniaturas de cerca, al tocar una vitrina
   const [vitrina, setVitrina] = useState(false);
   // 1.192 · «Verla de cerca» al acabar de colocar una pieza: tus miniaturas, abiertas en esa
@@ -707,6 +714,21 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
       vivo = false;
     };
   }, [recibe]);
+  // 1.218 · Tus paredes ({ paredes, envueltas }; null sin la migración): al entrar y cada vez que cambia la hucha (a mitad de cada
+  // paso, su regalo llega envuelto junto a la puerta)
+  const [paredes, setParedes] = useState(null);
+  const huchaVa = hucha ? `${hucha.hucha}:${hucha.meta?.tipo ?? ''}${hucha.meta?.n ?? ''}` : '';
+  useEffect(() => {
+    if (!recibe) return undefined;
+    let vivo = true;
+    cargarParedes().then(
+      (p) => vivo && setParedes(p),
+      () => {},
+    );
+    return () => {
+      vivo = false;
+    };
+  }, [recibe, huchaVa]);
   // 1.209 · El calendario: al entrar en tu piso se pregunta cómo va, y lo que llevas cobrado leyendo (sin la migración no sale)
   useEffect(() => {
     if (!recibe) return undefined;
@@ -794,7 +816,10 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   }, [uidCajas, listoPiso]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const pedidos = useMemo(() => (uidCajas ? pedidosPorAbrir(uidCajas) : []), [uidCajas, cajasRev]);
-  const paquetes = useMemo(() => [...cajas, ...regalos, ...pedidos], [cajas, regalos, pedidos]);
+  // 1.218 · Los regalos de pared de la hucha, envueltos (en el color de tu pared, para la muestra de la hoja)
+  const colorPared = PAREDES.find((p) => p.id === room.pared)?.color ?? PAREDES[0].color;
+  const paredesEnvueltas = useMemo(() => (uidCajas ? (paredes?.envueltas ?? []).map((id) => ({ tipo: 'pared', id: `pared:${id}`, pared: id, tono: colorPared })) : []), [uidCajas, paredes, colorPared]);
+  const paquetes = useMemo(() => [...cajas, ...paredesEnvueltas, ...regalos, ...pedidos], [cajas, paredesEnvueltas, regalos, pedidos]);
   // Libo los anuncia una vez (en este dispositivo), como la pieza al llegar
   useEffect(() => {
     if (!uidCajas || !listoPiso) return;
@@ -806,7 +831,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
     } catch {
       vistos = [];
     }
-    const nuevo = [...regalos, ...pedidos].find((p) => !vistos.includes(p.id));
+    const nuevo = [...paredesEnvueltas, ...regalos, ...pedidos].find((p) => !vistos.includes(p.id));
     if (!nuevo) return;
     try {
       localStorage.setItem(k, JSON.stringify([...vistos, nuevo.id].slice(-40)));
@@ -814,10 +839,18 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
       // Sin almacenamiento, Libo lo anuncia también la próxima vez
     }
     setAnuncioLibo(anuncioDePaquete(nuevo));
-  }, [uidCajas, listoPiso, regalos, pedidos]);
+  }, [uidCajas, listoPiso, paredesEnvueltas, regalos, pedidos]);
+  // 1.218 · La pared se da por abierta en el servidor al salir el rollo; «Ponerla ahora» espera a eso antes de guardarla puesta
+  const abriendoPared = useRef(null);
   const alAbrirPaquete = (caja) => {
-    if (caja.tipo === 'regalo') abrirRegalo(caja.regaloId).catch(() => {});
+    if (caja.tipo === 'pared') abriendoPared.current = abrirPared(caja.pared).then((p) => p && setParedes(p), () => {});
+    else if (caja.tipo === 'regalo') abrirRegalo(caja.regaloId).catch(() => {});
     else abrirPedido(uidCajas, caja.clave);
+  };
+  const alPonerPared = async (caja) => {
+    await abriendoPared.current;
+    apiRef.current?.setRevest?.(caja.pared);
+    onChange(setRevest(room, caja.pared));
   };
   const alTerminarPaquete = (caja) => {
     if (caja.tipo === 'regalo') setRegalos((l) => l.filter((r) => r.id !== caja.id));
@@ -1108,6 +1141,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             editable={view === 'decorar'}
             evening={hora !== 'dia'}
             inventory={inventario}
+            paredes={paredes?.paredes ?? null}
             onChange={salaActual ? onChangeSala(salaActual) : onChange}
             onView={(v) => (isoView.current = v)}
             // En una sala no van tus libros ni tu lectura: son del cuarto
@@ -1211,7 +1245,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
               apiRef={apiRef}
               listo={boardReady > 0}
               escena={boardReady}
-              oculto={Boolean(select) || listing || vitrina || Boolean(anuncioLibo)}
+              oculto={Boolean(select) || listing || vitrina || liboHabla}
               hucha={hucha}
               inventario={inventario}
               abrir={abrirHucha}
@@ -1229,7 +1263,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
               apiRef={apiRef}
               listo={boardReady > 0}
               escena={boardReady}
-              oculto={Boolean(select) || listing || vitrina || Boolean(anuncioLibo)}
+              oculto={Boolean(select) || listing || vitrina || liboHabla}
               cal={cal}
               onCal={setCal}
               leyendo={leyendo}
@@ -1244,7 +1278,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
           )}
           {/* 1.210 · Tu huertecito, en la barandilla de la terracita: su cartel y, al tocarlo, todo ahí mismo */}
           {recibe && huerto?.terraza && (
-            <HuertoEscena apiRef={apiRef} listo={boardReady > 0} escena={boardReady} oculto={Boolean(select) || listing || vitrina || Boolean(anuncioLibo)} huerto={huerto} onHuerto={setHuerto} onInventario={(inv) => inv && setInventarioNuevo(inv)} abrir={abrirHuerto} />
+            <HuertoEscena apiRef={apiRef} listo={boardReady > 0} escena={boardReady} oculto={Boolean(select) || listing || vitrina || liboHabla} huerto={huerto} onHuerto={setHuerto} onInventario={(inv) => inv && setInventarioNuevo(inv)} abrir={abrirHuerto} />
           )}
           {vitrina && (
             <VitrinaVista
@@ -1266,6 +1300,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
               abrirId={abrirCajaId}
               alAbrirPaquete={alAbrirPaquete}
               alTerminarPaquete={alTerminarPaquete}
+              alPonerPared={alPonerPared}
               destinoDe={destinoDe}
               alColocar={alColocar}
               primeraDeTodas={cajas[0]?.fase === 1 && vaEnVitrina(cajas[0]?.id) && actualesMini.filter(vaEnVitrina).length === 1}
@@ -1381,7 +1416,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             {/* 1.179 · Don Celestino se asoma por el borde izquierdo cuando tiene algo que decir (Libo es el único fijo): tocándole, sus encargos */}
             {home && real && editable && !select && !probando && <CelestinoRincon onAbrir={() => onSelect('encargos')} />}
             {/* Libo vive en la esquina de tu piso de inicio; la primera vez, la bienvenida */}
-            {home && real && editable && !select && !probando && <Libo lugar="piso" capitulo="bienvenida" contexto={{ leyendo: Boolean(reading), ejemplo: reading?.source === 'sample', titulo: reading?.title ?? '', hayEjemplos }} escena={escenaLibo} listo={boardReady > 0} raiz={raiz} onAjustes={() => onSelect('abrir:libo')} hub avisos={avisosLibo} amigos={amigosLibo} onIr={irLibo} cargarHoy={cargarHoy} anuncio={anuncioLibo} onAnuncio={() => {
+            {home && real && editable && !select && !probando && <Libo lugar="piso" capitulo="bienvenida" contexto={{ leyendo: Boolean(reading), ejemplo: reading?.source === 'sample', titulo: reading?.title ?? '', hayEjemplos }} escena={escenaLibo} listo={boardReady > 0} raiz={raiz} onAjustes={() => onSelect('abrir:libo')} hub avisos={avisosLibo} amigos={amigosLibo} onIr={irLibo} cargarHoy={cargarHoy} anuncio={anuncioLibo} onAnunciando={setLiboHabla} onAnuncio={() => {
                 if (anuncioLibo?.tipo !== 'paquete') return onSelect('decorar');
                 setAbrirCajaId(anuncioLibo.id);
                 setAbrirCajaYa((n) => n + 1);
@@ -1488,6 +1523,20 @@ function logroDePieza(mueble, fase, cola) {
 /** 1.193 · Lo que cuenta Libo de un pedido del almacén o del regalo de un vecino, con su albarán (como el de la pieza). */
 function anuncioDePaquete(p) {
   const nombre = (id) => CATALOG.find((c) => c.id === id)?.nombre ?? 'Un mueble';
+  // 1.218 · El regalo de la hucha a mitad de camino: una pared nueva, que no se vende
+  if (p.tipo === 'pared') {
+    const pared = REVESTIMIENTOS.find((r) => r.id === p.pared)?.nombre ?? 'Una pared nueva';
+    return {
+      id: p.id,
+      tipo: 'paquete',
+      pose: 'celebra',
+      partes: ['¡Tu hucha va por la mitad del camino! Y eso tiene regalo: una pared nueva para tu piso.'],
+      albaran: { titulo: 'Regalo', marca: null, sello: null, de: 'tu hucha', trae: pared },
+      gracia: 'Esta no se vende en el almacén. Te la he dejado envuelta junto a la puerta.',
+      boton: '¡Abrirlo!',
+      cerrar: 'Luego',
+    };
+  }
   // 1.201 · El premio de una obra: la miniatura única, envuelta
   // 1.209 · El premio del calendario de visitas: la miniatura de la visita 28
   if (p.tipo === 'premio' && p.origen === 'calendario') {

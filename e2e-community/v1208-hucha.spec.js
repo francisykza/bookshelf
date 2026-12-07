@@ -129,6 +129,11 @@ test('la hucha, en tu cuarto: se echan Libocoins, se llena y a golpecitos se rom
   await c.getByRole('button', { name: 'Seguir' }).click();
   await expect(capa(page)).toHaveCount(0);
   await ready3d(page);
+  // 1.218 · A mitad de camino la hucha regaló una pared: Libo lo cuenta al salir (no con la hucha de cerca) y espera junto a la puerta
+  const bocadillo = page.locator('.libo-bocadillo[data-anuncio="paquete"]');
+  await expect(bocadillo).toContainText('¡Tu hucha va por la mitad del camino!', { timeout: 15000 });
+  await bocadillo.getByRole('button', { name: 'Luego' }).click();
+  await expect(page.getByRole('button', { name: 'Abrir el regalo de tu hucha' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Tu hucha: 0 de 1000 Libocoins para la terracita' })).toBeVisible({ timeout: 15000 });
   await page.waitForTimeout(800);
   await shot(page, info, '10-la-hucha-nueva');

@@ -382,7 +382,17 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     lunes, 1 de cada 20 Libocoins que haya dentro, como mucho 40 a la semana (**séptima excepción** a «los Libocoins solo se ganan
     leyendo»); y **regalos a mitad de camino en la hucha** (una pared nueva en la mitad de cada obra o reforma), que se hacen con el
     bloque de las paredes. Lo demás del bloque 1 no cambia cifras: el tique del día en «Lo de hoy», encargos que siempre se pueden
-    hacer (y pedir otro una vez al día) y las misiones semanales a la vista en la hoja de don Celestino.
+    hacer (y pedir otro una vez al día) y las misiones semanales a la vista en la hoja de don Celestino. **Hecho y publicado en la
+    1.217.0** (SPEC §217; migración aplicada). **Las paredes, decididas** (Francisco, 7-12-2026, «Sí, las paredes»): **revestimiento
+    × color** (eliges el revestimiento y lo tiñe uno de los colores): liso gratis; papel de rayas 60, de ramitos 90, friso de madera
+    a media altura 120, ladrillo visto 150 y zócalo de azulejo hidráulico 150 Libocoins; dos colores nuevos, terracota y verde
+    botella, a 30 cada uno. Se compra una vez y se queda. **Se compran en el almacén** (un muestrario de papel pintado en el almacén
+    del Gran Hotel); en Decorar solo se eligen las que ya tienes. **Los regalos a mitad de camino de la hucha son cinco paredes**,
+    una por paso de la escalera: papel de mapas antiguos, paneles de biblioteca de madera oscura con molduras, papel de estrellas de
+    noche, terciopelo con cenefa dorada y un mural del puerto al atardecer pintado a mano; no se venden. **Quien ya pasó la mitad de
+    un paso** (también la cuenta de Francisco) **los recibe al entrar en su piso**, envueltos junto a la puerta. Primero, todas en
+    dibujo en un cuarto, para elegir; luego el almacén y Decorar, con su migración. **Hecho, aprobado y publicado en la 1.218.0**
+    (SPEC §218; migración `20270128120000_paredes.sql` aplicada). Siguen las variantes de estantería y mesita y las colecciones.
     **El almacén, la cama y el huertecito** (Francisco, 4-12-2026: «mejorases la vista de los objetos cuando los ves en el almacén
     porque a veces se tapan los unos con los otros, añadas una cama y pensemos en un minijuego en 3D de cultivar tus semillas muy
     cozy y artesanal en macetas para tener tu propio huertecito»): **en la ficha del almacén, lo que tapa el mueble se vuelve

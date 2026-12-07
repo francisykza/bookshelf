@@ -37,6 +37,7 @@ import './almacen.css';
 import { PantallaCarga } from '../../../ui/PantallaCarga';
 import { pulsarAtras, useAtras } from '../../../hooks/useAtras';
 import { CurrencyPill, ModalCabecera } from '../../../components/ui';
+import { ParedesMuestrario } from './ParedesMuestrario';
 
 /** 1.194 · La clave del pago, por cuenta (la misma en cada reintento mientras no cambie lo que se paga). El carrito, en carritoAlmacen.js. */
 const compraKey = (uid) => `bookshelf:almacen-compra:${uid || 'sin-cuenta'}`;
@@ -143,6 +144,18 @@ function Carretilla({ lineas, onOpen, abierto }) {
 /** Iconos de píxel de la barra (rejilla de 16). */
 function Icono({ id }) {
   const px = {
+    // 1.218 · El libro de muestras abierto: rayas, ramitos y ladrillo
+    muestrario: [
+      [1, 3, 14, 10, '#6a4430'],
+      [2, 4, 6, 8, '#f6ecd8'],
+      [8, 4, 6, 8, '#f6ecd8'],
+      [3, 5, 1, 6, '#80966f'],
+      [5, 5, 1, 6, '#80966f'],
+      [9, 5, 4, 3, '#a85c44'],
+      [9, 9, 1, 1, '#c46064'],
+      [11, 10, 1, 1, '#c46064'],
+      [7, 3, 2, 10, '#c08a56'],
+    ],
     directorio: [
       [7, 1, 2, 14, '#a8743a'],
       [3, 2, 10, 3, '#5a8f88'],
@@ -237,8 +250,8 @@ function Icono({ id }) {
   );
 }
 
-const TITULOS = { directorio: 'Directorio', carrito: 'Tu carrito', caja: 'La caja', amigo: 'Con un amigo', probador: 'El probador', cesta: 'Tu cesta', ropa: 'Moda' };
-const ANTETITULOS = { directorio: 'Todo el almacén, por pasillos', carrito: 'Paquetes planos', caja: 'Mostrador de salida', amigo: 'Visita compartida', probador: 'Tu ropa, delante del espejo', cesta: 'Para el probador', ropa: 'Planta −1 · Moda' };
+const TITULOS = { muestrario: 'Muestrario de paredes', directorio: 'Directorio', carrito: 'Tu carrito', caja: 'La caja', amigo: 'Con un amigo', probador: 'El probador', cesta: 'Tu cesta', ropa: 'Moda' };
+const ANTETITULOS = { muestrario: 'Pasillo 3 · Papeles, revestimientos y colores', directorio: 'Todo el almacén, por pasillos', carrito: 'Paquetes planos', caja: 'Mostrador de salida', amigo: 'Visita compartida', probador: 'Tu ropa, delante del espejo', cesta: 'Para el probador', ropa: 'Planta −1 · Moda' };
 const seccionDe = (e) => SECCIONES.find((x) => x.id === e.seccion);
 const CARTEL_TEXTO = {
   'c:lectura': 'Pasillo 1 · Rincón de lectura',
@@ -259,6 +272,8 @@ const CARTEL_TEXTO = {
 const SITIO_TEXTO = {
   caja: 'Caja',
   directorio: 'Directorio',
+  // 1.218
+  muestrario: 'Muestrario de paredes',
   mercadillo: 'Mercadillo y estiba',
   probador: 'Probador',
   // 2.ª ampliación · Las escaleras mecánicas
@@ -549,6 +564,7 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
       if (id.startsWith('e:')) abrirFicha(Number(id.slice(2)));
       else if (id === 'caja') irACaja();
       else if (id === 'directorio') setPapel((p) => (p === 'directorio' ? null : 'directorio'));
+      else if (id === 'muestrario') setPapel((p) => (p === 'muestrario' ? null : 'muestrario'));
       else if (id === 'carrito') setPapel((p) => (p === 'carrito' ? null : 'carrito'));
       else if (id === 'mercadillo' && LONJA_ABIERTA) irAlMercadillo();
       else if (id === 'probador') irAlProbador();
@@ -1253,6 +1269,7 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
             </button>
           </header>
           <div className="alm-card__body">
+            {papel === 'muestrario' && <ParedesMuestrario tickets={estado?.tickets ?? null} onComprada={() => cargar()} />}
             {papel === 'directorio' && (
               <div className="alm-dir">
                 {ofertas.size > 0 && (

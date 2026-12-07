@@ -16,6 +16,7 @@ import { EFECTOS_APAGADOS, isRetirado, tieneVida } from '../edificio/retirados';
 import { bookDims, wrapTitle } from './bookLayout';
 import { paintExterior } from './exterior';
 import { LAYERS, WATER_FRAMES, WATER_MS, PX_PER_CELL, layerMargins, layerPlane, rowOf } from './exteriorLayout';
+import { rolloDePared } from './revestimientos';
 import { BALDA, furnitureSkinTexture, baldaShadowTexture, bookTexture, contactShadowTexture, floorTexture, footShadowTexture, grainTexture, lampTexture, pixelBook, pixelLamp, pixelTable, pixelWindow, shelfTexture, sillShadowTexture, tableTexture, upholsteredArmchair, upholsteryTexture, wallPlates, wallTexture, windowTexture, woodShelf, computerTexture, doorTexture, drawerTexture, pixelComputer, pixelDoor } from './materials';
 import { aBalda, claveExpositor, claveVitrina, colocacionEnVitrina, conExpositor, esVitrina, repartoDeExpositores } from '../edificio/vitrinaMiniaturas';
 import { repartoResuelto } from '../edificio/expositores';
@@ -528,6 +529,8 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   // La estancia: suelo, paredes con el hueco de sus ventanas, techo y rodapié
   // 1.204 · Decorar una sala de la casa (salaComoPiso): con sus paredes
   const wallColor = room.sala ? PARED_SALA[room.sala] : (PAREDES.find((p) => p.id === room.pared)?.color ?? PAREDES[0].color);
+  // 1.218 · El revestimiento (papel, friso, ladrillo…), solo en tu cuarto: las salas tienen su pared
+  let wallRevest = room.sala ? null : (room.revest ?? null);
   const shell = { pos: [], nor: [], col: [] };
   const wall = linear(wallColor);
   const skirt = linear([110, 78, 54]);
@@ -1561,7 +1564,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   });
   function paintWalls() {
     for (const layer of wallLayers) {
-      if (!layer.baked.has(hora)) layer.baked.set(hora, own('textures', wallTexture(wallColor, { w: layer.wallInfo.length, h: layer.wallInfo.h, lights: layer.wallInfo.lights, hora, warmth: nightWarmth, panes: layer.wallInfo.panes })));
+      if (!layer.baked.has(hora)) layer.baked.set(hora, own('textures', wallTexture(wallColor, { w: layer.wallInfo.length, h: layer.wallInfo.h, lights: layer.wallInfo.lights, hora, warmth: nightWarmth, panes: layer.wallInfo.panes, revest: wallRevest })));
       layer.material.map = layer.baked.get(hora);
       layer.material.needsUpdate = true;
     }
@@ -2771,6 +2774,13 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
    * encima de la caja y, si tiene sitio, dónde acaba en el mundo y desde dónde lo mira la cámara.
    */
   function piezaDeLaCaja(id, antes, destino, ladoMax = 0.4) {
+    // 1.218 · Un regalo de pared de la hucha: un rollo de papel pintado (revestimientos.js), sin sitio al que volar
+    if (String(id).startsWith('pared:')) {
+      const geometry = geometryOf(rolloDePared(String(id).slice(6)));
+      geometry.computeBoundingBox();
+      const tam = geometry.boundingBox.getSize(new Vector3());
+      return { geometry, mats: [skinMat, glow], centro: geometry.boundingBox.getCenter(new Vector3()), lado: ladoMax / Math.max(0.05, tam.x, tam.y, tam.z), final: null };
+    }
     const cat = catalogItem(id);
     if (!cat) return null;
     const item = destino ? room.items.find((i) => i.uid === destino.uid) : null;
@@ -2908,6 +2918,17 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         nubesMat.map.offset.x = corrido;
         nubesMat.needsUpdate = true;
       }
+      invalidate();
+    },
+    /** 1.218 · Otro revestimiento en tu cuarto (el regalo de la hucha, «Ponerla ahora»): solo se repintan las paredes. */
+    setRevest(id) {
+      if (room.sala || (id ?? null) === wallRevest) return;
+      wallRevest = id ?? null;
+      for (const layer of wallLayers) {
+        for (const t of layer.baked.values()) t.dispose();
+        layer.baked.clear();
+      }
+      paintWalls();
       invalidate();
     },
     /** Con la ficha o el registro encima no se ve el piso: el agua se para. */

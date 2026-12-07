@@ -210,7 +210,8 @@
   }
 }
 
-body:has(.hcp-capa) :is(.lt-volver, .mapa-boton, .libo-rincon, .plab-salas) {
+/* 1.218 · También la etiqueta de la caja que espera junto a la puerta (el regalo de la hucha llega justo mientras la llenas) */
+body:has(.hcp-capa) :is(.lt-volver, .mapa-boton, .libo-rincon, .plab-salas, .caja-mini__suelo) {
   visibility: hidden;
 }
 

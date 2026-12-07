@@ -396,7 +396,28 @@ export const PAREDES = [
   { id: 'salvia', nombre: 'Salvia', color: [170, 184, 154] },
   { id: 'rosa', nombre: 'Rosa palo', color: [222, 186, 176] },
   { id: 'noche', nombre: 'Azul noche', color: [96, 108, 132] },
+  // 1.218 · Dos colores más, que se compran en el almacén (30 Libocoins cada uno)
+  { id: 'terracota', nombre: 'Terracota', color: [196, 132, 104], precio: 30 },
+  { id: 'botella', nombre: 'Verde botella', color: [72, 104, 84], precio: 30 },
 ];
+
+/**
+ * 1.218 · Los revestimientos de pared, que tiñe el color elegido (el dibujo, en pisoLab/revestimientos.js). `precio` en
+ * Libocoins, los del almacén; `hito`, los que regala la hucha a mitad de cada paso de la escalera (no se venden).
+ */
+export const REVESTIMIENTOS = Object.freeze([
+  { id: 'liso', nombre: 'Liso', precio: 0 },
+  { id: 'rayas', nombre: 'Papel de rayas', precio: 60 },
+  { id: 'ramitos', nombre: 'Papel de ramitos', precio: 90 },
+  { id: 'friso', nombre: 'Friso de madera', precio: 120 },
+  { id: 'ladrillo', nombre: 'Ladrillo visto', precio: 150 },
+  { id: 'azulejo', nombre: 'Zócalo de azulejo hidráulico', precio: 150 },
+  { id: 'mapas', nombre: 'Papel de mapas antiguos', hito: 1 },
+  { id: 'biblioteca', nombre: 'Paneles de biblioteca', hito: 2 },
+  { id: 'estrellas', nombre: 'Papel de estrellas', hito: 3 },
+  { id: 'terciopelo', nombre: 'Terciopelo con cenefa dorada', hito: 4 },
+  { id: 'mural', nombre: 'Mural del puerto al atardecer', hito: 5 },
+]);
 
 export const SUELOS = [
   { id: 'tablas', nombre: 'Tablas de madera' },

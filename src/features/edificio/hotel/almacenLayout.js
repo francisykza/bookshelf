@@ -226,6 +226,8 @@ export const MUELLE = { x0: 15.4, x1: 17.6, alto: 3.5 };
 export const CAJA = { x0: 1.4, x1: 7.0, y0: 23.5, y1: 24.3, cajero: [4.2, 25.1] };
 /** El directorio, junto a la entrada. */
 export const DIRECTORIO = { x: 13.2, y: 22.0 };
+/** 1.218 · El muestrario de paredes: un atril con el libro de muestras, contra la cara este del muro de exposición (mira al pasillo). */
+export const MUESTRARIO = { x: 13.75, y: 12.6 };
 /** La puerta de cristal de la entrada, en la pared de delante. */
 export const PUERTA = { x0: 14.1, x1: 16.9, alto: 3.1 };
 /**

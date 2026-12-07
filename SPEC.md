@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.217.0 · 2026-12-07 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.218.0 · 2026-12-07 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11308,3 +11308,39 @@ aparte.
   `piso_plumas_de`, `piso_diaria_otra`, `piso_hucha_engordar` y `piso_hoy`, y se redefinen `piso_mi_armario`,
   `piso_mision_diaria` y `piso_hucha`. Todo solo para `authenticated`. Sin ella, la app sigue como antes (sin tique ni «Otro»; la
   de leer cuenta 10 en el servidor viejo).
+
+## 218. Una economía que reconforte: las paredes (1.218.0)
+
+Francisco, 7-12-2026: «Sí, las paredes» (revestimiento × color, los precios de la propuesta, los cinco regalos de la hucha con el
+terciopelo y el mural, que lleguen también a quien ya pasó esos puntos, y comprarlas «En el almacén»). Primero se dibujaron todas
+en un cuarto (`qa-report/v1218-paredes-dibujo/`) y las aprobó («Sí, sigue»).
+
+- **Revestimiento × color**: la pared tiene su color (los cuatro de siempre y dos nuevos, **terracota** y **verde botella**) y un
+  revestimiento que ese color tiñe: liso (el de siempre, gratis), **papel de rayas** (60), **papel de ramitos** (90), **friso de
+  madera** a media altura (120), **ladrillo visto** (150) y **zócalo de azulejo hidráulico** (150); los dos colores, 30 cada uno.
+  Se compran una vez y son tuyos para siempre (`PAREDES` con `precio`, `REVESTIMIENTOS` en `catalog.js`).
+- **Los regalos de la hucha**, que no se venden: **papel de mapas antiguos**, **paneles de biblioteca**, **papel de estrellas**,
+  **terciopelo con cenefa dorada** y el **mural del puerto al atardecer**, uno por paso de la escalera (primera obra, terracita,
+  galería, segunda obra, tercera obra), al llegar la hucha a **la mitad** del precio de ese paso. Un paso ya hecho cuenta como
+  pasado: a quien ya los había hecho le llegan todos al entrar. Esperan **envueltos junto a la puerta** (la caja de regalo de la
+  1.193, con su anuncio de Libo); dentro, un rollo de papel pintado. «Ponerla ahora» la pone en tu cuarto al momento;
+  «Guardarla», la deja para Decorar.
+- **El dibujo** (`pisoLab/revestimientos.js`): cada revestimiento es un dibujo de píxel a 32 px por celda con la rampa de tonos del
+  color elegido, pintado antes de las sombras y de la luz de la lámpara, la tarde y la noche (`wallTexture`, `materials.js`). Solo
+  en tu cuarto: la terracita y la galería conservan su pared. `muestraPared` hace las muestras de Decorar y del almacén.
+- **El muestrario del almacén**: un atril con el libro de muestras abierto y una tira de muestras colgada, en el pasillo de la
+  derecha contra el muro de exposición (`MUESTRARIO`, `buildMuestrario`); su letrero «Muestrario de paredes» abre la hoja
+  (`ParedesMuestrario.jsx`, `muestrario.css`): las siete de pago con su precio (se elige una y se paga abajo, «te faltan N» si no
+  llega) y las cinco de la hucha con en qué paso llegan.
+- **Decorar**: en «Paredes y suelo», los colores, una fila nueva «Revestimiento» (liso y los que tengas, en el color de tu pared)
+  y el suelo; los de pago o regalo solo salen si son tuyos (y abiertos). Debajo, «Más paredes, en el muestrario del almacén del
+  Gran Hotel». El piso guarda `revest` (sin él, liso; `setRevest`, `validateRoom`).
+- **Migración** `20270128120000_paredes.sql` (la aplica Francisco): tabla `piso_paredes` (RLS, sin permisos directos), funciones
+  `piso_mis_paredes` (entrega los regalos que tocan), `piso_comprar_pared` y `piso_abrir_pared` (solo `authenticated`), y las
+  internas `piso_pared_es`, `piso_pared_precio`, `piso_pared_hito` y `piso_paredes_regalar`; `piso_valido` acepta `revest` y los
+  dos colores, y el disparador `pisos_paredes_tuyas` no deja guardar una pared que no tienes o sigue envuelta. Sin ella, la app
+  sigue como antes (solo liso y los cuatro colores; el muestrario dice que aún no están a la venta).
+- **Libo y lo que flota en la escena** (arreglo de paso): el indicador de la hucha, el del calendario y el cartel del huerto se
+  apartan **solo mientras el bocadillo de un anuncio está abierto** (`onAnunciando` de `Libo`); antes, en cuanto Libo anunciaba un
+  paquete, se quedaban ocultos hasta volver a entrar. Si el anuncio llega con la hucha, el calendario o el huerto de cerca (que
+  esconden a Libo), **espera a que Libo vuelva a verse**; y la etiqueta de la caja junto a la puerta tampoco asoma de cerca.

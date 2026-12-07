@@ -197,7 +197,8 @@ export function crearDecorar3d(el, { montar, alListo = () => {}, alFallo = () =>
   }
   function hayQueRehacer(room) {
     if (!actual) return true;
-    if (room.pared !== actual.room.pared || room.suelo !== actual.room.suelo) return true;
+    // 1.218 · Y el revestimiento de las paredes
+    if (room.pared !== actual.room.pared || room.suelo !== actual.room.suelo || room.revest !== actual.room.revest) return true;
     const d = diferencias(room);
     return d.cambiados.length > 0 || d.quitados.length > 0;
   }
@@ -261,7 +262,7 @@ export function crearDecorar3d(el, { montar, alListo = () => {}, alFallo = () =>
   }
   /** 1.175 · Si lo único que ha cambiado es el color, la escena se rehace ya (lo que no se repinta al momento, como la estantería). */
   function soloColor(room) {
-    if (!actual || room.pared !== actual.room.pared || room.suelo !== actual.room.suelo) return false;
+    if (!actual || room.pared !== actual.room.pared || room.suelo !== actual.room.suelo || room.revest !== actual.room.revest) return false;
     const { cambiados, quitados } = diferencias(room);
     const antes = new Map(actual.room.items.map((i) => [i.uid, i]));
     return !quitados.length && cambiados.every((i) => antes.has(i.uid) && igual(antes.get(i.uid), { ...i, tono: antes.get(i.uid).tono, acabado: antes.get(i.uid).acabado }));

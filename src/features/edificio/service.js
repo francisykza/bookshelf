@@ -505,6 +505,42 @@ export async function romperHucha() {
   return data.tipo === 'reforma' ? { ...base, reformas: data.reformas, sala: data.sala, quitados: data.quitados ?? 0 } : { ...base, obras: data.obras, premio: data.premio ?? null };
 }
 
+// ── 1.218 · Las paredes (20270128120000_paredes.sql): revestimientos y colores que se compran en el almacén, y los regalos de la
+// hucha, que esperan envueltos junto a la puerta ──
+const sinParedes = (error) => error && (error.code === 'PGRST202' || error.code === '42883');
+function paredesDe(data) {
+  if (!data) return null;
+  if (Number.isInteger(data.tickets)) publicarSaldo(data.tickets);
+  const lista = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+  return { paredes: lista(data.paredes), envueltas: lista(data.envueltas), tickets: Number.isInteger(data.tickets) ? data.tickets : null };
+}
+
+/** Tus paredes: { paredes (abiertas), envueltas (regalos en la puerta), tickets }; sin la migración, null (nadie tiene ninguna). */
+export async function cargarParedes() {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_mis_paredes');
+  if (sinParedes(error)) return null;
+  fail(error);
+  return paredesDe(data);
+}
+
+/** Compra una pared en el almacén (una vez, con tu saldo): lo mismo que `cargarParedes`, ya con ella. */
+export async function comprarPared(cual) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_comprar_pared', { cual });
+  if (sinParedes(error)) throw new Error('Las paredes aún no están a la venta. Prueba más adelante.');
+  fail(error);
+  return paredesDe(data);
+}
+
+/** Abre un regalo de la puerta: desde ese momento se puede poner en Decorar. */
+export async function abrirPared(cual) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_abrir_pared', { cual });
+  fail(error);
+  return paredesDe(data);
+}
+
 // 1.209 · El calendario de visitas (calendario.js; 20270121120000_calendario_visitas.sql). Sin la migración, null.
 const sinCalendario = (error) => error && (error.code === 'PGRST202' || error.code === '42883');
 

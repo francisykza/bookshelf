@@ -15,7 +15,7 @@ import './edificio.css';
 import { createSfx } from '../minigames/libreria-puerto/audio';
 import { DIARIA_TICKETS, PLUMAS_LEER, PLUMAS_MISION, PLUMAS_PIEZA } from './dailyMissions';
 import { PIEZAS_TOTALES } from './miniatura';
-import { CATALOG, CATEGORIES, COMPANEROS, PAREDES, SETS, SUELOS, ZONAS, ZONA_PAREDES, catalogItem, zonaOf } from './catalog';
+import { CATALOG, CATEGORIES, COMPANEROS, PAREDES, REVESTIMIENTOS, SETS, SUELOS, ZONAS, ZONA_PAREDES, catalogItem, zonaOf } from './catalog';
 import { createCompanion, misticoThumb } from './misticos';
 import { acabadoOf } from './acabados';
 import { acabadosDe, freeCopies, ownedCopies, plainCopies } from './inventory';
@@ -24,7 +24,8 @@ import { COLORES_PELO, COMPLEMENTOS, CONJUNTO_ESTRELLAS, DEFAULT_AVATAR, JERSEYS
 import { ACTOR_ID, ART_H, ART_W, backdropImage, createRoomRenderer, renderActorThumb, renderThumb } from './render';
 import { dejarSitioAlLibro, sitioValido, zonaLibro, ESENCIALES_TAB, GUARDIA, ROLES, conBasicos, faltan, itemsDeRol, opcionesDe, ordenadorDe, sustituir } from './esenciales';
 import { EFECTOS_APAGADOS, esperanSitio, isRetirado, tieneVida } from './retirados';
-import { addItem, medidas, check, heightOf, itemsOn, moveItem, reasonText, recolorItem, rectOf, removeItem, rotateItem, setFloor, setWall, wallLength } from './room';
+import { addItem, medidas, check, heightOf, itemsOn, moveItem, reasonText, recolorItem, rectOf, removeItem, rotateItem, setFloor, setRevest, setWall, wallLength } from './room';
+import { muestraPared } from '../pisoLab/revestimientos';
 
 const DRAG_PX = 6;
 // 1.78 (encargo del 3-11-2026, «más difícil mover un mueble sin querer»): un mueble del piso solo se levanta si se
@@ -103,7 +104,9 @@ const vaALaGaleria = (cat) => Boolean(cat) && cat.capa === 'suelo' && (Boolean(c
 /** 1.204 · Al decorar una sala de la casa (salaComoPiso): sin esenciales, que son de tu cuarto; lo demás, como siempre. */
 const SIN_ESENCIALES = { toJSON: () => undefined, essential: () => false, keeps: () => false, turnsWithTops: () => false, check: () => null };
 
-export function mountPiso(container, { room: initial, editable = false, evening = false, muted = true, label = 'Piso', inside = false, placeAcabado = null, decorate = false, inventory = null, avatar = null, prendas = null, missions = null, onChange = () => {}, onAction = null, onAvatarChange = () => {}, onEvent = () => {}, likes = null, onLike = null, companion = null, onCompanionChange = () => {}, onDressing = () => {}, placeId = null, stackTaps = false, escena3d = null, onObras = null, onGaleria = null } = {}) {
+export function mountPiso(container, { room: initial, editable = false, evening = false, muted = true, label = 'Piso', inside = false, placeAcabado = null, decorate = false, inventory = null, avatar = null, prendas = null, missions = null, onChange = () => {}, onAction = null, onAvatarChange = () => {}, onEvent = () => {}, likes = null, onLike = null, companion = null, onCompanionChange = () => {}, onDressing = () => {}, placeId = null, stackTaps = false, escena3d = null, onObras = null, onGaleria = null, paredes = null } = {}) {
+  // 1.218 · Las paredes que tienes (revestimientos y colores comprados en el almacén, y los regalos de la hucha ya abiertos)
+  let misParedes = new Set(paredes ?? []);
   const sfx = createSfx({ muted });
   const tres = Boolean(escena3d);
   let room = initial;
@@ -212,6 +215,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   const catTitle = el('p', { class: 'ep-shelf__title', 'aria-hidden': 'true' });
   const grid = el('div', { class: 'ep-grid' });
   const wallRow = el('div', { class: 'ep-swatches', role: 'group', 'aria-label': 'Color de las paredes' });
+  const revestRow = el('div', { class: 'ep-swatches', role: 'group', 'aria-label': 'Revestimiento de las paredes' });
   const floorRow = el('div', { class: 'ep-swatches', role: 'group', 'aria-label': 'Suelo' });
   // 1.197 · Las obras de tu piso: delante de las paredes, lo que mide y «Ver las obras» (la hoja la pone quien monta el piso)
   const obrasMide = el('span', { class: 'ep-obras__mide' });
@@ -223,7 +227,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     obrasMide.textContent = `${m.w} × ${m.d}, caben ${m.maxItems} muebles`;
   };
   // Paredes y suelo en una sola fila que se recorre de lado, como los muebles
-  const house = el('div', { class: 'ep-house', hidden: true }, obrasGroup, el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Paredes' }), wallRow), el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Suelo' }), floorRow));
+  const house = el('div', { class: 'ep-house', hidden: true }, obrasGroup, el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Paredes' }), wallRow), el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Revestimiento' }), revestRow), el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Suelo' }), floorRow), el('p', { class: 'ep-house__nota', text: 'Más paredes, en el muestrario del almacén del Gran Hotel.' }));
   const hint = el('p', { class: 'ep-shelf__hint', text: HINT });
   // 1.89.3: un piso antiguo con algo en la celda del libro: se avisa al decorar y se arregla solo si se pide
   const bookNoteText = el('p', { class: 'ep-book-note__text' });
@@ -286,6 +290,12 @@ export function mountPiso(container, { room: initial, editable = false, evening 
       const b = el('button', { type: 'button', class: 'ep-swatch', 'data-pared': p.id }, el('img', { class: 'ep-swatch__img', alt: '', width: 33, height: 33 }), el('span', { text: p.nombre }));
       b.addEventListener('click', () => commit(setWall(room, p.id), `Paredes: ${p.nombre.toLowerCase()}.`));
       wallRow.append(b);
+    }
+    // 1.218 · El revestimiento, en el color de tus paredes: liso y los que tengas
+    for (const r of REVESTIMIENTOS) {
+      const b = el('button', { type: 'button', class: 'ep-swatch', 'data-revest': r.id }, el('img', { class: 'ep-swatch__img', alt: '', width: 33, height: 33 }), el('span', { text: r.nombre }));
+      b.addEventListener('click', () => commit(setRevest(room, r.id), `Paredes: ${r.nombre.toLowerCase()}.`));
+      revestRow.append(b);
     }
     for (const s of SUELOS) {
       const b = el('button', { type: 'button', class: 'ep-swatch', 'data-suelo': s.id }, el('img', { class: 'ep-swatch__img', alt: '', width: 33, height: 33 }), el('span', { text: s.nombre }));
@@ -1200,9 +1210,18 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     // Las muestras enseñan cómo quedaría tu piso: cada pared con tu suelo, y cada suelo con tu pared
     const wallOf = (id) => PAREDES.find((p) => p.id === id)?.color ?? PAREDES[0].color;
     if (editable) {
+      // 1.218 · Los colores y revestimientos de pago o de regalo, solo si son tuyos (el que tienes puesto, siempre)
+      const tuya = (id, puesta) => id === puesta || misParedes.has(id);
       for (const b of wallRow.children) {
+        b.hidden = Boolean(PAREDES.find((p) => p.id === b.dataset.pared)?.precio) && !tuya(b.dataset.pared, room.pared);
         b.setAttribute('aria-pressed', String(b.dataset.pared === room.pared));
         b.firstChild.src = houseSwatch(wallOf(b.dataset.pared), FLOOR_INK[room.suelo] ?? FLOOR_INK.tablas);
+      }
+      for (const b of revestRow.children) {
+        const id = b.dataset.revest;
+        b.hidden = id !== 'liso' && !tuya(id, room.revest);
+        b.setAttribute('aria-pressed', String(id === (room.revest ?? 'liso')));
+        if (!b.hidden) b.firstChild.src = muestraPared(id === 'liso' ? null : id, wallOf(room.pared)) ?? '';
       }
       for (const b of floorRow.children) {
         b.setAttribute('aria-pressed', String(b.dataset.suelo === room.suelo));
@@ -1918,6 +1937,11 @@ export function mountPiso(container, { room: initial, editable = false, evening 
       today = next;
       fillToday();
       if (won) toggleToday(true);
+    },
+    /** 1.218 · Las paredes que tienes (null: el servidor aún no las tiene; solo las de siempre). */
+    setParedes(ids) {
+      misParedes = new Set(ids ?? []);
+      if (editable) refreshUi();
     },
     setInventory(next) {
       inv = conBasicos(next);
