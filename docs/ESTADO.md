@@ -6,8 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **Hecha y sin commit: 1.217.0, una economía que reconforte, bloque 1: lo diario** (SPEC §217; Francisco, 7-12-2026: «Lo diario
-  primero» y sus tres cifras): leer da 20 Plumas; «Otro» encargo una vez al día; el albarán se cumple mirando un mueble; las
+- **Publicada en producción: 1.217.0, una economía que reconforte, bloque 1: lo diario** (SPEC §217; Francisco, 7-12-2026: «Lo diario
+  primero» y sus tres cifras; «Sí, commit y súbela»: main avanzó de dd60877 a bbb8f82, libotown.es sirve la 1.217.0): leer da 20 Plumas; «Otro» encargo una vez al día; el albarán se cumple mirando un mueble; las
   misiones de la semana en la hoja de don Celestino; el tique del día en «Lo de hoy»; y la hucha engorda (1 de cada 20 cada lunes,
   hasta 40; séptima excepción). Migración `20270127120000_economia_diaria.sql` **aplicada** el 7-12-2026 (15.682 B, SHA-256 `f30c503c…c6f1a6a3` comprobado en
   el editor; él pulsó «Run», «Success»; el anónimo, 42501). Evidencias en
@@ -1119,7 +1119,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 2026-12-07 · 1.217.0, una economía que reconforte, bloque 1: lo diario (Claude; sin commit)
+### 2026-12-07 · 1.217.0, una economía que reconforte, bloque 1: lo diario (Claude; commit bbb8f82, publicada)
 
 - Encargo: tras la propuesta (`docs/qa/economia-reconfortante.md`), Francisco eligió empezar por lo diario y aprobó «Sí, 20
   Plumas», «Sí, 5 % con tope 40» y «Sí, con las paredes» (los regalos a mitad de camino de la hucha van con el bloque de las
@@ -1140,7 +1140,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   rows returned»). Con la clave pública (la `sb_publishable_` del build de producción) dan 42501 al anónimo `piso_hoy`,
   `piso_diaria_otra`, `piso_mis_diarias`, `piso_plumas_de`, `piso_hucha_engordar`, `piso_mi_armario`, `piso_mision_diaria`,
   `piso_hucha` y la tabla `piso_diarias_otro`. Ojo: producción sigue en la 1.216 hasta publicar; esa versión ya recibe 20 Plumas
-  por leer del servidor (su texto dice +10) y no usa lo demás. Queda: commit y publicar cuando lo pida. Sin commit: todo en disco.
+  por leer del servidor (su texto dice +10) y no usa lo demás.
+- Commit y publicada («Sí, commit y súbela»): `main` avanzó sin forzar de dd60877 a bbb8f82; `libotown.es/sw.js` sirve v1.217.0 y
+  la dirección antigua sigue con su 308. Siguen, por bloques con evidencias: las paredes (con los regalos a mitad de camino de la
+  hucha), las variantes de estantería y mesita, y las colecciones. Sondas `_probe-*` fuera de git.
 
 ### 2026-12-07 · Propuesta: una economía que reconforte (Claude; sin commit, sin código)
 
