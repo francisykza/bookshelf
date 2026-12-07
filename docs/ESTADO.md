@@ -6,7 +6,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **Publicada en producción (7-12-2026, «Sí, publícala»; main `2cec62b`; `libotown.es/sw.js` sirve la 1.220.0): 1.220.0, varios paquetes, una
+- **Publicada en producción (7-12-2026, «Si» a publicarla): 1.221.0, el acabado artesanal de «Lo de hoy», el mapa y el corcho** (SPEC §221; Francisco aprobó las cuatro
+  pantallas una a una, la última con «Si»). Solo interfaz y dibujos de píxel: sin servidor ni migración. Evidencias en
+  `qa-report/v1221-artesanal/` (1-lo-de-hoy, 2-mapa, 3-corcho y 4-editor, cada una con su hoja maqueta / antes / después). Sin verificar en
+  móviles reales. **No queda nada a medias**; lo siguiente, cuando lo pida, las colecciones (C2 de `docs/qa/economia-reconfortante.md`).
+- **Publicada antes (7-12-2026, «Sí, publícala»; main `2cec62b`; `libotown.es/sw.js` sirve la 1.220.0): 1.220.0, varios paquetes, una
   caja más grande** (SPEC §220, `docs/qa/caja-grande.md`). Sin migración. Evidencias en `qa-report/v1220-caja-grande/`. Sin verificar en móviles
   reales. **No queda nada a medias**; lo siguiente, cuando lo pida, las colecciones (C2 de `docs/qa/economia-reconfortante.md`).
 - **Publicada antes (7-12-2026, «Sí, publícala»; main `cd436d3`): 1.219.0, una economía que reconforte, bloque 3: las otras estanterías y mesitas** (SPEC §219;
@@ -709,6 +713,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
+- ~~**Commit y publicación de la 1.221.0**~~ **hecho** («Si», 7-12-2026). Rutas que llevó: lo modificado
+  (`git diff --name-only`) más `scripts/corcho-grano.mjs`, `src/components/ui/Artesanal.jsx`, `src/components/ui/artesanal.css`,
+  `src/features/libo/IconoPixel.jsx`, `public/assets/puerto/tablon/corcho-grano.png` y `public/assets/libo/libo-retrato-{48,96,144}.webp`.
+  Nunca `.claude/` ni las sondas `_probe-*`.
 - ~~**Varios paquetes, una caja más grande**~~ **publicado en la 1.220.0**; lo que sigue es historia (Francisco, 7-12-2026: «hacer que cuando tengas varios paquetes la caja que te espera
   sea más grande y puedas abrirlos mas rapido»). **Propuesta escrita en `docs/qa/caja-grande.md`, aprobada y construida en la 1.220.0** (7-12-2026, «Sí, constrúyela»; la cuenta
   que la escribió iba al 96 % de su uso semanal y pidió dejarlo listo para que siga la otra). Hoy las cajas esperan en fila junto a la puerta y se abren a
@@ -1138,6 +1146,20 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 7-12-2026 · 1.221.0, el acabado artesanal de cuatro pantallas (Claude; aprobada y publicada)
+
+- Encargo: «Rediseño visual artesanal de 4 pantallas — Libotown», con una maqueta por pantalla; solo UI, CSS y dibujos de píxel, sin tocar
+  estado, navegación, guardado ni eventos; por pantallas, con evidencias a 360 y 390 y su aprobación antes de seguir.
+- Hecho y **aprobado pantalla a pantalla**: 1) «Lo de hoy» (cabecera esmeralda con Libo y su taza, barra dorada de las misiones, retrato de
+  Libo saludando, opción B); 2) el mapa («Vale continua»); 3) el corcho en la pared (tras «El corcho sigue muy plano», el grano de
+  `scripts/corcho-grano.mjs`; «Si»); 4) el editor del corcho («Si»). Detalle en SPEC §221. Tokens `--arte-*` en `tokens.css`; adornos en
+  `Artesanal.jsx`; dibujos de píxel por `IconoPixel` (sustituye a `mapa/IconoMapa.jsx`).
+- Pruebas (emulación): `tablon.spec.js` (con la prueba nueva de ancho de la pared y el editor), `mapa.spec.js` y `v1158-libo-lo-de-hoy` a 360 y
+  390, 40 en verde; `v1190-como-hago`, 4 en verde; unitarias de `libo`, `mapa` y `tablon`, 86 en verde (la de los iconos admite ahora los
+  dibujos rectangulares de la pared). Build bien; lint sin errores (solo avisos de antes). Sin móviles reales.
+- **Publicada** («Si», 7-12-2026): commit en la rama, `main` por avance rápido sin forzar y `https://libotown.es/sw.js` comprobado con la 1.221.0.
+- Después, cuando lo pida: las colecciones (C2 de `docs/qa/economia-reconfortante.md`).
 
 ### 7-12-2026 · 1.220.0, la caja grande (Claude; aprobada y publicada; traspaso a la otra cuenta)
 

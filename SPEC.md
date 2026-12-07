@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.220.0 · 2026-12-07 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.221.0 · 2026-12-07 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11395,3 +11395,39 @@ propuesta y su maqueta (`docs/qa/caja-grande.md`), «Sí, constrúyela».
   falle se queda en la puerta y lo dice. Las piezas de miniatura van al expositor de siempre, sin preguntar.
 - **La miniatura única va aparte y primero**, con todos sus gestos; la caja grande aparece después.
 - **Un solo aviso de Libo** con lo que hay (`anuncioDeVarios`). Sin servidor ni migración.
+
+## 221. El acabado artesanal: «Lo de hoy», el mapa y el corcho (1.221.0)
+
+Francisco, 7-12-2026: «Rediseño visual artesanal de 4 pantallas», con una maqueta por pantalla. **Solo interfaz, CSS y dibujos de píxel**: el
+estado, la navegación, el guardado y los eventos no cambian. Por pantallas, cada una con evidencias a 360 y 390 y su aprobación antes de la
+siguiente (`qa-report/v1221-artesanal/`): 1) «Lo de hoy», 2) el mapa de Libotown, 3) el corcho en la pared y 4) el editor del corcho.
+
+- **El lenguaje común** (`--arte-*` en `src/theme/tokens.css`): marco de caoba con esquinas de latón y remaches, cabecera esmeralda con el
+  título en oro y chispas de píxel quietas, pergamino biselado, el botón principal en miel, contorno `--arte-tinta` de 2 px (nunca negro) y
+  sombras duras. Es madera y latón: igual de día que de noche. Las piezas de adorno, `EsquinasLaton` y `Chispas`
+  (`src/components/ui/Artesanal.jsx`), van con `aria-hidden` y sin toque. `ModalShell` acepta `cabeceraAntes` y `adorno` (solo aspecto).
+- **Los dibujos de píxel, en un solo sitio**: `IconoPixel` (`src/features/libo/IconoPixel.jsx`, sustituye a `mapa/IconoMapa.jsx`) pinta
+  cualquier dibujo de `iconos.js` con su ancho y su alto. Nuevos: la brújula (16 × 16) y los seis sitios del mapa (11 × 11), el aplique, el sobre, el
+  pincel, la balda con la hiedra, el cuaderno y el sobre lacrado. Café, casino, misiones y ruleta pasan a 16 × 16.
+- **1) «Lo de hoy»**: la cabecera esmeralda con Libo asomado y su taza humeante, la «×» cuadrada de pergamino y las esquinas de latón; las
+  filas en tarjeta clara sobre papel tostado; en las misiones, **una barra dorada** (`progreso` en `hoyDeLibo`: las Plumas de la pieza que
+  montas o, sin pieza, las misiones hechas; sin cifra encima, la dice el texto). «Idea de Libo» y «Mañana» llevan **su retrato saludando**
+  (opción B elegida por Francisco; `public/assets/libo/libo-retrato-{48,96,144}.webp`, recortado de su pose `saluda.webp`, nunca redibujado).
+- **2) El mapa**: marco de caoba, cabecera esmeralda con la brújula, lienzo hundido con aros; los sitios, bocadillos de pergamino con su
+  icono al elegirlos (donde estás, esmeralda; el elegido, aro de latón y halo); el punto de aviso, una gema; el pie con la miniatura del sitio y
+  «Ir ahora» en miel. Los nombres largos parten en dos líneas, nunca con puntos suspensivos a 360.
+- **3) El corcho en la pared**: una pared de tablas oscuras con el aplique de latón y su cono de luz arriba y la balda con la hiedra abajo
+  (`ParedCorcho`, solo dibujo, también en la visita); el marco de caoba con esquinas y remaches; la placa de latón con cuatro tornillos debajo;
+  «Volver» y los botones de la visita en pergamino, el sobre de píxel con su gema y «Diseñar» en miel con el pincel. **El corcho tiene grano**
+  (Francisco: «El corcho sigue muy plano»): un azulejo de 80 × 80 que se repite sin costuras (`scripts/corcho-grano.mjs` →
+  `public/assets/puerto/tablon/corcho-grano.png`, 2,3 KB), con relieve y la luz del aplique encima. El corcho mantiene su 4:3.
+- **4) El editor**: barra de caoba con remaches; «← Volver» en pergamino; la placa de latón con el nombre en mayúsculas y el sello
+  «✓ Guardado» esmeralda (rojo si hay error o conflicto; **a menos de 380 px, solo «✓»**, con el texto para lectores de pantalla); el sobre
+  con su número; **el cuaderno en lugar de las tres rayas**. El aviso de Recibidas, cinta de pergamino con el sobre lacrado y «Vale» en
+  miel. El mismo marco que en la pared. Abajo, **el dock flotante** de madera con remaches (`margin: 0 10px max(10px,
+  env(safe-area-inset-bottom))`): «Añadir +» en miel; Conectar, Deshacer y Rehacer con icono y nombre; el zoom «− / +» en una cápsula de
+  pergamino; y Encajar.
+- **Diferencias con las maquetas, declaradas**: el corcho es 4:3 (la proporción del mueble), no vertical; el nombre largo se corta en la
+  placa; las notas de las capturas son las de prueba.
+- **Pruebas**: el ancho a 360 y 390, sin desbordar, en `mapa.spec.js` y en una prueba nueva de `tablon.spec.js` (la pared y el editor);
+  la prueba de los iconos admite los dibujos rectangulares de la pared. Sin servidor ni migración.

@@ -2,13 +2,27 @@
 import { useEffect, useRef, useState } from 'react';
 import { formatOf, KIND_NAMES, PAPERS } from './model';
 import { DibujoPieza } from './Dibujar';
+import { EsquinasLaton } from '../../components/ui/Artesanal.jsx';
+import { IconoPixel } from '../libo/IconoPixel';
 
 /** El tablón descolgado: marco de madera, corcho y su placa. */
 export function BoardFrame({ title, children }) {
   return (
     <div className="tb-frame">
+      <EsquinasLaton />
       <div className="tb-frame__cork">{children}</div>
       <div className="tb-plaque">{title}</div>
+    </div>
+  );
+}
+
+/** 1.221 · La pared del tablón: el aplique de latón con su luz arriba y la balda con la hiedra abajo a la izquierda. Solo dibujo. */
+export function ParedCorcho() {
+  return (
+    <div className="tb-pared" aria-hidden="true">
+      <span className="tb-pared__luz" />
+      <IconoPixel nombre="aplique" className="tb-pared__aplique" />
+      <IconoPixel nombre="hiedra" className="tb-pared__hiedra" />
     </div>
   );
 }

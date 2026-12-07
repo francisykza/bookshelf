@@ -437,55 +437,52 @@
 }
 
 /* ── 1.158 · «Lo de hoy» (docs/qa/libo-lo-de-hoy.md): la tarjeta de Libo en tu piso ──
-   Papel con marco de madera de esquinas escalonadas (como los marcos de 7 × 7 de pixelUi) y una sombra dura pequeña. Los
-   títulos, en la letra de píxel del puerto; las frases con gracia, en la de siempre. Color contenido: papel, madera, salvia
-   para la pestaña y el botón principal, y latón solo en los números. */
+   1.221 · Con el acabado artesanal de la maqueta de Francisco (7-12-2026; los tokens --arte-* de src/theme/tokens.css): marco
+   de caoba biselado con esquineras de latón (EsquinasLaton) y un halo cálido; cabecera esmeralda con chispas, Libo asomado con
+   su taza, el título en oro y la «×» de pergamino; papel tostado y, encima, cada fila en una tarjeta clara con borde de tinta,
+   brillo arriba y sombra dura, con su icono en un cuadro de madera; la idea, en una caja de salvia hundida. Esquinas suaves
+   (--arte-radio), como en la maqueta. La nota del saldo (libo-saldo-nota) usa la cabecera de antes: lo artesanal de la
+   cabecera va solo dentro de [data-hub]. */
 .libo-bocadillo[data-hub] {
-  --hoy-papel: #fbf3df;
-  --hoy-baldosa: #f3e6c8;
-  --hoy-raya: #e3cfa6;
-  --hoy-tinta: #3b2618;
-  --hoy-suave: #7a5a40;
-  --hoy-madera: #3b2618;
-  --hoy-salvia: #5c6a48;
-  --hoy-salvia-osc: #46523a;
-  --hoy-salvia-clara: #eef0e4;
-  --hoy-hecho: #5c6a48;
-  --hoy-esquinas: polygon(0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px));
-  --hoy-esquinas-p: polygon(0 4px, 2px 4px, 2px 2px, 4px 2px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px));
-  width: min(340px, calc(100vw - 24px));
-  padding: 3px;
+  width: min(348px, calc(100vw - 20px));
+  padding: 8px;
   border: 0;
   border-radius: 0;
-  background: var(--hoy-madera);
-  box-shadow: none;
-  color: var(--hoy-tinta);
-  clip-path: var(--hoy-esquinas);
-  filter: drop-shadow(4px 4px 0 rgb(42 26 16 / 0.45));
+  background: var(--arte-caoba);
+  box-shadow:
+    inset 3px 3px 0 var(--arte-caoba-claro),
+    inset -3px -3px 0 var(--arte-caoba-hondo),
+    0 0 0 2px var(--arte-tinta),
+    0 3px 0 2px var(--arte-tinta),
+    0 0 24px 2px var(--arte-halo);
+  color: var(--arte-tinta);
 }
 
-/* El pico del bocadillo no cabe con el marco recortado: Libo está justo debajo */
+/* El pico del bocadillo no va con el marco: Libo está justo debajo */
 .libo-bocadillo[data-hub]::after {
   display: none;
 }
 
+/* El papel: sin recortar (Libo sobresale por arriba; el desplazamiento lo lleva el cuerpo), con su ranura de tinta y caoba */
 .libo-hoy {
   position: relative;
   display: flex;
   flex-direction: column;
-  max-height: min(72svh, 600px);
-  padding: 12px 12px 6px;
-  overflow: hidden;
-  background-color: var(--hoy-papel);
+  max-height: min(74svh, 620px);
+  padding: 0 8px 6px;
+  background-color: var(--arte-papel-tostado);
   /* Una trama de papel muy suave */
-  background-image: radial-gradient(rgb(227 207 166 / 0.55) 1px, transparent 1.2px);
+  background-image: radial-gradient(rgb(201 160 108 / 0.22) 1px, transparent 1.2px);
   background-size: 6px 6px;
-  clip-path: var(--hoy-esquinas);
+  box-shadow:
+    0 0 0 2px var(--arte-tinta),
+    -2px -2px 0 2px var(--arte-caoba-hondo),
+    2px 2px 0 2px var(--arte-caoba-claro);
 }
 
 /* 1.162.1 · Con muchas filas (a 360 px, con «ver todo»), los botones de la idea quedaban cortados al pie hasta que bajabas.
    Ahora la cabecera, la idea y el pie no se encogen y solo se desplaza el medio (saludo, filas y «ver todo»). Si hay más
-   arriba o abajo, una raya de píxel con una sombra suave en ese borde; al llegar al final, el papel la tapa. */
+   arriba o abajo, una raya con una sombra suave en ese borde; al llegar al final, el papel la tapa. */
 .libo-hoy > * {
   flex: none;
 }
@@ -493,17 +490,18 @@
 .libo-hoy > .libo-hoy__cuerpo {
   flex: 0 1 auto;
   min-height: 0;
-  margin: 0 -12px;
-  padding: 0 12px;
+  margin: 0 -8px;
+  padding: 0 8px;
   overflow-y: auto;
   overscroll-behavior: contain;
   background:
-    linear-gradient(var(--hoy-papel), var(--hoy-papel)) center top / 100% 12px no-repeat local,
-    linear-gradient(var(--hoy-papel), var(--hoy-papel)) center bottom / 100% 12px no-repeat local,
-    linear-gradient(rgb(59 38 24 / 0.3) 0 2px, rgb(59 38 24 / 0.1) 2px, rgb(59 38 24 / 0) 10px) center top / 100% 10px no-repeat scroll,
-    linear-gradient(to top, rgb(59 38 24 / 0.3) 0 2px, rgb(59 38 24 / 0.1) 2px, rgb(59 38 24 / 0) 10px) center bottom / 100% 10px no-repeat scroll;
+    linear-gradient(var(--arte-papel-tostado), var(--arte-papel-tostado)) center top / 100% 12px no-repeat local,
+    linear-gradient(var(--arte-papel-tostado), var(--arte-papel-tostado)) center bottom / 100% 12px no-repeat local,
+    linear-gradient(rgb(43 26 18 / 0.3) 0 2px, rgb(43 26 18 / 0.1) 2px, rgb(43 26 18 / 0) 10px) center top / 100% 10px no-repeat scroll,
+    linear-gradient(to top, rgb(43 26 18 / 0.3) 0 2px, rgb(43 26 18 / 0.1) 2px, rgb(43 26 18 / 0) 10px) center bottom / 100% 10px no-repeat scroll;
 }
 
+/* La cabecera de siempre (también la de la nota del saldo) */
 .libo-hoy__cab {
   display: flex;
   align-items: center;
@@ -514,8 +512,8 @@
 
 .libo-hoy__pestana {
   padding: 5px 9px 4px;
-  background: var(--hoy-salvia);
-  box-shadow: inset 0 -3px 0 var(--hoy-salvia-osc);
+  background: #5c6a48;
+  box-shadow: inset 0 -3px 0 #46523a;
   color: #fffaf0;
   font: 13px/1 var(--pp-title, PuertoPixel, ui-monospace, monospace);
   letter-spacing: 1px;
@@ -540,7 +538,7 @@
   width: 26px;
   height: 26px;
   padding: 8px;
-  background: var(--hoy-raya);
+  background: #e3cfa6;
   fill: #6b4329;
   clip-path: var(--hoy-esquinas-p);
 }
@@ -550,30 +548,122 @@
   outline-offset: -4px;
 }
 
+/* La cabecera artesanal: franja esmeralda de borde a borde del papel, con su raya de tinta debajo. El hueco de Libo, a la
+   izquierda, se compensa a la derecha para que el título quede en el centro */
+.libo-bocadillo[data-hub] .libo-hoy__cab {
+  position: relative;
+  gap: 4px;
+  min-height: 46px;
+  margin: 0 -8px;
+  padding: 3px 5px 3px 56px;
+  background: linear-gradient(to bottom, var(--arte-esmeralda), var(--arte-esmeralda-hondo));
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.12),
+    0 2px 0 var(--arte-tinta);
+}
+
+/* Libo, pequeño, asomando por el borde de arriba con su taza humeante delante */
+.libo-hoy__libo {
+  position: absolute;
+  bottom: 0;
+  left: 4px;
+  z-index: 4;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* El recorte de su pose: la cabeza y las patas (max-width: none, que la base de Tailwind encoge las imágenes a su caja) */
+.libo-hoy__libo img {
+  position: absolute;
+  top: -12px;
+  left: -20px;
+  width: 96px;
+  max-width: none;
+  height: auto;
+}
+
+.libo-hoy__libo .libo-icono {
+  position: absolute;
+  right: 0;
+  bottom: 1px;
+  image-rendering: pixelated;
+}
+
+.libo-bocadillo[data-hub] .libo-hoy__pestana {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 2px 12px 0 0;
+  background: none;
+  box-shadow: none;
+  color: var(--arte-oro);
+  font: 20px/1.1 var(--font-ui-display);
+  letter-spacing: 2px;
+  text-align: center;
+  text-shadow: 0 2px 0 var(--arte-tinta);
+  clip-path: none;
+}
+
+.libo-bocadillo[data-hub] .libo-hoy__cerrar {
+  position: relative;
+  flex: none;
+  margin: 0;
+}
+
+.libo-bocadillo[data-hub] .libo-hoy__cerrar svg {
+  width: 32px;
+  height: 32px;
+  padding: 8px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 3px;
+  background: linear-gradient(var(--arte-pergamino-x), var(--arte-pergamino-hondo));
+  fill: var(--arte-tinta);
+  box-shadow:
+    2px 2px 0 var(--arte-tinta),
+    var(--arte-brillo-fino);
+  clip-path: none;
+}
+
+.libo-bocadillo[data-hub] .libo-hoy__cerrar:active svg {
+  box-shadow: var(--arte-brillo-fino);
+  transform: translate(2px, 2px);
+}
+
+.libo-bocadillo[data-hub] .libo-hoy__cerrar:focus-visible {
+  outline: 3px solid var(--arte-oro);
+  outline-offset: -3px;
+}
+
 .libo-bocadillo[data-hub] .libo-hoy__saludo {
-  margin: 8px 0 2px;
-  font: 15px/1.35 var(--font-sans, Lora, Georgia, serif);
+  margin: 10px 2px 6px;
+  color: var(--arte-tinta);
+  font: 17px/1.35 var(--font-ui-body);
 }
 
 .libo-hoy__saludo b {
   font-weight: 700;
 }
 
+/* Las filas: una tarjeta clara cada una, con borde de tinta, brillo arriba y sombra dura (el padding deja sitio a la sombra) */
 .libo-hoy__lista {
-  display: block;
+  display: grid;
+  gap: 7px;
   max-height: none;
-  margin: 6px 0 0;
-  padding: 0;
+  margin: 4px 0 0;
+  padding: 0 0 4px;
   overflow: visible;
   list-style: none;
 }
 
 .libo-hoy__fila {
-  border-top: 2px dashed var(--hoy-raya);
-}
-
-.libo-hoy__fila:first-child {
-  border-top: 0;
+  border: 2px solid var(--arte-tinta);
+  border-radius: var(--arte-radio);
+  background: linear-gradient(var(--arte-tarjeta), var(--arte-tarjeta-hondo));
+  box-shadow:
+    var(--arte-brillo-fino),
+    var(--arte-sombra-sm);
 }
 
 .libo-hoy__ir,
@@ -581,10 +671,11 @@
 .libo-hoy__fila--mirando {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   width: 100%;
   min-height: 54px;
-  padding: 6px 2px;
+  padding: 4px 8px 4px 4px;
+  border-radius: var(--arte-radio);
 }
 
 .libo-hoy__ir {
@@ -598,23 +689,35 @@
 }
 
 .libo-hoy__ir:active {
-  background: rgb(227 207 166 / 0.45);
+  background: rgb(228 206 168 / 0.55);
 }
 
 .libo-hoy__ir:focus-visible {
-  outline: 3px solid #f2c46d;
+  outline: 3px solid var(--arte-laton);
   outline-offset: -3px;
 }
 
+/* El icono, en un cuadro de madera: borde de tinta, marco de caoba y la tabla de madera clara (el dibujo resalta encima) */
 .libo-hoy__baldosa {
   display: grid;
   flex: none;
   place-items: center;
-  width: 42px;
-  height: 42px;
-  background: var(--hoy-baldosa);
-  box-shadow: inset 0 -3px 0 var(--hoy-raya);
-  clip-path: var(--hoy-esquinas-p);
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 3px;
+  background: linear-gradient(var(--arte-madera-claro), var(--arte-madera));
+  box-shadow:
+    inset 0 0 0 2px var(--arte-caoba),
+    inset 0 4px 0 2px rgb(255 255 255 / 0.14);
+}
+
+/* El dibujo, nítido y con un poco más de color */
+.libo-hoy__baldosa .libo-icono,
+.libo-hoy__baldosa img,
+.libo-hoy__baldosa svg {
+  image-rendering: pixelated;
+  filter: saturate(1.2) contrast(1.08);
 }
 
 .libo-icono {
@@ -625,50 +728,72 @@
 .libo-hoy__texto {
   display: grid;
   flex: 1;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
 }
 
 .libo-hoy__texto strong {
-  color: var(--hoy-tinta);
-  font: 13px/1.25 var(--pp-title, PuertoPixel, ui-monospace, monospace);
+  color: var(--arte-tinta);
+  font: 14px/1.25 var(--font-ui-display);
   font-weight: normal;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.4px;
   text-transform: uppercase;
 }
 
 .libo-hoy__texto span {
-  color: var(--hoy-suave);
-  font: italic 13.5px/1.3 var(--font-sans, Lora, Georgia, serif);
+  color: var(--arte-tinta);
+  font: italic 15px/1.3 var(--font-ui-body);
+}
+
+/* 1.221 · La barra de las misiones: 6 px, carril hundido con su borde y relleno dorado con brillo de 1 px, sin cifra encima */
+.libo-hoy__texto .libo-hoy__barra {
+  display: block;
+  width: min(100%, 180px);
+  height: 6px;
+  margin: 3px 0 2px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: var(--arte-carril);
+  box-shadow:
+    0 0 0 1px var(--arte-tinta),
+    inset 0 1px 1px rgb(0 0 0 / 0.55);
+}
+
+.libo-hoy__barra > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(var(--arte-oro), var(--arte-laton));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6);
 }
 
 .libo-hoy__flecha {
   flex: none;
-  width: 12px;
-  height: 14px;
-  margin-right: 4px;
-  fill: #c8946a;
+  width: 11px;
+  height: 16px;
+  margin-right: 2px;
+  fill: var(--arte-caoba);
 }
 
+/* La cuenta (manos, misiones): una píldora de miel con su borde de latón */
 .libo-hoy__chip {
   flex: none;
   margin-right: 2px;
   padding: 4px 6px 3px;
-  background: #f0c35a;
-  box-shadow: inset 0 -2px 0 #c98a1c;
-  color: var(--hoy-tinta);
-  font: 12px/1 var(--pp-title, PuertoPixel, ui-monospace, monospace);
-  clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  border: 2px solid var(--arte-miel-hondo);
+  border-radius: 3px;
+  background: var(--arte-miel);
+  box-shadow: 0 1px 0 var(--arte-tinta);
+  color: var(--arte-tinta);
+  font: 13px/1 var(--font-ui-display);
 }
 
 /* Lo ya hecho hoy: en verde, sin botón, con su marca de visto */
-.libo-hoy__fila[data-hecha] .libo-hoy__baldosa {
-  background: var(--hoy-salvia-clara);
-  box-shadow: inset 0 -3px 0 #dfe3cf;
+.libo-hoy__fila[data-hecha] {
+  background: linear-gradient(var(--arte-salvia-claro), var(--arte-salvia));
 }
 
 .libo-hoy__fila[data-hecha] .libo-hoy__texto strong {
-  color: var(--hoy-hecho);
+  color: var(--arte-esmeralda);
 }
 
 .libo-hoy__fila[data-hecha] > .libo-icono {
@@ -686,88 +811,190 @@
   padding: 0 12px;
   border: 0;
   background: none;
-  color: var(--hoy-suave);
-  font: 13.5px var(--font-sans, Lora, Georgia, serif);
+  color: var(--arte-texto-suave);
+  font: 14px var(--font-ui-body);
   cursor: pointer;
 }
 
+/* La idea de Libo: una caja de salvia hundida, con su retrato redondo enmarcado y la bombilla */
 .libo-hoy__idea {
-  margin-top: 8px;
-  padding: 10px 12px 12px;
-  background: var(--hoy-salvia-clara);
-  clip-path: var(--hoy-esquinas-p);
+  margin-top: 10px;
+  padding: 8px 10px 12px;
+  border: 2px solid var(--arte-salvia-borde);
+  border-radius: var(--arte-radio);
+  background: var(--arte-salvia);
+  box-shadow: inset 0 3px 0 rgb(43 26 18 / 0.14);
 }
 
 .libo-hoy__etiqueta {
-  color: var(--hoy-salvia);
-  font: 11px/1 var(--pp-title, PuertoPixel, ui-monospace, monospace);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--arte-tinta);
+  font: 13px/1 var(--font-ui-display);
   letter-spacing: 1px;
   text-transform: uppercase;
 }
 
+.libo-hoy__etiqueta .libo-icono {
+  margin-left: -2px;
+}
+
+/* 1.221 · El retrato: la cara de Libo saludando (public/assets/libo/libo-retrato-*.webp), dentro del marco redondo de caoba */
+.libo-hoy__retrato {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 2px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--arte-pergamino);
+  box-shadow:
+    0 0 0 2px var(--arte-caoba),
+    0 0 0 3px var(--arte-tinta);
+}
+
+.libo-hoy__retrato .lt-pixeles {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+
 .libo-bocadillo[data-hub] .libo-hoy__idea p {
-  margin: 5px 0 0;
-  font: 14px/1.35 var(--font-sans, Lora, Georgia, serif);
+  margin: 6px 0 0;
+  color: var(--arte-tinta);
+  font: 15px/1.35 var(--font-ui-body);
 }
 
 .libo-hoy__idea em {
-  font-weight: 600;
+  font-weight: 700;
 }
 
+/* Los botones de la idea, del mismo ancho: el primero esmeralda biselado y el segundo, sea «Ver su ficha» o «Ahora no»,
+   siempre de miel; si hay un tercero, de pergamino y en su propia fila */
 .libo-hoy__botones {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px 10px;
   margin-top: 10px;
+  padding-bottom: 2px;
 }
 
 .libo-hoy__btn {
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  min-width: max-content;
+  max-width: 100%;
   min-height: 44px;
-  padding: 0 12px;
-  border: 0;
-  background: var(--hoy-raya);
-  box-shadow: inset 0 -4px 0 #c8946a;
-  color: #6b4329;
-  font: 13px/1.1 var(--pp-title, PuertoPixel, ui-monospace, monospace);
-  letter-spacing: 0.4px;
+  padding: 6px 10px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 5px;
+  background: linear-gradient(var(--arte-tarjeta), var(--arte-pergamino-hondo));
+  box-shadow:
+    inset 0 0 0 2px rgb(255 255 255 / 0.55),
+    var(--arte-sombra-sm);
+  color: var(--arte-tinta);
+  font: 13px/1.15 var(--font-ui-display);
+  letter-spacing: 0.6px;
+  white-space: nowrap;
   text-transform: uppercase;
-  clip-path: var(--hoy-esquinas-p);
   cursor: pointer;
   touch-action: manipulation;
 }
 
 .libo-hoy__btn--si {
-  background: var(--hoy-salvia);
+  background: linear-gradient(var(--arte-esmeralda-boton), var(--arte-esmeralda-boton-hondo));
   box-shadow:
-    inset 0 -4px 0 var(--hoy-salvia-osc),
-    inset 0 3px 0 #83946a;
-  color: #fffaf0;
+    inset 0 0 0 2px var(--arte-esmeralda-aro),
+    var(--arte-sombra-sm);
+  color: var(--arte-sobre-esmeralda);
 }
 
-.libo-hoy__btn:active {
-  box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.15);
+.libo-hoy__botones > .libo-hoy__btn:nth-child(2) {
+  background: linear-gradient(var(--arte-miel-boton), var(--arte-miel-boton-hondo));
+  box-shadow:
+    inset 0 0 0 2px var(--arte-miel-aro),
+    var(--arte-sombra-sm);
+  color: var(--arte-tinta-miel);
+}
+
+.libo-hoy__btn--leve:nth-child(3) {
+  flex-basis: 100%;
+}
+
+.libo-hoy__botones > .libo-hoy__btn:active {
+  transform: translateY(2px);
+}
+
+.libo-hoy__botones > .libo-hoy__btn--si:active {
+  box-shadow: inset 0 0 0 2px var(--arte-esmeralda-aro);
+}
+
+.libo-hoy__botones > .libo-hoy__btn:nth-child(2):active {
+  box-shadow: inset 0 0 0 2px var(--arte-miel-aro);
 }
 
 .libo-hoy__btn:focus-visible {
-  outline: 3px solid #f2c46d;
-  outline-offset: -4px;
+  outline: 3px solid var(--arte-oro);
+  outline-offset: 3px;
 }
 
-/* Al pie, la guía y los ajustes: discretos */
+/* Al pie: «¿Cómo hago…?» y el repaso, en pergamino, del mismo ancho mientras quepan y siempre en una línea (si no caben, el
+   segundo baja); los ajustes, un enlace centrado debajo */
 .libo-bocadillo[data-hub] .libo-bocadillo__acciones {
   justify-content: center;
-  gap: 0 4px;
-  margin-top: 4px;
+  gap: 8px 10px;
+  margin-top: 10px;
+  padding: 0 0 2px;
 }
 
-.libo-bocadillo[data-hub] .libo-btn--leve {
-  padding: 0 8px;
-  font-size: 14px;
+.libo-bocadillo[data-hub] .libo-hoy__pergamino {
+  flex: 1 1 0;
+  min-width: max-content;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 2px solid var(--arte-borde-suave);
+  border-radius: 6px;
+  background: linear-gradient(var(--arte-tarjeta), var(--arte-pergamino));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.7),
+    0 2px 0 var(--arte-borde-suave);
+  color: var(--arte-tinta);
+  font: 14.5px/1.2 var(--font-ui-body);
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.libo-bocadillo[data-hub] .libo-hoy__pergamino:active {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7);
+  transform: translateY(2px);
+}
+
+.libo-bocadillo[data-hub] .libo-hoy__enlace {
+  flex: 1 1 100%;
+  min-height: 44px;
+  margin-top: -2px;
+  color: var(--arte-tinta);
+  font: 16px var(--font-ui-body);
 }
 
 .libo-bocadillo[data-hub] .libo-btn--principal {
   flex: 1 1 100%;
+  border: 2px solid var(--arte-tinta);
+  border-radius: var(--arte-radio);
+  background: linear-gradient(var(--arte-miel), var(--arte-miel-hondo));
+  box-shadow:
+    inset 0 2px 0 rgb(255 248 225 / 0.6),
+    var(--arte-sombra-sm);
+  color: var(--arte-tinta);
+}
+
+.libo-bocadillo[data-hub] .libo-btn--principal:active {
+  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

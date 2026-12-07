@@ -880,6 +880,12 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     solo lo último abierto, nunca dos cosas de golpe. **Fase 3 hecha en la 1.187.0** (SPEC §187) y **aprobada** («Sí, la apruebo», 1-12-2026), con el reparto de las pestañas
     (las de Comunidad caben a 360 px) y **el borde por el que una fila de filtros sigue, desvanecido**. **Publicadas las tres
     fases** el 1-12-2026 («Sí, publicar»).
+    **El acabado artesanal** (Francisco, 7-12-2026, «Rediseño visual artesanal de 4 pantallas», con sus maquetas; aprobadas una a
+    una; SPEC §221): «Lo de hoy», el mapa, el corcho en la pared y su editor van con marco de caoba, esquinas de latón y remaches,
+    cabecera esmeralda con el título en oro, pergamino biselado y el botón principal en miel, con los tokens `--arte-*`
+    (`tokens.css`), los adornos de `Artesanal.jsx` y los dibujos de píxel por `IconoPixel`. Es otra excepción a las esquinas en
+    escalón, solo en esas pantallas. **El corcho tiene grano** («El corcho sigue muy plano»): no volver a un corcho liso. Un rediseño
+    así es solo de aspecto: no toca estado, navegación, guardado ni eventos.
   - **Mapa de Libotown, viaje rápido** (Francisco, 1-12-2026, con su especificación y una imagen de referencia en
     `docs/qa/mapa/`): un botón «Mapa» en el HUD junto a volver que abre un diálogo (`ModalShell`) con el barrio y seis sitios (tu
     piso, el café, el Gran Hotel, el casino, el almacén y los vecinos) para ir directamente a cualquiera, con un fundido rápido,

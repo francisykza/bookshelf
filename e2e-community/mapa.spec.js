@@ -171,6 +171,12 @@ test('se abre y se cierra en cada escena, sin etiquetas detrás, y viaja directa
   // Hasta entrar una vez en tu café (en este aparato), el mapa no sabe cómo lo llamaste
   await expect(mapa.locator('.mapa-pin[data-lugar="cafe"] .mapa-pin__nombre')).toHaveText('Tu café');
   await cartelesEnSuSitio(mapa);
+  // 1.221 · El marco artesanal no se sale a lo ancho: ni la página ni el diálogo pasan del borde de la pantalla
+  const ancho = await page.evaluate(() => {
+    const r = document.querySelector('.mapa-modal').getBoundingClientRect();
+    return { pagina: document.documentElement.scrollWidth <= innerWidth, dialogo: r.left >= 0 && r.right <= innerWidth };
+  });
+  expect(ancho).toEqual({ pagina: true, dialogo: true });
   await shot(page, info, '2-mapa-en-tu-piso');
   // Elegir no viaja: el pie cambia y «Ir ahora» se enciende
   await mapa.locator('.mapa-pin[data-lugar="hotel"]').click();

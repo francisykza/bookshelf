@@ -164,6 +164,8 @@ async function medir(page) {
     const titulo = b.querySelector('.libo-hoy__texto strong');
     return {
       dentro: r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5,
+      // 1.221 · Sin desborde horizontal a 360 y 390 (el marco de caoba, las esquinas de latón y el halo no empujan la página)
+      sinDesborde: document.documentElement.scrollWidth <= innerWidth,
       botones: [...b.querySelectorAll('button')].map((x) => x.getBoundingClientRect().height),
       pixel: titulo ? getComputedStyle(titulo).fontFamily.includes('PuertoPixel') && document.fonts.check('13px PuertoPixel') : null,
     };
@@ -203,10 +205,14 @@ test('con cosas por hacer: los avisos, el casino, las misiones y la ruleta; cada
   await expect(tarjeta(page)).toContainText('Hoy tienes seis cosas por aquí. Ninguna corre prisa.');
   await expect(page.locator('[data-aviso="casino"]')).toContainText('Casino · te quedan 3 manos');
   await expect(page.locator('[data-aviso="misiones"] .libo-hoy__chip')).toHaveText('0/3');
+  // 1.221 · Su barra de progreso, sin cifra encima
+  await expect(page.locator('[data-aviso="misiones"] .libo-hoy__barra')).toBeVisible();
+  await expect(page.locator('[data-aviso="misiones"] .libo-hoy__barra')).toHaveText('');
   await expect(page.locator('[data-sugerencia="resena:circe"]')).toContainText('Terminaste Circe');
   await page.waitForTimeout(500);
   const m = await medir(page);
   expect(m.dentro).toBe(true);
+  expect(m.sinDesborde).toBe(true);
   expect(m.pixel).toBe(true);
   for (const h of m.botones) expect(h).toBeGreaterThanOrEqual(44);
   await shot(page, info, '1-lo-de-hoy');
@@ -295,6 +301,7 @@ test('con todo hecho: lo hecho en verde y Libo se echa la siesta', async ({ page
   await page.waitForTimeout(500);
   const m = await medir(page);
   expect(m.dentro).toBe(true);
+  expect(m.sinDesborde).toBe(true);
   for (const h of m.botones) expect(h).toBeGreaterThanOrEqual(44);
   await shot(page, info, '5-todo-hecho');
   // Se cierra con su botón y el foco vuelve a Libo

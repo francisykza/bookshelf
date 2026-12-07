@@ -1,0 +1,53 @@
+/* 1.221 · El acabado artesanal (Artesanal.jsx): esquinas de latón y chispas. Solo tokens --arte-* de src/theme/tokens.css. */
+
+.arte-esquinas {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Una placa cuadrada de latón con su remache, como las de la maqueta: borde de tinta, brillo arriba y el remache hundido */
+.arte-esquinas > i {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--arte-tinta);
+  background:
+    radial-gradient(circle at 50% 50%, var(--arte-caoba-hondo) 0 1.5px, transparent 2px),
+    linear-gradient(135deg, var(--arte-laton-claro), var(--arte-laton) 55%, var(--arte-laton-hondo));
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.55);
+}
+
+.arte-esquinas > i[data-esquina='ai'] {
+  top: -2px;
+  left: -2px;
+}
+
+.arte-esquinas > i[data-esquina='ad'] {
+  top: -2px;
+  right: -2px;
+}
+
+.arte-esquinas > i[data-esquina='bi'] {
+  bottom: -2px;
+  left: -2px;
+}
+
+.arte-esquinas > i[data-esquina='bd'] {
+  right: -2px;
+  bottom: -2px;
+}
+
+.arte-chispas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.arte-chispas svg {
+  position: absolute;
+  fill: var(--arte-oro);
+  opacity: 0.7;
+}

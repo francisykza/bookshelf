@@ -78,6 +78,9 @@ describe('Lo de hoy · lo que dice el servidor', () => {
     expect(hoyDeLibo({ armario: { hechas: [], plumas: 40, piezas: 60 }, misiones: MISIONES }).pendientes[0].gracia).toBe('Una lectura y dos cosas por la app');
     // 1.195: la que montas, con su precio; con todas acabadas (`montando` null), nada
     expect(hoyDeLibo({ armario: { hechas: ['leer'], plumas: 40, montando: 'banos', precio: 150 }, misiones: MISIONES }).pendientes[0].gracia).toBe('Te quedan dos · 40 de 150 Plumas');
+    // 1.221 · La barra: las Plumas de la pieza que montas o, sin pieza, las misiones hechas
+    expect(hoyDeLibo({ armario: { hechas: ['leer'], plumas: 75, montando: 'banos', precio: 150 }, misiones: MISIONES }).pendientes[0].progreso).toBe(0.5);
+    expect(hoyDeLibo({ armario: { hechas: ['leer'], plumas: 40, piezas: 60 }, misiones: MISIONES }).pendientes[0].progreso).toBeCloseTo(1 / 3);
     expect(hoyDeLibo({ armario: { hechas: [], plumas: 40, montando: null }, misiones: MISIONES }).pendientes[0].gracia).toBe('Una lectura y dos cosas por la app');
     const todas = hoyDeLibo({
       armario: { hechas: MISIONES },
@@ -166,14 +169,23 @@ describe('Lo de hoy · el saludo', () => {
 });
 
 describe('Lo de hoy · los iconos de píxel', () => {
-  it('todos son de 11 × 11 y solo usan la tinta del kit', () => {
+  // 1.221 · Los cuatro de la maqueta (café, casino, misiones y ruleta), en 16 × 16; los demás, en 11 × 11
+  // (los dibujos de la pared del corcho y el sobre lacrado tienen su propio ancho y alto: IconoPixel los pinta tal cual)
+  const RECTANGULARES = { aplique: [20, 16], sobre: [16, 12], hiedra: [32, 40], lacre: [16, 12] };
+  it('todos son cuadrados de 11 × 11 o de 16 × 16 (o de su tamaño, los de la pared) y solo usan la tinta del kit', () => {
     for (const [nombre, filas] of Object.entries(ICONOS)) {
-      expect(filas, nombre).toHaveLength(11);
+      const [ancho, alto] = RECTANGULARES[nombre] ?? [filas.length, filas.length];
+      if (!RECTANGULARES[nombre]) expect([11, 16], nombre).toContain(filas.length);
+      expect(filas, nombre).toHaveLength(alto);
       for (const fila of filas) {
-        expect(fila, nombre).toHaveLength(11);
+        expect(fila, nombre).toHaveLength(ancho);
         for (const c of fila) if (c !== '.') expect(TINTA[c], `${nombre}: ${c}`).toBeTruthy();
       }
     }
+  });
+
+  it('los de la maqueta son de 16 × 16', () => {
+    for (const n of ['cafe', 'casino', 'misiones', 'ruleta']) expect(ICONOS[n], n).toHaveLength(16);
   });
 
   it('se dibujan como un trazo por color, un cuadrado por píxel', () => {

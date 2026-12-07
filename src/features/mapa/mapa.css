@@ -71,16 +71,6 @@
   box-shadow: var(--edge-px);
 }
 
-.mapa-pin__punto {
-  position: absolute;
-  top: -5px;
-  right: -5px;
-  width: 10px;
-  height: 10px;
-  background: var(--accent-terracotta);
-  box-shadow: var(--edge-px);
-}
-
 /* ── El diálogo ───────────────────────────────────────────────────────────────────────────────────────────────────────── */
 /* Los paneles de la app (tu piso, el edificio) viven en #modal-root, en la capa 1000 (panels.css): el mapa y su telón van por
    encima de ellos, con el mismo orden de capas del sistema (--z-modal, --z-transition) */
@@ -88,20 +78,114 @@
   z-index: calc(1000 + var(--z-modal));
 }
 
-.lt-modal.mapa-modal .lt-modal__cuerpo {
-  padding: 12px;
+/* ── 1.221 · El marco artesanal (Francisco, 7-12-2026, la maqueta del mapa): caoba con biseles, esquinas de latón con remache y
+   el halo cálido, como «Lo de hoy». Dentro, la cabecera esmeralda con la brújula, el plano hundido en madera oscura y el pie de
+   pergamino. Todo con los --arte-* de tokens.css; el diálogo es el ModalShell de siempre (Escape, Atrás, foco) */
+.lt-modal.mapa-modal {
+  width: min(500px, 100%);
+  margin: 0;
+  padding: 8px;
+  border-radius: 0;
+  background: var(--arte-caoba);
+  box-shadow:
+    inset 3px 3px 0 var(--arte-caoba-claro),
+    inset -3px -3px 0 var(--arte-caoba-hondo),
+    0 0 0 2px var(--arte-tinta),
+    0 3px 0 2px var(--arte-tinta),
+    0 0 24px 2px var(--arte-halo);
+  color: var(--arte-tinta);
 }
 
-/* El lienzo: proporción fija (el dibujo de 160 × 168 de scripts/mapa-plano.mjs: la misma que 120 × 126) y, como mucho, lo que deje la pantalla de alto */
+/* La cabecera: franja esmeralda con su borde de tinta, chispas de píxel, la brújula a la izquierda y el título en oro, centrado */
+.mapa-modal .lt-modal__cabecera {
+  position: relative;
+  gap: 8px;
+  min-height: 52px;
+  padding: 5px 6px 5px 6px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: var(--arte-radio) var(--arte-radio) 0 0;
+  background: linear-gradient(to bottom, var(--arte-esmeralda), var(--arte-esmeralda-hondo));
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.12);
+}
+
+.mapa-brujula {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 0 var(--arte-tinta));
+}
+
+.mapa-modal .lt-modal__titulo {
+  position: relative;
+  z-index: 1;
+  color: var(--arte-oro);
+  font-size: clamp(17px, 5.2vw, 21px);
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-shadow: 0 2px 0 var(--arte-tinta);
+  text-transform: uppercase;
+}
+
+/* La «×»: cuadrada, de pergamino, con borde de tinta y sombra dura; se dibuja en 36 y se toca en 44 */
+.mapa-modal .lt-modal__cerrar {
+  position: relative;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  margin: 0 2px 2px 0;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 3px;
+  background: linear-gradient(var(--arte-pergamino), var(--arte-pergamino-x));
+  color: var(--arte-tinta);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.6),
+    2px 2px 0 var(--arte-tinta);
+}
+
+.mapa-modal .lt-modal__cerrar::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.mapa-modal .lt-modal__cerrar:active {
+  transform: translate(2px, 2px);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6);
+}
+
+/* El cuerpo: el marco de caoba sigue alrededor del plano (el hueco deja ver su ranura) */
+.lt-modal.mapa-modal .lt-modal__cuerpo {
+  padding: 9px 7px;
+}
+
+/* El lienzo: proporción fija (el dibujo de 160 × 168 de scripts/mapa-plano.mjs: la misma que 120 × 126) y, como mucho, lo que deje la
+   pantalla de alto. Hundido en un marco de madera oscura: tinta, caoba honda y tinta por fuera, y una sombra por dentro */
 .mapa-lienzo {
   position: relative;
-  width: min(100%, calc((90dvh - 210px) * 120 / 126));
+  width: min(100%, calc((90dvh - 250px) * 120 / 126));
   min-width: min(100%, 260px);
   margin-inline: auto;
   aspect-ratio: 120 / 126;
   background: #1d1838;
-  box-shadow: var(--edge-px);
+  box-shadow:
+    0 0 0 2px var(--arte-tinta),
+    0 0 0 5px var(--arte-caoba-hondo),
+    0 0 0 7px var(--arte-tinta);
   container-type: inline-size;
+}
+
+.mapa-lienzo::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  box-shadow:
+    inset 0 3px 0 rgb(0 0 0 / 0.35),
+    inset 0 0 14px rgb(0 0 0 / 0.5);
+  pointer-events: none;
 }
 
 .mapa-plano {
@@ -117,6 +201,7 @@
 
 .mapa-pines {
   position: absolute;
+  z-index: 2;
   inset: 0;
   margin: 0;
   padding: 0;
@@ -135,66 +220,111 @@
   pointer-events: none;
 }
 
-/* El cartel de papel: el mismo borde de píxel que un botón, más pequeño, con la letra de píxel */
+/* El cartel: una placa de pergamino biselada con borde de tinta, la letra de píxel en mayúsculas y su pico de bocadillo abajo */
 .mapa-pin {
+  --pin-fondo: var(--arte-tarjeta);
+  --pin-fondo-bajo: var(--arte-pergamino-hondo);
   position: relative;
   display: inline-flex;
   max-width: 100%;
-  min-height: 30px;
+  min-height: 28px;
   align-items: center;
-  padding: 4px 9px;
-  border: 0;
-  border-radius: 0;
-  background: var(--bg-cream);
-  color: var(--ink-primary);
+  gap: 4px;
+  padding: 3px 8px 2px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 3px;
+  background: linear-gradient(var(--pin-fondo), var(--pin-fondo-bajo));
+  color: var(--arte-tinta);
   font: 400 clamp(11px, 4cqi, 14px) / 1.1 var(--font-ui-display);
-  letter-spacing: 0;
-  box-shadow: var(--edge-px), var(--drop-px-sm);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.7),
+    0 2px 0 var(--arte-tinta);
   cursor: pointer;
   pointer-events: auto;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Que se toque en 44 px aunque el cartel se dibuje en 30 */
+/* El pico: un cuadradito girado con dos lados de tinta, del color de abajo de la placa */
+.mapa-pin::before {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -5px;
+  border: solid var(--arte-tinta);
+  border-width: 0 2px 2px 0;
+  background: var(--pin-fondo-bajo);
+  transform: rotate(45deg);
+}
+
+/* Que se toque en 44 px aunque el cartel se dibuje en 28 */
 .mapa-pin::after {
   content: '';
   position: absolute;
-  inset: -7px -2px;
+  inset: -8px -2px;
 }
 
+/* Un nombre largo (el de tu café) baja a una segunda línea, partido por palabras y equilibrado; más, con puntos suspensivos */
 .mapa-pin__nombre {
+  display: -webkit-box;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-align: center;
+  text-wrap: balance;
 }
 
-/* Donde estás: el cartel en verde bosque */
+/* El icono del sitio elegido, delante del nombre */
+.mapa-pin__icono {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -1px;
+}
+
+/* Donde estás: la placa en esmeralda, con la letra en pergamino */
 .mapa-pin[data-aqui] {
-  background: var(--accent-forest);
-  color: var(--ink-on-accent);
+  --pin-fondo: var(--arte-esmeralda-boton);
+  --pin-fondo-bajo: var(--arte-esmeralda-boton-hondo);
+  color: var(--arte-sobre-esmeralda);
+  box-shadow:
+    inset 0 0 0 1px var(--arte-esmeralda-aro),
+    0 2px 0 var(--arte-tinta);
 }
 
-/* El elegido: el borde doble y la sombra dura más larga, un poco levantado */
+/* El elegido: aro de latón por fuera, un brillo cálido y un poco levantado */
 .mapa-pin[aria-pressed='true'] {
   box-shadow:
-    var(--edge-px),
-    0 0 0 4px var(--bg-cream),
-    0 0 0 6px var(--line-ui),
-    var(--drop-px-md);
-  transform: translate(-1px, -1px);
+    inset 0 0 0 1px rgb(255 255 255 / 0.7),
+    0 0 0 3px var(--arte-laton),
+    0 0 0 5px var(--arte-tinta),
+    0 4px 0 5px var(--arte-tinta),
+    0 0 12px 6px var(--arte-halo);
+  transform: translateY(-1px);
 }
 
 .mapa-pin[data-aqui][aria-pressed='true'] {
   box-shadow:
-    var(--edge-px),
-    0 0 0 4px var(--accent-forest),
-    0 0 0 6px var(--line-ui),
-    var(--drop-px-md);
+    inset 0 0 0 1px var(--arte-esmeralda-aro),
+    0 0 0 3px var(--arte-laton),
+    0 0 0 5px var(--arte-tinta),
+    0 4px 0 5px var(--arte-tinta),
+    0 0 12px 6px var(--arte-halo);
+}
+
+.mapa-pin[aria-pressed='true']::before {
+  bottom: -10px;
+  border-color: var(--arte-laton);
+  border-width: 0 3px 3px 0;
 }
 
 .mapa-pin:active {
-  transform: translate(1px, 1px);
+  transform: translateY(1px);
 }
 
 .mapa-pin:focus-visible {
@@ -202,11 +332,61 @@
   outline-offset: 8px;
 }
 
-/* ── El pie: el sitio elegido e «Ir ahora» ────────────────────────────────────────────────────────────────────────────── */
+/* La casita dorada de tu piso, asomando por la esquina de su placa */
+.mapa-pin__casa {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 1px 0 var(--arte-tinta));
+}
+
+/* El aviso: una gema roja con su brillo y borde de tinta, en la esquina de la placa */
+.mapa-pin__punto {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 3px;
+  background: radial-gradient(circle at 35% 35%, var(--arte-gema-brillo) 0 2px, var(--arte-gema) 3px);
+  box-shadow: 0 1px 0 var(--arte-tinta);
+}
+
+/* ── El pie: el sitio elegido, en un panel de pergamino con su miniatura enmarcada, e «Ir ahora» en miel ──────────────────── */
+.mapa-modal .lt-modal__pie {
+  padding: 8px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: var(--arte-radio);
+  background: linear-gradient(var(--arte-tarjeta), var(--arte-pergamino-hondo));
+  box-shadow:
+    inset 0 0 0 2px rgb(255 255 255 / 0.5),
+    inset 0 -6px 12px rgb(196 150 90 / 0.25);
+}
+
 .mapa-pie {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+}
+
+/* La miniatura: el trozo del plano donde está el sitio, en un marco cuadrado de tinta y caoba */
+.mapa-pie__mini {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 3px;
+  background:
+    url('/assets/mapa/plano-barrio-480.webp') var(--x) var(--y) / 330% auto no-repeat,
+    #1d1838;
+  box-shadow:
+    inset 0 0 0 3px var(--arte-caoba),
+    inset 0 0 0 4px var(--arte-tinta),
+    0 2px 0 var(--arte-tinta);
+  image-rendering: pixelated;
 }
 
 .mapa-pie__texto {
@@ -216,22 +396,47 @@
 
 .mapa-pie__nombre {
   margin: 0;
-  overflow: hidden;
-  color: var(--ink-primary);
-  font: 400 17px / 1.2 var(--font-ui-display);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  color: var(--arte-tinta);
+  font: 400 16px / 1.15 var(--font-ui-display);
+  letter-spacing: 0.03em;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
 }
 
 .mapa-pie__linea {
-  margin: 4px 0 0;
-  color: var(--ink-secondary);
-  font: 400 var(--text-body) / 1.35 var(--font-ui-body);
+  margin: 3px 0 0;
+  color: var(--arte-texto-suave);
+  font: 400 var(--text-body) / 1.3 var(--font-ui-body);
 }
 
-.mapa-pie .lt-btn {
+/* «Ir ahora»: el botón principal en miel, con la tinta oscura, su brillo y la sombra dura; al pulsar baja 2 px */
+.mapa-pie .lt-btn--primary,
+.mapa-pie .lt-btn--primary:hover:not(:disabled) {
   flex: none;
-  margin-block: 2px 6px;
+  margin: 0 0 2px;
+  padding: 6px 14px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: var(--arte-radio);
+  background: linear-gradient(var(--arte-miel), var(--arte-miel-hondo));
+  color: var(--arte-tinta);
+  font: 700 16px / 1.1 var(--font-ui-body);
+  box-shadow:
+    inset 0 2px 0 rgb(255 248 225 / 0.6),
+    inset 0 -2px 0 rgb(154 100 32 / 0.35),
+    var(--arte-sombra-sm);
+}
+
+.mapa-pie .lt-btn--primary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 0 rgb(255 248 225 / 0.6);
+}
+
+/* Donde ya estás no se va: el botón, apagado en pergamino */
+.mapa-pie .lt-btn--primary:disabled {
+  border-color: var(--arte-borde-suave);
+  background: linear-gradient(var(--arte-pergamino), var(--arte-pergamino-hondo));
+  color: var(--arte-texto-suave);
+  box-shadow: none;
 }
 
 /* ── El telón del viaje: un fundido rápido a madera oscura, por encima de todo ───────────────────────────────────────── */

@@ -34,7 +34,9 @@ export function ModalCabecera({ titulo, onCerrar = null, etiquetaCerrar = 'Cerra
   );
 }
 
-export function ModalShell({ abierto, titulo, onCerrar, pie = null, children, className = '', etiquetaCerrar = 'Cerrar' }) {
+// `cabeceraAntes` (1.221): lo que va a la izquierda del título (la brújula del mapa); `adorno`, dentro del marco y encima de todo
+// (las esquinas de latón del acabado artesanal). Solo aspecto.
+export function ModalShell({ abierto, titulo, onCerrar, pie = null, children, className = '', etiquetaCerrar = 'Cerrar', cabeceraAntes = null, adorno = null }) {
   const caja = useRef(null);
   const tituloRef = useRef(null);
   const cerrarRef = useRef(onCerrar);
@@ -82,7 +84,8 @@ export function ModalShell({ abierto, titulo, onCerrar, pie = null, children, cl
     <div className="lt-modal-capa">
       <div className="lt-velo" aria-hidden="true" onClick={() => cerrarRef.current?.()} />
       <section ref={caja} className={`lt-modal ${className}`.trim()} role="dialog" aria-modal="true" aria-labelledby={`${id}-titulo`}>
-        <ModalCabecera titulo={titulo} tituloId={`${id}-titulo`} tituloRef={tituloRef} etiquetaCerrar={etiquetaCerrar} onCerrar={() => cerrarRef.current?.()} />
+        {adorno}
+        <ModalCabecera titulo={titulo} tituloId={`${id}-titulo`} tituloRef={tituloRef} etiquetaCerrar={etiquetaCerrar} onCerrar={() => cerrarRef.current?.()} antes={cabeceraAntes} />
         <div className="lt-modal__cuerpo">{children}</div>
         {pie ? <footer className="lt-modal__pie">{pie}</footer> : null}
       </section>

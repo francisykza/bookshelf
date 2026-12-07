@@ -123,7 +123,9 @@ export function hoyDeLibo({ casino = null, ruleta = null, armario = null, mision
     // 1.195: de la que montas, con lo que cuesta su pieza (90, o 150 la casa de baños); con todas acabadas, nada
     const monta = 'montando' in armario ? Boolean(armario.montando) : (armario.piezas ?? 0) < PIEZAS_TOTALES;
     const plumas = Number.isInteger(armario.plumas) && monta ? ` · ${armario.plumas} de ${armario.precio ?? 90} Plumas` : '';
-    if (n < total) pendientes.push({ id: 'misiones', icono: 'misiones', titulo: `Misiones · ${n} de ${total}`, gracia: (n === 0 ? 'Una lectura y dos cosas por la app' : n === total - 1 ? 'Te queda la última' : 'Te quedan dos') + plumas, ir: 'misiones', chip: `${n}/${total}` });
+    // 1.221 · `progreso` (0 a 1), solo para dibujar la barra de la fila: las Plumas de la pieza que montas o, sin pieza, las misiones hechas
+    const progreso = plumas ? armario.plumas / (armario.precio ?? 90) : n / total;
+    if (n < total) pendientes.push({ id: 'misiones', icono: 'misiones', titulo: `Misiones · ${n} de ${total}`, gracia: (n === 0 ? 'Una lectura y dos cosas por la app' : n === total - 1 ? 'Te queda la última' : 'Te quedan dos') + plumas, ir: 'misiones', chip: `${n}/${total}`, progreso });
     else hechas.push({ id: 'misiones', icono: 'misiones', titulo: `Misiones · ${total} de ${total}`, gracia: 'Ni una se ha escapado' + plumas });
   }
   if (ruleta && !ruleta.giro) pendientes.push({ id: 'ruleta', icono: 'ruleta', titulo: 'La ruleta de la semana', gracia: 'Sigue sin girar. Una vuelta, cuando quieras', ir: 'casino' });

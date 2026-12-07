@@ -8,7 +8,7 @@ import { useLibrary } from '../../state/useLibrary';
 import { dayKey } from '../../domain/dates';
 import { CAPITULOS, SALUDOS, abrePorSuCuenta, estaVisible, haVisto, liboDe, marcarPresentadoAqui, marcarVisto, presentadoAqui } from './libo';
 import { asomoAqui, callar, debeAsomar, fijarDia, hoyDeLibo, ideaAhora, marcarAsomoAqui, saludoDeHoy, sugerenciaDelDia, sugerencias } from './sugerencias';
-import { trazos } from './iconos';
+import { ICONOS, trazos } from './iconos';
 import { DURA, DURA_GESTO, ESPERA_GESTO, POSES, REPOSO, gestoEnCalma, muchosToques, poseAlHablar, poseDelPaso, poseEnReposo, poseUrl, reaccionALectura } from './poses';
 import { sonarLibo } from './sonidoLibo';
 import { useAtras } from '../../hooks/useAtras';
@@ -24,6 +24,7 @@ import { comoHagoDe } from './comoHago';
 import { pedirSenal } from './senal';
 import { PixelIcon } from '../../ui/PixelIcon';
 import { Pixeles } from '../../components/ui/Pixeles.jsx';
+import { Chispas, EsquinasLaton } from '../../components/ui/Artesanal.jsx';
 import { AvisoLogro } from './AvisoLogro';
 import { TiqueDelDia } from './TiqueDelDia';
 import './libo.css';
@@ -87,12 +88,15 @@ function Albaran({ trae, de = 'el taller de Olmo', sello = '/assets/libo/plumas-
   );
 }
 
-// 1.158 · Los iconos de «Lo de hoy» (iconos.js), dibujados a mano en una rejilla de 11 × 11
+// 1.158 · Los iconos de «Lo de hoy» (iconos.js), dibujados a mano en una rejilla de 11 × 11 (1.221: o de 16 × 16, los de la
+// maqueta, que sin tamaño se ven a 32 px, el doble justo)
 const trazosHechos = new Map();
-function IconoLibo({ nombre, tam = 33 }) {
+function IconoLibo({ nombre, tam }) {
   if (!trazosHechos.has(nombre)) trazosHechos.set(nombre, trazos(nombre));
+  const lado = ICONOS[nombre]?.length ?? 11;
+  const px = tam ?? (lado === 16 ? 32 : 33);
   return (
-    <svg className="libo-icono" width={tam} height={tam} viewBox="0 0 11 11" shapeRendering="crispEdges" aria-hidden="true" data-icono={nombre}>
+    <svg className="libo-icono" width={px} height={px} viewBox={`0 0 ${lado} ${lado}`} shapeRendering="crispEdges" aria-hidden="true" data-icono={nombre}>
       {trazosHechos.get(nombre).map((t) => (
         <path key={t.color} fill={t.color} d={t.d} />
       ))}
@@ -290,6 +294,8 @@ function Monedero({ tickets, ganado, reducido, onCelebra }) {
 
 const MAX_FILAS = 5;
 const LIBO_MAPA = { base: 'libo-mapa-busto', tamanos: [48, 96, 144] };
+// 1.221 · El retrato de «Idea de Libo» (Francisco, 7-12-2026, la opción B): su cara saludando, recortada de su pose «saluda»
+const LIBO_RETRATO = { base: 'libo-retrato', tamanos: [48, 96, 144] };
 
 /** 1.190 · El dibujo de cada fila de «¿Cómo hago…?»: el del botón al que te lleva (comoHago.js). */
 function DibujoComo({ icono }) {
@@ -300,20 +306,45 @@ function DibujoComo({ icono }) {
 }
 
 /**
+ * 1.221 · La cabecera de la tarjeta (el acabado artesanal): la franja esmeralda con sus chispas, Libo asomado con su taza
+ * humeante, el título en oro y la «×» cuadrada de pergamino. Solo dibujo; el título y el cierre son los de siempre.
+ */
+function CabeceraHoy({ titulo, onCerrar }) {
+  return (
+    <div className="libo-hoy__cab">
+      <Chispas />
+      <span className="libo-hoy__libo" aria-hidden="true">
+        <img src={poseUrl('carino')} alt="" draggable="false" decoding="async" />
+        <IconoLibo nombre="cafe" tam={24} />
+      </span>
+      <span className="libo-hoy__pestana">{titulo}</span>
+      <button type="button" className="libo-hoy__cerrar" aria-label="Cerrar" onClick={onCerrar}>
+        <svg viewBox="0 0 5 5" aria-hidden="true" shapeRendering="crispEdges">
+          <path d="M0 0h1v1h1v1h1V1h1V0h1v1H4v1H3v1h1v1h1v1H4V4H3V3H2v1H1v1H0V4h1V3h1V2H1V1H0z" />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
+/** 1.221 · La barra de progreso de una fila (las misiones): carril oscuro y relleno dorado, sin cifra encima (la dice el texto). */
+function BarraHoy({ valor }) {
+  const p = Math.round(Math.min(1, Math.max(0, valor)) * 100);
+  return (
+    <span className="libo-hoy__barra" aria-hidden="true">
+      <span style={{ width: `${p}%` }} />
+    </span>
+  );
+}
+
+/**
  * 1.190 · «¿Cómo hago…?» (docs/qa/app-intuitiva.md §8): en la misma tarjeta de «Lo de hoy», lo que Libo sabe enseñarte. Cada fila
  * lleva el dibujo del botón al que te lleva y, debajo, dónde está; al elegir una, te lleva y te lo señala (SenalLibo.jsx).
  */
 function ComoHago({ lista, onElegir, onVolver, onCerrar }) {
   return (
     <div className="libo-hoy libo-como">
-      <div className="libo-hoy__cab">
-        <span className="libo-hoy__pestana">¿Cómo hago…?</span>
-        <button type="button" className="libo-hoy__cerrar" aria-label="Cerrar" onClick={onCerrar}>
-          <svg viewBox="0 0 5 5" aria-hidden="true" shapeRendering="crispEdges">
-            <path d="M0 0h1v1h1v1h1V1h1V0h1v1H4v1H3v1h1v1h1v1H4V4H3V3H2v1H1v1H0V4h1V3h1V2H1V1H0z" />
-          </svg>
-        </button>
-      </div>
+      <CabeceraHoy titulo="¿Cómo hago…?" onCerrar={onCerrar} />
       <div className="libo-hoy__cuerpo">
         <p className="libo-hoy__saludo">
           Dime qué quieres hacer y <b>te llevo</b>.
@@ -336,7 +367,7 @@ function ComoHago({ lista, onElegir, onVolver, onCerrar }) {
         </ul>
       </div>
       <div className="libo-bocadillo__acciones">
-        <button type="button" className="libo-btn libo-btn--leve" onClick={onVolver}>
+        <button type="button" className="libo-btn libo-btn--leve libo-hoy__pergamino" onClick={onVolver}>
           ‹ Lo de hoy
         </button>
       </div>
@@ -358,14 +389,7 @@ function LoDeHoy({ saludo, pendientes, hechas, cargando, sugerencia, tique = nul
   const todoHecho = !pendientes.length && hechas.length > 0 && !cargando;
   return (
     <div className="libo-hoy">
-      <div className="libo-hoy__cab">
-        <span className="libo-hoy__pestana">Lo de hoy</span>
-        <button type="button" className="libo-hoy__cerrar" aria-label="Cerrar" onClick={onCerrar}>
-          <svg viewBox="0 0 5 5" aria-hidden="true" shapeRendering="crispEdges">
-            <path d="M0 0h1v1h1v1h1V1h1V0h1v1H4v1H3v1h1v1h1v1H4V4H3V3H2v1H1v1H0V4h1V3h1V2H1V1H0z" />
-          </svg>
-        </button>
-      </div>
+      <CabeceraHoy titulo="Lo de hoy" onCerrar={onCerrar} />
       {/* 1.162.1: solo el medio se desplaza; la cabecera, la idea y el pie se ven siempre enteros */}
       <div className="libo-hoy__cuerpo">
       <p className="libo-hoy__saludo">{saludo}</p>
@@ -392,6 +416,7 @@ function LoDeHoy({ saludo, pendientes, hechas, cargando, sugerencia, tique = nul
                   <span className="libo-hoy__texto">
                     <strong>{f.titulo}</strong>
                     <span>{f.gracia}</span>
+                    {Number.isFinite(f.progreso) && <BarraHoy valor={f.progreso} />}
                   </span>
                   {f.chip ? <span className="libo-hoy__chip">{f.chip}</span> : <Flecha />}
                 </button>
@@ -418,7 +443,13 @@ function LoDeHoy({ saludo, pendientes, hechas, cargando, sugerencia, tique = nul
       </div>
       {sugerencia ? (
         <div className="libo-hoy__idea" data-sugerencia={sugerencia.id}>
-          <span className="libo-hoy__etiqueta">Idea de Libo</span>
+          <span className="libo-hoy__etiqueta">
+            <span className="libo-hoy__retrato" aria-hidden="true">
+              <Pixeles icono={LIBO_RETRATO} size={36} />
+            </span>
+            Idea de Libo
+            <IconoLibo nombre="idea" tam={22} />
+          </span>
           <p>
             <Partes partes={sugerencia.partes} />
           </p>
@@ -429,7 +460,7 @@ function LoDeHoy({ saludo, pendientes, hechas, cargando, sugerencia, tique = nul
               </button>
             ))}
             {!sugerencia.id.startsWith('idea:') && !sugerencia.acciones.some((ac) => ac.ir === 'callar') && (
-              <button type="button" className="libo-hoy__btn" onClick={() => onSugerencia(sugerencia, { ir: 'callar' })}>
+              <button type="button" className="libo-hoy__btn libo-hoy__btn--leve" onClick={() => onSugerencia(sugerencia, { ir: 'callar' })}>
                 Ahora no
               </button>
             )}
@@ -438,7 +469,12 @@ function LoDeHoy({ saludo, pendientes, hechas, cargando, sugerencia, tique = nul
       ) : (
         todoHecho && (
           <div className="libo-hoy__idea">
-            <span className="libo-hoy__etiqueta">Mañana</span>
+            <span className="libo-hoy__etiqueta">
+              <span className="libo-hoy__retrato" aria-hidden="true">
+                <Pixeles icono={LIBO_RETRATO} size={36} />
+              </span>
+              Mañana
+            </span>
             <p>Vuelvo a asomarme. Si hay algo nuevo, te lo cuento.</p>
           </div>
         )
@@ -1010,6 +1046,7 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
       >
         {abierto && (
           <div ref={bocadillo} className="libo-bocadillo" role="dialog" aria-label={anunciando ? 'Libo' : hub ? 'Libo: lo de hoy' : 'Libo'} data-hub={(hub && !anunciando) || undefined} data-anuncio={anunciando ? (anunciando.tipo ?? true) : undefined} data-logro={anunciando?.logro?.nivel} data-todo-hecho={todoHecho || undefined}>
+            {hub && !anunciando && <EsquinasLaton />}
             {anunciando ? (
               <>
                 {anunciando.logro && <AvisoLogro {...anunciando.logro} />}
@@ -1081,18 +1118,18 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
                       ¿Qué hago ahora?
                     </button>
                   )}
-                  <button type="button" className="libo-btn" onClick={() => setComo(true)}>
+                  <button type="button" className="libo-btn libo-hoy__pergamino" onClick={() => setComo(true)}>
                     ¿Cómo hago…?
                   </button>
                   {guia && (
-                    <button type="button" className="libo-btn libo-btn--leve" onClick={() => empezarGuia()}>
+                    <button type="button" className="libo-btn libo-hoy__pergamino" onClick={() => empezarGuia()}>
                       {cap.repaso}
                     </button>
                   )}
                   {onAjustes && (
                     <button
                       type="button"
-                      className="libo-btn libo-btn--leve"
+                      className="libo-btn libo-btn--leve libo-hoy__enlace"
                       onClick={() => {
                         setAbierto(false);
                         onAjustes();

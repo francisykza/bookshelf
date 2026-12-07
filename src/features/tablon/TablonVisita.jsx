@@ -1,7 +1,7 @@
 // El tablón de otra persona: solo su composición pública, sin mover ni editar nada, y el post-it si lo acepta.
 import { useEffect, useRef, useState } from 'react';
 import { Lienzo } from './Lienzo';
-import { BoardFrame, DetailSheet, Sheet } from './parts';
+import { BoardFrame, DetailSheet, ParedCorcho, Sheet } from './parts';
 import { PortIcon } from '../../ui/PortIcon';
 import { Button } from '../../components/ui';
 import { MAX_NOTE, nextSendLabel, PAPER_NAMES, PAPERS, uid } from './model';
@@ -195,6 +195,7 @@ export default function TablonVisita({ ownerId, alias, visit, onClose, onSent })
   return (
     <div className="tb-app tb-app--visit" data-escape-local="open" role="dialog" aria-modal="true" aria-label={`Tablón de ${alias}`}>
       <div className="tb-look" inert={covered}>
+        <ParedCorcho />
         <div className="tb-look__top">
           <button type="button" className="tb-ghost" onClick={onClose}>
             <PortIcon name="flecha" back /> Volver

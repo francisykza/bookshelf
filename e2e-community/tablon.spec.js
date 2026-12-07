@@ -564,3 +564,41 @@ test('recorrido grabado: mirar el tablón desde el mueble y pasar a diseñar', a
   await context.close();
   await video.saveAs('qa-report/tablon-recorrido.webm');
 });
+
+// 1.221 · El acabado artesanal (Francisco, 7-12-2026): el corcho en la pared y su editor, a 390 y 360, sin que nada se salga a lo
+// ancho. Capturas en qa-report/v1221-artesanal/ (3-corcho y 4-editor)
+test('1.221 · el corcho en la pared y su editor caben a 390 y 360 sin salirse a lo ancho', async ({ browser, browserName }) => {
+  test.skip(browserName !== 'chromium', 'las capturas, una vez');
+  test.setTimeout(150000);
+  const recibidas = [1, 2, 3].map((n) => ({ id: `b0000000-0000-4000-8000-00000000000${n}`, sender_id: BEA.id, alias: 'Bea', body: `Hola ${n}`, style: 'azul', spoiler: false, author_allows_public: true, created_at: '2026-11-09', read_at: null, withdrawn_at: null }));
+  const uno = CARD(1, { x: 330, y: 40, body: 'Volver al capítulo tres antes de seguir', paper: 'crema', rotation: 1 });
+  const libro = CARD(4, { x: 60, y: 230, kind: 'book', body: 'El libro del puerto', caption: 'Marina Sol', width: 190, height: 250, paper: 'crema', rotation: -3 });
+  const cita = CARD(3, { x: 330, y: 330, kind: 'quote', body: 'Nadie cierra un libro del todo.', caption: 'El libro del puerto, p. 88', paper: 'crema', rotation: -2 });
+  const correo = CARD(5, { x: 600, y: 260, kind: 'received', body: 'Me ha encantado tu estantería', firma: 'Bea', paper: 'salvia', rotation: 3 });
+  const hilo = (id, a, b, color) => ({ id: `b0000000-0000-4000-8000-00000000009${id}`, source_item_id: a.id, target_item_id: b.id, source_anchor: 'pin', target_anchor: 'pin', color, label: null });
+  const t = tablero([uno, libro, cita, correo], [hilo(1, uno, libro, 'terracota'), hilo(2, uno, correo, 'terracota')], { recibidas, title: 'La primera prueba' });
+  const { context, page } = await abrir(browser, t);
+  await abrirTablon(page);
+  const DIR = 'qa-report/v1221-artesanal';
+  const caben = (sel) =>
+    page.evaluate((s) => {
+      const fuera = s.flatMap((q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).map((e) => [q, e.getBoundingClientRect()])).filter(([, r]) => r.left < 0 || r.right > innerWidth).map(([q]) => q);
+      return { pagina: document.documentElement.scrollWidth <= innerWidth, fuera };
+    }, sel);
+  for (const [ancho, alto] of [[390, 844], [360, 800]]) {
+    await page.setViewportSize({ width: ancho, height: alto });
+    await page.waitForTimeout(700);
+    expect(await caben(['.tb-look__top > *', '.tb-frame', '.tb-plaque', '.tb-look__foot > *'])).toEqual({ pagina: true, fuera: [] });
+    await page.screenshot({ path: `${DIR}/3-corcho/${ancho}-pared.png` });
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await disenar(page);
+  await expect(page.locator('.tb-app[data-view="disenar"]')).toBeVisible();
+  for (const [ancho, alto] of [[390, 844], [360, 800]]) {
+    await page.setViewportSize({ width: ancho, height: alto });
+    await page.waitForTimeout(700);
+    expect(await caben(['.tb-rail > *', '.tb-alerts', '.tb-frame', '.tb-tray', '.tb-tool'])).toEqual({ pagina: true, fuera: [] });
+    await page.screenshot({ path: `${DIR}/4-editor/${ancho}-editor.png` });
+  }
+  await context.close();
+});

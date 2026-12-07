@@ -1020,3 +1020,732 @@
     transform: none;
   }
 }
+
+/* ── 1.221 · El corcho en la pared (Francisco, 7-12-2026, la maqueta): pared de tablas oscuras con un aplique de latón que alumbra
+   desde arriba, una balda con hiedra abajo a la izquierda (solo dibujo: no se toca), «Volver» y el sobre en pergamino, «Diseñar» en
+   miel con su pincel, el marco de caoba con esquinas de latón y remaches y, debajo, la placa de latón grabada con cuatro tornillos.
+   Lo mismo en la visita. Solo aspecto, con los --arte-* de tokens.css ── */
+.tb-look {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  /* Sitio arriba para la gema del sobre */
+  padding-top: 14px;
+  background:
+    radial-gradient(70% 45% at 50% 0, var(--arte-luz-pared), transparent 75%),
+    linear-gradient(90deg, rgb(0 0 0 / 0.22), transparent 18%, transparent 82%, rgb(0 0 0 / 0.22)),
+    repeating-linear-gradient(90deg, var(--arte-tabla) 0 52px, var(--arte-veta) 52px 54px, var(--arte-tabla-claro) 54px 106px, var(--arte-veta) 106px 108px),
+    var(--arte-tabla);
+}
+
+.tb-look__top,
+.tb-look__foot {
+  position: relative;
+  z-index: 2;
+}
+
+.tb-look__foot {
+  flex-wrap: wrap;
+}
+
+/* Los adornos de la pared: detrás de todo y sin tocarse */
+.tb-pared {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tb-pared__aplique {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 2px);
+  left: 50%;
+  width: 80px;
+  height: 64px;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 3px 0 rgb(20 11 6 / 0.45));
+}
+
+/* La bombilla encendida y el cono de luz que baja hacia el corcho */
+.tb-pared__luz {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 54px);
+  left: 50%;
+  width: min(460px, 120vw);
+  height: 62%;
+  background: radial-gradient(50% 100% at 50% 0, var(--arte-luz-cono), transparent 80%);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  transform: translateX(-50%);
+}
+
+.tb-pared__luz::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 36px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 244 210 / 0.95), rgb(255 214 150 / 0.4) 60%, transparent);
+  transform: translateX(-50%);
+}
+
+.tb-pared__hiedra {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 58px);
+  left: 0;
+  width: 128px;
+  height: 160px;
+  filter: drop-shadow(3px 3px 0 rgb(20 11 6 / 0.4));
+}
+
+/* «Volver» (y los botones de la visita): cápsula de pergamino con borde de tinta y sombra dura */
+.tb-look__top .tb-ghost,
+.tb-look__foot .tb-ghost:not(.tb-disenar) {
+  min-height: 44px;
+  padding: 0 14px 0 10px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 10px;
+  background: linear-gradient(var(--arte-pergamino), var(--arte-pergamino-x));
+  box-shadow:
+    inset 0 0 0 2px rgb(255 255 255 / 0.5),
+    0 3px 0 var(--arte-tinta);
+  color: var(--arte-tinta);
+  font: 600 16px/1 var(--font-ui-body);
+}
+
+.tb-look__foot .tb-ghost:not(.tb-disenar) {
+  padding: 0 10px;
+  font-size: 14px;
+}
+
+.tb-look__top .tb-ghost:active,
+.tb-look__foot .tb-ghost:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.5);
+}
+
+/* El sobre: cuadrado de pergamino con el sobre de píxel y la gema roja con las que esperan */
+.tb-look .tb-envelope {
+  display: grid;
+  width: 50px;
+  height: 48px;
+  place-items: center;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 8px;
+  background: linear-gradient(var(--arte-pergamino), var(--arte-pergamino-x));
+  box-shadow:
+    inset 0 0 0 2px rgb(255 255 255 / 0.5),
+    0 3px 0 var(--arte-tinta);
+  transform: none;
+}
+
+.tb-envelope__sobre {
+  display: block;
+  width: 32px;
+  height: 24px;
+}
+
+.tb-look .tb-envelope b {
+  top: -10px;
+  right: -10px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 4px;
+  background: radial-gradient(circle at 30% 25%, var(--arte-gema-brillo) 0 3px, var(--arte-gema) 6px);
+  box-shadow: 0 2px 0 var(--arte-tinta);
+  color: #fff;
+  font: 400 14px/20px var(--font-ui-display);
+}
+
+.tb-look .tb-envelope:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.5);
+}
+
+/* «Diseñar»: la cápsula de miel, con el pincel de píxel detrás del texto */
+.tb-disenar {
+  min-height: 48px;
+  margin-bottom: 3px;
+  padding: 0 10px 0 18px;
+  gap: 8px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 14px;
+  background: linear-gradient(var(--arte-miel-boton), var(--arte-miel-boton-hondo));
+  box-shadow:
+    inset 0 0 0 2px var(--arte-miel-aro),
+    0 3px 0 var(--arte-tinta);
+  color: var(--arte-tinta);
+  font: 700 18px/1 var(--font-ui-body);
+}
+
+.tb-disenar:active {
+  box-shadow: inset 0 0 0 2px var(--arte-miel-aro);
+}
+
+.tb-disenar__pincel {
+  width: 30px;
+  height: 30px;
+}
+
+/* El marco: caoba biselada con su halo, esquinas de latón (Artesanal.jsx) y un remache a cada lado; el corcho, hundido */
+.tb-frame {
+  z-index: 1;
+  padding: 14px;
+  background:
+    repeating-linear-gradient(92deg, transparent 0 30px, rgb(43 26 18 / 0.25) 30px 32px, transparent 32px 64px),
+    var(--arte-caoba);
+  box-shadow:
+    inset 3px 3px 0 var(--arte-caoba-claro),
+    inset -3px -3px 0 var(--arte-caoba-hondo),
+    0 0 0 2px var(--arte-tinta),
+    0 6px 0 2px rgb(20 11 6 / 0.55),
+    0 0 32px 6px var(--arte-halo);
+}
+
+.tb-frame > .arte-esquinas > i {
+  width: 20px;
+  height: 20px;
+}
+
+.tb-frame::before,
+.tb-frame::after {
+  top: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--arte-laton-claro) 0 1px, var(--arte-laton) 2px, var(--arte-laton-hondo) 4px);
+  box-shadow: 0 0 0 1px var(--arte-tinta);
+}
+
+.tb-frame::before {
+  left: 3px;
+}
+
+.tb-frame::after {
+  right: 3px;
+}
+
+.tb-frame__cork {
+  box-shadow:
+    0 0 0 2px var(--arte-tinta),
+    0 0 0 4px var(--arte-caoba-hondo),
+    0 0 0 5px var(--arte-tinta);
+}
+
+/* En la pared, la placa va debajo del marco (no montada en él) y el marco se encoge lo justo para dejarle sitio */
+.tb-look .tb-frame {
+  width: min(100%, calc((100dvh - 230px) * 4 / 3));
+  margin-bottom: 48px;
+}
+
+.tb-look .tb-plaque {
+  top: calc(100% + 14px);
+  bottom: auto;
+  max-width: 92%;
+  padding: 9px 26px 8px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 3px;
+  background:
+    radial-gradient(circle at 9px 9px, var(--arte-tinta) 0 1px, var(--arte-laton-hondo) 1.5px 3px, var(--arte-tinta) 3.5px 4px, transparent 4.5px),
+    radial-gradient(circle at calc(100% - 9px) 9px, var(--arte-tinta) 0 1px, var(--arte-laton-hondo) 1.5px 3px, var(--arte-tinta) 3.5px 4px, transparent 4.5px),
+    radial-gradient(circle at 9px calc(100% - 9px), var(--arte-tinta) 0 1px, var(--arte-laton-hondo) 1.5px 3px, var(--arte-tinta) 3.5px 4px, transparent 4.5px),
+    radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), var(--arte-tinta) 0 1px, var(--arte-laton-hondo) 1.5px 3px, var(--arte-tinta) 3.5px 4px, transparent 4.5px),
+    linear-gradient(112deg, transparent 28%, rgb(255 255 255 / 0.3) 36%, transparent 44%, transparent 60%, rgb(255 255 255 / 0.18) 64%, transparent 68%),
+    linear-gradient(var(--arte-laton-claro), var(--arte-laton) 55%, var(--arte-laton-hondo));
+  box-shadow:
+    inset 0 0 0 2px rgb(255 236 180 / 0.45),
+    inset 0 -3px 0 rgb(0 0 0 / 0.14),
+    0 4px 0 var(--arte-tinta);
+  color: var(--arte-tinta);
+  font: 400 clamp(15px, 4.6vw, 19px) / 1.1 var(--font-ui-display);
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 0 rgb(255 240 200 / 0.6);
+  text-transform: uppercase;
+}
+
+/* 1.221 · El corcho con grano (Francisco, 7-12-2026: «El corcho sigue muy plano»): el azulejo de scripts/corcho-grano.mjs, de 80 px,
+   se pinta a 240 por azulejo (Lienzo.jsx), así que cada píxel son 3 de pantalla, nítidos. Lo de encima (las tarjetas y sus
+   portadas) se pinta como siempre */
+.tb-map {
+  background-color: #ab7547;
+  background-image: url(/assets/puerto/tablon/corcho-grano.png);
+  image-rendering: pixelated;
+}
+
+.tb-world {
+  image-rendering: auto;
+}
+
+/* Hundido en el marco: la sombra del canto arriba y a la izquierda, un filo de luz abajo y a la derecha, los bordes más oscuros y la
+   luz cálida del aplique cayendo desde arriba */
+.tb-frame__cork::after {
+  background:
+    radial-gradient(70% 55% at 50% 0, var(--arte-luz-corcho), transparent 70%),
+    radial-gradient(130% 120% at 50% 40%, transparent 55%, rgb(43 26 18 / 0.38));
+  box-shadow:
+    inset 0 6px 0 rgb(43 26 18 / 0.42),
+    inset 5px 0 0 rgb(43 26 18 / 0.22),
+    inset -2px -2px 0 rgb(255 220 170 / 0.14),
+    inset 0 0 22px rgb(43 26 18 / 0.45);
+}
+
+/* ── 1.221 · El editor del corcho (Francisco, 7-12-2026, la maqueta): la pared de tablas detrás, arriba una barra de caoba tallada con
+   remaches («Volver» en pergamino, la placa de latón con el título y el «Guardado» esmeralda, el sobre y el cuaderno del menú), el
+   aviso en pergamino con lacre y «Vale» en miel, el mismo marco de caoba y latón alrededor del corcho y, abajo, un dock flotante de
+   madera oscura. Solo aspecto ── */
+.tb-app[data-view='disenar'] {
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.22), transparent 18%, transparent 82%, rgb(0 0 0 / 0.22)),
+    repeating-linear-gradient(90deg, var(--arte-tabla) 0 52px, var(--arte-veta) 52px 54px, var(--arte-tabla-claro) 54px 106px, var(--arte-veta) 106px 108px),
+    var(--arte-tabla);
+}
+
+/* Remache de latón para los fondos (barra y dock): `--x` y `--y`, su sitio */
+.tb-rail,
+.tb-tray {
+  --remache: var(--arte-laton-claro) 0 1px, var(--arte-laton) 1.5px 2.5px, var(--arte-tinta) 3px 3.5px, transparent 4px;
+}
+
+.tb-rail {
+  position: relative;
+  z-index: 2;
+  gap: 6px;
+  min-height: 62px;
+  padding: 8px 10px;
+  border-bottom: 2px solid var(--arte-tinta);
+  background:
+    radial-gradient(circle at 8px 8px, var(--remache)),
+    radial-gradient(circle at calc(100% - 8px) 8px, var(--remache)),
+    radial-gradient(circle at 8px calc(100% - 8px), var(--remache)),
+    radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), var(--remache)),
+    repeating-linear-gradient(90deg, transparent 0 38px, rgb(43 26 18 / 0.22) 38px 40px, transparent 40px 80px),
+    linear-gradient(var(--arte-caoba-claro), var(--arte-caoba) 40%, var(--arte-caoba-hondo));
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.12),
+    inset 0 -3px 0 rgb(0 0 0 / 0.25),
+    0 3px 0 rgb(20 11 6 / 0.5);
+}
+
+/* «Volver»: la cápsula de pergamino de la pared */
+.tb-rail > .tb-ghost:not(.tb-menu) {
+  flex: none;
+  min-height: 42px;
+  padding: 0 10px 0 8px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 10px;
+  background: linear-gradient(var(--arte-pergamino), var(--arte-pergamino-x));
+  box-shadow:
+    inset 0 0 0 2px rgb(255 255 255 / 0.5),
+    0 3px 0 var(--arte-tinta);
+  color: var(--arte-tinta);
+  font: 600 15px/1 var(--font-ui-body);
+}
+
+.tb-rail > .tb-ghost:active {
+  transform: translateY(2px);
+}
+
+/* La placa del título: latón con brillo y la letra grabada; el estado, una cápsula esmeralda dentro */
+.tb-placa {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 42px;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 4px 3px 9px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 4px;
+  background:
+    linear-gradient(112deg, transparent 30%, rgb(255 255 255 / 0.3) 38%, transparent 46%),
+    linear-gradient(var(--arte-laton-claro), var(--arte-laton) 55%, var(--arte-laton-hondo));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 236 180 / 0.5),
+    0 3px 0 var(--arte-tinta);
+}
+
+.tb-placa .tb-title {
+  color: var(--arte-tinta);
+  font: 400 15px/1.1 var(--font-ui-display);
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 rgb(255 240 200 / 0.6);
+  text-transform: uppercase;
+}
+
+.tb-placa .tb-select {
+  min-height: 36px;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--arte-tinta);
+  font: 400 15px/1.1 var(--font-ui-display);
+  text-transform: uppercase;
+}
+
+.tb-placa .tb-status {
+  flex: none;
+  padding: 4px 6px 3px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 4px;
+  background: linear-gradient(var(--arte-esmeralda-boton), var(--arte-esmeralda-boton-hondo));
+  box-shadow: inset 0 0 0 1px var(--arte-esmeralda-aro);
+  color: var(--arte-sobre-esmeralda);
+  font: 600 12px/1 var(--font-ui-body);
+  transform: none;
+}
+
+.tb-app[data-status='saved'] .tb-placa .tb-status::before,
+.tb-app[data-status='local'] .tb-placa .tb-status::before {
+  content: '✓ ';
+}
+
+.tb-app[data-status='error'] .tb-placa .tb-status,
+.tb-app[data-status='conflict'] .tb-placa .tb-status {
+  background: linear-gradient(var(--arte-gema-brillo), var(--arte-gema));
+  box-shadow: none;
+  color: #fff;
+}
+
+/* El sobre (como en la pared) y el cuaderno del menú */
+.tb-rail .tb-envelope {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 42px;
+  place-items: center;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 8px;
+  background: linear-gradient(var(--arte-pergamino), var(--arte-pergamino-x));
+  box-shadow:
+    inset 0 0 0 2px rgb(255 255 255 / 0.5),
+    0 3px 0 var(--arte-tinta);
+  transform: none;
+}
+
+.tb-rail .tb-envelope .tb-envelope__sobre {
+  width: 28px;
+  height: 21px;
+}
+
+.tb-rail .tb-envelope b {
+  top: -9px;
+  right: -9px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 4px;
+  background: radial-gradient(circle at 30% 25%, var(--arte-gema-brillo) 0 3px, var(--arte-gema) 6px);
+  box-shadow: 0 2px 0 var(--arte-tinta);
+  color: #fff;
+  font: 400 13px/18px var(--font-ui-display);
+}
+
+.tb-rail .tb-envelope:active {
+  transform: translateY(2px);
+}
+
+.tb-menu {
+  flex: none;
+  justify-content: center;
+  padding: 0;
+}
+
+.tb-cuaderno {
+  width: 34px;
+  height: 34px;
+  filter: drop-shadow(0 2px 0 rgb(20 11 6 / 0.55));
+}
+
+/* El aviso: una cinta de pergamino con los extremos doblados, el sobre lacrado y «Vale» en miel */
+.tb-alerts {
+  position: relative;
+  z-index: 1;
+  padding-top: 8px;
+}
+
+.tb-alerts p {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0 20px 6px;
+  padding: 6px 8px 6px 10px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 3px;
+  background: linear-gradient(var(--arte-tarjeta), var(--arte-pergamino-hondo));
+  box-shadow:
+    inset 0 0 0 2px rgb(255 255 255 / 0.5),
+    inset 0 -4px 8px rgb(196 150 90 / 0.25),
+    0 3px 0 rgb(20 11 6 / 0.5);
+  color: var(--arte-tinta);
+  font: 15px/1.3 var(--font-ui-body);
+  transform: none;
+}
+
+.tb-alerts p::before,
+.tb-alerts p::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 7px;
+  bottom: -7px;
+  width: 18px;
+  border: 2px solid var(--arte-tinta);
+  background: var(--arte-pergamino-hondo);
+}
+
+.tb-alerts p::before {
+  left: -13px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 45% 50%);
+}
+
+.tb-alerts p::after {
+  right: -13px;
+  clip-path: polygon(0 0, 100% 0, 55% 50%, 100% 100%, 0 100%);
+}
+
+.tb-alerts__lacre {
+  flex: none;
+  width: 32px;
+  height: 24px;
+}
+
+.tb-alerts button {
+  flex: none;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 14px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 6px;
+  background: linear-gradient(var(--arte-miel-boton), var(--arte-miel-boton-hondo));
+  box-shadow:
+    inset 0 0 0 2px var(--arte-miel-aro),
+    0 2px 0 var(--arte-tinta);
+  color: var(--arte-tinta-miel);
+  font: 700 15px/1 var(--font-ui-body);
+  text-decoration: none;
+}
+
+.tb-alerts button:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 0 0 2px var(--arte-miel-aro);
+}
+
+/* El corcho del editor, en el mismo marco que en la pared: caoba biselada por fuera (detrás, sin tocarse), esquinas de latón,
+   un remache a cada lado y el corcho hundido con la luz cálida arriba */
+.tb-stage {
+  margin: 22px 20px 24px;
+  background: #ab7547;
+  box-shadow:
+    0 0 0 2px var(--arte-tinta),
+    0 0 0 4px var(--arte-caoba-hondo);
+}
+
+.tb-stage::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -16px;
+  background:
+    radial-gradient(circle at 7px 50%, var(--arte-laton-claro) 0 1px, var(--arte-laton) 2px, var(--arte-laton-hondo) 3.5px, var(--arte-tinta) 4px 5px, transparent 5.5px),
+    radial-gradient(circle at calc(100% - 7px) 50%, var(--arte-laton-claro) 0 1px, var(--arte-laton) 2px, var(--arte-laton-hondo) 3.5px, var(--arte-tinta) 4px 5px, transparent 5.5px),
+    repeating-linear-gradient(92deg, transparent 0 30px, rgb(43 26 18 / 0.25) 30px 32px, transparent 32px 64px),
+    var(--arte-caoba);
+  box-shadow:
+    inset 3px 3px 0 var(--arte-caoba-claro),
+    inset -3px -3px 0 var(--arte-caoba-hondo),
+    0 0 0 2px var(--arte-tinta),
+    0 6px 0 2px rgb(20 11 6 / 0.55),
+    0 0 32px 6px var(--arte-halo);
+  pointer-events: none;
+}
+
+.tb-stage::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background:
+    radial-gradient(70% 40% at 50% 0, var(--arte-luz-corcho), transparent 70%),
+    radial-gradient(130% 120% at 50% 40%, transparent 60%, rgb(43 26 18 / 0.32));
+  box-shadow:
+    inset 0 6px 0 rgb(43 26 18 / 0.42),
+    inset 5px 0 0 rgb(43 26 18 / 0.22),
+    inset -2px -2px 0 rgb(255 220 170 / 0.14),
+    inset 0 0 22px rgb(43 26 18 / 0.45);
+  pointer-events: none;
+}
+
+.tb-stage > .arte-esquinas {
+  inset: -16px;
+}
+
+.tb-stage > .arte-esquinas > i {
+  width: 20px;
+  height: 20px;
+}
+
+/* El dock: madera oscura flotante con remaches; «Añadir» en miel, las demás con su dibujo y su nombre, el zoom en una cápsula de
+   pergamino «− / +» y «Encajar» */
+.tb-tray {
+  gap: 0;
+  margin: 0 10px max(10px, env(safe-area-inset-bottom));
+  padding: 5px 6px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 7px 7px, var(--remache)),
+    radial-gradient(circle at calc(100% - 7px) 7px, var(--remache)),
+    radial-gradient(circle at 7px calc(100% - 7px), var(--remache)),
+    radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), var(--remache)),
+    repeating-linear-gradient(90deg, transparent 0 38px, rgb(0 0 0 / 0.18) 38px 40px, transparent 40px 80px),
+    linear-gradient(var(--arte-caoba), var(--arte-caoba-hondo));
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.12),
+    inset 0 -3px 0 rgb(0 0 0 / 0.25),
+    0 4px 0 rgb(20 11 6 / 0.55),
+    0 8px 16px rgb(0 0 0 / 0.35);
+}
+
+.tb-tray .tb-tool {
+  min-height: 54px;
+  padding: 2px 1px;
+  color: var(--arte-pergamino);
+  font: 12px/1 var(--font-ui-body);
+  letter-spacing: -0.2px;
+}
+
+.tb-tray > .tb-tool:first-child {
+  padding: 3px 7px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 6px;
+  background: linear-gradient(var(--arte-miel-boton), var(--arte-miel-boton-hondo));
+  box-shadow:
+    inset 0 0 0 2px var(--arte-miel-aro),
+    0 2px 0 var(--arte-tinta);
+  color: var(--arte-tinta-miel);
+  font-weight: 700;
+  --port-icon-accent: var(--arte-esmeralda-claro);
+}
+
+.tb-tray > .tb-tool:first-child:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 0 0 2px var(--arte-miel-aro);
+}
+
+.tb-tray > .tb-tool:nth-child(3) {
+  --port-icon-accent: var(--arte-laton);
+}
+
+.tb-tray > .tb-tool:nth-child(4) {
+  --port-icon-accent: var(--arte-esmeralda-aro);
+}
+
+.tb-tray .tb-zoom {
+  position: relative;
+  align-self: center;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 12px;
+  background: linear-gradient(var(--arte-pergamino), var(--arte-pergamino-x));
+  box-shadow:
+    inset 0 0 0 2px rgb(255 255 255 / 0.5),
+    0 2px 0 var(--arte-tinta);
+}
+
+.tb-tray .tb-zoom::after {
+  content: '/';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: var(--arte-tinta);
+  font: 400 16px/1 var(--font-ui-display);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.tb-tray .tb-tool--mini {
+  position: relative;
+  min-width: 38px;
+  min-height: 40px;
+  color: var(--arte-tinta);
+}
+
+/* Que se toque en 44 aunque se dibuje en 38 × 40 */
+.tb-tray .tb-tool--mini::before {
+  content: '';
+  position: absolute;
+  inset: -2px -3px;
+}
+
+/* Ajustes de sitio en un móvil estrecho: el título de la placa con más hueco, el aviso en una sola fila (sobre, texto que baja de
+   línea y «Vale») y el dock con todas sus herramientas a la vista a 360 */
+.tb-rail {
+  gap: 5px;
+}
+
+.tb-rail > .tb-ghost:not(.tb-menu) {
+  gap: 4px;
+  padding: 0 9px 0 6px;
+  font-size: 14px;
+}
+
+.tb-placa .tb-status {
+  padding: 4px 5px 3px;
+}
+
+.tb-placa .tb-title {
+  font-size: 14px;
+}
+
+.tb-alerts p {
+  flex-wrap: nowrap;
+}
+
+@media (max-width: 379px) {
+  .tb-tray {
+    gap: 3px;
+    padding: 5px 4px;
+  }
+
+  .tb-tray .tb-tool {
+    letter-spacing: -0.4px;
+  }
+
+  .tb-tray > .tb-tool:first-child {
+    padding: 3px 5px;
+  }
+
+  .tb-tray .tb-tool--mini {
+    min-width: 32px;
+  }
+
+  .tb-tray .tb-tool--mini::before {
+    inset: -2px -6px;
+  }
+
+  .tb-cuaderno {
+    width: 30px;
+  }
+
+  .tb-menu {
+    min-width: 34px;
+  }
+
+  /* Guardado: solo la marca (el texto sigue ahí para el lector de pantalla), para que el título se lea */
+  .tb-app[data-status='saved'] .tb-placa .tb-status,
+  .tb-app[data-status='local'] .tb-placa .tb-status {
+    padding: 4px 7px 3px;
+    font-size: 0;
+  }
+
+  .tb-app[data-status='saved'] .tb-placa .tb-status::before,
+  .tb-app[data-status='local'] .tb-placa .tb-status::before {
+    content: '✓';
+    font-size: 13px;
+  }
+}

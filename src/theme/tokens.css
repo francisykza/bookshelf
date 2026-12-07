@@ -132,6 +132,68 @@
   --hud-alto: calc(var(--safe-top) + 52px);
 
   --dur-modal: 200ms;
+
+  /* 1.221 · El acabado artesanal (Francisco, 7-12-2026: «Lo de hoy», el mapa y el corcho): marco de caoba con esquinas de latón
+     y remaches, cabecera esmeralda con el título en oro, pergamino biselado y el botón principal en miel. El contorno, siempre
+     --arte-tinta (nunca negro), de 2 px, y las sombras, duras. Es madera y latón: igual de día que de noche */
+  --arte-tinta: #2b1a12;
+  --arte-caoba: #5c3a24;
+  --arte-caoba-claro: #7d5236;
+  --arte-caoba-hondo: #3f2617;
+  --arte-laton: #d99b38;
+  --arte-laton-claro: #f6d27e;
+  --arte-laton-hondo: #9a6420;
+  --arte-halo: rgb(242 201 125 / 0.28);
+  --arte-esmeralda: #135a39;
+  --arte-esmeralda-hondo: #0b3b24;
+  --arte-esmeralda-claro: #1f7a4f;
+  --arte-oro: #ffd24c;
+  --arte-pergamino: #f3e6ce;
+  --arte-pergamino-hondo: #e4cea8;
+  --arte-pergamino-x: #e8d5b0;
+  --arte-tarjeta: #f7ebd5;
+  --arte-tarjeta-hondo: #ead6b2;
+  --arte-miel: #f5cf82;
+  --arte-miel-hondo: #ce8c26;
+  --arte-salvia: #c9d2b4;
+  --arte-salvia-borde: #8d9a74;
+  --arte-salvia-claro: #e6ebd6;
+  --arte-madera-claro: #d4a878;
+  --arte-madera: #a8724a;
+  --arte-madera-marco: #6e4429;
+  --arte-carril: #4a2f1f;
+  --arte-gema: #c9302c;
+  --arte-gema-brillo: #f2836f;
+  /* La pared del corcho: tablas oscuras con su junta, y la luz cálida del aplique */
+  --arte-tabla: #47291a;
+  --arte-tabla-claro: #52301e;
+  --arte-veta: #2b1a12;
+  --arte-luz-pared: rgb(255 196 122 / 0.22);
+  --arte-luz-cono: rgb(255 214 150 / 0.3);
+  --arte-luz-corcho: rgb(255 222 165 / 0.22);
+  --arte-texto-suave: #6b4a33;
+  --arte-brillo: inset 0 2px 0 rgb(255 255 255 / 0.5);
+  --arte-brillo-fino: inset 0 1px 0 rgb(255 255 255 / 0.65);
+  --arte-madera-tabla: #e3c393;
+  /* El papel tostado del fondo de «Lo de hoy» (las tarjetas, más claras, resaltan encima) y la tinta de los botones esmeralda */
+  --arte-papel-tostado: #eed7ac;
+  --arte-sobre-esmeralda: #f3e6ce;
+  --arte-radio: 4px;
+  /* Los botones de la idea y del pie, como en la maqueta: el aro claro de dentro (bisel) de cada color, la tinta del de miel y el
+     borde marrón suave de los de pergamino */
+  --arte-esmeralda-boton: #23744b;
+  --arte-esmeralda-boton-hondo: #17603b;
+  --arte-esmeralda-aro: #4c9d71;
+  --arte-miel-boton: #f6c76b;
+  --arte-miel-boton-hondo: #e5a23c;
+  --arte-miel-aro: #ffe2a2;
+  --arte-tinta-miel: #5a3410;
+  --arte-borde-suave: #8a6a4c;
+  --arte-sombra-sm: 0 2px 0 var(--arte-tinta);
+  --arte-sombra-md: 0 3px 0 var(--arte-tinta);
+  /* El borde de 2 px dibujado con sombras (las esquinas quedan en escalón de píxel) y, con -sombra, la sombra dura de 2 px debajo */
+  --arte-borde: 0 -2px 0 0 var(--arte-tinta), 0 2px 0 0 var(--arte-tinta), -2px 0 0 0 var(--arte-tinta), 2px 0 0 0 var(--arte-tinta);
+  --arte-borde-sombra: var(--arte-borde), 0 4px 0 0 var(--arte-tinta);
 }
 
 :root[data-ui-theme='noche'] {

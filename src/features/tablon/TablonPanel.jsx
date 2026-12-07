@@ -6,7 +6,9 @@ import { useCommunity } from '../social/hooks/useCommunity';
 import { blockUser, reportContent } from '../social/services/community';
 import { FIRMAS } from '../edificio/catalog';
 import { Lienzo } from './Lienzo';
-import { BoardFrame, DetailSheet, Sheet } from './parts';
+import { BoardFrame, DetailSheet, ParedCorcho, Sheet } from './parts';
+import { IconoPixel } from '../libo/IconoPixel';
+import { EsquinasLaton } from '../../components/ui/Artesanal.jsx';
 import { PortIcon } from '../../ui/PortIcon';
 import { Papers } from './TablonVisita';
 import { Dibujar, DibujoPieza, ElegirForma } from './Dibujar';
@@ -622,12 +624,14 @@ export default function TablonPanel({ designing, routeEditing, onDesign, onRoute
     return (
       <div className="tb-app" data-view="mirar">
         <div className="tb-look" inert={covered}>
+          <ParedCorcho />
           <div className="tb-look__top">
             <button type="button" className="tb-ghost" onClick={onClose}>
               <PortIcon name="flecha" back /> Volver
             </button>
             {!local && unread > 0 && (
               <button type="button" className="tb-envelope" aria-label={`Recibidas, ${unread}`} onClick={() => setSheet({ type: 'received' })}>
+                <IconoPixel nombre="sobre" className="tb-envelope__sobre" />
                 <b aria-hidden="true">{unread}</b>
               </button>
             )}
@@ -638,8 +642,8 @@ export default function TablonPanel({ designing, routeEditing, onDesign, onRoute
           </BoardFrame>
           <div className="tb-look__foot">
             <span />
-            <button type="button" className="tb-ghost" onClick={onDesign}>
-              <PortIcon name="lapiz" /> Diseñar
+            <button type="button" className="tb-ghost tb-disenar" onClick={onDesign}>
+              Diseñar <IconoPixel nombre="pincel" className="tb-disenar__pincel" />
             </button>
           </div>
         </div>
@@ -652,6 +656,7 @@ export default function TablonPanel({ designing, routeEditing, onDesign, onRoute
         <button type="button" className="tb-ghost" onClick={onClose}>
           <PortIcon name="flecha" back /> Volver
         </button>
+        <div className="tb-placa">
         {board.composiciones.length > 1 ? (
           <select className="tb-select" aria-label="Composición" value={meta.current.id} onChange={(e) => switchComposition(e.target.value)}>
             {board.composiciones.map((c) => <option key={c.id} value={c.id}>{c.id === meta.current.id ? title : c.title}</option>)}
@@ -660,23 +665,26 @@ export default function TablonPanel({ designing, routeEditing, onDesign, onRoute
           <h2 className="tb-title">{title}</h2>
         )}
         <span className="tb-stamp tb-status" role="status">{STATUS[status]}</span>
+        </div>
         {!local && (
-          <button type="button" className="tb-envelope" style={{ width: 44, height: 34 }} aria-label={`Recibidas, ${unread}`} onClick={() => setSheet({ type: 'received' })}>
+          <button type="button" className="tb-envelope" aria-label={`Recibidas, ${unread}`} onClick={() => setSheet({ type: 'received' })}>
+            <IconoPixel nombre="sobre" className="tb-envelope__sobre" />
             {unread > 0 && <b aria-hidden="true">{unread}</b>}
           </button>
         )}
-        <button type="button" className="tb-ghost" aria-label="Menú" aria-haspopup="dialog" onClick={() => setSheet({ type: 'menu' })}>
-          <PortIcon name="menu" />
+        <button type="button" className="tb-ghost tb-menu" aria-label="Menú" aria-haspopup="dialog" onClick={() => setSheet({ type: 'menu' })}>
+          <IconoPixel nombre="cuaderno" className="tb-cuaderno" />
         </button>
       </div>
       {(status === 'error' || status === 'conflict' || notice) && (
         <div className="tb-alerts" inert={covered}>
           {status === 'error' && <p role="alert">Sigue en este dispositivo. <button type="button" onClick={flush}>Reintentar</button></p>}
           {status === 'conflict' && <p role="alert">Otra sesión ha cambiado este mapa. Tu versión sigue aquí. <button type="button" onClick={reload}>Cargar la otra</button> <button type="button" onClick={keepMine}>Mantener la mía</button></p>}
-          {notice && <p role="status">{notice} <button type="button" onClick={() => setNotice('')}>Vale</button></p>}
+          {notice && <p role="status"><IconoPixel nombre="lacre" className="tb-alerts__lacre" />{notice} <button type="button" onClick={() => setNotice('')}>Vale</button></p>}
         </div>
       )}
       <div className="tb-stage" inert={covered}>
+        <EsquinasLaton />
         {list ? (
           <ul className="tb-list tb-list--all" aria-label="Tarjetas en lista">
             {items.map((i) => <li key={i.id}><button type="button" onClick={() => openEditor(i)}><b>{KIND_NAMES[i.kind]}</b><span>{itemSummary(i)}</span></button></li>)}
