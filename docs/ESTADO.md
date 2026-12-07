@@ -6,16 +6,18 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **Aprobada (7-12-2026, «Sí, apruébala»), con commit en la rama y sin publicar todavía: 1.223.0, Buscar portada y la foto de la portada** (SPEC §223): en la ficha del
+- **Publicada en producción (7-12-2026, «hazlo tú»; main avanzó de `4d7cab9` a `b67f12b`, `libotown.es/sw.js` sirve la 1.223.0): 1.223.0,
+  Buscar portada y la foto de la portada** (SPEC §223): en la ficha del
   piso, «Buscar portada» (o «Cambiar portada») busca otra vez en Google Books y Open Library la de su edición y las de otras; si no hay,
   foto con la cámara o de la galería, encuadre 2:3 y subida al almacén `portadas` de Supabase; y una búsqueda semanal pone sola la de su
-  edición y avisa. **Con migración** `20270131120000_portadas_fotos.sql`, **SIN APLICAR** (sin ella, la foto no se puede guardar).
+  edición y avisa. Migración `20270131120000_portadas_fotos.sql` **APLICADA** el 7-12-2026 (al anónimo: 42501 en `portadas_mias`, el
+  almacén existe —«Object not found», no «Bucket not found»— y subir sin cuenta da 403 por RLS).
   Evidencias en `qa-report/v1223-portadas/` (maqueta aprobada en `qa-report/portadas-propuesta/`). Sin verificar en móviles reales (la
-  cámara, en un iPhone o un Android de verdad, sin probar). Va encima de la 1.222.0 (commit `8d3572d`), que sigue sin publicar.
-- **Aprobada (7-12-2026, «Si apruebala»), con commit en la rama y sin publicar todavía: 1.222.0, las colecciones nuevas del almacén (C2)** (SPEC §222): «El rincón de la
+  cámara, en un iPhone o un Android de verdad, sin probar).
+- **Publicada a la vez (7-12-2026): 1.222.0, las colecciones nuevas del almacén (C2)** (SPEC §222, commit `8d3572d`): «El rincón de la
   abuela» y el «Estudio del escritor», diez muebles en dos habitaciones nuevas al fondo del ala (se alarga la sala), a 40 y 80 y sin
-  rebajas; vuelven rehechas la mecedora y la radio. **Con migración** `20270130120000_colecciones_abuela_escritor.sql`, **SIN APLICAR**
-  (la aplica Francisco; flujo del SQL Editor si dice «hazlo tú»). Evidencias en `qa-report/almacen/` (`*-1222-*.png`) y
+  rebajas; vuelven rehechas la mecedora y la radio. Migración `20270130120000_colecciones_abuela_escritor.sql` **APLICADA** el 7-12-2026
+  (al anónimo, 42501 en `piso_de_habitacion_especial` y en `piso_catalogo`). Evidencias en `qa-report/almacen/` (`*-1222-*.png`) y
   `qa-report/almacen/video-1222/`. Sin verificar en móviles reales.
 - **Publicada antes (7-12-2026, «Si» a publicarla): 1.221.0, el acabado artesanal de «Lo de hoy», el mapa y el corcho** (SPEC §221; Francisco aprobó las cuatro
   pantallas una a una, la última con «Si»). Solo interfaz y dibujos de píxel: sin servidor ni migración. Evidencias en
@@ -1157,6 +1159,15 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 7-12-2026 · Migraciones de la 1.222 y la 1.223 aplicadas; las dos versiones, publicadas (Claude)
+
+- Francisco: «hazlo tú». Flujo del SQL Editor: él inició sesión en el panel; pegué cada migración desde `git show HEAD:` con su SHA-256
+  comprobado en la página (`20270130120000`, 165e9ef0…, 7190 bytes; `20270131120000`, c8943126…, 2722 bytes) y él pulsó «Run» en las
+  dos, en orden: «Success. No rows returned» las dos veces.
+- Comprobado con la clave pública: 42501 en `portadas_mias`, `piso_de_habitacion_especial` y `piso_catalogo`; el almacén `portadas`
+  existe (un objeto que no está da «Object not found», un almacén inventado «Bucket not found»); subir sin cuenta, 403 por RLS.
+- `main` avanzó de `4d7cab9` a `b67f12b` (sin forzar) y `libotown.es/sw.js` sirve la 1.223.0. No queda nada a medias.
 
 ### 7-12-2026 · 1.223.0, Buscar portada y la foto de la portada (Claude; aprobada, sin publicar)
 
