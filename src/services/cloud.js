@@ -39,6 +39,16 @@ export async function signIn(email, password) {
  */
 export async function deleteAccount() {
   const sb = await getClient();
+  // 1.223 · Antes, sus fotos de portada (20270131120000_portadas_fotos.sql): Supabase no deja borrar archivos del almacén desde SQL
+  try {
+    const { data: sesion } = await sb.auth.getUser();
+    const id = sesion?.user?.id;
+    const { data: fotos } = id ? await sb.storage.from('portadas').list(id, { limit: 1000 }) : { data: [] };
+    const rutas = (fotos ?? []).map((f) => `${id}/${f.name}`);
+    if (rutas.length) await sb.storage.from('portadas').remove(rutas);
+  } catch {
+    // Si no se pueden borrar, la cuenta se borra igual: las fotos solo son portadas
+  }
   const { error } = await sb.rpc('cuenta_borrar', { confirmacion: 'BORRAR' });
   if (error) throw error;
 }

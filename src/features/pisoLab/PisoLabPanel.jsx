@@ -192,7 +192,9 @@ function BookSpot({ book, slot, selected, onChoose }) {
 /** Lo que se ve del ejemplar elegido: qué viene de su edición y qué está reconstruido. */
 const copyNote = (book) => {
   const spine = typeof book.spine === 'string' && book.spine ? 'lomo de su edición' : 'lomo reconstruido';
-  return book.cover ? `Portada de su edición · ${spine}` : `Sin portada · ${spine}`;
+  // 1.223 · La portada puede ser tu foto o la de otra edición (Buscar portada)
+  const portada = !book.cover ? 'Sin portada' : book.coverOrigen === 'foto' ? 'Tu foto de la portada' : book.coverOrigen === 'otra' ? 'Portada de otra edición' : 'Portada de su edición';
+  return `${portada} · ${spine}`;
 };
 // El mismo ejemplar en la mesa y en la estantería (1.88): mismos datos, mismas medidas y la misma cara (portada y lomo)
 const tableData = (book) => book && { ...copyData(book), coverLoad: preloadCover(book.cover), face: bookFace(book) };
@@ -452,7 +454,7 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
             <strong>{picked.title}</strong>
             {picked.author ? <span>{picked.author}</span> : null}
             {/* Qué es de su edición y qué no: la portada es la real; un lomo sin imagen propia es reconstruido */}
-            <small className="plab-pick__note">{copyNote(picked)}</small>
+            <small className="plab-pick__note">{copyNote((shelfBooks?.cover?.id === picked.id ? shelfBooks.cover : shelfBooks?.rows.flat().find((i) => i.id === picked.id)?.book) ?? picked)}</small>
           </p>
           <button type="button" className="px-btn plab-pick__open" onClick={() => onOpenBook(picked, balda)}>
             Abrir ficha

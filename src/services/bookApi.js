@@ -14,7 +14,7 @@ let googleBlockedUntil = 0;
 const cache = new Map();
 const CACHE_MAX = 30;
 
-function googleCover(links) {
+export function googleCover(links) {
   const url = links?.extraLarge || links?.large || links?.medium || links?.thumbnail || links?.smallThumbnail;
   if (!url) return '';
   // Portada más grande y sin la esquina doblada que Google añade a las miniaturas

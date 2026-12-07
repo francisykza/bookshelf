@@ -6,6 +6,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **Aprobada (7-12-2026, «Sí, apruébala»), con commit en la rama y sin publicar todavía: 1.223.0, Buscar portada y la foto de la portada** (SPEC §223): en la ficha del
+  piso, «Buscar portada» (o «Cambiar portada») busca otra vez en Google Books y Open Library la de su edición y las de otras; si no hay,
+  foto con la cámara o de la galería, encuadre 2:3 y subida al almacén `portadas` de Supabase; y una búsqueda semanal pone sola la de su
+  edición y avisa. **Con migración** `20270131120000_portadas_fotos.sql`, **SIN APLICAR** (sin ella, la foto no se puede guardar).
+  Evidencias en `qa-report/v1223-portadas/` (maqueta aprobada en `qa-report/portadas-propuesta/`). Sin verificar en móviles reales (la
+  cámara, en un iPhone o un Android de verdad, sin probar). Va encima de la 1.222.0 (commit `8d3572d`), que sigue sin publicar.
 - **Aprobada (7-12-2026, «Si apruebala»), con commit en la rama y sin publicar todavía: 1.222.0, las colecciones nuevas del almacén (C2)** (SPEC §222): «El rincón de la
   abuela» y el «Estudio del escritor», diez muebles en dos habitaciones nuevas al fondo del ala (se alarga la sala), a 40 y 80 y sin
   rebajas; vuelven rehechas la mecedora y la radio. **Con migración** `20270130120000_colecciones_abuela_escritor.sql`, **SIN APLICAR**
@@ -1151,6 +1157,23 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 7-12-2026 · 1.223.0, Buscar portada y la foto de la portada (Claude; aprobada, sin publicar)
+
+- Encargo de Francisco: muchos libros se quedan sin portada (muy nuevos, un fallo o que no están en Open Library). Propuse tres
+  soluciones; eligió «La 1 y 2» (buscar otra vez y la foto; compartir fotos entre lectores, no por ahora) y preguntó por la carga del
+  servidor (recortada y comprimida en el móvil, unos 70 KB, tope de 500 por cuenta). Aprobó la maqueta (`qa-report/portadas-propuesta/`)
+  con «Si».
+- Hecho (detalle en SPEC §223): `services/portadas.js`, `features/portadas/` (hoja, encuadre, foto, búsqueda semanal), el botón y el menú
+  en la ficha del piso, la etiqueta «Tu foto» / «Otra edición», la tarjeta del libro elegido al día, el borrado de fotos al borrar la
+  cuenta y la migración del almacén `portadas` (**sin aplicar**). El arnés de PGlite tiene ahora lo mínimo de `storage` y el simulador de
+  las e2e sabe subir, servir y borrar archivos.
+- Pruebas (emulación): `portadas.test.js` y `portadasFotos.rls.test.js` (18 en verde); las unitarias de componentes, estado, servicios,
+  reseñas, piso y dominio (374) y las de RLS de social y colecciones (105), en verde; e2e `v1223-portadas` a 360 y 390 (6 en verde);
+  compila y lint sin errores. Sin móviles reales: la cámara y el EXIF de un móvil de verdad, sin probar.
+- Sonda `_probe-portadas.spec.js` (no va en commits). **Aprobada** por Francisco (7-12-2026, «Sí, apruébala»), con commit en la rama.
+  **Falta**: aplicar las dos migraciones (`20270130120000` de la 1.222 y `20270131120000` de esta), en orden, y después avanzar `main`.
+  Francisco las aplicará cuando esté en el ordenador.
 
 ### 7-12-2026 · 1.222.0, las colecciones nuevas (C2), montadas en el almacén (Claude; aprobada, sin publicar)
 

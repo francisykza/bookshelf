@@ -1165,6 +1165,12 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
   cercano a la vista (no medir ni buscar libros en el DOM: puede no estar montado). Las portadas se piden una vez por URL
   (`watchCover` en `BookItem.jsx`). Para medir: `node scripts/perf-large-library.mjs` (datos sintéticos, nunca la
   cuenta de Francisco); no dar por resuelto el rendimiento del iPhone sin probarlo en el iPhone.
+- **Portadas que faltan** (Francisco, 7-12-2026, «La 1 y 2»; SPEC §223, 1.223.0): «Buscar portada» en la ficha vuelve a buscar en Google
+  Books y Open Library (primero la de su edición por ISBN; las de otras ediciones, solo si las eliges, y quedan marcadas: los datos de una
+  edición no se completan con los de otra) y, si no hay, **foto** recortada y comprimida en el móvil (600 × 900, unos 70 KB) en el almacén
+  público `portadas` de Supabase, cada cuenta en su carpeta y como mucho 500. La búsqueda semanal solo pone sola la de su edición y nunca
+  cambia una foto o una elegida. Compartir fotos entre lectores (la tercera opción) quedó fuera: necesitaría poder denunciar una portada
+  equivocada.
 - **Pruebas acotadas** a lo que se cambia: build + pruebas relevantes. **Nada de `npm run qa:full`** ni auditorías
   globales salvo que lo pida.
 - **No afirmar pruebas en iPhone o Safari reales**: aquí solo hay emulación (Chromium y WebKit de Playwright).

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.222.0 · 2026-12-07 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.223.0 · 2026-12-07 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11468,3 +11468,42 @@ Francisco, 7-12-2026 (bloque C2 de la economía que reconforta): eligió «Rinc�
   de la 1.219, que faltaban) y `tienda` (la lista de sobres del servidor, quitando lo de habitación especial, que `piso_al_azar` ya deja
   fuera); y la e2e `v1222-colecciones.spec.js` a 360 y 390 (se llega andando al fondo, las dos habitaciones, el directorio y siete fichas
   al doble y sin rebajas; con `ALMACEN_VIDEO=1`, tres vídeos en `qa-report/almacen/video-1222/`).
+
+## 223. Buscar portada y la foto de la portada (1.223.0)
+
+Francisco, 7-12-2026: «Muchos libros no tienen su portada ya sea porque el libro es muy nuevo, por x fallo o porque no este en open
+library». De tres soluciones eligió «La 1 y 2» (buscar otra vez y hacerle una foto; la tercera, compartir las fotos entre lectores, se deja)
+y aprobó la maqueta (`qa-report/portadas-propuesta/`) con «Si». Preguntó si la foto cargaría el servidor: se recorta y comprime en el
+móvil (unos 70 KB), se descarga una vez por dispositivo y hay tope por cuenta. **Con migración** (`20270131120000_portadas_fotos.sql`,
+**la aplica Francisco**): sin ella, buscar funciona, pero subir una foto falla con «No se ha podido guardar la foto».
+
+- **«Buscar portada»** (`BookDetailModal.jsx`, la ficha del piso): en un libro sin portada (sin dirección, o una que no carga) tapa el pie
+  de la portada de dibujo; con portada, «Más acciones» → «Cambiar portada». Abre la hoja «Portada» (`features/portadas/PortadaHoja.jsx`,
+  `ModalShell`, encima de la ficha como las obras).
+- **Qué se busca** (`services/portadas.js`): por ISBN en Google Books y Open Library, la de **su edición** («Tu edición», «mismo ISBN»);
+  por título y autor, las de **otras ediciones** de la misma obra («Otra edición» con su detalle: «Bolsillo, 2027», «en inglés, 2026»).
+  Solo cuentan si el título empieza igual y coincide el apellido. Primero las de su edición, sin repetidas ni la que ya tiene, nueve como
+  mucho; las que no cargan (o son el píxel vacío de Open Library) se quitan de la fila. Si una fuente falla, se sigue con la otra.
+- **Lo que se guarda en el libro**: `cover`, y `coverOrigen` ('edicion', 'otra' o 'foto') y `coverRuta` (la ruta de la foto en el
+  almacén). La ficha marca «Tu foto» u «Otra edición» sobre la portada, y la tarjeta del libro elegido en la estantería dice «Tu foto de la
+  portada» o «Portada de otra edición» (y ya no se queda con «Sin portada» tras ponérsela). La regla de siempre se mantiene: los datos de
+  una edición no se completan con los de otra; la portada de otra edición solo se pone si la eliges tú, y queda marcada.
+- **Sin nada en ninguna fuente**: lo dice («Pasa mucho con los libros recién salidos»), ofrece la foto y avisa de que se seguirá buscando.
+- **La foto** (`fotoPortada.js`, `recorte.js`): «Hacer foto» abre la cámara trasera (`capture="environment"`) y «De la galería», las fotos.
+  Se lee derecha (EXIF) y a 1600 px de lado como mucho; «Encuadra la portada» enseña un marco 2:3 que se arrastra entero o por sus
+  esquinas (se tocan en 44 px), sin salirse ni bajar de 120 px, y «Girar la foto» la gira 90°. Se recorta a 600 × 900 y se comprime en
+  WebP (o JPEG donde el navegador no sabe), y se sube a `portadas/<id de la cuenta>/<libro>-<marca>.webp`. La que deja de usarse se borra.
+  Sin cuenta no hay fotos (lo dice); buscar, sí.
+- **El almacén** (migración): `portadas`, público, 256 KB por foto como mucho, solo WebP o JPEG. Cada cuenta sube, ve y borra solo en su
+  carpeta, y como mucho 500 (`portadas_mias()`). Al borrar la cuenta, `deleteAccount` borra antes sus fotos (Supabase no deja borrar
+  archivos desde SQL). La imagen de la reseña las usa directas (el almacén deja usarlas en un lienzo).
+- **La búsqueda semanal** (`buscarSemanal.js`, `BuscadorSemanal.jsx`, en la raíz de la app): 15 s después de abrir, una vez al día y con
+  conexión, mira hasta 20 libros con ISBN y portada dudosa (ninguna, o la de Open Library por ISBN de las importaciones) que no se miraron
+  en la última semana, y busca la de su edición de hasta 5. Si aparece y carga, se pone (`coverOrigen` 'edicion') y avisa («Ya tiene
+  portada: …»). Una foto o una portada elegida no se cambia sola. Cuándo se miró cada libro se apunta en el dispositivo
+  (`bookshelf:portadas-buscadas`), no en el libro. No corre con el navegador automatizado salvo que la prueba lo pida.
+- **Pruebas**: `portadas.test.js` (qué se encuentra y en qué orden con las fuentes simuladas, el encuadre y la búsqueda semanal),
+  `portadasFotos.rls.test.js` (PGlite con lo mínimo del almacén de Supabase en el arnés: público, solo en tu carpeta, ver y borrar las tuyas,
+  nadie cambia una, tope de 500 y re-ejecutable) y la e2e `v1223-portadas.spec.js` a 360 y 390 (elegir una de otra edición; sin nada, foto,
+  encuadre, subida a tu carpeta y cambiarla borra la vieja; la búsqueda semanal con su aviso; con `PORTADAS_VIDEO=1`, dos vídeos). El
+  simulador de Supabase de las e2e sabe subir, servir, listar y borrar archivos del almacén.

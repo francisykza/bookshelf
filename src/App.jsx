@@ -57,6 +57,7 @@ const GoodreadsImportPanel = lazy(() => import('./features/imports/GoodreadsImpo
 const VisitaLector = lazy(() => import('./features/pisoLab/VisitaLector'));
 const TablonPanel = lazy(() => import('./features/tablon/TablonPanel'));
 import { PanelShell } from './components/panels/PanelShell';
+import { BuscadorSemanal } from './features/portadas/BuscadorSemanal';
 // Piloto del piso en primera persona (solo laboratorio): se abre con /?piloto=piso; el inicio no cambia
 const PISO_MESA = { on: 'Está sobre la mesa', off: 'Dejar sobre la mesa' };
 const PisoLabPanel = lazy(() => import('./features/pisoLab/PisoLabPanel').then((m) => ({ default: m.PisoLabPanel })));
@@ -573,6 +574,8 @@ export default function App() {
           <PerfProfiler id="app">
             <Sanctuary />
           </PerfProfiler>
+          {/* 1.223 · Los libros sin portada se vuelven a buscar solos una vez a la semana */}
+          <BuscadorSemanal />
         </CommunityProvider>
       </CloudProvider>
     </LibraryProvider>

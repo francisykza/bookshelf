@@ -99,6 +99,8 @@ export async function cargarPortada(src) {
   if (!src) return null;
   if (src.startsWith('data:') || src.startsWith('blob:')) return imagen(src, false).catch(() => null);
   if (src.startsWith('/')) return imagen(src, true).catch(() => null);
+  // 1.223 · Las fotos de portada están en el almacén público de Supabase, que sí deja usarlas en un lienzo
+  if (/\/storage\/v1\/object\/public\/portadas\//.test(src)) return imagen(src, true).catch(() => null);
   if (src.includes('covers.openlibrary.org')) {
     const directa = await imagen(src, true).catch(() => null);
     if (directa) return directa;

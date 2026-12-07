@@ -162,12 +162,62 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       return out;
     });
 
+  /** El archivo de una subida multipart: la parte que trae Content-Type. */
+  function parteDeArchivo(buf, tipo) {
+    const limite = /boundary=([^;]+)/.exec(tipo ?? '')?.[1];
+    if (!limite) return { datos: buf, tipo: tipo || 'application/octet-stream' };
+    const sep = Buffer.from(`--${limite}`);
+    let i = buf.indexOf(sep);
+    while (i !== -1) {
+      const j = buf.indexOf(sep, i + sep.length);
+      if (j === -1) break;
+      const parte = buf.subarray(i + sep.length + 2, j - 2);
+      const fin = parte.indexOf('\r\n\r\n');
+      const cabeza = parte.subarray(0, fin).toString();
+      const ct = /content-type:\s*([^\r\n]+)/i.exec(cabeza)?.[1];
+      if (ct) return { datos: parte.subarray(fin + 4), tipo: ct.trim() };
+      i = j;
+    }
+    return { datos: buf, tipo: 'application/octet-stream' };
+  }
+
+  async function almacen(route, req, url, userId) {
+    db.storage ??= {};
+    const json = (body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+    const ruta = decodeURIComponent(url.pathname.replace(/^\/storage\/v1\/object\/(public\/|list\/)?/, ''));
+    const [cubo, ...resto] = ruta.split('/');
+    const nombre = resto.join('/');
+    if (req.method() === 'GET' && url.pathname.startsWith('/storage/v1/object/public/')) {
+      const f = db.storage[`${cubo}/${nombre}`];
+      return f ? route.fulfill({ status: 200, contentType: f.tipo, headers: { 'access-control-allow-origin': '*' }, body: f.datos }) : json({ error: 'not_found' }, 400);
+    }
+    if (req.method() === 'POST' && url.pathname.startsWith('/storage/v1/object/list/')) {
+      const { prefix = '' } = req.postDataJSON() ?? {};
+      return json(Object.keys(db.storage).filter((k) => k.startsWith(`${cubo}/${prefix}/`)).map((k) => ({ name: k.slice(`${cubo}/${prefix}/`.length) })));
+    }
+    if (req.method() === 'POST') {
+      // Como la regla de la migración: solo en tu carpeta
+      if (cubo !== 'portadas' || nombre.split('/')[0] !== userId || db.storage[`${cubo}/${nombre}`]) return json({ statusCode: '403', error: 'Unauthorized', message: 'new row violates row-level security policy' }, 400);
+      db.storage[`${cubo}/${nombre}`] = { ...parteDeArchivo(req.postDataBuffer() ?? Buffer.alloc(0), req.headers()['content-type']), dueno: userId };
+      return json({ Key: `${cubo}/${nombre}`, Id: nombre });
+    }
+    if (req.method() === 'DELETE') {
+      const { prefixes = [] } = req.postDataJSON() ?? {};
+      const borradas = prefixes.filter((p) => p.split('/')[0] === userId && db.storage[`${cubo}/${p}`]);
+      for (const p of borradas) delete db.storage[`${cubo}/${p}`];
+      return json(borradas.map((name) => ({ name })));
+    }
+    return route.fulfill({ status: 405, body: '' });
+  }
+
   async function handle(route, userId) {
     const req = route.request();
     const url = new URL(req.url());
     if (url.pathname.startsWith('/auth/v1/')) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: userId }) });
     // Los toques de la mesa para dos (1.82) no llevan datos: la prueba mueve la mesa a mano
     if (url.pathname.startsWith('/realtime/')) return route.fulfill({ status: 202, contentType: 'application/json', body: '{}' });
+    // 1.223 · El almacén de las fotos de portada: subir (multipart, como storage-js con un Blob), servir la pública y borrar
+    if (url.pathname.startsWith('/storage/v1/')) return almacen(route, req, url, userId);
     const table = url.pathname.replace('/rest/v1/', '');
     // 1.63 (SPEC §63): el edificio del puerto, como la migración (reparto, portal y RLS de pisos y sellos)
     if (['pisos', 'piso_sellos', 'rpc/asignar_edificio', 'rpc/edificio_portal'].includes(table) && !db.edificio_vecinos) {

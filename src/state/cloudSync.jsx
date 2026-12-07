@@ -326,6 +326,11 @@ export function CloudProvider({ children }) {
   return <CloudContext.Provider value={value}>{children}</CloudContext.Provider>;
 }
 
+/** 1.223 · La cuenta con sesión, o null (también fuera de <CloudProvider>, p. ej. en pruebas sueltas). */
+export function useCuentaOpcional() {
+  return useContext(CloudContext)?.user ?? null;
+}
+
 export function useCloud() {
   const ctx = useContext(CloudContext);
   if (!ctx) throw new Error('useCloud debe usarse dentro de <CloudProvider>');

@@ -75,6 +75,20 @@ export function watchCover(src, notify) {
   return () => list.delete(notify);
 }
 
+/** 1.223 · El estado de una portada ('none' si no hay, 'loading', 'loaded', 'failed' o 'slow'), al día. */
+export function useCoverStatus(src) {
+  const [estado, setEstado] = useState(() => (src ? (coverStatus.get(src) ?? 'loading') : 'none'));
+  useEffect(() => {
+    if (!src) {
+      setEstado('none');
+      return undefined;
+    }
+    setEstado(coverStatus.get(src) ?? 'loading');
+    return watchCover(src, setEstado);
+  }, [src]);
+  return estado;
+}
+
 /**
  * Deja listas unas portadas sin montar nada. Se resuelve cuando todas han llegado o a los `ms`, lo que ocurra antes; lo que siga
  * en camino continúa y queda recordado.

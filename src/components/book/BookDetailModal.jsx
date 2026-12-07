@@ -22,10 +22,12 @@ import { draftDiffers } from '../../features/reviews/opinion';
 import { useLibrary } from '../../state/useLibrary';
 import { modalRoot } from '../panels/modalRoot';
 import { PanelShell } from '../panels/PanelShell';
-import { FilterBar, ModalCabecera } from '../ui';
+import { FilterBar, ModalCabecera, ToastNotification } from '../ui';
 
 const ReviewExport = lazy(() => import('../../features/reviews/ReviewExport').then((m) => ({ default: m.ReviewExport })));
-import { Cover, PhysicalBook } from '../shelf/BookItem';
+import { Cover, PhysicalBook, useCoverStatus } from '../shelf/BookItem';
+import { ICONO_LUPA, PortadaHoja } from '../../features/portadas/PortadaHoja';
+import { useCuentaOpcional } from '../../state/cloudSync';
 import { EdgePicker } from './EditionPicker';
 import { ElegantQuoteCard } from '../quotes/ElegantQuoteCard';
 import { PublishControls } from '../../features/reviews/PublishControls';
@@ -279,6 +281,8 @@ const LIT_TABS = [
   { id: 'notas', label: 'Notas y citas', tone: 'blue' },
   { id: 'resena', label: 'Reseña', tone: 'terracotta' },
 ];
+/** 1.223 · De dónde salió la portada, si no es la de siempre (la de su edición no lleva etiqueta). */
+const ETIQUETA_PORTADA = { foto: 'Tu foto', otra: 'Otra edición' };
 const LIT_ENTRY = { notes: 'notas', right: 'resena', review: 'resena', readers: 'resena' };
 const longDate = (day) => new Date(`${day}T12:00:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -330,6 +334,11 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
   const [section, setSection] = useState(() => DIARY_ENTRY[initialPage] ?? 'review');
   const [litTab, setLitTab] = useState(() => LIT_ENTRY[initialPage] ?? 'lectura');
   const [menuOpen, setMenuOpen] = useState(false);
+  // 1.223 · Buscar portada / foto de la portada
+  const [portadaAbierta, setPortadaAbierta] = useState(false);
+  const [portadaGuardada, setPortadaGuardada] = useState(false);
+  const estadoPortada = useCoverStatus(book?.cover || '');
+  const cuenta = useCuentaOpcional();
   const [readersOpen, setReadersOpen] = useState(initialPage === 'readers');
   const [exhibitNote, setExhibitNote] = useState('');
   const editionRef = useRef(null);
@@ -537,6 +546,7 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
   // La ficha del piso: portada, progreso y acciones arriba, y tres pestañas de colores. Los datos y operaciones son los de siempre
   if (mainPlace) {
     const pct = percentRead(book);
+    const sinPortada = estadoPortada === 'none' || estadoPortada === 'failed';
     const tituloLargo = book.title.length > 60;
     const abrirEdicion = () => {
       // Los datos de la edición viven en «Mi lectura»: desde otra pestaña hay que volver a ella
@@ -585,6 +595,16 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
               >
                 Editar datos de la edición
               </button>
+              <button
+                type="button"
+                className="lit-boton"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setPortadaAbierta(true);
+                }}
+              >
+                {sinPortada ? 'Buscar portada' : 'Cambiar portada'}
+              </button>
               {confirmDelete ? (
                 <span className="confirm-inline">
                   ¿Sacarlo de tu librería?
@@ -613,6 +633,14 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
             <header className="lit-cab" data-largo={tituloLargo || undefined}>
               <span className="lit-cab__portada" style={{ background: 'var(--field)' }}>
                 <Cover book={book} eager />
+                {sinPortada ? (
+                  <button type="button" className="por-boton" onClick={() => setPortadaAbierta(true)}>
+                    {ICONO_LUPA}
+                    <span>Buscar portada</span>
+                  </button>
+                ) : estadoPortada === 'loaded' && ETIQUETA_PORTADA[book.coverOrigen] ? (
+                  <span className="por-etiqueta">{ETIQUETA_PORTADA[book.coverOrigen]}</span>
+                ) : null}
               </span>
               <div>
                 {!tituloLargo && <h2>{book.title}</h2>}
@@ -756,6 +784,21 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
             onClose={() => setShownQuote(null)}
           />
         )}
+        {portadaAbierta && (
+          <PortadaHoja
+            book={book}
+            userId={cuenta?.id ?? null}
+            onCerrar={() => setPortadaAbierta(false)}
+            onGuardar={(patch) => {
+              update({ ...patch, coverBuscadaEn: new Date().toISOString() });
+              setPortadaAbierta(false);
+              setPortadaGuardada(true);
+            }}
+          />
+        )}
+        <ToastNotification className="por-aviso" abierto={portadaGuardada} onCerrar={() => setPortadaGuardada(false)}>
+          Portada guardada
+        </ToastNotification>
       </PanelShell>
     );
   }
