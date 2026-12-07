@@ -266,6 +266,8 @@ const CARTEL_TEXTO = {
   'c:invernadero': 'Cristal y Helecho',
   'c:octubre': 'Buhardilla de Octubre',
   'c:medianoche': 'Medianoche · premium',
+  'c:abuela': 'El rincón de la abuela',
+  'c:escritor': 'Estudio del escritor',
   'c:gabinete': 'Gabinete de las Miniaturas',
   'c:moda': 'Planta −1 · Moda',
 };

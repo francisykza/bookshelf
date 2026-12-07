@@ -132,7 +132,8 @@ export const TIENDA = sinSaga.filter((c) => (rarezaInfo(rarezaOf(c)).precio != n
  * talleres.js; el servidor tiene la misma lista (piso_de_habitacion_especial, 20261129120000_almacen_especiales.sql).
  */
 // 1.149: y las cuatro del ala nueva (la última, la premium)
-export const HABITACIONES_ESPECIALES = ['heroes', 'lumbre', 'invernadero', 'octubre', 'medianoche'];
+// 1.222: y las dos del fondo (el rincón de la abuela y el estudio del escritor)
+export const HABITACIONES_ESPECIALES = ['heroes', 'lumbre', 'invernadero', 'octubre', 'medianoche', 'abuela', 'escritor'];
 export const PRECIO_ESPECIAL = 2;
 export const isDeHabitacionEspecial = (id) => HABITACIONES_ESPECIALES.includes(tallerDe(id)?.id);
 /** Lo que nunca se rebaja (ni ofertas ni albarán): como `piso_de_habitacion_especial` en el servidor, que desde la 1.219 cuenta las dos cosas. */

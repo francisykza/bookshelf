@@ -891,4 +891,4 @@ S['vidriera-luna'] = (T) => {
 };
 
 /** Las placas de los talleres nuevos: la misma pieza que las demás (furniture.js la copia de la de la suite). */
-export const TALLERES_COLECCIONES = ['lumbre', 'invernadero', 'octubre', 'medianoche'];
+export const TALLERES_COLECCIONES = ['lumbre', 'invernadero', 'octubre', 'medianoche', 'abuela', 'escritor'];

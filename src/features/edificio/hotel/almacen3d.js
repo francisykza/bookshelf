@@ -107,6 +107,13 @@ const LUCES = [
   { at: [27.15, 23.55, 3.0], k: 0.42, reach: 3.0 },
   { at: [27.05, 22.46, 2.2], k: 0.6, reach: 2.4 },
   { at: [29.0, 23.6, 2.3], k: 0.3, reach: 2.0 },
+  // 1.222 · Las dos del fondo: la campana del final del pasillo 4, la lámpara de flecos y el dial de la radio de la abuela, y el
+  // globo de opalina y la lámpara de banquero del escritor
+  { at: [23.5, 27.0, 4.3], k: 0.55, reach: 4.6 },
+  { at: [20.1, 26.85, 2.5], k: 0.48, reach: 3.2 },
+  { at: [18.8, 25.85, 1.9], k: 0.3, reach: 1.6 },
+  { at: [26.3, 26.85, 2.7], k: 0.42, reach: 3.2 },
+  { at: [28.8, 25.85, 1.9], k: 0.55, reach: 2.2 },
   // 1.176 · El Gabinete de las Miniaturas: la araña de cristal, la luz de la vitrina grande, los cuatro apliques y la de cada expositor
   { at: [33.3, 17.1, 3.9], k: 0.8, reach: 4.6 },
   { at: [33.3, 17.1, 1.3], k: 0.45, reach: 2.2 },
@@ -294,6 +301,38 @@ function sueloTema(r, h, ramp, x, y, ix, iy) {
     if (hash(Math.floor(x / 0.3), Math.floor(y / 0.3) + 77) > 0.985) return r.rampOf([178, 70, 46])[3];
     return ramp[seam || knot ? 1 : clamp(Math.floor(2.6 + hash(Math.floor((x + (row % 2) * 1.3) / 2.6), row) * 1.2 + (k - 0.5) * 0.3), 2, 4)];
   }
+  if (h.tema === 'abuela') {
+    // Tablas estrechas de pino viejo y, delante de la mecedora, una alfombra redonda de trapillo, de anillos de colores
+    const d = Math.hypot(x - (h.x0 + 2.1), y - (h.y1 - 1.5));
+    if (d < 1.05) {
+      const LANAS = [[196, 120, 120], [226, 206, 160], [128, 150, 120], [150, 112, 150], [214, 160, 96], [120, 140, 176]];
+      return r.rampOf(LANAS[Math.floor(d / 0.15) % LANAS.length])[d % 0.15 < 0.025 ? 2 : 3];
+    }
+    const row = Math.floor(x / 0.24);
+    const v = y + (row % 4) * 0.55;
+    const seam = x % 0.24 < 0.025 || v % 2.2 < 0.03;
+    return ramp[seam ? 1 : clamp(Math.floor(2.5 + hash(row, Math.floor(v / 2.2)) * 1.3 + (k - 0.5) * 0.3), 2, 4)];
+  }
+  if (h.tema === 'escritor') {
+    // Una alfombra de nudo granate, con su cenefa azul y crema y un medallón, sobre tablas largas de roble oscuro
+    const ax0 = h.x0 + 0.7;
+    const ax1 = h.x1 - 1.3;
+    const ay0 = h.y0 + 0.6;
+    const ay1 = h.y1 - 0.6;
+    if (x > ax0 && x < ax1 && y > ay0 && y < ay1) {
+      const d = Math.min(x - ax0, ax1 - x, y - ay0, ay1 - y);
+      if (d < 0.07 || (d > 0.24 && d < 0.29)) return r.rampOf([226, 210, 176])[3];
+      if (d < 0.24) return r.rampOf([48, 60, 98])[(Math.floor((x + y) / 0.18) % 2) + 2];
+      const m = Math.abs(x - (ax0 + ax1) / 2) / 1.0 + Math.abs(y - (ay0 + ay1) / 2) / 0.75;
+      if (m < 0.18 || Math.abs(m - 0.5) < 0.05) return r.rampOf([48, 60, 98])[3];
+      if (Math.abs(m - 0.36) < 0.04) return r.rampOf([226, 210, 176])[3];
+      return r.rampOf([128, 44, 48])[clamp(Math.floor(2.6 + (noise(x * 4, y * 4) - 0.5) * 0.8 + (k - 0.5) * 0.3), 2, 3)];
+    }
+    const row = Math.floor(y / 0.3);
+    const u = x + (row % 3) * 0.9;
+    const seam = y % 0.3 < 0.03 || u % 2.7 < 0.03;
+    return ramp[seam ? 1 : clamp(Math.floor(2.4 + hash(Math.floor(u / 2.7), row) * 1.4 + (k - 0.5) * 0.3), 2, 4)];
+  }
   // Medianoche: la alfombra de ciruela con su cenefa dorada y sus rombos, y alrededor el parquet oscuro en damero
   const ax0 = h.x0 + 1.25;
   const ax1 = h.x1 - 0.15;
@@ -343,6 +382,25 @@ function papelTema(r, h, a, b) {
     const v = b / s - gy - 0.5;
     const hoja = (gx + gy) % 3 === 0 && Math.abs(u) + Math.abs(v) * 0.6 < 0.14;
     return hoja ? motivo[3] : ramp[(gx + gy) % 2 ? 2 : 3];
+  }
+  if (h.tema === 'abuela') {
+    // Rosa palo con un filete fino entre columnas de ramitos, cada uno con su tallo
+    const s = 0.42;
+    const col = Math.floor(a / s);
+    const u = a / s - col - 0.5;
+    if (Math.abs(u) > 0.465) return ramp[2];
+    const vv = b / 0.46 + (col % 2) * 0.5;
+    const v = vv - Math.floor(vv) - 0.5;
+    if (Math.hypot(u, v) < 0.1) return motivo[3];
+    if (Math.abs(u + (v - 0.1) * 0.4) < 0.035 && v > 0.08 && v < 0.26) return r.rampOf([118, 140, 104])[3];
+    return ramp[3];
+  }
+  if (h.tema === 'escritor') {
+    // Verde inglés en bandas, con un filete dorado cada poco y la moldura de colgar cuadros
+    if (b > 2.48 && b < 2.54) return r.rampOf(h.friso)[3];
+    const u = (a / 0.3) % 1;
+    if (u < 0.05) return motivo[2];
+    return ramp[u < 0.5 ? 2 : 3];
   }
   if (b > 1.02 && b < 1.08) return r.rampOf(DORADO_ALA)[3];
   const s = 0.36;
@@ -752,7 +810,8 @@ function itemKit(e, tono) {
   const box = all.length
     ? [Math.min(...all.map((b) => b[0])), Math.min(...all.map((b) => b[1])), Math.min(...all.map((b) => b[2])) + base, Math.max(...all.map((b) => b[3])), Math.max(...all.map((b) => b[4])), Math.max(...all.map((b) => b[5])) + base]
     : [-0.5, -0.5, 0, 0.5, 0.5, 1];
-  if (!e.pared) box[2] = 0;
+  // 1.222 · Lo que va encima de otro mueble (la radio en el aparador) se toca solo por lo suyo, no desde el suelo
+  if (!e.pared && !e.encima) box[2] = 0;
   return { kit: s, box };
 }
 
@@ -788,7 +847,7 @@ function buildHabitaciones() {
   pushBox(s, [HAB.x0, HAB.y1 - 0.06, 0, HAB.x1, HAB.y1, 0.12], STEEL_D);
   pushBox(s, [HAB.x1 - 0.06, HAB.y0, 0, HAB.x1, HAB.y1, 0.12], STEEL_D);
   // Cerchas, como en la nave
-  for (const y of [4.6, 10.2, 15.8, 21.4]) {
+  for (const y of [4.6, 10.2, 15.8, 21.4, 27.0]) {
     pushBox(s, [HAB.x0, y - 0.1, AH - 0.32, HAB.x1, y + 0.1, AH - 0.08], STEEL_D);
     pushBox(s, [HAB.x0, y - 0.06, AH - 1.0, HAB.x1, y + 0.06, AH - 0.92], STEEL);
     for (let x = HAB.x0 + 0.6; x < HAB.x1; x += 1.5) pushBox(s, [x - 0.04, y - 0.04, AH - 0.92, x + 0.04, y + 0.04, AH - 0.32], STEEL);
@@ -798,6 +857,7 @@ function buildHabitaciones() {
     [23.5, 6.8],
     [23.5, 12.4],
     [23.5, 22.6],
+    [23.5, 27.0],
   ]) {
     pushBox(s, [x - 0.02, y - 0.02, 4.6, x + 0.02, y + 0.02, AH - 0.32], STEEL_D);
     pushBox(s, [x - 0.12, y - 0.12, 4.5, x + 0.12, y + 0.12, 4.6], TEAL_D);
@@ -1052,6 +1112,97 @@ function alaNueva(s, h, xf) {
       [tx0 - 0.25 * dx, cy + 0.05],
     ])
       pushBox(s, [x - 0.025, y - 0.025, tz(0.5) - 0.06, x + 0.025, y + 0.025, tz(0.5) - 0.04], [250, 240, 200], { glow: true });
+    return;
+  }
+  if (h.tema === 'abuela') {
+    // La lámpara de tela rosa con flecos, colgada en medio
+    const TELA = [212, 150, 142];
+    pushBox(s, [cx - 0.015, cy - 0.015, 2.78, cx + 0.015, cy + 0.015, top], [90, 78, 70]);
+    pushBox(s, [cx - 0.14, cy - 0.14, 2.74, cx + 0.14, cy + 0.14, 2.8], TELA);
+    pushBox(s, [cx - 0.24, cy - 0.24, 2.62, cx + 0.24, cy + 0.24, 2.74], shade3(TELA, 1.04));
+    pushBox(s, [cx - 0.32, cy - 0.32, 2.48, cx + 0.32, cy + 0.32, 2.62], shade3(TELA, 0.94));
+    pushBox(s, [cx - 0.2, cy - 0.2, 2.46, cx + 0.2, cy + 0.2, 2.48], [255, 222, 170], { glow: true });
+    for (let k = -3; k <= 3; k += 1) {
+      const u = k * 0.09;
+      for (const [fx, fy] of [
+        [u, -0.32],
+        [u, 0.3],
+        [-0.32, u],
+        [0.3, u],
+      ])
+        pushBox(s, [cx + fx, cy + fy, 2.36, cx + fx + 0.02, cy + fy + 0.02, 2.48], [236, 216, 192]);
+    }
+    // Sobre el aparador, en la pared: el vasar con sus dos ménsulas y tres platos de loza apoyados, blancos con el centro azul
+    const fondo = (dx > 0 ? h.x0 : h.x1) + dx * 0.05;
+    const ya = h.y0 + 0.35;
+    const yb = h.y0 + 2.05;
+    const [ta, tb] = hacia(fondo, 0.24);
+    pushBox(s, [ta, ya, 2.0, tb, yb, 2.05], [150, 104, 70]);
+    const [la, lb] = hacia(fondo + dx * 0.2, 0.03);
+    pushBox(s, [la, ya, 2.05, lb, yb, 2.1], [150, 104, 70]);
+    const [ma, mb] = hacia(fondo, 0.18);
+    for (const y of [ya + 0.1, yb - 0.14]) pushBox(s, [ma, y, 1.84, mb, y + 0.04, 2.0], [130, 88, 58]);
+    const [pa, pb] = hacia(fondo + dx * 0.04, 0.02);
+    const [qa, qb] = hacia(fondo + dx * 0.06, 0.006);
+    for (const py of [ya + 0.3, (ya + yb) / 2, yb - 0.3]) {
+      for (const [w, alto] of [
+        [0.17, 0.09],
+        [0.13, 0.14],
+        [0.09, 0.17],
+      ])
+        pushBox(s, [pa, py - w, 2.24 - alto, pb, py + w, 2.24 + alto], [238, 234, 224]);
+      for (const [w, alto] of [
+        [0.09, 0.05],
+        [0.06, 0.08],
+      ])
+        pushBox(s, [qa, py - w, 2.24 - alto, qb, py + w, 2.24 + alto], [72, 98, 156]);
+    }
+    return;
+  }
+  if (h.tema === 'escritor') {
+    // Un globo de opalina colgado de una varilla de latón, hacia el frente (en medio tapaba el corcho al mirarlo de cerca)
+    const gx = (dx > 0 ? h.x1 : h.x0) - dx * 1.5;
+    pushBox(s, [gx - 0.015, cy - 0.015, 2.9, gx + 0.015, cy + 0.015, top], BRASS);
+    pushBox(s, [gx - 0.08, cy - 0.08, 2.86, gx + 0.08, cy + 0.08, 2.92], BRASS);
+    for (const [g, z0, z1] of [
+      [0.12, 2.82, 2.86],
+      [0.18, 2.76, 2.82],
+      [0.21, 2.66, 2.76],
+      [0.18, 2.6, 2.66],
+      [0.12, 2.56, 2.6],
+    ])
+      pushBox(s, [gx - g, cy - g, z0, gx + g, cy + g, z1], [250, 242, 224], { glow: true });
+    // Y en el tabique de la entrada, una balda doble llena de libros (alguno, que falta)
+    const LOMOS = [
+      [120, 44, 46],
+      [52, 86, 68],
+      [40, 56, 96],
+      [176, 140, 84],
+      [96, 62, 42],
+      [214, 200, 170],
+      [140, 92, 60],
+    ];
+    const by = h.y0 + 0.13;
+    const xa = (dx > 0 ? h.x1 : h.x0) + dx * -0.45;
+    const [ba, bb] = dx > 0 ? [xa - 2.4, xa] : [xa, xa + 2.4];
+    for (const [iz, z] of [
+      [0, 1.5],
+      [1, 2.1],
+    ]) {
+      pushBox(s, [ba, by, z - 0.04, bb, by + 0.26, z], [96, 62, 42]);
+      for (const x of [ba + 0.2, bb - 0.24]) pushBox(s, [x, by, z - 0.2, x + 0.04, by + 0.2, z - 0.04], [80, 52, 36]);
+      let x = ba + 0.05;
+      for (let k = 0; x < bb - 0.12; k += 1) {
+        if (hash(k + 3, iz + 60) > 0.9) {
+          x += 0.12;
+          continue;
+        }
+        const w = 0.05 + hash(k, iz + 61) * 0.05;
+        const alto = 0.28 + hash(k + 7, iz + 62) * 0.14;
+        pushBox(s, [x, by + 0.03, z, Math.min(x + w, bb - 0.05), by + 0.23, z + alto], LOMOS[Math.floor(hash(k + 11, iz + 63) * LOMOS.length)]);
+        x += w + 0.005;
+      }
+    }
     return;
   }
   // Medianoche: la araña de latón con sus velas, de una viga de nogal sobre el chéster, y la cortina de terciopelo recogida a
@@ -2212,6 +2363,9 @@ export const CARTELES = {
   'c:invernadero': [22.2, 23.55, 3.85],
   'c:octubre': [24.8, 20.25, 3.85],
   'c:medianoche': [24.8, 23.55, 3.85],
+  // 1.222 · Las dos del fondo
+  'c:abuela': [22.2, 26.85, 3.85],
+  'c:escritor': [24.8, 26.85, 3.85],
   'c:moda': [11.5, 14.5, BAJO.z + 3.45],
 };
 
@@ -3405,7 +3559,7 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
   function planoDe(nivel) {
     if (planosLibres[nivel]) return planosLibres[nivel];
     const abajo = nivel === BAJO.z;
-    const p = crearPlano({ x0: 0, y0: 0, x1: abajo ? AW : GABINETE.x1, y1: AD, paso: 0.2, radio: 0.3, pisa: (x, y) => dentro(x, y, nivel) });
+    const p = crearPlano({ x0: 0, y0: 0, x1: abajo ? AW : GABINETE.x1, y1: abajo ? AD : Math.max(AD, HAB.y1), paso: 0.2, radio: 0.3, pisa: (x, y) => dentro(x, y, nivel) });
     taparCajas(p, cajasFijas, { suelo: nivel });
     if (!abajo) {
       taparCajas(p, cajasDeKit(buildRacks().pos));
@@ -3641,9 +3795,13 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
       const { e, box } = it;
       const size = Math.max(box[3] - box[0], box[5] - box[2], box[4] - box[1]);
       const zc = (box[2] + box[5]) / 2;
-      const dist = clamp(size * 1.25 + 0.9, 1.9, 3.6);
+      let dist = clamp(size * 1.25 + 0.9, 1.9, 3.6);
       const cx = e.x + (e.pared ? e.n[0] * 0.2 : 0);
       const cy = e.y + (e.pared ? e.n[1] * 0.2 : 0);
+      // 1.222 · En las habitaciones del ala, la cámara no se sale por un tabique (se quedaba en la de al lado, mirando la pared):
+      // retrocede como mucho hasta un poco antes de él
+      const sala = e.n[1] ? SALAS_TEMA.find((r) => cx > r.x0 && cx < r.x1 && cy > r.y0 && cy < r.y1) : null;
+      if (sala) dist = Math.max(1.4, Math.min(dist, ((e.n[1] > 0 ? sala.y1 : sala.y0) - e.n[1] * 0.3 - cy) / e.n[1]));
       const view = {
         eye: [cx + e.n[0] * dist, cy + e.n[1] * dist, zc + dist * 0.32],
         at: [cx, cy, zc],

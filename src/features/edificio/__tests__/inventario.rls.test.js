@@ -8,6 +8,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { as, createDatabase, createUsers, rejects } from '../../social/__tests__/supabaseHarness';
 import { CATALOG, isEspecial, isMistico } from '../catalog';
 import { starterRoom } from '../demo';
+import { PIEZAS_LECTURA } from '../variantesLectura.js';
 import { addItem } from '../room';
 
 const DIR = join(import.meta.dirname, '..', '..', '..', '..', 'supabase', 'migrations');
@@ -45,10 +46,12 @@ describe('catálogo del servidor', () => {
     const { rows } = await db.query('select id, saga, rareza from piso_catalogo order by id');
     // Lo que había en la 1.66 (las tandas 2 de la 1.69 y 3 de la 1.78, los místicos, las placas y las colecciones del almacén llegan después)
     // 1.172: los expositores de miniaturas a la venta
-    const DESPUES = new Set(['aparador-miniaturas', 'torre-miniaturas']);
+    // 1.219: las ocho piezas de lectura que se venden. 1.222: la radio, que vuelve en una colección, ya estaba
+    const DESPUES = new Set(['aparador-miniaturas', 'torre-miniaturas', ...Object.keys(PIEZAS_LECTURA)]);
+    const DE_ANTES = new Set(['radio']);
     const tanda2 = new Set(['puf', 'mecedora', 'escritorio', 'comoda', 'baul', 'velas', 'farol', 'cactus', 'monstera', 'pecera', 'globo', 'tocadiscos', 'taza', 'estante-pared', 'espejo', 'mapa', 'alfombra-rayas',
       'perchero', 'cesto-mantas', 'jarron', 'chimenea', 'piano', 'tapiz', 'telescopio', 'perrito']);
-    expect(Object.fromEntries(rows.map((r) => [r.id, r.saga]))).toEqual(Object.fromEntries(CATALOG.filter((c) => !tanda2.has(c.id) && !isMistico(c) && !isEspecial(c) && !c.coleccion && !DESPUES.has(c.id)).map((c) => [c.id, c.set ?? null])));
+    expect(Object.fromEntries(rows.map((r) => [r.id, r.saga]))).toEqual(Object.fromEntries(CATALOG.filter((c) => !tanda2.has(c.id) && !isMistico(c) && !isEspecial(c) && (!c.coleccion || DE_ANTES.has(c.id)) && !DESPUES.has(c.id)).map((c) => [c.id, c.set ?? null])));
     expect(new Set(rows.map((r) => r.rareza))).toEqual(new Set(['comun']));
   });
 });

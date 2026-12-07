@@ -27,7 +27,8 @@ beforeAll(async () => {
 
 describe('los muebles de las habitaciones especiales', () => {
   it('son los mismos en el servidor y en economy.js, y cuestan el doble: común 40, poco común 80', async () => {
-    expect(ESPECIALES).toHaveLength(26);
+    // 1.222: y los diez de las dos habitaciones del fondo
+    expect(ESPECIALES).toHaveLength(36);
     const { rows } = await db.query('select id, rareza, piso_de_habitacion_especial(id) as esp, piso_precio_mueble(id) as precio from piso_catalogo where saga is null');
     for (const r of rows) {
       expect(r.esp, r.id).toBe(sinRebajas(r.id));

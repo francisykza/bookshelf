@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.221.0 · 2026-12-07 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.222.0 · 2026-12-07 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11431,3 +11431,40 @@ siguiente (`qa-report/v1221-artesanal/`): 1) «Lo de hoy», 2) el mapa de Liboto
   placa; las notas de las capturas son las de prueba.
 - **Pruebas**: el ancho a 360 y 390, sin desbordar, en `mapa.spec.js` y en una prueba nueva de `tablon.spec.js` (la pared y el editor);
   la prueba de los iconos admite los dibujos rectangulares de la pared. Sin servidor ni migración.
+
+## 222. Las colecciones nuevas del almacén: el rincón de la abuela y el estudio del escritor (1.222.0)
+
+Francisco, 7-12-2026 (bloque C2 de la economía que reconforta): eligió «Rincón de la abuela» y «Estudio del escritor», «Alargar el ala»
+(dos habitaciones nuevas al fondo del ala nueva) y «40 y 80» (el doble, nunca rebajados). Vio los diez muebles en dibujo
+(`qa-report/v1222-colecciones-dibujo/`) y dijo «Si» a montarlas. **Con migración** (`20270130120000_colecciones_abuela_escritor.sql`,
+**la aplica Francisco**): sin ella, el almacén enseña las dos habitaciones pero el servidor no vende sus muebles nuevos.
+
+- **Los diez muebles** (`furnitureColecciones2.js`, en `catalog.js` con `coleccion`). «El rincón de la abuela»: la mecedora de rejilla con
+  su cojín y su manta de ganchillo, el costurero abierto (carretes, tomate de alfileres, tijeras, ovillo), la radio de válvulas sobre su
+  tapete con el dial encendido, el aparador con la puntilla que cae por delante (`sup` 1,4) y el reloj de cuco con su pájaro, su péndulo y
+  sus piñas. «Estudio del escritor»: el secreter de persiana con sus casilleros y cartas (`sup` 1,22), la máquina de escribir con su hoja,
+  la lámpara de banquero verde, el corcho de ideas con fichas, foto, mapa y el hilo rojo, y la papelera de mimbre con bolas de papel. Solo el
+  género: nada reconocible. Cada uno con tres tonos con nombre en la ficha.
+- **La mecedora y la radio vuelven rehechas**, con el mismo id: salen de la reforma (`EN_REFORMA` y `piso_retirados`) y pasan de
+  Tapicerías La Bahía y la Almoneda del Capitán al taller de la abuela. Quien las tenía las vuelve a ver en su piso. Esos dos talleres
+  piden un mueble menos; quien ya tenía su placa la conserva.
+- **Dos talleres nuevos** (`talleres.js` y `piso_talleres`), `abuela` y `escritor`, con su placa (`placa-abuela`, `placa-escritor`,
+  premios que no se venden). Son **habitaciones especiales** (`HABITACIONES_ESPECIALES` y `piso_de_habitacion_especial`): lo común
+  cuesta 40 y lo poco común 80, en el almacén y en la tienda, y nunca se rebajan (ni ofertas ni albarán) ni salen en sobres. Llegan el
+  7-12-2026 (`LLEGADAS`): un mes de «nuevo» en el almacén y en «Lo de hoy».
+- **El ala se alarga** (`almacenLayout.js`): la sala pasa de `y1` 25,2 a 28,5 y el pasillo 4 llega hasta `hf` (23,5; 27,1). Al fondo, una a
+  cada lado: `hab-abuela` (junto a la pared de la nave) y `hab-escritor` (junto a la del fondo de la sala), con su cartel, su sección
+  del directorio («Pasillo 4, al fondo») y sus expositores montados como en casa. Lo de encima de otro mueble (la radio en el aparador; la
+  máquina y la lámpara en el secreter) se expone sobre él (`sobre` con su `sup`, `encima`) y se toca solo por lo suyo.
+- **Cada habitación, con su tema** (`almacen3d.js`): la de la abuela, tablas estrechas de pino con una alfombra redonda de trapillo, papel
+  rosa palo con ramitos y friso blanco, una lámpara de tela con flecos y, sobre el aparador, un vasar con tres platos de loza azul; la del
+  escritor, tablas largas de roble oscuro con una alfombra de nudo granate y su medallón, papel verde inglés con filete dorado y friso de
+  nogal, un globo de opalina y una balda doble llena de libros en el tabique. Sus luces pintadas (la lámpara, el dial de la radio, el
+  globo y la lámpara de banquero), una campana más sobre el pasillo y una cercha más.
+- **Ver de cerca, sin salirse por el tabique**: en las habitaciones del ala, la cámara retrocede como mucho hasta un poco antes del tabique
+  (antes, con lo alto o en diagonal, se quedaba en la habitación de al lado mirando la pared).
+- **Pruebas**: `colecciones2.rls.test.js` (PGlite: talleres, catálogo, precios, retirados, comprar y colocar la mecedora, y que la
+  migración se puede volver a ejecutar); al día las cifras de `almacenEspeciales`, `almacenAvisos`, `inventario` (también las piezas
+  de la 1.219, que faltaban) y `tienda` (la lista de sobres del servidor, quitando lo de habitación especial, que `piso_al_azar` ya deja
+  fuera); y la e2e `v1222-colecciones.spec.js` a 360 y 390 (se llega andando al fondo, las dos habitaciones, el directorio y siete fichas
+  al doble y sin rebajas; con `ALMACEN_VIDEO=1`, tres vídeos en `qa-report/almacen/video-1222/`).

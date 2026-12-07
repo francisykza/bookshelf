@@ -6,10 +6,15 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **Publicada en producción (7-12-2026, «Si» a publicarla): 1.221.0, el acabado artesanal de «Lo de hoy», el mapa y el corcho** (SPEC §221; Francisco aprobó las cuatro
+- **Aprobada (7-12-2026, «Si apruebala»), con commit en la rama y sin publicar todavía: 1.222.0, las colecciones nuevas del almacén (C2)** (SPEC §222): «El rincón de la
+  abuela» y el «Estudio del escritor», diez muebles en dos habitaciones nuevas al fondo del ala (se alarga la sala), a 40 y 80 y sin
+  rebajas; vuelven rehechas la mecedora y la radio. **Con migración** `20270130120000_colecciones_abuela_escritor.sql`, **SIN APLICAR**
+  (la aplica Francisco; flujo del SQL Editor si dice «hazlo tú»). Evidencias en `qa-report/almacen/` (`*-1222-*.png`) y
+  `qa-report/almacen/video-1222/`. Sin verificar en móviles reales.
+- **Publicada antes (7-12-2026, «Si» a publicarla): 1.221.0, el acabado artesanal de «Lo de hoy», el mapa y el corcho** (SPEC §221; Francisco aprobó las cuatro
   pantallas una a una, la última con «Si»). Solo interfaz y dibujos de píxel: sin servidor ni migración. Evidencias en
   `qa-report/v1221-artesanal/` (1-lo-de-hoy, 2-mapa, 3-corcho y 4-editor, cada una con su hoja maqueta / antes / después). Sin verificar en
-  móviles reales. **No queda nada a medias**; lo siguiente, cuando lo pida, las colecciones (C2 de `docs/qa/economia-reconfortante.md`).
+  móviles reales. Main `4d7cab9`.
 - **Publicada antes (7-12-2026, «Sí, publícala»; main `2cec62b`; `libotown.es/sw.js` sirve la 1.220.0): 1.220.0, varios paquetes, una
   caja más grande** (SPEC §220, `docs/qa/caja-grande.md`). Sin migración. Evidencias en `qa-report/v1220-caja-grande/`. Sin verificar en móviles
   reales. **No queda nada a medias**; lo siguiente, cuando lo pida, las colecciones (C2 de `docs/qa/economia-reconfortante.md`).
@@ -1146,6 +1151,25 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 7-12-2026 · 1.222.0, las colecciones nuevas (C2), montadas en el almacén (Claude; aprobada, sin publicar)
+
+- Decidido por Francisco (7-12-2026): **«El rincón de la abuela» y «El estudio del escritor»**, en **dos habitaciones nuevas al fondo del ala
+  nueva** del almacén, **a 40 y 80** y sin rebajas (anotado en CLAUDE.md). La propuesta decía «tras su cortina», pero desde la 1.149 las
+  cuatro del ala están abiertas: por eso se alarga el ala. Vio los diez en dibujo (`qa-report/v1222-colecciones-dibujo/`) y dijo «Si» a montarlas.
+- Hecho (detalle en SPEC §222): los diez modelos (`furnitureColecciones2.js`); la mecedora y la radio, rehechas, fuera de la reforma y en el
+  taller de la abuela; dos talleres con placa y habitación especial; la sala alargada hasta `y1` 28,5 con `hab-abuela` y `hab-escritor`,
+  su tema, sus luces, sus carteles, su sección del directorio y sus expositores; y «ver de cerca» que ya no se sale por el tabique en las
+  habitaciones del ala. Migración `20270130120000_colecciones_abuela_escritor.sql` (catálogo, talleres, habitación especial y retirados),
+  **sin aplicar**.
+- Pruebas (emulación): `colecciones2.rls.test.js` nueva (6 en verde); unitarias de `edificio` con las cifras al día (`almacenEspeciales`,
+  `almacenAvisos`, `inventario`, que además no contaba las piezas de la 1.219, y `tienda`). Siguen fallando, sin relación con esto:
+  `cafe-libreria.rls` (el reparto: el campo `pilar` nuevo) y `casino.rls` (el tope de la semana); `sala-parejas.rls` y `miniatura-libo.rls`
+  fallan por tiempo solo en la tanda entera (solas, en verde). e2e `v1222-colecciones` a 360 y 390 y las del almacén de antes (`v1149`,
+  `v1175`, `v1200`): 17 en verde. Lint sin errores en lo tocado. Sin móviles reales.
+- Sonda `_probe-colecciones.spec.js` (no va en commits). **Aprobada** por Francisco (7-12-2026, «Si apruebala»), con commit en la rama.
+  **Falta**: aplicar la migración antes de publicar (sin ella, el almacén enseña las habitaciones pero el servidor no vende lo nuevo) y
+  avanzar `main`.
 
 ### 7-12-2026 · 1.221.0, el acabado artesanal de cuatro pantallas (Claude; aprobada y publicada)
 

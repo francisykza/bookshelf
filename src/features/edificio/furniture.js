@@ -6,6 +6,7 @@
 // Geometría provisional, sin recursos de imagen (ver docs/qa/edificio-puerto.md).
 import { hash } from '../minigames/libreria-puerto/raster';
 import { SHAPES_COLECCIONES, TALLERES_COLECCIONES } from './furnitureColecciones';
+import { SHAPES_COLECCIONES_2 } from './furnitureColecciones2';
 import { FASES_MINIATURA, libreriaMiniatura } from './miniaturaLibreria';
 import { casaVictorianaMiniatura } from './miniaturaVictoriana';
 import { barcoBotellaMiniatura } from './miniaturaBarco';
@@ -1051,6 +1052,8 @@ const peana = (T) => [
 ];
 // 1.149 · Las colecciones del ala nueva del almacén (furnitureColecciones.js) y las placas de sus talleres
 Object.assign(SHAPES, SHAPES_COLECCIONES);
+// 1.222 · «El rincón de la abuela» y «El estudio del escritor» (furnitureColecciones2.js); rehacen la mecedora y la radio
+Object.assign(SHAPES, SHAPES_COLECCIONES_2);
 // 1.171 · La librería en miniatura, una forma por fase (miniaturaLibreria.js)
 for (const [k, nombre] of ['uno', 'dos', 'tres', 'cuatro', 'cinco'].entries()) SHAPES[`libreria-miniatura-${nombre}`] = (T) => libreriaMiniatura(T, k + 1);
 SHAPES['libreria-miniatura'] = (T) => libreriaMiniatura(T, FASES_MINIATURA);

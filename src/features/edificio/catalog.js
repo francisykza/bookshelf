@@ -117,7 +117,7 @@ export const CATALOG = [
   { id: 'planta-grande', nombre: 'Planta grande', cat: 'plantas', capa: 'suelo', w: 1, d: 1, tonos: [TERRACOTA, CREMA, AZUL] },
   { id: 'planta-pequena', nombre: 'Planta pequeña', cat: 'plantas', capa: 'encima', w: 1, d: 1, tonos: [TERRACOTA, CREMA, AZUL] },
   { id: 'libros', nombre: 'Pila de libros', cat: 'detalles', capa: 'encima', w: 1, d: 1, tonos: [TERRACOTA, AZUL, SALVIA] },
-  { id: 'radio', rareza: 'poco-comun', nombre: 'Radio', cat: 'detalles', capa: 'encima', w: 1, d: 1, tonos: [[150, 104, 70], CREMA, SALVIA] },
+  { id: 'radio', coleccion: 'abuela', rareza: 'poco-comun', nombre: 'Radio de válvulas', cat: 'detalles', capa: 'encima', w: 1, d: 1, tonos: [[150, 104, 70], CREMA, SALVIA] },
   { id: 'tetera', nombre: 'Tetera', cat: 'detalles', capa: 'encima', w: 1, d: 1, tonos: [CREMA, AZUL, TERRACOTA] },
   { id: 'gato', rareza: 'raro', nombre: 'Gato dormido', cat: 'detalles', capa: 'suelo', w: 1, d: 1, tonos: [[206, 142, 86], [128, 124, 128], [70, 64, 70]] },
   { id: 'ventana', nombre: 'Ventana al mar', cat: 'pared', capa: 'pared', w: 2, tonos: [MADERA, CREMA, SALVIA] },
@@ -129,7 +129,7 @@ export const CATALOG = [
 
   // ── Tanda 2 (1.69, SPEC §69: «más muebles», encargo de Francisco del 1-11-2026) ──
   { id: 'puf', nombre: 'Puf', cat: 'asientos', capa: 'suelo', w: 1, d: 1, tonos: [MOSTAZA, ROSA, SALVIA, TERRACOTA] },
-  { id: 'mecedora', rareza: 'poco-comun', nombre: 'Mecedora', cat: 'asientos', capa: 'suelo', w: 1, d: 1, tonos: [MADERA, NOGAL, MADERA_CLARA] },
+  { id: 'mecedora', coleccion: 'abuela', rareza: 'poco-comun', nombre: 'Mecedora de rejilla', cat: 'asientos', capa: 'suelo', w: 1, d: 1, tonos: [MADERA, NOGAL, MADERA_CLARA] },
   { id: 'escritorio', nombre: 'Escritorio', cat: 'mesas', capa: 'suelo', w: 2, d: 1, sup: 1.22, tonos: [MADERA_CLARA, MADERA, NOGAL] },
   { id: 'comoda', nombre: 'Cómoda', cat: 'mesas', capa: 'suelo', w: 2, d: 1, sup: 1.3, tonos: [MADERA, CREMA, SALVIA] },
   { id: 'baul', nombre: 'Baúl', cat: 'mesas', capa: 'suelo', w: 2, d: 1, sup: 0.86, tonos: [MADERA, NOGAL, GRANATE] },
@@ -325,6 +325,8 @@ export const CATALOG = [
   { id: 'placa-invernadero', rareza: 'especial', nombre: 'Placa de Cristal y Helecho', cat: 'pared', capa: 'pared', w: 1, tonos: [[92, 134, 104]], guino: 'Por completar Cristal y Helecho' },
   { id: 'placa-octubre', rareza: 'especial', nombre: 'Placa de la Buhardilla de Octubre', cat: 'pared', capa: 'pared', w: 1, tonos: [[206, 128, 52]], guino: 'Por completar la Buhardilla de Octubre' },
   { id: 'placa-medianoche', rareza: 'especial', nombre: 'Placa de Medianoche', cat: 'pared', capa: 'pared', w: 1, tonos: [[96, 58, 120]], guino: 'Por completar la colección Medianoche' },
+  { id: 'placa-abuela', rareza: 'especial', nombre: 'Placa del rincón de la abuela', cat: 'pared', capa: 'pared', w: 1, tonos: [[168, 104, 112]], guino: 'Por completar El rincón de la abuela' },
+  { id: 'placa-escritor', rareza: 'especial', nombre: 'Placa del estudio del escritor', cat: 'pared', capa: 'pared', w: 1, tonos: [[52, 96, 74]], guino: 'Por completar el Estudio del escritor' },
 
   // ── La colección de superhéroes (1.101, encargo de Francisco del 9-11-2026): la primera habitación temática del Almacén
   // del Puerto. Muebles originales del género (capas, antifaces, viñetas, focos y rayos), nunca personajes, emblemas ni logos.
@@ -363,6 +365,17 @@ export const CATALOG = [
   { id: 'candelabro-pie', coleccion: 'medianoche', premium: true, rareza: 'raro', nombre: 'Candelabro de pie', cat: 'luz', capa: 'suelo', w: 1, d: 1, luz: [0.5, 0.5, 2.2], tonos: [[196, 156, 76], PLATA, [70, 64, 70]] },
   { id: 'globo-celeste', coleccion: 'medianoche', premium: true, rareza: 'raro', nombre: 'Globo celeste', cat: 'detalles', capa: 'suelo', w: 1, d: 1, tonos: [[40, 48, 92], [96, 40, 70], [34, 72, 58]] },
   { id: 'vidriera-luna', coleccion: 'medianoche', premium: true, rareza: 'raro', nombre: 'Vidriera de la luna', cat: 'pared', capa: 'pared', w: 2, luz: [1, 0.3, 2.3], tonos: [[176, 166, 150], NOGAL, PIZARRA] },
+
+  // ── 1.222 · Las colecciones nuevas del ala (Francisco, 7-12-2026): «El rincón de la abuela» (con la mecedora y la radio de arriba, rehechas)
+  // y «El estudio del escritor». Formas en furnitureColecciones2.js. Habitaciones especiales: al doble y sin rebajas ──
+  { id: 'costurero', coleccion: 'abuela', nombre: 'Costurero', cat: 'detalles', capa: 'suelo', w: 1, d: 1, tonos: [NOGAL, MADERA, [150, 170, 150]] },
+  { id: 'aparador-puntillas', coleccion: 'abuela', rareza: 'poco-comun', nombre: 'Aparador con puntilla', cat: 'mesas', capa: 'suelo', w: 2, d: 1, sup: 1.4, tonos: [NOGAL, MADERA, [176, 190, 170]] },
+  { id: 'reloj-cuco', coleccion: 'abuela', nombre: 'Reloj de cuco', cat: 'pared', capa: 'pared', w: 1, tonos: [NOGAL, MADERA, [80, 60, 46]] },
+  { id: 'secreter-persiana', coleccion: 'escritor', rareza: 'poco-comun', nombre: 'Secreter de persiana', cat: 'mesas', capa: 'suelo', w: 2, d: 1, sup: 1.22, tonos: [NOGAL, MADERA, [104, 52, 40]] },
+  { id: 'maquina-escribir', coleccion: 'escritor', rareza: 'poco-comun', nombre: 'Máquina de escribir', cat: 'detalles', capa: 'encima', w: 1, d: 1, tonos: [NEGRO, [104, 150, 136], GRANATE] },
+  { id: 'lampara-banquero', coleccion: 'escritor', nombre: 'Lámpara de banquero', cat: 'luz', capa: 'encima', w: 1, d: 1, luz: [0.5, 0.68, 0.58], tonos: [[40, 110, 70], [196, 140, 52], [50, 80, 130]] },
+  { id: 'corcho-ideas', coleccion: 'escritor', nombre: 'Corcho de ideas', cat: 'pared', capa: 'pared', w: 2, tonos: [MADERA, NOGAL, NEGRO] },
+  { id: 'papelera-mimbre', coleccion: 'escritor', nombre: 'Papelera de mimbre', cat: 'detalles', capa: 'suelo', w: 1, d: 1, tonos: [[206, 170, 110], MADERA_CLARA, [150, 104, 70]] },
 
   // ── 1.219 · Otras mesitas y otras estanterías para tu rincón de lectura (variantesLectura.js): ocho en el almacén, a su precio, y
   // cuatro que regalan las obras. `rol`: de qué hacen (esenciales.js) ──

@@ -18,7 +18,7 @@ export const TALLERES = [
     nombre: 'Tapicerías La Bahía',
     lema: 'Lo blando de la casa, cosido a mano.',
     color: [176, 92, 84],
-    muebles: ['sillon', 'banco', 'puf', 'sofa', 'mecedora', 'cama', 'alfombra', 'alfombra-redonda', 'alfombra-rayas', 'cesto-mantas'],
+    muebles: ['sillon', 'banco', 'puf', 'sofa', 'cama', 'alfombra', 'alfombra-redonda', 'alfombra-rayas', 'cesto-mantas'],
   },
   {
     id: 'faro',
@@ -39,7 +39,7 @@ export const TALLERES = [
     nombre: 'Almoneda del Capitán',
     lema: 'Lo que trajeron los barcos y nadie reclamó.',
     color: [70, 96, 132],
-    muebles: ['globo', 'telescopio', 'mapa', 'reloj', 'radio', 'tocadiscos', 'tapiz'],
+    muebles: ['globo', 'telescopio', 'mapa', 'reloj', 'tocadiscos', 'tapiz'],
   },
   {
     id: 'menaje',
@@ -84,6 +84,21 @@ export const TALLERES = [
     lema: 'Para quien lee cuando todo el puerto duerme.',
     color: [96, 58, 120],
     muebles: ['chester-terciopelo', 'biblioteca-escalera', 'candelabro-pie', 'globo-celeste', 'vidriera-luna'],
+  },
+  // 1.222 · Las colecciones C2, en dos habitaciones al fondo del ala nueva (vuelven, rehechas, la mecedora y la radio)
+  {
+    id: 'abuela',
+    nombre: 'El rincón de la abuela',
+    lema: 'Ganchillo, radio y una siesta a deshoras.',
+    color: [168, 104, 112],
+    muebles: ['mecedora', 'costurero', 'radio', 'aparador-puntillas', 'reloj-cuco'],
+  },
+  {
+    id: 'escritor',
+    nombre: 'Estudio del escritor',
+    lema: 'Donde las ideas se clavan con chincheta.',
+    color: [52, 96, 74],
+    muebles: ['secreter-persiana', 'maquina-escribir', 'lampara-banquero', 'corcho-ideas', 'papelera-mimbre'],
   },
 ];
 

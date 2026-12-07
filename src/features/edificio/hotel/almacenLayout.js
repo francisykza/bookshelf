@@ -27,7 +27,8 @@ export const NODOS = {
   bl: [4.2, 4.2],
   hab: [23.5, 4.2],
   // 2.ª ampliación · El pasillo 4 sigue hasta el fondo de la sala, entre las habitaciones cerradas
-  hf: [23.5, 23.8],
+  // 1.222 · y, con las dos habitaciones del fondo, un poco más
+  hf: [23.5, 27.1],
   // 1.176 · El Gabinete de las Miniaturas: desde el centro de la placita (`pz`, en el pasillo 4) se cruza su puerta hasta
   // `gp`, y dentro se da la vuelta a la vitrina grande del centro (`g1` a `g4`)
   pz: [23.5, 17.1],
@@ -241,8 +242,10 @@ export const PUERTA = { x0: 14.1, x1: 16.9, alto: 3.1 };
  * 1.149 (encargo de Francisco del 26-11-2026): llegan los muebles y se abren las cuatro, cada una montada con su colección
  * (`tema`: su suelo, su papel, su friso y su luz): Lumbre y Lana, Cristal y Helecho, Buhardilla de Octubre y, al fondo a la
  * derecha, Medianoche, la colección premium (con la cortina recogida a los lados, como un estreno).
+ * 1.222 (Francisco, 7-12-2026: «Alargar el ala») · La sala crece hacia la entrada y al fondo del pasillo 4 se abren dos más, una a cada
+ * lado: El rincón de la abuela (junto a la pared de la nave) y el Estudio del escritor (junto a la del fondo de la sala).
  */
-export const HAB = { x0: AW, x1: 29.5, y0: 0.85, y1: 25.2 };
+export const HAB = { x0: AW, x1: 29.5, y0: 0.85, y1: 28.5 };
 export const PASO = { y0: 3.0, y1: 5.4, alto: 3.4 };
 export const HABITACIONES = [
   { id: 'hab-estudio', nombre: 'Estudio con vistas', x0: AW, x1: 22.2, y0: 5.4, y1: 10.2, alto: 2.8, suelo: [150, 98, 60], papel: [222, 206, 170], raya: [196, 172, 128] },
@@ -254,6 +257,10 @@ export const HABITACIONES = [
   { id: 'hab-invernadero', nombre: 'Cristal y Helecho', tema: 'invernadero', x0: AW, x1: 22.2, y0: 21.9, y1: 25.2, alto: 3.4, suelo: [184, 98, 70], papel: [190, 210, 184], raya: [236, 234, 222], friso: [228, 224, 212], trim: [228, 224, 212] },
   { id: 'hab-octubre', nombre: 'Buhardilla de Octubre', tema: 'octubre', x0: 24.8, x1: 29.5, y0: 18.6, y1: 21.9, alto: 3.4, suelo: [196, 150, 102], papel: [212, 168, 90], raya: [176, 84, 52], friso: [168, 120, 78], trim: [176, 128, 84] },
   { id: 'hab-medianoche', nombre: 'Medianoche', tema: 'medianoche', premium: true, x0: 24.8, x1: 29.5, y0: 21.9, y1: 25.2, alto: 3.4, suelo: [74, 46, 34], papel: [68, 38, 70], raya: [222, 180, 86], friso: [50, 32, 30], trim: [60, 38, 32], tela: [92, 40, 104] },
+  // 1.222 · Las dos del fondo: papel rosa palo con ramitos y friso blanco en la de la abuela; verde inglés con filete dorado y
+  // friso de nogal en la del escritor
+  { id: 'hab-abuela', nombre: 'El rincón de la abuela', tema: 'abuela', x0: AW, x1: 22.2, y0: 25.2, y1: 28.5, alto: 3.4, suelo: [168, 120, 80], papel: [226, 196, 188], raya: [156, 112, 130], friso: [222, 212, 190], trim: [176, 140, 104] },
+  { id: 'hab-escritor', nombre: 'Estudio del escritor', tema: 'escritor', x0: 24.8, x1: 29.5, y0: 25.2, y1: 28.5, alto: 3.4, suelo: [112, 76, 50], papel: [52, 86, 68], raya: [200, 164, 96], friso: [96, 62, 42], trim: [88, 58, 40] },
 ];
 /** La placita entre las habitaciones con muebles y el ala nueva: suelo de baldosa, bancos, macetas y una lámpara de araña. */
 export const PLAZA = { y0: 15.6, y1: 18.6, cx: 23.5, cy: 17.1 };
@@ -330,6 +337,9 @@ export const SECCIONES = [
   { id: 'invernadero', nombre: 'Cristal y Helecho · el invernadero', donde: 'Pasillo 4, el ala nueva' },
   { id: 'octubre', nombre: 'Buhardilla de Octubre · el otoño', donde: 'Pasillo 4, el ala nueva' },
   { id: 'medianoche', nombre: 'Medianoche · colección premium', donde: 'Pasillo 4, el ala nueva' },
+  // 1.222 · Las dos del fondo
+  { id: 'abuela', nombre: 'El rincón de la abuela', donde: 'Pasillo 4, al fondo' },
+  { id: 'escritor', nombre: 'Estudio del escritor', donde: 'Pasillo 4, al fondo' },
   // 1.219 · Las que pueden ser tu estantería o tu mesita
   { id: 'autor', nombre: 'Estanterías y mesitas de autor', donde: 'Pasillos 1 a 3' },
   // 1.176 · Los expositores de las miniaturas, en su sala
@@ -429,6 +439,20 @@ const BASE = [
   E('biblioteca-escalera', 0, 25.95, 22.5, SUR, 'alanueva', { seccion: 'medianoche', sobre: 0 }),
   E('candelabro-pie', 0, 27.05, 22.46, OESTE, 'alanueva', { seccion: 'medianoche', sobre: 0.02 }),
   E('globo-celeste', 0, 25.65, 24.6, OESTE, 'alanueva', { seccion: 'medianoche', sobre: 0.02 }),
+  // 1.222 · El rincón de la abuela: el aparador contra el fondo con la radio encima, la mecedora en la esquina con el reloj de
+  // cuco en la pared de al lado, y el costurero abierto junto al tabique
+  E('aparador-puntillas', 0, 18.56, 26.35, ESTE, 'alanueva', { seccion: 'abuela', sobre: 0 }),
+  E('radio', 0, 18.56, 25.85, ESTE, 'alanueva', { seccion: 'abuela', sobre: 1.4, encima: true }),
+  E('reloj-cuco', 0, 21.25, HAB.y1, [0, -1], 'alanueva', { seccion: 'abuela', pared: true }),
+  E('mecedora', 0, 19.75, 27.62, [0.7, -0.7], 'alanueva', { seccion: 'abuela', sobre: 0.02 }),
+  E('costurero', 0, 19.75, 25.8, [0.8, 0.6], 'alanueva', { seccion: 'abuela', sobre: 0 }),
+  // El estudio del escritor: el secreter contra el fondo con la máquina y la lámpara encima, la papelera al lado y el corcho
+  // de ideas en la pared de la entrada
+  E('secreter-persiana', 0, 28.94, 26.35, OESTE, 'alanueva', { seccion: 'escritor', sobre: 0 }),
+  E('maquina-escribir', 0, 28.94, 26.85, OESTE, 'alanueva', { seccion: 'escritor', sobre: 1.22, encima: true }),
+  E('lampara-banquero', 0, 28.94, 25.85, OESTE, 'alanueva', { seccion: 'escritor', sobre: 1.22, encima: true }),
+  E('papelera-mimbre', 0, 28.9, 27.9, OESTE, 'alanueva', { seccion: 'escritor', sobre: 0 }),
+  E('corcho-ideas', 0, 27.3, HAB.y1, [0, -1], 'alanueva', { seccion: 'escritor', pared: true }),
   // 1.176 · El Gabinete de las Miniaturas: cada expositor en su peana de nogal (`sobre`), con todas las miniaturas acabadas. La
   // vitrina de cristal no se vende (llega gratis con tu primera miniatura): se enseña y su ficha lo dice (`regalo`)
   // La vitrina contra la pared de la izquierda, el aparador al fondo (entre las dos ventanas) y la torre a la derecha
@@ -508,6 +532,19 @@ const TONOS = {
   '92,138,74': 'Verano',
   '206,116,52': 'Otoño',
   '118,108,178': 'Luz de luna',
+  // 1.222 · Las dos colecciones del fondo
+  '150,104,70': 'Baquelita',
+  '150,170,150': 'Verde botica',
+  '176,190,170': 'Verde menta',
+  '80,60,46': 'Selva negra',
+  '104,52,40': 'Cuero granate',
+  '58,50,56': 'Negro',
+  '104,150,136': 'Verde turquesa',
+  '130,50,46': 'Granate',
+  '40,110,70': 'Verde banquero',
+  '196,140,52': 'Ámbar',
+  '50,80,130': 'Azul cobalto',
+  '206,170,110': 'Mimbre',
 };
 export const nombreTono = (c) => TONOS[c.join(',')] ?? 'Tono';
 

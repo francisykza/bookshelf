@@ -21,16 +21,17 @@ const MISTICOS_PLANOS = ['farol-azul', 'rosa-estrellas', 'buho-estrellas', 'perr
  */
 export const EN_REFORMA = [
   // De suelo
-  'silla', 'banco', 'mesilla', 'estufa', 'planta-grande', 'gato', 'puf', 'mecedora', 'comoda', 'baul', 'farol', 'monstera',
+  'silla', 'banco', 'mesilla', 'estufa', 'planta-grande', 'gato', 'puf', 'comoda', 'baul', 'farol', 'monstera',
   'perchero', 'cesto-mantas', 'chimenea', 'piano', 'telescopio', 'mesa-tapete', 'gramola', 'taburete-barra',
   // Encima de un mueble
-  'lampara-mesa', 'planta-pequena', 'libros', 'radio', 'tetera', 'velas', 'cactus', 'pecera', 'globo', 'tocadiscos', 'taza', 'jarron',
+  'lampara-mesa', 'planta-pequena', 'libros', 'tetera', 'velas', 'cactus', 'pecera', 'globo', 'tocadiscos', 'taza', 'jarron',
   'tarro-garbanzos', 'baraja-naipes',
   // Alfombras
   'alfombra', 'alfombra-redonda', 'alfombra-rayas',
 ];
 // 1.200 · Vuelve rehecha la cama (Francisco, 4-12-2026: «añadas una cama»; cama.js), la primera de la reforma.
 // 1.206 · Vuelve rehecho el sofá (Francisco, 4-12-2026: «deberían salir tambien los sofas como puntos de vista»; sofa.js).
+// 1.222 · Vuelven rehechas la mecedora y la radio, en «El rincón de la abuela» (furnitureColecciones2.js).
 const SAGAS = CATALOG.filter((c) => c.set).map((c) => c.id);
 export const RETIRADOS = new Set([...MISTICOS_PLANOS, ...EN_REFORMA, ...SAGAS]);
 /** Destellos de los acabados y animación encima de gramola y mesa de tapete: el mueble y su color se quedan, el efecto no. */

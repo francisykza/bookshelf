@@ -403,6 +403,12 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     **Varios paquetes, una caja más grande** (Francisco, 7-12-2026, para más adelante: «hacer que cuando tengas varios paquetes la caja
     que te espera sea más grande y puedas abrirlos mas rapido»): aprobado («Sí, constrúyela») y hecho en la 1.220.0 (SPEC §220): con dos o más, una sola caja
     grande que se abre una vez y «Guardarlo todo»; la miniatura única va siempre aparte, con su fiesta entera. No volver a abrirlos uno a uno con todos los gestos.
+    **Las colecciones nuevas (C2), decididas** (Francisco, 7-12-2026): las dos primeras, **«El rincón de la abuela»** (mecedora de rejilla,
+    costurero, radio de válvulas, aparador con puntillas y reloj de cuco; rehace la mecedora y la radio retiradas) y **«El estudio del
+    escritor»** (secreter de persiana, máquina de escribir, lámpara de banquero verde, corcho de ideas y papelera de mimbre); **en dos
+    habitaciones nuevas al fondo del ala nueva del almacén** (se alarga el ala, con su arco y su placa como las de ahora); **a 40 y 80**
+    (el doble, como toda habitación especial) y nunca rebajados. Montadas en la 1.222.0 (SPEC §222): la mecedora y la radio pasan de sus
+    talleres de antes al de la abuela; en las habitaciones del ala, «ver de cerca» no deja que la cámara salga por un tabique.
     **El almacén, la cama y el huertecito** (Francisco, 4-12-2026: «mejorases la vista de los objetos cuando los ves en el almacén
     porque a veces se tapan los unos con los otros, añadas una cama y pensemos en un minijuego en 3D de cultivar tus semillas muy
     cozy y artesanal en macetas para tener tu propio huertecito»): **en la ficha del almacén, lo que tapa el mueble se vuelve

@@ -37,6 +37,9 @@ export const LLEGADAS = {
   // 1.219 · Las mesitas y las estanterías de autor (la fecha es la de la entrega; si se publica otro día, se cambia por la de la
   // publicación)
   ...Object.fromEntries(Object.keys(PIEZAS_LECTURA).map((id) => [id, '2026-12-07'])),
+  // 1.222 · El rincón de la abuela y el Estudio del escritor (con la mecedora y la radio, que vuelven rehechas). La fecha es la
+  // de la entrega; si se publica otro día, se cambia por la de la publicación
+  ...Object.fromEntries(['mecedora', 'costurero', 'radio', 'aparador-puntillas', 'reloj-cuco', 'secreter-persiana', 'maquina-escribir', 'lampara-banquero', 'corcho-ideas', 'papelera-mimbre'].map((id) => [id, '2026-12-07'])),
 };
 
 /** Cuántos días se ve un mueble como nuevo desde que llega. */
