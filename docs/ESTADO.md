@@ -6,8 +6,9 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **Aprobada y en publicación: 1.218.0, una economía que reconforte, bloque 2: las paredes** (SPEC §218; Francisco, 7-12-2026:
-  «Sí, las paredes», «Sí, sigue» al dibujo y «Sí, apruébalas» a las evidencias): revestimiento × color, cinco de compra y dos
+- **Publicada en producción: 1.218.0, una economía que reconforte, bloque 2: las paredes** (SPEC §218; Francisco, 7-12-2026:
+  «Sí, las paredes», «Sí, sigue» al dibujo y «Sí, apruébalas» a las evidencias; main avanzó de bbb8f82 a 758cd5e y libotown.es
+  sirve la 1.218.0): revestimiento × color, cinco de compra y dos
   colores nuevos en el muestrario del almacén, y cinco regalos de la hucha a mitad de cada paso, envueltos junto a la puerta.
   Migración `20270128120000_paredes.sql` **aplicada** el 7-12-2026. Evidencias en `qa-report/v1218-paredes/`. Sin verificar en
   móviles reales. Siguen, de la misma propuesta, las variantes de estantería y mesita (C3) y las colecciones (C2).
