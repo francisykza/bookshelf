@@ -12,7 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PanelShell } from '../../components/panels/PanelShell';
 import { currentBook, progress } from '../../domain/books';
-import { essentialItems, essentialName } from './essentials';
+import { essentialItems, essentialName, mainShelf } from './essentials';
 import { useLibrary } from '../../state/useLibrary';
 import { FACADE_HORA } from '../edificio/facade';
 import { mountFacade } from '../edificio/facadeView';
@@ -38,10 +38,12 @@ import { PisoMenu } from './PisoMenu';
 import { demoLibraryActive } from './sampleLibrary';
 import { HOME_PISO } from './inicio';
 import { rememberMyPiso, saveMyPiso } from '../edificio/myPiso';
-import { abrirPared, abrirRegalo, cargarCalendario, cargarGanadoLeyendo, cargarHucha, cargarHuerto, cargarParedes, regalosPorAbrir, salaPersonajes } from '../edificio/service';
+import { abrirPared, abrirRegalo, abrirRegaloObra, cargarCalendario, cargarGanadoLeyendo, cargarHucha, cargarHuerto, cargarParedes, cargarRegalosObra, regalosPorAbrir, salaPersonajes } from '../edificio/service';
 import { pasoDeMeta } from '../edificio/obras';
 import { abrirPedido, llegaPedido, pedidosPorAbrir } from '../edificio/pedidosAlmacen';
-import { CATALOG, PAREDES, REVESTIMIENTOS } from '../edificio/catalog';
+import { CATALOG, PAREDES, REVESTIMIENTOS, catalogItem } from '../edificio/catalog';
+import { GUARDIA, cambiableDe, itemsDeRol, sustituir } from '../edificio/esenciales';
+import { HITOS_LECTURA } from '../edificio/variantesLectura';
 import { renderThumb } from '../edificio/render';
 import { marcarSalida } from '../edificio/salida';
 import { useMonitorAlmacen } from '../edificio/hotel/almacenHoy';
@@ -729,6 +731,20 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
       vivo = false;
     };
   }, [recibe, huchaVa]);
+  // 1.219 · Los regalos de las obras ({ envueltos, abiertos }; null sin la migración): al entrar y al hacer una obra o una reforma
+  const [regalosObra, setRegalosObra] = useState(null);
+  const casaVa = `${ladoDe(room)}:${salasDe(room).join('+')}`;
+  useEffect(() => {
+    if (!recibe) return undefined;
+    let vivo = true;
+    cargarRegalosObra().then(
+      (r) => vivo && setRegalosObra(r),
+      () => {},
+    );
+    return () => {
+      vivo = false;
+    };
+  }, [recibe, casaVa]);
   // 1.209 · El calendario: al entrar en tu piso se pregunta cómo va, y lo que llevas cobrado leyendo (sin la migración no sale)
   useEffect(() => {
     if (!recibe) return undefined;
@@ -819,10 +835,20 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   // 1.218 · Los regalos de pared de la hucha, envueltos (en el color de tu pared, para la muestra de la hoja)
   const colorPared = PAREDES.find((p) => p.id === room.pared)?.color ?? PAREDES[0].color;
   const paredesEnvueltas = useMemo(() => (uidCajas ? (paredes?.envueltas ?? []).map((id) => ({ tipo: 'pared', id: `pared:${id}`, pared: id, tono: colorPared })) : []), [uidCajas, paredes, colorPared]);
-  const paquetes = useMemo(() => [...cajas, ...paredesEnvueltas, ...regalos, ...pedidos], [cajas, paredesEnvueltas, regalos, pedidos]);
+  // 1.219 · La mesita o la estantería de cada obra, envuelta
+  const obrasEnvueltas = useMemo(() => (uidCajas ? (regalosObra?.envueltos ?? []).filter((id) => CATALOG.some((c) => c.id === id)).map((id) => ({ tipo: 'obra', id: `obra-regalo:${id}`, mueble: id })) : []), [uidCajas, regalosObra]);
+  // El premio de una obra (la miniatura única), delante de lo demás que espera
+  const enPuerta = useMemo(() => [...pedidos.filter((p) => p.tipo === 'premio'), ...paredesEnvueltas, ...obrasEnvueltas, ...regalos, ...pedidos.filter((p) => p.tipo !== 'premio')], [paredesEnvueltas, obrasEnvueltas, regalos, pedidos]);
+  const paquetes = useMemo(() => [...cajas, ...enPuerta], [cajas, enPuerta]);
+  // 1.219 · De uno en uno: con varios esperando, el que llegaba después pisaba el aviso del primero antes de que se leyera
+  const avisando = useRef(false);
+  const alHablarLibo = useCallback((habla) => {
+    setLiboHabla(habla);
+    if (!habla) avisando.current = false;
+  }, []);
   // Libo los anuncia una vez (en este dispositivo), como la pieza al llegar
   useEffect(() => {
-    if (!uidCajas || !listoPiso) return;
+    if (!uidCajas || !listoPiso || avisando.current) return;
     const k = `bookshelf:paquetes-anunciados:${uidCajas}`;
     let vistos = [];
     try {
@@ -831,19 +857,30 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
     } catch {
       vistos = [];
     }
-    const nuevo = [...paredesEnvueltas, ...regalos, ...pedidos].find((p) => !vistos.includes(p.id));
+    const nuevo = enPuerta.find((p) => !vistos.includes(p.id));
     if (!nuevo) return;
     try {
       localStorage.setItem(k, JSON.stringify([...vistos, nuevo.id].slice(-40)));
     } catch {
       // Sin almacenamiento, Libo lo anuncia también la próxima vez
     }
+    avisando.current = true;
     setAnuncioLibo(anuncioDePaquete(nuevo));
-  }, [uidCajas, listoPiso, paredesEnvueltas, regalos, pedidos]);
+  }, [uidCajas, listoPiso, enPuerta]);
   // 1.218 · La pared se da por abierta en el servidor al salir el rollo; «Ponerla ahora» espera a eso antes de guardarla puesta
   const abriendoPared = useRef(null);
+  const abriendoObra = useRef(null);
   const alAbrirPaquete = (caja) => {
     if (caja.tipo === 'pared') abriendoPared.current = abrirPared(caja.pared).then((p) => p && setParedes(p), () => {});
+    else if (caja.tipo === 'obra')
+      abriendoObra.current = abrirRegaloObra(caja.mueble).then(
+        (r) => {
+          setRegalosObra({ envueltos: r.envueltos, abiertos: r.abiertos });
+          if (r.inventario) setInventarioNuevo(r.inventario);
+          return true;
+        },
+        () => false,
+      );
     else if (caja.tipo === 'regalo') abrirRegalo(caja.regaloId).catch(() => {});
     else abrirPedido(uidCajas, caja.clave);
   };
@@ -851,6 +888,30 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
     await abriendoPared.current;
     apiRef.current?.setRevest?.(caja.pared);
     onChange(setRevest(room, caja.pared));
+  };
+  // 1.219 · «Cambiar mi estantería» (o mi mesita) al sacarla de su caja: al mismo sitio, con tus libros y lo que hay encima, como en
+  // Decorar → Esenciales. Con las mismas reglas, y sin sitio para ella no se ofrece (se coloca en Decorar)
+  const cambioPor = (casa, id) => {
+    const rol = cambiableDe(id);
+    const ahora = rol && catalogItem(id)?.rol ? itemsDeRol(casa, rol)[0] : null;
+    if (!ahora) return null;
+    const res = sustituir({ ...casa, guard: GUARDIA }, ahora.uid, { id });
+    return res.error ? null : { rol: rol.id, uid: ahora.uid, room: { ...res.room, guard: casa.guard } };
+  };
+  const cambiaPor = (id) => (real ? (cambioPor(room, id)?.rol ?? null) : null);
+  const [escenaRev, setEscenaRev] = useState(0);
+  const alCambiar = async (caja, id) => {
+    // El regalo entra en tu inventario al abrirlo: si no ha podido, sigue envuelto junto a la puerta
+    if (caja.tipo === 'obra' && !(await abriendoObra.current)) return;
+    const res = cambioPor(casaRef.current, id);
+    if (!res) {
+      onSelect('decorar');
+      return;
+    }
+    onChange(res.room);
+    // La escena se vuelve a montar con el mueble nuevo, mirando hacia él
+    apiRef.current?.mirarMueble?.(res.uid);
+    setEscenaRev((n) => n + 1);
   };
   const alTerminarPaquete = (caja) => {
     if (caja.tipo === 'regalo') setRegalos((l) => l.filter((r) => r.id !== caja.id));
@@ -884,7 +945,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   // 1.184 · La primera vez en tu piso (docs/qa/app-intuitiva.md §6): la bienvenida de Libo señala el libro de la mesa y el
   // escritorio en la escena, y en el paso de la estantería la cámara va a ella (sin cambiar de pantalla) y vuelve al seguir
   const enEstanteria = useRef(false);
-  const hayEstanteria = inner.items.some((i) => i.id === 'estanteria');
+  const hayEstanteria = Boolean(mainShelf(inner));
   const hayOrdenador = inner.items.some((i) => i.id === 'ordenador');
   const hayLibro = Boolean(reading);
   const escenaLibo = useMemo(
@@ -1164,7 +1225,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
               ) : null
             }
           />
-          {real && view === 'decorar' && <ObrasPiso abierto={obras} room={room} inventario={inventario} hucha={hucha} onCerrar={cerrarObras} onHecha={obraHecha} onDecorar={(sala) => (sala && setSalaDecor(sala), cerrarObras())} />}
+          {real && view === 'decorar' && <ObrasPiso abierto={obras} room={room} inventario={inventario} hucha={hucha} conRegalo={Boolean(regalosObra)} onCerrar={cerrarObras} onHecha={obraHecha} onDecorar={(sala) => (sala && setSalaDecor(sala), cerrarObras())} />}
           {real && view === 'decorar' && (
             <p className="ed-saving plab-saving" role="status" aria-live="polite">
               {saving}
@@ -1208,7 +1269,8 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
           <Interior
             // 1.197 · Tras una obra el piso es más grande: la escena se vuelve a montar con sus medidas. 1.204: y con una reforma, con
             // su sala nueva
-            key={`lado-${ladoDe(inner)}-${salasDe(inner).join('+')}`}
+            // 1.219: y al cambiar tu estantería o tu mesita por la que sale de una caja
+            key={`lado-${ladoDe(inner)}-${salasDe(inner).join('+')}-${escenaRev}`}
             piso={piso}
             room={inner}
             hora={hora}
@@ -1248,6 +1310,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
               oculto={Boolean(select) || listing || vitrina || liboHabla}
               hucha={hucha}
               inventario={inventario}
+              conRegalo={Boolean(regalosObra)}
               abrir={abrirHucha}
               onHucha={setHucha}
               onHecha={obraHecha}
@@ -1301,6 +1364,8 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
               alAbrirPaquete={alAbrirPaquete}
               alTerminarPaquete={alTerminarPaquete}
               alPonerPared={alPonerPared}
+              cambiaPor={cambiaPor}
+              alCambiar={alCambiar}
               destinoDe={destinoDe}
               alColocar={alColocar}
               primeraDeTodas={cajas[0]?.fase === 1 && vaEnVitrina(cajas[0]?.id) && actualesMini.filter(vaEnVitrina).length === 1}
@@ -1357,7 +1422,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             ) : null}
             <div className="plab-tools" role="group" aria-label="Más acciones">
               {/* 1.88.2: sin estantería en el piso no hay balda que mirar; el mismo botón lleva a la biblioteca entera (no se añade ningún mueble) */}
-              {view !== 'balda' && (room.items.some((i) => i.id === 'estanteria') || !editable ? <Tool icon="estanteria" icono={ESTANTERIA} name="Ver tu estantería" short="Estantería" onClick={() => onSelect(`balda:${TOP_ROW}`)} /> : <Tool icon="estanteria" icono={ESTANTERIA} name="Toda la biblioteca (tu piso no tiene estantería)" short="Biblioteca" onClick={() => onSelect('toda')} />)}
+              {view !== 'balda' && (mainShelf(room) || !editable ? <Tool icon="estanteria" icono={ESTANTERIA} name="Ver tu estantería" short="Estantería" onClick={() => onSelect(`balda:${TOP_ROW}`)} /> : <Tool icon="estanteria" icono={ESTANTERIA} name="Toda la biblioteca (tu piso no tiene estantería)" short="Biblioteca" onClick={() => onSelect('toda')} />)}
               {view === 'balda' && editable && shelfBooks && <Tool icon="busqueda" name={`Buscar en toda la biblioteca, ${books.length} libros`} short="Buscar" onClick={() => onSelect('toda')} />}
               {editable && <Tool icon="pincel" icono={PINCEL} name="Decorar" short="Decorar" onClick={() => onSelect('decorar')} />}
               <PisoMenu
@@ -1416,7 +1481,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             {/* 1.179 · Don Celestino se asoma por el borde izquierdo cuando tiene algo que decir (Libo es el único fijo): tocándole, sus encargos */}
             {home && real && editable && !select && !probando && <CelestinoRincon onAbrir={() => onSelect('encargos')} />}
             {/* Libo vive en la esquina de tu piso de inicio; la primera vez, la bienvenida */}
-            {home && real && editable && !select && !probando && <Libo lugar="piso" capitulo="bienvenida" contexto={{ leyendo: Boolean(reading), ejemplo: reading?.source === 'sample', titulo: reading?.title ?? '', hayEjemplos }} escena={escenaLibo} listo={boardReady > 0} raiz={raiz} onAjustes={() => onSelect('abrir:libo')} hub avisos={avisosLibo} amigos={amigosLibo} onIr={irLibo} cargarHoy={cargarHoy} anuncio={anuncioLibo} onAnunciando={setLiboHabla} onAnuncio={() => {
+            {home && real && editable && !select && !probando && <Libo lugar="piso" capitulo="bienvenida" contexto={{ leyendo: Boolean(reading), ejemplo: reading?.source === 'sample', titulo: reading?.title ?? '', hayEjemplos }} escena={escenaLibo} listo={boardReady > 0} raiz={raiz} onAjustes={() => onSelect('abrir:libo')} hub avisos={avisosLibo} amigos={amigosLibo} onIr={irLibo} cargarHoy={cargarHoy} anuncio={anuncioLibo} onAnunciando={alHablarLibo} onAnuncio={() => {
                 if (anuncioLibo?.tipo !== 'paquete') return onSelect('decorar');
                 setAbrirCajaId(anuncioLibo.id);
                 setAbrirCajaYa((n) => n + 1);
@@ -1533,6 +1598,21 @@ function anuncioDePaquete(p) {
       partes: ['¡Tu hucha va por la mitad del camino! Y eso tiene regalo: una pared nueva para tu piso.'],
       albaran: { titulo: 'Regalo', marca: null, sello: null, de: 'tu hucha', trae: pared },
       gracia: 'Esta no se vende en el almacén. Te la he dejado envuelta junto a la puerta.',
+      boton: '¡Abrirlo!',
+      cerrar: 'Luego',
+    };
+  }
+  // 1.219 · La mesita o la estantería que trae una obra
+  if (p.tipo === 'obra') {
+    const galeria = HITOS_LECTURA.find((h) => h.id === p.mueble)?.reformas;
+    const que = CATALOG.find((c) => c.id === p.mueble)?.rol === 'mesita' ? 'una mesita' : 'una estantería';
+    return {
+      id: p.id,
+      tipo: 'paquete',
+      pose: 'celebra',
+      partes: [`¡${galeria ? 'Tu galería' : 'Tu obra'} trae regalo! Es ${que} de las que no se venden.`],
+      albaran: { titulo: 'Regalo', marca: null, sello: null, de: 'las obras de tu piso', trae: nombre(p.mueble) },
+      gracia: 'Pesa lo suyo. Te lo he dejado envuelto junto a la puerta.',
       boton: '¡Abrirlo!',
       cerrar: 'Luego',
     };

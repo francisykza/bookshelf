@@ -393,6 +393,15 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     un paso** (también la cuenta de Francisco) **los recibe al entrar en su piso**, envueltos junto a la puerta. Primero, todas en
     dibujo en un cuarto, para elegir; luego el almacén y Decorar, con su migración. **Hecho, aprobado y publicado en la 1.218.0**
     (SPEC §218; migración `20270128120000_paredes.sql` aplicada). Siguen las variantes de estantería y mesita y las colecciones.
+    **Las variantes de la mesita y de la estantería, aprobadas** («Sí, constrúyelas», 7-12-2026; `variantesLectura.js`, y la pareja
+    de anime y la de fantasía en `variantesMundos.js`, C3 de `economia-reconfortante.md`): las
+    doce, hechas en la 1.219.0 (SPEC §219; aprobada; migración `20270129120000_variantes_lectura.sql` aplicada). Ocho se venden en el
+    almacén y **nunca se rebajan ni salen en sobres** (`sinRebajas`); cuatro son regalo de las obras (`HITOS_LECTURA`) y no se venden. La mesita se
+    cambia en Esenciales pero **no es obligatoria** (`MESITA`, fuera de `ROLES`). Tu
+    estantería es `mainShelf(room)` y tu mesita `readingTable(room)`: no preguntar por `id === 'estanteria'`. El interior de las baldas no se
+    toca en ninguna variante (los libros, la balda de cerca y la hucha cuentan con esas medidas).
+    **Varios paquetes, una caja más grande** (Francisco, 7-12-2026, para más adelante: «hacer que cuando tengas varios paquetes la caja
+    que te espera sea más grande y puedas abrirlos mas rapido»): anotado en «Pendiente» de `docs/ESTADO.md`; se le propone antes de hacerlo.
     **El almacén, la cama y el huertecito** (Francisco, 4-12-2026: «mejorases la vista de los objetos cuando los ves en el almacén
     porque a veces se tapan los unos con los otros, añadas una cama y pensemos en un minijuego en 3D de cultivar tus semillas muy
     cozy y artesanal en macetas para tener tu propio huertecito»): **en la ficha del almacén, lo que tapa el mueble se vuelve

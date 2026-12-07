@@ -70,12 +70,21 @@ const PASO_DE = {
     viruta: 'Aparta el papel de seda con el dedo',
     sacar: 'Saca el rollo: tira hacia arriba',
   },
+  // 1.219 · La mesita o la estantería que trae una obra (no se venden)
+  obra: {
+    ...PASO,
+    cerrada: 'El regalo de tu obra, junto a la puerta…',
+    cinta: 'Tira de la cinta: desliza el dedo por ella',
+    solapas: 'Rasga el papel: abre las dos solapas',
+    viruta: 'Aparta el papel de seda con el dedo',
+    sacar: 'Saca el regalo: tira hacia arriba',
+  },
 };
 /** Las cajas son de cuatro clases: la pieza de una miniatura (sin `tipo`), un pedido del almacén, el regalo de un vecino y el premio de una obra. */
 /** Un mueble entero, más pequeño que una pieza al salir (un puf, a 0,4, tapaba la caja y media pantalla). */
 const LADO_MUEBLE = 0.26;
 const esMiniaturaCaja = (c) => !c?.tipo || c.tipo === 'miniatura';
-const temaDe = (c) => (c?.tipo === 'regalo' || c?.tipo === 'premio' || c?.tipo === 'pared' ? 'regalo' : 'carton');
+const temaDe = (c) => (c?.tipo === 'regalo' || c?.tipo === 'premio' || c?.tipo === 'pared' || c?.tipo === 'obra' ? 'regalo' : 'carton');
 const nombrePared = (id) => REVESTIMIENTOS.find((r) => r.id === id)?.nombre ?? 'Una pared nueva';
 const nombreMueble = (id) => CATALOG.find((c) => c.id === id)?.nombre ?? 'Un mueble';
 
@@ -257,9 +266,10 @@ function AbrirCaja({ apiRef, caja, quedan, destinoDe, primeraDeTodas, todas = fa
  * 1.193 · Un pedido del almacén o el regalo de un vecino, abierto a mano igual que la caja de una pieza (el mismo 3D y los mismos
  * gestos). Dentro, los muebles salen de uno en uno, cada uno con su hoja: «Colocarlo ahora» (a Decorar) o a la balda («Siguiente»
  * si quedan más; en el regalo, «Gracias»). Ya son tuyos desde que se pagaron o se regalaron: la caja es cómo los recibes.
- * `onAbierta(caja)`: ya ha salido lo de dentro (el regalo se da por abierto en el servidor); `onTerminar(decorar)`.
+ * `onAbierta(caja)`: ya ha salido lo de dentro (el regalo se da por abierto en el servidor); `onTerminar(decorar, mueble)`.
+ * 1.219 · `cambiaPor(id)`: si puede ser tu estantería o tu mesita y cabe en su sitio, cuál ('estanteria' | 'mesita'): se cambia ahí mismo.
  */
-function AbrirPaquete({ apiRef, caja, quedan, onAbierta, onTerminar, onCerrar }) {
+function AbrirPaquete({ apiRef, caja, quedan, cambiaPor = null, onAbierta, onTerminar, onCerrar }) {
   const [etapa, setEtapa] = useState('cerrada');
   const [k, setK] = useState(0);
   const avisoRef = useRef(null);
@@ -267,9 +277,10 @@ function AbrirPaquete({ apiRef, caja, quedan, onAbierta, onTerminar, onCerrar })
   const regalo = caja.tipo === 'regalo';
   const premio = caja.tipo === 'premio';
   const pared = caja.tipo === 'pared';
+  const obra = caja.tipo === 'obra';
   // 1.209 · El premio del calendario de visitas (la miniatura de la visita 28), no de una obra
   const deVisitas = premio && caja.origen === 'calendario';
-  const muebles = regalo ? [caja.mueble] : pared ? [`pared:${caja.pared}`] : caja.muebles;
+  const muebles = regalo || obra ? [caja.mueble] : pared ? [`pared:${caja.pared}`] : caja.muebles;
   const id = muebles[Math.min(k, muebles.length - 1)];
   const modelo = useMemo(() => {
     if (pared) return muestraPared(caja.pared, caja.tono ?? [226, 204, 178], 56);
@@ -339,13 +350,15 @@ function AbrirPaquete({ apiRef, caja, quedan, onAbierta, onTerminar, onCerrar })
     sonarCaja('pieza');
   };
   const pasos = PASO_DE[caja.tipo] ?? PASO;
+  // Con un acabado (un regalo de un vecino), a Decorar: allí se elige esa copia
+  const papel = pared || caja.acabado ? null : (cambiaPor?.(id) ?? null);
   const ultimo = k >= muebles.length - 1;
   const manos = etapa === 'cinta' || etapa === 'solapas' || etapa === 'viruta' || etapa === 'sacar';
-  const titulo = pared ? 'Un regalo de tu hucha' : regalo ? `Un regalo de ${caja.alias}` : premio ? (deVisitas ? 'Tu premio de las visitas' : 'Tu premio de las obras') : 'Tu pedido del Almacén del Puerto';
+  const titulo = pared ? 'Un regalo de tu hucha' : obra ? 'El regalo de tu obra' : regalo ? `Un regalo de ${caja.alias}` : premio ? (deVisitas ? 'Tu premio de las visitas' : 'Tu premio de las obras') : 'Tu pedido del Almacén del Puerto';
   return (
     <section className="caja-mini__capa" role="dialog" aria-modal="true" aria-label={titulo} data-etapa={etapa} data-tipo={caja.tipo} data-escape-local="open">
       <header className="caja-mini__banda">
-        {regalo || premio || pared ? (
+        {regalo || premio || pared || obra ? (
           <span className="caja-mini__envuelta" aria-hidden="true">
             <CajaEnvuelta />
           </span>
@@ -353,8 +366,8 @@ function AbrirPaquete({ apiRef, caja, quedan, onAbierta, onTerminar, onCerrar })
           <img src="/assets/libo/libocoin-48.webp" alt="" width={28} height={28} />
         )}
         <div>
-          <p className="caja-mini__de">{pared ? 'Un regalo de tu hucha, a mitad de camino' : regalo ? `Un regalo de ${caja.alias}` : premio ? (deVisitas ? 'El premio de tus 28 visitas' : 'El premio de tu obra') : `Del Almacén del Puerto · ${quedan > 1 ? `${quedan} paquetes` : 'tu pedido'}`}</p>
-          <p className="caja-mini__para">{pared ? (etapa === 'pieza' ? nombrePared(caja.pared) : 'Una pared nueva') : premio && etapa !== 'pieza' ? 'Una miniatura única' : etapa === 'pieza' || !regalo ? (muebles.length > 1 && etapa !== 'pieza' ? `${muebles.length} muebles` : nombreMueble(id)) : 'Una sorpresa'}</p>
+          <p className="caja-mini__de">{pared ? 'Un regalo de tu hucha, a mitad de camino' : obra ? 'El regalo de tu obra' : regalo ? `Un regalo de ${caja.alias}` : premio ? (deVisitas ? 'El premio de tus 28 visitas' : 'El premio de tu obra') : `Del Almacén del Puerto · ${quedan > 1 ? `${quedan} paquetes` : 'tu pedido'}`}</p>
+          <p className="caja-mini__para">{pared ? (etapa === 'pieza' ? nombrePared(caja.pared) : 'Una pared nueva') : premio && etapa !== 'pieza' ? 'Una miniatura única' : obra && etapa !== 'pieza' ? 'Un mueble que no se vende' : etapa === 'pieza' || !regalo ? (muebles.length > 1 && etapa !== 'pieza' ? `${muebles.length} muebles` : nombreMueble(id)) : 'Una sorpresa'}</p>
         </div>
         <button type="button" className="caja-mini__x" onClick={salir} aria-label={etapa === 'pieza' ? 'Cerrar (lo de dentro, a tu balda de Decorar)' : 'Cerrar (la caja te espera junto a la puerta)'}>
           ×
@@ -385,9 +398,9 @@ function AbrirPaquete({ apiRef, caja, quedan, onAbierta, onTerminar, onCerrar })
               {modelo && <img src={modelo} alt="" width={56} height={56} />}
             </div>
             <div className="caja-mini__texto">
-              <p className="caja-mini__num">{pared ? 'Pared nueva · regalo de tu hucha' : regalo ? `Un regalo de ${caja.alias}` : premio ? (deVisitas ? 'Miniatura única · el premio de tus visitas' : 'Miniatura única · el premio de tu obra') : `Tu pedido · ${k + 1} de ${muebles.length}`}</p>
+              <p className="caja-mini__num">{pared ? 'Pared nueva · regalo de tu hucha' : obra ? 'No se vende · regalo de tu obra' : regalo ? `Un regalo de ${caja.alias}` : premio ? (deVisitas ? 'Miniatura única · el premio de tus visitas' : 'Miniatura única · el premio de tu obra') : `Tu pedido · ${k + 1} de ${muebles.length}`}</p>
               <h2>{pared ? nombrePared(caja.pared) : nombreMueble(id)}</h2>
-              <p>{pared ? 'No se vende en el almacén. Ya es tuya: ponla ahora o elígela cuando quieras en Decorar, en Paredes y suelo.' : premio ? 'Solo se gana con las obras. Ya es tuya: colócala ahora o déjala en tu balda de Decorar.' : 'Ya es tuyo: colócalo ahora o déjalo en tu balda de Decorar.'}</p>
+              <p>{pared ? 'No se vende en el almacén. Ya es tuya: ponla ahora o elígela cuando quieras en Decorar, en Paredes y suelo.' : premio ? 'Solo se gana con las obras. Ya es tuya: colócala ahora o déjala en tu balda de Decorar.' : papel ? `Puede ser tu ${papel === 'mesita' ? 'mesita, con tu libro encima' : 'estantería, con tus libros'}: va a su mismo sitio y la de ahora vuelve a tu balda. O cámbiala otro día en Decorar, en Esenciales.` : 'Ya es tuyo: colócalo ahora o déjalo en tu balda de Decorar.'}</p>
             </div>
           </div>
           {pared ? (
@@ -401,9 +414,15 @@ function AbrirPaquete({ apiRef, caja, quedan, onAbierta, onTerminar, onCerrar })
             </div>
           ) : (
           <div className="caja-mini__botones">
-            <Button variant="primary" className="caja-mini__colocar" onClick={() => onTerminar(true)}>
-              {premio ? 'Colocarla ahora' : 'Colocarlo ahora'}
-            </Button>
+            {papel ? (
+              <Button variant="primary" className="caja-mini__colocar" onClick={() => onTerminar('cambiar', id)}>
+                {papel === 'mesita' ? 'Cambiar mi mesita' : 'Cambiar mi estantería'}
+              </Button>
+            ) : (
+              <Button variant="primary" className="caja-mini__colocar" onClick={() => onTerminar(true)}>
+                {premio ? 'Colocarla ahora' : 'Colocarlo ahora'}
+              </Button>
+            )}
             {regalo ? (
               <Button variant="secondary" onClick={() => onTerminar(false)}>
                 Gracias
@@ -494,7 +513,7 @@ function VistaPieza({ caja, destino, onSeguir, onVerCerca }) {
  * celebra); `onVerCerca(serie)`: tus miniaturas de cerca, en esa. `escena`: cuántas veces se ha dibujado la escena (1.201: al
  * volver de Decorar se rehace, y la caja se vuelve a poner en la nueva).
  */
-export function CajaMiniatura({ apiRef, listo, escena = 0, oculto = false, cajas, abrir = 0, abrirId = null, destinoDe, alColocar, alAbrirPaquete = () => {}, alTerminarPaquete = () => {}, alPonerPared = null, onDecorar, onHecho, onVerCerca = null, primeraDeTodas = false, todas = false }) {
+export function CajaMiniatura({ apiRef, listo, escena = 0, oculto = false, cajas, abrir = 0, abrirId = null, destinoDe, alColocar, alAbrirPaquete = () => {}, alTerminarPaquete = () => {}, alPonerPared = null, cambiaPor = null, alCambiar = null, onDecorar, onHecho, onVerCerca = null, primeraDeTodas = false, todas = false }) {
   const [abierta, setAbierta] = useState(null);
   const [vuelo, setVuelo] = useState(null);
   // 1.192 · La pieza ya en su sitio, a la vista hasta «Seguir»: { caja, destino }
@@ -577,7 +596,7 @@ export function CajaMiniatura({ apiRef, listo, escena = 0, oculto = false, cajas
     onHecho?.(caja, Boolean(destino));
   };
   // 1.193 · Un pedido o un regalo: lo que se ve sale hacia tu balda y la cámara vuelve; con «Colocarlo ahora», a Decorar
-  const terminarPaquete = async (decorar) => {
+  const terminarPaquete = async (decorar, mueble = null) => {
     const caja = abierta;
     const api = apiRef.current;
     setAbierta(null);
@@ -587,6 +606,7 @@ export function CajaMiniatura({ apiRef, listo, escena = 0, oculto = false, cajas
     setVuelo(null);
     await api?.caja?.terminar();
     if (decorar === 'poner') alPonerPared?.(caja);
+    else if (decorar === 'cambiar') alCambiar?.(caja, mueble);
     else if (decorar) onDecorar?.();
     onHecho?.(caja, false);
   };
@@ -603,13 +623,13 @@ export function CajaMiniatura({ apiRef, listo, escena = 0, oculto = false, cajas
   return (
     <>
       {conCaja && (
-        <button ref={etiquetaRef} type="button" className="caja-mini__suelo" data-tipo={primera.tipo ?? 'miniatura'} aria-label={`${primera.tipo === 'pared' ? 'Abrir el regalo de tu hucha' : primera.tipo === 'pedido' ? 'Abrir tu pedido del Almacén del Puerto' : primera.tipo === 'regalo' ? `Abrir el regalo de ${primera.alias}` : primera.tipo === 'premio' ? (primera.origen === 'calendario' ? 'Abrir el premio de tus visitas' : 'Abrir el premio de tu obra') : 'Abrir el paquete del taller de Olmo'}${quedan > 1 ? ` (tienes ${quedan})` : ''}`} onClick={abrirla}>
+        <button ref={etiquetaRef} type="button" className="caja-mini__suelo" data-tipo={primera.tipo ?? 'miniatura'} aria-label={`${primera.tipo === 'pared' ? 'Abrir el regalo de tu hucha' : primera.tipo === 'obra' ? 'Abrir el regalo de tu obra' : primera.tipo === 'pedido' ? 'Abrir tu pedido del Almacén del Puerto' : primera.tipo === 'regalo' ? `Abrir el regalo de ${primera.alias}` : primera.tipo === 'premio' ? (primera.origen === 'calendario' ? 'Abrir el premio de tus visitas' : 'Abrir el premio de tu obra') : 'Abrir el paquete del taller de Olmo'}${quedan > 1 ? ` (tienes ${quedan})` : ''}`} onClick={abrirla}>
           <span className="caja-mini__etiqueta" aria-hidden="true">
-            {quedan > 1 ? `${quedan} paquetes` : primera.tipo === 'pedido' ? 'Tu pedido' : primera.tipo === 'regalo' || primera.tipo === 'pared' ? 'Un regalo' : primera.tipo === 'premio' ? 'Tu premio' : 'Un paquete'}
+            {quedan > 1 ? `${quedan} paquetes` : primera.tipo === 'pedido' ? 'Tu pedido' : primera.tipo === 'regalo' || primera.tipo === 'pared' || primera.tipo === 'obra' ? 'Un regalo' : primera.tipo === 'premio' ? 'Tu premio' : 'Un paquete'}
           </span>
         </button>
       )}
-      {abierta && !esMiniaturaCaja(abierta) && <AbrirPaquete key={abierta.id} apiRef={apiRef} caja={abierta} quedan={quedan} onAbierta={alAbrirPaquete} onTerminar={terminarPaquete} onCerrar={cerrar} />}
+      {abierta && !esMiniaturaCaja(abierta) && <AbrirPaquete key={abierta.id} apiRef={apiRef} caja={abierta} quedan={quedan} cambiaPor={cambiaPor} onAbierta={alAbrirPaquete} onTerminar={terminarPaquete} onCerrar={cerrar} />}
       {abierta && esMiniaturaCaja(abierta) && (
         <AbrirCaja
           key={abierta.id}

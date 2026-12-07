@@ -23,6 +23,7 @@ import { cama } from './cama';
 import { sofa } from './sofa';
 import { SHAPES_VITRINAS } from './vitrinaMiniaturas';
 import { boticaEnVitrina } from './miniaturaBotica';
+import { VARIANTES_LECTURA } from './variantesLectura.js';
 
 const WOOD = [150, 98, 60];
 const WOOD_DARK = [110, 70, 46];
@@ -1089,6 +1090,8 @@ SHAPES['bosque-miniatura'] = () => bosqueLluvia();
 for (const planta of ['albahaca', 'fresas', 'girasol', 'menta', 'tomatitos', 'lavanda']) SHAPES[`planta-perfecta-${planta}`] = () => plantaPerfecta(planta);
 // 1.214 · El ramito del huerto, en su jarrito (ramitoForma.js)
 for (const planta of ['albahaca', 'fresas', 'girasol', 'menta', 'tomatitos', 'lavanda']) SHAPES[`ramito-${planta}`] = () => ramitoDe(planta);
+// 1.219 · Las otras mesitas y las otras estanterías de tu rincón de lectura (variantesLectura.js y variantesMundos.js)
+for (const v of VARIANTES_LECTURA) SHAPES[v.id] = v.forma;
 // 1.172 · Las vitrinas de las miniaturas: enseñan las que tienes (vitrinaMiniaturas.js)
 Object.assign(SHAPES, SHAPES_VITRINAS);
 for (const id of ['ebanisteria', 'tapiceria', 'faro', 'vivero', 'almoneda', 'menaje', 'heroes', ...TALLERES_COLECCIONES]) SHAPES[`placa-${id}`] = SHAPES['placa-suite'];

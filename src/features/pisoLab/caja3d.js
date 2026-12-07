@@ -612,7 +612,9 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
       mueve = true;
     }
     if (pieza && (s.etapa === 'sacando' || s.etapa === 'pieza') && !s.volando) {
-      colocarFlotando(s.flota, s.t);
+      // El giro empieza al salir (no al empezar a abrir la caja): así sale siempre de frente
+      if (s.desde == null) s.desde = s.t;
+      colocarFlotando(s.flota, s.t, s.t - s.desde);
       mueve = mueve || !reduced();
     }
     return mueve || Boolean(s.auto) || (s.etapa === 'pieza' && !reduced());
@@ -622,7 +624,7 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
   function puntoFlotando() {
     return enMundo(new Vector3(0, H + 0.36, 0));
   }
-  function colocarFlotando(f, t) {
+  function colocarFlotando(f, t, fuera = t) {
     const arriba = puntoFlotando();
     const desde = enMundo(new Vector3(0, paquete.position.y + PAQ.h * 0.5, 0));
     const e = suave(f);
@@ -630,7 +632,8 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
     eje.position.copy(desde).lerp(arriba, e);
     if (!quieto) eje.position.y += Math.sin(t * 2.1) * 0.012 * e;
     eje.scale.setScalar(pieza.lado * (0.25 + 0.75 * e));
-    eje.rotation.set(0, quieto ? 0.5 : 0.5 + t * 0.7, 0);
+    // 1.219 · Sale de frente a quien abre la caja (antes, según lo que tardaras en abrirla, una estantería enseñaba primero la espalda)
+    eje.rotation.set(0, sitio.ang + (quieto ? 0.4 : fuera * 0.6 - 1.1), 0);
     brillo.visible = e > 0.05;
     brillo.position.copy(eje.position);
     brillo.scale.setScalar(0.46 + 0.1 * e + (quieto ? 0 : Math.sin(t * 3) * 0.02));

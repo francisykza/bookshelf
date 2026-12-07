@@ -4,6 +4,7 @@
 import { OBRAS, ladoDe } from './room';
 import { PIEZAS_MINIATURA, faseDe, miniaturasDe } from './miniatura';
 import { REFORMAS, SALAS, reformasDe } from './salas';
+import { HITOS_LECTURA } from './variantesLectura';
 
 export const ESCALERA = [{ tipo: 'obra', ...OBRAS[0] }, ...REFORMAS.map((r) => ({ tipo: 'reforma', ...r })), ...OBRAS.slice(1).map((o) => ({ tipo: 'obra', ...o }))];
 
@@ -26,6 +27,9 @@ export const nombreDePaso = (paso) => (paso.tipo === 'obra' ? NOMBRE_OBRA[paso.n
 
 /** Lo que trae un paso, en pocas palabras: «tu cuarto de 10 × 10» o «una sala nueva, 4 × 5». */
 export const queTrae = (paso) => (paso.tipo === 'obra' ? `tu cuarto, de ${paso.lado} × ${paso.lado}` : `una sala nueva, de ${SALAS[paso.sala].w} × ${SALAS[paso.sala].d}`);
+
+/** 1.219 · La estantería o la mesita que trae de regalo ese paso (`piso_regalos_obra`), o null: no se venden. */
+export const regaloDePaso = (paso) => (paso ? (HITOS_LECTURA.find((h) => (paso.tipo === 'obra' ? h.obras : h.reformas) === paso.n)?.id ?? null) : null);
 
 /** El paso de la escalera que dice el servidor ({ tipo, n }), o null. */
 export const pasoDeMeta = (meta) => (meta ? (ESCALERA.find((p) => p.tipo === meta.tipo && p.n === meta.n) ?? null) : null);

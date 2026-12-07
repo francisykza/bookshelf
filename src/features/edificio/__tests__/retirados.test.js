@@ -87,7 +87,9 @@ describe('esenciales', () => {
     const inv = conBasicos({ copias: { sillon: 1 }, acabados: { sillon: { nacar: 1 } } });
     expect(inv.copias).toMatchObject({ sillon: 2, estanteria: 1, escritorio: 1 });
     expect(conBasicos(null)).toBeNull();
-    const rol = ROLES[1];
-    expect(opcionesDe(inv, base([MESA]), rol, MESA).length).toBeGreaterThan(0);
+    // El ordenador tiene un solo modelo: se ofrecen sus otros colores. La estantería (1.219) tiene varios, y sus colores van aparte
+    const desk = { uid: 4, id: 'escritorio', x: 2, y: 2, rot: 0, tono: 0 };
+    expect(opcionesDe(inv, base([desk]), ROLES[0], desk).length).toBeGreaterThan(0);
+    expect(opcionesDe(inv, base([MESA]), ROLES[1], MESA)).toEqual([]);
   });
 });

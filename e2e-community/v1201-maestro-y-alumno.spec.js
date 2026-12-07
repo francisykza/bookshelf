@@ -28,6 +28,9 @@ function seed({ tickets = 3000, obras = 1, tam = 10, items = ITEMS, copias = {} 
   mock.db.piso_inventario = { [ANA.id]: { ...COPIAS, ...Object.fromEntries(Object.values(ACABADAS).map((id) => [id, 1])), ...copias } };
   const series = Object.fromEntries(Object.keys(ACABADAS).map((s) => [s, 6]));
   mock.db.diarias = { [ANA.id]: { prendas: [], dias: {}, series, piezas: 18 } };
+  // Los regalos de antes (las paredes de la hucha, 1.218, y los muebles de los pasos ya hechos, 1.219), fuera: aquí, la segunda obra
+  mock.db.sinParedes = true;
+  mock.db.regalosObra = { [ANA.id]: { 'baul-viaje': 'abierto', 'mesa-atril': 'abierto', ...(obras >= 2 ? { 'libreria-emplomada': 'abierto' } : null) } };
   return mock;
 }
 const ready3d = (page) => expect(page.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 30000 });
@@ -59,7 +62,9 @@ test('la segunda obra trae la estatua: su premio en el presupuesto, hecha, envue
   await page.getByRole('button', { name: 'Ver las obras' }).click();
   const h = hoja(page);
   await expect(h.getByText('Segunda obra')).toBeVisible();
-  const premio = h.locator('.obp-premio');
+  // 1.219 · Y debajo, el regalo de la obra (la librería de cristal emplomado)
+  await expect(h.locator('.obp-premio', { hasText: 'Regalo' })).toContainText('Librería de cristal emplomado');
+  const premio = h.locator('.obp-premio', { hasText: 'Premio' });
   await expect(premio).toContainText('Premio');
   await expect(premio).toContainText(NOMBRE);
   await expect(premio).toContainText('Miniatura única: solo se gana con esta obra');
@@ -70,7 +75,7 @@ test('la segunda obra trae la estatua: su premio en el presupuesto, hecha, envue
   // 2 · Hecha: lo dice, y la estatua ya es tuya (una)
   await h.getByRole('button', { name: 'Hacer la obra por 2800 Libocoins' }).click();
   await expect(h.getByText('¡Obra hecha!')).toBeVisible();
-  const hecha = h.locator('.obp-premio--hecha');
+  const hecha = h.locator('.obp-premio--hecha', { hasText: 'Y tu premio' });
   await expect(hecha).toContainText(`Y tu premio: ${NOMBRE}`);
   await expect(hecha).toContainText('Una miniatura única. Te espera envuelta junto a la puerta.');
   await dibujado(hecha.locator('img'));
@@ -106,7 +111,8 @@ test('la segunda obra trae la estatua: su premio en el presupuesto, hecha, envue
   await bocadillo.getByRole('button', { name: 'Luego' }).click();
   const suelo = page.getByRole('button', { name: 'Abrir el premio de tu obra' });
   await expect(suelo).toBeVisible({ timeout: 8000 });
-  await expect(suelo).toContainText('Tu premio');
+  // 1.219: con ella espera la librería de cristal emplomado; la miniatura, la primera
+  await expect(suelo).toContainText('2 paquetes');
   await expect.poll(() => page.evaluate(() => window.__pisoLab().caja.tema()), { timeout: 8000 }).toBe('regalo');
   await page.waitForTimeout(500);
   await shot(page, info, '04-junto-a-la-puerta');

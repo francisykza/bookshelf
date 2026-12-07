@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ARTICULOS } from '../almacenLayout';
 import { TALLERES } from '../../talleres';
+import { PIEZAS_LECTURA } from '../../variantesLectura';
 import {
   DE_SIEMPRE,
   DIAS_NUEVO,
@@ -27,6 +28,9 @@ const HEROES = ['sillon-capa', 'estanteria-comics', 'foco-heroe', 'maniqui-capa'
 // 1.149: las cuatro habitaciones del ala nueva, con sus veinte muebles (llegan el día que se publican)
 // 1.172: los expositores de las miniaturas llegan el 29-11-2026
 const EXPOSITORES_MINI = ['aparador-miniaturas', 'torre-miniaturas'];
+// 1.219: las estanterías y mesitas de autor llegan el 7-12-2026; la cama (1.200) y el sofá (1.206), rehechos, el 4
+const AUTOR = Object.keys(PIEZAS_LECTURA);
+const REHECHOS = ['cama', 'sofa'];
 const ALA_NUEVA = TALLERES.filter((t) => ['lumbre', 'invernadero', 'octubre', 'medianoche'].includes(t.id)).flatMap((t) => t.muebles);
 const estado = (extra = {}) => ({ dia: '2026-11-15', vuelve: 1, semana_hasta: 2, tickets: 120, ofertas: [], ...extra });
 
@@ -44,21 +48,21 @@ describe('almacenAvisos · llegadas', () => {
         .map((n) => n.id)
         .sort(),
     ).toEqual([...HEROES].sort());
-    expect(nuevosDelAlmacen('2026-12-09')).toHaveLength(6 + ALA_NUEVA.length + EXPOSITORES_MINI.length + 1);
+    expect(nuevosDelAlmacen('2026-12-09')).toHaveLength(6 + ALA_NUEVA.length + EXPOSITORES_MINI.length + REHECHOS.length + AUTOR.length);
     expect(
       nuevosDelAlmacen('2026-12-10')
         .map((n) => n.id)
         .sort(),
-    ).toEqual([...ALA_NUEVA, ...EXPOSITORES_MINI, 'cama'].sort());
+    ).toEqual([...ALA_NUEVA, ...EXPOSITORES_MINI, ...REHECHOS, ...AUTOR].sort());
     expect(
       nuevosDelAlmacen('2026-12-26')
         .map((n) => n.id)
         .sort(),
-    ).toEqual([...EXPOSITORES_MINI, 'cama'].sort());
+    ).toEqual([...EXPOSITORES_MINI, ...REHECHOS, ...AUTOR].sort());
     // 1.200 · la cama, rehecha, llega el 4-12-2026
-    expect(nuevosDelAlmacen('2026-12-29')).toEqual([{ id: 'cama', llega: '2026-12-04' }]);
-    expect(nuevosDelAlmacen('2027-01-02')).toEqual([{ id: 'cama', llega: '2026-12-04' }]);
-    expect(nuevosDelAlmacen('2027-01-03')).toEqual([]);
+    expect(nuevosDelAlmacen('2027-01-02').map((n) => n.id).sort()).toEqual([...REHECHOS, ...AUTOR].sort());
+    expect(nuevosDelAlmacen('2027-01-03').map((n) => n.id).sort()).toEqual([...AUTOR].sort());
+    expect(nuevosDelAlmacen('2027-01-06')).toEqual([]);
     expect(nuevosDelAlmacen('mañana')).toEqual([]);
   });
   it('dice la fecha en corto', () => {
@@ -182,9 +186,9 @@ describe('almacenAvisos · lo que sigues (1.135)', () => {
     expect(TOPE_DESEADOS).toBe(40);
     expect(sePuedeSeguir('mesa')).toBe(true);
     expect(sePuedeSeguir('reloj')).toBe(true);
-    for (const id of [...HEROES, ...ALA_NUEVA]) expect(sePuedeSeguir(id), id).toBe(false);
+    for (const id of [...HEROES, ...ALA_NUEVA, ...AUTOR]) expect(sePuedeSeguir(id), id).toBe(false);
     expect(sePuedeSeguir('sofa-volador')).toBe(false);
-    expect(ARTICULOS.filter((a) => sePuedeSeguir(a.id))).toHaveLength(ARTICULOS.length - HEROES.length - ALA_NUEVA.length);
+    expect(ARTICULOS.filter((a) => sePuedeSeguir(a.id))).toHaveLength(ARTICULOS.length - HEROES.length - ALA_NUEVA.length - AUTOR.length);
   });
 
   it('una oferta se reconoce por su día, o por el lunes de su semana', () => {

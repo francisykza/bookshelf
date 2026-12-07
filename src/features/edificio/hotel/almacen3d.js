@@ -2161,6 +2161,8 @@ const ladoDe = (e) => alla(e.x + e.n[0] * 0.05);
 const ZONAS = {
   isla: [7.6, 12.6],
   muro: [13.1, 12.6],
+  // 1.219 · La otra cara del muro: las estanterías y mesitas de anime y de fantasía
+  mundos: [14, 12.6],
   derecha: [AW, 13.2],
   ambientes: [1.5, 12.7],
   fondo: [8, 1.2],
@@ -3105,6 +3107,12 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
     if (lift) camera.setViewOffset(w, h, 0, lift * h, w, h);
     else camera.clearViewOffset();
   }
+  // 1.219 · Cuánto se abre la vista (1, lo normal): una estantería entera en el trozo de pantalla que deja libre la ficha
+  function setAbre(v) {
+    if (Math.abs(v - camera.zoom) < 1e-4) return;
+    camera.zoom = v;
+    camera.updateProjectionMatrix();
+  }
   const resolve = (to) => (to === 'home' ? walkView() : to);
   function next() {
     const st = seq.shift();
@@ -3201,6 +3209,7 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
         eye: step.from.eye.map((a, i) => lerp(a, to.eye[i], e)),
         at: step.from.at.map((a, i) => lerp(a, to.at[i], e)),
         lift: lerp(step.from.lift ?? 0, to.lift ?? 0, e),
+        abre: lerp(step.from.abre ?? 1, to.abre ?? 1, e),
       };
       if (k >= 1) {
         fixed = step.to === 'home' ? null : step.to;
@@ -3214,6 +3223,7 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
     carro.visible = !fixed && !examining && !mostrador.visible && (!step || step.to === 'home') && !enEscalera() && pz === 0;
     cesta.visible = !fixed && !examining && !mostrador.visible && (!step || step.to === 'home') && !enEscalera() && pz === BZ;
     setLift(v.lift ?? 0);
+    setAbre(v.abre ?? 1);
     camera.position.set(v.eye[0], v.eye[2], v.eye[1]);
     camera.lookAt(v.at[0], v.at[2], v.at[1]);
     // Quien te acompaña se acerca a donde dijo que estaba, sin saltos
@@ -3639,6 +3649,14 @@ export function mountAlmacen(container, { onPick = () => {}, onFrame = () => {},
         at: [cx, cy, zc],
         lift: clamp(0.5 - top / 2, 0, 0.4),
       };
+      // 1.219 · Lo muy alto (las estanterías) se ve entero: la vista se abre lo que haga falta y se centra debajo de la barra
+      const alto = box[5] - box[2];
+      if (alto > 3) {
+        const arriba = 0.09;
+        const cabe = 2 * dist * Math.tan((camera.fov * Math.PI) / 360) * Math.max(0.1, top - arriba);
+        view.abre = clamp(cabe / (alto * 1.2), 0.3, 1);
+        view.lift = clamp(0.5 - (top + arriba) / 2, 0, 0.4);
+      }
       if (!detail) {
         detail = true;
         resize();

@@ -17,7 +17,7 @@ import { playUiSound } from '../../audio/uiSounds';
 import { OBRAS, ladoDe, medidas } from '../edificio/room';
 import { hacerObra, hacerReforma, romperHucha } from '../edificio/service';
 import { REFORMAS, SALAS, salasDe } from '../edificio/salas';
-import { ESCALERA, acabadasDe, hecho, logroDe as logro, siguientePaso } from '../edificio/obras';
+import { ESCALERA, acabadasDe, hecho, logroDe as logro, regaloDePaso, siguientePaso } from '../edificio/obras';
 import { CATALOG } from '../edificio/catalog';
 import { renderThumb } from '../edificio/render';
 import { useSaldoLibo } from '../libo/useSaldoLibo';
@@ -182,7 +182,7 @@ function DibujoPremio({ id, lado = 56 }) {
  * hecho la obra ({ obras, layout, inventario, premio }) o la reforma ({ reformas, sala, layout, quitados, inventario }); el piso de
  * detrás pasa a su lado nuevo o tiene su sala. `onDecorar(sala)`: «Decorar lo nuevo» (cierra la hoja; tras una reforma, con su sala).
  */
-export function ObrasPiso({ abierto, room, inventario, hucha = null, onCerrar, onHecha, onDecorar }) {
+export function ObrasPiso({ abierto, room, inventario, hucha = null, conRegalo = false, onCerrar, onHecha, onDecorar }) {
   const { tickets } = useSaldoLibo(abierto);
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState(null);
@@ -190,6 +190,18 @@ export function ObrasPiso({ abierto, room, inventario, hucha = null, onCerrar, o
   const lado = ladoDe(room);
   const salas = salasDe(room);
   const paso = siguientePaso(room);
+  // 1.219 · La mesita o la estantería que trae ese paso, si el servidor ya las da
+  const regalo = conRegalo ? regaloDePaso(paso) : null;
+  const regaloHecha = conRegalo && hecha ? regaloDePaso(hecha.tipo === 'reforma' ? ESCALERA.find((p) => p.sala === hecha.sala) : hecha) : null;
+  const laminaRegalo = regaloHecha ? (
+    <div className="obp-premio obp-premio--hecha">
+      <DibujoPremio id={regaloHecha} lado={72} />
+      <p>
+        <b>De regalo: {nombreDe(regaloHecha)}</b>
+        No se vende. Te espera envuelto junto a la puerta.
+      </p>
+    </div>
+  ) : null;
   const acabadas = acabadasDe(inventario);
   const cerrar = () => {
     setHecha(null);
@@ -210,6 +222,7 @@ export function ObrasPiso({ abierto, room, inventario, hucha = null, onCerrar, o
             {sala.nombre} ya es tuya: {PASO_SALA[hecha.sala].toLowerCase()} lleva hasta ella. Caben {sala.muebles} muebles.
             {hecha.quitados ? ` Lo que colgaba donde va el paso ha vuelto a tu balda (${hecha.quitados}).` : ''}
           </p>
+          {laminaRegalo}
           <Button ancho onClick={() => (setHecha(null), onDecorar(hecha.sala))}>
             Decorar {sala.nombre.toLowerCase()}
           </Button>
@@ -239,6 +252,7 @@ export function ObrasPiso({ abierto, room, inventario, hucha = null, onCerrar, o
               </p>
             </div>
           ) : null}
+          {laminaRegalo}
           <Button ancho onClick={() => (setHecha(null), onDecorar(null))}>
             Decorar lo nuevo
           </Button>
@@ -378,6 +392,16 @@ export function ObrasPiso({ abierto, room, inventario, hucha = null, onCerrar, o
                 <small>Miniatura única: solo se gana con esta obra</small>
               </div>
               <DibujoPremio id={paso.premio} />
+            </div>
+          ) : null}
+          {regalo ? (
+            <div className="obp-fila obp-premio">
+              <span>Regalo</span>
+              <div>
+                <b>{nombreDe(regalo)}</b>
+                <small>No se vende: solo llega con {paso.tipo === 'reforma' ? 'esta reforma' : 'esta obra'}</small>
+              </div>
+              <DibujoPremio id={regalo} />
             </div>
           ) : null}
           <div className="obp-hucha">

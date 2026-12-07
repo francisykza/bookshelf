@@ -110,8 +110,9 @@ test('recorrido: el aviso en el escritorio, la pantalla «Almacén» y al almac�
   await nuevos.scrollIntoViewIfNeeded();
   await foto('4-almacen-nuevo');
   const todo = app.locator('section[aria-labelledby="pp-alm-todo"]');
-  // 1.149: con las veinte del ala nueva, 40; 1.176: y el aparador y la torre del Gabinete de las Miniaturas, 42
-  await expect(todo.locator('.pp-alm__fila')).toHaveCount(42);
+  // 1.149: con las veinte del ala nueva, 40; 1.176: y el aparador y la torre del Gabinete de las Miniaturas, 42;
+  // 1.206: el sofá rehecho, 43; 1.219: las ocho estanterías y mesitas de autor, 51
+  await expect(todo.locator('.pp-alm__fila')).toHaveCount(51);
   await expect(todo.locator('.pp-alm__fila', { hasText: 'Sillón de la capa' })).toContainText('No se rebaja nunca');
   await todo.locator('h5').first().scrollIntoViewIfNeeded();
   await foto('5-almacen-todo');

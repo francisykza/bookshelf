@@ -6,22 +6,39 @@ import '../pisoLab/essentialItems';
 import { acabadosDe, freeCopies, plainCopies } from './inventory';
 import { catalogItem } from './catalog';
 import { check, findFreeSpot, footprint, itemsOn, moveItem, rectOf } from './room';
-import { readingTable } from '../pisoLab/essentials';
+import { mainShelf, readingTable } from '../pisoLab/essentials';
 import { isRetirado } from './retirados';
 import { vetoVentana } from './ventanaLibre';
+import { ESTANTERIAS_LECTURA, MESITAS_LECTURA } from './variantesLectura.js';
 
 export const ESENCIALES_TAB = 'esenciales';
 export const ROLES = [
   { id: 'ordenador', nombre: 'Ordenador', base: 'escritorio', modelos: ['escritorio'], falta: 'Un escritorio con su ordenador: tu diario y las demás apps.' },
-  { id: 'estanteria', nombre: 'Estantería', base: 'estanteria', modelos: ['estanteria'], falta: 'Tus libros a la vista y toda la biblioteca.' },
+  // 1.219 · Las de autor también pueden ser tu estantería: los libros caben igual (variantesLectura.js)
+  { id: 'estanteria', nombre: 'Estantería', base: 'estanteria', modelos: ['estanteria', ...ESTANTERIAS_LECTURA], falta: 'Tus libros a la vista y toda la biblioteca.' },
   // 1.196 (Francisco, 3-12-2026: «cambiar el sillón desde el que tienes la vista principal por si te compras otro que te guste
   // más en el almacén»): cualquier butaca del almacén puede ser tu sillón. Los de antes van primero (con varios, manda el primero)
   { id: 'sillon', nombre: 'Sillón', base: 'sillon', modelos: ['sillon', 'sofa', 'mecedora', 'sillon-capa', 'orejero', 'nido-lectura', 'chester-terciopelo'], falta: 'Desde aquí lees y miras la habitación.' },
 ];
+/**
+ * 1.219 · Tu mesita, la del libro que lees. Se cambia en Esenciales como el sillón y la estantería, pero no es obligatoria ni se da
+ * de balde: se puede guardar en la balda como cualquier mueble, y no cuenta en lo que falta (`ROLES`).
+ */
+export const MESITA = { id: 'mesita', nombre: 'Mesita', base: 'mesa-baja', modelos: ['mesa-baja', 'mesa', ...MESITAS_LECTURA], falta: 'Donde te espera el libro que lees.' };
+/** Los que se cambian por otro modelo en la pestaña Esenciales. */
+export const CAMBIABLES = [...ROLES, MESITA];
+const PRINCIPAL = { estanteria: mainShelf, mesita: readingTable };
 // El tablón no es un esencial del piso, pero tampoco se compra: siempre hay una copia para colocarlo si se quiere
 export const BASICOS = ROLES.map((r) => r.base);
 export const rolDe = (id) => ROLES.find((r) => r.modelos.includes(id)) ?? null;
-export const itemsDeRol = (room, rol) => room.items.filter((i) => rol.modelos.includes(i.id)).sort((a, b) => rol.modelos.indexOf(a.id) - rol.modelos.indexOf(b.id) || a.uid - b.uid);
+/** De qué hace un mueble, contando la mesita. */
+export const cambiableDe = (id) => CAMBIABLES.find((r) => r.modelos.includes(id)) ?? null;
+/**
+ * Los muebles que pueden hacer de ese papel, el que lo hace primero. En el sillón y el ordenador manda el modelo; en la estantería y
+ * la mesita, el que lleva más tiempo (su uid), como en la escena (essentials.js).
+ */
+export const itemsDeRol = (room, rol) =>
+  room.items.filter((i) => rol.modelos.includes(i.id)).sort((a, b) => (PRINCIPAL[rol.id] ? 0 : rol.modelos.indexOf(a.id) - rol.modelos.indexOf(b.id)) || a.uid - b.uid);
 export const faltan = (room) => ROLES.filter((r) => !itemsDeRol(room, r).length);
 
 /** Dónde se sienta la cámara: el sillón y, si se ha sustituido, lo que haga de sillón. */
@@ -55,6 +72,14 @@ export function ordenadorDe(room) {
 
 const tocaCelda = (r, c) => r.x0 < c.x + 1 && c.x < r.x1 && r.y0 < c.y + 1 && c.y < r.y1;
 
+/** La celda del atril de una mesa de atril, con su giro. */
+function celdaDelAtril(mesa) {
+  const { w, d, atril } = catalogItem(mesa.id);
+  const [a, b] = atril.celda;
+  const [x, y] = [[a, b], [d - 1 - b, a], [w - 1 - a, d - 1 - b], [b, w - 1 - a]][mesa.rot ?? 0];
+  return { x: mesa.x + x, y: mesa.y + y };
+}
+
 /**
  * 1.89.3: la celda de la mesa que es del libro de lectura: la más cercana al asiento (si empatan, la primera). `invasores`: lo que
  * un piso antiguo tiene ya encima de ella; `libres`: las celdas de la mesa sin nada. Se deduce siempre: no se guarda.
@@ -68,7 +93,9 @@ export function zonaLibro(room) {
   const asiento = asientoDe(room);
   const s = asiento ? rectOf(asiento) : null;
   const dist = (c) => (s ? Math.hypot(c.x + 0.5 - (s.x0 + s.x1) / 2, c.y + 0.5 - (s.y0 + s.y1) / 2) : 0);
-  const celda = celdas.reduce((best, c) => (dist(c) < dist(best) - 1e-6 ? c : best));
+  // En la mesa de atril, el libro va en el atril, esté del lado que esté
+  const atril = catalogItem(mesa.id)?.atril ? celdaDelAtril(mesa) : null;
+  const celda = atril ?? celdas.reduce((best, c) => (dist(c) < dist(best) - 1e-6 ? c : best));
   const encima = itemsOn(room, mesa.uid).map(rectOf);
   const objetos = itemsOn(room, mesa.uid);
   return { mesa, celda, invasores: objetos.filter((t) => tocaCelda(rectOf(t), celda)), libres: celdas.filter((c) => !encima.some((t) => tocaCelda(t, c))) };
@@ -147,19 +174,48 @@ export function opcionesDe(inv, room, rol, item) {
   return out;
 }
 
+/** Hacia dónde mira el frente de un mueble según su giro. */
+const FRENTE = [[0, 1], [-1, 0], [0, -1], [1, 0]];
+/** 1.219 · La mesa de atril, de cara a tu asiento: del derecho o del revés, lo que más lo mire. */
+function deCaraAlAsiento(room, mesa) {
+  const asiento = asientoDe(room);
+  if (!asiento) return mesa;
+  const [m, s] = [rectOf(mesa), rectOf(asiento)];
+  const [fx, fy] = FRENTE[mesa.rot ?? 0];
+  const mira = fx * (s.x0 + s.x1 - m.x0 - m.x1) + fy * (s.y0 + s.y1 - m.y0 - m.y1);
+  return mira < 0 ? { ...mesa, rot: ((mesa.rot ?? 0) + 2) % 4 } : mesa;
+}
+
+/** 1.219 · Con dos estanterías (o dos mesitas) puestas, que la otra pase a ser la tuya: cada una se queda en su sitio. */
+export function hacerPrincipal(room, uid, otro) {
+  const [a, b] = [uid, otro].map((u) => room.items.find((i) => i.uid === u));
+  if (!a || !b || !cambiableDe(a.id) || cambiableDe(a.id) !== cambiableDe(b.id)) return { error: 'desconocido' };
+  const items = room.items.map((i) => (i === a ? { ...a, uid: b.uid } : i === b ? { ...b, uid: a.uid } : i));
+  return { room: { ...room, items }, item: items.find((i) => i.uid === uid) };
+}
+
 /** Cambia un esencial por otro modelo en su sitio; si no cabe, en lo más cerca libre. Conserva uid, giro y lo que tiene encima. */
 export function sustituir(room, uid, { id, tono = 0, acabado = null }) {
   const item = room.items.find((i) => i.uid === uid);
   const cat = catalogItem(id);
-  if (!item || !cat || !rolDe(id) || rolDe(id) !== rolDe(item.id)) return { error: 'desconocido' };
+  if (!item || !cat || !cambiableDe(id) || cambiableDe(id) !== cambiableDe(item.id)) return { error: 'desconocido' };
   const tops = itemsOn(room, uid);
-  const next = { uid, id, x: item.x, y: item.y, rot: item.rot, tono, ...(acabado ? { acabado } : null) };
-  const swap = (placed) => ({ room: { ...room, items: room.items.map((i) => (i.uid === uid ? placed : i)) }, item: placed });
+  const derecho = { uid, id, x: item.x, y: item.y, rot: item.rot, tono, ...(acabado ? { acabado } : null) };
+  const next = cat.atril ? deCaraAlAsiento(room, derecho) : derecho;
+  const swap = (placed) => {
+    const puesto = { ...room, items: room.items.map((i) => (i.uid === uid ? placed : i)) };
+    // El atril ocupa su celda: lo que hubiera ahí pasa al lado
+    const hueco = cat.atril && readingTable(puesto)?.uid === uid ? dejarSitioAlLibro(puesto) : null;
+    return hueco?.error ? { error: 'encima' } : { room: hueco?.room ?? puesto, item: placed };
+  };
   if (tops.length) {
     const r = rectOf(next);
     const siguen = cat.sup && tops.every((t) => t.x >= r.x0 && t.x + 1 <= r.x1 && t.y >= r.y0 && t.y + 1 <= r.y1);
     if (!siguen) return { error: 'encima' };
   }
+  // Con la misma planta y en el mismo sitio, cabe seguro: no estorba más que el de antes (tampoco a una ventana, 1.207)
+  const antes = catalogItem(item.id);
+  if (antes.w === cat.w && antes.d === cat.d) return swap(next);
   const res = check(room, next, { ignore: tops.map((t) => t.uid) });
   if (res.ok) return swap(next);
   if (tops.length || (res.reason !== 'choque' && res.reason !== 'fuera')) return { error: res.reason, con: res.con };

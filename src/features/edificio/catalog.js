@@ -12,6 +12,8 @@
 // Especiales (1.79): rareza 'especial', premios que no se compran, no salen en sobres y no se regalan ni se reciclan (la
 // «Placa de la suite», por llevar muebles cuatro semanas a la suite del Gran Hotel).
 
+import { FICHAS_LECTURA } from './variantesLectura.js';
+
 export const CATEGORIES = [
   { id: 'asientos', nombre: 'Para sentarse' },
   { id: 'mesas', nombre: 'Mesas y muebles' },
@@ -37,7 +39,7 @@ export const ZONAS = [
 ];
 export const ZONA_PAREDES = 'paredes';
 const ZONA_DE = {
-  lectura: ['sillon', 'sillon-capa', 'estanteria-comics', 'lampara-pie', 'estanteria', 'mecedora', 'puf', 'libros', 'cesto-mantas', 'tetera', 'taza', 'velas', 'orejero', 'nido-lectura', 'biblioteca-escalera', 'candelabro-pie'],
+  lectura: ['sillon', 'sillon-capa', 'estanteria-comics', 'lampara-pie', 'estanteria', 'mecedora', 'puf', 'libros', 'cesto-mantas', 'tetera', 'taza', 'velas', 'orejero', 'nido-lectura', 'biblioteca-escalera', 'candelabro-pie', ...FICHAS_LECTURA.map((v) => v.id)],
   dormitorio: ['cama', 'mesilla', 'comoda', 'baul', 'perchero', 'lampara-mesa', 'escalera-mantas', 'lampara-seta'],
   estudio: ['escritorio', 'silla', 'globo', 'telescopio', 'ordenador', 'globo-celeste'],
 };
@@ -361,6 +363,10 @@ export const CATALOG = [
   { id: 'candelabro-pie', coleccion: 'medianoche', premium: true, rareza: 'raro', nombre: 'Candelabro de pie', cat: 'luz', capa: 'suelo', w: 1, d: 1, luz: [0.5, 0.5, 2.2], tonos: [[196, 156, 76], PLATA, [70, 64, 70]] },
   { id: 'globo-celeste', coleccion: 'medianoche', premium: true, rareza: 'raro', nombre: 'Globo celeste', cat: 'detalles', capa: 'suelo', w: 1, d: 1, tonos: [[40, 48, 92], [96, 40, 70], [34, 72, 58]] },
   { id: 'vidriera-luna', coleccion: 'medianoche', premium: true, rareza: 'raro', nombre: 'Vidriera de la luna', cat: 'pared', capa: 'pared', w: 2, luz: [1, 0.3, 2.3], tonos: [[176, 166, 150], NOGAL, PIZARRA] },
+
+  // ── 1.219 · Otras mesitas y otras estanterías para tu rincón de lectura (variantesLectura.js): ocho en el almacén, a su precio, y
+  // cuatro que regalan las obras. `rol`: de qué hacen (esenciales.js) ──
+  ...FICHAS_LECTURA,
 
   // ── La lata de los garbanzos (1.82): premios humildes, con las mismas reglas que los de la caja ──
   { id: 'tarro-garbanzos', rareza: 'especial', casino: true, nombre: 'Tarro de garbanzos', cat: 'detalles', capa: 'encima', w: 1, d: 1, tonos: [[222, 186, 118]], guino: 'De la lata de los garbanzos del casino' },

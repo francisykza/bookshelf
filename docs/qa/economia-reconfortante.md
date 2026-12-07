@@ -118,7 +118,8 @@ género, ningún diseño reconocible):
 
 Propongo empezar por **dos** (1 y 2) y dejar las otras para la siguiente tanda.
 
-**C3. Variantes de la estantería y de la mesita del libro.** Igual que el sillón en la 1.196: cualquier modelo del rol vale, se
+**C3. Variantes de la estantería y de la mesita del libro.** (Aprobadas el 7-12-2026, con los dibujos a la vista: «Sí, constrúyelas»; y
+cuatro más que pidió, de anime y de fantasía: `kotatsu` y `mesa-raices`, 500; `estanteria-santuario` y `libreria-bosque`, 1.000.) Igual que el sillón en la 1.196: cualquier modelo del rol vale, se
 cambia desde Decorar y conserva su sitio y lo que tiene encima. La estantería guarda sus baldas por dentro (los libros caben igual);
 cambia el mueble que las rodea.
 

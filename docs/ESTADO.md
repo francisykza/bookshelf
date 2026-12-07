@@ -6,6 +6,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **Aprobada y a publicar (7-12-2026, «Sí, publícala»): 1.219.0, una economía que reconforte, bloque 3: las otras estanterías y mesitas** (SPEC §219;
+  Francisco: «Sí, constrúyelas» a los doce dibujos, precios e hitos). Ocho de pago en el almacén, sin rebajas; cuatro de regalo con las obras,
+  envueltas junto a la puerta; se cambian en Decorar → Esenciales o al sacarlas de su caja. Migración
+  `20270129120000_variantes_lectura.sql` **APLICADA** el 7-12-2026 (al anónimo, 42501 en la tabla y las dos funciones). Evidencias en `qa-report/v1219-lectura/`, **aprobadas**
+  (7-12-2026, «Sí, prepárala»). Sin verificar en móviles reales. Queda de la propuesta: las colecciones (C2).
 - **Publicada en producción: 1.218.0, una economía que reconforte, bloque 2: las paredes** (SPEC §218; Francisco, 7-12-2026:
   «Sí, las paredes», «Sí, sigue» al dibujo y «Sí, apruébalas» a las evidencias; main avanzó de bbb8f82 a 758cd5e y libotown.es
   sirve la 1.218.0): revestimiento × color, cinco de compra y dos
@@ -701,6 +706,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
+- **Varios paquetes, una caja más grande** (Francisco, 7-12-2026: «hacer que cuando tengas varios paquetes la caja que te espera
+  sea más grande y puedas abrirlos mas rapido»). **Solo anotado, sin diseñar.** Hoy las cajas esperan en fila junto a la puerta y se abren a
+  mano de una en una (`CajaMiniatura.jsx`, `caja3d.js`, la cola de `PisoLabPanel.jsx` con `pedidosPorAbrir`, regalos, piezas, premios y
+  paredes). Antes de construirlo, enseñarle cómo: el tamaño según cuántos hay y el gesto para sacarlos seguidos (sin repetir todos
+  los pasos con cada uno), sin perder lo que distingue a cada paquete (el regalo con su papel, lo único con su fiesta).
 - ~~**La 1.210.0 (el huertecito)**~~ **publicada el 5-12-2026** (`944e1bc`); lo que sigue es historia. Por orden: ~~que Francisco vea las evidencias y dé su visto bueno a las cifras~~
   **aprobadas el 5-12-2026** («Sí, me gusta»; albahaca, fresas y girasol maduran con 4 / 5 / 6 riegos; cada cosecha da 2 / 3 / 4 Libocoins con 1 / 2 / 3 estrellas, +1 si has leído hoy; tope 20 al día; están en
   `src/features/edificio/huerto.js` y en la migración, y `huerto.rls.test.js` comprueba que coinciden); ~~aplicar
@@ -1124,6 +1134,41 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 7-12-2026 · 1.219.0, las otras estanterías y mesitas (Claude; aprobada, migración aplicada)
+
+- Encargo: «Sí, constrúyelas» (7-12-2026), tras los doce dibujos de la entrada de abajo. Commit y publicación: «Sí, publícala»
+  (sin `.claude/` ni las sondas `_probe-*`, que no van en commits).
+- Hecho (SPEC §219): fichas, precios e hitos en `variantesLectura.js` y CATALOG; `isPieza` y `sinRebajas` (`economy.js`); las ocho en
+  `almacenLayout.js` (zona nueva `mundos` en `almacen3d.js`) y la vista que se abre para lo muy alto; `MESITA`, `CAMBIABLES`, `sustituir` y
+  `hacerPrincipal` en `esenciales.js` y la lista `fillCambio` de `piso.js`; `cargarRegalosObra` y `abrirRegaloObra` (`service.js`); la cola de
+  la puerta, el aviso de Libo y «Cambiar mi…» (`PisoLabPanel.jsx`, `CajaMiniatura.jsx`); el regalo en la hucha y en Obras (`regaloDePaso`).
+- Migración `20270129120000_variantes_lectura.sql`: filas del catálogo, `piso_premium`, `piso_de_habitacion_especial`, `piso_regalos_obra` y
+  sus dos funciones. **Aplicada** el 7-12-2026: pegada con el SHA-256 comprobado, Francisco pulsó «Run» («Success»).
+- Arreglos de paso: los avisos de Libo de varios paquetes se pisaban (pasaba desde la 1.218); lo que sale de una caja sale de frente;
+  `almacenAvisos` vuelve a pasar (al sofá le faltaba la fecha). `v1134` (recuento del catálogo) y `v1205` (el aviso de las paredes tapaba el
+  suelo), al día: por lo que se ve, ya no pasaban en la 1.218 (no se ha comprobado en una copia limpia). `v1201`, con el regalo de la segunda obra.
+- Pruebas: `variantesLectura.rls` (PGlite) y `cambiarLectura` nuevas; e2e nueva `v1219-lectura` (10) a 390 y 360; regresiones a 390:
+  `v1208`, `v1173`, `v1196`, `v189`, `v1205`, `v1206`, `v1218`, `v199`, `v1194`, `v1200`, `v1134`, `v1135`, `v1197`, `v1201` y `v1193`.
+  Siguen fallando como en 2aef6a3 `casino.rls` y `cafe-libreria.rls`. Solo emulación.
+
+### 7-12-2026 · Las variantes de la mesita y de la estantería, en dibujo (sin commit)
+
+- Pedido: «Vamos con las variantes de la mesita y la estanteria que hable con la otra cuenta» (y apuntar la caja grande: en «Pendiente»).
+- Modelos en `src/features/edificio/variantesLectura.js` (nuevo): velador-marmol, mesita-costura, baul-viaje y mesa-atril (2 × 1);
+  libreria-nogal, estanteria-arco, libreria-emplomada (2 × 1) y gran-libreria (**3 × 1**), con tres colores cada una. Las baldas son las
+  de siempre: los libros no cambian de sitio. Las cajas `adorno` son libros de relleno y se quitan cuando van los tuyos.
+- Las cuatro de otros mundos, en `variantesMundos.js` (anime: el kotatsu con su gato dormido y el santuario en flor; fantasía: la mesa de
+  raíces con su río de luz y la librería que crece en un árbol); lo común de todas, en `variantesComun.js`. Todas 2 × 1.
+- Se registran en `pisoLab/essentialItems.js` fuera de CATALOG. `essentials.js` ya las da por tu estantería y tu mesita; `esenciales.js`
+  sabe en qué celda va el libro en el atril; `interior3d.js` las dibuja (libros, hucha, sombra y el libro apoyado en el atril).
+- Probado a 390 en Chromium: la sonda `_probe-variantes` (no va en commits), `v1208-hucha`, `v1173-decorar3d` y `v1196-sillon`, en verde;
+  la build también. Al pasar las unitarias del edificio y del piso fallan tres que **ya fallaban en 2aef6a3** (comprobado en una
+  copia limpia): `almacenAvisos` (el sofá no tiene fecha de llegada), `casino.rls` (tope de la semana) y `cafe-libreria.rls` (el reparto).
+- **Falta, tras su sí**: pasarlas a CATALOG con precio (como lo premium: ni rebajas ni sobres) y la migración; los roles en Decorar (hoy dice
+  «Falta» la estantería con una variante puesta, y la mesita no tiene rol: ojo con `ROLES[2]` y `BASICOS`); que el atril se ponga mirando
+  al sillón; enseñarlas en el almacén; las de hito, envueltas junto a la puerta, también para quien ya lo pasó; `windowView.js` y
+  `ZONA_DE.lectura`; pruebas, versión 1.219.0, SPEC §219 y evidencias.
 
 ### 2026-12-07 · 1.218.0, una economía que reconforte, bloque 2: las paredes (Claude; aprobada y publicada)
 

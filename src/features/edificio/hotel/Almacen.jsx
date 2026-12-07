@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { usesLocked, validateAvatar } from '../actor';
 import { catalogItem } from '../catalog';
-import { PREMIUM, isDeHabitacionEspecial, isPremium, ticketsText } from '../economy';
+import { PREMIUM, isDeHabitacionEspecial, isPieza, isPremium, sinRebajas, ticketsText } from '../economy';
 import { esSuscriptor } from '../../../domain/suscripcion';
 import { ownedCopies } from '../inventory';
 import { renderThumb } from '../render';
@@ -1151,7 +1151,7 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
                     <small>No se vende</small>
                   </span>
                 ) : (
-                  <span className="alm-precio" aria-hidden="true" data-oferta={ofertas.get(fichaA.id)?.tipo} data-especial={isDeHabitacionEspecial(fichaA.id) || undefined} data-premium={isPremium(fichaA.id) || undefined}>
+                  <span className="alm-precio" aria-hidden="true" data-oferta={ofertas.get(fichaA.id)?.tipo} data-especial={sinRebajas(fichaA.id) || undefined} data-premium={isPremium(fichaA.id) || undefined}>
                     {ofertas.has(fichaA.id) && <s>{fichaA.precio}</s>}
                     <b>{precioHoy(fichaA)}</b>
                     <small>Libocoins</small>
@@ -1181,6 +1181,13 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
                         {ticketsText(fichaA.precio)}{' '}
                         <em className="alm-oferta" data-tipo="premium">
                           Colección premium · nunca se rebaja
+                        </em>
+                      </>
+                    ) : isPieza(fichaA.id) ? (
+                      <>
+                        {ticketsText(fichaA.precio)}{' '}
+                        <em className="alm-oferta" data-tipo="especial">
+                          Pieza de autor · nunca se rebaja
                         </em>
                       </>
                     ) : isDeHabitacionEspecial(fichaA.id) ? (
@@ -1229,6 +1236,13 @@ export function Almacen({ onStreet, onInventory = () => {}, soundOn = false, des
               </div>
             </fieldset>
             <p className="alm-nota">Los tonos se ven en el mueble; el tuyo lo eliges al colocarlo en Decorar. Arrastra el mueble para girarlo.</p>
+            {isPieza(fichaA.id) && (
+              <p className="alm-nota alm-nota--regalo">
+                {fichaCat.rol === 'estanteria'
+                  ? 'Puede ser tu estantería: en Decorar, en Esenciales, la cambias por la que tienes. Tus libros y la hucha siguen en su sitio.'
+                  : 'Puede ser tu mesita: en Decorar, en Esenciales, la cambias por la que tienes. Tu libro y lo que hay encima siguen en su sitio.'}
+              </p>
+            )}
             {fichaA.regalo && (
               <p className="alm-nota alm-nota--regalo">
                 La vitrina de cristal no se compra: te llega a casa con tu primera miniatura y enseña todas las que montes. El aparador y la torre del Gabinete sí se compran aquí.

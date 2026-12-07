@@ -31,6 +31,9 @@ function seed() {
   mock.db.pisos.push({ user_id: ANA.id, layout: { v: 1, pared: 'yeso', suelo: 'tablas', tam: 12, items: JSON.parse(JSON.stringify(ITEMS)), salas: { terraza: [{ uid: 20, id: 'limonero', x: 0, y: 2, rot: 0, tono: 0 }], galeria: [] } } });
   mock.db.piso_cuentas = { [ANA.id]: { inicio_elegido: true, tickets: 100, sin_raro: 0, obras: 3, reformas: 2 } };
   mock.db.piso_inventario = { [ANA.id]: { ...COPIAS } };
+  // Con la casa hecha esperarían los regalos de la hucha (1.218) y de las obras (1.219), con el aviso de Libo encima: tienen sus pruebas
+  mock.db.sinParedes = true;
+  mock.db.sinRegalosObra = true;
   const series = { libreria: 6, bar: 6, libo: 6 };
   mock.db.diarias = { [ANA.id]: { prendas: [], dias: {}, series, piezas: 18 } };
   return mock;

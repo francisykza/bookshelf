@@ -10,6 +10,7 @@ import { tintar } from '../edificio/acabados';
 import { misticoOf, misticoSprite } from '../edificio/misticos';
 import { MAPACHE, poseMapache } from '../edificio/mapache3d';
 import { ROOM as ROOM_BASE, heightOf, medidas, rectOf } from '../edificio/room';
+import { ESTANTERIAS_LECTURA, MESITAS_LECTURA } from '../edificio/variantesLectura';
 import { essentialItems, mainShelf, readingTable } from './essentials';
 import { asientoDe, sitioDelLibro } from '../edificio/esenciales';
 import { EFECTOS_APAGADOS, isRetirado, tieneVida } from '../edificio/retirados';
@@ -60,6 +61,9 @@ const ROW_MARGIN = { side: 12, top: 66, bottom: 84 };
 const FINGER = 14;
 const MAX_LAMPS = 4;
 const TABLES = new Set(['mesa-baja', 'mesilla', 'mesa']);
+/** Las variantes de la mesita y de la estantería (variantesLectura.js), con la piel común de los muebles. */
+const MESITAS = new Set(MESITAS_LECTURA);
+const ESTANTERIAS = new Set(['estanteria', ...ESTANTERIAS_LECTURA]);
 /** Las mesas de tablero y patas, dibujadas en píxel; la mesilla, que es un mueble cerrado, sigue con su veta. */
 const PIXEL_TABLES = new Set(['mesa-baja', 'mesa', 'escritorio']);
 /** Piezas con su propio dibujo, más abajo. */
@@ -253,6 +257,8 @@ function catalogGeometry(item, cat, ownBooks = false, entera = false) {
     // El armazón va aparte, con su madera; en la balda de la lámpara, tus libros en vez de los de adorno
     // 1.204: en las salas de la casa, la estantería va entera (su armazón no lleva la pieza aparte del cuarto)
     if (item.id === 'estanteria' && !entera) boxes = ownBooks ? [] : boxes.slice(SHELF_FRAME);
+    // Las variantes llevan su armazón en el propio modelo: con tus libros solo se quitan los de relleno
+    else if (ownBooks) boxes = boxes.filter((box) => !box.adorno);
     if (item.id === 'sillon' || item.id === 'sillon-capa') {
       shared.set(key, upholsteredArmchair(tono, (b) => turned(cat, item.rot, b), (x, y) => unturned(cat, item.rot, x, y)));
       return shared.get(key);
@@ -750,7 +756,9 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     const cat = catalogItem(item.id);
     // La ventana y las mesas tienen su propia pieza, más abajo
     if (!cat || OWN_PIECES.has(item.id) || PIXEL_TABLES.has(item.id) || isRetirado(item.id)) continue;
-    const geometry = catalogGeometry(item, cat, item.id === 'estanteria' && Boolean(shelfBooks));
+    // Tus libros van en la estantería que hace de tal; si hay otra, entera, con sus libros de relleno
+    const esLaMia = ESTANTERIAS.has(item.id) && item.uid === nearShelf?.uid;
+    const geometry = catalogGeometry(item, cat, esLaMia && Boolean(shelfBooks), ESTANTERIAS.has(item.id) && !esLaMia);
     usedShared.add(geometry);
     const skin = tintar(cat.tonos[item.tono], item.acabado);
     const kit = item.id === 'lampara-pie' ? lampKit(skin) : null;
@@ -764,7 +772,8 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     }
     if (cat.capa === 'pared') mesh.position.copy(origenPared(item, ROOM));
     else mesh.position.set(item.x, heightOf(room, item), item.y);
-    mesh.userData = { uid: item.uid, id: item.id, rot: item.rot ?? 0 };
+    // Tu estantería se toca igual sea cual sea el modelo
+    mesh.userData = { uid: item.uid, id: esLaMia ? 'estanteria' : item.id, rot: item.rot ?? 0 };
     furniture.add(mesh);
     meshes.push(mesh);
     if (cat.luz && lamps.length < MAX_LAMPS) {
@@ -848,7 +857,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   // La estantería lleva su luz dibujada, como el sillón y la lámpara: así la luz del suelo no la quema y sigue igual
   const shelf = mainShelf(room);
   const shelfPoint = (lx, ly, lz) => {
-    const cat = catalogItem('estanteria');
+    const cat = catalogItem(shelf.id);
     const [a, b] = turned(cat, shelf.rot, [lx, ly, 0, lx, ly, 0]);
     return new Vector3(shelf.x + a, lz, shelf.y + b);
   };
@@ -987,23 +996,25 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   let woodOff = null;
   let woodMat = null;
   if (shelf) {
-    const cat = catalogItem('estanteria');
+    const cat = catalogItem(shelf.id);
     const tono = cat.tonos[shelf.tono];
     const lights = lamps.map((l) => {
       const [x, y] = unturned(cat, shelf.rot, l.at.x - shelf.x, l.at.z - shelf.y);
       return { x, y, z: l.at.y };
     });
-    woodLit = own('textures', shelfTexture(tono, { lights, lit: true }));
-    woodOff = own('textures', shelfTexture(tono, { lights, lit: false }));
-    woodMat = tinted(new MeshBasicMaterial({ map: woodLit }));
-    const key = `estanteria-armazon|${shelf.rot}`;
-    if (!shared.has(key)) shared.set(key, woodShelf((b) => turned(cat, shelf.rot, b)));
-    usedShared.add(shared.get(key));
-    const frame = new Mesh(shared.get(key), woodMat);
-    frame.position.set(shelf.x, heightOf(room, shelf), shelf.y);
-    frame.userData = { uid: shelf.uid, id: 'estanteria', rot: shelf.rot ?? 0 };
-    furniture.add(frame);
-    meshes.push(frame);
+    if (shelf.id === 'estanteria') {
+      woodLit = own('textures', shelfTexture(tono, { lights, lit: true }));
+      woodOff = own('textures', shelfTexture(tono, { lights, lit: false }));
+      woodMat = tinted(new MeshBasicMaterial({ map: woodLit }));
+      const key = `estanteria-armazon|${shelf.rot}`;
+      if (!shared.has(key)) shared.set(key, woodShelf((b) => turned(cat, shelf.rot, b)));
+      usedShared.add(shared.get(key));
+      const frame = new Mesh(shared.get(key), woodMat);
+      frame.position.set(shelf.x, heightOf(room, shelf), shelf.y);
+      frame.userData = { uid: shelf.uid, id: 'estanteria', rot: shelf.rot ?? 0 };
+      furniture.add(frame);
+      meshes.push(frame);
+    }
     // Su sombra en el suelo, junto a la base: una lámina encima que no cambia el dibujo del suelo
     const [fx0, fy0, , fx1, fy1] = turned(cat, shelf.rot, [0, 0, 0, cat.w, cat.d, 0]);
     const MARGIN = 0.14;
@@ -1122,8 +1133,13 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       // La más cerca del centro del cuarto primero, que se ve mejor desde el sillón
       const lejos = ([cx, cy]) => Math.hypot(cx - ROOM.w / 2, cy - ROOM.d / 2);
       const orden = [...celdas].sort((a, b) => lejos(a) - lejos(b));
+      // En la hornacina de una variante, en medio si está libre (las celdas de los lados quedan tras el arco o la pilastra)
+      if (catalogItem(shelf.id).hornacina && !celdas.some(ocupada)) {
+        const c = shelfPoint(1, 0.5, 0);
+        orden.unshift([c.x, c.z]);
+      }
       const [cx, cy] = orden.find((c) => !ocupada(c)) ?? orden[0];
-      const tope = heightOf(room, shelf) + (catalogItem('estanteria').sup ?? 3.4);
+      const tope = heightOf(room, shelf) + (catalogItem(shelf.id).sup ?? 3.4);
       // Lo que salta al romperla rebota en la estantería y, si cae fuera, sigue hasta el suelo
       const suelo = (x, z) => (x > rc.x0 && x < rc.x1 && z > rc.y0 && z < rc.y1 ? tope : 0);
       hucha = crearHucha({ scene, sitio: { x: cx, y: tope, z: cy, rot: aLoLargo ? 0 : Math.PI / 2 }, suelo, geometryOf, mats: [skinMat, glow], color: linear, tinted, invalidate, reduced });
@@ -1381,7 +1397,22 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
 
   // Las mesas: tablero, canto y patas en píxel, con su luz dibujada, y su sombra sobre el suelo. La mesilla, solo la veta
   const tableKits = [];
+  const sombraDeMesa = (item, x0, y0, x1, y1, lift) => {
+    const MARGIN = 0.12;
+    const foot = new Mesh(own('geometries', new PlaneGeometry(x1 - x0 + MARGIN * 2, y1 - y0 + MARGIN * 2)), own('materials', new MeshBasicMaterial({ map: own('textures', footShadowTexture(x1 - x0, y1 - y0, MARGIN)), transparent: true, alphaTest: 0.1, depthWrite: false })));
+    foot.rotation.x = -Math.PI / 2;
+    // Por encima de una alfombra, si la hay: el suelo de debajo no cambia
+    foot.position.set(item.x + (x0 + x1) / 2, lift + 0.056, item.y + (y0 + y1) / 2);
+    furniture.add(foot);
+  };
   for (const item of room.items) {
+    // Las variantes ya se dibujan con los demás muebles: aquí, solo su sombra
+    if (MESITAS.has(item.id)) {
+      const cat = catalogItem(item.id);
+      const [x0, y0, , x1, y1] = turned(cat, item.rot, [0.1, 0.08, 0, cat.w - 0.1, cat.d - 0.08, 0]);
+      sombraDeMesa(item, x0, y0, x1, y1, heightOf(room, item));
+      continue;
+    }
     if (!PIXEL_TABLES.has(item.id) && !TABLES.has(item.id)) continue;
     const cat = catalogItem(item.id);
     const tono = tintar(cat.tonos[item.tono], item.acabado);
@@ -1415,12 +1446,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       mesh.userData = { uid: item.uid, id: item.id, rot: item.rot ?? 0, size };
       furniture.add(mesh);
       meshes.push(mesh);
-      const MARGIN = 0.12;
-      const foot = new Mesh(own('geometries', new PlaneGeometry(x1 - x0 + MARGIN * 2, y1 - y0 + MARGIN * 2)), own('materials', new MeshBasicMaterial({ map: own('textures', footShadowTexture(x1 - x0, y1 - y0, MARGIN)), transparent: true, alphaTest: 0.1, depthWrite: false })));
-      foot.rotation.x = -Math.PI / 2;
-      // Por encima de una alfombra, si la hay: el suelo de debajo no cambia
-      foot.position.set(item.x + (x0 + x1) / 2, lift + 0.056, item.y + (y0 + y1) / 2);
-      furniture.add(foot);
+      sombraDeMesa(item, x0, y0, x1, y1, lift);
       continue;
     }
     const tex = own('textures', grainTexture(tono, item.uid));
@@ -1478,6 +1504,12 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     group.position.set(bx, top, bz);
     // Se gira respecto a tus ojos, estén donde estén la mesa y el sillón
     group.rotation.y = Math.atan2(home.pos.x - bx, home.pos.z - bz) + BOOK_TURN;
+    // En el atril, apoyado en su tabla: mira hacia donde mira la mesa, inclinado
+    if (table && cat.atril) {
+      const [ax, ay] = turned(cat, spot.rot ?? 0, [cat.atril.x, cat.atril.y, 0, cat.atril.x, cat.atril.y, 0]);
+      group.position.set(spot.x + ax, cat.atril.z, spot.y + ay);
+      group.rotation.set(cat.atril.giro, [0, -Math.PI / 2, Math.PI, Math.PI / 2][spot.rot ?? 0], 0, 'YXZ');
+    }
     // Mientras llega la portada, o si no la hay, tela con su título
     const coverTex = own('textures', new CanvasTexture(clothCover(data)));
     coverTex.colorSpace = SRGBColorSpace;
@@ -2278,7 +2310,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       // El monitor y el tablón los decide lo primero que se ve, justo bajo el dedo: nunca lo que hay detrás ni el hueco de al lado
       if (dx === 0 && dy === 0 && (hits[0]?.object.userData.id === 'ordenador' || hits[0]?.object.userData.id === 'tablon')) return hits[0];
       // Una mesa tapa lo que hay detrás: tocarla no abre la puerta ni la estantería del fondo
-      const table = hits.findIndex(({ object: { userData: u } }) => PIXEL_TABLES.has(u.id));
+      const table = hits.findIndex(({ object: { userData: u } }) => PIXEL_TABLES.has(u.id) || MESITAS.has(u.id));
       if (dx === 0 && dy === 0 && table === 0) onTable = true;
       const found = (table < 0 ? hits : hits.slice(0, table)).find(({ object: { userData: u } }) => u.id === 'libro' || (!onTable && (u.id === 'puerta-piso' || u.id === 'estanteria' || (onVitrina && esVitrina(u.id)) || (onHucha && u.id === 'hucha') || (onCalendario && u.id === 'calendario'))));
       if (found) return found;
@@ -3236,6 +3268,14 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     mirarAlFrente() {
       if (pie || zoom) return;
       yaw = 0;
+      invalidate();
+    },
+    /** 1.219 · La vista, desde tu sitio, hacia un mueble (tu estantería o tu mesita nuevas): vale también para la escena que se monte después. */
+    mirarMueble(uid) {
+      const i = room.items.find((x) => x.uid === uid);
+      if (!i || zoom) return;
+      const r = rectOf(i);
+      yaw = giroHacia((r.x0 + r.x1) / 2 - home.pos.x, (r.y0 + r.y1) / 2 - home.pos.z);
       invalidate();
     },
     /** 1.184 · Si estás de pie (has ido andando a algún sitio): la pista «Arrastra para mirar alrededor» se va con eso. */

@@ -1,7 +1,7 @@
 // La caja del Almacén del Puerto (1.99, §99): los artículos del carrito, el descuento del día («Sella el albarán», opcional)
 // y el total antes de confirmar. Lo que se cobra lo calcula el servidor; aquí solo se enseña y se pide.
 import { useEffect, useRef, useState } from 'react';
-import { isDeHabitacionEspecial, ticketsText } from '../economy';
+import { isPieza, sinRebajas, ticketsText } from '../economy';
 import { DESCUENTOS, MARCAS, PASOS, TOLERANCIA, acierta, duracion, marcaDe, planoEn, posicion, pctDe } from './albaran';
 import { sonar } from './albaranSfx';
 import { Button } from '../../../components/ui';
@@ -270,7 +270,7 @@ function sellosDe(l, donde) {
   if (c.acabo) s.push(['acabo', 'la oferta acabó']);
   else if (c.sube) s.push(['acabo', 'ha subido']);
   if (c.otroDia) s.push(['antes', donde !== 'carrito' ? c.otroDia : c.otroDia === 'de otra visita' ? 'De otra visita' : `En el carrito ${c.otroDia}`]);
-  if (isDeHabitacionEspecial(l.id)) s.push(['especial', donde === 'carrito' ? 'Habitación especial · sin rebajas' : 'sin rebajas']);
+  if (sinRebajas(l.id)) s.push(['especial', donde === 'carrito' ? `${isPieza(l.id) ? 'Pieza de autor' : 'Habitación especial'} · sin rebajas` : 'sin rebajas']);
   return s;
 }
 
@@ -400,9 +400,9 @@ export function Caja({
   const subtotal = lineas.reduce((s, l) => s + l.precio * l.n, 0);
   const d = estado?.descuento ?? null;
   const pct = d?.estado === 'hecho' ? (d.pct ?? pctDe(d.marcas)) : 0;
-  // El albarán no toca los muebles de las habitaciones especiales (1.106): se rebaja solo el resto, como en el servidor. Si no hay
+  // El albarán no toca los muebles de las habitaciones especiales (1.106) ni las piezas de autor (1.219): se rebaja solo el resto, como en el servidor. Si no hay
   // nada que rebajar, no se gasta: queda para otra compra de hoy.
-  const rebajable = lineas.reduce((s, l) => s + (isDeHabitacionEspecial(l.id) ? 0 : l.precio * l.n), 0);
+  const rebajable = lineas.reduce((s, l) => s + (sinRebajas(l.id) ? 0 : l.precio * l.n), 0);
   const aplica = usar && d?.estado === 'hecho' && pct > 0 && rebajable > 0;
   const rebaja = aplica ? Math.floor((rebajable * pct) / 100) : 0;
   const total = subtotal - rebaja;

@@ -11,7 +11,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/ui';
 import { useAtras } from '../../hooks/useAtras';
 import { echarEnHucha, romperHucha } from '../edificio/service';
-import { ENGORDE, ESCALERA, MONTONES, acabadasDe, logroDe, nombreDePaso, pasoDeMeta, queTrae } from '../edificio/obras';
+import { ENGORDE, ESCALERA, MONTONES, acabadasDe, logroDe, nombreDePaso, pasoDeMeta, queTrae, regaloDePaso } from '../edificio/obras';
+import { catalogItem } from '../edificio/catalog';
 import { SALAS } from '../edificio/salas';
 import { medidas } from '../edificio/room';
 import { llenadoDe } from './huchaForma';
@@ -58,7 +59,7 @@ function Hitos({ actual, pct }) {
  * `inventario`: el tuyo (las miniaturas acabadas). `onHecha(r)`: rota la hucha, la obra o la reforma hecha (se avisa al volver al
  * sillón, porque tu cuarto se vuelve a montar con su tamaño nuevo). `onDecorar(sala)`: «Decorar lo nuevo».
  */
-export function HuchaEscena({ apiRef, listo, escena = 0, oculto = false, hucha, inventario, abrir = 0, onHucha, onHecha, onDecorar }) {
+export function HuchaEscena({ apiRef, listo, escena = 0, oculto = false, hucha, inventario, conRegalo = false, abrir = 0, onHucha, onHecha, onDecorar }) {
   const [abierta, setAbierta] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState(null);
@@ -134,6 +135,11 @@ export function HuchaEscena({ apiRef, listo, escena = 0, oculto = false, hucha, 
     window.addEventListener('keydown', tecla);
     return () => window.removeEventListener('keydown', tecla);
   }, [abierta]);
+
+  // 1.219 · La mesita o la estantería que trae ese paso (si el servidor ya las da)
+  const nombreRegalo = (p) => (conRegalo ? (catalogItem(regaloDePaso(p))?.nombre ?? null) : null);
+  const regalo = nombreRegalo(paso);
+  const regaloHecha = hecha ? nombreRegalo({ tipo: hecha.tipo, n: hecha.tipo === 'reforma' ? hecha.reformas : hecha.obras }) : null;
 
   const echar = async (n) => {
     const cuantos = Math.min(n, tickets, falta, TOPE);
@@ -282,6 +288,7 @@ export function HuchaEscena({ apiRef, listo, escena = 0, oculto = false, hucha, 
                   : `Tu cuarto ya es de ${M.w} × ${M.d}: caben ${M.maxItems} muebles. Lo que tenías está donde lo dejaste.`}
                 {hecha.premio ? ' Y tu premio, una miniatura única, te espera envuelto junto a la puerta.' : ''}
                 {sigue ? ` La hucha nueva ahorra para ${nombreDePaso(sigue).toLowerCase()}.` : ''}
+                {regaloHecha ? ` Y de regalo, ${regaloHecha}: te espera junto a la puerta.` : ''}
               </p>
               <div className="hcp-botones hcp-botones--dos">
                 <Button variant="secondary" onClick={() => cerrar(false)}>
@@ -295,7 +302,10 @@ export function HuchaEscena({ apiRef, listo, escena = 0, oculto = false, hucha, 
               <div className="hcp-meta">
                 <p className="hcp-para">
                   <b>{nombreDePaso(paso)}</b>
-                  <span>{mayuscula(queTrae(paso))}</span>
+                  <span>
+                    {mayuscula(queTrae(paso))}
+                    {regalo ? `. De regalo: ${regalo}` : ''}
+                  </span>
                 </p>
                 <div className="hcp-tubo" role="progressbar" aria-valuemin={0} aria-valuemax={paso.precio} aria-valuenow={dentro} aria-label={`${dentro} de ${paso.precio} Libocoins`}>
                   <b style={{ width: `${pct}%` }}>

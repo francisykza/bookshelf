@@ -22,7 +22,7 @@ import { acabadosDe, freeCopies, ownedCopies, plainCopies } from './inventory';
 import { houseSwatch, pixelIcon, pixelVars } from './pixelUi';
 import { COLORES_PELO, COMPLEMENTOS, CONJUNTO_ESTRELLAS, DEFAULT_AVATAR, JERSEYS, PANTALONES, PELOS, PIELES, actorBoxes, isPrenda, prendaKey, prendaNombre, prendaOrigen, approachCell, blockedCells, facingOf, findPath, isSeat, nearestFree, seatOf, validateAvatar } from './actor';
 import { ACTOR_ID, ART_H, ART_W, backdropImage, createRoomRenderer, renderActorThumb, renderThumb } from './render';
-import { dejarSitioAlLibro, sitioValido, zonaLibro, ESENCIALES_TAB, GUARDIA, ROLES, conBasicos, faltan, itemsDeRol, opcionesDe, ordenadorDe, sustituir } from './esenciales';
+import { dejarSitioAlLibro, sitioValido, zonaLibro, CAMBIABLES, ESENCIALES_TAB, GUARDIA, MESITA, ROLES, conBasicos, faltan, hacerPrincipal, itemsDeRol, opcionesDe, ordenadorDe, sustituir } from './esenciales';
 import { EFECTOS_APAGADOS, esperanSitio, isRetirado, tieneVida } from './retirados';
 import { addItem, medidas, check, heightOf, itemsOn, moveItem, reasonText, recolorItem, rectOf, removeItem, rotateItem, setFloor, setRevest, setWall, wallLength } from './room';
 import { muestraPared } from '../pisoLab/revestimientos';
@@ -361,8 +361,25 @@ export function mountPiso(container, { room: initial, editable = false, evening 
    * 1.196 · Elige tu sillón (Francisco, 3-12-2026, «cambiar el sillón desde el que tienes la vista principal por si te compras
    * otro que te guste más en el almacen»): la lista de tus butacas con su nombre; la que eliges ocupa el sitio del sillón y la
    * cámara se sienta en ella. El de ahora vuelve a tu balda.
+   * 1.219 · Y tu estantería y tu mesita, igual: otro modelo en el mismo sitio, con tus libros y lo que hay encima. Si ya tienes otra
+   * puesta en el cuarto, puede pasar a ser la tuya sin moverse. Y sus colores, ahí mismo.
    */
-  function fillSillon(rol, item) {
+  const CAMBIO = {
+    sillon: {
+      titulo: 'Elige tu sillón', boton: 'Cambiar sillón', aqui: 'Sentarme aquí', en: 'Sentarme en', ahora: 'desde aquí miras', soloAhora: 'Desde aquí miras ahora', hecho: 'Ahora te sientas en',
+      nota: 'Te sientas en el que elijas, en el mismo sitio. El de ahora vuelve a tu balda.', sin: 'Aún no tienes otra butaca. Las hay en el almacén, en Lectura.',
+    },
+    estanteria: {
+      titulo: 'Elige tu estantería', boton: 'Cambiar', aqui: 'Ponerla', en: 'Poner', ahora: 'con tus libros', soloAhora: 'La de tus libros', hecho: 'Ahora tu estantería es',
+      nota: 'Va al mismo sitio, con tus libros y tu hucha. La de ahora vuelve a tu balda.', sin: 'Aún no tienes otra estantería. Las hay en el almacén, y otras las traen las obras de tu piso.', colores: true,
+    },
+    mesita: {
+      titulo: 'Elige tu mesita', boton: 'Cambiar', aqui: 'Ponerla', en: 'Poner', ahora: 'con tu libro', soloAhora: 'La de tu libro', hecho: 'Ahora tu mesita es',
+      nota: 'Va al mismo sitio, con tu libro y lo que hay encima. La de ahora vuelve a tu balda.', sin: 'Aún no tienes otra mesita. Las hay en el almacén, y otras las traen las obras de tu piso.', colores: true,
+    },
+  };
+  function fillCambio(rol, item) {
+    const dice = CAMBIO[rol.id];
     const vuelve = el('button', { type: 'button', class: 'ep-sil__vuelve', 'aria-label': 'Volver a Esenciales', text: '←' });
     vuelve.addEventListener('click', () => {
       essOpen = null;
@@ -373,36 +390,61 @@ export function mountPiso(container, { room: initial, editable = false, evening 
         el('img', { src: essThumb(id, tono, acabado), alt: '', width: 52, height: 52, draggable: 'false' }),
         el('div', { class: 'ep-sil__txt' }, el('b', { text: catalogItem(id).nombre }), el('span', { text: nota })),
         accion ?? el('span', { class: 'ep-sil__ahora', text: 'Ahora' }));
-    const filas = [fila(item.id, item.tono, item.acabado ?? null, item.acabado ? `${acabadoOf(item.acabado).nombre} · desde aquí miras` : 'Desde aquí miras ahora', null)];
+    const cambia = (res, texto) => {
+      if (res.error) return fail(res.error, res.con);
+      sfx.play('place');
+      essOpen = null;
+      selected = item.uid;
+      if (!decorating) setDecorating(true);
+      return commit(res.room, texto);
+    };
+    const filas = [fila(item.id, item.tono, item.acabado ?? null, item.acabado ? `${acabadoOf(item.acabado).nombre} · ${dice.ahora}` : dice.soloAhora, null)];
+    // Los colores de la de ahora: se prueban sin salir de la lista
+    if (dice.colores && !item.acabado && catalogItem(item.id).tonos.length > 1) {
+      filas.push(el('div', { class: 'ep-sil__colores', role: 'group', 'aria-label': `Colores de ${catalogItem(item.id).nombre}` }, ...catalogItem(item.id).tonos.map((_, tono) => {
+        const b = el('button', { type: 'button', class: 'ep-sil__color', 'aria-pressed': String(tono === item.tono), 'aria-label': `${catalogItem(item.id).nombre}, ${TONE_NAMES[tono]}`, 'data-tono': String(tono) }, el('img', { src: essThumb(item.id, tono, null), alt: '', width: 44, height: 44, draggable: 'false' }));
+        b.addEventListener('click', () => {
+          if (tono === item.tono) return;
+          const res = sustituir(room, item.uid, { id: item.id, tono });
+          if (res.error) return void fail(res.error, res.con);
+          sfx.play('place');
+          commit(res.room, `${catalogItem(item.id).nombre}: ${TONE_NAMES[tono]}.`);
+        });
+        return b;
+      })));
+    }
+    // Otra que ya está puesta en el cuarto pasa a ser la tuya, cada una en su sitio
+    for (const o of dice.colores ? itemsDeRol(room, rol).slice(1) : []) {
+      const nombre = catalogItem(o.id).nombre;
+      const b = el('button', { type: 'button', class: 'ep-sil__btn', text: 'Que sea esta', 'aria-label': `Que sea esta: ${nombre}, que ya está en tu cuarto` });
+      b.addEventListener('click', () => cambia(hacerPrincipal(room, item.uid, o.uid), `${dice.hecho}: ${nombre}.`));
+      filas.push(fila(o.id, o.tono, o.acabado ?? null, 'En tu cuarto', b));
+    }
     for (const o of opcionesDe(inv, room, rol, item)) {
       const nombre = catalogItem(o.id).nombre;
-      const b = el('button', { type: 'button', class: 'ep-sil__btn', text: 'Sentarme aquí', 'aria-label': `Sentarme en ${nombre}${o.acabado ? ` (${acabadoOf(o.acabado).nombre})` : ''}` });
-      b.addEventListener('click', () => {
-        const res = sustituir(room, item.uid, o);
-        if (res.error) return fail(res.error, res.con);
-        sfx.play('place');
-        essOpen = null;
-        selected = item.uid;
-        if (!decorating) setDecorating(true);
-        commit(res.room, `Ahora te sientas en: ${nombre}.`);
-      });
+      const b = el('button', { type: 'button', class: 'ep-sil__btn', text: dice.aqui, 'aria-label': `${dice.en} ${nombre}${o.acabado ? ` (${acabadoOf(o.acabado).nombre})` : ''}` });
+      b.addEventListener('click', () => cambia(sustituir(room, item.uid, o), `${dice.hecho}: ${nombre}.`));
       filas.push(fila(o.id, o.tono, o.acabado, o.acabado ? `${acabadoOf(o.acabado).nombre} · en tu balda` : 'En tu balda', b));
     }
-    const nota = filas.length > 1 ? 'Te sientas en el que elijas, en el mismo sitio. El de ahora vuelve a tu balda.' : 'Aún no tienes otra butaca. Las hay en el almacén, en Lectura.';
-    essBox.replaceChildren(el('div', { class: 'ep-sil' }, el('div', { class: 'ep-sil__cab' }, vuelve, el('b', { text: 'Elige tu sillón' })), ...filas, el('p', { class: 'ep-sil__nota', text: nota })));
+    const nota = filas.some((f) => f.querySelector('.ep-sil__btn')) ? dice.nota : dice.sin;
+    essBox.replaceChildren(el('div', { class: 'ep-sil' }, el('div', { class: 'ep-sil__cab' }, vuelve, el('b', { text: dice.titulo })), ...filas, el('p', { class: 'ep-sil__nota', text: nota })));
     essBox.scrollTop = 0;
     catTitle.textContent = essTitle();
   }
 
-  /** Ordenador, estantería y sillón: si faltan, se colocan; si están, se eligen para mover o girar, y se sustituyen. */
+  /** Ordenador, estantería, sillón y mesita: si faltan, se colocan; si están, se eligen para mover o girar, y se cambian. */
   function fillEss() {
-    const rolSillon = ROLES.find((r) => r.id === 'sillon');
-    const sillonAhora = itemsDeRol(room, rolSillon)[0] ?? null;
-    if (essOpen === 'sillon' && sillonAhora) return fillSillon(rolSillon, sillonAhora);
+    const abierto = CAMBIABLES.find((r) => r.id === essOpen && CAMBIO[r.id]);
+    const ahora = abierto ? (itemsDeRol(room, abierto)[0] ?? null) : null;
+    if (ahora) return fillCambio(abierto, ahora);
+    // La mesita solo sale si tienes alguna (puesta o en la balda): no es obligatoria
+    const deBalda = MESITA.modelos.find((id) => !isRetirado(id) && freeCopies(inv, room, id) > 0) ?? null;
+    const papeles = [...ROLES, ...(itemsDeRol(room, MESITA).length || deBalda ? [MESITA] : [])];
     essBox.replaceChildren(
-      ...ROLES.map((rol) => {
+      ...papeles.map((rol) => {
         const item = itemsDeRol(room, rol)[0] ?? null;
-        const thumb = essThumb(item?.id ?? rol.base, item?.tono ?? 0, item?.acabado ?? null);
+        const base = rol === MESITA ? (deBalda ?? rol.base) : rol.base;
+        const thumb = essThumb(item?.id ?? base, item?.tono ?? 0, item?.acabado ?? null);
         // Un escritorio lleno no tiene sitio para el ordenador: se dice, en vez de dar por hecho que está
         const sinPc = rol.id === 'ordenador' && item && !ordenadorDe(room);
         const btn = (text, onClick, extra = {}) => {
@@ -417,14 +459,14 @@ export function mountPiso(container, { room: initial, editable = false, evening 
                 select(item.uid);
               }),
               // 1.205 · Francisco no lo encontraba («poder elegir el punto de vista en la habitación»): que diga lo que cambia
-              btn(rol.id === 'sillon' ? 'Cambiar sillón' : 'Sustituir', () => {
+              btn(CAMBIO[rol.id]?.boton ?? 'Sustituir', () => {
                 essOpen = essOpen === rol.id ? null : rol.id;
                 fillEss();
               }, { 'aria-expanded': String(essOpen === rol.id) }),
             ]
           : [btn('Colocar', () => {
               if (!decorating) setDecorating(true);
-              add(rol.base);
+              add(base);
             })];
         const card = el('div', { class: 'ep-ess__card', 'data-rol': rol.id, 'data-estado': item ? 'colocado' : 'falta' },
           el('img', { src: thumb, alt: '', width: 44, height: 44, draggable: 'false' }),

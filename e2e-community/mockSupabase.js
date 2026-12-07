@@ -5,7 +5,8 @@
 // límite, objeto único, upsert con conflicto y la vista de estadísticas.
 import { randomUUID } from 'node:crypto';
 import { CATALOG, PAREDES, REVESTIMIENTOS } from '../src/features/edificio/catalog.js';
-import { PREMIUM, SOBRES, isDeHabitacionEspecial, isPremium } from '../src/features/edificio/economy.js';
+import { PREMIUM, SOBRES, isDeHabitacionEspecial, isPremium, sinRebajas } from '../src/features/edificio/economy.js';
+import { HITOS_LECTURA, PIEZAS_LECTURA } from '../src/features/edificio/variantesLectura.js';
 import { starterRoom } from '../src/features/edificio/demo.js';
 import { PRENDAS, ROPA_TIENDA } from '../src/features/edificio/actor.js';
 import { missionsOf, otroEncargo, plumasDe as plumasDeMision } from '../src/features/edificio/dailyMissions.js';
@@ -1293,6 +1294,23 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       mias[cual] = 'compra';
       return json({ ...estado(), comprada: cual, precio });
     }
+    // 1.219 · Los regalos de las obras (20270129120000_variantes_lectura.sql): `db.regalosObra[userId]` = { id: 'envuelto' | 'abierto' }.
+    // Con `db.sinRegalosObra`, un servidor de antes
+    if (['rpc/piso_mis_regalos_obra', 'rpc/piso_abrir_regalo_obra'].includes(table)) {
+      if (db.sinRegalosObra) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
+      const c = db.piso_cuentas?.[userId] ?? {};
+      const mios = ((db.regalosObra ??= {})[userId] ??= {});
+      for (const h of HITOS_LECTURA) if ((h.obras ? (c.obras ?? 0) >= h.obras : (c.reformas ?? 0) >= h.reformas)) mios[h.id] ??= 'envuelto';
+      const lista = (v) => HITOS_LECTURA.map((h) => h.id).filter((id) => mios[id] === v);
+      const estado = () => ({ envueltos: lista('envuelto'), abiertos: lista('abierto') });
+      if (table === 'rpc/piso_mis_regalos_obra') return json(estado());
+      const cual = req.postDataJSON()?.cual;
+      if (mios[cual] !== 'envuelto') return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message: 'No hay ningún regalo así en tu puerta.' }) });
+      mios[cual] = 'abierto';
+      const inv = ((db.piso_inventario ??= {})[userId] ??= {});
+      inv[cual] = (inv[cual] ?? 0) + 1;
+      return json({ ...estado(), abierto: cual, inventario: inventarioDe(userId) });
+    }
     let romper = null;
     if (['rpc/piso_hucha', 'rpc/piso_hucha_echar', 'rpc/piso_hucha_romper'].includes(table)) {
       if (db.sinHucha) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
@@ -1516,6 +1534,8 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       // 1.149: lo premium, a su precio propio (el de suscriptor nunca: piso_es_suscriptor() dice que no)
       const precio = (id) => {
         if (isPremium(id)) return PREMIUM[id].precio;
+        // 1.219: las estanterías y mesitas de autor, al suyo; las de las obras (`especial`) no se venden
+        if (Object.hasOwn(PIEZAS_LECTURA, id)) return PIEZAS_LECTURA[id];
         const p = ({ comun: 20, 'poco-comun': 40 })[rareza(id)] ?? null;
         return p != null && isDeHabitacionEspecial(id) ? p * 2 : p;
       };
@@ -1577,7 +1597,7 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
           if (typeof mueble !== 'string' || typeof quiere !== 'boolean') return fail('almacen:deseo');
           if (!quiere) al.deseados[userId] = lista.filter((x) => x !== mueble);
           else if (!lista.includes(mueble)) {
-            if (!cat(mueble) || precio(mueble) == null || isRetirado(mueble) || isDeHabitacionEspecial(mueble)) return fail('almacen:deseo');
+            if (!cat(mueble) || precio(mueble) == null || isRetirado(mueble) || sinRebajas(mueble)) return fail('almacen:deseo');
             if (lista.length >= 40) return fail('almacen:deseos');
             al.deseados[userId] = [...lista, mueble];
           }
@@ -1620,7 +1640,7 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
             ids.add(l.id);
             if (isRetirado(l.id)) return fail('almacen:retirado');
             if (!cat(l.id) || precio(l.id) == null) return fail('almacen:no_se_vende');
-            const especial = isDeHabitacionEspecial(l.id);
+            const especial = sinRebajas(l.id);
             const pctO = especial ? 0 : ((al.ofertas ?? []).find((o) => o.id === l.id)?.pct ?? 0);
             const unidad = precio(l.id) - Math.floor((precio(l.id) * pctO) / 100);
             subtotal += unidad * l.n;

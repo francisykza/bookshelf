@@ -5,6 +5,7 @@
 import { isRetirado } from './retirados';
 import { CATALOG, isEspecial, isMistico } from './catalog';
 import { tallerDe } from './talleres';
+import { PIEZAS_LECTURA } from './variantesLectura.js';
 import { esSuscriptor } from '../../domain/suscripcion';
 import { libocoinsText } from '../../domain/libocoins';
 
@@ -40,7 +41,8 @@ const sinSaga = CATALOG.filter((c) => !c.set && !isMistico(c) && !isEspecial(c))
 // Las colecciones del almacén (1.101, `coleccion`) se venden en la tienda y en el almacén, pero no entran en los sobres:
 // sus sorteos, probabilidades y pity no cambian (Francisco: no tocar las recompensas de otros sistemas)
 // 1.172: los expositores de las miniaturas (`expositor`), tampoco
-const deSobre = sinSaga.filter((c) => !c.coleccion && !c.expositor);
+// 1.219: las mesitas y las estanterías de autor (`rol`), tampoco
+const deSobre = sinSaga.filter((c) => !c.coleccion && !c.expositor && !c.rol);
 const deCategorias = (...cats) => deSobre.filter((c) => cats.includes(c.cat)).map((c) => c.id);
 
 /** La temporada de sobres a la venta (cada temporada trae sus sobres; los de antes pueden volver o no). */
@@ -119,9 +121,11 @@ export const PREMIUM = {
   'vidriera-luna': { precio: 400, socio: 160 },
 };
 export const isPremium = (id) => Object.hasOwn(PREMIUM, id);
+/** 1.219 · Las mesitas y las estanterías con precio propio (variantesLectura.js): nunca se rebajan ni salen en sobres. */
+export const isPieza = (id) => Object.hasOwn(PIEZAS_LECTURA, id);
 
 /** Lo que se vende en la tienda: todo lo que no es de sagas y tiene precio (lo raro solo sale en sobres; lo premium, sí). */
-export const TIENDA = sinSaga.filter((c) => (rarezaInfo(rarezaOf(c)).precio != null || isPremium(c.id)) && !isRetirado(c.id));
+export const TIENDA = sinSaga.filter((c) => (rarezaInfo(rarezaOf(c)).precio != null || isPremium(c.id) || isPieza(c.id)) && !isRetirado(c.id));
 /**
  * Las habitaciones especiales del almacén (decisión de Francisco del 10-11-2026): sus muebles cuestan el doble de su rareza
  * (común 40, poco común 80), en el almacén y en la tienda, y nunca se rebajan (ni ofertas ni albarán). Son talleres de
@@ -131,7 +135,10 @@ export const TIENDA = sinSaga.filter((c) => (rarezaInfo(rarezaOf(c)).precio != n
 export const HABITACIONES_ESPECIALES = ['heroes', 'lumbre', 'invernadero', 'octubre', 'medianoche'];
 export const PRECIO_ESPECIAL = 2;
 export const isDeHabitacionEspecial = (id) => HABITACIONES_ESPECIALES.includes(tallerDe(id)?.id);
+/** Lo que nunca se rebaja (ni ofertas ni albarán): como `piso_de_habitacion_especial` en el servidor, que desde la 1.219 cuenta las dos cosas. */
+export const sinRebajas = (id) => isDeHabitacionEspecial(id) || isPieza(id);
 export const precioDe = (id) => {
+  if (isPieza(id)) return PIEZAS_LECTURA[id];
   // Lo premium: su precio propio, el de suscriptor si lo es (`esSuscriptor`, src/domain/suscripcion.js: hoy, siempre no)
   if (isPremium(id)) return esSuscriptor() ? PREMIUM[id].socio : PREMIUM[id].precio;
   const cat = CATALOG.find((c) => c.id === id);

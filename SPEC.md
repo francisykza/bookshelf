@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.218.0 · 2026-12-07 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.219.0 · 2026-12-07 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11344,3 +11344,37 @@ en un cuarto (`qa-report/v1218-paredes-dibujo/`) y las aprobó («Sí, sigue»).
   apartan **solo mientras el bocadillo de un anuncio está abierto** (`onAnunciando` de `Libo`); antes, en cuanto Libo anunciaba un
   paquete, se quedaban ocultos hasta volver a entrar. Si el anuncio llega con la hucha, el calendario o el huerto de cerca (que
   esconden a Libo), **espera a que Libo vuelva a verse**; y la etiqueta de la caja junto a la puerta tampoco asoma de cerca.
+
+## 219. Una economía que reconforte: las otras estanterías y mesitas (1.219.0)
+
+Francisco, 7-12-2026: «Vamos con las variantes de la mesita y la estanteria»; al ver las ocho primeras, «Me encantan pero querría que
+añadieses dos variantes más para estanteria y mesita que fuesen insipirada una en anime y otra en fantasia»; con las doce dibujadas en
+su cuarto y la lista de precios e hitos, «Sí, constrúyelas».
+
+- **Las doce**, con tres colores cada una (`variantesLectura.js`, `variantesMundos.js`, `variantesComun.js`; `rol` en su ficha):
+  - Mesitas: **Velador de mármol** (300), **Mesita de costura** (450), **Kotatsu con su edredón** (anime, 500) y **Mesa de raíces y runas**
+    (fantasía, 500); de las obras, **Baúl de viaje** (la primera obra) y **Mesa de atril** (la galería; el libro que lees, apoyado en el atril).
+  - Estanterías: **Librería de nogal** (600), **Estantería de arco** (900), **Estantería del santuario en flor** (anime, 1.000) y **Librería
+    del bosque encantado** (fantasía, 1.000); de las obras, **Librería de cristal emplomado** (la segunda obra, además de su miniatura) y
+    **La gran librería** (la tercera; 3 × 1, con escalera).
+  - Por dentro, las baldas son las de siempre: caben los mismos libros y la hucha va encima, como antes.
+- **Cambiarlas, en Decorar → Esenciales**: «Cambiar», como el sillón (1.196): la de ahora, sus colores en una fila, las que tienes en la
+  balda («Ponerla») y las que ya están en el cuarto («Que sea esta»: pasa a ser la tuya sin moverse). Va al mismo sitio, con tus libros o
+  tu libro y lo que hay encima; la de antes vuelve a la balda. La mesita tiene su tarjeta, pero **no es obligatoria** (`MESITA`, fuera de
+  `ROLES`). La mesa de atril se pone de cara a tu asiento y deja libre la celda del libro (lo que hubiera ahí pasa a otra superficie). Con
+  dos puestas, la tuya es la que lleva más tiempo (`mainShelf`, `readingTable`, `itemsDeRol`, `sustituir`, `hacerPrincipal`).
+- **Las ocho de pago, en el almacén**: en el pasillo 1 las dos estanterías clásicas y enfrente sus mesitas; en la cara este del muro, a los
+  lados del muestrario, la pareja de anime y la de fantasía. Sección «Estanterías y mesitas de autor» del directorio. **Nunca se rebajan** (ni
+  ofertas, ni albarán, ni deseados) y no salen en sobres (`PIEZAS_LECTURA`, `isPieza`, `sinRebajas`). En la ficha, lo muy alto se ve **entero**
+  (la vista se abre lo que haga falta: `abre` en `almacen3d.js`).
+- **Las cuatro de las obras, de regalo**: al hacer la obra (o la galería) llegan **envueltas junto a la puerta**, con el anuncio de Libo; a
+  quien ya la tenía hecha, al entrar en su piso. Se abren a mano como las demás cajas y entran en el inventario al abrirlas. En Obras, la
+  fila «Regalo» con su dibujo; en la hucha, «De regalo: …» y, al romperla, que espera junto a la puerta (`regaloDePaso`, `obras.js`).
+- **«Cambiar mi estantería» / «Cambiar mi mesita»** al sacar una de su caja (regalo o pedido del almacén): se pone al momento en el sitio de
+  la tuya y la vista se queda mirándola. Si no cabe ahí, se coloca en Decorar. Lo que sale de una caja sale siempre **de frente**.
+- **Los avisos de Libo, de uno en uno** (arreglo de paso): con varios paquetes esperando, el que llegaba después pisaba el aviso del primero
+  antes de que se leyera. El premio de una obra (la miniatura única) va delante de los demás paquetes.
+- **Migración** `20270129120000_variantes_lectura.sql` (la aplica Francisco): las doce en `piso_catalogo`; su precio en `piso_premium`;
+  `piso_de_habitacion_especial` también da por «sin rebaja» las ocho; tabla `piso_regalos_obra` (RLS, sin permisos directos) y las
+  funciones `piso_mis_regalos_obra` y `piso_abrir_regalo_obra` (solo `authenticated`). Sin ella no hay regalos ni se nombran, y el
+  almacén no deja pagar las de pago: se aplica antes de publicar.

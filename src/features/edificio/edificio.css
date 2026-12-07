@@ -2806,6 +2806,36 @@
   color: var(--ink-secondary);
 }
 
+/* 1.219 · Los colores de tu estantería o tu mesita, en la misma lista */
+.ep-sil__colores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ep-sil__color {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 2px;
+  border: 2px solid var(--pp-wood-dark, #3b2618);
+  background: var(--pp-paper, #fbf3df);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ep-sil__color[aria-pressed='true'] {
+  border-color: var(--accent-forest);
+  box-shadow: inset 0 0 0 2px var(--accent-forest);
+}
+
+.ep-sil__color img {
+  width: 44px;
+  height: 44px;
+  image-rendering: pixelated;
+}
+
 .ep-sil__btn {
   min-height: 44px;
   padding: 0 10px;
@@ -2821,7 +2851,7 @@
   padding: 4px 8px;
   border: 2px solid var(--accent-forest);
   color: var(--accent-forest);
-  font: 11px var(--font-ui-display);
+  font: 12px var(--font-ui-display);
   letter-spacing: 1px;
 }
 

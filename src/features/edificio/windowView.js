@@ -5,6 +5,7 @@
 // las dos ventanas en el orden en que están en la habitación, de izquierda a derecha.
 import { rgb } from '../minigames/libreria-puerto/raster';
 import { PAREDES, catalogItem } from './catalog';
+import { ESTANTERIAS_LECTURA, MESITAS_LECTURA } from './variantesLectura.js';
 
 const LIT = [255, 226, 160];
 const WOOD = [110, 72, 48];
@@ -17,6 +18,9 @@ const SEA = [92, 126, 160];
 const FLOOR = { tablas: [150, 104, 66], damero: [196, 170, 140], barro: [170, 98, 70] };
 
 // Las piezas de suelo que mejor se reconocen, por orden de preferencia
+// 1.219 · Tu otra estantería y tu otra mesita se ven como la de siempre, de su color
+const COMO = { ...Object.fromEntries(ESTANTERIAS_LECTURA.map((id) => [id, 'estanteria'])), ...Object.fromEntries(MESITAS_LECTURA.map((id) => [id, 'mesa-baja'])) };
+const clase = (id) => COMO[id] ?? id;
 const FLOOR_PRIORITY = ['estanteria', 'lampara-pie', 'planta-grande', 'sofa', 'sillon', 'estufa', 'cama', 'mesa', 'mesa-baja', 'mesilla', 'banco', 'silla'];
 const WALL_PRIORITY = ['cuadro', 'reloj', 'ventana'];
 
@@ -26,7 +30,7 @@ const shade = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
 /** Las piezas de un piso que se verán por sus ventanas: hasta cuatro de suelo y dos de pared, de izquierda a derecha. */
 export function pickFeatures(room) {
   const items = [...(room?.items ?? [])].sort((a, b) => (a.x ?? a.a ?? 0) - (b.x ?? b.a ?? 0));
-  const first = (id) => items.find((i) => i.id === id);
+  const first = (id) => items.find((i) => clase(i.id) === id);
   const floor = FLOOR_PRIORITY.filter((id) => first(id))
     .slice(0, 4)
     .map((id) => first(id));
@@ -96,7 +100,7 @@ export function windowPictures(room, w, h) {
       const tone = cat.tonos[it.tono] ?? cat.tonos[0];
       const x = s === 0 ? 1 : w - 6;
       const fy = floorY - 1;
-      switch (it.id) {
+      switch (clase(it.id)) {
         case 'estanteria': {
           const top = Math.round(h * 0.14);
           rect(x, top, x + 4, fy, warm(shade(tone, 0.7)));

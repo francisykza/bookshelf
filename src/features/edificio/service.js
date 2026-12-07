@@ -541,6 +541,30 @@ export async function abrirPared(cual) {
   return paredesDe(data);
 }
 
+// ── 1.219 · Los regalos de las obras (20270129120000_variantes_lectura.sql): una mesita o una estantería que no se vende, envuelta
+// junto a la puerta al hacer la obra (o la galería) que la trae ──
+const regalosObraDe = (data) => {
+  const lista = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+  return { envueltos: lista(data?.envueltos), abiertos: lista(data?.abiertos) };
+};
+
+/** Los que te esperan y los que ya has abierto: { envueltos, abiertos }; sin la migración, null. */
+export async function cargarRegalosObra() {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_mis_regalos_obra');
+  if (error && (error.code === 'PGRST202' || error.code === '42883')) return null;
+  fail(error);
+  return regalosObraDe(data);
+}
+
+/** Abre uno: desde ese momento está en tu inventario. Lo mismo que `cargarRegalosObra`, con `inventario`. */
+export async function abrirRegaloObra(cual) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('piso_abrir_regalo_obra', { cual });
+  fail(error);
+  return { ...regalosObraDe(data), inventario: inventario(data.inventario) };
+}
+
 // 1.209 · El calendario de visitas (calendario.js; 20270121120000_calendario_visitas.sql). Sin la migración, null.
 const sinCalendario = (error) => error && (error.code === 'PGRST202' || error.code === '42883');
 

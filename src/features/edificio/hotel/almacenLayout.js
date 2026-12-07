@@ -330,6 +330,8 @@ export const SECCIONES = [
   { id: 'invernadero', nombre: 'Cristal y Helecho · el invernadero', donde: 'Pasillo 4, el ala nueva' },
   { id: 'octubre', nombre: 'Buhardilla de Octubre · el otoño', donde: 'Pasillo 4, el ala nueva' },
   { id: 'medianoche', nombre: 'Medianoche · colección premium', donde: 'Pasillo 4, el ala nueva' },
+  // 1.219 · Las que pueden ser tu estantería o tu mesita
+  { id: 'autor', nombre: 'Estanterías y mesitas de autor', donde: 'Pasillos 1 a 3' },
   // 1.176 · Los expositores de las miniaturas, en su sala
   { id: 'gabinete', nombre: 'Gabinete de las Miniaturas', donde: 'Pasillo 4, la placita' },
 ];
@@ -347,14 +349,21 @@ const BASE = [
   E('sillon', 0, 6.35, 7.2, OESTE, 'isla', { seccion: 'lectura' }),
   E('lampara-pie', 0, 6.85, 9.6, OESTE, 'isla', { seccion: 'lectura' }),
   E('estanteria', 0, 6.85, 11.6, OESTE, 'isla', { seccion: 'lectura' }),
-  E('sillon', 1, 6.35, 14.3, OESTE, 'isla', { seccion: 'lectura', muestra: true }),
-  E('sillon', 2, 6.35, 16.8, OESTE, 'isla', { seccion: 'lectura', muestra: true }),
+  // 1.219 · Donde había otros dos tonos del sillón, dos de las estanterías de autor; enfrente (pasillo 2), sus mesitas
+  E('libreria-nogal', 0, 6.85, 14.4, OESTE, 'isla', { seccion: 'autor' }),
+  E('estanteria-arco', 0, 6.85, 17.2, OESTE, 'isla', { seccion: 'autor' }),
   // Pasillo 2 (cara este de la isla): salón y estudio
   E('mesa', 0, 8.85, 7.2, ESTE, 'isla', { seccion: 'salon' }),
   E('mesa-baja', 0, 8.35, 9.9, ESTE, 'isla', { seccion: 'salon' }),
   E('escritorio', 0, 8.35, 12.3, ESTE, 'isla', { seccion: 'salon' }),
-  E('mesa-baja', 1, 8.35, 14.9, ESTE, 'isla', { seccion: 'salon', muestra: true }),
-  E('escritorio', 2, 8.35, 17.4, ESTE, 'isla', { seccion: 'salon', muestra: true }),
+  E('velador-marmol', 0, 8.35, 14.9, ESTE, 'isla', { seccion: 'autor' }),
+  E('mesita-costura', 0, 8.35, 17.4, ESTE, 'isla', { seccion: 'autor' }),
+  // 1.219 · La cara este del muro (pasillo 3), a los lados del muestrario: las dos parejas de otros mundos, la de anime y la de
+  // fantasía, cada estantería con su mesita al lado
+  E('estanteria-santuario', 0, MURO.x1 + 0.7, 7.5, ESTE, 'mundos', { seccion: 'autor' }),
+  E('kotatsu', 0, MURO.x1 + 0.7, 10.0, ESTE, 'mundos', { seccion: 'autor' }),
+  E('mesa-raices', 0, MURO.x1 + 0.7, 15.3, ESTE, 'mundos', { seccion: 'autor' }),
+  E('libreria-bosque', 0, MURO.x1 + 0.7, 17.8, ESTE, 'mundos', { seccion: 'autor' }),
   // El muro de exposición, cara oeste (se ve desde el pasillo 2): lo de pared
   E('cuadro', 0, MURO.x0, 7.4, OESTE, 'muro', { seccion: 'paredes', pared: true }),
   E('mapa', 0, MURO.x0, 9.8, OESTE, 'muro', { seccion: 'paredes', pared: true }),
@@ -477,6 +486,28 @@ const TONOS = {
   '150,98,60': 'Madera',
   '190,142,96': 'Madera clara',
   '110,70,46': 'Nogal',
+  // 1.219 · Las estanterías y mesitas de autor
+  '118,54,40': 'Caoba',
+  '166,118,74': 'Roble',
+  '232,228,220': 'Mármol blanco',
+  '170,190,176': 'Mármol verde',
+  '86,82,90': 'Mármol negro',
+  '196,204,184': 'Verde agua',
+  '222,208,182': 'Hueso',
+  '142,160,132': 'Salvia clara',
+  '128,82,54': 'Castaño',
+  '172,62,60': 'Rojo cereza',
+  '64,92,134': 'Añil',
+  '98,124,92': 'Té verde',
+  '190,58,42': 'Bermellón',
+  '58,68,104': 'Azul noche',
+  '86,112,92': 'Jade',
+  '158,112,70': 'Roble viejo',
+  '104,76,66': 'Corteza',
+  '186,176,160': 'Abedul',
+  '92,138,74': 'Verano',
+  '206,116,52': 'Otoño',
+  '118,108,178': 'Luz de luna',
 };
 export const nombreTono = (c) => TONOS[c.join(',')] ?? 'Tono';
 

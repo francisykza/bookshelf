@@ -5,11 +5,12 @@
 import { check, createRoom, medidas, findFreeSpot, footprint, itemsOn, rectOf } from '../edificio/room';
 import { catalogItem } from '../edificio/catalog';
 import { todosLosMuebles } from '../edificio/salas';
+import { ESTANTERIAS_LECTURA, MESITAS_LECTURA } from '../edificio/variantesLectura';
 
 /** `depth`: las celdas libres que necesita delante, según hacia dónde mire. `exempt`: lo que sí puede estar ahí. */
 export const SPECS = {
-  estanteria: { nombre: 'Estantería', ids: ['estanteria'], depth: 2 },
-  mesa: { nombre: 'Mesa de lectura', ids: ['mesa-baja', 'mesa'], depth: 1, exempt: ['sillon'] },
+  estanteria: { nombre: 'Estantería', ids: ['estanteria', ...ESTANTERIAS_LECTURA], depth: 2 },
+  mesa: { nombre: 'Mesa de lectura', ids: ['mesa-baja', 'mesa', ...MESITAS_LECTURA], depth: 1, exempt: ['sillon'] },
   escritorio: { nombre: 'Escritorio', ids: ['escritorio'], depth: 1 },
   ordenador: { nombre: 'Ordenador', ids: ['ordenador'], depth: 0 },
   puerta: { nombre: 'Puerta de salida', ids: ['puerta-piso'], depth: 2 },

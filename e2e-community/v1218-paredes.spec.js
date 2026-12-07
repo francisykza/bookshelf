@@ -45,6 +45,8 @@ function enSuPiso({ tickets = 60, paredes = {}, cuenta = {} } = {}) {
     [ANA.id]: { inicio_elegido: true, tickets, sin_raro: 0, ...cuenta },
   };
   mock.db.paredes = { [ANA.id]: { ...paredes } };
+  // Los muebles que traen las obras (1.219) tienen su prueba: aquí, solo las paredes
+  mock.db.sinRegalosObra = true;
   return mock;
 }
 

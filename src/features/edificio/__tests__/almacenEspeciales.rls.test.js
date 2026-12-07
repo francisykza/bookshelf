@@ -2,7 +2,7 @@
 // migraciones: cuestan el doble en el almacén y en la tienda, no salen nunca en las ofertas y el albarán no les toca.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { as, createDatabase, createUsers, rejects } from '../../social/__tests__/supabaseHarness';
-import { HABITACIONES_ESPECIALES, PREMIUM, isDeHabitacionEspecial, isPremium, precioDe } from '../economy';
+import { HABITACIONES_ESPECIALES, PREMIUM, isPieza, isPremium, precioDe, sinRebajas } from '../economy';
 import { esSuscriptor } from '../../../domain/suscripcion';
 import { TALLERES } from '../talleres';
 import { mapaOfertas } from '../hotel/ofertas';
@@ -30,7 +30,7 @@ describe('los muebles de las habitaciones especiales', () => {
     expect(ESPECIALES).toHaveLength(26);
     const { rows } = await db.query('select id, rareza, piso_de_habitacion_especial(id) as esp, piso_precio_mueble(id) as precio from piso_catalogo where saga is null');
     for (const r of rows) {
-      expect(r.esp, r.id).toBe(isDeHabitacionEspecial(r.id));
+      expect(r.esp, r.id).toBe(sinRebajas(r.id));
       expect(r.precio, r.id).toBe(precioDe(r.id));
     }
     expect(precioDe('estanteria-comics')).toBe(40);
@@ -44,7 +44,8 @@ describe('los muebles de las habitaciones especiales', () => {
 
   it('la colección premium tiene sus precios en un solo sitio, igual en el servidor, y nadie es suscriptor todavía', async () => {
     const servidor = (await db.query('select piso_premium() as p')).rows[0].p;
-    expect(Object.fromEntries(servidor.map((x) => [x.id, { precio: x.precio, socio: x.socio }]))).toEqual(PREMIUM);
+    // 1.219: en la misma lista van las piezas de autor (variantesLectura.rls.test.js)
+    expect(Object.fromEntries(servidor.filter((x) => !isPieza(x.id)).map((x) => [x.id, { precio: x.precio, socio: x.socio }]))).toEqual(PREMIUM);
     expect(await call(A, 'select piso_es_suscriptor()')).toBe(false);
     expect(esSuscriptor()).toBe(false);
     for (const id of Object.keys(PREMIUM)) {

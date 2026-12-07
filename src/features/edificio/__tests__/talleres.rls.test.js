@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { as, createDatabase, createUsers, rejects, LONJA_CERRADA } from '../../social/__tests__/supabaseHarness';
 import { CATALOG } from '../catalog';
-import { rarezaOf } from '../economy';
+import { isPieza, rarezaOf } from '../economy';
 import { createRoom } from '../room';
 import { PREMIO_TALLER, TALLERES, placaDe } from '../talleres';
 
@@ -49,7 +49,8 @@ describe('los talleres', () => {
     const todos = TALLERES.flatMap((t) => t.muebles).sort();
     expect(new Set(todos).size).toBe(todos.length);
     const validos = await db.query("select id from piso_catalogo where saga is null and rareza in ('comun', 'poco-comun', 'raro') and id <> all (piso_lonja_mascotas()) order by id");
-    expect(todos).toEqual(validos.rows.map((r) => r.id).sort());
+    // 1.219: las mesitas y estanterías de autor no son de ningún taller (las placas de hoy no piden más que antes)
+    expect(todos).toEqual(validos.rows.map((r) => r.id).filter((id) => !isPieza(id)).sort());
     for (const t of TALLERES) expect(rarezaOf(CATALOG.find((c) => c.id === placaDe(t.id)))).toBe('especial');
   });
 

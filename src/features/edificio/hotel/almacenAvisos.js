@@ -1,7 +1,8 @@
 // 1.134 · El almacén en el ordenador del piso (encargo de Francisco del 15-11-2026, «Sí, las recomendadas»; plan en
 // docs/qa/almacen-ordenador.md). Lo que el ordenador cuenta del almacén: las ofertas de hoy (las decide el servidor), los muebles
 // nuevos y la «!» roja de lo nuevo que aún no has visto. Reglas puras; lo visto se recuerda en el dispositivo, como en el café.
-import { isDeHabitacionEspecial } from '../economy';
+import { sinRebajas } from '../economy';
+import { PIEZAS_LECTURA } from '../variantesLectura.js';
 import { ARTICULOS } from './almacenLayout';
 import { mapaOfertas, precioOferta } from './ofertas';
 
@@ -31,6 +32,11 @@ export const LLEGADAS = {
   // 1.200 · La cama, rehecha: vuelve de la reforma al dormitorio de las habitaciones (la fecha es la de la entrega; si se
   // publica otro día, se cambia por la de la publicación)
   cama: '2026-12-04',
+  // 1.206 · El sofá, rehecho (faltaba su fecha desde que volvió)
+  sofa: '2026-12-04',
+  // 1.219 · Las mesitas y las estanterías de autor (la fecha es la de la entrega; si se publica otro día, se cambia por la de la
+  // publicación)
+  ...Object.fromEntries(Object.keys(PIEZAS_LECTURA).map((id) => [id, '2026-12-07'])),
 };
 
 /** Cuántos días se ve un mueble como nuevo desde que llega. */
@@ -67,8 +73,8 @@ export function hastaOferta(tipo, estado) {
 // ── 1.135 · Los muebles que sigues ──
 /** Cuántos muebles se pueden seguir a la vez (lo comprueba el servidor). */
 export const TOPE_DESEADOS = 40;
-/** ¿Se puede seguir su precio? Lo que vende el almacén, salvo los de las habitaciones especiales (nunca se rebajan). */
-export const sePuedeSeguir = (id) => ARTICULOS.some((a) => a.id === id) && !isDeHabitacionEspecial(id);
+/** ¿Se puede seguir su precio? Lo que vende el almacén, salvo lo que nunca se rebaja (las habitaciones especiales y las piezas de autor). */
+export const sePuedeSeguir = (id) => ARTICULOS.some((a) => a.id === id) && !sinRebajas(id);
 /** El lunes de la semana de un día ('AAAA-MM-DD'): las ofertas de la semana van de lunes a domingo. */
 export const lunesDe = (d) => {
   const t = diaUTC(d);
@@ -82,7 +88,7 @@ const ofertaVigente = (clave, hoy) => clave.endsWith(`@${hoy}`) || clave.endsWit
 /** Un mueble del almacén con su precio de hoy: { id, nombre, precio, hoy, oferta: { pct, tipo } | null, especial }. */
 function conPrecio(a, ofertas) {
   const o = ofertas.get(a.id) ?? null;
-  return { id: a.id, nombre: a.nombre, precio: a.precio, hoy: o ? precioOferta(a.precio, o.pct) : a.precio, oferta: o ? { pct: o.pct, tipo: o.tipo } : null, especial: isDeHabitacionEspecial(a.id) };
+  return { id: a.id, nombre: a.nombre, precio: a.precio, hoy: o ? precioOferta(a.precio, o.pct) : a.precio, oferta: o ? { pct: o.pct, tipo: o.tipo } : null, especial: sinRebajas(a.id) };
 }
 
 /** Lo visto, venga como venga: la lista de nuevos de la 1.134 o { nuevos, ofertas, monitor }. */
