@@ -121,7 +121,7 @@ test('la pieza llega en su caja, se abre a mano y se monta donde tienes la minia
   // 1 · Libo avisa del paquete, con su albarán; la casa aún se ve como estaba
   await expect(bocadillo(page)).toContainText('¡Ha llegado un paquete del taller de Olmo!', { timeout: 15000 });
   await expect(bocadillo(page).locator('.libo-albaran')).toContainText('Pieza 3 de 6 · El estuco, el pórtico y la puerta');
-  expect(mock.db.diarias[ANA.id]).toMatchObject({ plumas: 0, piezas: 9 });
+  expect(mock.db.diarias[ANA.id]).toMatchObject({ plumas: 10, piezas: 9 });
   await expect.poll(() => probe(page, 'casa-victoriana-miniatura-dos')).toBeTruthy();
   expect(await probe(page, 'casa-victoriana-miniatura-tres')).toBeNull();
   await page.waitForTimeout(700);

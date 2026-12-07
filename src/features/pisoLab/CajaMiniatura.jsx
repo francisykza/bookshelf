@@ -16,6 +16,7 @@ import { PLUMAS_PIEZA } from '../edificio/dailyMissions';
 import { COLA, PIEZAS_MINIATURA, colaDe, idMiniatura } from '../edificio/miniatura';
 import { pasoDe } from '../edificio/paquetesMiniatura';
 import { renderThumb } from '../edificio/render';
+import { claseDeBulto } from './bultos';
 import { sonarCaja } from './cajaSfx';
 import { CajaEnvuelta } from './CajaEnvuelta';
 import { muestraPared } from './revestimientos';
@@ -36,6 +37,8 @@ const PASO = {
   sacar: 'Saca el paquete: tira hacia arriba',
   sacando: 'Con cuidado…',
   pieza: '',
+  // 1.220 · La caja grande, con varios paquetes
+  dentro: 'Toca el que quieras abrir',
 };
 
 /**
@@ -101,8 +104,8 @@ const urlDe = (lienzo) => {
  * La caja abierta a mano en la escena 3D: lo que va encima. `onColocar(uid)`, `onCerrar`; `destinoDe(caja, uid)`: dónde se va a
  * colocar (con `opciones` si hay que elegir expositor; `uid`, el elegido, o null para el de siempre).
  */
-function AbrirCaja({ apiRef, caja, quedan, destinoDe, primeraDeTodas, todas = false, onColocar, onCerrar }) {
-  const [etapa, setEtapa] = useState('cerrada');
+function AbrirCaja({ apiRef, caja, quedan, destinoDe, primeraDeTodas, todas = false, deVarios = false, onColocar, onCerrar }) {
+  const [etapa, setEtapa] = useState(deVarios ? 'sacando' : 'cerrada');
   // 1.192 · El expositor elegido en la hoja (null: el que propone, el primero)
   const [uid, setUid] = useState(null);
   const destino = destinoDe(caja, uid);
@@ -122,7 +125,8 @@ function AbrirCaja({ apiRef, caja, quedan, destinoDe, primeraDeTodas, todas = fa
   useEffect(() => {
     const api = apiRef.current;
     let vivo = true;
-    api?.caja?.abrir({ id: caja.id, antes, destino, tema: 'carton' }, { onEtapa: (e) => vivo && setEtapa(e), onSonido: (nombre, dato) => sonarCaja(nombre, dato) });
+    if (deVarios) api?.caja?.sacarBulto(caja.id, { id: caja.id, antes, destino }, { onEtapa: (e) => vivo && setEtapa(e) });
+    else api?.caja?.abrir({ id: caja.id, antes, destino, tema: 'carton' }, { onEtapa: (e) => vivo && setEtapa(e), onSonido: (nombre, dato) => sonarCaja(nombre, dato) });
     const poner = () => {
       const el = avisoRef.current;
       if (!el) return;
@@ -269,8 +273,8 @@ function AbrirCaja({ apiRef, caja, quedan, destinoDe, primeraDeTodas, todas = fa
  * `onAbierta(caja)`: ya ha salido lo de dentro (el regalo se da por abierto en el servidor); `onTerminar(decorar, mueble)`.
  * 1.219 · `cambiaPor(id)`: si puede ser tu estantería o tu mesita y cabe en su sitio, cuál ('estanteria' | 'mesita'): se cambia ahí mismo.
  */
-function AbrirPaquete({ apiRef, caja, quedan, cambiaPor = null, onAbierta, onTerminar, onCerrar }) {
-  const [etapa, setEtapa] = useState('cerrada');
+function AbrirPaquete({ apiRef, caja, quedan, cambiaPor = null, deVarios = false, onAbierta, onTerminar, onCerrar }) {
+  const [etapa, setEtapa] = useState(deVarios ? 'sacando' : 'cerrada');
   const [k, setK] = useState(0);
   const avisoRef = useRef(null);
   const capaRef = useRef(null);
@@ -296,7 +300,8 @@ function AbrirPaquete({ apiRef, caja, quedan, cambiaPor = null, onAbierta, onTer
   useEffect(() => {
     const api = apiRef.current;
     let vivo = true;
-    api?.caja?.abrir({ id: muebles[0], antes: null, destino: null, tema: temaDe(caja), lado: LADO_MUEBLE }, { onEtapa: (e) => vivo && setEtapa(e), onSonido: (nombre, dato) => sonarCaja(nombre, dato) });
+    if (deVarios) api?.caja?.sacarBulto(caja.id, { id: muebles[0], lado: LADO_MUEBLE }, { onEtapa: (e) => vivo && setEtapa(e) });
+    else api?.caja?.abrir({ id: muebles[0], antes: null, destino: null, tema: temaDe(caja), lado: LADO_MUEBLE }, { onEtapa: (e) => vivo && setEtapa(e), onSonido: (nombre, dato) => sonarCaja(nombre, dato) });
     const poner = () => {
       const el = avisoRef.current;
       if (!el) return;
@@ -353,6 +358,8 @@ function AbrirPaquete({ apiRef, caja, quedan, cambiaPor = null, onAbierta, onTer
   // Con un acabado (un regalo de un vecino), a Decorar: allí se elige esa copia
   const papel = pared || caja.acabado ? null : (cambiaPor?.(id) ?? null);
   const ultimo = k >= muebles.length - 1;
+  // 1.220 · En la caja grande, con más paquetes dentro, guardarlo es pasar al siguiente
+  const sigue = deVarios && quedan > 1;
   const manos = etapa === 'cinta' || etapa === 'solapas' || etapa === 'viruta' || etapa === 'sacar';
   const titulo = pared ? 'Un regalo de tu hucha' : obra ? 'El regalo de tu obra' : regalo ? `Un regalo de ${caja.alias}` : premio ? (deVisitas ? 'Tu premio de las visitas' : 'Tu premio de las obras') : 'Tu pedido del Almacén del Puerto';
   return (
@@ -409,7 +416,7 @@ function AbrirPaquete({ apiRef, caja, quedan, cambiaPor = null, onAbierta, onTer
                 Ponerla ahora
               </Button>
               <Button variant="secondary" onClick={() => onTerminar(false)}>
-                Guardarla
+                {sigue ? 'Siguiente' : 'Guardarla'}
               </Button>
             </div>
           ) : (
@@ -425,11 +432,11 @@ function AbrirPaquete({ apiRef, caja, quedan, cambiaPor = null, onAbierta, onTer
             )}
             {regalo ? (
               <Button variant="secondary" onClick={() => onTerminar(false)}>
-                Gracias
+                {sigue ? 'Siguiente' : 'Gracias'}
               </Button>
             ) : ultimo ? (
               <Button variant="secondary" onClick={() => onTerminar(false)}>
-                A la balda
+                {sigue ? 'Siguiente' : 'A la balda'}
               </Button>
             ) : (
               <Button variant="secondary" onClick={siguiente}>
@@ -439,6 +446,150 @@ function AbrirPaquete({ apiRef, caja, quedan, cambiaPor = null, onAbierta, onTer
           </div>
           )}
         </div>
+      )}
+    </section>
+  );
+}
+
+/** 1.220 · Qué es cada paquete, para la hoja de «Guardarlo todo». */
+const contenido = (c) => {
+  if (c.tipo === 'pared') return { nombre: nombrePared(c.pared), donde: 'En tus paredes, en Decorar' };
+  if (c.tipo === 'pedido') return { nombre: c.muebles.map(nombreMueble).join(', '), donde: 'En tu balda de Decorar' };
+  if (!esMiniaturaCaja(c)) return { nombre: nombreMueble(c.mueble), donde: c.alias ? `Regalo de ${c.alias}, en tu balda` : 'En tu balda de Decorar' };
+  const cola = colaDe(c.id) ?? COLA[0];
+  return { nombre: `${pasoDe(c.id)} (pieza ${c.fase})`, donde: `De ${cola.nombre}` };
+};
+
+/**
+ * 1.220 · La caja grande (docs/qa/caja-grande.md; Francisco, 7-12-2026, «Sí, constrúyela»): con dos paquetes o más, una sola caja que
+ * se abre una vez (la cinta y las solapas) y dentro asoman todos, cada uno con su envoltorio. Se toca el que se quiera y sale con su
+ * hoja de siempre (`children`, mientras hay uno fuera); «Guardarlo todo» los saca seguidos y dice qué era cada uno. `ya`: se había
+ * abierto antes y no se vuelve a cortar.
+ */
+function AbrirVarios({ apiRef, lista, tema, ya, onAbierta, onElegir, onTodo, onListo, onCerrar, children: hijos }) {
+  const children = (Array.isArray(hijos) ? hijos.find(Boolean) : hijos) || null;
+  const [etapa, setEtapa] = useState('cerrada');
+  const [hecho, setHecho] = useState(null);
+  const [guardando, setGuardando] = useState(false);
+  const avisoRef = useRef(null);
+  const capaRef = useRef(null);
+  const elegirRef = useRef(onElegir);
+  useEffect(() => {
+    elegirRef.current = onElegir;
+  });
+  useEffect(() => {
+    const api = apiRef.current;
+    let vivo = true;
+    const onEtapa = (e) => {
+      if (!vivo) return;
+      setEtapa(e);
+      if (e === 'dentro') onAbierta();
+    };
+    api?.caja?.abrirVarios(lista.map((c) => ({ id: c.id, clase: claseDeBulto(c) })), { tema, ya, onEtapa, onSonido: (nombre, dato) => sonarCaja(nombre, dato), onElegir: (id) => vivo && elegirRef.current(id) });
+    api?.onFrame(() => {
+      const el = avisoRef.current;
+      if (!el) return;
+      const p = apiRef.current?.caja?.aviso();
+      const r = apiRef.current?.canvas?.getBoundingClientRect?.();
+      el.hidden = !p || !r;
+      if (p && r) el.style.transform = `translate(${Math.round(r.left + p.x)}px, ${Math.round(r.top + p.y - 10)}px)`;
+    }, 'caja-varios');
+    return () => {
+      vivo = false;
+      api?.onFrame(null, 'caja-varios');
+    };
+    // Una vez por caja
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const salir = () => {
+    if (hecho) onListo();
+    else if (!guardando) onCerrar();
+  };
+  useAtras(!children, salir);
+  useEffect(() => {
+    if (children) return undefined;
+    const tecla = (e) => e.key === 'Escape' && salir();
+    window.addEventListener('keydown', tecla);
+    return () => window.removeEventListener('keydown', tecla);
+  });
+  if (children) return children;
+  const gesto = (tipo) => (e) => {
+    if (tipo === 'down') capaRef.current?.setPointerCapture?.(e.pointerId);
+    const r = apiRef.current?.canvas?.getBoundingClientRect?.() ?? { left: 0, top: 0 };
+    apiRef.current?.caja?.gesto(tipo, e.clientX - r.left, e.clientY - r.top);
+  };
+  const guardarTodo = async () => {
+    setGuardando(true);
+    const [res] = await Promise.all([onTodo(), apiRef.current?.caja?.sacarTodo()]);
+    setHecho(res);
+  };
+  const n = lista.length;
+  return (
+    <section className="caja-mini__capa" role="dialog" aria-modal="true" aria-label="Tus paquetes" data-etapa={hecho ? 'pieza' : etapa} data-tipo="varios" data-escape-local="open">
+      <header className="caja-mini__banda">
+        <span className="caja-mini__envuelta" aria-hidden="true">
+          <CajaEnvuelta />
+        </span>
+        <div>
+          <p className="caja-mini__de">{hecho ? 'Ya está todo fuera' : n === 1 ? 'Queda un paquete' : `${n} paquetes en una caja`}</p>
+          <p className="caja-mini__para">Tus paquetes</p>
+        </div>
+        <button type="button" className="caja-mini__x" onClick={salir} aria-label={hecho ? 'Cerrar' : 'Cerrar (la caja te espera junto a la puerta)'}>
+          ×
+        </button>
+      </header>
+      <div
+        ref={capaRef}
+        className="caja-mini__toque"
+        tabIndex={0}
+        role="application"
+        aria-label={hecho ? 'La caja, vacía' : `La caja. ${PASO[etapa] ?? ''} (o pulsa Intro)`}
+        data-manos={etapa === 'cinta' || etapa === 'solapas' || etapa === 'dentro' ? 'si' : 'no'}
+        onPointerDown={gesto('down')}
+        onPointerMove={gesto('move')}
+        onPointerUp={gesto('up')}
+        onPointerCancel={gesto('up')}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          apiRef.current?.caja?.auto();
+        }}
+      />
+      <span ref={avisoRef} className="caja-mini__exclamacion" aria-hidden="true" hidden />
+      {hecho ? (
+        <div className="caja-mini__pie">
+          <ul className="caja-mini__lista" role="status">
+            {hecho.map(({ caja, bien }) => {
+              const c = contenido(caja);
+              return (
+                <li key={caja.id}>
+                  <b>{c.nombre}</b>
+                  <span>{bien ? c.donde : 'No se ha podido abrir: te espera junto a la puerta'}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="caja-mini__botones">
+            <Button variant="primary" onClick={onListo}>
+              Listo
+            </Button>
+          </div>
+        </div>
+      ) : etapa === 'dentro' ? (
+        <div className="caja-mini__pie">
+          <p className="caja-mini__elige-uno" role="status">
+            {guardando ? 'Sacándolo todo…' : PASO.dentro}
+          </p>
+          <div className="caja-mini__botones">
+            <Button variant="secondary" disabled={guardando} onClick={guardarTodo}>
+              Guardarlo todo
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <p className="caja-mini__paso" role="status">
+          {PASO[etapa]}
+        </p>
       )}
     </section>
   );
@@ -519,13 +670,23 @@ export function CajaMiniatura({ apiRef, listo, escena = 0, oculto = false, cajas
   // 1.192 · La pieza ya en su sitio, a la vista hasta «Seguir»: { caja, destino }
   const [vista, setVista] = useState(null);
   const etiquetaRef = useRef(null);
-  const primera = cajas[0] ?? null;
-  const conCaja = Boolean(listo && primera && !oculto && !abierta && !vuelo && !vista);
-  const tema = temaDe(primera);
+  // 1.220 · La miniatura única va aparte y primero, con su fiesta entera; lo demás, si son dos o más, en una sola caja grande
+  const primera = cajas.find((c) => c.tipo === 'premio') ?? cajas[0] ?? null;
+  const grupo = primera?.tipo !== 'premio' && cajas.length > 1 ? cajas : null;
+  // Los que hay en la caja grande abierta: se quedan aunque la lista de fuera cambie al abrir cada uno
+  const [varios, setVarios] = useState(null);
+  const yaAbierta = useRef(false);
+  const conCaja = Boolean(listo && primera && !oculto && !abierta && !varios && !vuelo && !vista);
+  const temaVarios = (n) => `varios:${Math.min(6, n)}`;
+  const tema = grupo ? temaVarios(grupo.length) : temaDe(primera);
+  useEffect(() => {
+    if (!grupo && !varios) yaAbierta.current = false;
+  }, [grupo, varios]);
 
   const abrirla = () => {
-    if (!primera || vuelo || vista) return;
-    setAbierta(primera);
+    if (!primera || vuelo || vista || varios) return;
+    if (grupo) setVarios(grupo);
+    else setAbierta(primera);
   };
   const abrirlaRef = useRef(abrirla);
   useEffect(() => {
@@ -562,20 +723,71 @@ export function CajaMiniatura({ apiRef, listo, escena = 0, oculto = false, cajas
   const [atendida, setAtendida] = useState(abrir);
   if (abrir !== atendida && listo && primera && !vuelo && !vista) {
     setAtendida(abrir);
-    // 1.193 · La que ha anunciado Libo (un pedido, un regalo) o, si no, la primera
-    setAbierta(cajas.find((c) => c.id === abrirId) ?? primera);
+    // 1.193 · La que ha anunciado Libo (un pedido, un regalo) o, si no, la primera; 1.220: si va en la caja grande, esa
+    if (grupo) setVarios(grupo);
+    else setAbierta(cajas.length > 1 ? primera : (cajas.find((c) => c.id === abrirId) ?? primera));
   }
 
+  const enCaja = (lista) => lista.map((c) => ({ id: c.id, clase: claseDeBulto(c) }));
   const cerrar = () => {
+    // 1.220 · De la caja grande: lo que no has querido vuelve dentro
+    if (varios && abierta && apiRef.current?.caja?.etapa() === 'pieza') {
+      setAbierta(null);
+      apiRef.current?.caja?.aDentro(enCaja(varios), true);
+      return;
+    }
     setAbierta(null);
+    setVarios(null);
     apiRef.current?.caja?.cerrar();
+  };
+  // Dos piezas de la misma miniatura se montan por orden: toques la que toques, sale antes la primera
+  const elegirDeVarios = (id) => {
+    const c = varios.find((x) => x.id === id);
+    if (!c) return;
+    setAbierta(esMiniaturaCaja(c) ? varios.filter((x) => esMiniaturaCaja(x) && x.serie === c.serie).sort((a, b) => a.fase - b.fase)[0] : c);
+  };
+  // 1.220 · Guardado el que estaba fuera, se sigue con los demás; si era el último (o se va a Decorar), como siempre
+  const terminarDeVarios = async (decorar, mueble = null) => {
+    const caja = abierta;
+    const resto = varios.filter((c) => c.id !== caja.id);
+    if (!resto.length || decorar === true || decorar === 'cambiar') {
+      setVarios(null);
+      terminarPaquete(decorar, mueble);
+      return;
+    }
+    setAbierta(null);
+    setVarios(resto);
+    alTerminarPaquete(caja);
+    await apiRef.current?.caja?.aDentro(enCaja(resto));
+    if (decorar === 'poner') alPonerPared?.(caja);
+  };
+  // De uno en uno: cada respuesta del servidor trae la lista de los que quedan
+  const guardarTodo = async () => {
+    const res = [];
+    for (const caja of varios) {
+      let bien = true;
+      if (esMiniaturaCaja(caja)) alColocar(caja, null);
+      else {
+        bien = (await alAbrirPaquete(caja)) !== false;
+        if (bien) alTerminarPaquete(caja);
+      }
+      res.push({ caja, bien });
+    }
+    return res;
+  };
+  const listoTodo = async () => {
+    setVarios(null);
+    await apiRef.current?.caja?.terminar();
+    onHecho?.(varios[0], false);
   };
 
   const colocar = async (uid = null) => {
     const caja = abierta;
     const destino = destinoDe(caja, uid);
     const api = apiRef.current;
+    const resto = varios?.filter((c) => c.id !== caja.id) ?? [];
     setAbierta(null);
+    setVarios(null);
     setVuelo({ fase: 'vuela' });
     const p = (await api?.caja?.colocar()) ?? null;
     alColocar(caja, destino?.opciones ? destino.uid : null);
@@ -588,7 +800,7 @@ export function CajaMiniatura({ apiRef, listo, escena = 0, oculto = false, cajas
     setVuelo(null);
     // 1.192 · Con sitio, la vista de la pieza se queda hasta «Seguir»; sin él, a la balda de Decorar como siempre
     if (destino && p) {
-      setVista({ caja, destino });
+      setVista({ caja, destino, resto });
       return;
     }
     await api?.caja?.terminar();
@@ -612,25 +824,38 @@ export function CajaMiniatura({ apiRef, listo, escena = 0, oculto = false, cajas
   };
   const seguir = async (cerca = false) => {
     if (!vista) return;
-    const { caja } = vista;
-    setVista(null);
+    const { caja, resto } = vista;
+    if (!resto?.length) setVista(null);
     await apiRef.current?.caja?.terminar();
+    setVista(null);
     onHecho?.(caja, true);
+    // 1.220 · Quedaban más en la caja grande: se vuelve a ella, ya abierta
+    if (!cerca && resto?.length) {
+      setVarios(resto);
+      return;
+    }
     if (cerca) onVerCerca?.(caja.serie);
   };
 
-  const quedan = cajas.length;
+  const quedan = varios ? varios.length : cajas.length;
+  const dentro = varios && abierta;
   return (
     <>
       {conCaja && (
-        <button ref={etiquetaRef} type="button" className="caja-mini__suelo" data-tipo={primera.tipo ?? 'miniatura'} aria-label={`${primera.tipo === 'pared' ? 'Abrir el regalo de tu hucha' : primera.tipo === 'obra' ? 'Abrir el regalo de tu obra' : primera.tipo === 'pedido' ? 'Abrir tu pedido del Almacén del Puerto' : primera.tipo === 'regalo' ? `Abrir el regalo de ${primera.alias}` : primera.tipo === 'premio' ? (primera.origen === 'calendario' ? 'Abrir el premio de tus visitas' : 'Abrir el premio de tu obra') : 'Abrir el paquete del taller de Olmo'}${quedan > 1 ? ` (tienes ${quedan})` : ''}`} onClick={abrirla}>
+        <button ref={etiquetaRef} type="button" className="caja-mini__suelo" data-tipo={primera.tipo ?? 'miniatura'} data-varios={grupo ? grupo.length : undefined} aria-label={grupo ? `Abrir la caja con tus ${grupo.length} paquetes` : `${primera.tipo === 'pared' ? 'Abrir el regalo de tu hucha' : primera.tipo === 'obra' ? 'Abrir el regalo de tu obra' : primera.tipo === 'pedido' ? 'Abrir tu pedido del Almacén del Puerto' : primera.tipo === 'regalo' ? `Abrir el regalo de ${primera.alias}` : primera.tipo === 'premio' ? (primera.origen === 'calendario' ? 'Abrir el premio de tus visitas' : 'Abrir el premio de tu obra') : 'Abrir el paquete del taller de Olmo'}${quedan > 1 ? ` (tienes ${quedan})` : ''}`} onClick={abrirla}>
           <span className="caja-mini__etiqueta" aria-hidden="true">
-            {quedan > 1 ? `${quedan} paquetes` : primera.tipo === 'pedido' ? 'Tu pedido' : primera.tipo === 'regalo' || primera.tipo === 'pared' || primera.tipo === 'obra' ? 'Un regalo' : primera.tipo === 'premio' ? 'Tu premio' : 'Un paquete'}
+            {grupo ? `${quedan} paquetes` : primera.tipo === 'pedido' ? 'Tu pedido' : primera.tipo === 'regalo' || primera.tipo === 'pared' || primera.tipo === 'obra' ? 'Un regalo' : primera.tipo === 'premio' ? 'Tu premio' : 'Un paquete'}
           </span>
         </button>
       )}
-      {abierta && !esMiniaturaCaja(abierta) && <AbrirPaquete key={abierta.id} apiRef={apiRef} caja={abierta} quedan={quedan} cambiaPor={cambiaPor} onAbierta={alAbrirPaquete} onTerminar={terminarPaquete} onCerrar={cerrar} />}
-      {abierta && esMiniaturaCaja(abierta) && (
+      {varios && (
+        <AbrirVarios key="varios" apiRef={apiRef} lista={varios} tema={temaVarios(varios.length)} ya={yaAbierta.current} onAbierta={() => (yaAbierta.current = true)} onElegir={elegirDeVarios} onTodo={guardarTodo} onListo={listoTodo} onCerrar={cerrar}>
+          {dentro && !esMiniaturaCaja(abierta) && <AbrirPaquete key={abierta.id} deVarios apiRef={apiRef} caja={abierta} quedan={quedan} cambiaPor={cambiaPor} onAbierta={alAbrirPaquete} onTerminar={terminarDeVarios} onCerrar={cerrar} />}
+          {dentro && esMiniaturaCaja(abierta) && <AbrirCaja key={abierta.id} deVarios apiRef={apiRef} caja={abierta} quedan={quedan} destinoDe={destinoDe} primeraDeTodas={primeraDeTodas && abierta.fase === 1 && COLA.some((c) => c.serie === abierta.serie)} todas={todas} onColocar={colocar} onCerrar={cerrar} />}
+        </AbrirVarios>
+      )}
+      {abierta && !varios && !esMiniaturaCaja(abierta) && <AbrirPaquete key={abierta.id} apiRef={apiRef} caja={abierta} quedan={quedan} cambiaPor={cambiaPor} onAbierta={alAbrirPaquete} onTerminar={terminarPaquete} onCerrar={cerrar} />}
+      {abierta && !varios && esMiniaturaCaja(abierta) && (
         <AbrirCaja
           key={abierta.id}
           apiRef={apiRef}

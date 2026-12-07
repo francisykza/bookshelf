@@ -138,7 +138,7 @@ test('en cola: tras la librería acabada llega la casa (la librería se queda), 
   // 1 · La lectura de hoy da las 90 Plumas: llega la caja de la casa victoriana, con su primera pieza
   await expect(bocadillo(page)).toContainText('ya son una miniatura nueva: una casa victoriana en miniatura', { timeout: 15000 });
   await expect(bocadillo(page)).toContainText('Pieza 1 de 6');
-  expect(yo(mock)).toMatchObject({ plumas: 0, piezas: 7 });
+  expect(yo(mock)).toMatchObject({ plumas: 10, piezas: 7 });
   expect(mock.db.piso_inventario[ANA.id]).toMatchObject({ 'libreria-miniatura': 1, 'casa-victoriana-miniatura-uno': 1 });
   expect(enPiso(mock)).toEqual(['libreria-miniatura']);
   await page.waitForTimeout(700);
@@ -188,7 +188,7 @@ test('en cola: tras la librería acabada llega la casa (la librería se queda), 
   await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 30000 });
   await expect(bocadillo(page)).toContainText('Trae la última pieza de tu barco en botella.', { timeout: 15000 });
   expect(enPiso(mock)).toEqual(['barco-botella-miniatura', 'casa-victoriana-miniatura']);
-  expect(yo(mock)).toMatchObject({ plumas: 0, piezas: 18 });
+  expect(yo(mock)).toMatchObject({ plumas: 10, piezas: 18 });
   await page.waitForTimeout(800);
   await shot(page, info, '5-todas');
   await abrirElPaquete(page, 'Montarla en su sitio', { nota: 'Con ella, tu barco en botella queda acabado.' });

@@ -111,8 +111,8 @@ test('la segunda obra trae la estatua: su premio en el presupuesto, hecha, envue
   await bocadillo.getByRole('button', { name: 'Luego' }).click();
   const suelo = page.getByRole('button', { name: 'Abrir el premio de tu obra' });
   await expect(suelo).toBeVisible({ timeout: 8000 });
-  // 1.219: con ella espera la librería de cristal emplomado; la miniatura, la primera
-  await expect(suelo).toContainText('2 paquetes');
+  // 1.220: la miniatura única va aparte y primero; lo demás (la librería de cristal emplomado) espera detrás
+  await expect(suelo).toContainText('Tu premio');
   await expect.poll(() => page.evaluate(() => window.__pisoLab().caja.tema()), { timeout: 8000 }).toBe('regalo');
   await page.waitForTimeout(500);
   await shot(page, info, '04-junto-a-la-puerta');

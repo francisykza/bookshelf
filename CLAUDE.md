@@ -401,7 +401,8 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     estantería es `mainShelf(room)` y tu mesita `readingTable(room)`: no preguntar por `id === 'estanteria'`. El interior de las baldas no se
     toca en ninguna variante (los libros, la balda de cerca y la hucha cuentan con esas medidas).
     **Varios paquetes, una caja más grande** (Francisco, 7-12-2026, para más adelante: «hacer que cuando tengas varios paquetes la caja
-    que te espera sea más grande y puedas abrirlos mas rapido»): anotado en «Pendiente» de `docs/ESTADO.md`; se le propone antes de hacerlo.
+    que te espera sea más grande y puedas abrirlos mas rapido»): aprobado («Sí, constrúyela») y hecho en la 1.220.0 (SPEC §220): con dos o más, una sola caja
+    grande que se abre una vez y «Guardarlo todo»; la miniatura única va siempre aparte, con su fiesta entera. No volver a abrirlos uno a uno con todos los gestos.
     **El almacén, la cama y el huertecito** (Francisco, 4-12-2026: «mejorases la vista de los objetos cuando los ves en el almacén
     porque a veces se tapan los unos con los otros, añadas una cama y pensemos en un minijuego en 3D de cultivar tus semillas muy
     cozy y artesanal en macetas para tener tu propio huertecito»): **en la ficha del almacén, lo que tapa el mueble se vuelve

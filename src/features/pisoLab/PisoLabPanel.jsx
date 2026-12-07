@@ -848,7 +848,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   }, []);
   // Libo los anuncia una vez (en este dispositivo), como la pieza al llegar
   useEffect(() => {
-    if (!uidCajas || !listoPiso || avisando.current) return;
+    if (!uidCajas || !listoPiso || avisando.current) return undefined;
     const k = `bookshelf:paquetes-anunciados:${uidCajas}`;
     let vistos = [];
     try {
@@ -857,15 +857,22 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
     } catch {
       vistos = [];
     }
-    const nuevo = enPuerta.find((p) => !vistos.includes(p.id));
-    if (!nuevo) return;
-    try {
-      localStorage.setItem(k, JSON.stringify([...vistos, nuevo.id].slice(-40)));
-    } catch {
-      // Sin almacenamiento, Libo lo anuncia también la próxima vez
-    }
-    avisando.current = true;
-    setAnuncioLibo(anuncioDePaquete(nuevo));
+    const sinVer = enPuerta.filter((p) => !vistos.includes(p.id));
+    if (!sinVer.length) return undefined;
+    // 1.220 · Los que van en la caja grande, en un solo aviso; la miniatura única, aparte y primero. Se espera un momento porque cada
+    // clase de paquete llega del servidor por su lado
+    const t = setTimeout(() => {
+      const unica = sinVer.find((p) => p.tipo === 'premio');
+      const juntos = unica ? [unica] : sinVer;
+      try {
+        localStorage.setItem(k, JSON.stringify([...vistos, ...juntos.map((p) => p.id)].slice(-40)));
+      } catch {
+        // Sin almacenamiento, Libo lo anuncia también la próxima vez
+      }
+      avisando.current = true;
+      setAnuncioLibo(juntos.length > 1 ? anuncioDeVarios(juntos) : anuncioDePaquete(juntos[0]));
+    }, 500);
+    return () => clearTimeout(t);
   }, [uidCajas, listoPiso, enPuerta]);
   // 1.218 · La pared se da por abierta en el servidor al salir el rollo; «Ponerla ahora» espera a eso antes de guardarla puesta
   const abriendoPared = useRef(null);
@@ -881,8 +888,10 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
         },
         () => false,
       );
-    else if (caja.tipo === 'regalo') abrirRegalo(caja.regaloId).catch(() => {});
+    else if (caja.tipo === 'regalo') return abrirRegalo(caja.regaloId).then(() => true, () => false);
     else abrirPedido(uidCajas, caja.clave);
+    // 1.220 · «Guardarlo todo» espera a cada uno (false: no se ha podido)
+    return caja.tipo === 'pared' ? abriendoPared.current : caja.tipo === 'obra' ? abriendoObra.current : true;
   };
   const alPonerPared = async (caja) => {
     await abriendoPared.current;
@@ -1583,6 +1592,31 @@ function logroDePieza(mueble, fase, cola) {
   if (cola.especial) return { nivel: 'especial', cinta: fase === 1 ? '¡Nueva miniatura especial!' : 'Nueva pieza especial', etiqueta: 'Especial', nombre, dibujar };
   if (fase === 1) return { nivel: 'nueva', cinta: '¡Nueva miniatura!', etiqueta: `1 de ${PIEZAS_MINIATURA}`, nombre, dibujar };
   return { nivel: 'pieza', cinta: 'Nueva pieza', etiqueta: `${fase} de ${PIEZAS_MINIATURA}`, nombre, dibujar };
+}
+
+/** 1.220 · Varios paquetes de golpe: un solo aviso, con lo que hay en la caja grande. */
+function anuncioDeVarios(lista) {
+  const n = (f) => lista.filter(f).length;
+  const regalos = n((p) => p.tipo === 'regalo');
+  const trae = [
+    [n((p) => p.tipo === 'pared'), 'pared nueva', 'paredes nuevas'],
+    [n((p) => p.tipo === 'obra'), 'regalo de tu casa', 'regalos de tu casa'],
+    [regalos, 'regalo de un amigo', 'regalos de tus amigos'],
+    [n((p) => p.tipo === 'pedido'), 'pedido del almacén', 'pedidos del almacén'],
+  ]
+    .filter(([k]) => k)
+    .map(([k, uno, varios]) => `${k} ${k === 1 ? uno : varios}`)
+    .join(', ');
+  return {
+    id: `varios:${lista.map((p) => p.id).join()}`,
+    tipo: 'paquete',
+    pose: 'sorpresa',
+    partes: [`¡Te han llegado ${lista.length} paquetes!`],
+    albaran: { titulo: 'Reparto', marca: null, sello: null, de: 'el portal', trae },
+    gracia: 'Los he juntado en una caja grande, junto a la puerta. Se abre una vez y ya está.',
+    boton: 'Abrirla',
+    cerrar: 'Luego',
+  };
 }
 
 /** 1.193 · Lo que cuenta Libo de un pedido del almacén o del regalo de un vecino, con su albarán (como el de la pieza). */

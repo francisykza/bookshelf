@@ -22,6 +22,7 @@ import { BALDA, furnitureSkinTexture, baldaShadowTexture, bookTexture, contactSh
 import { aBalda, claveExpositor, claveVitrina, colocacionEnVitrina, conExpositor, esVitrina, repartoDeExpositores } from '../edificio/vitrinaMiniaturas';
 import { repartoResuelto } from '../edificio/expositores';
 import { faseDe, serieDe } from '../edificio/miniatura';
+import { escalaDeCaja } from './bultos';
 import { CAJA, crearCaja } from './caja3d';
 import { crearHucha } from './cerdoHucha';
 import { crearCalendario } from './calendarioPuerta';
@@ -2744,7 +2745,8 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
    * Un hueco libre en el suelo junto a la puerta, sin pisar muebles ni el regalo de una visita: pegada a la pared a un lado de
    * la puerta o, si la pared está llena, delante de la puerta, un poco hacia dentro. { x, z, ang } (Three).
    */
-  function sitioDeLaCaja() {
+  // 1.220 · `e`: cuánto más grande es que la de siempre (la de varios paquetes). Si no cabe en ningún sitio, encoge hasta que quepa
+  function sitioDeLaCaja(e = 1) {
     const door = room.items.find((i) => i.id === 'puerta-piso');
     if (!door || (door.pared !== 'fondo' && door.pared !== 'izq')) return null;
     const largo = door.pared === 'fondo' ? ROOM.w : ROOM.d;
@@ -2757,16 +2759,16 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       return solids.some((r) => x0 < r.x1 && x1 > r.x0 && y0 < r.y1 && y1 > r.y0);
     };
     const libre = ([s, f]) => {
-      if (s - 0.4 < 0.05 || s + 0.4 > largo - 0.05 || f - 0.3 < 0.05 || f + 0.35 > hondo - 0.05) return false;
+      if (s - 0.4 * e < 0.05 || s + 0.4 * e > largo - 0.05 || f - 0.3 * e < 0.05 || f + 0.35 * e > hondo - 0.05) return false;
       // Pegada a la pared, no delante de la puerta ni del regalo
-      if (f < 0.8 && s + 0.36 > door.a && s - 0.36 < door.a + 2) return false;
-      if (f < 1.2 && Math.abs(s - regalo) < 0.8) return false;
-      return !choca(s - 0.36, s + 0.36, f - 0.3, f + 0.3);
+      if (f < 0.5 + 0.3 * e && s + 0.36 * e > door.a && s - 0.36 * e < door.a + 2) return false;
+      if (f < 0.9 + 0.3 * e && Math.abs(s - regalo) < 0.44 + 0.36 * e) return false;
+      return !choca(s - 0.36 * e, s + 0.36 * e, f - 0.3 * e, f + 0.3 * e);
     };
     // 1.192 · Y que se vea al abrirla: la cámara se pone un metro hacia dentro (vistaDeApertura, en caja3d.js), así que ese
     // pasillo también tiene que estar libre. Antes, con la pared de la puerta llena, la caja caía delante de la puerta aunque
     // hubiera un mueble y se quedaba metida dentro de él (en el iPhone de la pareja de Francisco solo se veía la «!»).
-    const seVe = ([s, f]) => f + 1.2 <= hondo - 0.1 && !choca(s - 0.45, s + 0.45, f + 0.3, f + 1.15);
+    const seVe = ([s, f]) => f + 1.2 * e <= hondo - 0.1 && !choca(s - 0.45 * e, s + 0.45 * e, f + 0.3 * e, f + 1.15 * e);
     const opciones = [
       ...[-0.5, 2.5, -1.3, 3.3].map((d) => [door.a + d, 0.5]),
       ...[0.6, 1.4, 1].map((d) => [door.a + d, 1]),
@@ -2778,8 +2780,10 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     for (let s = 0.5; s <= largo - 0.45; s += 0.25) for (let f = 0.5; f <= hondo - 0.4; f += 0.25) rejilla.push([s, f]);
     const lejos = ([s, f]) => Math.hypot(s - (door.a + 1), f);
     rejilla.sort((p, q) => lejos(p) - lejos(q));
-    const [x, f] = [...opciones, ...rejilla].find((p) => libre(p) && seVe(p)) ?? [...opciones, ...rejilla].find(libre) ?? [door.a + 1, 1];
-    return door.pared === 'fondo' ? { x, z: f, ang: 0 } : { x: f, z: x, ang: Math.PI / 2 };
+    const bueno = [...opciones, ...rejilla].find((p) => libre(p) && seVe(p));
+    if (!bueno && e > 1) return sitioDeLaCaja(Math.max(1, e - 0.35));
+    const [x, f] = bueno ?? [...opciones, ...rejilla].find(libre) ?? [door.a + 1, 1];
+    return { ...(door.pared === 'fondo' ? { x, z: f, ang: 0 } : { x: f, z: x, ang: Math.PI / 2 }), escala: e };
   }
   // 1.193 · La caja tiene dos aspectos (caja3d.js): `carton` (miniaturas y pedidos) y `regalo`; al cambiar, se monta otra
   function cajaLista(tema) {
@@ -2792,7 +2796,8 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       cajaTocada = tocar;
     }
     if (caja) return caja;
-    const sitio = sitioDeLaCaja();
+    const varios = String(tema ?? '').startsWith('varios:') ? Number(tema.slice(7)) : 0;
+    const sitio = sitioDeLaCaja(varios ? escalaDeCaja(varios) : 1);
     if (!sitio) return null;
     caja = crearCaja({ scene, camera, container, sitio, geometryOf, mats: [skinMat, glow], tinted, own, fly, aim, invalidate, reduced, home, despejar, aclarar: showVeiled, tema: tema ?? 'carton' });
     if (cajaTocada) caja.alTocar(cajaTocada);
@@ -3527,6 +3532,15 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         cajaAbierta = { id, antes, lado };
         return cajaLista(tema)?.abrir({ pieza: piezaDeLaCaja(id, antes, destino, lado), ...eventos });
       },
+      /** 1.220 · La caja grande de varios paquetes: `lista` [{ id, clase }]; `ya`, si estaba abierta de antes. */
+      abrirVarios: (lista, { tema, ya = false, ...eventos }) => cajaLista(tema)?.abrir({ varios: lista, ya, ...eventos }),
+      sacarBulto: (bulto, { id, antes = null, destino = null, lado }, eventos = {}) => {
+        cajaAbierta = { id, antes, lado };
+        caja?.sacarBulto(bulto, { pieza: piezaDeLaCaja(id, antes, destino, lado), ...eventos });
+      },
+      aDentro: (lista, queda) => caja?.aDentro(lista, queda) ?? Promise.resolve(),
+      sacarTodo: () => caja?.sacarTodo() ?? Promise.resolve(),
+      bultos: () => caja?.bultos() ?? [],
       /** 1.193 · El siguiente mueble de un pedido: sale del mismo paquete, en lugar del que se ha ido a la balda. */
       mostrarPieza: (id) => {
         cajaAbierta = { ...cajaAbierta, id, antes: null };

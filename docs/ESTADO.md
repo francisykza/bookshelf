@@ -707,7 +707,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 ### Pendiente (por orden de prioridad aproximada)
 
 - **Varios paquetes, una caja más grande** (Francisco, 7-12-2026: «hacer que cuando tengas varios paquetes la caja que te espera
-  sea más grande y puedas abrirlos mas rapido»). **Solo anotado, sin diseñar.** Hoy las cajas esperan en fila junto a la puerta y se abren a
+  sea más grande y puedas abrirlos mas rapido»). **Propuesta escrita en `docs/qa/caja-grande.md`, aprobada y construida en la 1.220.0** (7-12-2026, «Sí, constrúyela»; la cuenta
+  que la escribió iba al 96 % de su uso semanal y pidió dejarlo listo para que siga la otra). Hoy las cajas esperan en fila junto a la puerta y se abren a
   mano de una en una (`CajaMiniatura.jsx`, `caja3d.js`, la cola de `PisoLabPanel.jsx` con `pedidosPorAbrir`, regalos, piezas, premios y
   paredes). Antes de construirlo, enseñarle cómo: el tamaño según cuántos hay y el gesto para sacarlos seguidos (sin repetir todos
   los pasos con cada uno), sin perder lo que distingue a cada paquete (el regalo con su papel, lo único con su fiesta).
@@ -1134,6 +1135,22 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 7-12-2026 · 1.220.0, la caja grande (Claude; aprobada; traspaso a la otra cuenta)
+
+- **Para seguir**: la 1.219.0 está publicada y comprobada, y su migración aplicada. La 1.220.0 va en su propio commit
+  (sin `.claude/` ni las sondas `_probe-*`, que nunca van en commits).
+- Encargo: «La caja grande, y cuando te quede un 1% [...] para anotar lo necesario para que la otra cuenta continua lo haces por favor».
+- Hecho: la propuesta y la maqueta (`docs/qa/caja-grande.md`; `qa-report/caja-grande-propuesta/lamina.png`), enviada al chat.
+- **Aprobada entera, con «Guardarlo todo»** (Francisco, 7-12-2026, «Sí, constrúyela»): se construye como 1.220.0 según el §3 de la propuesta
+  (sin servidor ni migración). **CONSTRUIDA Y APROBADA** («Sí, publícala», 7-12-2026; SPEC §220; `bultos.js`, el modo
+  `varios:N` de `caja3d.js`, `AbrirVarios`, `anuncioDeVarios`; e2e `v1220-caja-grande`). Evidencias en `qa-report/v1220-caja-grande/`.
+- Pruebas (emulación): `v1220-caja-grande` (3) a 390 y 360, en verde; a 390, `v1172`, `v1192`, `v1193`, `v1201`, `v1209`, `v1218` y `v1219`, en
+  verde. Puestas al día: en `v1172` las Plumas (leer da 20 desde la 1.217) y en `v1201` la etiqueta «Tu premio». Build y lint bien. No se han
+  pasado las unitarias (nada de servidor ni de dominio) ni móviles reales.
+- Para el commit (rutas explícitas): lo modificado (`git diff --name-only`) más `docs/qa/caja-grande.md`, `e2e-community/v1220-caja-grande.spec.js` y
+  `src/features/pisoLab/bultos.js`. Después, `main` por avance rápido y comprobar `https://libotown.es/sw.js`.
+- Después, cuando lo pida: las colecciones (C2 de `docs/qa/economia-reconfortante.md`).
 
 ### 7-12-2026 · 1.219.0, las otras estanterías y mesitas (Claude; aprobada y publicada)
 

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.219.0 · 2026-12-07 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.220.0 · 2026-12-07 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11378,3 +11378,20 @@ su cuarto y la lista de precios e hitos, «Sí, constrúyelas».
   `piso_de_habitacion_especial` también da por «sin rebaja» las ocho; tabla `piso_regalos_obra` (RLS, sin permisos directos) y las
   funciones `piso_mis_regalos_obra` y `piso_abrir_regalo_obra` (solo `authenticated`). Sin ella no hay regalos ni se nombran, y el
   almacén no deja pagar las de pago: se aplica antes de publicar.
+
+## 220. Varios paquetes, una caja más grande (1.220.0)
+
+Francisco, 7-12-2026: «hacer que cuando tengas varios paquetes la caja que te espera sea más grande y puedas abrirlos mas rapido»; ante la
+propuesta y su maqueta (`docs/qa/caja-grande.md`), «Sí, constrúyela».
+
+- **Con un paquete, nada cambia.** Con dos o más espera **una sola caja grande**, en tres tamaños (2; 3 o 4; 5 o más: `escalaDeCaja`), con
+  un paquetito en la etiqueta por cada uno. Si no cabe junto a la puerta, encoge (`sitioDeLaCaja(e)`); nunca dentro de un mueble.
+- **Se abre una vez** (el cúter y las solapas, sin viruta) y dentro asoman los paquetes con su envoltorio (`bultos.js`): papel verde con lazo
+  los regalos, rollo las paredes, cartón los pedidos y papel de seda con lacre las piezas. Se ven hasta seis; los demás entran al sacar otros.
+- **Un toque por paquete** (`AbrirVarios`): sube, se abre solo y sale con su hoja de siempre. «Siguiente» lo guarda y vuelve a la caja;
+  «Ponerla ahora» pone la pared sin salir; una pieza vuela a su sitio y después se vuelve a la caja. Cerrada a medias, lo que queda
+  sigue dentro y, en esa visita, no hay que volver a cortarla. Lo que va a Decorar o cambia tu mueble sí sale de la caja.
+- **«Guardarlo todo»**: salen seguidos y una lista dice qué era cada cosa y dónde está. Se abren en el servidor de uno en uno; el que
+  falle se queda en la puerta y lo dice. Las piezas de miniatura van al expositor de siempre, sin preguntar.
+- **La miniatura única va aparte y primero**, con todos sus gestos; la caja grande aparece después.
+- **Un solo aviso de Libo** con lo que hay (`anuncioDeVarios`). Sin servidor ni migración.

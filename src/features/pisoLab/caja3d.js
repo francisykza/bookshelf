@@ -25,6 +25,7 @@ import {
   SpriteMaterial,
   Vector3,
 } from 'three';
+import { BULTOS_A_LA_VISTA, bultoDe, escalaDeCaja, huecosDeCaja } from './bultos';
 
 /** Medidas de la caja, en celdas (una celda ≈ 65 cm): unos 40 × 30 × 22 cm. */
 export const CAJA = Object.freeze({ W: 0.62, D: 0.46, H: 0.34, T: 0.016 });
@@ -95,7 +96,7 @@ const azarDe = (semilla) => {
 };
 
 /** El frente de la caja: kraft con su tramado, la etiqueta del taller con una pluma, la marca de «frágil» y las flechas. */
-function frenteTextura(tema = 'carton') {
+function frenteTextura(tema = 'carton', cuantos = 0) {
   const c = document.createElement('canvas');
   c.width = 96;
   c.height = 52;
@@ -135,11 +136,21 @@ function frenteTextura(tema = 'carton') {
   px(9, 22, '#7a5a34', 34, 20);
   px(8, 21, '#efe6d2', 34, 20);
   px(8, 40, '#cfc4ad', 34, 1);
+  // 1.220 · En la caja grande, un paquetito dibujado por cada uno que lleva dentro
+  if (cuantos) {
+    for (let i = 0; i < cuantos; i += 1) {
+      const x = 11 + (i % 3) * 10;
+      const y = 23 + Math.floor(i / 3) * 9;
+      px(x, y, ['#4f7a4a', '#aa322a', '#be8c56', '#3e4a70', '#4f7a4a', '#b5473a'][i], 8, 7);
+      px(x + 3, y, '#f5dc8c', 2, 7);
+    }
+  } else {
   for (let k = 0; k < 11; k += 1) px(11 + k, 37 - k, '#3b3a5a');
   for (let k = 0; k < 7; k += 1) px(14 + k, 33 - k, '#7c7aa3', 2, 1);
   px(25, 26, '#3b3a5a', 14, 1);
   px(25, 30, '#3b3a5a', 11, 1);
   px(25, 34, '#3b3a5a', 13, 1);
+  }
   // «Frágil»: el marco rojo, la copa y dos renglones
   const r = '#b5473a';
   px(52, 22, r, 30, 1);
@@ -189,9 +200,13 @@ function brilloTextura() {
 export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, tinted, own, fly, aim, invalidate, reduced, home, despejar = () => {}, aclarar = () => {}, tema = 'carton' }) {
   const P = TEMAS[tema] ?? TEMAS.carton;
   const esRegalo = tema === 'regalo';
+  // 1.220 · La caja grande de varios paquetes (`varios:4`): la misma, a más escala, sin viruta y con los paquetes dentro
+  const cuantos = String(tema).startsWith('varios:') ? Math.max(1, Number(String(tema).slice(7)) || 2) : 0;
+  const E = cuantos ? (sitio.escala ?? escalaDeCaja(cuantos)) : 1;
   const raiz = new Group();
   raiz.position.set(sitio.x, 0, sitio.z);
   raiz.rotation.y = sitio.ang;
+  raiz.scale.setScalar(E);
   raiz.visible = false;
   scene.add(raiz);
   const malla = (boxes) => new Mesh(own('geometries', geometryOf(boxes)), mats);
@@ -228,7 +243,7 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
           ]),
     ]),
   );
-  const frenteMat = tinted(new MeshBasicMaterial({ map: own('textures', frenteTextura(tema)) }));
+  const frenteMat = tinted(new MeshBasicMaterial({ map: own('textures', frenteTextura(tema, cuantos)) }));
   const frente = new Mesh(own('geometries', new PlaneGeometry(W - 0.01, H - 0.01)), frenteMat);
   frente.position.set(0, H / 2, D / 2 + 0.0015);
   cuerpo.add(frente);
@@ -352,10 +367,36 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
   );
   paquete.add(nudo);
 
+  // 1.220 · Los paquetes de la caja grande: cada uno en su hueco, con su envoltorio (bultos.js)
+  const BULTO_H = 0.19;
+  const BULTO_Y = H - BULTO_H - 0.045;
+  const huecos = huecosDeCaja(cuantos, W - 2 * T - 0.02, D - 2 * T - 0.02);
+  const bultos = []; // { id, clase, g, hueco, sube }
+  if (cuantos) paquete.visible = false;
+  /** Los que hay ahora dentro ([{ id, clase }]): los que ya estaban no se mueven; los nuevos ocupan los huecos libres. */
+  function ponerBultos(lista) {
+    for (let i = bultos.length - 1; i >= 0; i -= 1) {
+      if (lista.some((l) => l.id === bultos[i].id)) continue;
+      raiz.remove(bultos[i].g);
+      bultos.splice(i, 1);
+    }
+    for (const { id, clase } of lista.slice(0, BULTOS_A_LA_VISTA)) {
+      const hueco = huecos.findIndex((_, i) => !bultos.some((b) => b.hueco === i));
+      if (hueco < 0 || bultos.some((b) => b.id === id)) continue;
+      const c = huecos[hueco];
+      const g = new Group();
+      g.add(malla(bultoDe(clase, c.w, c.d, BULTO_H)));
+      g.position.set(c.x, BULTO_Y, c.y);
+      raiz.add(g);
+      bultos.push({ id, clase, g, hueco });
+    }
+  }
+
   // La viruta: hebras cortas, una sola malla con una instancia por hebra
   const virutaMat = tinted(new MeshBasicMaterial({ color: 0xffffff }));
   const viruta = new InstancedMesh(own('geometries', new BoxGeometry(0.06, 0.012, 0.018)), virutaMat, HEBRAS);
   raiz.add(viruta);
+  if (cuantos) viruta.visible = false;
   const hebras = [];
   {
     const azar = azarDe(11);
@@ -490,6 +531,17 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
     nudo.visible = s.abierto < 0.35;
     nudo.position.y = PAQ.h + 0.016 + s.abierto * 0.12;
     nudo.scale.setScalar(Math.max(0.001, 1 - s.abierto * 2.4));
+    // 1.220 · Los de la caja grande asoman al abrirla; el elegido sube al centro y se deshace al abrirse
+    for (const b of bultos) {
+      const c = huecos[b.hueco];
+      const suyo = s.bulto === b.id;
+      const f = suyo ? suave(s.fuera) : 0;
+      const fin = Math.max(suyo ? s.abierto : 0, s.todo ? Math.min(1, Math.max(0, s.todo * 1.6 - b.hueco * 0.1)) : 0);
+      b.g.visible = !atada && fin < 0.99;
+      b.g.position.set(c.x * (1 - f), BULTO_Y + (s.asoma ?? 0) * 0.1 + f * 0.24 + (s.todo ? fin * 0.35 : 0), c.y * (1 - f));
+      b.g.rotation.y = fin * 1.2;
+      b.g.scale.setScalar(Math.max(0.001, 1 - fin));
+    }
   }
 
   // ── Dónde cae cada cosa en la pantalla ──
@@ -577,7 +629,11 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
       s.objLados = 1;
       sonar('solapa', 0.6);
     }
-    if (s.etapa === 'solapas' && s.lados > 0.95) pasar('viruta');
+    if (s.etapa === 'solapas' && s.lados > 0.95) pasar(cuantos ? 'dentro' : 'viruta');
+    if (cuantos && s.etapa !== 'solapas' && s.etapa !== 'cinta' && s.etapa !== 'cerrada' && s.asoma !== 1) {
+      s.asoma = acercar(s.asoma ?? 0, 1, dt, 6);
+      mueve = true;
+    }
     // La viruta que vuela cae al suelo, fuera de la caja
     for (const h of hebras) {
       if (h.estado !== 'vuela') continue;
@@ -626,28 +682,36 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
   }
   function colocarFlotando(f, t, fuera = t) {
     const arriba = puntoFlotando();
-    const desde = enMundo(new Vector3(0, paquete.position.y + PAQ.h * 0.5, 0));
+    const desde = enMundo(new Vector3(0, cuantos ? H + 0.2 : paquete.position.y + PAQ.h * 0.5, 0));
     const e = suave(f);
     const quieto = reduced();
     eje.position.copy(desde).lerp(arriba, e);
     if (!quieto) eje.position.y += Math.sin(t * 2.1) * 0.012 * e;
-    eje.scale.setScalar(pieza.lado * (0.25 + 0.75 * e));
+    eje.scale.setScalar(pieza.lado * E * (0.25 + 0.75 * e));
     // 1.219 · Sale de frente a quien abre la caja (antes, según lo que tardaras en abrirla, una estantería enseñaba primero la espalda)
     eje.rotation.set(0, sitio.ang + (quieto ? 0.4 : fuera * 0.6 - 1.1), 0);
     brillo.visible = e > 0.05;
     brillo.position.copy(eje.position);
-    brillo.scale.setScalar(0.46 + 0.1 * e + (quieto ? 0 : Math.sin(t * 3) * 0.02));
+    brillo.scale.setScalar(E * (0.46 + 0.1 * e + (quieto ? 0 : Math.sin(t * 3) * 0.02)));
     brilloMat.opacity = 0.5 * e;
     chispas.forEach((c, i) => {
       c.visible = e > 0.3;
       const a = c.userData.fase + (quieto ? 0 : t * 1.3);
-      c.position.set(eje.position.x + Math.cos(a) * 0.2, eje.position.y + Math.sin(a * 2 + i) * 0.06, eje.position.z + Math.sin(a) * 0.2);
+      c.position.set(eje.position.x + Math.cos(a) * 0.2 * E, eje.position.y + Math.sin(a * 2 + i) * 0.06 * E, eje.position.z + Math.sin(a) * 0.2 * E);
     });
   }
 
   // ── Los pasos ──
   let alEtapa = () => {};
   let alSonido = () => {};
+  let alElegir = () => {};
+  const puntoBulto = (b) => local(b.g.position.x, b.g.position.y + BULTO_H, b.g.position.z);
+  /** 1.220 · El paquete que hay bajo el dedo (o el primero, con Intro). */
+  function elegir(x = null, y = null) {
+    if (st.todo) return;
+    const cerca = bultos.map((b) => ({ b, d: x == null ? b.hueco : Math.hypot(puntoBulto(b).x - x, puntoBulto(b).y - y) })).sort((p, q2) => p.d - q2.d)[0];
+    if (cerca && (x == null || cerca.d < 80)) alElegir(cerca.b.id);
+  }
   function sonar(nombre, dato, cada = 0) {
     if (cada && performance.now() - st.ultimoSonido < cada) return;
     st.ultimoSonido = performance.now();
@@ -785,6 +849,7 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
       const p = puntos().viruta;
       soplar(x ?? p.x, y ?? p.y, 0, Math.ceil(HEBRAS / 3));
     } else if (s.etapa === 'sacar') sacar();
+    else if (s.etapa === 'dentro') elegir(x, y);
   }
 
   /** La «!» de lo siguiente: dónde va en la pantalla. */
@@ -795,6 +860,7 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
     if (st.etapa === 'solapas') return st.objAtras === 0 ? p.atras : st.objDelante === 0 ? p.delante : null;
     if (st.etapa === 'viruta') return p.viruta;
     if (st.etapa === 'sacar') return p.paquete;
+    if (st.etapa === 'dentro' && bultos.length && !st.todo) return puntoBulto(bultos[0]);
     return null;
   }
 
@@ -861,8 +927,11 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
      * Abrirla: la cámara baja hasta ella. `pieza`: { geometry, mats, centro (Vector3 local), lado (la escala para enseñarla) y
      * final ({ pos, escala, vista } en el mundo, o null si no tiene sitio) }.
      */
-    async abrir({ pieza: nueva, onEtapa, onSonido }) {
+    async abrir({ pieza: nueva, varios = null, ya = false, onEtapa, onSonido, onElegir }) {
       reiniciar();
+      alElegir = onElegir ?? (() => {});
+      if (varios) ponerBultos(varios);
+      const turno = st;
       st.abriendo = true;
       alEtapa = onEtapa ?? (() => {});
       alSonido = onSonido ?? (() => {});
@@ -883,10 +952,80 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
       despejar(vista.pos, [[0, H * 0.5, 0], [-W / 2, H, 0], [W / 2, H, 0], [0, H, -D / 2], [0, H + 0.5, 0]].map(([x, y, z]) => enMundo(new Vector3(x, y, z))));
       // Por si algo la hubiera escondido mientras bajaba la cámara
       raiz.visible = true;
+      // Cerrada mientras bajaba la cámara
+      if (st !== turno) return;
       st.etapa = 'cinta';
       ponerTodo();
       alEtapa('cinta');
       invalidate();
+      // 1.220 · La que ya habías abierto no se vuelve a cortar: sus solapas se abren solas
+      if (ya) {
+        st.corte = 1;
+        pasar('solapas');
+        abrirSolapa('atras');
+        abrirSolapa('delante');
+      }
+    },
+    /** 1.220 · De la caja grande: ese paquete sube, se abre solo y sale lo de dentro. */
+    sacarBulto(id, { pieza: nueva, onEtapa }) {
+      // La hoja se ha vuelto a montar con el mismo paquete saliendo: solo cambia a quién se avisa
+      if (st.bulto === id && st.etapa === 'sacando') {
+        alEtapa = onEtapa ?? alEtapa;
+        nueva?.geometry.dispose();
+        return;
+      }
+      if (st.etapa !== 'dentro' || !nueva) return;
+      quitarPieza();
+      const mesh = new Mesh(nueva.geometry, nueva.mats);
+      mesh.position.copy(nueva.centro).multiplyScalar(-1);
+      eje.add(mesh);
+      eje.visible = true;
+      eje.scale.setScalar(0.001);
+      pieza = { mesh, ...nueva };
+      Object.assign(st, { bulto: id, fuera: 0, abierto: 0, flota: 0, sonoPieza: false, desde: null });
+      alEtapa = onEtapa ?? alEtapa;
+      sonar('seda');
+      pasar('sacando');
+    },
+    /** 1.220 · Lo que flota se va a su sitio (o vuelve a su envoltorio, con `queda`) y se sigue con los que quedan dentro. */
+    async aDentro(lista, queda = false) {
+      const s = st;
+      s.volando = true;
+      const e0 = eje.scale.x;
+      const y0 = eje.position.y;
+      if (!queda) sonar('seda');
+      for (const t0 = performance.now(); !reduced() && pieza; ) {
+        const t = Math.min(1, (performance.now() - t0) / 260);
+        eje.scale.setScalar(Math.max(0.001, e0 * (1 - t)));
+        eje.position.y = y0 + (queda ? -0.2 : 0.2) * t;
+        brilloMat.opacity = 0.5 * (1 - t);
+        invalidate();
+        if (t >= 1) break;
+        await new Promise((r) => requestAnimationFrame(r));
+      }
+      if (st !== s) return;
+      quitarPieza();
+      Object.assign(s, { bulto: null, fuera: 0, abierto: 0, flota: 0, volando: false, etapa: 'dentro' });
+      ponerBultos(lista);
+      ponerTodo();
+      invalidate();
+    },
+    /** 1.220 · «Guardarlo todo»: salen todos seguidos. */
+    async sacarTodo() {
+      const s = st;
+      sonar('seda');
+      for (const t0 = performance.now(); ; ) {
+        s.todo = reduced() ? 1.4 : Math.max(0.001, (performance.now() - t0) / 900);
+        ponerTodo();
+        invalidate();
+        if (s.todo >= 1.2 || st !== s) break;
+        await new Promise((r) => requestAnimationFrame(r));
+      }
+      if (st === s) sonar('pieza');
+    },
+    bultos: () => {
+      const r = container.getBoundingClientRect();
+      return bultos.map((b) => ({ id: b.id, clase: b.clase, x: puntoBulto(b).x + r.left, y: puntoBulto(b).y + r.top }));
     },
     /** 1.192 · Otro destino elegido en la hoja (otro expositor): la pieza que flota se rehace con su forma en ese sitio. */
     cambiarPieza(nueva) {
@@ -895,7 +1034,7 @@ export function crearCaja({ scene, camera, container, sitio, geometryOf, mats, t
       pieza.mesh.geometry = nueva.geometry;
       pieza.mesh.position.copy(nueva.centro).multiplyScalar(-1);
       Object.assign(pieza, { geometry: nueva.geometry, centro: nueva.centro, lado: nueva.lado, final: nueva.final });
-      if (st.etapa === 'pieza') eje.scale.setScalar(pieza.lado);
+      if (st.etapa === 'pieza') eje.scale.setScalar(pieza.lado * E);
       invalidate();
     },
     gesto,
