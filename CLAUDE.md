@@ -395,7 +395,7 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     (SPEC §218; migración `20270128120000_paredes.sql` aplicada). Siguen las variantes de estantería y mesita y las colecciones.
     **Las variantes de la mesita y de la estantería, aprobadas** («Sí, constrúyelas», 7-12-2026; `variantesLectura.js`, y la pareja
     de anime y la de fantasía en `variantesMundos.js`, C3 de `economia-reconfortante.md`): las
-    doce, hechas en la 1.219.0 (SPEC §219; aprobada; migración `20270129120000_variantes_lectura.sql` aplicada). Ocho se venden en el
+    doce, hechas en la 1.219.0 (SPEC §219; aprobada y publicada; migración `20270129120000_variantes_lectura.sql` aplicada). Ocho se venden en el
     almacén y **nunca se rebajan ni salen en sobres** (`sinRebajas`); cuatro son regalo de las obras (`HITOS_LECTURA`) y no se venden. La mesita se
     cambia en Esenciales pero **no es obligatoria** (`MESITA`, fuera de `ROLES`). Tu
     estantería es `mainShelf(room)` y tu mesita `readingTable(room)`: no preguntar por `id === 'estanteria'`. El interior de las baldas no se

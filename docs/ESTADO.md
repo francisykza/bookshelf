@@ -6,12 +6,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **Aprobada y a publicar (7-12-2026, «Sí, publícala»): 1.219.0, una economía que reconforte, bloque 3: las otras estanterías y mesitas** (SPEC §219;
+- **Publicada en producción (7-12-2026, «Sí, publícala»; main `cd436d3`): 1.219.0, una economía que reconforte, bloque 3: las otras estanterías y mesitas** (SPEC §219;
   Francisco: «Sí, constrúyelas» a los doce dibujos, precios e hitos). Ocho de pago en el almacén, sin rebajas; cuatro de regalo con las obras,
   envueltas junto a la puerta; se cambian en Decorar → Esenciales o al sacarlas de su caja. Migración
   `20270129120000_variantes_lectura.sql` **APLICADA** el 7-12-2026 (al anónimo, 42501 en la tabla y las dos funciones). Evidencias en `qa-report/v1219-lectura/`, **aprobadas**
   (7-12-2026, «Sí, prepárala»). Sin verificar en móviles reales. Queda de la propuesta: las colecciones (C2).
-- **Publicada en producción: 1.218.0, una economía que reconforte, bloque 2: las paredes** (SPEC §218; Francisco, 7-12-2026:
+- **Publicada antes: 1.218.0, una economía que reconforte, bloque 2: las paredes** (SPEC §218; Francisco, 7-12-2026:
   «Sí, las paredes», «Sí, sigue» al dibujo y «Sí, apruébalas» a las evidencias; main avanzó de bbb8f82 a 758cd5e y libotown.es
   sirve la 1.218.0): revestimiento × color, cinco de compra y dos
   colores nuevos en el muestrario del almacén, y cinco regalos de la hucha a mitad de cada paso, envueltos junto a la puerta.
@@ -1135,7 +1135,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 7-12-2026 · 1.219.0, las otras estanterías y mesitas (Claude; aprobada, migración aplicada)
+### 7-12-2026 · 1.219.0, las otras estanterías y mesitas (Claude; aprobada y publicada)
 
 - Encargo: «Sí, constrúyelas» (7-12-2026), tras los doce dibujos de la entrada de abajo. Commit y publicación: «Sí, publícala»
   (sin `.claude/` ni las sondas `_probe-*`, que no van en commits).
