@@ -931,6 +931,11 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     el cuadradito del icono que salía al lado de volver (él creía que era del Plano: era el botón compacto); 3) **el mapa, mucho
     más atractivo**: «se ve demasiado plano y simple». **Hecho** (SPEC §188.1): Libo como botón, sin el compacto, y el plano
     rehecho con `scripts/mapa-plano.mjs` (`public/assets/mapa/`); **aprobado** («Sí, lo apruebo») y **publicado** el 1-12-2026 (commit `825a0b2` en `main`).
+    **El plano definitivo, su arte** (Francisco, 8-12-2026, con su dibujo sin carteles y su maqueta con ellos; «Sí, adelante» a los
+    archivos): el fondo del mapa es su ilustración de Libotown de noche, recortada sin redibujar por `scripts/mapa-libotown.mjs` desde
+    `../libotown-marca/mapa-libotown.webp` (fuera de git); su maqueta con carteles (`docs/qa/mapa/maqueta-1227.webp`) es solo para
+    comparar, nunca fondo. El cartel elegido, un 5 % más grande y en miel con aro ámbar. La lógica del mapa no se toca. Hecho en la
+    1.227.0 (SPEC §227).
     - **Después, borrar la versión antigua de la app** (Francisco, 26-11-2026: «quiero que se borre la versión antigua de la
       aplicación porque sigue saliendo cuando la gente se mete en la web para instalar la app»). Antes de borrar nada,
       investigar qué sale exactamente y enseñarle qué se quitaría para que lo confirme; sin borrar datos de usuarios.

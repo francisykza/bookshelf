@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.226.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.227.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11606,3 +11606,30 @@ facilmente las miniaturas, ya que hay varias colocadas de manera que no se realz
   las de `galeriaMuseo` (girar en los dos sentidos, la media vuelta del dragón, limpiar, guardar y leer, decorar la galería) y la e2e
   `v1226-girar-miniaturas.spec.js` a 360 y 390 (tocar una miniatura, arrastrar a los dos lados, girarla, que se guarde, cerrar y que
   siga al recargar; la ficha de la vitrina con ⟲, ⟳ y arrastrando). La visita, sin e2e propia.
+
+## 227. El mapa de Libotown, con el arte de Francisco (1.227.0)
+
+Francisco, 8-12-2026, con dos imágenes: su arte del mapa sin carteles («recorta únicamente la ilustración interior del mapa (los dos
+edificios + la calle + el subsuelo del trastero y el casino) y úsala como imagen de fondo del mapa») y la maqueta con carteles como
+referencia de estilos y posiciones (`docs/qa/mapa/maqueta-1227.webp`). «Mantén intacta toda la lógica de navegación, estado de
+ubicación actual, selección de destino y contadores de notificaciones.»
+
+- **El plano es su dibujo** (`PlanoBarrio.jsx`): Libotown de noche, tu edificio mostaza con el café en el bajo y el cartel «Aquí no hay
+  quien lea», el Gran Hotel del Puerto con sus focos, la calle con farolas y, debajo, el trastero y el casino. Su original está fuera de
+  git (`../libotown-marca/mapa-libotown.webp`, la captura de 922 × 2000); `scripts/mapa-libotown.mjs` recorta solo la ilustración de
+  dentro del marco, sin redibujar nada, a `public/assets/mapa/plano-libotown-790.webp` (tal cual) y `-480.webp`. El recorte tiene la
+  proporción del lienzo (790 × 829 ≈ 120 × 126): los seis carteles siguen en los mismos porcentajes de `lugares.js`, que ya coincidían
+  con su maqueta. Con `image-rendering: pixelated`, como pidió (comprobado ampliado: sin escalones desiguales). El plano provisional
+  (`plano-barrio-*`, `scripts/mapa-plano.mjs`) se queda sin usar.
+- **El cartel elegido, como en la maqueta**: un 5 % más grande (también con movimiento reducido, sin levantarse), en miel
+  (`--arte-miel` → `--arte-miel-suave`) con el aro ámbar `--arte-ambar` (#E5AA42) y contorno de tinta, y su icono algo mayor (18 px).
+  Donde estás sigue en esmeralda aunque esté elegido. Tokens nuevos en `tokens.css`.
+- **La miniatura del pie sale del mismo dibujo** y enseña lo de cada sitio, que no siempre está bajo su cartel (`foto` en `LUGARES` y
+  `encuadreFoto`): el escaparate del café, la entrada del Gran Hotel, la sala del casino…
+- Lo demás ya era así desde la 1.221 (§221) y no cambia: el marco de caoba con remaches de latón, la cabecera esmeralda con la brújula
+  y el título en oro, la × de pergamino, los carteles de pergamino con su pico, la casita y la gema de aviso, el pie de pergamino e
+  «Ir ahora» en miel. Sin servidor ni migración.
+- **Pruebas**: `lugares.test.js` (el encuadre de la miniatura de cada sitio, sin salirse) y la e2e `v1227-mapa-arte.spec.js` a 360 y
+  390 (el plano es su dibujo, cargado y a todo el lienzo; los carteles dentro y sin pisarse; el elegido al 105 %; la miniatura del
+  mismo dibujo; «Ir ahora» al café y el mapa abierto allí); regresión con `mapa.spec.js`.
+

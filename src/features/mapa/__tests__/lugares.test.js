@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BASE, LUGARES, dondeEstoy, eleccionInicial, lugar, lugaresConAviso, nombreDe } from '../lugares';
+import { BASE, LUGARES, ZOOM_FOTO, dondeEstoy, eleccionInicial, encuadreFoto, lugar, lugaresConAviso, nombreDe } from '../lugares';
 import { mensajeLlegada } from '../../edificio/llegada';
 
 describe('1.188 · los sitios del mapa de Libotown', () => {
@@ -33,6 +33,24 @@ describe('1.188 · los sitios del mapa de Libotown', () => {
     expect(lugar('casino').pasos).toHaveLength(2);
     expect(lugar('casino').pasos[1].panel).toEqual({ type: 'edificio', id: 'hotel', section: 'casino', from: 'mapa' });
     expect(lugar('almacen').pasos[1].panel).toEqual({ type: 'edificio', id: 'hotel', section: 'lonja', from: 'mapa' });
+  });
+
+  it('1.227 · la miniatura del pie se centra en el trozo del dibujo de cada sitio, sin salirse', () => {
+    // El centro que queda a la vista con una posición p: p + (50 − p) / ZOOM_FOTO
+    const centro = (p, z) => p + (50 - p) / z;
+    for (const l of LUGARES) {
+      const { x, y } = encuadreFoto(l);
+      for (const v of [x, y]) {
+        expect(v).toBeGreaterThanOrEqual(0);
+        expect(v).toBeLessThanOrEqual(100);
+      }
+      expect(centro(x, ZOOM_FOTO.x)).toBeCloseTo(l.foto[0], 0);
+      expect(centro(y, ZOOM_FOTO.y)).toBeCloseTo(l.foto[1], 0);
+    }
+    // El café enseña su escaparate, más abajo que su cartel
+    expect(lugar('cafe').foto[1]).toBeGreaterThan(lugar('cafe').y);
+    // Un punto en el borde no saca el dibujo de la caja
+    expect(encuadreFoto({ foto: [2, 99] })).toEqual({ x: 0, y: 100 });
   });
 
   it('el café lleva el nombre que elegiste', () => {

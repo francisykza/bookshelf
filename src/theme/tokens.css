@@ -155,6 +155,9 @@
   --arte-tarjeta-hondo: #ead6b2;
   --arte-miel: #f5cf82;
   --arte-miel-hondo: #ce8c26;
+  /* 1.227 · El cartel elegido del mapa (la maqueta de Francisco): miel suave por dentro y aro ámbar */
+  --arte-miel-suave: #ecbf73;
+  --arte-ambar: #e5aa42;
   --arte-salvia: #c9d2b4;
   --arte-salvia-borde: #8d9a74;
   --arte-salvia-claro: #e6ebd6;

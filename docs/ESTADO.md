@@ -6,6 +6,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **Aprobada (8-12-2026, «Sí, apruébala»), publicándose: 1.227.0, el mapa de Libotown con su arte** (SPEC §227): el
+  fondo del mapa es su ilustración de noche (recortada por `scripts/mapa-libotown.mjs` desde `../libotown-marca/mapa-libotown.webp`, a
+  `public/assets/mapa/plano-libotown-*.webp`), el cartel elegido un 5 % más grande en miel con aro ámbar y la miniatura del pie del
+  mismo dibujo. Sin servidor ni migración. Evidencias en `qa-report/v1227-mapa-arte/`. Sin verificar en móviles reales.
 - **Publicada en producción (8-12-2026, «Sí, apruébala»; main avanzó de `5bf4a46` a `1026d42`, `libotown.es/sw.js` sirve la 1.226.0):
   1.226.0, ver y girar las miniaturas** (SPEC §226): en la galería, tocar una miniatura acerca la cámara, arrastrar le da la vuelta y
   «⟲ Girar» / «Girar ⟳» la giran en su peana (la torre del dragón, «Darle la vuelta»), guardado en el piso como `giros`; en las visitas
@@ -1178,6 +1182,18 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 8-12-2026 · 1.227.0, el mapa de Libotown con el arte de Francisco (Claude; aprobada)
+
+- Francisco pasó su arte del mapa sin carteles y su maqueta con ellos («Actualización visual del Modal "MAPA DE LIBOTOWN"»); antes de
+  editar pidió saber qué archivos y dónde iría el recorte, y dijo «Sí, adelante». El marco, la cabecera, los carteles y el pie ya eran
+  así desde la 1.221; las posiciones de los carteles de su maqueta, las mismas de `lugares.js`.
+- Hecho (SPEC §227): `scripts/mapa-libotown.mjs` (recorte 790 × 829, la proporción del lienzo) y `plano-libotown-480/790.webp`;
+  `PlanoBarrio.jsx`; en `mapa.css`, el cielo de fondo, el elegido al 105 % en miel con aro ámbar (tokens `--arte-miel-suave` y
+  `--arte-ambar`) y su icono a 18 px; `foto` y `encuadreFoto` en `lugares.js` para la miniatura del pie. Su original, en
+  `../libotown-marca/mapa-libotown.webp` (fuera de git); su maqueta, en `docs/qa/mapa/maqueta-1227.webp`.
+- Pruebas: `lugares.test.js` (10, en verde); e2e `v1227-mapa-arte.spec.js` a 360 y 390 (2, en verde); regresión `mapa.spec.js`.
+- Francisco vio las evidencias (vídeo a 390, lámina antes / maqueta / después y capturas) y la aprobó: «Sí, apruébala». Sin migración.
 
 ### 8-12-2026 · 1.226.0, ver y girar las miniaturas (Claude; aprobada y publicada)
 

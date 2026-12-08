@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { Button, Chispas, EsquinasLaton, ModalShell } from '../../components/ui';
 import { IconoPixel } from '../libo/IconoPixel';
-import { LUGARES, eleccionInicial, lugar, nombreDe } from './lugares';
+import { LUGARES, eleccionInicial, encuadreFoto, lugar, nombreDe } from './lugares';
 import { PlanoBarrio } from './PlanoBarrio';
 
 // 1.221 · El icono de cada sitio en su cartel, cuando es el elegido
@@ -19,9 +19,10 @@ export function MapaLibotown({ abierto, donde = null, conAviso = new Set(), nomb
   }, [abierto, donde]);
   const actual = lugar(elegido) ?? lugar(eleccionInicial(donde, conAviso));
   const aqui = actual.id === donde;
+  const foto = encuadreFoto(actual);
   const pie = (
     <div className="mapa-pie">
-      <span className="mapa-pie__mini" aria-hidden="true" style={{ '--x': `${actual.x}%`, '--y': `${actual.y}%` }} />
+      <span className="mapa-pie__mini" aria-hidden="true" style={{ '--x': `${foto.x}%`, '--y': `${foto.y}%` }} />
       <div className="mapa-pie__texto" aria-live="polite">
         <p className="mapa-pie__nombre">{nombreDe(actual, nombreCafe)}</p>
         <p className="mapa-pie__linea">{aqui ? 'Estás aquí ahora mismo' : actual.descripcion}</p>

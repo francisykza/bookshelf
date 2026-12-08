@@ -161,15 +161,16 @@
   padding: 9px 7px;
 }
 
-/* El lienzo: proporción fija (el dibujo de 160 × 168 de scripts/mapa-plano.mjs: la misma que 120 × 126) y, como mucho, lo que deje la
-   pantalla de alto. Hundido en un marco de madera oscura: tinta, caoba honda y tinta por fuera, y una sombra por dentro */
+/* El lienzo: proporción fija (120 × 126, la del arte de Francisco recortado por scripts/mapa-libotown.mjs, 790 × 829) y, como mucho,
+   lo que deje la pantalla de alto. Hundido en un marco de madera oscura: tinta, caoba honda y tinta por fuera, y una sombra por
+   dentro. Debajo, el azul de su cielo de noche, por si el dibujo tarda */
 .mapa-lienzo {
   position: relative;
   width: min(100%, calc((90dvh - 250px) * 120 / 126));
   min-width: min(100%, 260px);
   margin-inline: auto;
   aspect-ratio: 120 / 126;
-  background: #1d1838;
+  background: #24274c;
   box-shadow:
     0 0 0 2px var(--arte-tinta),
     0 0 0 5px var(--arte-caoba-hondo),
@@ -279,11 +280,11 @@
   text-wrap: balance;
 }
 
-/* El icono del sitio elegido, delante del nombre */
+/* El icono del sitio elegido, delante del nombre (1.227: más grande, como la taza de la maqueta) */
 .mapa-pin__icono {
   flex: none;
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   margin-top: -1px;
 }
 
@@ -297,21 +298,26 @@
     0 2px 0 var(--arte-tinta);
 }
 
-/* El elegido: aro de latón por fuera, un brillo cálido y un poco levantado */
+/* El elegido: aro ámbar por fuera, un brillo cálido, un poco levantado y, desde la 1.227 (la maqueta de Francisco), un 5 % más
+   grande y en miel (donde estás sigue en esmeralda) */
 .mapa-pin[aria-pressed='true'] {
+  --pin-fondo: var(--arte-miel);
+  --pin-fondo-bajo: var(--arte-miel-suave);
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.7),
-    0 0 0 3px var(--arte-laton),
+    inset 0 0 0 1px rgb(255 248 225 / 0.7),
+    0 0 0 3px var(--arte-ambar),
     0 0 0 5px var(--arte-tinta),
     0 4px 0 5px var(--arte-tinta),
     0 0 12px 6px var(--arte-halo);
-  transform: translateY(-1px);
+  transform: translateY(-1px) scale(1.05);
 }
 
 .mapa-pin[data-aqui][aria-pressed='true'] {
+  --pin-fondo: var(--arte-esmeralda-boton);
+  --pin-fondo-bajo: var(--arte-esmeralda-boton-hondo);
   box-shadow:
     inset 0 0 0 1px var(--arte-esmeralda-aro),
-    0 0 0 3px var(--arte-laton),
+    0 0 0 3px var(--arte-ambar),
     0 0 0 5px var(--arte-tinta),
     0 4px 0 5px var(--arte-tinta),
     0 0 12px 6px var(--arte-halo);
@@ -319,7 +325,7 @@
 
 .mapa-pin[aria-pressed='true']::before {
   bottom: -10px;
-  border-color: var(--arte-laton);
+  border-color: var(--arte-ambar);
   border-width: 0 3px 3px 0;
 }
 
@@ -372,7 +378,7 @@
   gap: 10px;
 }
 
-/* La miniatura: el trozo del plano donde está el sitio, en un marco cuadrado de tinta y caoba */
+/* La miniatura: el trozo del plano donde está el sitio (el mismo arte de Francisco), en un marco cuadrado de tinta y caoba */
 .mapa-pie__mini {
   flex: none;
   width: 54px;
@@ -380,8 +386,8 @@
   border: 2px solid var(--arte-tinta);
   border-radius: 3px;
   background:
-    url('/assets/mapa/plano-barrio-480.webp') var(--x) var(--y) / 330% auto no-repeat,
-    #1d1838;
+    url('/assets/mapa/plano-libotown-480.webp') var(--x) var(--y) / 330% auto no-repeat,
+    #24274c;
   box-shadow:
     inset 0 0 0 3px var(--arte-caoba),
     inset 0 0 0 4px var(--arte-tinta),
@@ -488,8 +494,12 @@
     display: none;
   }
 
-  .mapa-pin[aria-pressed='true'],
   .mapa-pin:active {
     transform: none;
+  }
+
+  /* Sin levantarse, pero el elegido sigue algo más grande */
+  .mapa-pin[aria-pressed='true'] {
+    transform: scale(1.05);
   }
 }

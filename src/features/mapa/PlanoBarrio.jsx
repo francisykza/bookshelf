@@ -1,15 +1,16 @@
-// El plano del barrio, debajo de los carteles del mapa (1.188, docs/qa/mapa/). Dibujo provisional pintado píxel a píxel por
-// scripts/mapa-plano.mjs (160 × 168, la misma proporción de 120 × 126 de antes) hasta que Francisco mande el suyo: el atardecer
-// sobre el puerto y los dos edificios en corte (tu piso, los vecinos y el café; el almacén, el vestíbulo y el casino del sótano).
-const BASE_PLANO = '/assets/mapa/plano-barrio';
+// El plano del barrio, debajo de los carteles del mapa (1.188, docs/qa/mapa/). Desde la 1.227 es el arte de Francisco (8-12-2026):
+// Libotown de noche, tu edificio mostaza con el café en el bajo y el Gran Hotel del Puerto, la calle con sus farolas y, en el
+// subsuelo, el trastero y el casino. Lo recorta de su dibujo scripts/mapa-libotown.mjs, sin redibujarlo (790 × 829, la proporción
+// del lienzo; a 480 para pantallas normales). El plano provisional de antes (scripts/mapa-plano.mjs) se queda sin usar.
+const BASE_PLANO = '/assets/mapa/plano-libotown';
 
 export function PlanoBarrio() {
   return (
     <img
       className="mapa-plano"
       src={`${BASE_PLANO}-480.webp`}
-      srcSet={`${BASE_PLANO}-480.webp 480w, ${BASE_PLANO}-960.webp 960w`}
-      sizes="(max-width: 600px) 100vw, 560px"
+      srcSet={`${BASE_PLANO}-480.webp 480w, ${BASE_PLANO}-790.webp 790w`}
+      sizes="(max-width: 600px) 100vw, 480px"
       width={480}
       height={504}
       alt=""

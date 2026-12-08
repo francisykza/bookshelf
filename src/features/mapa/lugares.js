@@ -16,18 +16,36 @@ const SALA = (section) => ({ view: ROOM, panel: { type: 'edificio', id: 'hotel',
 
 /**
  * Los sitios, en el orden en que se recorren con el teclado (de arriba abajo, primero tu edificio y luego el hotel). `x` e `y`:
- * el centro del cartel en % del lienzo. El café no tiene nombre fijo: es el que elegiste (`nombreCafe`).
+ * el centro del cartel en % del lienzo. `foto` (1.227): el centro, en % del dibujo, del trozo que enseña la miniatura del pie (el
+ * escaparate del café, la entrada del hotel, la sala del casino…), que no siempre está bajo su cartel. El café no tiene nombre
+ * fijo: es el que elegiste (`nombreCafe`).
  */
 export const LUGARES = Object.freeze([
-  { id: 'piso', nombre: 'Tu piso', descripcion: 'Tu habitación, tus libros y tu sillón', x: 24, y: 22, pasos: [] },
-  { id: 'vecinos', nombre: 'Vecinos', descripcion: 'El portal de tu edificio: llama a una puerta', x: 24, y: 37, pasos: [CALLE] },
-  { id: 'cafe', nombre: 'Tu café', descripcion: 'Prepara bebidas y sirve libros', x: 24, y: 57, pasos: [CALLE, CAFE] },
-  { id: 'hotel', nombre: 'Gran Hotel', descripcion: 'El vestíbulo, el ascensor y sus salas', x: 76, y: 27, pasos: [CALLE, HOTEL] },
-  { id: 'almacen', nombre: 'Almacén', descripcion: 'Muebles para tu piso, con sus ofertas', x: 76, y: 41, pasos: [CALLE, SALA('lonja')] },
-  { id: 'casino', nombre: 'Casino', descripcion: 'Las 21 páginas, en el sótano del hotel', x: 76, y: 80, pasos: [CALLE, SALA('casino')] },
+  { id: 'piso', nombre: 'Tu piso', descripcion: 'Tu habitación, tus libros y tu sillón', x: 24, y: 22, foto: [24, 26], pasos: [] },
+  { id: 'vecinos', nombre: 'Vecinos', descripcion: 'El portal de tu edificio: llama a una puerta', x: 24, y: 37, foto: [24, 42], pasos: [CALLE] },
+  { id: 'cafe', nombre: 'Tu café', descripcion: 'Prepara bebidas y sirve libros', x: 24, y: 57, foto: [24, 68], pasos: [CALLE, CAFE] },
+  { id: 'hotel', nombre: 'Gran Hotel', descripcion: 'El vestíbulo, el ascensor y sus salas', x: 76, y: 27, foto: [76, 64], pasos: [CALLE, HOTEL] },
+  { id: 'almacen', nombre: 'Almacén', descripcion: 'Muebles para tu piso, con sus ofertas', x: 76, y: 41, foto: [76, 40], pasos: [CALLE, SALA('lonja')] },
+  { id: 'casino', nombre: 'Casino', descripcion: 'Las 21 páginas, en el sótano del hotel', x: 76, y: 80, foto: [76, 85], pasos: [CALLE, SALA('casino')] },
 ]);
 
 export const lugar = (id) => LUGARES.find((l) => l.id === id) ?? null;
+
+/**
+ * Cuántas veces más grande que la miniatura (cuadrada) va el dibujo en ella: a lo ancho, el `330%` de .mapa-pie__mini (mapa.css);
+ * a lo alto, eso por la proporción del dibujo (829 / 790, scripts/mapa-libotown.mjs).
+ */
+export const ZOOM_FOTO = Object.freeze({ x: 3.3, y: (3.3 * 829) / 790 });
+
+/**
+ * El `background-position` (en %) que deja el centro de la miniatura en el punto `foto` del dibujo. Con un fondo z veces más
+ * grande que la caja, una posición p deja a la vista el centro p + (50 − p) / z; se despeja p, sin salirse del dibujo.
+ */
+export function encuadreFoto(l) {
+  const [cx, cy] = l?.foto ?? [l?.x ?? 50, l?.y ?? 50];
+  const p = (c, z) => Math.min(100, Math.max(0, (c - 50 / z) / (1 - 1 / z)));
+  return { x: Math.round(p(cx, ZOOM_FOTO.x) * 10) / 10, y: Math.round(p(cy, ZOOM_FOTO.y) * 10) / 10 };
+}
 
 /** El nombre que se enseña: el de tu café, si ya lo elegiste (y este aparato lo sabe). */
 export const nombreDe = (l, nombreCafe = null) => (l.id === 'cafe' && nombreCafe ? nombreCafe : l.nombre);
