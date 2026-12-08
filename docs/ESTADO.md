@@ -7,7 +7,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 ## Estado actual
 
 - **Siguiente: LiboPremium y LiboPremium+ (propuesta aprobada por partes, 8-12-2026; nada construido)**: todo en
-- **Libo con corona hecho (1.234.0, 8-12-2026; pendiente de aprobar, sin commit; sin migración)**: con LiboPremium, Libo va de chaqueta verde y corona en todas las salas; con +, de rey con capa y destellos (las dos hojas de poses, dibujadas por Francisco).
+- **Libo de socio publicado (1.234.0, 8-12-2026; sin migración)**: con LiboPremium, Libo va de chaqueta verde y corona en todas las salas; con +, de rey con capa y destellos (las dos hojas de poses, dibujadas por Francisco).
 - **LiboPremium, bloque 3 publicado (1.233.0, 8-12-2026; migración aplicada)**: los Libocoins de cada plan (200/500 al mes, +15/+30 al día) y la mesa de socio del casino. Siguen los bloques 4 (regalo de bienvenida y miniatura) y 5 (marcos y avatares).
 - **LiboPremium, bloque 2 publicado (1.232.0, 8-12-2026; migración aplicada)**: probar un plan de verdad desde la ficha (`socio_estado`, `piso_es_suscriptor()` real), lo premium no se regala y el aviso es solo la corona con destellos y monedas. Siguiente: el bloque 3 (lo que da cada plan: monedas del mes y del día, mesa de socio); las tres miniaturas de + siguen provisionales.
 - **LiboPremium, bloque 1 publicado (1.231.0, 8-12-2026)**: la ficha, el aviso y el Menú, solo para las tres cuentas de `socio_probadores` (migración aplicada). Siguiente: el bloque 2 (activar para probar y el estado del socio en el servidor); las tres miniaturas de + siguen provisionales.
@@ -1216,7 +1216,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 8-12-2026 · 1.234.0, Libo socio: de chaqueta y corona; con +, de rey (Claude; pendiente de aprobar)
+### 8-12-2026 · 1.234.0, Libo socio: de chaqueta y corona; con +, de rey (Claude; aprobada y publicada)
 
 - Francisco, al aprobar la 1.233: que Libo lleve corona con LiboPremium en su habitación y en todas las salas, y algo más reluciente
   o un trajecito con +. Primero, la corona de la ficha encima; después él dibujó las dos hojas de poses (originales en
@@ -1224,7 +1224,9 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   `public/assets/libo/poses-premium/` y `poses-plus/`,
   `poseUrl(pose, plan)`, el rincón de Libo con el plan y los destellos de + en `libo.css`. Sin migración.
 - Pruebas: las de `libo` (50, en verde); e2e `v1234-libo-corona.spec.js` a 360 y 390 (6), `libo-poses` y `v1161` (5), en verde;
-  build. Evidencias en `qa-report/v1234/`. Sin verificar en móviles reales. **Sin commit.**
+  build. Evidencias en `qa-report/v1234/`. Sin verificar en móviles reales.
+- Francisco la aprobó: «Sí, apruébala». Commit `70a803e`; publicada: main avanzó de `2ebeb36` a `70a803e` sin forzar;
+  `libotown.es/sw.js` sirve la 1.234.0 y las poses nuevas responden. Siguen los bloques 4 y 5 de LiboPremium.
 
 ### 8-12-2026 · 1.233.0, LiboPremium, fase 1, bloque 3: lo que da cada plan (Claude; aprobada y publicada)
 
