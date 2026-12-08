@@ -4,6 +4,7 @@
 // cuadrícula y sin solapes.
 import { acabadoOf, admiteAcabado } from './acabados';
 import { CATALOG, PAREDES, REVESTIMIENTOS, SUELOS, catalogItem } from './catalog';
+import { esSueloNuevo, tonoDeSuelo } from './suelos';
 import { GRUESO, ORDEN_SALAS, SALAS, huecoEn, pasoDeSala, todosLosMuebles } from './salas';
 import { esDePeana, tapaSitio } from './galeriaMuseo';
 
@@ -238,8 +239,12 @@ export function setRevest(room, revest) {
   return revest === 'liso' ? resto : { ...room, revest };
 }
 
-export function setFloor(room, suelo) {
-  return SUELOS.some((s) => s.id === suelo) ? { ...room, suelo } : room;
+/** El suelo y, en los nuevos, su tono (suelos.js); el primer tono no se guarda. */
+export function setFloor(room, suelo, tono = 0) {
+  if (!SUELOS.some((s) => s.id === suelo)) return room;
+  const { sueloTono: _fuera, ...resto } = room;
+  const t = tonoDeSuelo(suelo, tono);
+  return t ? { ...resto, suelo, sueloTono: t } : { ...resto, suelo };
 }
 
 /** Un mueble que llega de fuera, con solo lo suyo (o null si no es del catálogo o no es un objeto). */
@@ -300,7 +305,10 @@ export function validateRoom(data) {
   // 1.218 · El revestimiento: uno de la lista, o ninguno (liso)
   if (data.revest !== undefined && !REVESTIMIENTOS.some((r) => r.id === data.revest && r.id !== 'liso')) return null;
   const revest = data.revest !== undefined ? { revest: data.revest } : null;
-  return colocarTodo(createRoom({ pared: data.pared, suelo: data.suelo, ...revest, ...(data.tam !== undefined ? { tam: data.tam } : null), ...conSalas }), clean);
+  // El tono de un suelo nuevo: 1 o 2 (el primero no se guarda); en los de siempre, ninguno
+  if (data.sueloTono !== undefined && (!esSueloNuevo(data.suelo) || !Number.isInteger(data.sueloTono) || data.sueloTono < 1 || tonoDeSuelo(data.suelo, data.sueloTono) !== data.sueloTono)) return null;
+  const sueloTono = data.sueloTono !== undefined ? { sueloTono: data.sueloTono } : null;
+  return colocarTodo(createRoom({ pared: data.pared, suelo: data.suelo, ...revest, ...sueloTono, ...(data.tam !== undefined ? { tam: data.tam } : null), ...conSalas }), clean);
 }
 
 export const exportRoom = (room) => JSON.stringify(room);

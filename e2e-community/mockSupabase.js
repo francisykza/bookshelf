@@ -4,7 +4,7 @@
 // recorrer las pantallas con una sesión iniciada. Imita lo que la app necesita: filtros eq/neq/in, orden,
 // límite, objeto único, upsert con conflicto y la vista de estadísticas.
 import { randomUUID } from 'node:crypto';
-import { CATALOG, PAREDES, REVESTIMIENTOS } from '../src/features/edificio/catalog.js';
+import { CATALOG, PAREDES, REVESTIMIENTOS, SUELOS } from '../src/features/edificio/catalog.js';
 import { PREMIUM, SOBRES, isDeHabitacionEspecial, isPremium, sinRebajas } from '../src/features/edificio/economy.js';
 import { HITOS_LECTURA, PIEZAS_LECTURA } from '../src/features/edificio/variantesLectura.js';
 import { starterRoom } from '../src/features/edificio/demo.js';
@@ -1325,7 +1325,8 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       const meta = metaHucha(c);
       const pasados = (c.obras ?? 0) + (c.reformas ?? 0) + (meta && (c.hucha ?? 0) * 2 >= meta.precio ? 1 : 0);
       for (const id of HITOS.slice(0, Math.min(5, pasados))) mias[id] ??= 'envuelta';
-      const ORDEN = [...REVESTIMIENTOS, ...PAREDES].map((x) => x.id);
+      // 1.224 · Los suelos nuevos, en la misma lista (20270201120000_suelos.sql)
+      const ORDEN = [...REVESTIMIENTOS, ...PAREDES, ...SUELOS].map((x) => x.id);
       const lista = (f) => Object.keys(mias).filter((id) => f(mias[id])).sort((x, y) => ORDEN.indexOf(x) - ORDEN.indexOf(y));
       const estado = () => ({ paredes: lista((v) => v !== 'envuelta'), envueltas: lista((v) => v === 'envuelta'), tickets: c.tickets ?? 0 });
       (db.llamadasParedes ??= []).push(table.slice(4));
@@ -1336,7 +1337,7 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
         mias[cual] = 'abierta';
         return json({ ...estado(), abierta: cual });
       }
-      const precio = [...REVESTIMIENTOS, ...PAREDES].find((x) => x.id === cual)?.precio;
+      const precio = [...REVESTIMIENTOS, ...PAREDES, ...SUELOS].find((x) => x.id === cual)?.precio;
       if (!precio) return falla('Esa pared no está a la venta.');
       if (mias[cual]) return falla('Esa pared ya es tuya.');
       if ((c.tickets ?? 0) < precio) return falla('No tienes Libocoins suficientes.');
@@ -1917,10 +1918,11 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
     // 1.218 · Como pisos_paredes_tuyas: el piso solo se guarda con las paredes que tienes y ya has abierto
     if (table === 'pisos' && (req.method() === 'POST' || req.method() === 'PATCH') && db.paredes) {
       const mias = db.paredes[userId] ?? {};
-      const deCompra = (id) => REVESTIMIENTOS.some((r) => r.id === id && r.id !== 'liso') || PAREDES.some((p) => p.id === id && p.precio);
+      const deCompra = (id) => REVESTIMIENTOS.some((r) => r.id === id && r.id !== 'liso') || PAREDES.some((p) => p.id === id && p.precio) || SUELOS.some((x) => x.id === id && x.precio);
       for (const raw of Array.isArray(body) ? body : [body]) {
-        for (const cual of [raw?.layout?.pared, raw?.layout?.revest]) {
-          if (deCompra(cual) && (!mias[cual] || mias[cual] === 'envuelta')) return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message: 'Esa pared aún no es tuya: se consigue en el almacén.' }) });
+        for (const cual of [raw?.layout?.pared, raw?.layout?.revest, raw?.layout?.suelo]) {
+          const suelo = SUELOS.some((x) => x.id === cual);
+          if (deCompra(cual) && (!mias[cual] || mias[cual] === 'envuelta')) return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message: suelo ? 'Ese suelo aún no es tuyo: se consigue en el almacén.' : 'Esa pared aún no es tuya: se consigue en el almacén.' }) });
         }
       }
     }

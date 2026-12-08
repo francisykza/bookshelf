@@ -61,6 +61,9 @@
 .alm-muestrario__pie {
   display: grid;
   gap: 6px;
+  /* 1.224 · El papel, opaco antes del texto: el degradado del pie del almacén dejaba la lista asomando por debajo del saldo */
+  padding-top: 18px;
+  background: linear-gradient(transparent, var(--alm-paper) 14px);
 }
 
 .alm-muestrario__saldo {
@@ -75,4 +78,11 @@
 
 .alm-muestrario__error {
   color: var(--accent-terracotta);
+}
+
+/* 1.224 · Los suelos: debajo del nombre, sus tonos */
+.alm-muestrario__tonos {
+  display: block;
+  color: #8a6e52;
+  font: 400 0.76rem/1.2 'Lora', serif;
 }

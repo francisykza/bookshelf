@@ -48,11 +48,11 @@ function canvasOf(w, h, paint) {
 }
 
 /** El suelo del decorador, pintado una sola vez para toda la habitación: no hay baldosa que se repita. */
-export function floorTexture(suelo, ROOM = ROOM_BASE) {
+export function floorTexture(suelo, ROOM = ROOM_BASE, tono = 0) {
   const r = probe();
   const w = ROOM.w * FLOOR_PX;
   const h = ROOM.d * FLOOR_PX;
-  return texture(canvasOf(w, h, (x, y) => floorColor(r, suelo, x / FLOOR_PX, y / FLOOR_PX, x, y)));
+  return texture(canvasOf(w, h, (x, y) => floorColor(r, suelo, x / FLOOR_PX, y / FLOOR_PX, x, y, tono)));
 }
 
 /** Veta discreta para el tablero de una mesa: dos tonos de su propia rampa, a lo largo de la pieza. */

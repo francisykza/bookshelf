@@ -730,7 +730,8 @@ function buildDirectorio() {
 
 /**
  * 1.218 · El muestrario de paredes: un atril de roble con el libro de muestras abierto encima (rayas, ramitos, ladrillo, azulejo)
- * y, en el muro de detrás, una tira de muestras colgadas en los colores de la casa. Está en el pasillo de la derecha.
+ * y, en el muro de detrás, una tira de muestras colgadas en los colores de la casa. Está en el pasillo de la derecha. Desde la
+ * 1.224, también de suelos: a su lado, contra el muro, el mueblecito con las muestras.
  */
 function buildMuestrario() {
   const s = kit();
@@ -761,8 +762,33 @@ function buildMuestrario() {
     pushBox(s, [MURO.x1, y - 0.9 + k * 0.3, 1.45, MURO.x1 + 0.03, y - 0.66 + k * 0.3, 2.35], c);
     pushBox(s, [MURO.x1, y - 0.9 + k * 0.3, 2.35, MURO.x1 + 0.05, y - 0.66 + k * 0.3, 2.41], BRASS);
   });
+  // 1.224 · Al lado, contra el muro, un mueblecito de muestras de suelo con dos escalones (el de atrás, más alto): a la altura
+  // del atril para que se vea por encima del carrito, con un trozo de cada suelo nuevo, con su veta o su junta
+  const t0 = y + 0.74;
+  const m0 = MURO.x1;
+  pushBox(s, [m0, t0, 0, m0 + 0.62, t0 + 0.86, 0.66], OAK);
+  pushBox(s, [m0, t0, 0.66, m0 + 0.31, t0 + 0.86, 0.8], OAK);
+  pushBox(s, [m0 + 0.6, t0 - 0.01, 0.62, m0 + 0.63, t0 + 0.87, 0.67], BRASS);
+  pushBox(s, [m0 + 0.29, t0 - 0.01, 0.76, m0 + 0.32, t0 + 0.87, 0.81], BRASS);
+  SUELOS_MUESTRA.forEach(([a, b], k) => {
+    const atras = k % 2 === 0;
+    const x0 = m0 + (atras ? 0.02 : 0.33);
+    const z0 = atras ? 0.8 : 0.66;
+    const y0 = t0 + 0.03 + Math.floor(k / 2) * 0.28;
+    pushBox(s, [x0, y0, z0, x0 + 0.26, y0 + 0.24, z0 + 0.02], a);
+    pushBox(s, [x0 + 0.02, y0 + 0.11, z0 + 0.02, x0 + 0.24, y0 + 0.13, z0 + 0.022], b);
+  });
   return s;
 }
+/** Los seis suelos del mueblecito del muestrario: su color y el de su veta o su junta (los de suelos.js, en su primer tono). */
+const SUELOS_MUESTRA = [
+  [[214, 176, 128], [150, 112, 74]],
+  [[122, 80, 52], [78, 50, 34]],
+  [[230, 222, 204], [150, 122, 92]],
+  [[72, 100, 142], [232, 222, 198]],
+  [[192, 112, 78], [214, 200, 176]],
+  [[228, 218, 198], [196, 156, 76]],
+];
 
 // ── Los muebles, tal cual el catálogo: cada uno su malla, en coordenadas propias centradas, girada hacia su pasillo ──
 /** Las cajas de un mueble: [x0, y0, z0, x1, y1, z1] centradas en su planta (lo de pared, pegado a y = 0) y su alto. */

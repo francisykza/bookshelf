@@ -26,6 +26,7 @@ import { dejarSitioAlLibro, sitioValido, zonaLibro, CAMBIABLES, ESENCIALES_TAB, 
 import { EFECTOS_APAGADOS, esperanSitio, isRetirado, tieneVida } from './retirados';
 import { addItem, medidas, check, heightOf, itemsOn, moveItem, reasonText, recolorItem, rectOf, removeItem, rotateItem, setFloor, setRevest, setWall, wallLength } from './room';
 import { muestraPared } from '../pisoLab/revestimientos';
+import { TONOS_SUELO, esSueloNuevo, muestraSuelo, tonoDeSuelo } from './suelos';
 
 const DRAG_PX = 6;
 // 1.78 (encargo del 3-11-2026, «más difícil mover un mueble sin querer»): un mueble del piso solo se levanta si se
@@ -58,6 +59,13 @@ const FLOOR_INK = {
   tablas: (x, y) => ((x + (y % 2) * 3) % 5 === 0 ? '#a87c52' : '#c69c70'),
   damero: (x, y) => ((x + y) % 2 ? '#a85c46' : '#e8dcc4'),
   barro: (x, y) => (x % 3 === 0 || y === 9 ? '#d6c4a8' : '#c47854'),
+  // Los nuevos (suelos.js), en su primer tono
+  espiga: (x, y) => ((x + (Math.floor(x / 2) % 2 ? y : 9 - y)) % 3 === 0 ? '#9c7448' : '#d6b080'),
+  nogal: (x, y) => (y === 8 || (y === 7 && x === 6) ? '#4e3424' : (x + y) % 4 === 0 ? '#6a4630' : '#7a5034'),
+  encalada: (x, y) => (y === 8 ? '#9c8a74' : '#e6dece'),
+  hidraulico: (x, y) => ((x % 2 === 1 && y % 2 === 1) || (x % 2 === 0 && y % 2 === 0 && (x + y) % 4 === 0) ? '#48648e' : '#e8dec6'),
+  hexagonal: (x, y) => ((x + (y % 2) * 2) % 4 === 0 ? '#d6c8b0' : '#c0704e'),
+  terrazo: (x, y) => ((x * 7 + y * 3) % 5 === 0 ? ['#706e6c', '#b2684c', '#68806a'][(x + y) % 3] : '#e4dac6'),
 };
 
 function el(tag, attrs = {}, ...children) {
@@ -217,6 +225,9 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   const wallRow = el('div', { class: 'ep-swatches', role: 'group', 'aria-label': 'Color de las paredes' });
   const revestRow = el('div', { class: 'ep-swatches', role: 'group', 'aria-label': 'Revestimiento de las paredes' });
   const floorRow = el('div', { class: 'ep-swatches', role: 'group', 'aria-label': 'Suelo' });
+  // Los suelos nuevos traen sus tonos (suelos.js): la fila sale solo con uno de ellos puesto
+  const floorToneRow = el('div', { class: 'ep-swatches', role: 'group', 'aria-label': 'Tono del suelo' });
+  const floorToneGroup = el('div', { class: 'ep-house__group', hidden: true }, el('span', { class: 'ep-house__label', text: 'Tono del suelo' }), floorToneRow);
   // 1.197 · Las obras de tu piso: delante de las paredes, lo que mide y «Ver las obras» (la hoja la pone quien monta el piso)
   const obrasMide = el('span', { class: 'ep-obras__mide' });
   const obrasBtn = el('button', { type: 'button', class: 'ep-ess__btn ep-obras__btn', text: 'Ver las obras' });
@@ -227,7 +238,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     obrasMide.textContent = `${m.w} × ${m.d}, caben ${m.maxItems} muebles`;
   };
   // Paredes y suelo en una sola fila que se recorre de lado, como los muebles
-  const house = el('div', { class: 'ep-house', hidden: true }, obrasGroup, el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Paredes' }), wallRow), el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Revestimiento' }), revestRow), el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Suelo' }), floorRow), el('p', { class: 'ep-house__nota', text: 'Más paredes, en el muestrario del almacén del Gran Hotel.' }));
+  const house = el('div', { class: 'ep-house', hidden: true }, obrasGroup, el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Paredes' }), wallRow), el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Revestimiento' }), revestRow), el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Suelo' }), floorRow), floorToneGroup, el('p', { class: 'ep-house__nota', text: 'Más paredes y suelos, en el muestrario del almacén del Gran Hotel.' }));
   const hint = el('p', { class: 'ep-shelf__hint', text: HINT });
   // 1.89.3: un piso antiguo con algo en la celda del libro: se avisa al decorar y se arregla solo si se pide
   const bookNoteText = el('p', { class: 'ep-book-note__text' });
@@ -299,8 +310,16 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     }
     for (const s of SUELOS) {
       const b = el('button', { type: 'button', class: 'ep-swatch', 'data-suelo': s.id }, el('img', { class: 'ep-swatch__img', alt: '', width: 33, height: 33 }), el('span', { text: s.nombre }));
-      b.addEventListener('click', () => commit(setFloor(room, s.id), `Suelo: ${s.nombre.toLowerCase()}.`));
+      b.addEventListener('click', () => commit(setFloor(room, s.id, s.id === room.suelo ? room.sueloTono : 0), `Suelo: ${s.nombre.toLowerCase()}.`));
       floorRow.append(b);
+    }
+    for (let t = 0; t < 3; t += 1) {
+      const b = el('button', { type: 'button', class: 'ep-swatch', 'data-tono-suelo': String(t) }, el('img', { class: 'ep-swatch__img', alt: '', width: 33, height: 33 }), el('span'));
+      b.addEventListener('click', () => {
+        const tono = TONOS_SUELO[room.suelo]?.[t];
+        if (tono) commit(setFloor(room, room.suelo, t), `Suelo: ${tono.nombre.toLowerCase()}.`);
+      });
+      floorToneRow.append(b);
     }
     panel.append(el('div', { class: 'ep-shelf__head' }, catRow, catTitle), el('div', { class: 'ep-shelf__board' }, setRow, essBox, grid, house, listBox), hint);
     panel.prepend(bookNote);
@@ -1266,8 +1285,24 @@ export function mountPiso(container, { room: initial, editable = false, evening 
         if (!b.hidden) b.firstChild.src = muestraPared(id === 'liso' ? null : id, wallOf(room.pared)) ?? '';
       }
       for (const b of floorRow.children) {
-        b.setAttribute('aria-pressed', String(b.dataset.suelo === room.suelo));
-        b.firstChild.src = houseSwatch(wallOf(room.pared), FLOOR_INK[b.dataset.suelo]);
+        const id = b.dataset.suelo;
+        // Los suelos nuevos, solo si son tuyos (el que tienes puesto, siempre); se ven en su tono si es el tuyo
+        b.hidden = esSueloNuevo(id) && !tuya(id, room.suelo);
+        b.setAttribute('aria-pressed', String(id === room.suelo));
+        if (!b.hidden) b.firstChild.src = esSueloNuevo(id) ? (muestraSuelo(id, id === room.suelo ? room.sueloTono : 0) ?? '') : houseSwatch(wallOf(room.pared), FLOOR_INK[id]);
+      }
+      const tonos = TONOS_SUELO[room.suelo];
+      floorToneGroup.hidden = !tonos;
+      if (tonos) {
+        const puesto = tonoDeSuelo(room.suelo, room.sueloTono);
+        for (const b of floorToneRow.children) {
+          const t = Number(b.dataset.tonoSuelo);
+          b.hidden = !tonos[t];
+          if (b.hidden) continue;
+          b.setAttribute('aria-pressed', String(t === puesto));
+          b.lastChild.textContent = tonos[t].nombre;
+          b.firstChild.src = muestraSuelo(room.suelo, t) ?? '';
+        }
       }
       houseTab.src = houseSwatch(wallOf(room.pared), FLOOR_INK[room.suelo] ?? FLOOR_INK.tablas);
     }

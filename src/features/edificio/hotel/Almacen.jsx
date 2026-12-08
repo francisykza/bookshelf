@@ -250,8 +250,8 @@ function Icono({ id }) {
   );
 }
 
-const TITULOS = { muestrario: 'Muestrario de paredes', directorio: 'Directorio', carrito: 'Tu carrito', caja: 'La caja', amigo: 'Con un amigo', probador: 'El probador', cesta: 'Tu cesta', ropa: 'Moda' };
-const ANTETITULOS = { muestrario: 'Pasillo 3 · Papeles, revestimientos y colores', directorio: 'Todo el almacén, por pasillos', carrito: 'Paquetes planos', caja: 'Mostrador de salida', amigo: 'Visita compartida', probador: 'Tu ropa, delante del espejo', cesta: 'Para el probador', ropa: 'Planta −1 · Moda' };
+const TITULOS = { muestrario: 'Muestrario de paredes y suelos', directorio: 'Directorio', carrito: 'Tu carrito', caja: 'La caja', amigo: 'Con un amigo', probador: 'El probador', cesta: 'Tu cesta', ropa: 'Moda' };
+const ANTETITULOS = { muestrario: 'Pasillo 3 · Papeles, colores y suelos', directorio: 'Todo el almacén, por pasillos', carrito: 'Paquetes planos', caja: 'Mostrador de salida', amigo: 'Visita compartida', probador: 'Tu ropa, delante del espejo', cesta: 'Para el probador', ropa: 'Planta −1 · Moda' };
 const seccionDe = (e) => SECCIONES.find((x) => x.id === e.seccion);
 const CARTEL_TEXTO = {
   'c:lectura': 'Pasillo 1 · Rincón de lectura',
@@ -275,7 +275,7 @@ const SITIO_TEXTO = {
   caja: 'Caja',
   directorio: 'Directorio',
   // 1.218
-  muestrario: 'Muestrario de paredes',
+  muestrario: 'Muestrario de paredes y suelos',
   mercadillo: 'Mercadillo y estiba',
   probador: 'Probador',
   // 2.ª ampliación · Las escaleras mecánicas

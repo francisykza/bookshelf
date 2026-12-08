@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.223.0 · 2026-12-07 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.224.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11507,3 +11507,39 @@ móvil (unos 70 KB), se descarga una vez por dispositivo y hay tope por cuenta. 
   nadie cambia una, tope de 500 y re-ejecutable) y la e2e `v1223-portadas.spec.js` a 360 y 390 (elegir una de otra edición; sin nada, foto,
   encuadre, subida a tu carpeta y cambiarla borra la vieja; la búsqueda semanal con su aviso; con `PORTADAS_VIDEO=1`, dos vídeos). El
   simulador de Supabase de las e2e sabe subir, servir, listar y borrar archivos del almacén.
+
+## 224. Los suelos nuevos (1.224.0)
+
+Francisco, 8-12-2026: «Ahora quiero que nos pongamos con suelos nuevos para acompañar las paredes nuevas que hicimos». Eligió las
+cuatro recomendadas: **maderas** (parquet en espiga, tarima de nogal y tablas encaladas) y **baldosas** (mosaico hidráulico, barro
+hexagonal y terrazo); **solo en el almacén**, en el mismo muestrario que las paredes; **dos o tres tonos** que vienen con el suelo y se
+eligen en Decorar; y **a precio de pared**. Primero se dibujaron todos en un cuarto (`qa-report/suelos-dibujo/lamina.png`) y los aprobó
+(«Sí, sigue»).
+
+- **Los seis, con sus tonos** (`SUELOS` con `precio` en `catalog.js`; `TONOS_SUELO` en `edificio/suelos.js`): **tablas encaladas**
+  (60; blanco roto, gris perla y salvia), **tarima de nogal** (90; nogal, caoba y ébano), **barro hexagonal** (100; barro, miel y
+  ceniza), **parquet en espiga** (120; roble claro, miel y nogal), **terrazo** (120; crema, rosa y gris) y **mosaico hidráulico** (150;
+  azul y crema, verde y terracota, negro y granate). Se compran una vez, con todos sus tonos. Los tres de siempre (tablas, damero y
+  barro cocido) siguen gratis y sin tonos. Sin regalos de la hucha ni del calendario.
+- **El dibujo** (`pintaSuelo`, `edificio/suelos.js`): cada suelo, un dibujo de píxel a 32 px por celda con las rampas de cinco tonos y
+  el tramado de siempre (`rampOf`, `bayerAt`), el mismo en tu cuarto 3D (`floorTexture`, `materials.js`) y en el dibujo isométrico de
+  respaldo (`floorColor`, `render.js`). `muestraSuelo` hace las muestras de Decorar y del almacén (un trozo de 2 × 2 celdas).
+- **El piso guarda `sueloTono`** (1 o 2; el primer tono no se guarda), solo en un suelo nuevo (`setFloor(room, suelo, tono)`,
+  `validateRoom`). Volver a un suelo de siempre lo quita. `repairRoom` (`pisoLab/essentials.js`) ya no pierde `revest` ni `sueloTono`
+  al rehacer un cuarto (arreglo de paso: antes perdía el revestimiento).
+- **El muestrario del almacén** pasa a llamarse **«Muestrario de paredes y suelos»** (Pasillo 3 · Papeles, colores y suelos): la hoja
+  (`ParedesMuestrario.jsx`) añade la sección **Suelos** con los seis, sus tonos en pequeño y el precio o «Ya es tuyo»; se elige y se paga
+  abajo como las paredes («¡X, ya es tuyo! Póntelo en Decorar, en Paredes y suelo, y elige su tono.»). En la escena, junto al atril y
+  contra el muro, **un mueblecito de dos escalones con un trozo de cada suelo** (`buildMuestrario`, `almacen3d.js`), a la altura del atril
+  para que se vea por encima del carrito.
+- **Decorar**, en «Paredes y suelo»: en «Suelo», los de siempre y los nuevos que tengas (el puesto, siempre), cada uno en su tono; debajo,
+  **«Tono del suelo»** con sus tres muestras, solo con un suelo nuevo puesto. Elegir otro suelo nuevo empieza en su primer tono; volver a
+  pulsar el puesto conserva el tono. Debajo, «Más paredes y suelos, en el muestrario del almacén del Gran Hotel.».
+- **Migración** `20270201120000_suelos.sql` (la aplica Francisco): los suelos usan la tabla y las funciones de las paredes
+  (`piso_paredes`, `piso_comprar_pared`, `piso_mis_paredes`): `piso_pared_es` dice `'suelo'` y `piso_pared_precio` lleva sus precios;
+  `piso_valido` acepta los seis y `sueloTono` (entero 1–2, solo en un suelo nuevo); el disparador `pisos_paredes_tuyas` no deja guardar
+  un suelo que no tienes («Ese suelo aún no es tuyo: se consigue en el almacén.»). Sin ella, el muestrario los enseña pero no se pueden
+  comprar, y Decorar no los ofrece.
+- **Pruebas**: `suelos.rls.test.js` (PGlite: comprar una vez con los precios de la app, saldo, guardar suelo y tono solo si es tuyo, tonos
+  inválidos, desde fuera nada), las de `room` y `pisoLab`, y la e2e `v1224-suelos.spec.js` a 360 y 390 (el muestrario y su compra; en
+  Decorar solo los tuyos, el tono se guarda y sigue al recargar). `v1218-paredes.spec.js`, al día con el muestrario nuevo.

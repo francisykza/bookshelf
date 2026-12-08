@@ -153,7 +153,8 @@ export function repairRoom(source, layout, storedBefore = []) {
 
   // Se monta de nuevo: primero los esenciales y después todo lo demás, comprobando cada cosa
   // 1.204: con sus salas (sus pasos cuentan en las paredes y siguen en la casa)
-  let room = { ...createRoom({ pared: source.pared, suelo: source.suelo, ...(source.tam !== undefined ? { tam: source.tam } : null), ...(source.salas ? { salas: source.salas } : null) }), guard };
+  // El revestimiento de la pared y el tono del suelo se quedan (antes se perdían al recolocar)
+  let room = { ...createRoom({ pared: source.pared, suelo: source.suelo, ...(source.revest ? { revest: source.revest } : null), ...(source.sueloTono ? { sueloTono: source.sueloTono } : null), ...(source.tam !== undefined ? { tam: source.tam } : null), ...(source.salas ? { salas: source.salas } : null) }), guard };
   const put = (item) => (room = { ...room, items: [...room.items, item] });
   const taken = new Set();
   for (const key of ['estanteria', 'mesa', 'escritorio', 'puerta']) {

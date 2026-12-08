@@ -640,7 +640,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     }
   }
 
-  const floorTex = own('textures', floorTexture(room.suelo, ROOM));
+  const floorTex = own('textures', floorTexture(room.suelo, ROOM, room.sueloTono));
   const floorMat = own('materials', new MeshLambertMaterial({ map: floorTex }));
   const floorGeo = own('geometries', new PlaneGeometry(ROOM.w, ROOM.d));
   const floor = new Mesh(floorGeo, floorMat);

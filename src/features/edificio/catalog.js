@@ -442,6 +442,13 @@ export const SUELOS = [
   { id: 'tablas', nombre: 'Tablas de madera' },
   { id: 'damero', nombre: 'Baldosa en damero' },
   { id: 'barro', nombre: 'Barro cocido' },
+  // Suelos nuevos, a juego con las paredes: se compran una vez en el muestrario del almacén, con todos sus tonos (suelos.js)
+  { id: 'encalada', nombre: 'Tablas encaladas', precio: 60 },
+  { id: 'nogal', nombre: 'Tarima de nogal', precio: 90 },
+  { id: 'hexagonal', nombre: 'Barro hexagonal', precio: 100 },
+  { id: 'espiga', nombre: 'Parquet en espiga', precio: 120 },
+  { id: 'terrazo', nombre: 'Terrazo', precio: 120 },
+  { id: 'hidraulico', nombre: 'Mosaico hidráulico', precio: 150 },
 ];
 
 /** Sellos que se pueden dejar en el buzón de un vecino: frases cerradas, sin texto libre (no hace falta moderar). */

@@ -13,6 +13,7 @@ import { clearFrame, createFrame, painterFor } from '../../vendor/pixelfx/core/i
 import { ROOM, heightOf, medidas, rectOf } from './room';
 import { ordenadorDe } from './esenciales';
 import { isRetirado } from './retirados';
+import { esSueloNuevo, pintaSuelo } from './suelos';
 
 const S = 18;
 const YAW = Math.PI / 4;
@@ -144,7 +145,18 @@ function rugColor(r, item, x, y, ix, iy) {
   return ramp[level(0)];
 }
 
-export function floorColor(r, suelo, x, y, ix, iy) {
+// Los suelos nuevos (suelos.js), preparados una vez por rasterizador, suelo y tono
+const pintores = new WeakMap();
+function pintorDe(r, suelo, tono) {
+  let porRaster = pintores.get(r);
+  if (!porRaster) pintores.set(r, (porRaster = new Map()));
+  const key = `${suelo}:${tono ?? 0}`;
+  if (!porRaster.has(key)) porRaster.set(key, pintaSuelo(suelo, tono, r));
+  return porRaster.get(key);
+}
+
+export function floorColor(r, suelo, x, y, ix, iy, tono = 0) {
+  if (esSueloNuevo(suelo)) return pintorDe(r, suelo, tono)(x, y, ix, iy);
   const dither = (r.bayerAt(ix, iy) - 0.5) * 0.4;
   if (suelo === 'damero') {
     const odd = (Math.floor(x) + Math.floor(y)) % 2;
@@ -314,7 +326,7 @@ export function createRoomRenderer(lado = ROOM.w) {
         }
       }
       r.setId(0);
-      return floorColor(r, room.suelo, x, y, ix, iy);
+      return floorColor(r, room.suelo, x, y, ix, iy, room.sueloTono);
     });
     r.setId(0);
     drawWalls(r, room);

@@ -409,6 +409,13 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     habitaciones nuevas al fondo del ala nueva del almacén** (se alarga el ala, con su arco y su placa como las de ahora); **a 40 y 80**
     (el doble, como toda habitación especial) y nunca rebajados. Montadas en la 1.222.0 (SPEC §222): la mecedora y la radio pasan de sus
     talleres de antes al de la abuela; en las habitaciones del ala, «ver de cerca» no deja que la cámara salga por un tabique.
+    **Los suelos nuevos, decididos** (Francisco, 8-12-2026: «suelos nuevos para acompañar las paredes nuevas que hicimos»; las cuatro
+    recomendadas): **maderas** (parquet en espiga, tarima de nogal y tablas encaladas) y **baldosas** (mosaico hidráulico, barro
+    hexagonal y terrazo); sin mármol ni moqueta. **Solo en el almacén**, en el mismo muestrario de las paredes (sin regalos de la hucha
+    ni del calendario); se compran una vez y **traen dos o tres tonos** que se eligen en Decorar; **a precio de pared** (de 60 a 150
+    Libocoins). Los tres de siempre siguen gratis. Primero, todos en dibujo en un cuarto, para elegir (`edificio/suelos.js`). Dibujo aprobado
+    («Sí, sigue») y **hecho en la 1.224.0** (SPEC §224; migración `20270201120000_suelos.sql`, la aplica él): el muestrario se llama
+    «de paredes y suelos» y el tono se guarda en `sueloTono`.
     **El almacén, la cama y el huertecito** (Francisco, 4-12-2026: «mejorases la vista de los objetos cuando los ves en el almacén
     porque a veces se tapan los unos con los otros, añadas una cama y pensemos en un minijuego en 3D de cultivar tus semillas muy
     cozy y artesanal en macetas para tener tu propio huertecito»): **en la ficha del almacén, lo que tapa el mueble se vuelve

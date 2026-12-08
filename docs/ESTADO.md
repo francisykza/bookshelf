@@ -6,6 +6,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **Aprobada, sin publicar (8-12-2026): 1.224.0, los suelos nuevos** (SPEC §224): seis suelos (tres maderas y tres baldosas) con dos o tres
+  tonos cada uno, a la venta en el muestrario del almacén («de paredes y suelos») y con su tono en Decorar. Migración
+  `20270201120000_suelos.sql` **sin aplicar**. Evidencias en `qa-report/v1224-suelos/`, **aprobadas** («Sí, apruébala»). Antes de publicar,
+  aplicar la migración. Sin verificar en móviles reales.
 - **Publicada en producción (7-12-2026, «hazlo tú»; main avanzó de `4d7cab9` a `b67f12b`, `libotown.es/sw.js` sirve la 1.223.0): 1.223.0,
   Buscar portada y la foto de la portada** (SPEC §223): en la ficha del
   piso, «Buscar portada» (o «Cambiar portada») busca otra vez en Google Books y Open Library la de su edición y las de otras; si no hay,
@@ -1159,6 +1163,24 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 8-12-2026 · 1.224.0, los suelos nuevos (Claude; evidencias aprobadas, sin publicar)
+
+- Francisco: «suelos nuevos para acompañar las paredes nuevas que hicimos». Eligió maderas (espiga, tarima de nogal, tablas encaladas) y
+  baldosas (hidráulico, barro hexagonal, terrazo), solo en el almacén, con dos o tres tonos cada uno y a precio de pared (60–150); anotado
+  en CLAUDE.md. Aprobó el dibujo (`qa-report/suelos-dibujo/lamina.png`) con «Sí, sigue».
+- Hecho (SPEC §224): `edificio/suelos.js` (dibujo, tonos y muestras), `sueloTono` en el cuarto (`setFloor`, `validateRoom`; `repairRoom`
+  ya no pierde `revest` ni `sueloTono`), el muestrario «de paredes y suelos» con su sección Suelos y un mueblecito escalonado de muestras
+  junto al atril (`almacen3d.js`), y en Decorar «Tono del suelo». El pie del muestrario, opaco (el saldo se montaba sobre la lista; ya
+  pasaba en la 1.218). Migración `20270201120000_suelos.sql` (**sin aplicar**; usa `piso_paredes` y sus funciones, `piso_valido` y el
+  disparador `pisos_paredes_tuyas`).
+- Comprobado: `suelos.rls.test.js` (3), `paredes.rls.test.js` y las unitarias de `edificio` y `pisoLab`; e2e `v1224-suelos.spec.js` y
+  `v1218-paredes.spec.js` (al día con el muestrario nuevo) a 360 y 390; build y oxlint. Fallan, sin relación con esto:
+  `cafe-libreria.rls.test.js` «el reparto (1.139)» (espera el reparto sin el campo `pilar` que añadió una migración posterior) y, solo
+  con toda la carpeta a la vez, tiempos agotados en `lonja`, `sala-lectura`, `sala-parejas` y `miniatura-libo` (pasan solas).
+- Evidencias en `qa-report/v1224-suelos/` (capturas a 360 y 390, `lamina-capturas.png` y dos vídeos a 390). Sondas `_probe-suelos.spec.js`
+  (no va en commits). Sin verificar en móviles reales.
+- Francisco aprobó las evidencias («Sí, apruébala», 8-12-2026). Falta aplicar la migración (flujo del SQL Editor) y publicar.
 
 ### 7-12-2026 · Migraciones de la 1.222 y la 1.223 aplicadas; las dos versiones, publicadas (Claude)
 

@@ -74,7 +74,8 @@ test('el muestrario del almacén: se elige una muestra y se paga una vez, con tu
   await alm.locator('.alm-tag--sitio', { hasText: 'Muestrario de paredes' }).click();
   const card = alm.locator('.alm-card--muestrario');
   await expect(card.getByRole('heading', { name: 'Muestrario de paredes' })).toBeVisible({ timeout: 10000 });
-  await expect(card.locator('.alm-muestrario__item')).toHaveCount(7);
+  // 1.224 · Desde los suelos, el muestrario trae también su sección: aquí, las paredes
+  await expect(card.getByRole('region', { name: 'Papeles, revestimientos y colores' }).locator('.alm-muestrario__item')).toHaveCount(7);
   await expect(card.locator('.alm-muestrario__regalo')).toHaveCount(5);
   await expect(card).toContainText('A mitad de la primera obra');
   await expect(card).toContainText('Elige una muestra · tienes 100 Libocoins');
@@ -129,7 +130,7 @@ test('en Decorar solo salen las tuyas, y la pared se guarda con su revestimiento
   // Liso y las dos compradas; el regalo aún envuelto, no
   await expect(revest.locator('.ep-swatch:visible')).toHaveText(['Liso', 'Papel de rayas', 'Ladrillo visto']);
   await expect(colores.locator('.ep-swatch:visible')).toHaveText(['Yeso cálido', 'Salvia', 'Rosa palo', 'Azul noche', 'Terracota']);
-  await expect(page.locator('.ep-house__nota')).toHaveText('Más paredes, en el muestrario del almacén del Gran Hotel.');
+  await expect(page.locator('.ep-house__nota')).toHaveText('Más paredes y suelos, en el muestrario del almacén del Gran Hotel.');
   await shot(page, info, '11-decorar');
 
   await revest.getByRole('button', { name: 'Ladrillo visto' }).click();

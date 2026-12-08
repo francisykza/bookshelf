@@ -2,8 +2,11 @@
 // muro de exposición: los revestimientos y los dos colores nuevos que se compran, una vez y para siempre, con tu saldo; y los
 // cinco que solo regala la hucha a mitad de cada paso, para que se sepa que existen. Se elige una muestra y se paga abajo; luego
 // se pone en Decorar, en «Paredes y suelo».
+// 1.224 · Y los suelos nuevos (Francisco, 8-12-2026: «suelos nuevos para acompañar las paredes nuevas»): se compran igual, una vez,
+// con todos sus tonos; el tono se elige en Decorar.
 import { useEffect, useMemo, useState } from 'react';
-import { PAREDES, REVESTIMIENTOS } from '../catalog';
+import { PAREDES, REVESTIMIENTOS, SUELOS } from '../catalog';
+import { TONOS_SUELO, muestraSuelo } from '../suelos';
 import { cargarParedes, comprarPared } from '../service';
 import { muestraPared } from '../../pisoLab/revestimientos';
 import './muestrario.css';
@@ -36,6 +39,13 @@ const dePago = () => [
     muestra: muestraPared(null, p.color),
   })),
 ];
+const suelos = () =>
+  SUELOS.filter((s) => s.precio).map((s) => ({
+    ...s,
+    suelo: true,
+    tonos: TONOS_SUELO[s.id].map((t) => t.nombre.toLowerCase()).join(', '),
+    muestra: muestraSuelo(s.id, 0),
+  }));
 const deRegalo = () =>
   REVESTIMIENTOS.filter((r) => r.hito).map((r) => ({
     ...r,
@@ -53,6 +63,7 @@ export function ParedesMuestrario({ tickets = null, onComprada = () => {} }) {
   });
   const DE_PAGO = useMemo(() => dePago(), []);
   const DE_REGALO = useMemo(() => deRegalo(), []);
+  const SUELOS_PAGO = useMemo(() => suelos(), []);
 
   useEffect(() => {
     let vivo = true;
@@ -70,7 +81,7 @@ export function ParedesMuestrario({ tickets = null, onComprada = () => {} }) {
 
   const tengo = (id) => mias.paredes.includes(id) || mias.envueltas.includes(id);
   const saldo = mias.tickets ?? tickets ?? 0;
-  const sel = DE_PAGO.find((p) => p.id === elegida) ?? null;
+  const sel = [...DE_PAGO, ...SUELOS_PAGO].find((p) => p.id === elegida) ?? null;
   const falta = sel ? Math.max(0, sel.precio - saldo) : 0;
 
   async function comprar() {
@@ -93,7 +104,7 @@ export function ParedesMuestrario({ tickets = null, onComprada = () => {} }) {
 
   return (
     <div className="alm-muestrario">
-      <p className="alm-nota">Se compran una vez y son tuyas para siempre. Se ponen en Decorar, en Paredes y suelo, con el color que quieras.</p>
+      <p className="alm-nota">Se compran una vez y son para siempre. Se ponen en Decorar, en Paredes y suelo: las paredes con el color que quieras y los suelos con todos sus tonos.</p>
       <section className="alm-dir__seccion" aria-label="Papeles, revestimientos y colores">
         <h5>Papeles y colores</h5>
         <ul className="alm-muestrario__lista">
@@ -105,6 +116,26 @@ export function ParedesMuestrario({ tickets = null, onComprada = () => {} }) {
                   <img src={p.muestra ?? ''} alt="" width={40} height={40} />
                   <span>{p.nombre}</span>
                   <b>{mia ? 'Ya es tuya' : `${p.precio} Libocoins`}</b>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+      <section className="alm-dir__seccion" aria-label="Suelos">
+        <h5>Suelos</h5>
+        <ul className="alm-muestrario__lista">
+          {SUELOS_PAGO.map((p) => {
+            const mio = tengo(p.id);
+            return (
+              <li key={p.id}>
+                <button type="button" className="alm-dir__item alm-muestrario__item" aria-pressed={elegida === p.id} data-mia={mio || undefined} disabled={mio} onClick={() => setElegida((x) => (x === p.id ? null : p.id))}>
+                  <img src={p.muestra ?? ''} alt="" width={40} height={40} />
+                  <span>
+                    {p.nombre}
+                    <small className="alm-muestrario__tonos">{p.tonos}</small>
+                  </span>
+                  <b>{mio ? 'Ya es tuyo' : `${p.precio} Libocoins`}</b>
                 </button>
               </li>
             );
@@ -130,7 +161,7 @@ export function ParedesMuestrario({ tickets = null, onComprada = () => {} }) {
       <div className="alm-acciones alm-acciones--pie alm-muestrario__pie">
         {estado.hecha && !sel && (
           <p className="alm-nota alm-muestrario__hecha" role="status">
-            ¡{estado.hecha.nombre}, ya es tuya! Póntela en Decorar, en Paredes y suelo.
+            {estado.hecha.suelo ? `¡${estado.hecha.nombre}, ya es tuyo! Póntelo en Decorar, en Paredes y suelo, y elige su tono.` : `¡${estado.hecha.nombre}, ya es tuya! Póntela en Decorar, en Paredes y suelo.`}
           </p>
         )}
         {estado.error && (
