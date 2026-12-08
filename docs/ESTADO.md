@@ -6,11 +6,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **Aprobada (8-12-2026, «Sí, apruébala»), pendiente de publicar: 1.226.0, ver y girar las miniaturas** (SPEC §226): en la galería, tocar una miniatura
-  acerca la cámara, arrastrar le da la vuelta y «⟲ Girar» / «Girar ⟳» la giran en su peana (la torre del dragón, «Darle la vuelta»),
-  guardado en el piso como `giros`; en las visitas se mira sin botones; en la ficha del expositor el dibujo se gira solo para mirarlo.
-  Migración `20270203120000_giros_galeria.sql` **sin aplicar**. Evidencias en `qa-report/v1226-girar-miniaturas/`, aprobadas.
-  Sin verificar en móviles reales.
+- **Publicada en producción (8-12-2026, «Sí, apruébala»; main avanzó de `5bf4a46` a `1026d42`, `libotown.es/sw.js` sirve la 1.226.0):
+  1.226.0, ver y girar las miniaturas** (SPEC §226): en la galería, tocar una miniatura acerca la cámara, arrastrar le da la vuelta y
+  «⟲ Girar» / «Girar ⟳» la giran en su peana (la torre del dragón, «Darle la vuelta»), guardado en el piso como `giros`; en las visitas
+  se mira sin botones; en la ficha del expositor el dibujo se gira solo para mirarlo. Migración `20270203120000_giros_galeria.sql`
+  **APLICADA** el 8-12-2026 («Success»; al anónimo, 42501 en `piso_valido`). Evidencias en `qa-report/v1226-girar-miniaturas/`,
+  aprobadas. Sin verificar en móviles reales. **No queda nada a medias.**
 - **Publicada antes (8-12-2026, «Sí, apruébala»; main avanzó de `29ba3ca` a `f266b5b`, `libotown.es/sw.js` sirve la 1.225.0):
   1.225.0, todas las miniaturas y la galería, un museo de noche** (SPEC §225): varias piezas de golpe llegan cada una en su caja (en la
   caja grande) y las de peana propia se montan en su peana de la galería; la galería pasa a 12 × 10 y 40 muebles, con sitio para el
@@ -1178,7 +1179,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 8-12-2026 · 1.226.0, ver y girar las miniaturas (Claude; aprobada)
+### 8-12-2026 · 1.226.0, ver y girar las miniaturas (Claude; aprobada y publicada)
 
 - Francisco: la tipografía de la app (para sus vídeos) y «si pulsas la miniatura en cuestión o expositor puedas ver la miniatura, poder
   girar facilmente las miniaturas». La tipografía, respondida en el chat (PuertoPixel y Lora; Caveat en lo escrito a mano). Anotado en
@@ -1194,6 +1195,9 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   lo tocado). La visita, sin e2e propia. Girar cuenta como «Cambia algo de tu piso» en los encargos (guarda el piso).
 - Evidencias en `qa-report/v1226-girar-miniaturas/` (capturas a 360 y 390, `lamina-capturas.png`, `1226-girar-en-la-galeria-390.webm`
   y `1226-ficha-vitrina-390.webm`).
+
+- Aprobada («Sí, apruébala»), commit `1026d42`; migración aplicada por Francisco (Run, «Success») y comprobada (42501); main en
+  `1026d42`, `libotown.es/sw.js` sirve la 1.226.0.
 
 ### 8-12-2026 · 1.225.0, todas las miniaturas y la galería, un museo de noche (Claude; aprobada y publicada)
 
