@@ -530,7 +530,9 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     de la mimsa»): en el almacén y en todas las escenas 3D por las que se anda, **tocar un punto lleva ahí** (sin zonas donde cueste
     moverse); y en tu habitación, **la cámara gira entera y se puede andar libremente** por ella para ver otras zonas, además del
     sillón de siempre. **Hecho en la 1.178.0** (SPEC §178): `andarLibre.js` en el almacén, el casino y la sala de lectura (el café
-    ya iba así); en tu habitación, la vuelta entera, andar tocando el suelo y «Volver al sillón».
+    ya iba así); en tu habitación, la vuelta entera, andar tocando el suelo y «Volver al sillón». **Desde la 1.230.0** (Francisco,
+    8-12-2026, «que elimines la opción de volver al sillón») ya no hay botón «Volver al sillón» de pie: se vuelve tocando el
+    sillón o con «Tu cuarto» en los atajos, que además llevan **deprisa** (el triple y como mucho 1,6 s de camino; `ATAJO_VEL`).
   - **Sobres de la tienda** (1.67, «tipo gacha», decisión de Francisco del 1-11-2026): sobres de 1 y de 5 (el de 5
     con al menos un poco común), probabilidades visibles, pity y sorteo en el servidor. Animaciones con emoción pero
     honestas: sin falsos «casi», sin cuentas atrás, sin presión para seguir abriendo; con movimiento reducido, directo
@@ -691,7 +693,7 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
       con aviso en su ordenador y su buzón, la ficha «antes / después» y tu nombre, y una franja dorada «restaurado por …» en
       ese lomo de su café; sin texto libre). Cada entrega con su migración (la aplica él), vídeo y capturas a 360 y 390.
       **La 3a, hecha en la 1.228.0** (SPEC §228; migración `20270204120000_cafe_taller_segunda.sql`), **aprobada y publicada** el
-      8-12-2026 («Sí, apruébala»; migración aplicada; evidencias en `qa-report/v1228/`). **La 3b, hecha en la 1.229.0** (SPEC §229;
+      8-12-2026 («Sí, apruébala»; migración aplicada; evidencias en `qa-report/v1228/`). **La 3b, hecha en la 1.229.0** (SPEC §229; **aprobada y publicada** el 8-12-2026;
       migración `20270205120000_cafe_taller_amigo.sql`): el libro del amigo va al banco antes que el del cliente (salvo el primero
       de don Celestino) y no trae hallazgo; la vuelta, con la carta «Ha vuelto un libro» al entrar en tu café, el buzón y el aviso
       del ordenador.

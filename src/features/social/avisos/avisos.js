@@ -49,46 +49,67 @@ export function fraseDe(a) {
  * La lista de avisos, lo más reciente primero (lo que no trae fecha, como las llaves y las propuestas, va delante: suele ser lo
  * más importante y no caduca solo). Cada fuente puede faltar (null): sin su migración, o si no se ha podido pedir.
  */
-export function avisosDe({ regalos = null, recibidas = null, amigos = null, ahoraNo = null, restaurados = null, porRestaurar = null } = {}) {
+// 1.230 · Cada aviso lleva también `t`, la hora a la que se dejó (0 si no se sabe), para decirla («Hoy, 18:42»); `cuando` sigue
+// siendo solo el orden. Y `quitados`: los que has quitado de la lista en este aparato (por su `id`), que no vuelven.
+export function avisosDe({ regalos = null, recibidas = null, amigos = null, ahoraNo = null, restaurados = null, porRestaurar = null, quitados = null } = {}) {
   const lista = [];
   // El libro de un amigo en el banco de tu taller, hasta que lo restauras (lleva directo al taller)
   if (porRestaurar) {
     const a = porRestaurar.amigo ?? {};
-    lista.push({ id: `porRestaurar:${porRestaurar.id}`, tipo: 'porRestaurar', de: a.de ?? null, alias: quien(a), avatar_id: a.avatar_id ?? null, titulo: porRestaurar.titulo ?? '', cuando: Infinity });
+    lista.push({ id: `porRestaurar:${porRestaurar.id}`, tipo: 'porRestaurar', de: a.de ?? null, alias: quien(a), avatar_id: a.avatar_id ?? null, titulo: porRestaurar.titulo ?? '', cuando: Infinity, t: fecha(porRestaurar.creado) });
   }
   // Hasta verlo en tu café (al cerrar su carta queda visto)
   for (const r of restaurados ?? []) {
     if (r.visto) continue;
-    lista.push({ id: `restaurado:${r.id}`, tipo: 'restaurado', de: r.por ?? null, alias: quien(r), avatar_id: r.avatar_id ?? null, titulo: r.titulo ?? '', cuando: fecha(r.hecho) });
+    lista.push({ id: `restaurado:${r.id}`, tipo: 'restaurado', de: r.por ?? null, alias: quien(r), avatar_id: r.avatar_id ?? null, titulo: r.titulo ?? '', cuando: fecha(r.hecho), t: fecha(r.hecho) });
   }
   for (const r of regalos ?? []) {
-    lista.push({ id: `regalo:${r.id}`, tipo: 'regalo', de: r.de ?? null, alias: quien(r), avatar_id: r.avatar_id ?? null, cuando: fecha(r.creado) });
+    lista.push({ id: `regalo:${r.id}`, tipo: 'regalo', de: r.de ?? null, alias: quien(r), avatar_id: r.avatar_id ?? null, cuando: fecha(r.creado), t: fecha(r.creado) });
   }
   for (const n of recibidas ?? []) {
     if (n.read_at || n.withdrawn_at) continue;
     const tipo = n.dibujo ? 'dibujo' : 'postit';
-    lista.push({ id: `${tipo}:${n.id}`, tipo, de: n.sender_id ?? null, alias: quien(n), avatar_id: null, cuando: fecha(n.created_at) });
+    lista.push({ id: `${tipo}:${n.id}`, tipo, de: n.sender_id ?? null, alias: quien(n), avatar_id: null, cuando: fecha(n.created_at), t: fecha(n.created_at) });
   }
   if (amigos) {
     // Quien te ha añadido, mientras no le contestes (ni le digas «Ahora no» en este dispositivo); espera respuesta, como las
     // llaves y las propuestas: va delante
     for (const p of amigos.solicitudes ?? []) {
       if (!p?.user_id || ahoraNo?.has(p.user_id)) continue;
-      lista.push({ id: `amigo:${p.user_id}`, tipo: 'amigo', de: p.user_id, alias: quien(p), avatar_id: p.avatar_id ?? null, cuando: Infinity });
+      lista.push({ id: `amigo:${p.user_id}`, tipo: 'amigo', de: p.user_id, alias: quien(p), avatar_id: p.avatar_id ?? null, cuando: Infinity, t: fecha(p.desde) });
     }
     for (const k of amigos.llaves ?? []) {
-      lista.push({ id: `llave:${k.codigo}`, tipo: 'llave', de: k.de ?? null, alias: quien(k), avatar_id: k.avatar_id ?? null, cuando: Infinity });
+      lista.push({ id: `llave:${k.codigo}`, tipo: 'llave', de: k.de ?? null, alias: quien(k), avatar_id: k.avatar_id ?? null, cuando: Infinity, t: fecha(k.creada) });
     }
     for (const j of amigos.juntos ?? []) {
       if (j.estado !== 'invitada' || j.propuse) continue;
-      lista.push({ id: `juntos:${j.id}`, tipo: 'juntos', de: j.con ?? null, alias: quien(j), avatar_id: j.avatar_id ?? null, titulo: j.titulo ?? '', cuando: Infinity });
+      lista.push({ id: `juntos:${j.id}`, tipo: 'juntos', de: j.con ?? null, alias: quien(j), avatar_id: j.avatar_id ?? null, titulo: j.titulo ?? '', cuando: Infinity, t: fecha(j.creada) });
     }
     for (const r of amigos.recomendaciones ?? []) {
       if (r.vista) continue;
-      lista.push({ id: `recomendacion:${r.id}`, tipo: 'recomendacion', de: r.de ?? null, alias: quien(r), avatar_id: r.avatar_id ?? null, titulo: r.titulo ?? '', cuando: fecha(r.creada) });
+      lista.push({ id: `recomendacion:${r.id}`, tipo: 'recomendacion', de: r.de ?? null, alias: quien(r), avatar_id: r.avatar_id ?? null, titulo: r.titulo ?? '', cuando: fecha(r.creada), t: fecha(r.creada) });
     }
   }
-  return lista.map((a) => ({ ...a, destino: DESTINOS[a.tipo] })).sort((x, y) => y.cuando - x.cuando);
+  return lista
+    .filter((a) => !quitados?.has(a.id))
+    .map((a) => ({ ...a, destino: DESTINOS[a.tipo] }))
+    .sort((x, y) => y.cuando - x.cuando);
+}
+
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
+const inicioDia = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+
+/** 1.230 · La hora a la que llegó un aviso: «Hoy, 18:42», «Ayer, 9:05», «3 dic, 18:42» (y el año si no es este); nada sin fecha. */
+export function horaDe(t, ahora = Date.now()) {
+  if (!Number.isFinite(t) || t <= 0) return '';
+  const d = new Date(t);
+  const hoy = new Date(ahora);
+  const hora = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const dias = Math.round((inicioDia(hoy) - inicioDia(d)) / 86400000);
+  if (dias <= 0) return `Hoy, ${hora}`;
+  if (dias === 1) return `Ayer, ${hora}`;
+  const año = d.getFullYear() === hoy.getFullYear() ? '' : ` ${d.getFullYear()}`;
+  return `${d.getDate()} ${MESES[d.getMonth()]}${año}, ${hora}`;
 }
 
 /** «Hace un rato», «ayer», «el 3 de noviembre»… (nada si no hay fecha). */

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.229.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.230.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11707,3 +11707,31 @@ la **3b**, después de la 3a (§228).
   `v1229-cafe-taller-amigo.spec.js` a 360 y 390 (mandar uno y restaurar el de Bea a mano, con su vídeo con sonido; la carta, el buzón
   y la franja dorada; el aviso del ordenador que lleva al taller; con movimiento reducido; y sin la migración, a 390).
 
+## 230. Retoques: la hora de los avisos, quitarlos, sin «Volver al sillón» y los atajos deprisa (1.230.0)
+
+Francisco, 8-12-2026, al ver la 1.229: «que salga la hora a la que te han dejado la notificación de las cosas, que en el tablón
+puedas poder borrar las notificaciones que ya no quieras ver y que elimines la opción de volver al sillón; además cuando presionas
+los atajos para ir a sitios de tu casa el personaje va demasiado lento». Preguntado dónde borrar: «Solo en el ordenador»; y cómo
+la hora: «Hoy, 18:42 / ayer, 9:05 / 3 dic, 18:42».
+
+- **La hora de cada aviso** del ordenador, en la tarjeta «Avisos» del escritorio (debajo de cada fila) y en la pantalla «Lo que te
+  ha llegado» (en lugar de «hace un rato»): «Hoy, 18:42», «Ayer, 9:05», «3 dic, 18:42» y, si no es de este año, «2 ene 2025,
+  10:30» (`horaDe` en `avisos.js`; cada aviso trae `t`, y `cuando` sigue siendo solo el orden). Lo que no trae hora (de antes de
+  la migración) sale sin ella.
+- **Quitar un aviso**: en la pantalla «Lo que te ha llegado», una × (44 × 44) en la esquina de cada uno, «Quitar el aviso: …». Se
+  quita de la lista **en este aparato** (`bookshelf:avisos:quitados:<uid>`, `quitarAviso` y `avisosQuitados` en `useAvisos.js`) y
+  no vuelve; lo que hay detrás (el regalo envuelto, el post-it, el libro del taller…) sigue en su sitio. El número de nuevos de la
+  tarjeta ya no lo cuenta.
+- **Sin «Volver al sillón» / «Volver al sitio» de pie** (`PisoLabPanel.jsx`): se vuelve tocando el sillón o con «Tu cuarto» en la
+  plaquita de los atajos. El «Volver al sillón» de la barra al decorar (el de volver) no cambia.
+- **Los atajos, deprisa** (`interior3d.js`, `irA`): con la plaquita, el personaje anda al triple (`ATAJO_VEL`, 5,1 m/s) y nunca
+  tarda más de 1,6 s de camino por largo que sea (`ATAJO_MAX_S`), girando y levantándose también más rápido; andar tocando el
+  suelo sigue al paso de siempre. Con movimiento reducido, directo, como antes.
+- **El servidor** (`20270206120000_avisos_hora.sql`, re-ejecutable, no borra nada): `amigos_panel()` (copiada de la 1.153) añade
+  `creada` a las propuestas de leer a la vez y a las llaves, y `cafe_amigo_de` (copiada de la 1.229) añade `creado` (lo lee
+  `cafe_por_restaurar`). Mismos permisos. Sin la migración, esos avisos salen sin hora.
+- **Pruebas**: `avisos-hora.test.js` (la hora, cada tipo con la suya, quitar y su almacenamiento), `avisos-hora.rls.test.js`
+  (pglite: `creada` y `creado`, y el anónimo sin poder); siguen `avisos.test.js`, `avisos-restaurado.test.js`, `amigos.rls.test.js`
+  y `cafe-taller-amigo.rls.test.js`. E2e `v1230-retoques-casa.spec.js` a 360 y 390 (la hora en la tarjeta y la pantalla, quitar
+  el del regalo y que siga quitado al volver; de pie sin el botón, los atajos a la galería y a la terracita en menos de 2,6 s y
+  «Tu cuarto» que te sienta).

@@ -165,3 +165,42 @@
   justify-self: start;
   font-size: 15px;
 }
+
+/* 1.230 · La hora a la que llegó («Hoy, 18:42»), en la tarjeta y en la pantalla */
+.pp-av-fila .pp-av-texto > span {
+  display: block;
+}
+.pp-av-texto .pp-av-hora {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 1.230 · Quitar un aviso de la lista: una × en su esquina, del tamaño del dedo */
+.pp-av-item {
+  position: relative;
+  padding-right: 52px;
+}
+.pp-av-quitar {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--pp-win-muted);
+  font: 700 22px/1 var(--port-sans);
+  cursor: pointer;
+}
+.pp-av-quitar:hover {
+  color: var(--pp-win-ink);
+}
+.pp-av-quitar:active {
+  transform: translateY(1px);
+}
+.pp-av-quitar:focus-visible {
+  outline: 3px solid var(--pp-focus, #123f44);
+  outline-offset: -3px;
+}

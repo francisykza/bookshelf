@@ -607,9 +607,9 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
           .map((j) => {
             const con = j.de === userId ? j.para : j.de;
             const suya = am.lectura[con];
-            return { id: j.id, con, alias: perfil(con)?.alias ?? null, avatar_id: perfil(con)?.avatar_id ?? null, titulo: j.titulo, autor: j.autor, estado: j.estado, propuse: j.de === userId, avance_mio: j.avances?.[userId] ?? null, avance_suyo: suya && !suya.ver_juntos ? null : (j.avances?.[con] ?? null) };
+            return { id: j.id, con, alias: perfil(con)?.alias ?? null, avatar_id: perfil(con)?.avatar_id ?? null, titulo: j.titulo, autor: j.autor, estado: j.estado, propuse: j.de === userId, avance_mio: j.avances?.[userId] ?? null, avance_suyo: suya && !suya.ver_juntos ? null : (j.avances?.[con] ?? null), creada: j.creada ?? null };
           });
-        const llaves = (db.edificio_llaves ?? []).filter((l) => l.para === userId && viva(l) && !blockedWith(l.de) && l.edificio !== ed).map((l) => ({ codigo: l.codigo, de: l.de, alias: perfil(l.de)?.alias ?? null, avatar_id: perfil(l.de)?.avatar_id ?? null, caduca: l.caduca }));
+        const llaves = (db.edificio_llaves ?? []).filter((l) => l.para === userId && viva(l) && !blockedWith(l.de) && l.edificio !== ed).map((l) => ({ codigo: l.codigo, de: l.de, alias: perfil(l.de)?.alias ?? null, avatar_id: perfil(l.de)?.avatar_id ?? null, caduca: l.caduca, creada: l.creada ?? null }));
         const llavesDadas = (db.edificio_llaves ?? []).filter((l) => l.de === userId && l.para && viva(l)).map((l) => l.para);
         return json({ codigo: am.codigos[userId], ajustes: { leyendo: mi.ver_leyendo, terminados: mi.ver_terminados, juntos: mi.ver_juntos }, amigos, solicitudes, esperando, recomendaciones, juntos, llaves, llaves_dadas: llavesDadas });
       }

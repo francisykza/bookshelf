@@ -11,6 +11,36 @@ import { ahoraNo } from '../amigos/anadir';
 const FRESCO_MS = 20000;
 let cache = null; // { uid, t, avisos }
 
+// 1.230 · Los avisos que has quitado de la lista (Francisco, 8-12-2026: «poder borrar las notificaciones que ya no quieras ver»;
+// elegido: solo en el ordenador). Se guardan por cuenta en este aparato, por su `id`: lo que hay detrás (el regalo, el post-it,
+// el libro del taller…) sigue en su sitio; solo deja de avisar.
+const claveQuitados = (uid) => `bookshelf:avisos:quitados:${uid}`;
+
+/** Los ids de los avisos que has quitado en este aparato. */
+export function avisosQuitados(uid, storage = globalThis.localStorage) {
+  if (!uid) return new Set();
+  try {
+    const v = JSON.parse(storage?.getItem(claveQuitados(uid)) ?? '[]');
+    return new Set(Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+  } catch {
+    return new Set();
+  }
+}
+
+/** Quita un aviso de la lista en este aparato (los 200 últimos, de sobra). */
+export function quitarAviso(uid, id, storage = globalThis.localStorage) {
+  if (!uid || !id) return;
+  const ya = avisosQuitados(uid, storage);
+  ya.delete(id);
+  ya.add(id);
+  try {
+    storage?.setItem(claveQuitados(uid), JSON.stringify([...ya].slice(-200)));
+  } catch {
+    // Sin almacenamiento, vale mientras la app siga abierta
+  }
+  if (cache?.uid === uid) cache = { ...cache, avisos: cache.avisos.filter((a) => a.id !== id) };
+}
+
 /** Olvida lo guardado (al ir a un aviso, o al cambiar de cuenta). */
 export function olvidarAvisos() {
   cache = null;
@@ -31,7 +61,7 @@ async function pedir(uid) {
     cargarRestaurados().catch(nada),
     cargarPorRestaurar().catch(nada),
   ]);
-  const lista = avisosDe({ regalos, recibidas: tablon && !tablon.local ? tablon.recibidas : null, amigos, ahoraNo: ahoraNo(uid), restaurados, porRestaurar });
+  const lista = avisosDe({ regalos, recibidas: tablon && !tablon.local ? tablon.recibidas : null, amigos, ahoraNo: ahoraNo(uid), restaurados, porRestaurar, quitados: avisosQuitados(uid) });
   // Lo recibido en el tablón no trae el retrato de quien lo deja: se piden juntos los que falten (con la caché de perfiles)
   const faltan = [...new Set(lista.filter((a) => a.de && !a.avatar_id).map((a) => a.de))];
   if (!faltan.length) return lista;
@@ -88,5 +118,12 @@ export function useAvisos() {
   else if (status === 'ready' && !member) estado = 'apagada';
   else if (status === 'unavailable' || status === 'error' || fallo) estado = avisos ? 'listo' : 'error';
   else if (activo && avisos) estado = 'listo';
-  return { estado, avisos: avisos ?? [], refrescar: () => refrescar(true) };
+  const quitar = useCallback(
+    (id) => {
+      quitarAviso(uid, id);
+      setAvisos((v) => (v ? v.filter((a) => a.id !== id) : v));
+    },
+    [uid],
+  );
+  return { estado, avisos: avisos ?? [], refrescar: () => refrescar(true), quitar };
 }

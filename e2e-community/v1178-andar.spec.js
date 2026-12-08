@@ -175,8 +175,9 @@ test('tu habitación: la vuelta entera, andar tocando el suelo y volver al sill�
   await expect.poll(() => api(() => window.__pisoLab().pieForTest()?.andando === false), { timeout: 15000 }).toBe(true);
   const pie = await api(() => window.__pisoLab().pieForTest());
   expect(Math.hypot(pie.x - destino.x, pie.z - destino.y)).toBeLessThan(0.3);
-  const volver = page.getByRole('button', { name: 'Volver al sillón' });
-  await expect(volver).toBeVisible();
+  // 1.230: de pie ya no sale el botón «Volver al sillón» (se vuelve tocando el sillón o con «Tu cuarto»)
+  const volver = page.getByRole('button', { name: /^Volver al (sillón|sitio)$/ });
+  await expect(volver).toHaveCount(0);
   await shot(page, info, '15-habitacion-de-pie');
   // Al llegar junto a una pared no se queda mirándola: se gira hacia la habitación. Y de pie también se gira entero
   const lejos = await api(() => {
@@ -187,10 +188,9 @@ test('tu habitación: la vuelta entera, andar tocando el suelo y volver al sill�
   await page.evaluate(() => window.__pisoLab().mirarAlSillonForTest());
   await page.waitForTimeout(300);
   await shot(page, info, '16-habitacion-de-pie-hacia-el-sillon');
-  // Y se vuelve al sillón con el botón
-  await volver.click();
+  // Y se vuelve al sillón (como al tocarlo)
+  await api(() => window.__pisoLab().alSillon());
   await expect.poll(() => api(() => window.__pisoLab().pieForTest()), { timeout: 15000 }).toBeNull();
-  await expect(volver).toBeHidden();
   await page.waitForTimeout(300);
   await shot(page, info, '17-habitacion-otra-vez-sentado');
   expect(errors).toEqual([]);

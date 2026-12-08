@@ -169,7 +169,8 @@ test('la galería: con dos acabadas, tras el arco; después, la segunda obra', a
   // A 360 px de ancho el arco sale más estrecho: el hueco de suelo queda un poco más a la derecha.
   const [enX, enY] = info.project.name.includes('360') ? [0.57, 0.525] : [0.53, 0.535];
   await page.mouse.click(caja.x + caja.width * enX, caja.y + caja.height * enY);
-  await expect(page.getByRole('button', { name: 'Volver al sillón' })).toBeVisible({ timeout: 8000 });
+  // 1.230: de pie, sin el botón «Volver al sillón»
+  await expect.poll(() => page.evaluate(() => Boolean(window.__pisoLab().pieForTest())), { timeout: 8000 }).toBe(true);
   await page.waitForTimeout(5000);
   await shot(page, info, '12-en-la-galeria');
   // Mirar alrededor dentro de la galería
@@ -181,9 +182,9 @@ test('la galería: con dos acabadas, tras el arco; después, la segunda obra', a
   }
 
   // Lo siguiente de la escalera: la segunda obra
-  await page.getByRole('button', { name: 'Volver al sillón' }).click();
+  await page.evaluate(() => window.__pisoLab().alSillon());
   // Vuelve andando desde la galería hasta sentarse
-  await expect(page.getByRole('button', { name: 'Volver al sillón' })).toHaveCount(0, { timeout: 20000 });
+  await expect.poll(() => page.evaluate(() => window.__pisoLab().pieForTest()), { timeout: 20000 }).toBeNull();
   await abrirObras(page);
   h = hoja(page);
   await expect(h.getByText('Segunda obra')).toBeVisible();

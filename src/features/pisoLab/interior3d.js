@@ -104,6 +104,10 @@ const TAP_SLOP = 8;
 const EYE_PIE = 2.1;
 const PIE_PITCH = 0.2;
 const PIE_VEL = 1.7;
+// 1.230 · Con los atajos (la plaquita de las habitaciones), más deprisa (Francisco, 8-12-2026: «cuando presionas los atajos para ir a
+// sitios de tu casa el personaje va demasiado lento»): el triple, y nunca más de ATAJO_MAX_S segundos de camino por largo que sea
+const ATAJO_VEL = PIE_VEL * 3;
+const ATAJO_MAX_S = 1.6;
 const TAP_MS = 450;
 const PULL = 0.15;
 const COVER_TURN = -0.2;
@@ -2419,7 +2423,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
    * Andar hasta (x, z) por lo libre; si allí hay un mueble, hasta el sitio libre más cercano, y al llegar se le mira. Con
    * `sentarse`, se acaba en tu sitio de siempre (el sillón) y te sientas mirando al frente. Con movimiento reducido, directo.
    */
-  function andarA(x, z, { sentarse = false, mirar = null } = {}) {
+  function andarA(x, z, { sentarse = false, mirar = null, deprisa = false } = {}) {
     const desde = pie ? [pie.x, pie.z] : [home.pos.x, home.pos.z];
     const r = camino(planoDelPiso(), desde, [x, z]);
     if (!r && !sentarse) return false;
@@ -2443,6 +2447,18 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       else draw();
       return true;
     }
+    let vel = PIE_VEL;
+    if (deprisa) {
+      let largo = 0;
+      let [px, pz] = desde;
+      for (const [qx, qz] of pts) {
+        largo += Math.hypot(qx - px, qz - pz);
+        [px, pz] = [qx, qz];
+      }
+      vel = Math.max(ATAJO_VEL, largo / ATAJO_MAX_S);
+    }
+    // Al ir deprisa, girar y levantarse también más rápido (si no, se queda mirando de lado al llegar)
+    const giro = deprisa ? 12 : 6;
     const a = { pts, mira, sentarse, last: performance.now(), raf: 0 };
     andando = a;
     const paso = (now) => {
@@ -2450,22 +2466,22 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       const dt = Math.min(0.05, (now - a.last) / 1000);
       a.last = now;
       // Levantarse al echar a andar; sentarse al llegar al sillón
-      pie.k += ((a.sentarse && !a.pts.length ? 0 : 1) - pie.k) * Math.min(1, dt * 6);
+      pie.k += ((a.sentarse && !a.pts.length ? 0 : 1) - pie.k) * Math.min(1, dt * giro);
       let t = dt;
       while (t > 0 && a.pts.length) {
         const [tx, tz] = a.pts[0];
         const dx = tx - pie.x;
         const dz = tz - pie.z;
         const d = Math.hypot(dx, dz);
-        if (d > 0.03) yaw = clampYaw(yaw + clampYaw(giroHacia(dx, dz) - yaw) * Math.min(1, dt * 6));
-        if (d <= PIE_VEL * t) {
+        if (d > 0.03) yaw = clampYaw(yaw + clampYaw(giroHacia(dx, dz) - yaw) * Math.min(1, dt * giro));
+        if (d <= vel * t) {
           pie.x = tx;
           pie.z = tz;
-          t -= d / PIE_VEL;
+          t -= d / vel;
           a.pts.shift();
         } else {
-          pie.x += (dx / d) * PIE_VEL * t;
-          pie.z += (dz / d) * PIE_VEL * t;
+          pie.x += (dx / d) * vel * t;
+          pie.z += (dz / d) * vel * t;
           t = 0;
         }
       }
@@ -2474,7 +2490,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         const quiere = a.sentarse ? 0 : a.mira ? giroHacia(a.mira[0] - pie.x, a.mira[1] - pie.z) : (a.final ??= miradaAlLlegar(pie.x, pie.z, yaw));
         const delta = clampYaw(quiere - yaw);
         if (Math.abs(delta) > 0.01 || (a.sentarse && pie.k > 0.02) || (!a.sentarse && pie.k < 0.98)) {
-          yaw = clampYaw(yaw + delta * Math.min(1, dt * 7));
+          yaw = clampYaw(yaw + delta * Math.min(1, dt * (deprisa ? 12 : 7)));
           quieto = false;
         } else yaw = quiere;
       }
@@ -3460,12 +3476,13 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
      */
     irA(id) {
       if (destroyed) return false;
+      // 1.230: con los atajos, deprisa
       if (id === 'cuarto') {
-        if (pie) andarA(home.pos.x, home.pos.z, { sentarse: true });
+        if (pie) andarA(home.pos.x, home.pos.z, { sentarse: true, deprisa: true });
         return true;
       }
       const sitio = conSalas ? sitioEnSala(room, id) : null;
-      return sitio ? andarA(sitio.x, sitio.z, { mirar: sitio.mira }) : false;
+      return sitio ? andarA(sitio.x, sitio.z, { mirar: sitio.mira, deprisa: true }) : false;
     },
     /** 1.206 · Dónde estás: 'cuarto' (también sentado) o la sala que pisas. */
     dondeEstas: () => (pie && conSalas ? salaEn(room, pie.x, pie.z)?.id ?? 'cuarto' : 'cuarto'),

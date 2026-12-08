@@ -219,7 +219,8 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
   const [picked, setPicked] = useState(null);
   const [pointed, setPointed] = useState(null);
   // 1.178 · De pie en tu habitación ('sillon' o 'sitio': adónde vuelve el botón) o null, sentado
-  const [dePie, setDePie] = useState(null);
+  // De pie o sentado: desde la 1.230 ya no se enseña nada con ello, pero repintar al levantarse sigue haciendo falta
+  const [, setDePie] = useState(null);
   // 1.206 · El acceso rápido a las habitaciones: dónde estás ('cuarto' o una sala)
   const [donde, setDonde] = useState('cuarto');
   const salas = salasDe(room);
@@ -426,11 +427,8 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
           ))}
         </div>
       )}
-      {ready && dePie && !slots && (
-        <button type="button" className="px-btn plab-sillon" onClick={() => api.current?.alSillon()}>
-          {dePie === 'sillon' ? 'Volver al sillón' : 'Volver al sitio'}
-        </button>
-      )}
+      {/* 1.230 · Sin el botón «Volver al sillón» / «Volver al sitio» de pie (Francisco, 8-12-2026: «que elimines la opción de volver
+          al sillón»): se vuelve tocando el sillón, o con «Tu cuarto» en los atajos */}
       {/* El acceso de verdad es el botón de abajo: esto solo lo señala */}
       {ready && hint && (
         <span ref={hintRef} className="plab-hint" aria-hidden="true" hidden>

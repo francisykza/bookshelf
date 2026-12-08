@@ -6,6 +6,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **Aprobada (8-12-2026, «Sí, empieza» y «Sí, apruébala»), a falta de la migración y de publicar: 1.230.0, retoques** (SPEC §230): la
+  hora de cada aviso del ordenador («Hoy, 18:42», «Ayer, 9:05», «3 dic, 18:42»), quitar avisos con una × (solo en el ordenador,
+  en este aparato), sin el botón «Volver al sillón» de pie y los atajos de la casa deprisa (el triple, como mucho 1,6 s). Migración
+  `20270206120000_avisos_hora.sql` **SIN APLICAR** (añade `creada`/`creado` a `amigos_panel` y `cafe_amigo_de`; la aplica él por
+  el SQL Editor antes de publicar). Evidencias en `qa-report/v1230/`. Después: proponerle el bloque de pago.
 - **Publicada en producción (8-12-2026, «Sí, la 3b» y «Sí, apruébala»; main avanzó de `e28d882` a `4ef2b4e`, `libotown.es/sw.js` sirve la
   1.229.0): 1.229.0, el taller de la trastienda, el encargo de un amigo (entrega 3b)** (SPEC §229): «Mandar un libro a…» desde el banco (amigos con el taller, uno de tus leídos, uno al día enviado y uno
   recibido); el libro del amigo llega a su banco antes que el del cliente, se restaura igual y paga la mitad (quien lo manda, nada);
@@ -1199,6 +1204,21 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
+### 8-12-2026 · 1.230.0, retoques: la hora de los avisos, quitarlos, sin «Volver al sillón» y los atajos deprisa (Claude; aprobada)
+
+- Francisco: los cuatro encargos en cola tras la 1.229 y «Sí, empieza». Preguntado: borrar avisos «Solo en el ordenador» (el
+  tablón ya tiene «Archivar» en Recibidas) y la hora «Hoy, 18:42 / ayer, 9:05 / 3 dic, 18:42».
+- Hecho (SPEC §230): `horaDe`, `t` y `quitados` en `avisos.js`; `quitarAviso`/`avisosQuitados` en `useAvisos.js` (por cuenta, en
+  este aparato); la hora y la × en `AvisosOrdenador.jsx` y `avisos.css`; fuera el botón `.plab-sillon` de `PisoLabPanel.jsx` (el
+  «Volver al sillón» de la barra al decorar sigue); `deprisa` en `andarA` de `interior3d.js` para `irA` (`ATAJO_VEL`,
+  `ATAJO_MAX_S`); `creado` en `encargoAmigoDe`; `creada` en juntos y llaves del simulador (`mockSupabase.js`). Migración
+  `20270206120000_avisos_hora.sql` (copia `amigos_panel` de la 1.153 y `cafe_amigo_de` de la 1.229 con la hora).
+- Pruebas: `avisos-hora.test.js`, `avisos-hora.rls.test.js` y las de avisos, amigos y taller del amigo (44, en verde); e2e
+  `v1230-retoques-casa.spec.js` a 360 y 390 (2 y 2, en verde; los atajos, unos 1,9 s a la galería y a la terracita). Adaptadas,
+  porque usaban el botón de pie o pedían 44 px a todos los botones del aviso: `v1178-andar`, `v1204-casa-crece`,
+  `v1205-casa-retoques` y `v1169-avisos` (en verde a 390; v1178 y v1205 también a 360). `v1204` «la galería…» se queda a
+  veces esperando el canvas en tandas largas; sola y con su archivo pasa. Repetidas en verde a 390: `v1196`, `v1206`, `v1229`.
+  oxlint sin errores nuevos (los de siempre, en `src/vendor/pixelfx`) y build.
 ### 8-12-2026 · 1.229.0, el taller de la trastienda, el encargo de un amigo: entrega 3b (Claude; aprobada y publicada)
 
 - Francisco: «Sí, la 3b» (lo aprobado en `docs/qa/cafe-libreria.md` §16.4 y §16.8).

@@ -283,6 +283,8 @@ export function encargoAmigoDe(a) {
     libro: libroSemilla(a.titulo),
     danos,
     llega: a.llega ?? null,
+    // 1.230: cuándo te lo mandó (para la hora de su aviso)
+    creado: a.creado ?? null,
     primero: false,
     titulo: a.titulo,
     autor: `De la balda de ${alias}`,

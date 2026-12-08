@@ -101,8 +101,9 @@ test('la casa, retocada: Decorar, la galería, las vistas y la portada', async (
   await shot(page, info, '04-las-vistas-b');
   expect(v1.pasos).toBeGreaterThan(v0.pasos);
   expect(v1.nubes).toBeGreaterThan(v0.nubes);
-  await page.getByRole('button', { name: 'Volver al sillón' }).click();
-  await expect(page.getByRole('button', { name: 'Volver al sillón' })).toHaveCount(0, { timeout: 20000 });
+  // 1.230: sin el botón de pie; de vuelta al sillón como al tocarlo
+  await page.evaluate(() => window.__pisoLab().alSillon());
+  await expect.poll(() => page.evaluate(() => window.__pisoLab().pieForTest()), { timeout: 20000 }).toBeNull();
 
   // Decorar: las pestañas, abajo (encima de la balda); el sillón dice desde dónde miras
   await page.getByRole('button', { name: 'Decorar' }).click();
@@ -142,7 +143,7 @@ test('la casa, retocada: Decorar, la galería, las vistas y la portada', async (
   const caja2 = await page.locator('canvas.plab-canvas').boundingBox();
   const [enX, enY] = info.project.name.includes('360') ? [0.57, 0.525] : [0.53, 0.535];
   await page.mouse.click(caja2.x + caja2.width * enX, caja2.y + caja2.height * enY);
-  await expect(page.getByRole('button', { name: 'Volver al sillón' })).toBeVisible({ timeout: 8000 });
+  await expect.poll(() => page.evaluate(() => Boolean(window.__pisoLab().pieForTest())), { timeout: 8000 }).toBe(true);
   await page.waitForTimeout(5000);
   await shot(page, info, '09-en-la-galeria');
   await page.locator('canvas.plab-canvas').focus();

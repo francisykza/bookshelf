@@ -137,9 +137,10 @@ test('la tarjeta «Avisos» del escritorio y la pantalla con todo lo que te ha l
   await expect(items.nth(3)).toContainText('Bruno te ha dejado un regalo envuelto en tu piso.');
   await expect(items.nth(4)).toContainText('Bruno te recomienda «Orgullo y prejuicio».');
   await expect(items.nth(5)).toContainText('Dani te ha dejado un dibujo en tu tablón.');
-  await expect(items.nth(3).getByRole('button')).toHaveText('Abrirlo en tu piso');
-  await expect(items.nth(5).getByRole('button')).toHaveText('Verlo en tu tablón');
-  await expect(items.first().getByRole('button')).toHaveText('Verlo en Amigos');
+  await expect(items.nth(3).locator('.pp-btn')).toHaveText('Abrirlo en tu piso');
+  await expect(items.nth(5).locator('.pp-btn')).toHaveText('Verlo en tu tablón');
+  // 1.230: cada aviso lleva además su × para quitarlo
+  await expect(items.first().locator('.pp-btn')).toHaveText('Verlo en Amigos');
   // Cada botón, 44 px para el dedo
   for (const alto of await items.locator('button').evaluateAll((bs) => bs.map((b) => b.offsetHeight))) expect(alto).toBeGreaterThanOrEqual(44);
   await shot(page, info, '2-pantalla-avisos');

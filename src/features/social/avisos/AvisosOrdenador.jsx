@@ -7,7 +7,7 @@
 // aviso, cuentas atrás ni prisas: lo que hay, hasta que lo abres, lo lees o lo respondes.
 import { ReaderAvatar } from '../../../components/avatars/ReaderAvatar';
 import { PortIcon } from '../../../ui/PortIcon';
-import { BOTONES, cuandoDe, cuantosDe, fraseDe } from './avisos';
+import { BOTONES, cuantosDe, fraseDe, horaDe } from './avisos';
 import { olvidarAvisos, useAvisos } from './useAvisos';
 import './avisos.css';
 
@@ -56,7 +56,10 @@ export function AvisosTarjeta({ onOpen, onIr }) {
                 <button type="button" className="pp-av-fila" data-name={`aviso:${a.destino}`} onClick={() => ir(onIr, a.destino)} aria-label={`${a.alias} ${fraseDe(a)} ${BOTONES[a.destino]}`}>
                   <Cara a={a} />
                   <span className="pp-av-texto">
-                    <b>{a.alias}</b> {fraseDe(a)}
+                    <span>
+                      <b>{a.alias}</b> {fraseDe(a)}
+                    </span>
+                    {horaDe(a.t) && <small className="pp-av-hora">{horaDe(a.t)}</small>}
                   </span>
                   <PortIcon name="flecha" className="pp-av-ir" />
                 </button>
@@ -75,14 +78,14 @@ export function AvisosTarjeta({ onOpen, onIr }) {
 }
 
 export function AvisosApp({ onIr }) {
-  const { estado, avisos } = useAvisos();
+  const { estado, avisos, quitar } = useAvisos();
   return (
     <div className="pp-av-app">
       <header className="pp-av-app__head">
         <PortIcon name="sobre" size={48} />
         <div>
           <h3>Lo que te ha llegado</h3>
-          <p>De tus amigos y tus vecinos. Cada aviso te lleva a su sitio y se va cuando lo abres, lo lees o lo respondes.</p>
+          <p>De tus amigos y tus vecinos. Cada aviso te lleva a su sitio y se va cuando lo abres, lo lees o lo respondes; con la ×, lo quitas de aquí.</p>
         </div>
       </header>
       {avisos.length ? (
@@ -94,10 +97,14 @@ export function AvisosApp({ onIr }) {
                 <p>
                   <b>{a.alias}</b> {fraseDe(a)}
                 </p>
-                {cuandoDe(a.cuando) && <small>{cuandoDe(a.cuando)}</small>}
+                {horaDe(a.t) && <small className="pp-av-hora">{horaDe(a.t)}</small>}
               </div>
               <button type="button" className="pp-btn" onClick={() => ir(onIr, a.destino)} aria-label={`${BOTONES[a.destino]}: ${a.alias} ${fraseDe(a)}`}>
                 {BOTONES[a.destino]}
+              </button>
+              {/* 1.230 · Quitarlo de la lista (solo el aviso, en este aparato: lo que hay detrás sigue en su sitio) */}
+              <button type="button" className="pp-av-quitar" data-name="quitar-aviso" onClick={() => quitar(a.id)} aria-label={`Quitar el aviso: ${a.alias} ${fraseDe(a)}`} title="Quitar el aviso">
+                <span aria-hidden="true">×</span>
               </button>
             </li>
           ))}
