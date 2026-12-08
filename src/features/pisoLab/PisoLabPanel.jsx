@@ -596,7 +596,17 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
     const r = real ? withDoorAndComputer(room) : room;
     return aLaVista ? miniaturaAlDia(r, aLaVista) : r;
   }, [real, room, aLaVista]);
-  const pieza = ({ pieza: mueble, inventario: inv }) => {
+  // 1.235 · El regalo de bienvenida de LiboPremium: el mueble llega envuelto junto a la puerta; la miniatura, pieza a pieza en sus
+  // cajas, como las de Olmo
+  const regaloSocio = ({ mueble, pieza: laPieza, inventario: inv }) => {
+    if (mueble) {
+      llegaPedido(real.userId, `socio-${mueble}-${Date.now()}`, [{ id: mueble, n: 1 }], { origen: 'socio' });
+      setCajasRev((k) => k + 1);
+    }
+    if (laPieza) pieza({ pieza: laPieza, inventario: inv, socio: true });
+    else if (inv) setInventarioNuevo(inv);
+  };
+  const pieza = ({ pieza: mueble, inventario: inv, socio = false }) => {
     // 1.225 · La fase que tenías: si llegan varias de golpe, cada una espera en su caja (y van en la caja grande)
     const fase = faseDe(mueble);
     const tenia = faseDe(actualesMini.find((id) => serieDe(id) === serieDe(mueble)));
@@ -618,7 +628,11 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
       tipo: 'paquete',
       pose: 'sorpresa',
       partes: [
-        varias > 1
+        socio
+          ? desde === 0
+            ? `¡Tu regalo de LiboPremium+! Es ${cola.una}, con sus ${varias} piezas para montar.${conExpositor}`
+            : `¡Tu regalo de LiboPremium+! Las ${varias} piezas que le faltaban a tu ${cola.nombre}.`
+          : varias > 1
           ? desde === 0
             ? `¡Ha llegado un paquete grande del taller de Olmo! Tus ${plumasDe(cola.serie) * varias} Plumas ya son ${cola.una}${fase >= PIEZAS_MINIATURA ? ' entera' : ''}: ${varias} piezas para montar.${conExpositor}`
             : `¡Ha llegado un paquete grande del taller de Olmo! Tus ${plumasDe(cola.serie) * varias} Plumas ya son ${varias} piezas de tu ${cola.nombre}${fase >= PIEZAS_MINIATURA ? ', hasta la última' : ''}.`
@@ -629,6 +643,8 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
               : `¡Ha llegado un paquete del taller de Olmo! Tus ${plumasDe(cola.serie)} Plumas ya son una pieza nueva de tu ${cola.nombre}.`,
       ],
       albaran: {
+        // 1.235 · El regalo de LiboPremium+ no viene del taller de Olmo
+        ...(socio ? { titulo: 'Regalo', de: 'LiboPremium+', sello: null } : null),
         trae:
           varias > 1
             ? `Piezas ${desde + 1} a ${fase} de ${PIEZAS_MINIATURA} · de «${pasoDe(idMiniatura(desde + 1, cola.serie))}» a «${pasoDe(mueble)}»`
@@ -1537,7 +1553,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
               />
             )}
             {/* 1.231 · La ficha de LiboPremium y LiboPremium+, encima de tu piso (Atrás o la «×» vuelven a él) */}
-            {select === 'premium' && home && real && editable && probadorSocio && <LiboPremium onClose={onBack} />}
+            {select === 'premium' && home && real && editable && probadorSocio && <LiboPremium onClose={onBack} onRegalo={regaloSocio} />}
             {/* y su aviso: la corona con destellos y monedas, mientras no tengas plan (1.232) */}
             {home && real && editable && probadorSocio && !select && !probando && <AvisoPremium onVer={() => onSelect('premium')} />}
             {probando && (
@@ -1750,6 +1766,19 @@ function anuncioDePaquete(p) {
       albaran: { titulo: 'Regalo', marca: null, sello: null, de: p.alias, trae: 'Una sorpresa' },
       gracia: 'Lleva un lazo dorado. Te lo he dejado junto a la puerta.',
       boton: 'Abrirlo',
+      cerrar: 'Luego',
+    };
+  }
+  // 1.235 · El regalo de bienvenida de LiboPremium: el mueble que elegiste, envuelto
+  if (p.tipo === 'pedido' && p.origen === 'socio') {
+    return {
+      id: p.id,
+      tipo: 'paquete',
+      pose: 'celebra',
+      partes: ['¡Tu regalo de bienvenida de LiboPremium! El mueble que elegiste ya es tuyo.'],
+      albaran: { titulo: 'Regalo', marca: null, sello: null, de: 'LiboPremium', trae: nombre(p.muebles[0]) },
+      gracia: 'Viene con lazo de socio. Te lo he dejado junto a la puerta.',
+      boton: '¡Abrirlo!',
       cerrar: 'Luego',
     };
   }

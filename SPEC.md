@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.234.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.235.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11846,3 +11846,25 @@ y para libo con la versión premium».
 - **Pruebas**: e2e `v1234-libo-corona.spec.js` a 360 y 390 (sin plan, con LiboPremium y con +: la pose de su carpeta en tu
   habitación, al tocarle y en el edificio; los destellos solo con +; quietos con movimiento reducido); `libo-poses` y
   `v1161-libocoins-saldo`, sin cambios.
+
+## 235. LiboPremium, bloque 4: el regalo de bienvenida y volver a empezar la prueba (1.235.0)
+
+Francisco, 8-12-2026, «Sí, el bloque 4» (`docs/qa/libopremium.md` §1 y §4). Decidió además: las tres miniaturas de + son
+**«Librería, victoriana, barco»** (la que ya tengas acabada sale como «Ya la tienes» y no se puede elegir) y, al volver a empezar
+la prueba, **lo recibido se queda** («Se quedan»): solo se puede elegir otra vez.
+
+- **Servidor** (migración `20270210120000_socio_bienvenida.sql`, la aplica él): tabla `socio_regalos` (lo recogido por cuenta, con
+  RLS y sin permisos directos); `socio_mi_estado()` añade `regalo` ({ mueble, miniatura }) y `acabadas` (de las tres de +, las que
+  ya tienes enteras); `socio_recoger(mueble, miniatura)` da el mueble (cualquier plan, uno de los seis de la ficha, una vez) y, con
+  +, la miniatura **entera** (las piezas que falten, con la lógica de siempre de las piezas: pone las Plumas justas para ellas y
+  devuelve como estaban tus Plumas y la miniatura que montabas); todo o nada. `socio_volver_a_empezar()`, solo para cuentas de
+  prueba, borra lo recogido de `socio_regalos` (no lo recibido).
+- **La ficha**: bajo el carrusel, «Quedarme con este» (el mueble del centro) o «Ya elegiste: …»; en la pestaña de +, «Elegir
+  esta», «Ya la tienes» (apagado) o «Ya elegiste: …», y con LiboPremium, «La miniatura llega con LiboPremium+.». Con algo recogido,
+  «Volver a empezar la prueba» al pie. Sin plan, el expositor solo enseña. Los «no» del servidor, en palabras de la ficha.
+- **A tu piso**: el mueble llega envuelto junto a la puerta (`llegaPedido` con `origen: 'socio'`): «Tu regalo de bienvenida», Libo
+  lo anuncia con su albarán de regalo y se abre a mano como un pedido. La miniatura, como las de Olmo (cada pieza en su cajita, en la
+  caja grande), con su anuncio y su albarán «de LiboPremium+».
+- **Pruebas**: `socio-bienvenida.rls.test.js` (PGlite: sin plan, el mueble una vez, la miniatura solo con +, de la fase 3 a la 6
+  sin tocar Plumas ni la elegida, la acabada rechazada sin dar el mueble pedido con ella, volver a empezar y permisos); e2e
+  `v1235-libopremium-bienvenida.spec.js` a 360 y 390; v1231 a v1234, v1209 y v1220, sin cambios.

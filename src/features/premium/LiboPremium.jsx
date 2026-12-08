@@ -13,6 +13,9 @@
 // monedas, algún efecto que dé pie a pulsarla»): la corona sola, con destellos y monedas que saltan; sale mientras no tengas plan.
 // 1.233 · Bloque 3 («Sí, el bloque 3»): con un plan llegan sus Libocoins (200 o 500 al mes, +15 o +30 cada día que entras; los
 // da el servidor) y la ficha dice lo de este mes y cuándo llega lo siguiente; la mesa del casino se viste de socio.
+// 1.235 · Bloque 4 («Sí, el bloque 4»): con un plan, el regalo de bienvenida se recoge desde el expositor («Quedarme con este»: el
+// mueble llega envuelto a tu puerta) y, con +, la miniatura («Elegir esta»: llega entera, pieza a pieza en sus cajas; la que ya
+// tienes acabada dice «Ya la tienes»). Una vez por cuenta; «Volver a empezar la prueba» deja elegir otra vez (lo recibido se queda).
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Button, EsquinasLaton, FilterBar, ModalShell } from '../../components/ui';
 import { playUiSound } from '../../audio/uiSounds';
@@ -20,7 +23,7 @@ import { renderThumb } from '../edificio/render';
 import { poseOlmoUrl } from '../edificio/cafe/olmoPoses';
 import { dibujoMiniatura, nombreMiniatura } from '../celestino/miniaturasHoja';
 import { oirSuscripcion, planSocio } from '../../domain/suscripcion';
-import { dejarDeProbar, estadoSocio, mesSocio, oirMesSocio, probarPlan } from './premiumService';
+import { dejarDeProbar, estadoSocio, mesSocio, oirMesSocio, probarPlan, recogerRegalo, regaloSocio, volverAEmpezar } from './premiumService';
 import './premium.css';
 
 const ARTE = '/assets/premium';
@@ -38,7 +41,7 @@ export const BIENVENIDA = Object.freeze({
     { id: 'mesa-raices', nombre: 'Mesa de raíces y runas' },
   ],
 });
-// La miniatura de LiboPremium+ (1 entre 3 que elijamos, entera, la primera vez): provisionales hasta que Francisco elija
+// La miniatura de LiboPremium+ (1 entre 3, entera, la primera vez; Francisco, 8-12-2026: «Librería, victoriana, barco»)
 export const MINIATURAS_PLUS = Object.freeze(['libreria', 'victoriana', 'barco']);
 
 export const PLANES = Object.freeze({
@@ -67,6 +70,17 @@ export const PLANES = Object.freeze({
     ],
   },
 });
+
+// Lo que dice el servidor cuando no se puede recoger, en palabras de la ficha
+const MOTIVOS = Object.freeze({
+  'socio:plan': 'Activa un plan para recoger el regalo.',
+  'socio:plus': 'La miniatura es de LiboPremium+.',
+  'socio:mueble-ya': 'Tu mueble de bienvenida ya lo elegiste.',
+  'socio:miniatura-ya': 'Tu miniatura de bienvenida ya la elegiste.',
+  'socio:miniatura-tienes': 'Esa miniatura ya la tienes acabada: elige otra.',
+});
+const motivo = (e) => Object.entries(MOTIVOS).find(([k]) => new RegExp(`${k}(?![-a-z])`).test(e?.message ?? ''))?.[1];
+const nombreMueble = (id) => [...BIENVENIDA.estanteria, ...BIENVENIDA.mesita].find((m) => m.id === id)?.nombre ?? 'tu mueble';
 
 const reducido = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -141,7 +155,7 @@ const DIARIO = Object.freeze({ premium: 15, plus: 30 });
 export const fechaCorta = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('.', '');
 
 /** La ficha de los dos planes. `plan`: con cuál se abre ('premium' o 'plus'). */
-export function LiboPremium({ onClose, plan: planInicial = 'premium' }) {
+export function LiboPremium({ onClose, plan: planInicial = 'premium', onRegalo = null }) {
   const [plan, setPlan] = useState(planInicial === 'plus' ? 'plus' : 'premium');
   const [mueble, setMueble] = useState('estanteria');
   const [elegidoMueble, setElegidoMueble] = useState({ estanteria: 1, mesita: 1 });
@@ -161,18 +175,47 @@ export function LiboPremium({ onClose, plan: planInicial = 'premium' }) {
   const mes = useSyncExternalStore(oirMesSocio, mesSocio, mesSocio);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
+  const regalo = useSyncExternalStore(oirMesSocio, regaloSocio, regaloSocio);
   const pedir = async (fn) => {
     setOcupado(true);
     setError('');
     try {
       await fn();
       playUiSound('save-success');
-    } catch {
-      setError('No se ha podido cambiar ahora. Prueba otra vez en un momento.');
+    } catch (e) {
+      setError(motivo(e) ?? 'No se ha podido cambiar ahora. Prueba otra vez en un momento.');
     } finally {
       setOcupado(false);
     }
   };
+  // Recoger el regalo: lo recibido va a tu piso (la caja junto a la puerta)
+  const recoger = (que) =>
+    pedir(async () => {
+      const r = await recogerRegalo(que);
+      onRegalo?.(r.recibido);
+    });
+  const muebleCentro = muebles[elegidoMueble[mueble]];
+  const miniCentro = minis[elegidaMini];
+  const miniAcabada = regalo.acabadas.includes(miniCentro.id);
+  const recogerMueble = !activo ? null : regalo.mueble ? (
+    <p className="prem-recogido" role="status">
+      <span aria-hidden="true">✓</span> Ya elegiste: <b>{nombreMueble(regalo.mueble)}</b>
+    </p>
+  ) : (
+    <Button variant="accent" ancho className="prem-recoger" disabled={ocupado} aria-label={`Quedarme con ${muebleCentro.nombre}`} onClick={() => recoger({ mueble: muebleCentro.id })}>
+      Quedarme con este
+    </Button>
+  );
+  const recogerMini =
+    activo !== 'plus' ? null : regalo.miniatura ? (
+      <p className="prem-recogido" role="status">
+        <span aria-hidden="true">✓</span> Ya elegiste: <b>{nombreMiniatura(regalo.miniatura)}</b>
+      </p>
+    ) : (
+      <Button variant={miniAcabada ? 'secondary' : 'accent'} ancho className="prem-recoger" disabled={ocupado || miniAcabada} aria-label={miniAcabada ? `${miniCentro.nombre}: ya la tienes` : `Elegir ${miniCentro.nombre}`} onClick={() => recoger({ miniatura: miniCentro.id })}>
+        {miniAcabada ? 'Ya la tienes' : 'Elegir esta'}
+      </Button>
+    );
   const esEste = activo === plan;
   const pie = (
     <div className="prem-pie">
@@ -200,7 +243,12 @@ export function LiboPremium({ onClose, plan: planInicial = 'premium' }) {
           {error}
         </p>
       ) : (
-        <p className="prem-pie__nota">Prueba sin precios ni pagos. Ya van los Libocoins, Olmo, lo premium al 40 % y la mesa de socio; lo demás llega pronto.</p>
+        <p className="prem-pie__nota">Prueba sin precios ni pagos. Ya van los Libocoins, Olmo, lo premium al 40 %, la mesa de socio y el regalo de bienvenida; lo demás llega pronto.</p>
+      )}
+      {(regalo.mueble || regalo.miniatura) && (
+        <button type="button" className="prem-empezar" disabled={ocupado} onClick={() => pedir(volverAEmpezar)}>
+          Volver a empezar la prueba
+        </button>
       )}
     </div>
   );
@@ -263,6 +311,7 @@ export function LiboPremium({ onClose, plan: planInicial = 'premium' }) {
               elegido={elegidoMueble[mueble]}
               onElegir={(i) => setElegidoMueble((e) => ({ ...e, [mueble]: i }))}
             />
+            {recogerMueble}
           </>
         ) : (
           <>
@@ -271,6 +320,8 @@ export function LiboPremium({ onClose, plan: planInicial = 'premium' }) {
             </h3>
             <p className="prem-escaparate__nota">Elige 1 entre 3, entera, la primera vez</p>
             <Carrusel tipo="miniatura" etiqueta="Miniaturas" items={minis} elegido={elegidaMini} onElegir={setElegidaMini} />
+            {recogerMini}
+            {activo === 'premium' && <p className="prem-escaparate__nota">La miniatura llega con LiboPremium+.</p>}
           </>
         )}
       </section>

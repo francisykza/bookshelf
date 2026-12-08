@@ -1116,8 +1116,10 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     activarlo y cada 30 días, al subir solo la diferencia; el día, la primera vez que entras; apuntado en `socio_cobros`, que no se
     borra al dejarlo) y la mesa de socio del casino (solo de aspecto). En la 1.234.0 (SPEC §234), **Libo va vestido de socio** con un
     plan, con las dos hojas de poses que dibujó Francisco (chaqueta verde y corona; con +, de rey con capa; `scripts/libo-corona.mjs`
-    y `poseUrl(pose, plan)`; con +, además, destellos). Siguen los
-    bloques 4 y 5 de §4.
+    y `poseUrl(pose, plan)`; con +, además, destellos). En la 1.235.0 (SPEC §235), **el regalo de bienvenida**: con un plan, un mueble
+    de los 3 + 3 desde el expositor (llega envuelto a la puerta) y, con +, una miniatura entera de **«Librería, victoriana, barco»**
+    (la que ya tengas acabada, «Ya la tienes»); una vez por cuenta (`socio_regalos`), y **«Volver a empezar la prueba»** deja elegir
+    otra vez, **lo recibido se queda** (Francisco: «Se quedan»). Sigue el bloque 5 de §4.
   - **Identidad de los muebles** (4-11-2026, aprobado por Francisco; por bloques con capturas). Motivo: nadie compraría en la
     Lonja un sofá que la tienda vende igual.
     - **Acabados**: algunas copias salen con un acabado propio (cambio de colores y efecto discreto sobre el mismo dibujo;

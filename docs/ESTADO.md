@@ -1216,6 +1216,19 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
+### 8-12-2026 · 1.235.0, LiboPremium, fase 1, bloque 4: el regalo de bienvenida (Claude; aprobada)
+
+- Francisco: «Sí, el bloque 4»; eligió «Librería, victoriana, barco» para la miniatura de + y que al volver a empezar la prueba
+  lo recibido se quede («Se quedan»). Hecho (SPEC §235): migración `20270210120000_socio_bienvenida.sql` (**sin aplicar**; la
+  aplica él tras aprobar), `recogerRegalo`/`volverAEmpezar`/`regaloSocio` en `premiumService.js`, los botones del expositor en
+  `LiboPremium.jsx`, `regaloSocio` en `PisoLabPanel.jsx` (el mueble, en su caja con `origen: 'socio'`; la miniatura, por `pieza`),
+  los textos de la caja en `CajaMiniatura.jsx` y el simulador (`db.socio_regalo`). `inventario()` de `edificio/service.js` pasa a
+  exportarse.
+- Pruebas: premium en vitest (21, con `socio-bienvenida.rls.test.js`); e2e v1231 a v1235 a 360 y 390 (18), v1209 y v1220 a 390 (7),
+  en verde; oxlint sin errores; build. Evidencias en `qa-report/v1235/`. Sin verificar en móviles reales.
+- Francisco la aprobó: «Sí, apruébala». Tras el commit: migración en el SQL Editor (SHA-256, él pulsa Run), anónimo con 42501 en
+  `socio_recoger`, `socio_volver_a_empezar` y `socio_bienvenida_*`, y publicar.
+
 ### 8-12-2026 · 1.234.0, Libo socio: de chaqueta y corona; con +, de rey (Claude; aprobada y publicada)
 
 - Francisco, al aprobar la 1.233: que Libo lleve corona con LiboPremium en su habitación y en todas las salas, y algo más reluciente

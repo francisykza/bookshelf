@@ -25,7 +25,7 @@ export const plantasDe = (vecinos, plantas = null) => Math.max(3, Math.min(5, pl
 export const doorLabel = (p) => `${p[0]}.º ${p[1]}`;
 
 // Libocoins, bloque 2: el inventario trae el saldo; se publica para el que se ve junto a Libo (solo si el servidor lo da)
-function inventario(data) {
+export function inventario(data) {
   const inv = normalizeInventory(data);
   if (inv?.tienda) publicarSaldo(inv.tickets);
   // 1.171: la fase de la librería en miniatura que tienes (savePiso pone al día la que recuerde el piso)

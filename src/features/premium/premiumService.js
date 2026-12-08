@@ -6,7 +6,10 @@
 // 1.233 · Los Libocoins de cada plan (`socio_al_dia(dia)`, migración 20270209120000_socio_monedas.sql): al entrar con cuenta, el
 // servidor da lo del día y, si toca, lo del mes; el saldo nuevo se publica y Libo lo celebra con sus monedas. Lo del mes (cuánto y
 // cuándo llega lo siguiente) queda en `mesSocio()` para la ficha.
+// 1.235 · El regalo de bienvenida (`socio_recoger`, `socio_volver_a_empezar`, migración 20270210120000_socio_bienvenida.sql): lo
+// recogido y las miniaturas de + que ya tienes acabadas quedan en `regaloSocio()` para la ficha.
 import { fijarSuscripcion } from '../../domain/suscripcion';
+import { inventario as inventarioDelServidor } from '../edificio/service';
 import { todayKey } from '../edificio/dailyMissions';
 import { publicarSaldo } from '../edificio/saldo';
 import { client, fail } from '../social/services/community';
@@ -32,6 +35,20 @@ export function oirMesSocio(fn) {
   return () => oyentes.delete(fn);
 }
 
+// El regalo: { mueble, miniatura } recogidos (o null) y las de + ya acabadas. Con oyentes, como lo del mes
+const SIN_REGALO = Object.freeze({ mueble: null, miniatura: null, acabadas: Object.freeze([]) });
+let regalo = SIN_REGALO;
+export const regaloSocio = () => regalo;
+const texto = (v) => (typeof v === 'string' && v ? v : null);
+function fijarRegalo(data) {
+  const r = data?.regalo;
+  const acabadas = Array.isArray(data?.acabadas) ? data.acabadas.filter((x) => typeof x === 'string') : [];
+  const n = { mueble: texto(r?.mueble), miniatura: texto(r?.miniatura), acabadas };
+  if (n.mueble === regalo.mueble && n.miniatura === regalo.miniatura && n.acabadas.join() === regalo.acabadas.join()) return;
+  regalo = n.mueble || n.miniatura || n.acabadas.length ? n : SIN_REGALO;
+  oyentes.forEach((f) => f());
+}
+
 const leerMes = (m) => (m && Number.isInteger(m.pagado) && m.pagado > 0 && /^\d{4}-\d{2}-\d{2}$/.test(m.siguiente ?? '') ? { pagado: m.pagado, siguiente: m.siguiente } : null);
 const cifra = (n) => (Number.isInteger(n) && n > 0 ? n : 0);
 
@@ -43,6 +60,8 @@ function aplicar(data) {
     mes = m;
     oyentes.forEach((f) => f());
   }
+  // Sin el bloque 4 en el servidor no llega `regalo`: se queda como estaba
+  if (data && ('regalo' in data || 'acabadas' in data || !e.probador)) fijarRegalo(e.probador ? data : null);
   if (Number.isInteger(data?.tickets)) publicarSaldo(data.tickets);
   return { ...e, cobrado: { mes: cifra(data?.cobrado?.mes), dia: cifra(data?.cobrado?.dia) } };
 }
@@ -76,6 +95,27 @@ export async function probarPlan(plan) {
 export async function dejarDeProbar() {
   const sb = await client();
   const { data, error } = await sb.rpc('socio_dejar_de_probar');
+  fail(error);
+  return aplicar(data);
+}
+
+/**
+ * Recoge el regalo de bienvenida: `mueble` (cualquier plan) y/o `miniatura` (solo LiboPremium+). Devuelve el estado y lo recibido,
+ * { mueble, pieza, inventario }, para que llegue a tu piso en su caja. Si el servidor dice que no, lanza (con su motivo).
+ */
+export async function recogerRegalo({ mueble = null, miniatura = null } = {}) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('socio_recoger', { mueble, miniatura });
+  fail(error);
+  const e = aplicar(data);
+  const rec = data?.recibido ?? {};
+  return { ...e, recibido: { mueble: texto(rec.mueble), pieza: texto(rec.pieza), inventario: inventarioDelServidor(data?.inventario) } };
+}
+
+/** Volver a empezar la prueba: se puede volver a elegir el regalo (lo recibido se queda). Solo cuentas de prueba. */
+export async function volverAEmpezar() {
+  const sb = await client();
+  const { data, error } = await sb.rpc('socio_volver_a_empezar');
   fail(error);
   return aplicar(data);
 }

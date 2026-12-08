@@ -243,7 +243,11 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
     const estadoSocioMock = (extra = {}) => {
       const k = db.socio_cobros;
       const mes = db.socio_plan && k?.mes_desde ? { pagado: k.mes_pagado, siguiente: masDias(k.mes_desde, 30) } : null;
-      return { probador: db.socio_probador === true, plan: db.socio_plan ?? null, mes, tickets: db.piso_cuentas?.[userId]?.tickets ?? 0, ...extra };
+      // 1.235 · El regalo de bienvenida (db.socio_regalo) y las de + ya acabadas (de db.diarias)
+      const series = db.diarias?.[userId]?.series ?? {};
+      const acabadas = ['libreria', 'victoriana', 'barco'].filter((x) => (series[x] ?? 0) >= PIEZAS_MINIATURA);
+      const regalo = { mueble: db.socio_regalo?.mueble ?? null, miniatura: db.socio_regalo?.miniatura ?? null };
+      return { probador: db.socio_probador === true, plan: db.socio_plan ?? null, mes, regalo, acabadas, tickets: db.piso_cuentas?.[userId]?.tickets ?? 0, ...extra };
     };
     const cobrarSocio = (dia) => {
       const c = CIFRAS_SOCIO[db.socio_plan];
@@ -273,6 +277,52 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       db.socio_plan = req.postDataJSON?.()?.plan ?? null;
       const cobrado = cobrarSocio(null);
       return json(estadoSocioMock({ cobrado }));
+    }
+    // 1.235 · Recoger el regalo de bienvenida y volver a empezar (como 20270210120000_socio_bienvenida.sql)
+    if (table === 'rpc/socio_recoger') {
+      const no = (message) => route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message }) });
+      const { mueble = null, miniatura = null } = req.postDataJSON?.() ?? {};
+      if (db.socio_probador !== true || !db.socio_plan) return no('socio:plan');
+      if (!mueble && !miniatura) return no('socio:nada');
+      const reg = (db.socio_regalo ??= { mueble: null, miniatura: null });
+      const MUEBLES = ['libreria-nogal', 'estanteria-arco', 'estanteria-santuario', 'mesita-costura', 'kotatsu', 'mesa-raices'];
+      if (mueble && !MUEBLES.includes(mueble)) return no('socio:mueble');
+      if (mueble && reg.mueble) return no('socio:mueble-ya');
+      if (miniatura && db.socio_plan !== 'plus') return no('socio:plus');
+      if (miniatura && !['libreria', 'victoriana', 'barco'].includes(miniatura)) return no('socio:miniatura');
+      if (miniatura && reg.miniatura) return no('socio:miniatura-ya');
+      const mine = ((db.diarias ??= {})[userId] ??= { prendas: [], dias: {} });
+      mine.series ??= seriesDeCola(mine.piezas ?? 0);
+      const desde = miniatura ? (mine.series[miniatura] ?? 0) : null;
+      if (miniatura && desde >= PIEZAS_MINIATURA) return no('socio:miniatura-tienes');
+      db.piso_inventario ??= {};
+      const inv = (db.piso_inventario[userId] ??= {});
+      if (mueble) {
+        inv[mueble] = (inv[mueble] ?? 0) + 1;
+        reg.mueble = mueble;
+      }
+      let pieza = null;
+      if (miniatura) {
+        const viejo = idMiniatura(desde, miniatura);
+        pieza = idMiniatura(PIEZAS_MINIATURA, miniatura);
+        if (viejo) inv[viejo] = 0;
+        inv[pieza] = (inv[pieza] ?? 0) + 1;
+        const deVitrina = Object.entries(mine.series).filter(([k2]) => !esEspecialSerie(k2)).reduce((n, [, v]) => n + v, 0);
+        if (deVitrina === 0 && !(inv['vitrina-miniaturas'] > 0)) inv['vitrina-miniaturas'] = 1;
+        mine.series[miniatura] = PIEZAS_MINIATURA;
+        mine.piezas = Object.values(mine.series).reduce((n, v) => n + v, 0);
+        const p = db.pisos.find((x) => x.user_id === userId);
+        if (p && viejo) p.layout = { ...p.layout, items: p.layout.items.map((i) => (i.id === viejo ? { ...i, id: pieza } : i)) };
+        reg.miniatura = miniatura;
+      }
+      (db.llamadasSocio ??= []).push({ mueble, miniatura });
+      const c = db.piso_cuentas?.[userId] ?? {};
+      return json(estadoSocioMock({ recibido: { mueble, pieza, desde }, inventario: { inicio_elegido: true, tickets: c.tickets ?? 0, sin_raro: 0, acabados: {}, reclamadas: [], copias: { ...inv } } }));
+    }
+    if (table === 'rpc/socio_volver_a_empezar') {
+      if (db.socio_probador !== true) return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message: 'socio:probador' }) });
+      db.socio_regalo = null;
+      return json(estadoSocioMock());
     }
     if (table === 'rpc/socio_dejar_de_probar') {
       db.socio_plan = null;
