@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.225.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.226.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11579,3 +11579,30 @@ noche»** para la galería. Lo de su cuenta es un guion aparte, fuera del reposi
   `galeriaMuseo`, `salas`, `paquetesMiniatura` (varias de golpe), `casa-crece.rls` y `miniatura-botica.rls` al día con el reparto nuevo,
   y la e2e `v1225-galeria-noche.spec.js` a 360 y 390 (la botica: seis cajas en la caja grande y cada pieza montada en su peana; la
   galería de noche con todas en su sitio).
+
+## 226. Ver y girar las miniaturas (1.226.0)
+
+Francisco, 8-12-2026: «añadas una opción para que si pulsas la miniatura en cuestión o expositor puedas ver la miniatura, poder girar
+facilmente las miniaturas, ya que hay varias colocadas de manera que no se realzan del todo».
+
+- **De cerca en la galería** (`MiniaturaEscena.jsx`, `interior3d.miniatura`): estando en la galería, tocar una miniatura en su peana
+  lleva la cámara delante de ella (desde el centro de la galería, como la pieza que llega en su caja). Arriba, en madera oscura con su
+  filete de oro como la hucha de cerca, «En tu galería», su nombre y cómo va («Completa: 6 de 6 piezas», «3 de 6 piezas», «Pieza
+  única»). **Arrastrando a los lados** (o con las flechas) la cámara le da la vuelta, hasta unos 65° a cada lado y sin salirse de la
+  galería; la indicación «Arrastra para verla por todos lados» se va al primer arrastre. La ×, Atrás o Escape vuelven a donde estabas.
+  Mientras, el HUD de tu piso no se ve. Desde otra sala no se toca (la pared la tapa): se anda hasta la galería.
+- **Girarla en su peana**: dos botones de oro, «⟲ Girar» y «Girar ⟳», la giran un cuarto de vuelta, con su animación, sobre el centro
+  de su sitio (`mallaDePeana` va en un grupo con el eje ahí). La torre del dragón, en su sitio alargado, solo media vuelta: un botón,
+  «Darle la vuelta». Con Mayúsculas y las flechas, también. Se guarda en tu piso como `giros` = { serie: 1 | 2 | 3 } (cuartos de vuelta
+  sobre el `rot` de su sitio; 0 no se guarda; `girosPosibles`, `girarEnPeana`, `limpiarGiros` en `galeriaMuseo.js`), se lee y se guarda
+  con él (`retirados.js`), va al decorar la galería (`salaComoPiso`) y las piezas que llegan en su caja se montan ya giradas. Quien te
+  visita la ve como la dejaste y también puede mirarla de cerca, sin botones («Así la tiene … en su galería»).
+- **En la ficha de la vitrina** (`VitrinaVista.jsx`, al tocar un expositor): el dibujo de cada miniatura se gira de cuarto en cuarto,
+  arrastrando sobre la peana o con ⟲ y ⟳ (`renderThumb` acepta el giro). Solo se mira: la vitrina no cambia y la siguiente empieza sin
+  girar.
+- **Migración** `20270203120000_giros_galeria.sql` (la aplica Francisco): `piso_valido`, el de la 1.224, admite `giros` con esas mismas
+  reglas. Sin ella, el piso se guarda sin los giros (como el reparto de los expositores).
+- **Pruebas**: `giros-galeria.rls.test.js` (PGlite: cada giro de cada sitio igual que la app, lo que no es un giro, guardar y leer),
+  las de `galeriaMuseo` (girar en los dos sentidos, la media vuelta del dragón, limpiar, guardar y leer, decorar la galería) y la e2e
+  `v1226-girar-miniaturas.spec.js` a 360 y 390 (tocar una miniatura, arrastrar a los dos lados, girarla, que se guarde, cerrar y que
+  siga al recargar; la ficha de la vitrina con ⟲, ⟳ y arrastrando). La visita, sin e2e propia.

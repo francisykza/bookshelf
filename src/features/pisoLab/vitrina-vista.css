@@ -84,7 +84,13 @@
   box-shadow: inset 0 -10px 0 #2d4537;
   image-rendering: pixelated;
 }
+.vitrina-vista__peana[data-tapada='no'] {
+  touch-action: pan-y;
+  cursor: grab;
+}
 .vitrina-vista__peana img {
+  user-select: none;
+  -webkit-user-select: none;
   width: 100%;
   height: auto;
   image-rendering: pixelated;
@@ -126,4 +132,40 @@
 }
 .vitrina-vista__puntos span[data-activo='si'] {
   background: #4a3626;
+}
+
+/* 1.226 · Girarla: ⟲ y ⟳ a los lados de la indicación */
+.vitrina-vista__giro {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #6d5743;
+  font:
+    500 0.85rem/1.2 'Lora',
+    Georgia,
+    serif;
+}
+.vitrina-vista__giro button {
+  width: 44px;
+  height: 40px;
+  border: 0;
+  background: #e9d5b1;
+  box-shadow:
+    inset 0 -3px 0 #cdb89a,
+    0 0 0 2px #4a3626;
+  color: #4a3626;
+  font:
+    700 1.35rem/1 'Lora',
+    Georgia,
+    serif;
+  cursor: pointer;
+}
+.vitrina-vista__giro button:active {
+  box-shadow:
+    inset 0 2px 0 #cdb89a,
+    0 0 0 2px #4a3626;
+}
+.vitrina-vista__giro button:focus-visible {
+  outline: 3px solid #f2c14e;
+  outline-offset: 2px;
 }

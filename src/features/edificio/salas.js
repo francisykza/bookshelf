@@ -81,7 +81,7 @@ export function pasoDeSala(id) {
 export function salaComoPiso(room, id) {
   const fuera = todosLosMuebles({ ...room, salas: { ...(room.salas ?? {}), [id]: [] } });
   const uidTope = [...fuera, ...(room.ocultos ?? [])].reduce((n, i) => Math.max(n, i.uid), 0);
-  return { v: room.v, pared: room.pared, suelo: SALAS[id].suelo, items: itemsDeSala(room, id), sala: id, fuera, uidTope, ...(room.expositores ? { expositores: room.expositores } : null) };
+  return { v: room.v, pared: room.pared, suelo: SALAS[id].suelo, items: itemsDeSala(room, id), sala: id, fuera, uidTope, ...(room.expositores ? { expositores: room.expositores } : null), ...(room.giros ? { giros: room.giros } : null) };
 }
 
 /** La casa con la sala `id` como quedó al decorarla (`sala`, de `salaComoPiso`). */

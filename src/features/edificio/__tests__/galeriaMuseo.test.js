@@ -2,7 +2,9 @@
 // faltan tapadas y las especiales puestas en otra parte, con su peana vacía y dónde están.
 import { describe, expect, it } from 'vitest';
 import { CATALOG } from '../catalog';
-import { FIJOS_GALERIA, SITIOS_GALERIA, esDePeana, fasesDeSeries, libreDeSitios, nombreDeSitio, sitiosDeGaleria, tapaSitio } from '../galeriaMuseo';
+import { FIJOS_GALERIA, SITIOS_GALERIA, esDePeana, fasesDeSeries, giroDe, girarEnPeana, girosPosibles, libreDeSitios, limpiarGiros, nombreDeSitio, sitiosDeGaleria, tapaSitio } from '../galeriaMuseo';
+import { empaquetar, leerPiso } from '../retirados';
+import { salaComoPiso } from '../salas';
 import { MINIATURAS } from '../miniatura';
 import { SALAS, pasoDeSala } from '../salas';
 import { check, createRoom } from '../room';
@@ -99,5 +101,45 @@ describe('lo que enseña cada sitio', () => {
     expect(nombreDeSitio('maestro')).toBe('El maestro y el alumno');
     expect(nombreDeSitio('bosque')).toBe('Bosque bajo la lluvia');
     for (const s of SITIOS_GALERIA) expect(nombreDeSitio(s.serie), s.serie).toBeTruthy();
+  });
+});
+
+describe('1.226 · girar cada miniatura en su peana', () => {
+  it('en un sitio cuadrado, de cuarto en cuarto y en los dos sentidos; en el alargado, media vuelta', () => {
+    for (const s of SITIOS_GALERIA) expect(girosPosibles(s.serie), s.serie).toEqual(s.w === s.d ? [1, 2, 3] : [2]);
+    expect(girosPosibles('pilar')).toEqual([]);
+    let room = { v: 1, items: [] };
+    room = girarEnPeana(room, 'banos', 1);
+    expect(room.giros).toEqual({ banos: 1 });
+    room = girarEnPeana(room, 'bar', -1);
+    expect(room.giros).toEqual({ banos: 1, bar: 3 });
+    room = girarEnPeana(room, 'banos', -1);
+    // De vuelta como venía: no se guarda
+    expect(room.giros).toEqual({ bar: 3 });
+    expect(giroDe(room, 'banos')).toBe(0);
+    room = girarEnPeana(room, 'dragon', 1);
+    expect(giroDe(room, 'dragon')).toBe(2);
+    room = girarEnPeana(room, 'dragon', -1);
+    expect(giroDe(room, 'dragon')).toBe(0);
+    room = girarEnPeana(room, 'bar', 1);
+    expect(room).toEqual({ v: 1, items: [] });
+    // Lo que no es de la galería, igual
+    expect(girarEnPeana(room, 'pilar', 1)).toBe(room);
+  });
+
+  it('solo se queda lo que cabe', () => {
+    expect(limpiarGiros({ banos: 2, dragon: 1, bar: 0, barco: 4, pilar: 1, libo: '2' })).toEqual({ banos: 2 });
+    expect(limpiarGiros({ dragon: 2 })).toEqual({ dragon: 2 });
+    for (const malo of [null, [], 'x', {}, { dragon: 3 }]) expect(limpiarGiros(malo)).toBeNull();
+  });
+
+  it('se guarda con el piso, se lee igual y va también al decorar la galería', () => {
+    const base = { v: 1, pared: 'yeso', suelo: 'tablas', items: [{ uid: 1, id: 'sillon', x: 4, y: 6, rot: 0, tono: 0 }] };
+    const room = leerPiso({ ...base, giros: { banos: 1, dragon: 2, pilar: 3 } });
+    expect(room.giros).toEqual({ banos: 1, dragon: 2 });
+    expect(empaquetar(room)).toEqual({ ...base, giros: { banos: 1, dragon: 2 } });
+    expect(empaquetar(girarEnPeana(girarEnPeana(room, 'banos', -1), 'dragon', 1))).toEqual(base);
+    expect(leerPiso(base).giros).toBeUndefined();
+    expect(salaComoPiso({ ...room, salas: { galeria: [] } }, 'galeria').giros).toEqual({ banos: 1, dragon: 2 });
   });
 });

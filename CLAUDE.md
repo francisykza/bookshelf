@@ -424,6 +424,11 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     SQL Editor (el correo nunca va a git). Excepción puntual, como la cuenta del fundador. **La galería crece** (con peana también
     para «Bosque bajo la lluvia») y se decora como **museo de noche**: focos cálidos sobre cada peana, apliques de latón, cuadros y
     vitrinas en las paredes, bancos de terciopelo, alfombras y plantas grandes.
+    **Ver y girar las miniaturas** (Francisco, 8-12-2026: «añadas una opción para que si pulsas la miniatura en cuestión o expositor
+    puedas ver la miniatura, poder girar facilmente las miniaturas, ya que hay varias colocadas de manera que no se realzan del
+    todo»): en la galería, tocar una miniatura acerca la cámara, arrastrar le da la vuelta y dos botones la **giran en su peana** de
+    cuarto en cuarto (la torre del dragón, media vuelta), **guardado en tu piso** (`giros`) y visto igual en las visitas; en la ficha
+    del expositor, el dibujo se gira solo para mirarlo. Hecho en la 1.226.0 (SPEC §226; migración `20270203120000_giros_galeria.sql`).
     **El almacén, la cama y el huertecito** (Francisco, 4-12-2026: «mejorases la vista de los objetos cuando los ves en el almacén
     porque a veces se tapan los unos con los otros, añadas una cama y pensemos en un minijuego en 3D de cultivar tus semillas muy
     cozy y artesanal en macetas para tener tu propio huertecito»): **en la ficha del almacén, lo que tapa el mueble se vuelve

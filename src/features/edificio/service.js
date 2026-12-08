@@ -140,10 +140,10 @@ export async function savePiso(userId, room, { mision = true } = {}) {
   if (!layout) throw Object.assign(new Error('Ese piso no es válido.'), { code: 'invalid' });
   const sb = await client();
   const { error } = await sb.from('pisos').upsert({ user_id: userId, layout }, { onConflict: 'user_id' });
-  if (error && layout.expositores) {
+  if (error && (layout.expositores || layout.giros)) {
     // 1.192 · Sin la migración de los expositores, el servidor no admite el reparto: el piso se guarda sin él y el reparto se
-    // queda en este dispositivo (lo recupera adoptMyPiso)
-    const { expositores: _, ...sin } = layout;
+    // queda en este dispositivo (lo recupera adoptMyPiso). 1.226: igual con los giros de la galería, sin su migración
+    const { expositores: _, giros: _g, ...sin } = layout;
     const otra = await sb.from('pisos').upsert({ user_id: userId, layout: sin }, { onConflict: 'user_id' });
     fail(otra.error);
   } else fail(error);

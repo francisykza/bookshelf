@@ -30,7 +30,7 @@ import { crearHuerto } from './huertoTerraza';
 import { camino, crearPlano, taparRect } from '../edificio/andarLibre';
 import { crearDecor } from './decorEscena';
 import { CAPAS_VISTA, VISTA, VISTA_FASES, cilindroDeCapa, pintarNubes, pintarVistaTerraza } from './vistaTerraza';
-import { FIJOS_GALERIA, SITIOS_GALERIA, enGaleria, sitiosDeGaleria } from '../edificio/galeriaMuseo';
+import { FIJOS_GALERIA, SITIOS_GALERIA, enGaleria, limpiarGiros, sitiosDeGaleria } from '../edificio/galeriaMuseo';
 import { ALTO_COLUMNA, ALTO_PEANA, PARED_SALA, marcasDePaso, pintarMuseo, pintarPasos, segmentosConPaso, pintarSalas, salaEn, sitioEnSala, suelosDeSalas, tramosSin, zonasDeAndar } from './salas3d';
 import { SALAS, huecoEn, itemsDeSala, salaComoPiso, salasDe, todosLosMuebles } from '../edificio/salas';
 import { origenSala } from '../edificio/room';
@@ -432,7 +432,7 @@ function coverCanvas(image, width, height) {
  * { id, title, color, thickness, height, coverLoad }; en un piso ajeno, null). Avisa con `onBook()`, `onShelf(balda)`, `onShelfTap()` (de cerca, fuera de un libro) y `onLost()` (se ha perdido la GPU).
  * Lanza un error si no se puede crear WebGL: quien monta ofrece entonces la salida en HTML.
  */
-export async function mountInterior(container, { room, piso, ventanas, book = null, shelfBooks = null, hora: startHora = 'tarde', startYaw = 0, onPie = () => {}, onBook = () => {}, onShelf = () => {}, onShelfTap = () => {}, onLost = () => {}, onDesk = null, onDoor = null, onBoard = null, onVitrina = null, onHucha = null, onCalendario = null, onHuerto = null, onPoint = null, arriba = false }) {
+export async function mountInterior(container, { room, piso, ventanas, book = null, shelfBooks = null, hora: startHora = 'tarde', startYaw = 0, onPie = () => {}, onBook = () => {}, onShelf = () => {}, onShelfTap = () => {}, onLost = () => {}, onDesk = null, onDoor = null, onBoard = null, onVitrina = null, onHucha = null, onCalendario = null, onHuerto = null, onMiniatura = null, onPoint = null, arriba = false }) {
   // 1.197 · Las medidas de este piso, con sus obras (10 × 10 a 12 × 12): una obra vuelve a montar la escena
   const ROOM = medidas(room);
   const renderer = new WebGLRenderer({ antialias: false, powerPreference: 'low-power' });
@@ -495,6 +495,8 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   let zoomRow = null;
   let veiled = [];
   let zoom = null; // { pos, target }: mirando una balda de cerca
+  // 1.226 · Mirando una miniatura de la galería de cerca: { serie, target, hacia, dist, az } (`miniatura`, abajo)
+  let mira = null;
   let vistaDesdeArriba = {}; // 1.174 · Decorar: { giro, pitch, zoom, foco } (decorar3d.js)
   let pullRaf = 0;
   // Lo que hay en HTML pegado a la escena (la indicación del libro, la «!» del monitor…): uno por clave
@@ -833,11 +835,16 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   const minisMuseo = new Map();
   const placasPorSerie = new Map();
   const origenMuseo = room.sala === 'galeria' ? { x: 0, z: 0 } : conMuseo ? origenSala(room, 'galeria') : null;
-  /** La miniatura `id` sobre el sitio `s` de la galería: su malla, su escala y dónde va (sin añadirla a la escena). */
+  // 1.226 · Cómo va girada cada una en su peana (cuartos de vuelta sobre su sitio, galeriaMuseo.js); `miniatura.girar` lo cambia
+  const girosMuseo = { ...(limpiarGiros(room.giros) ?? {}) };
+  /**
+   * La miniatura `id` sobre el sitio `s` de la galería: su malla, su escala y dónde va (sin añadirla a la escena). 1.226: dentro de
+   * un grupo con el eje en el centro de su sitio, para girarla en su peana sin que se mueva de ella.
+   */
   function mallaDePeana(s, id) {
     const cat = catalogItem(id);
     if (!cat) return null;
-    const geometry = catalogGeometry({ id, tono: 0, rot: s.rot, uid: 0 }, cat, false, true);
+    const geometry = catalogGeometry({ id, tono: 0, rot: (s.rot + (girosMuseo[s.serie] ?? 0)) % 4, uid: 0 }, cat, false, true);
     usedShared.add(geometry);
     if (!geometry.boundingBox) geometry.computeBoundingBox();
     const alto = Math.max(0.1, geometry.boundingBox.max.y);
@@ -845,9 +852,13 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     const mesh = new Mesh(geometry, [skinMat, glow]);
     mesh.scale.setScalar(sc);
     const o = origenMuseo;
-    mesh.position.set(o.x + s.x + (s.w * (1 - sc)) / 2, s.grande ? ALTO_PEANA : ALTO_COLUMNA, o.z + s.y + (s.d * (1 - sc)) / 2);
+    const grupo = new Group();
+    grupo.position.set(o.x + s.x + s.w / 2, s.grande ? ALTO_PEANA : ALTO_COLUMNA, o.z + s.y + s.d / 2);
+    mesh.position.set((-s.w * sc) / 2, 0, (-s.d * sc) / 2);
+    grupo.add(mesh);
     mesh.userData = { id, peana: s.serie };
-    return mesh;
+    grupo.userData = { id, peana: s.serie, alto: alto * sc };
+    return grupo;
   }
   const propioMuseo = Boolean(piso?.propio);
   /** La segunda línea de la placa de un sitio («3 de 6 piezas», «Aún no la tienes»…), o null. */
@@ -2328,6 +2339,11 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     for (const [dx, dy] of [[0, 0], [FINGER, 0], [-FINGER, 0], [0, FINGER], [0, -FINGER]]) {
       ray.setFromCamera(new Vector2(((x + dx - rect.left) / rect.width) * 2 - 1, -((y + dy - rect.top) / rect.height) * 2 + 1), camera);
       const hits = ray.intersectObjects(meshes.filter((m) => m.visible), false);
+      // 1.226 · Una miniatura en su peana de la galería, estando en la galería (desde otra sala, la pared la tapa: se anda hasta allí)
+      if (onMiniatura && minisMuseo.size && (room.sala === 'galeria' || salaEn(room, camera.position.x, camera.position.z)?.id === 'galeria')) {
+        const hm = ray.intersectObjects([...minisMuseo.values()], true)[0];
+        if (hm && (!hits.length || hm.distance < hits[0].distance + 0.05)) return { object: { userData: { id: 'peana-miniatura', serie: hm.object.userData.peana } }, distance: hm.distance };
+      }
       // 1.172: la caja de cartón de una pieza, en el suelo junto a la puerta
       const dc = caja?.distancia(ray);
       if (dc != null && (!hits.length || dc < hits[0].distance)) return { object: { userData: { id: 'caja-paquete' } }, distance: dc };
@@ -2571,6 +2587,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       const hit = found?.object.userData.id;
       if (hit === 'libro') onBook();
       else if (hit === 'caja-paquete') caja?.tocar();
+      else if (hit === 'peana-miniatura') onMiniatura?.(found.object.userData.serie);
       else if (hit === 'puerta-piso') onDoor?.();
       else if (hit === 'ordenador') onDesk?.();
       else if (hit === 'tablon') onBoard?.();
@@ -2665,6 +2682,19 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   draw();
   syncWater();
 
+  /**
+   * 1.226 · La vista de la miniatura que se mira (`mira`): delante de ella, hacia el centro de la galería, girada `az` alrededor de
+   * ella y sin salirse de la galería.
+   */
+  function vistaMira() {
+    const { w: gw, d: gd } = SALAS.galeria;
+    const dir = mira.hacia.clone().applyAxisAngle(new Vector3(0, 1, 0), mira.az);
+    const pos = mira.target.clone().addScaledVector(dir, mira.dist);
+    pos.y = mira.target.y + mira.dist * 0.34;
+    pos.x = Math.max(origenMuseo.x + 0.3, Math.min(origenMuseo.x + gw - 0.3, pos.x));
+    pos.z = Math.max(origenMuseo.z + 0.3, Math.min(origenMuseo.z + gd - 0.3, pos.z));
+    return { pos, target: mira.target.clone() };
+  }
   /** Dónde está la cámara sentada, con el giro de ahora. */
   function seatedView() {
     const was = zoom;
@@ -2859,7 +2889,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     const peana = destino?.donde === 'peana' && origenMuseo ? SITIOS_GALERIA.find((x) => x.serie === destino.serie) : null;
     if (peana) {
       const sc = 0.82;
-      boxes = boxes.map((b) => ({ ...b, b: turned(cat, peana.rot, b.b) }));
+      boxes = boxes.map((b) => ({ ...b, b: turned(cat, (peana.rot + (girosMuseo[peana.serie] ?? 0)) % 4, b.b) }));
       const geometry = geometryOf(boxes);
       geometry.computeBoundingBox();
       const centro = geometry.boundingBox.getCenter(new Vector3());
@@ -3318,6 +3348,90 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       golpe: (k) => hucha?.golpe(k),
       calmar: () => hucha?.calmar(),
       romper: (otra) => hucha?.romper(otra) ?? Promise.resolve(),
+    },
+    /**
+     * 1.226 · Una miniatura de la galería, de cerca (MiniaturaEscena.jsx): `acercar(serie)` lleva la cámara delante de su peana;
+     * `orbitar(da)`, la cámara alrededor de ella (radianes, con el dedo); `girar(serie, giro, hacia)`, la miniatura en su peana a
+     * `giro` cuartos de vuelta sobre su sitio, con su animación (`hacia` 1, a la derecha; -1, a la izquierda); `alejar()`, de vuelta.
+     */
+    miniatura: {
+      hay: (serie) => minisMuseo.has(serie),
+      async acercar(serie) {
+        const g = minisMuseo.get(serie);
+        if (!g || !origenMuseo) return false;
+        onPoint?.(null);
+        canvas.style.cursor = '';
+        const s = sitiosMuseo?.find((x) => x.serie === serie);
+        const target = new Vector3(g.position.x, g.position.y + g.userData.alto * 0.45, g.position.z);
+        const { w: gw, d: gd } = SALAS.galeria;
+        const hacia = new Vector3(origenMuseo.x + gw / 2 - target.x, 0, origenMuseo.z + gd / 2 - target.z);
+        if (hacia.lengthSq() < 1e-6) hacia.set(0, 0, 1);
+        hacia.normalize();
+        mira = { serie, target, hacia, dist: s?.grande ? 2.6 : 1.7, az: 0 };
+        const v = vistaMira();
+        despejar(v.pos, [target]);
+        await fly(v, 900);
+        return true;
+      },
+      orbitar(da) {
+        if (!mira) return;
+        mira.az = Math.max(-1.15, Math.min(1.15, mira.az + da));
+        cancelAnimationFrame(tween);
+        zoom = vistaMira();
+        despejar(zoom.pos, [mira.target]);
+        draw();
+      },
+      girar(serie, giro, hacia = 1) {
+        const s = sitiosMuseo?.find((x) => x.serie === serie);
+        const vieja = minisMuseo.get(serie);
+        if (!s || !vieja || !s.id) return Promise.resolve(false);
+        const antes = girosMuseo[serie] ?? 0;
+        if (giro) girosMuseo[serie] = giro;
+        else delete girosMuseo[serie];
+        const nueva = mallaDePeana(s, s.id);
+        if (!nueva) return Promise.resolve(false);
+        furniture.remove(vieja);
+        furniture.add(nueva);
+        minisMuseo.set(serie, nueva);
+        // Los cuartos de vuelta de más, con su signo (a la derecha, +): la malla nueva empieza como la vieja y gira hasta su sitio. Un
+        // cuarto de vuelta de la pieza es -90° de la escena (turned)
+        let q = (giro - antes + 4) % 4;
+        if (q === 3) q = -1;
+        if (q === 2 && hacia < 0) q = -2;
+        if (!q || reduced()) {
+          invalidate();
+          return Promise.resolve(true);
+        }
+        const t0 = performance.now();
+        return new Promise((resolve) => {
+          const paso = (now) => {
+            if (destroyed) return resolve(true);
+            const t = Math.min(1, (now - t0) / 460);
+            nueva.rotation.y = q * (Math.PI / 2) * (1 - t) ** 3;
+            draw();
+            if (t < 1) requestAnimationFrame(paso);
+            else resolve(true);
+          };
+          requestAnimationFrame(paso);
+        });
+      },
+      async alejar() {
+        mira = null;
+        await fly(null, 800);
+        showVeiled();
+      },
+      /** Para las pruebas: dónde está la miniatura `serie` en la pantalla (px de la página), y si se ve. */
+      punto(serie) {
+        const g = minisMuseo.get(serie);
+        if (!g) return null;
+        aim();
+        camera.updateMatrixWorld();
+        const q = new Vector3(g.position.x, g.position.y + g.userData.alto * 0.5, g.position.z).project(camera);
+        const r = canvas.getBoundingClientRect();
+        return { x: ((q.x + 1) / 2) * r.width + r.left, y: ((1 - q.y) / 2) * r.height + r.top, dentro: q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1 };
+      },
+      giroForTest: (serie) => girosMuseo[serie] ?? 0,
+      vistaForTest: () => (mira ? { serie: mira.serie, az: Math.round(mira.az * 100) / 100 } : null),
     },
     /** 1.184 · Sentado, mirar al frente (como al llegar): la bienvenida de Libo empieza así para señalar la mesa y el escritorio. */
     mirarAlFrente() {

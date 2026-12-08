@@ -6,7 +6,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **Publicada en producción (8-12-2026, «Sí, apruébala»; main avanzó de `29ba3ca` a `f266b5b`, `libotown.es/sw.js` sirve la 1.225.0):
+- **Aprobada (8-12-2026, «Sí, apruébala»), pendiente de publicar: 1.226.0, ver y girar las miniaturas** (SPEC §226): en la galería, tocar una miniatura
+  acerca la cámara, arrastrar le da la vuelta y «⟲ Girar» / «Girar ⟳» la giran en su peana (la torre del dragón, «Darle la vuelta»),
+  guardado en el piso como `giros`; en las visitas se mira sin botones; en la ficha del expositor el dibujo se gira solo para mirarlo.
+  Migración `20270203120000_giros_galeria.sql` **sin aplicar**. Evidencias en `qa-report/v1226-girar-miniaturas/`, aprobadas.
+  Sin verificar en móviles reales.
+- **Publicada antes (8-12-2026, «Sí, apruébala»; main avanzó de `29ba3ca` a `f266b5b`, `libotown.es/sw.js` sirve la 1.225.0):
   1.225.0, todas las miniaturas y la galería, un museo de noche** (SPEC §225): varias piezas de golpe llegan cada una en su caja (en la
   caja grande) y las de peana propia se montan en su peana de la galería; la galería pasa a 12 × 10 y 40 muebles, con sitio para el
   bosque bajo la lluvia, bancos, plantas, cuadros, apliques, focos y artesonado. Migración `20270202120000_galeria_noche.sql`
@@ -1172,6 +1177,23 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 8-12-2026 · 1.226.0, ver y girar las miniaturas (Claude; aprobada)
+
+- Francisco: la tipografía de la app (para sus vídeos) y «si pulsas la miniatura en cuestión o expositor puedas ver la miniatura, poder
+  girar facilmente las miniaturas». La tipografía, respondida en el chat (PuertoPixel y Lora; Caveat en lo escrito a mano). Anotado en
+  CLAUDE.md.
+- Hecho (SPEC §226): `MiniaturaEscena.jsx` y su css; `interior3d.miniatura` (acercar, orbitar, girar con animación, alejar; `punto`,
+  `giroForTest`, `vistaForTest`); `mallaDePeana` en un grupo con el eje en el centro del sitio; el toque de las peanas en `usableAt`
+  (solo estando en la galería); `girosPosibles`, `limpiarGiros`, `giroDe`, `girarEnPeana` en `galeriaMuseo.js`; `giros` en
+  `retirados.js`, `salaComoPiso` y el respaldo de `savePiso`; `renderThumb(…, rot)` y el giro en `VitrinaVista.jsx`; `onMiniatura` en
+  `Interior`, `PisoLabPanel` y `VisitaPiso`. Migración `20270203120000_giros_galeria.sql` (`piso_valido` de la 1.224 con `giros`).
+- Pruebas: `giros-galeria.rls.test.js` nueva; unitarias de `galeriaMuseo`, `retirados`, `salas`, `room`, rls de galería, expositores,
+  suelos y casa-crece, y `pisoLab` (166, en verde); e2e `v1226-girar-miniaturas.spec.js` a 360 y 390 (4); regresión a 390:
+  `v1225-galeria-noche`, `v1172-miniaturas`, `v1192-expositores` y `v1206-museo-y-accesos` (13, en verde); build y oxlint (sin avisos en
+  lo tocado). La visita, sin e2e propia. Girar cuenta como «Cambia algo de tu piso» en los encargos (guarda el piso).
+- Evidencias en `qa-report/v1226-girar-miniaturas/` (capturas a 360 y 390, `lamina-capturas.png`, `1226-girar-en-la-galeria-390.webm`
+  y `1226-ficha-vitrina-390.webm`).
 
 ### 8-12-2026 · 1.225.0, todas las miniaturas y la galería, un museo de noche (Claude; aprobada y publicada)
 

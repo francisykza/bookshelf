@@ -1,7 +1,9 @@
 // 1.172 · Tus miniaturas de cerca (docs/qa/miniaturas-cola.md §6; Francisco, 29-11-2026: «Vitrina que las enseña»). Al tocar una
 // vitrina de miniaturas en tu piso (o en el de quien visitas), una nota de papel las enseña una a una, en grande: su nombre, cómo
 // va y, si aún no ha llegado, cuándo llega. Las flechas (y las teclas de flecha) pasan de una a otra; Atrás o la × la cierran.
-import { useEffect, useMemo, useState } from 'react';
+// 1.226 · Y se gira (Francisco, 8-12-2026: «si pulsas la miniatura en cuestión o expositor puedas ver la miniatura»): arrastrando
+// sobre la peana o con ⟲ y ⟳ (las teclas, con Mayúsculas), de cuarto en cuarto de vuelta. Solo se mira: no cambia la vitrina.
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { playUiSound } from '../../audio/uiSounds';
 import { useAtras } from '../../hooks/useAtras';
 import { CATALOG } from '../edificio/catalog';
@@ -10,9 +12,12 @@ import { renderThumb } from '../edificio/render';
 import { enVitrina } from '../edificio/vitrinaMiniaturas';
 import './vitrina-vista.css';
 
+// 1.226 · Los dibujos girados ya hechos (id|giro → imagen): son siempre iguales
+const GIRADOS = new Map();
+
 /** El dibujo de la miniatura sin el margen vacío, en grande (a doble densidad: se ve a 200 px), ampliado a píxeles enteros hasta llenar `lado`. */
-function dibujo(id, lado = 400) {
-  const src = renderThumb(id, 0, 400, null, 400);
+function dibujo(id, lado = 400, rot = 0) {
+  const src = renderThumb(id, 0, 400, null, 400, rot);
   const ctx = src.getContext('2d');
   const { data, width, height } = ctx.getImageData(0, 0, src.width, src.height);
   let x0 = width;
@@ -73,7 +78,42 @@ export function VitrinaVista({ de = null, serie = null, onCerrar }) {
   const ficha = fichas[k];
   const ir = (d) => {
     setK((v) => (v + d + fichas.length) % fichas.length);
+    setGiro(0);
     playUiSound('ui-press');
+  };
+  // 1.226 · Girada en cuartos de vuelta (a la derecha, +1); cada dibujo girado se hace una vez
+  const [giro, setGiro] = useState(0);
+  const src = useMemo(() => {
+    if (!ficha.id || !giro) return ficha.src;
+    const clave = `${ficha.id}|${giro}`;
+    if (!GIRADOS.has(clave)) {
+      try {
+        GIRADOS.set(clave, dibujo(ficha.id, 400, giro));
+      } catch {
+        GIRADOS.set(clave, ficha.src);
+      }
+    }
+    return GIRADOS.get(clave);
+  }, [ficha, giro]);
+  const girar = (d) => {
+    if (!ficha.id) return;
+    setGiro((g) => (g + d + 4) % 4);
+    playUiSound('ui-press');
+  };
+  const arrastre = useRef(null);
+  const alBajar = (e) => {
+    if (!ficha.id) return;
+    arrastre.current = { id: e.pointerId, x: e.clientX };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  const alMover = (e) => {
+    const a = arrastre.current;
+    if (!a || a.id !== e.pointerId || Math.abs(e.clientX - a.x) < 36) return;
+    girar(e.clientX > a.x ? 1 : -1);
+    a.x = e.clientX;
+  };
+  const alSoltar = (e) => {
+    if (arrastre.current?.id === e.pointerId) arrastre.current = null;
   };
   useAtras(true, onCerrar);
   useEffect(() => {
@@ -82,8 +122,8 @@ export function VitrinaVista({ de = null, serie = null, onCerrar }) {
   useEffect(() => {
     const tecla = (e) => {
       if (e.key === 'Escape') onCerrar();
-      else if (e.key === 'ArrowLeft') ir(-1);
-      else if (e.key === 'ArrowRight') ir(1);
+      else if (e.key === 'ArrowLeft') (e.shiftKey ? girar : ir)(-1);
+      else if (e.key === 'ArrowRight') (e.shiftKey ? girar : ir)(1);
     };
     window.addEventListener('keydown', tecla);
     return () => window.removeEventListener('keydown', tecla);
@@ -100,8 +140,8 @@ export function VitrinaVista({ de = null, serie = null, onCerrar }) {
           <button type="button" className="vitrina-vista__flecha" onClick={() => ir(-1)} aria-label="La anterior">
             ‹
           </button>
-          <div className="vitrina-vista__peana" data-tapada={ficha.id ? 'no' : 'si'}>
-            {ficha.src ? <img src={ficha.src} alt="" width={200} height={200} /> : <span className="vitrina-vista__pano" aria-hidden="true" />}
+          <div className="vitrina-vista__peana" data-tapada={ficha.id ? 'no' : 'si'} data-giro={giro} onPointerDown={alBajar} onPointerMove={alMover} onPointerUp={alSoltar} onPointerCancel={alSoltar}>
+            {src ? <img src={src} alt="" width={200} height={200} draggable={false} /> : <span className="vitrina-vista__pano" aria-hidden="true" />}
           </div>
           <button type="button" className="vitrina-vista__flecha" onClick={() => ir(1)} aria-label="La siguiente">
             ›
@@ -111,6 +151,17 @@ export function VitrinaVista({ de = null, serie = null, onCerrar }) {
           {ficha.nombre}
         </h2>
         <p className="vitrina-vista__estado">{ficha.estado}</p>
+        {ficha.id ? (
+          <div className="vitrina-vista__giro" role="group" aria-label="Girarla">
+            <button type="button" onClick={() => girar(-1)} aria-label="Girarla a la izquierda">
+              ⟲
+            </button>
+            <span>Arrastra para girarla</span>
+            <button type="button" onClick={() => girar(1)} aria-label="Girarla a la derecha">
+              ⟳
+            </button>
+          </div>
+        ) : null}
         <div className="vitrina-vista__puntos" aria-hidden="true">
           {fichas.map((f, i) => (
             <span key={f.serie} data-activo={i === k ? 'si' : 'no'} />

@@ -10,6 +10,7 @@ import { acabadoOf } from './acabados';
 import { CATALOG, catalogItem } from './catalog';
 import { check, medidas, validateRoom } from './room';
 import { limpiarReparto } from './expositores';
+import { limpiarGiros } from './galeriaMuseo';
 import { libreDeSitios } from './galeriaMuseo';
 
 /** 1.89: se retiran enteros farol, rosa y búho sobre peana, y el perrito sobre su cojín. */
@@ -88,7 +89,9 @@ export function leerPiso(guardado) {
   const room = repartir(validateRoom(layout), layout?.ocultos);
   // 1.192 · A qué expositor va cada miniatura (expositores.js)
   const reparto = room && limpiarReparto(layout?.expositores, room);
-  return reparto ? { ...room, expositores: reparto } : room;
+  // 1.226 · Cómo va girada cada miniatura en su peana de la galería
+  const giros = room && limpiarGiros(layout?.giros);
+  return room ? { ...room, ...(reparto ? { expositores: reparto } : null), ...(giros ? { giros } : null) } : room;
 }
 
 /** Lo que se guarda: lo visible, más todo lo oculto (en su sitio si cabe; aparcado si no). Nunca una lista filtrada. */
@@ -103,7 +106,8 @@ export function empaquetar(room) {
   }
   const final = aparcados.length ? { ...out, ocultos: aparcados } : out;
   const reparto = limpiarReparto(room.expositores, final);
-  return reparto ? { ...final, expositores: reparto } : final;
+  const giros = limpiarGiros(room.giros);
+  return { ...final, ...(reparto ? { expositores: reparto } : null), ...(giros ? { giros } : null) };
 }
 
 /** Los que ya podrían volver pero tienen ocupado su sitio. */

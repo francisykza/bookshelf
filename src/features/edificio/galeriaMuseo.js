@@ -49,6 +49,40 @@ export const FIJOS_GALERIA = Object.freeze([
   Object.freeze({ que: 'planta', x: 0, y: 9, w: 1, d: 1 }),
 ]);
 
+/**
+ * 1.226 · Cada miniatura, girada en su peana (Francisco, 8-12-2026: «poder girar facilmente las miniaturas, ya que hay varias
+ * colocadas de manera que no se realzan del todo»). El piso guarda `giros` = { [serie]: 1 | 2 | 3 }, cuartos de vuelta sobre el
+ * `rot` de su sitio (0 no se guarda). En un sitio cuadrado, cualquiera; en uno alargado (la torre del dragón, 2 × 1), solo media
+ * vuelta, para que no se salga. Lo admite `piso_valido` desde 20270203120000_giros_galeria.sql.
+ */
+export function girosPosibles(serie) {
+  const s = SITIOS_GALERIA.find((x) => x.serie === serie);
+  return !s ? [] : s.w === s.d ? [1, 2, 3] : [2];
+}
+/** Los giros que llegan guardados, limpios: solo sitios de la galería y giros que caben. null si no queda ninguno. */
+export function limpiarGiros(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out = {};
+  for (const [serie, n] of Object.entries(raw)) if (girosPosibles(serie).includes(n)) out[serie] = n;
+  return Object.keys(out).length ? out : null;
+}
+/** Cuartos de vuelta que lleva la miniatura de `serie` en su peana (0 a 3). */
+export const giroDe = (room, serie) => limpiarGiros(room?.giros)?.[serie] ?? 0;
+/**
+ * El piso con la miniatura de `serie` girada un paso (`hacia` 1, a la derecha; -1, a la izquierda): un cuarto de vuelta o, si su
+ * sitio es alargado, media. Sin `giros` si todas quedan como vienen.
+ */
+export function girarEnPeana(room, serie, hacia = 1) {
+  const posibles = girosPosibles(serie);
+  if (!posibles.length) return room;
+  const paso = posibles.length === 1 ? posibles[0] : hacia < 0 ? 3 : 1;
+  const n = (giroDe(room, serie) + paso) % 4;
+  const { [serie]: _fuera, ...resto } = limpiarGiros(room.giros) ?? {};
+  const giros = n ? { ...resto, [serie]: n } : resto;
+  const { giros: _antes, ...sin } = room;
+  return Object.keys(giros).length ? { ...sin, giros } : sin;
+}
+
 const overlap = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 /** Las casillas de un sitio (o de un fijo): { x0, y0, x1, y1 }. */
 export const rectSitio = (s) => ({ x0: s.x, y0: s.y, x1: s.x + s.w, y1: s.y + s.d });

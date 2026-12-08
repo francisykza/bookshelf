@@ -522,11 +522,12 @@ export function createRoomRenderer(lado = ROOM.w) {
 
 /** Miniatura de un mueble del catálogo (para los botones), dibujada con el mismo motor. */
 // `tope`: la escala máxima por casilla (22 en las fichas; la nota de cerca de las vitrinas, 1.172, la sube para verlas en grande)
-export function renderThumb(id, tonoIndex = 0, size = 44, acabado = null, tope = 22) {
+/** `rot` (1.226): girada en cuartos de vuelta, como en el piso (la ficha de la vitrina la deja girar). */
+export function renderThumb(id, tonoIndex = 0, size = 44, acabado = null, tope = 22, rot = 0) {
   // Los muebles vivos de la caja del casino (1.80) se ven como mueble: lo animado va encima
   if (misticoOf(id) && !misticoOf(id).vivo) return misticoThumb(id, size);
   const cat = catalogItem(id);
-  return thumbDe(id, cat, cat.capa === 'alfombra' ? null : shapeOf(id, cat.tonos[tonoIndex]), tonoIndex, size, acabado, tope);
+  return thumbDe(id, cat, cat.capa === 'alfombra' ? null : shapeOf(id, cat.tonos[tonoIndex]), tonoIndex, size, acabado, tope, rot);
 }
 
 /**
@@ -541,8 +542,8 @@ export function renderPieza(id, antes, size = 64, tope = 30) {
 }
 
 /** El dibujo de unas cajas del mueble `id` (o, con null, su alfombra), encuadradas en `size` × `size`. */
-function thumbDe(id, cat, cajas, tonoIndex, size, acabado, tope) {
-  const item = cat.capa === 'pared' ? { uid: 1, id, pared: 'fondo', a: 0, tono: tonoIndex, acabado } : { uid: 1, id, x: 0, y: 0, rot: 0, tono: tonoIndex, acabado };
+function thumbDe(id, cat, cajas, tonoIndex, size, acabado, tope, rot = 0) {
+  const item = cat.capa === 'pared' ? { uid: 1, id, pared: 'fondo', a: 0, tono: tonoIndex, acabado } : { uid: 1, id, x: 0, y: 0, rot, tono: tonoIndex, acabado };
   const boxes = cajas ?? [{ b: [0, 0, 0, cat.w, cat.d, 0.05] }];
   const probe = createRaster({ W: 1, H: 1, S: 1, yaw: YAW, ox: 0, oy: 0 });
   const pts = [];

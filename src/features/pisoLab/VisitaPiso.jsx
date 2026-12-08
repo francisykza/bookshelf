@@ -42,6 +42,7 @@ import { fasesDeSeries, verGaleriaDe } from '../edificio/galeriaMuseo';
 import { cargarVisitaCasa, loadPisoVisita } from '../edificio/service';
 import { PantallaCarga } from '../../ui/PantallaCarga';
 import { VitrinaVista } from './VitrinaVista';
+import { MiniaturaEscena } from './MiniaturaEscena';
 
 const VACIA = { cover: null, rows: [[], [], []], hidden: [], placed: 0 };
 const nada = () => {};
@@ -121,6 +122,8 @@ export default function VisitaPiso({ vecino, edificio, onVolver, onSin3d, regalo
     [],
   );
   const [vitrina, setVitrina] = useState(false);
+  // 1.226 · Una miniatura de su galería, de cerca (solo se mira)
+  const [mirando, setMirando] = useState(null);
   const room = useMemo(() => withDoorAndComputer(vecino.room), [vecino.room]);
   const nombre = vecino.alias ?? 'tu vecino';
   const listo = corner.status === 'ready' && corner.data;
@@ -274,7 +277,7 @@ export default function VisitaPiso({ vecino, edificio, onVolver, onSin3d, regalo
   return (
     <div className="ed-visita3d" data-visita={vecino.user_id}>
       {minis === null && <PantallaCarga mensaje={`Entrando en el piso de ${nombre}…`} />}
-      {minis !== null && <Interior onBoard={() => visitaTablon && setTablon(true)} onVitrina={() => setVitrina(true)} onReady={() => setListo3d(true)} piso={piso} room={room} hora={FACADE_HORA} reading={lectura} balda={null} covered={false} leaning={false} listing={false} yawMemory={yawMemory} hint={null} shelfBooks={shelf} onBook={() => abrirNota('lectura')} onShelf={onShelf} onOpenBook={nada} onLost={onSin3d} onApi={onApi} onDesk={nada} onDoor={onVolver} deVisita hucha={casa ? casa.hucha : null} huerto={casa?.huerto?.terraza ? casa.huerto : null} cargando={`Entrando en el piso de ${nombre}…`} />}
+      {minis !== null && <Interior onBoard={() => visitaTablon && setTablon(true)} onVitrina={() => setVitrina(true)} onMiniatura={(serie) => setMirando(serie)} onReady={() => setListo3d(true)} piso={piso} room={room} hora={FACADE_HORA} reading={lectura} balda={null} covered={false} leaning={false} listing={false} yawMemory={yawMemory} hint={null} shelfBooks={shelf} onBook={() => abrirNota('lectura')} onShelf={onShelf} onOpenBook={nada} onLost={onSin3d} onApi={onApi} onDesk={nada} onDoor={onVolver} deVisita hucha={casa ? casa.hucha : null} huerto={casa?.huerto?.terraza ? casa.huerto : null} cargando={`Entrando en el piso de ${nombre}…`} />}
       {listo3d && (conRegalo || conPostit || visitaTablon) && (
         <nav className="vh-barra" aria-label={`Para ${nombre}`} inert={nota || biblioteca || tablon || vitrina ? true : undefined}>
           {conRegalo && (
@@ -311,6 +314,7 @@ export default function VisitaPiso({ vecino, edificio, onVolver, onSin3d, regalo
         </section>
       )}
       {vitrina && <VitrinaVista de={nombre} onCerrar={() => setVitrina(false)} />}
+      <MiniaturaEscena apiRef={apiRef} serie={mirando} de={nombre} onCerrar={() => setMirando(null)} />
       {tablon && visitaTablon && <TablonVisita ownerId={vecino.user_id} alias={nombre} visit={visitaTablon} onClose={cerrarTablon} onSent={leerTablon} />}
       {biblioteca && (
         <div className="reader-visit ed-visita3d__biblioteca" data-escape-local="open">

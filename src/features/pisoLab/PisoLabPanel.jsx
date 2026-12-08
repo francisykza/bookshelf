@@ -6,7 +6,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Button, FilterBar, SceneBackButton } from '../../components/ui';
 import { findFreeSpot, ladoDe, setRevest } from '../edificio/room';
 import { SALAS, conSala, salaComoPiso, salasDe, todosLosMuebles } from '../edificio/salas';
-import { SITIOS_GALERIA, esDePeana, galeriaALaVista } from '../edificio/galeriaMuseo';
+import { SITIOS_GALERIA, esDePeana, galeriaALaVista, giroDe, girarEnPeana } from '../edificio/galeriaMuseo';
 import { nombreEnFrase } from '../celestino/miniaturasHoja';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -62,6 +62,7 @@ import { anchoMiniatura, esVitrina, sitioEnVitrina, vitrinaALaVista } from '../e
 import { NOMBRE_EXPOSITOR, elegido, expositorDe, expositoresDe, ponerEn } from '../edificio/expositores';
 import { abrirCaja, cajasPorAbrir, fasesALaVista, llegaPieza, pasoDe } from '../edificio/paquetesMiniatura';
 import { VitrinaVista } from './VitrinaVista';
+import { MiniaturaEscena } from './MiniaturaEscena';
 import { CajaMiniatura } from './CajaMiniatura';
 import { crearDecorar3d } from './decorar3d';
 import { ObrasPiso } from './ObrasPiso';
@@ -214,7 +215,7 @@ function Tool({ icon, icono = null, name, short, onClick }) {
   );
 }
 
-export function Interior({ piso, room, hora, reading, balda, covered, leaning, listing, yawMemory, hint, shelfBooks, onBook, onShelf, onOpenBook, onLost, onApi, onDesk, onDoor, onBoard, onVitrina = null, onHucha = null, hucha = null, onCalendario = null, calendario = null, onHuerto = null, huerto = null, deVisita = false, onReady, aviso = false, cargando = null }) {
+export function Interior({ piso, room, hora, reading, balda, covered, leaning, listing, yawMemory, hint, shelfBooks, onBook, onShelf, onOpenBook, onLost, onApi, onDesk, onDoor, onBoard, onVitrina = null, onHucha = null, hucha = null, onCalendario = null, calendario = null, onHuerto = null, huerto = null, onMiniatura = null, deVisita = false, onReady, aviso = false, cargando = null }) {
   const [picked, setPicked] = useState(null);
   const [pointed, setPointed] = useState(null);
   // 1.178 · De pie en tu habitación ('sillon' o 'sitio': adónde vuelve el botón) o null, sentado
@@ -235,7 +236,7 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
   };
   const handlers = useRef({});
   useEffect(() => {
-    handlers.current = { onBook, onShelf, onLost, onDesk, onDoor, onBoard, onVitrina, onHucha, onCalendario, onHuerto, onReady, onShelfTap: () => choose(null) };
+    handlers.current = { onBook, onShelf, onLost, onDesk, onDoor, onBoard, onVitrina, onHucha, onCalendario, onHuerto, onMiniatura, onReady, onShelfTap: () => choose(null) };
   });
 
   useEffect(() => {
@@ -249,7 +250,7 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
         // Desmontado mientras llegaba el código (p. ej., al volver a montarse con una pieza nueva de la miniatura): nada que montar
         if (gone || !host.current) return null;
         // 1.212 · De visita, la hucha y el huerto solo se miran: sin tocarlos (tocar ahí es andar hasta allí)
-        return mountInterior(host.current, { room, piso, ventanas: ventanasDe(piso, room), book: tableData(reading), shelfBooks: shelfScene(shelfBooks), hora, startYaw: yawMemory.current, onPie: setDePie, onBook: () => handlers.current.onBook(), onShelf: (row) => handlers.current.onShelf(row), onShelfTap: () => handlers.current.onShelfTap(), onLost: () => handlers.current.onLost(), onDesk: () => handlers.current.onDesk?.(), onDoor: () => handlers.current.onDoor?.(), onBoard: () => handlers.current.onBoard?.(), onVitrina: () => handlers.current.onVitrina?.(), onHucha: deVisita ? null : () => handlers.current.onHucha?.(), onCalendario: deVisita ? null : () => handlers.current.onCalendario?.(), onHuerto: deVisita ? null : () => handlers.current.onHuerto?.(), onPoint: setPointed });
+        return mountInterior(host.current, { room, piso, ventanas: ventanasDe(piso, room), book: tableData(reading), shelfBooks: shelfScene(shelfBooks), hora, startYaw: yawMemory.current, onPie: setDePie, onBook: () => handlers.current.onBook(), onShelf: (row) => handlers.current.onShelf(row), onShelfTap: () => handlers.current.onShelfTap(), onLost: () => handlers.current.onLost(), onDesk: () => handlers.current.onDesk?.(), onDoor: () => handlers.current.onDoor?.(), onBoard: () => handlers.current.onBoard?.(), onVitrina: () => handlers.current.onVitrina?.(), onHucha: deVisita ? null : () => handlers.current.onHucha?.(), onCalendario: deVisita ? null : () => handlers.current.onCalendario?.(), onHuerto: deVisita ? null : () => handlers.current.onHuerto?.(), onMiniatura: onMiniatura ? (serie) => handlers.current.onMiniatura?.(serie) : null, onPoint: setPointed });
       })
       .then((v) => {
         if (gone) return v?.destroy();
@@ -564,6 +565,8 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   const [vitrina, setVitrina] = useState(false);
   // 1.192 · «Verla de cerca» al acabar de colocar una pieza: tus miniaturas, abiertas en esa
   const [vitrinaSerie, setVitrinaSerie] = useState(null);
+  // 1.226 · La miniatura de la galería que se mira de cerca (MiniaturaEscena.jsx), o null
+  const [mirando, setMirando] = useState(null);
   const alPieza = useRef(null);
   // 1.172 · La caja de cartón de cada pieza (paquetesMiniatura.js, CajaMiniatura.jsx; Francisco: «más artesanal, que puedas abrir
   // una caja de cartón con la pieza dentro y se coloque en el expositor o donde la tengas»): el servidor ya la ha montado, pero
@@ -1328,6 +1331,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             onDesk={editable ? openDesk : null}
             onBoard={editable ? openBoard : null}
             onVitrina={() => setVitrina(true)}
+            onMiniatura={(serie) => setMirando(serie)}
             onHucha={recibe && hucha ? () => setAbrirHucha((n) => n + 1) : null}
             hucha={llenoHucha}
             onCalendario={recibe && cal ? () => setAbrirCal((n) => n + 1) : null}
@@ -1346,7 +1350,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
               apiRef={apiRef}
               listo={boardReady > 0}
               escena={boardReady}
-              oculto={Boolean(select) || listing || vitrina || liboHabla}
+              oculto={Boolean(select) || listing || vitrina || liboHabla || Boolean(mirando)}
               hucha={hucha}
               inventario={inventario}
               conRegalo={Boolean(regalosObra)}
@@ -1365,7 +1369,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
               apiRef={apiRef}
               listo={boardReady > 0}
               escena={boardReady}
-              oculto={Boolean(select) || listing || vitrina || liboHabla}
+              oculto={Boolean(select) || listing || vitrina || liboHabla || Boolean(mirando)}
               cal={cal}
               onCal={setCal}
               leyendo={leyendo}
@@ -1380,8 +1384,23 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
           )}
           {/* 1.210 · Tu huertecito, en la barandilla de la terracita: su cartel y, al tocarlo, todo ahí mismo */}
           {recibe && huerto?.terraza && (
-            <HuertoEscena apiRef={apiRef} listo={boardReady > 0} escena={boardReady} oculto={Boolean(select) || listing || vitrina || liboHabla} huerto={huerto} onHuerto={setHuerto} onInventario={(inv) => inv && setInventarioNuevo(inv)} abrir={abrirHuerto} />
+            <HuertoEscena apiRef={apiRef} listo={boardReady > 0} escena={boardReady} oculto={Boolean(select) || listing || vitrina || liboHabla || Boolean(mirando)} huerto={huerto} onHuerto={setHuerto} onInventario={(inv) => inv && setInventarioNuevo(inv)} abrir={abrirHuerto} />
           )}
+          {/* 1.226 · Una miniatura de la galería, de cerca: se mira por todos lados y, en tu piso, se gira en su peana */}
+          <MiniaturaEscena
+            apiRef={apiRef}
+            serie={mirando}
+            onGirar={
+              editable
+                ? async (serie, hacia) => {
+                    const next = girarEnPeana(room, serie, hacia);
+                    onChange(next);
+                    await apiRef.current?.miniatura?.girar(serie, giroDe(next, serie), hacia);
+                  }
+                : null
+            }
+            onCerrar={() => setMirando(null)}
+          />
           {vitrina && (
             <VitrinaVista
               serie={vitrinaSerie}
