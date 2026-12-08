@@ -6,6 +6,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **Hecha, pendiente de aprobar (8-12-2026): 1.225.0, todas las miniaturas y la galería, un museo de noche** (SPEC §225): varias piezas
+  de golpe llegan cada una en su caja (en la caja grande) y las de peana propia se montan en su peana de la galería; la galería pasa a
+  12 × 10 y 40 muebles, con sitio para el bosque bajo la lluvia, bancos, plantas, cuadros, apliques, focos y artesonado. Migración
+  `20270202120000_galeria_noche.sql` **sin aplicar**. Evidencias en `qa-report/v1225-galeria-noche/`, **sin aprobar**. El guion de su
+  cuenta (las nueve acabadas, la botica a 0 con 900 Plumas apartadas, el maestro y el bosque) está fuera del repositorio: lleva su
+  correo y no va a git. Sin verificar en móviles reales.
 - **Publicada en producción (8-12-2026, «Sí, hazlo tú»; main avanzó de `7248780` a `c555723`, `libotown.es/sw.js` sirve la 1.224.0): 1.224.0,
   los suelos nuevos** (SPEC §224): seis suelos (tres maderas y tres baldosas) con dos o tres tonos cada uno, a la venta en el muestrario
   del almacén («de paredes y suelos») y con su tono en Decorar. Migración `20270201120000_suelos.sql` **APLICADA** el 8-12-2026 (al
@@ -1164,6 +1170,28 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 8-12-2026 · 1.225.0, todas las miniaturas y la galería, un museo de noche (Claude; sin aprobar, sin publicar)
+
+- Francisco: todas las miniaturas a su cuenta, al menos una en paquete para grabar cómo se monta, y la galería más grande y «super cozy
+  y impactante». Eligió la botica en paquete y «Museo de noche»; anotado en CLAUDE.md.
+- Hecho (SPEC §225): `llegaPieza(uid, id, desde)` (una caja por pieza cuando llegan varias; el aviso de Libo, «paquete grande»);
+  destino `peana` para las de peana propia con galería (`destinoDe`, `piezaDeLaCaja`, `interior3d.peana`; `galeriaALaVista`, los paños
+  en su malla); galería 12 × 10 con `SITIOS_GALERIA` nuevos, `UNICAS.bosque` y `FIJOS_GALERIA`; `museoDeNoche` en `salas3d.js`. De
+  paso: la caja grande se volvía a cerrar (con la cinta) cuando solo quedaba un paquete tras montar uno (`yaAbierta` se olvidaba durante
+  el vuelo y la vista de la pieza), y la hoja de la pieza decía 90 Plumas también en las especiales.
+- Migración `20270202120000_galeria_noche.sql` (**sin aplicar**). Comprobado: `galeria-noche.rls.test.js` (3; cada casilla igual que la
+  app y el repaso, repetible), `galeriaMuseo`, `salas`, `room`, `paquetesMiniatura`, `casa-crece.rls`, `miniatura-botica.rls`, `hucha.rls`,
+  `miniatura` y `pisoLab` (172); e2e `v1225-galeria-noche.spec.js` a 360 y 390; build y oxlint. Regresión a 390: `v1220-caja-grande`,
+  `v1216-botica`, `v1206-museo-y-accesos`, `muebles-galeria`, `v1205`, `v1195`, `v1201` y `v1172-caja` pasan; `v1204-casa-crece`, al
+  día con «12 × 10». Falla, sin relación (también sin estos cambios): `v1212-perfecta-y-visitas` «la planta perfecta…» (no aparece
+  «Tu huerto:» en la terracita).
+- Evidencias en `qa-report/v1225-galeria-noche/` (capturas a 360 y 390, `lamina-capturas.png`, `1225-botica-se-monta-390.webm` y
+  `1225-galeria-noche-390.webm`).
+- Su cuenta: con todas acabadas menos la botica, la botica sale como «la que montas» (no hay botón de elegir) y sus seis piezas llegan con
+  lo siguiente que dé Plumas: cambiar 10 Plumas en «Conseguir más» o cumplir un encargo. Ojo: si al abrir la app se cuenta un encargo
+  (p. ej. leer hoy), llegan en ese momento. El guion (fuera del repo, probado en PGlite y repetible) usa `piso_miniatura_avanzar` para
+  las nueve, aparta 900 Plumas una sola vez y da el maestro y el bosque si faltan. Sondas `_probe-galeria-llena.spec.js` (no va en commits).
 
 ### 8-12-2026 · 1.224.0, los suelos nuevos, aprobada y publicada con su migración (Claude)
 

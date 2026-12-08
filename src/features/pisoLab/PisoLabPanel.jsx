@@ -5,8 +5,8 @@
 import { ArrowLeft } from 'lucide-react';
 import { Button, FilterBar, SceneBackButton } from '../../components/ui';
 import { findFreeSpot, ladoDe, setRevest } from '../edificio/room';
-import { SALAS, conSala, salaComoPiso, salasDe } from '../edificio/salas';
-import { esDePeana } from '../edificio/galeriaMuseo';
+import { SALAS, conSala, salaComoPiso, salasDe, todosLosMuebles } from '../edificio/salas';
+import { SITIOS_GALERIA, esDePeana, galeriaALaVista } from '../edificio/galeriaMuseo';
 import { nombreEnFrase } from '../celestino/miniaturasHoja';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -580,7 +580,11 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   // Lo que enseñan tus vitrinas se fija aquí, al dibujar, antes de que la escena 3D lo pida al montarse
   const aLaVista = useMemo(() => {
     const v = cajas.length ? fasesALaVista(actualesMini, cajas) : null;
-    if (uidCajas) vitrinaALaVista(v);
+    if (uidCajas) {
+      vitrinaALaVista(v);
+      // 1.225: y tu galería (una con peana propia espera tapada, o en su fase de antes, hasta abrir su caja)
+      galeriaALaVista(v);
+    }
     return v;
   }, [uidCajas, actualesMini, cajas]);
   // En primera persona, con la puerta y el ordenador si caben (solo dibujados: no se guardan), y sin lo que aún está en su caja
@@ -589,31 +593,48 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
     return aLaVista ? miniaturaAlDia(r, aLaVista) : r;
   }, [real, room, aLaVista]);
   const pieza = ({ pieza: mueble, inventario: inv }) => {
-    llegaPieza(real.userId, mueble);
+    // 1.225 · La fase que tenías: si llegan varias de golpe, cada una espera en su caja (y van en la caja grande)
+    const fase = faseDe(mueble);
+    const tenia = faseDe(actualesMini.find((id) => serieDe(id) === serieDe(mueble)));
+    const desde = tenia < fase ? tenia : fase - 1;
+    const varias = fase - desde;
+    llegaPieza(real.userId, mueble, desde);
     if (inv) setInventarioNuevo(inv);
     const next = miniaturaAlDia(room, mueble);
     setRoom(next);
     rememberMyPiso(real.userId, { room: savable(next) });
     if (pending.current) pending.current = miniaturaAlDia(pending.current, mueble);
     setCajasRev((n) => n + 1);
-    const fase = faseDe(mueble);
     const cola = colaDe(mueble) ?? COLA[0];
     // 1.195 · La vitrina llega con la primera pieza de las de vitrina (se eligen en cualquier orden)
-    const primeraVitrina = fase === 1 && vaEnVitrina(mueble) && !actualesMini.some((id) => vaEnVitrina(id) && serieDe(id) !== serieDe(mueble));
+    const primeraVitrina = desde === 0 && vaEnVitrina(mueble) && !actualesMini.some((id) => vaEnVitrina(id) && serieDe(id) !== serieDe(mueble));
+    const conExpositor = cola.especial ? ` Y viene en ${cola.expositor}.` : primeraVitrina ? ' Y viene con una vitrina de cristal para enseñarlas.' : '';
     setAnuncioLibo({
       id: mueble,
       tipo: 'paquete',
       pose: 'sorpresa',
       partes: [
-        fase === 1
-          ? `¡Ha llegado un paquete del taller de Olmo! Tus ${plumasDe(cola.serie)} Plumas ya son una miniatura nueva: ${cola.una}.${cola.especial ? ` Y viene en ${cola.expositor}.` : primeraVitrina ? ' Y viene con una vitrina de cristal para enseñarlas.' : ''}`
-          : fase >= PIEZAS_MINIATURA
-            ? `¡Ha llegado un paquete del taller de Olmo! Trae la última pieza de tu ${cola.nombre}.`
-            : `¡Ha llegado un paquete del taller de Olmo! Tus ${plumasDe(cola.serie)} Plumas ya son una pieza nueva de tu ${cola.nombre}.`,
+        varias > 1
+          ? desde === 0
+            ? `¡Ha llegado un paquete grande del taller de Olmo! Tus ${plumasDe(cola.serie) * varias} Plumas ya son ${cola.una}${fase >= PIEZAS_MINIATURA ? ' entera' : ''}: ${varias} piezas para montar.${conExpositor}`
+            : `¡Ha llegado un paquete grande del taller de Olmo! Tus ${plumasDe(cola.serie) * varias} Plumas ya son ${varias} piezas de tu ${cola.nombre}${fase >= PIEZAS_MINIATURA ? ', hasta la última' : ''}.`
+          : fase === 1
+            ? `¡Ha llegado un paquete del taller de Olmo! Tus ${plumasDe(cola.serie)} Plumas ya son una miniatura nueva: ${cola.una}.${conExpositor}`
+            : fase >= PIEZAS_MINIATURA
+              ? `¡Ha llegado un paquete del taller de Olmo! Trae la última pieza de tu ${cola.nombre}.`
+              : `¡Ha llegado un paquete del taller de Olmo! Tus ${plumasDe(cola.serie)} Plumas ya son una pieza nueva de tu ${cola.nombre}.`,
       ],
-      albaran: { trae: `Pieza ${fase} de ${PIEZAS_MINIATURA} · ${pasoDe(mueble)}` },
+      albaran: {
+        trae:
+          varias > 1
+            ? `Piezas ${desde + 1} a ${fase} de ${PIEZAS_MINIATURA} · de «${pasoDe(idMiniatura(desde + 1, cola.serie))}» a «${pasoDe(mueble)}»`
+            : `Pieza ${fase} de ${PIEZAS_MINIATURA} · ${pasoDe(mueble)}`,
+      },
       logro: logroDePieza(mueble, fase, cola),
-      gracia: 'Huele a serrín y suena a madera. Te lo he dejado junto a la puerta.',
+      gracia:
+        varias > 1
+          ? 'Cada pieza va en su cajita, todas en una caja grande junto a la puerta. Se montan de una en una, en orden.'
+          : 'Huele a serrín y suena a madera. Te lo he dejado junto a la puerta.',
       boton: 'Abrirlo',
       cerrar: 'Luego',
     });
@@ -625,6 +646,10 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
     const puesta = inner.items.find((i) => serieDe(i.id) === caja.serie);
     // 1.195 · La casa de baños vive en su pabellón (2 × 2, de suelo): o en su sitio o a la balda de Decorar, nunca a un expositor
     if (puesta && !vaEnVitrina(caja.id)) return { uid: puesta.uid, local: [1, 1, 1.5], distancia: 3.4, donde: 'sitio', nombre: 'su sitio' };
+    // 1.225 · Sin ponerla en tu cuarto ni en la terracita, con galería: a su peana de la galería, y se monta allí
+    const fuera = todosLosMuebles(inner).some((i) => serieDe(i.id) === caja.serie);
+    if (!vaEnVitrina(caja.id) && !fuera && salasDe(room).includes('galeria') && SITIOS_GALERIA.some((s) => s.serie === caja.serie))
+      return { uid: null, serie: caja.serie, distancia: 3.4, donde: 'peana', nombre: 'su peana de la galería' };
     if (!vaEnVitrina(caja.id)) return null;
     if (puesta) return { uid: puesta.uid, local: [anchoMiniatura(caja.serie) / 2, 0.5, 0.34], distancia: anchoMiniatura(caja.serie) > 1 ? 1.6 : 1.2, donde: 'sitio', nombre: 'su sitio' };
     const lista = expositoresDe(inner);
@@ -650,7 +675,10 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
     const quedan = cajasPorAbrir(uidCajas, actualesMini);
     const vista = quedan.length ? fasesALaVista(actualesMini, quedan) : null;
     vitrinaALaVista(vista);
+    galeriaALaVista(vista);
     const ahora = (vista ?? actualesMini).find((id) => serieDe(id) === caja.serie);
+    // 1.225 · La de su peana de la galería: se quita el paño y se ve la fase nueva, ahí mismo
+    if (destinoDe(caja)?.donde === 'peana') apiRef.current?.peana?.(caja.serie, ahora ?? caja.id);
     const cambios = inner.items.filter((i) => esVitrina(i.id) || (ahora && serieDe(i.id) === caja.serie)).map((i) => ({ uid: i.uid, id: esVitrina(i.id) ? i.id : ahora }));
     apiRef.current?.rehacer?.(cambios);
     setCajasRev((n) => n + 1);

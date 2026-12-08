@@ -2,7 +2,7 @@
 // faltan tapadas y las especiales puestas en otra parte, con su peana vacía y dónde están.
 import { describe, expect, it } from 'vitest';
 import { CATALOG } from '../catalog';
-import { SITIOS_GALERIA, esDePeana, fasesDeSeries, libreDeSitios, nombreDeSitio, sitiosDeGaleria, tapaSitio } from '../galeriaMuseo';
+import { FIJOS_GALERIA, SITIOS_GALERIA, esDePeana, fasesDeSeries, libreDeSitios, nombreDeSitio, sitiosDeGaleria, tapaSitio } from '../galeriaMuseo';
 import { MINIATURAS } from '../miniatura';
 import { SALAS, pasoDeSala } from '../salas';
 import { check, createRoom } from '../room';
@@ -12,7 +12,7 @@ const solapan = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.d 
 describe('los sitios de la galería', () => {
   it('uno por miniatura, dentro de la galería, sin pisarse ni tapar el paso ni el pasillo del arco', () => {
     const series = SITIOS_GALERIA.map((s) => s.serie).sort();
-    expect(series).toEqual([...MINIATURAS.map((c) => c.serie), 'maestro'].sort());
+    expect(series).toEqual([...MINIATURAS.map((c) => c.serie), 'maestro', 'bosque'].sort());
     const { w, d } = SALAS.galeria;
     const paso = pasoDeSala('galeria');
     for (const [i, s] of SITIOS_GALERIA.entries()) {
@@ -22,6 +22,26 @@ describe('los sitios de la galería', () => {
       // El pasillo del arco hasta la peana del fondo (filas 3 y 4) queda libre
       if (s.serie !== 'maestro') expect(s.y + s.d <= 3 || s.y >= 5, s.serie).toBe(true);
     }
+  });
+
+  it('1.225 · de 12 × 10: los bancos y las plantas del museo de noche, sin pisar sitios, ni el paso, ni el pasillo', () => {
+    expect([SALAS.galeria.w, SALAS.galeria.d, SALAS.galeria.muebles]).toEqual([12, 10, 40]);
+    const paso = pasoDeSala('galeria');
+    for (const [i, f] of FIJOS_GALERIA.entries()) {
+      expect(f.x >= 0 && f.y >= 0 && f.x + f.w <= 12 && f.y + f.d <= 10, f.que).toBe(true);
+      expect(solapan(f, { x: paso.x0, y: paso.y0, w: paso.x1 - paso.x0, d: paso.y1 - paso.y0 }), f.que).toBe(false);
+      expect(f.y + f.d <= 3 || f.y >= 5, f.que).toBe(true);
+      for (const s of SITIOS_GALERIA) expect(solapan(f, s), `${f.que} y ${s.serie}`).toBe(false);
+      for (const o of FIJOS_GALERIA.slice(i + 1)) expect(solapan(f, o)).toBe(false);
+      expect(tapaSitio({ x0: f.x, y0: f.y, x1: f.x + 1, y1: f.y + 1 }), f.que).toBe(true);
+    }
+    // El bosque bajo la lluvia, en su peana: no se pone suelto en la galería
+    const galeria = { ...createRoom(), sala: 'galeria', items: [] };
+    expect(esDePeana('bosque-miniatura')).toBe(true);
+    expect(check(galeria, { uid: 5, id: 'bosque-miniatura', x: 2, y: 4, rot: 0, tono: 0 }).reason).toBe('su-peana');
+    // Un banco no deja poner nada encima; al lado, sí
+    expect(check(galeria, { uid: 5, id: 'planta-grande', x: 4, y: 6, rot: 0, tono: 0 }).reason).toBe('peana');
+    expect(check(galeria, { uid: 5, id: 'planta-grande', x: 5, y: 6, rot: 0, tono: 0 }).ok).toBe(true);
   });
 
   it('las grandes, en peana de 2 × 2; las de la cola, en su columna, a su ancho', () => {
@@ -67,12 +87,17 @@ describe('lo que enseña cada sitio', () => {
     expect(de('maestro')).toMatchObject({ estado: 'aqui', id: 'maestro-miniatura' });
     expect(de('bar')).toMatchObject({ estado: 'tapada', id: null });
     expect(de('arena').estado).toBe('tapada');
+    expect(de('bosque')).toMatchObject({ estado: 'tapada', id: null });
+    // 1.225 · El bosque, en la suya en cuanto lo tienes; puesto en tu cuarto, fuera
+    expect(sitiosDeGaleria(['bosque-miniatura']).find((s) => s.serie === 'bosque')).toMatchObject({ estado: 'aqui', id: 'bosque-miniatura' });
+    expect(sitiosDeGaleria(['bosque-miniatura'], [{ id: 'bosque-miniatura', donde: 'cuarto' }]).find((s) => s.serie === 'bosque')).toMatchObject({ estado: 'fuera' });
   });
 
   it('cada placa con su nombre, sin «en su pabellón»', () => {
     expect(nombreDeSitio('banos')).toBe('Casa de baños');
     expect(nombreDeSitio('libreria')).toBe('Librería');
     expect(nombreDeSitio('maestro')).toBe('El maestro y el alumno');
+    expect(nombreDeSitio('bosque')).toBe('Bosque bajo la lluvia');
     for (const s of SITIOS_GALERIA) expect(nombreDeSitio(s.serie), s.serie).toBeTruthy();
   });
 });

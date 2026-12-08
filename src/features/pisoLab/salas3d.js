@@ -6,6 +6,7 @@
 // [x0, z0, alto0, x1, z1, alto1].
 import { GRUESO, SALAS, huecoEn, pasoDeSala, salasDe } from '../edificio/salas';
 import { medidas, origenSala } from '../edificio/room';
+import { FIJOS_GALERIA } from '../edificio/galeriaMuseo';
 
 /** Hasta dónde llega cada paso (en celdas): el arco de la galería y la puerta de cristal de la terracita. */
 export const ALTO_PASO = Object.freeze({ der: 2.8, frente: 2.5 });
@@ -122,6 +123,11 @@ const VIDRIO_URNA = [206, 232, 230];
 const BRILLO_URNA = [246, 252, 250];
 const PANO_MUSEO = [214, 200, 176];
 const PAPEL_MUSEO = [244, 236, 214];
+// 1.225 · El museo de noche: el terciopelo de los bancos, las macetas y las hojas de las plantas
+const TERCIOPELO = [128, 28, 46];
+const TERCIOPELO_HONDO = [92, 18, 34];
+const MACETA = [38, 58, 54];
+const HOJAS = [[52, 104, 62], [70, 128, 74], [40, 86, 54]];
 
 /**
  * 1.206 · La galería, un museo (galeriaMuseo.js): cada sitio con su peana (las grandes) o su columna con urna (las pequeñas), los
@@ -130,7 +136,7 @@ const PAPEL_MUSEO = [244, 236, 214];
  * Devuelve dónde va la placa de cada sitio (el texto lo pone interior3d.js): { sitio, x, y, z, giro, ancho, alto }, con `giro` el
  * de la miniatura (hacia dónde mira la placa).
  */
-export function pintarMuseo({ sitios, ox, oz, pushBox, linear, solido, luz }) {
+export function pintarMuseo({ sitios, ox, oz, pushBox, linear, solido, luz, panos = null }) {
   const nogal = linear(NOGAL_MUSEO);
   const marmol = linear(MARMOL);
   const claro = linear(MARMOL_CLARO);
@@ -164,13 +170,15 @@ export function pintarMuseo({ sitios, ox, oz, pushBox, linear, solido, luz }) {
       const [px, pz] = enFrente(0.2);
       placas.push({ sitio: s, x: px, y: 0.17, z: pz, giro: s.rot, ancho: Math.min(1.1, largo - 0.6), alto: 0.15 });
       if (s.estado === 'tapada') {
-        // El paño, cayendo sobre la peana, con sus pliegues y el nudo de arriba
-        caja(0.36, ALTO_PEANA, 1.1, pano);
-        caja(0.5, 1.1, 1.3, pano);
-        caja(0.72, 1.3, 1.42, panoHondo);
+        // El paño, cayendo sobre la peana, con sus pliegues y el nudo de arriba. 1.225: con `panos`, cada uno en el suyo (se
+        // quita al montar ahí la primera pieza de su caja)
+        const tela = panos ? (panos[s.serie] ??= { pos: [], nor: [], col: [] }) : solido;
+        caja(0.36, ALTO_PEANA, 1.1, pano, tela);
+        caja(0.5, 1.1, 1.3, pano, tela);
+        caja(0.72, 1.3, 1.42, panoHondo, tela);
         for (const t of [0.3, 0.5, 0.7]) {
           const x = X0 + s.w * t;
-          pushBox(solido, [x - 0.03, Z0 + 0.35, ALTO_PEANA, x + 0.03, Z1 - 0.35, 1.1], panoHondo);
+          pushBox(tela, [x - 0.03, Z0 + 0.35, ALTO_PEANA, x + 0.03, Z1 - 0.35, 1.1], panoHondo);
         }
       } else if (s.estado === 'fuera') {
         // La tarjeta: «está en otra parte» (lo dice la placa)
@@ -235,7 +243,56 @@ export function pintarMuseo({ sitios, ox, oz, pushBox, linear, solido, luz }) {
       }
     }
   }
+  // 1.225 · Lo fijo del museo de noche (galeriaMuseo.js): los bancos de terciopelo y las plantas grandes
+  for (const f of FIJOS_GALERIA) {
+    const X0 = ox + f.x;
+    const Z0 = oz + f.y;
+    const X1 = X0 + f.w;
+    const Z1 = Z0 + f.d;
+    if (f.que === 'banco') banco(X0, Z0, X1, Z1);
+    else planta((X0 + X1) / 2, (Z0 + Z1) / 2);
+  }
   return placas;
+
+  function banco(X0, Z0, X1, Z1) {
+    const a = X0 + 0.14;
+    const b = X1 - 0.14;
+    const c = Z0 + 0.26;
+    const e = Z1 - 0.26;
+    for (const [x, z] of [[a, c], [b - 0.07, c], [a, e - 0.07], [b - 0.07, e - 0.07]]) {
+      pushBox(solido, [x, z, 0, x + 0.07, z + 0.07, 0.3], nogal);
+      pushBox(solido, [x - 0.005, z - 0.005, 0, x + 0.075, z + 0.075, 0.04], oro);
+    }
+    pushBox(solido, [a, c, 0.26, b, e, 0.34], nogal);
+    pushBox(solido, [a - 0.01, c - 0.01, 0.33, b + 0.01, e + 0.01, 0.35], oro);
+    const velvet = linear(TERCIOPELO);
+    const hondo = linear(TERCIOPELO_HONDO);
+    pushBox(solido, [a + 0.02, c + 0.02, 0.35, b - 0.02, e - 0.02, 0.47], velvet);
+    pushBox(solido, [a + 0.06, c + 0.06, 0.47, b - 0.06, e - 0.06, 0.5], velvet);
+    // Los botones del capitoné
+    for (let k = 1; k <= 4; k += 1) {
+      const x = a + ((b - a) * k) / 5;
+      for (const z of [c + (e - c) * 0.33, c + (e - c) * 0.67]) pushBox(solido, [x - 0.025, z - 0.025, 0.5, x + 0.025, z + 0.025, 0.507], hondo);
+    }
+  }
+  function planta(cx, cz) {
+    const maceta = linear(MACETA);
+    pushBox(solido, [cx - 0.2, cz - 0.2, 0, cx + 0.2, cz + 0.2, 0.06], oroOscuro);
+    pushBox(solido, [cx - 0.26, cz - 0.26, 0.06, cx + 0.26, cz + 0.26, 0.5], maceta);
+    pushBox(solido, [cx - 0.27, cz - 0.27, 0.4, cx + 0.27, cz + 0.27, 0.45], oro);
+    pushBox(solido, [cx - 0.23, cz - 0.23, 0.5, cx + 0.23, cz + 0.23, 0.52], linear([70, 50, 36]));
+    pushBox(solido, [cx - 0.03, cz - 0.03, 0.5, cx + 0.03, cz + 0.03, 1.5], linear([96, 70, 48]));
+    // Las hojas, en racimos que se abren hacia arriba (siempre las mismas: nada al azar)
+    const racimos = [
+      [0, 0, 1.55, 0.34], [0.22, 0.05, 1.32, 0.26], [-0.2, 0.12, 1.2, 0.24], [0.05, -0.22, 1.05, 0.25], [-0.12, -0.15, 1.42, 0.22],
+      [0.18, 0.2, 0.9, 0.2], [-0.24, -0.04, 0.82, 0.2], [0.1, 0.12, 1.72, 0.2], [-0.06, 0.24, 0.7, 0.18],
+    ];
+    for (const [k, [dx, dz, h, r]] of racimos.entries()) {
+      const hoja = linear(HOJAS[k % HOJAS.length]);
+      pushBox(solido, [cx + dx - r, cz + dz - r * 0.45, h - 0.05, cx + dx + r, cz + dz + r * 0.45, h + 0.03], hoja);
+      pushBox(solido, [cx + dx - r * 0.45, cz + dz - r, h - 0.02, cx + dx + r * 0.45, cz + dz + r, h + 0.06], hoja);
+    }
+  }
 }
 
 /** Los tramos [s0, s1] de una pared de `largo` sin el hueco del paso (`hueco`: { a0, a1 } o null). */
@@ -349,7 +406,7 @@ export function pintarPasos({ room, M, pushBox, linear, wallColor, paredDe, fuer
  * la terracita, sin techo, con barandilla de forja, toldo y la fachada encalada); en `luz`, las bombillas de la guirnalda, que
  * dan su propia luz. Sin techo desde arriba (Decorar), como tu cuarto. Devuelve dónde van sus luces: [[x, alto, z]].
  */
-export function pintarSalas({ room, M, pushBox, linear, solido, luz, arriba = false, sitios = null }) {
+export function pintarSalas({ room, M, pushBox, linear, solido, luz, arriba = false, sitios = null, panos = null }) {
   const H = M.wallH;
   const terraza = salasDe(room).includes('terraza');
   // La fachada encalada, por fuera de la pared de delante: se ve desde la terracita
@@ -393,9 +450,10 @@ export function pintarSalas({ room, M, pushBox, linear, solido, luz, arriba = fa
     }
     if (!arriba) {
       pushBox(solido, [x0 - GRUESO, z0 - GRUESO, H, x1 + GRUESO, z1 + GRUESO, H + 0.1], linear([214, 200, 160]));
-      // Las lámparas de techo, de latón, con seis velas: alumbran la galería (1.205: dos, a lo largo, en la de 9 × 9)
+      // Las lámparas de techo, de latón, con seis velas: alumbran la galería (1.205: dos, a lo largo, en la de 9 × 9; 1.225: tres,
+      // sobre la alfombra roja, en la de 12 × 10)
       const laton = linear(ORO);
-      const lamparas = w >= 8 ? [x0 + w / 3, x0 + (2 * w) / 3] : [(x0 + x1) / 2];
+      const lamparas = w >= 11 ? [x0 + w / 4, x0 + w / 2, x0 + (3 * w) / 4] : w >= 8 ? [x0 + w / 3, x0 + (2 * w) / 3] : [(x0 + x1) / 2];
       for (const cx of lamparas) lampara(cx, (z0 + z1) / 2, laton);
     }
     function lampara(cx, cz, laton) {
@@ -443,8 +501,8 @@ export function pintarSalas({ room, M, pushBox, linear, solido, luz, arriba = fa
     };
     const tercio = d / 3;
     for (let k = 0; k < 3; k += 1) panel([x1 - 0.03, z0 + k * tercio + 0.35, x1, z0 + (k + 1) * tercio - 0.35, 1.45, 3.4]);
-    // En las paredes cortas, uno; si son largas (1.205), dos
-    const partes = w >= 8 ? 2 : 1;
+    // En las paredes cortas, uno; si son largas (1.205), dos; en la de 12 × 10 (1.225), tres
+    const partes = w >= 11 ? 3 : w >= 8 ? 2 : 1;
     for (let k = 0; k < partes; k += 1) {
       const a = x0 + (k * w) / partes + 0.5;
       const b = x0 + ((k + 1) * w) / partes - 0.5;
@@ -459,7 +517,161 @@ export function pintarSalas({ room, M, pushBox, linear, solido, luz, arriba = fa
     const tope = sitios ? x0 + Math.min(...sitios.filter((s) => s.y < cb && ca < s.y + s.d).map((s) => s.x), w) - 0.12 : x1 - 0.42;
     pushBox(solido, [x0 + 0.02, z0 + ca + 0.12, 0, tope, z0 + cb - 0.12, 0.012], oroOscuro);
     pushBox(solido, [x0 + 0.02, z0 + ca + 0.2, 0, tope - 0.08, z0 + cb - 0.2, 0.016], linear(ALFOMBRA));
-    if (sitios) luces.placas.push(...pintarMuseo({ sitios, ox: x0, oz: z0, pushBox, linear, solido, luz }));
+    if (sitios) luces.placas.push(...pintarMuseo({ sitios, ox: x0, oz: z0, pushBox, linear, solido, luz, panos }));
+    if (sitios && !arriba) museoDeNoche();
+
+    /**
+     * 1.225 · El museo de noche (Francisco, 8-12-2026: «que se vea super cozy y impactante»; eligió «Museo de noche»): un cuadro en
+     * cada marco dorado con su luz de latón encima, apliques entre ellos, una vitrina colgada junto al arco, el techo artesonado,
+     * un foco sobre cada peana, la alfombra de en medio y dos luces más que bañan las filas de peanas. Solo cajas, en la misma malla.
+     */
+    function museoDeNoche() {
+      const nogal = linear(NOGAL_MUSEO);
+      const bronce = linear([70, 56, 40]);
+      const bombilla = linear(BOMBILLA);
+      // Una caja en una pared: `s0`…`s1` a lo largo, `h0`…`h1` de alto y `d0`…`d1` hacia dentro desde la pared
+      const enPared = (pared, s0, s1, h0, h1, d0, d1) =>
+        ({
+          z0: [x0 + s0, z0 + d0, h0, x0 + s1, z0 + d1, h1],
+          z1: [x0 + s0, z1 - d1, h0, x0 + s1, z1 - d0, h1],
+          x1: [x1 - d1, z0 + s0, h0, x1 - d0, z0 + s1, h1],
+          x0: [x0 + d0, z0 + s0, h0, x0 + d1, z0 + s1, h1],
+        })[pared];
+      // Los marcos que ya hay, ahora con su cuadro (paisajes de noche y de tarde, inventados) y su luz
+      const marcos = [];
+      for (let k = 0; k < 3; k += 1) marcos.push(['x1', k * tercio + 0.35, (k + 1) * tercio - 0.35]);
+      for (let k = 0; k < partes; k += 1) {
+        marcos.push(['z0', (k * w) / partes + 0.5, ((k + 1) * w) / partes - 0.5]);
+        marcos.push(['z1', (k * w) / partes + 0.5, ((k + 1) * w) / partes - 0.5]);
+      }
+      const ladosArco = tramosSin(d, arco).filter(([a, b]) => b - a >= 2);
+      // En el lado largo del arco, la vitrina colgada; en el corto, un cuadro
+      const largoArco = ladosArco.reduce((m, t) => (!m || t[1] - t[0] > m[1] - m[0] ? t : m), null);
+      for (const t of ladosArco) if (t !== largoArco || ladosArco.length === 1) marcos.push(['x0', t[0] + 0.35, t[1] - 0.35]);
+      for (const [n, [pared, a, b]] of marcos.entries()) {
+        cuadro(pared, a, b, n);
+        // La luz del cuadro: el brazo de latón y la barra encendida
+        const m = (a + b) / 2;
+        const ancho = Math.min(0.9, (b - a) * 0.4);
+        pushBox(solido, enPared(pared, m - 0.03, m + 0.03, 3.42, 3.6, 0.02, 0.2), oro);
+        pushBox(solido, enPared(pared, m - ancho / 2, m + ancho / 2, 3.44, 3.52, 0.16, 0.26), oro);
+        pushBox(luz, enPared(pared, m - ancho / 2 + 0.03, m + ancho / 2 - 0.03, 3.42, 3.44, 0.17, 0.25), bombilla);
+      }
+      // Los apliques, entre los cuadros de las paredes largas y de la del fondo
+      const apliques = [];
+      for (let k = 1; k < partes; k += 1) apliques.push(['z0', (k * w) / partes], ['z1', (k * w) / partes]);
+      for (let k = 1; k < 3; k += 1) apliques.push(['x1', k * tercio]);
+      for (const [pared, m] of apliques) {
+        pushBox(solido, enPared(pared, m - 0.08, m + 0.08, 2.2, 2.56, 0, 0.03), oroOscuro);
+        pushBox(solido, enPared(pared, m - 0.025, m + 0.025, 2.3, 2.36, 0.03, 0.24), oro);
+        pushBox(solido, enPared(pared, m - 0.07, m + 0.07, 2.36, 2.42, 0.16, 0.3), oro);
+        pushBox(luz, enPared(pared, m - 0.06, m + 0.06, 2.42, 2.66, 0.17, 0.29), bombilla);
+      }
+      // La vitrina colgada, junto al arco: nogal, dos baldas con sus tesoros, cristal y una tira de luz arriba
+      if (largoArco) {
+        const [a0, b0] = largoArco;
+        const a = Math.max(a0 + 0.5, (a0 + b0) / 2 - 1.3);
+        const b = Math.min(b0 - 0.5, (a0 + b0) / 2 + 1.3);
+        pushBox(solido, enPared('x0', a, b, 1.15, 1.25, 0.02, 0.42), nogal);
+        pushBox(solido, enPared('x0', a, b, 2.55, 2.65, 0.02, 0.42), nogal);
+        pushBox(solido, enPared('x0', a, a + 0.08, 1.15, 2.65, 0.02, 0.42), nogal);
+        pushBox(solido, enPared('x0', b - 0.08, b, 1.15, 2.65, 0.02, 0.42), nogal);
+        pushBox(solido, enPared('x0', a, b, 1.25, 2.55, 0.02, 0.05), linear([40, 30, 26]));
+        pushBox(solido, enPared('x0', a + 0.08, b - 0.08, 1.86, 1.9, 0.05, 0.38), linear([110, 74, 52]));
+        pushBox(luz, enPared('x0', a + 0.12, b - 0.12, 2.52, 2.55, 0.1, 0.34), bombilla);
+        const tesoros = [[60, 96, 150], [176, 60, 52], [214, 182, 96], [70, 120, 84], [150, 92, 140], [222, 210, 190]];
+        for (const [fila, h] of [[0, 1.25], [1, 1.9]]) {
+          const n = 5;
+          for (let k = 0; k < n; k += 1) {
+            const s0 = a + 0.2 + ((b - a - 0.4) * k) / n;
+            const alto = 0.16 + ((k * 7 + fila * 3) % 5) * 0.05;
+            const c = linear(tesoros[(k + fila * 2) % tesoros.length]);
+            pushBox(solido, enPared('x0', s0, s0 + 0.18, h, h + alto, 0.14, 0.3), c);
+            if ((k + fila) % 2 === 0) pushBox(solido, enPared('x0', s0 + 0.04, s0 + 0.14, h + alto, h + alto + 0.05, 0.18, 0.26), oro);
+          }
+        }
+        // El cristal: sus cantos claros y dos brillos
+        const vidrio = linear(VIDRIO_URNA);
+        pushBox(solido, enPared('x0', a + 0.08, b - 0.08, 1.24, 1.27, 0.4, 0.42), vidrio);
+        pushBox(solido, enPared('x0', a + 0.08, b - 0.08, 2.53, 2.56, 0.4, 0.42), vidrio);
+        pushBox(solido, enPared('x0', (a + b) / 2 - 0.015, (a + b) / 2 + 0.015, 1.25, 2.55, 0.4, 0.42), vidrio);
+        pushBox(solido, enPared('x0', a + 0.3, a + 0.36, 1.6, 2.2, 0.42, 0.425), linear(BRILLO_URNA));
+      }
+      // El techo artesonado: vigas de nogal a lo ancho y a lo largo
+      for (let k = 1; k < Math.round(w / 2); k += 1) pushBox(solido, [x0 + k * 2 - 0.07, z0, H - 0.14, x0 + k * 2 + 0.07, z1, H], nogal);
+      for (let k = 1; k < Math.round(d / 2.5); k += 1) pushBox(solido, [x0, z0 + k * 2.5 - 0.07, H - 0.12, x1, z0 + k * 2.5 + 0.07, H], nogal);
+      // Un foco sobre cada sitio: el tubo de bronce colgado del techo y su lente encendida, un poco hacia dentro de la sala
+      for (const s of sitios) {
+        const hacia = { 0: [0, 1], 2: [0, -1], 1: [-1, 0], 3: [1, 0] }[s.rot];
+        const fx = x0 + s.x + s.w / 2 + hacia[0] * (s.grande ? 1.3 : 1);
+        const fz = z0 + s.y + s.d / 2 + hacia[1] * (s.grande ? 1.3 : 1);
+        pushBox(solido, [fx - 0.015, fz - 0.015, H - 0.42, fx + 0.015, fz + 0.015, H], bronce);
+        pushBox(solido, [fx - 0.1, fz - 0.1, H - 0.66, fx + 0.1, fz + 0.1, H - 0.42], bronce);
+        pushBox(solido, [fx - 0.11, fz - 0.11, H - 0.68, fx + 0.11, fz + 0.11, H - 0.64], oro);
+        pushBox(luz, [fx - 0.075, fz - 0.075, H - 0.7, fx + 0.075, fz + 0.075, H - 0.68], bombilla);
+      }
+      // La alfombra de en medio, bajo los bancos: orla dorada, campo granate y su medallón
+      const bancos = FIJOS_GALERIA.filter((f) => f.que === 'banco');
+      if (bancos.length) {
+        const a = x0 + Math.min(...bancos.map((f) => f.x)) - 0.8;
+        const b = x0 + Math.max(...bancos.map((f) => f.x + f.w)) + 0.8;
+        const c = z0 + Math.min(...bancos.map((f) => f.y)) - 0.75;
+        const e = z0 + Math.max(...bancos.map((f) => f.y + f.d)) + 0.75;
+        pushBox(solido, [a, c, 0, b, e, 0.012], oroOscuro);
+        pushBox(solido, [a + 0.1, c + 0.1, 0, b - 0.1, e - 0.1, 0.016], linear([96, 26, 40]));
+        pushBox(solido, [a + 0.22, c + 0.22, 0, b - 0.22, e - 0.22, 0.018], linear([70, 20, 34]));
+        const mx = (a + b) / 2;
+        const mz = (c + e) / 2;
+        pushBox(solido, [mx - 0.55, mz - 0.4, 0, mx + 0.55, mz + 0.4, 0.02], oroOscuro);
+        pushBox(solido, [mx - 0.42, mz - 0.28, 0, mx + 0.42, mz + 0.28, 0.022], linear([40, 54, 92]));
+        for (const [px, pz] of [[a + 0.5, c + 0.4], [b - 0.5, c + 0.4], [a + 0.5, e - 0.4], [b - 0.5, e - 0.4]]) pushBox(solido, [px - 0.16, pz - 0.12, 0, px + 0.16, pz + 0.12, 0.02], linear([40, 54, 92]));
+      }
+      // Dos luces más, cálidas, que bañan la fila de peanas del fondo y la de delante
+      luces.push([x0 + w * 0.42, H - 1.1, z0 + 1.7], [x0 + w * 0.42, H - 1.1, z1 - 1.7]);
+
+      function cuadro(pared, a, b, n) {
+        const PALETAS = [
+          // Mar de noche con luna
+          { cielo: [30, 42, 82], fondo: [26, 58, 90], tierra: [196, 168, 118], astro: [240, 228, 180], brilla: true },
+          // Colinas al atardecer
+          { cielo: [232, 148, 96], fondo: [96, 120, 76], tierra: [58, 82, 54], astro: [255, 214, 140] },
+          // Un pueblo de noche, con sus ventanas encendidas
+          { cielo: [24, 34, 70], fondo: [150, 104, 78], tierra: [52, 44, 52], astro: [250, 232, 168], brilla: true, ventanas: true },
+          // El bosque en otoño
+          { cielo: [168, 192, 196], fondo: [176, 96, 52], tierra: [70, 92, 58], astro: [246, 236, 206] },
+        ];
+        const p = PALETAS[n % PALETAS.length];
+        const h0 = 1.6;
+        const h1 = 3.25;
+        const s0 = a + 0.15;
+        const s1 = b - 0.15;
+        const L = s1 - s0;
+        // El lienzo, por bandas: cielo, lejos y cerca
+        pushBox(solido, enPared(pared, s0, s1, h0 + (h1 - h0) * 0.45, h1, 0.01, 0.03), linear(p.cielo));
+        pushBox(solido, enPared(pared, s0, s1, h0 + (h1 - h0) * 0.2, h0 + (h1 - h0) * 0.45, 0.01, 0.032), linear(p.fondo));
+        pushBox(solido, enPared(pared, s0, s1, h0, h0 + (h1 - h0) * 0.2, 0.01, 0.034), linear(p.tierra));
+        // Una colina (o un tejado) que sube sobre la línea del fondo
+        pushBox(solido, enPared(pared, s0 + L * 0.08, s0 + L * 0.46, h0 + (h1 - h0) * 0.45, h0 + (h1 - h0) * 0.58, 0.012, 0.033), linear(p.fondo));
+        pushBox(solido, enPared(pared, s0 + L * 0.16, s0 + L * 0.36, h0 + (h1 - h0) * 0.58, h0 + (h1 - h0) * 0.66, 0.012, 0.033), linear(p.fondo));
+        // El sol o la luna
+        const am = s0 + L * (n % 2 ? 0.28 : 0.72);
+        pushBox(p.brilla ? luz : solido, enPared(pared, am - 0.1, am + 0.1, h0 + (h1 - h0) * 0.7, h0 + (h1 - h0) * 0.82, 0.012, 0.036), linear(p.astro));
+        if (p.ventanas) {
+          for (let k = 0; k < 4; k += 1) {
+            const x = s0 + L * (0.18 + k * 0.2);
+            pushBox(luz, enPared(pared, x, x + 0.06, h0 + (h1 - h0) * 0.27, h0 + (h1 - h0) * 0.33, 0.012, 0.036), linear(BOMBILLA));
+          }
+        }
+        if (p.brilla) {
+          // Las estrellas
+          for (let k = 0; k < 5; k += 1) {
+            const x = s0 + L * (0.1 + ((k * 37) % 80) / 100);
+            const y = h0 + (h1 - h0) * (0.6 + ((k * 23) % 35) / 100);
+            pushBox(luz, enPared(pared, x, x + 0.025, y, y + 0.025, 0.012, 0.036), linear(p.astro));
+          }
+        }
+      }
+    }
   }
 
   function terracita({ x0, z0, w, d }) {

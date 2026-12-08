@@ -416,6 +416,14 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     Libocoins). Los tres de siempre siguen gratis. Primero, todos en dibujo en un cuarto, para elegir (`edificio/suelos.js`). Dibujo aprobado
     («Sí, sigue») y **hecho en la 1.224.0** (SPEC §224; migración `20270201120000_suelos.sql`, la aplica él): el muestrario se llama
     «de paredes y suelos» y el tono se guarda en `sueloTono`.
+    **Todas las miniaturas a su cuenta y la galería, museo de noche** (Francisco, 8-12-2026: «quiero que le des a mi cuenta todas
+    las miniaturas completas y que al menos una venga en paquete para grabar como se monta una maqueta. Y si es necesario ajusta el
+    tamaño de la sala de miniaturas y añade alguna decoración adicional que haga que se vea super cozy y impactante la sala»): su
+    cuenta recibe **todas las miniaturas acabadas menos la botica del palacio**, que **llega en paquete** (las Plumas justas para sus
+    seis piezas: al llegar, cada pieza espera en su caja y se abre a mano), con un script fuera del repositorio que se pega en el
+    SQL Editor (el correo nunca va a git). Excepción puntual, como la cuenta del fundador. **La galería crece** (con peana también
+    para «Bosque bajo la lluvia») y se decora como **museo de noche**: focos cálidos sobre cada peana, apliques de latón, cuadros y
+    vitrinas en las paredes, bancos de terciopelo, alfombras y plantas grandes.
     **El almacén, la cama y el huertecito** (Francisco, 4-12-2026: «mejorases la vista de los objetos cuando los ves en el almacén
     porque a veces se tapan los unos con los otros, añadas una cama y pensemos en un minijuego en 3D de cultivar tus semillas muy
     cozy y artesanal en macetas para tener tu propio huertecito»): **en la ficha del almacén, lo que tapa el mueble se vuelve

@@ -55,18 +55,24 @@ describe('las salas en el guardado', () => {
     const base = starterRoom();
     const casos = [
       [{ ...base, salas: { terraza: [], galeria: [] } }, true],
-      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 2, 6)] } }, true],
-      // 1.205: la galería, de 9 × 9 (crece hacia fuera desde el arco)
+      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 2, 5)] } }, true],
+      // 1.205: la galería, de 9 × 9 (crece hacia fuera desde el arco); 1.225: de 12 × 10
       [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 5, 5)] } }, true],
-      // 1.206: la galería, un museo: los sitios de las miniaturas no se pisan (galeriaMuseo.js)
-      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 3, 7)] } }, false],
+      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 10, 5)] } }, true],
+      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 11, 5)] } }, false],
+      [{ ...base, salas: { galeria: [suelo(50, 'planta-grande', 5, 9)] } }, true],
+      // 1.206: la galería, un museo: los sitios de las miniaturas no se pisan (galeriaMuseo.js); 1.225: ni los bancos ni las plantas
+      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 3, 6)] } }, false],
+      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 3, 7)] } }, true],
+      [{ ...base, salas: { galeria: [suelo(50, 'planta-grande', 0, 9)] } }, false],
       [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 7, 8)] } }, false],
       [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 6, 2)] } }, true],
-      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 6, 3)] } }, false],
+      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 9, 3)] } }, false],
       [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 2, 1)] } }, false],
       [{ ...base, salas: { galeria: [suelo(50, 'planta-grande', 8, 0)] } }, true],
-      [{ ...base, salas: { galeria: [suelo(50, 'planta-grande', 8, 1)] } }, false],
-      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 8, 8)] } }, false],
+      [{ ...base, salas: { galeria: [suelo(50, 'planta-grande', 9, 0)] } }, false],
+      [{ ...base, salas: { galeria: [suelo(50, 'planta-grande', 11, 6)] } }, false],
+      [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 9, 9)] } }, false],
       [{ ...base, salas: { galeria: [suelo(50, 'mesa-baja', 7, 9)] } }, false],
       [{ ...base, salas: { terraza: [suelo(50, 'mesa-baja', 4, 2)] } }, false],
       [{ ...base, salas: { galeria: [colgado(50, 'cuadro', 'fondo', 0)] } }, false],
@@ -146,9 +152,9 @@ describe('con las salas hechas', () => {
     await copias(A, 'planta-grande', 2);
     const casa = await piso(A);
     // El cuarto ya tiene una planta: cabe otra en la galería, pero no dos
-    await guardar(A, { ...casa, salas: { ...casa.salas, galeria: [suelo(60, 'planta-grande', 0, 0)] } });
+    await guardar(A, { ...casa, salas: { ...casa.salas, galeria: [suelo(60, 'planta-grande', 0, 1)] } });
     expect((await piso(A)).salas.galeria).toHaveLength(1);
-    expect(await rejects(guardar(A, { ...casa, salas: { ...casa.salas, galeria: [suelo(60, 'planta-grande', 0, 0), suelo(61, 'planta-grande', 6, 6)] } }))).toMatch(/copias suficientes/);
+    expect(await rejects(guardar(A, { ...casa, salas: { ...casa.salas, galeria: [suelo(60, 'planta-grande', 0, 1), suelo(61, 'planta-grande', 6, 6)] } }))).toMatch(/copias suficientes/);
   });
 
   it('una versión anterior de la app guarda sin salas y no se las lleva', async () => {

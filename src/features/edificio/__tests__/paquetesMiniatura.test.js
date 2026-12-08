@@ -73,6 +73,32 @@ describe('las cajas de las piezas', () => {
     expect(cajasPorAbrir(UID, ['libreria-miniatura'])).toEqual([]);
   });
 
+  it('1.225 · varias piezas de golpe (Plumas de sobra): cada una en su caja, y se abren de una en una', () => {
+    // La botica, empezada de cero: el servidor la monta entera y solo dice la última; lo de antes, 0
+    llegaPieza(UID, idMiniatura(PIEZAS_MINIATURA, 'botica'), 0);
+    const actuales = ['libreria-miniatura', idMiniatura(PIEZAS_MINIATURA, 'botica')];
+    const cajas = cajasPorAbrir(UID, actuales);
+    expect(cajas.map((c) => c.fase)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(cajas.every((c) => c.serie === 'botica')).toBe(true);
+    // Hasta abrir la primera, de la botica no se ve nada
+    expect(fasesALaVista(actuales, cajas)).toEqual(['libreria-miniatura']);
+    abrirCaja(UID, idMiniatura(1, 'botica'));
+    abrirCaja(UID, idMiniatura(2, 'botica'));
+    const quedan = cajasPorAbrir(UID, actuales);
+    expect(quedan.map((c) => c.fase)).toEqual([3, 4, 5, 6]);
+    expect(fasesALaVista(actuales, quedan)).toEqual(['libreria-miniatura', idMiniatura(2, 'botica')]);
+    // A mitad de otra: solo las que faltaban; y lo ya abierto no vuelve a su caja
+    cajasPorAbrir(UID, ['barco-botella-miniatura-dos']);
+    llegaPieza(UID, 'barco-botella-miniatura-cinco', 2);
+    expect(cajasPorAbrir(UID, ['barco-botella-miniatura-cinco']).map((c) => c.fase)).toEqual([3, 4, 5]);
+    abrirCaja(UID, 'barco-botella-miniatura-cinco');
+    llegaPieza(UID, 'barco-botella-miniatura', 1);
+    expect(cajasPorAbrir(UID, ['barco-botella-miniatura']).map((c) => c.fase)).toEqual([6]);
+    // Un «desde» que no cuadra (igual o mayor que la pieza) es como no saberlo: solo esa
+    llegaPieza(UID, 'casa-victoriana-miniatura-tres', 3);
+    expect(cajasPorAbrir(UID, ['casa-victoriana-miniatura-tres']).map((c) => c.fase)).toEqual([3]);
+  });
+
   it('las de cada cuenta van aparte, y sin cuenta no hay cajas', () => {
     cajasPorAbrir(UID, ['libreria-miniatura-uno']);
     llegaPieza(UID, 'libreria-miniatura-dos');

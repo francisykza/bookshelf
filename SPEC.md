@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.224.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.225.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11543,3 +11543,39 @@ eligen en Decorar; y **a precio de pared**. Primero se dibujaron todos en un cua
 - **Pruebas**: `suelos.rls.test.js` (PGlite: comprar una vez con los precios de la app, saldo, guardar suelo y tono solo si es tuyo, tonos
   inválidos, desde fuera nada), las de `room` y `pisoLab`, y la e2e `v1224-suelos.spec.js` a 360 y 390 (el muestrario y su compra; en
   Decorar solo los tuyos, el tono se guarda y sigue al recargar). `v1218-paredes.spec.js`, al día con el muestrario nuevo.
+
+## 225. Todas las miniaturas y la galería, un museo de noche (1.225.0)
+
+Francisco, 8-12-2026: «quiero que le des a mi cuenta todas las miniaturas completas y que al menos una venga en paquete para grabar
+como se monta una maqueta. Y si es necesario ajusta el tamaño de la sala de miniaturas y añade alguna decoración adicional que haga que
+se vea super cozy y impactante la sala». Eligió **la botica del palacio** en paquete (las demás, acabadas en su cuenta) y **«Museo de
+noche»** para la galería. Lo de su cuenta es un guion aparte, fuera del repositorio, que pega él en el SQL Editor.
+
+- **Varias piezas de golpe, cada una en su caja** (`llegaPieza(uid, id, desde)`, `paquetesMiniatura.js`): con Plumas de sobra el
+  servidor monta hasta la última pieza y solo dice esa; ahora se sabe la fase de antes (`PisoLabPanel`, por tu inventario;
+  `MisionesSync`, por tu piso recordado) y esperan todas, de la siguiente a la que llega, cada una en su caja, juntas en la caja grande
+  (1.220). Libo lo anuncia como **paquete grande** («Tus 900 Plumas ya son una botica del palacio entera: 6 piezas para montar…»), con
+  el albarán «Piezas 1 a 6 de 6 · de «…» a «…»».
+- **Se montan en su peana de la galería**: una con peana propia que no tienes puesta en tu casa, si tienes galería, vuela a su sitio de
+  la galería y se monta allí (`destinoDe` con `donde: 'peana'`; `piezaDeLaCaja` e `interior3d.peana(serie, id)`, que quita el paño y
+  cambia la miniatura y su placa sin volver a montar la escena). La galería enseña lo que se ve con cajas por abrir (`galeriaALaVista`),
+  como las vitrinas: la peana espera tapada hasta abrir la primera. La caja dice «Montarla en su peana» y, montada, «En su peana de la
+  galería». De paso: la caja grande ya no se vuelve a cerrar con la cinta cuando solo queda un paquete, y la hoja de la pieza dice las
+  Plumas de su miniatura (150 en las especiales).
+- **La galería, de 12 × 10 y 40 muebles** (antes 9 × 9 y 30; `SALAS.galeria`): crece hacia fuera desde el arco y hasta el fondo de un
+  cuarto de 10 × 10. Sus **doce sitios**, repartidos de nuevo (`SITIOS_GALERIA`): las especiales y las únicas en las esquinas y al fondo
+  —con uno nuevo para **el bosque bajo la lluvia**, que pasa a ser única con peana (`UNICAS.bosque`)—, las de la cola entre ellas, y el
+  pasillo del arco libre hasta el maestro. **Lo fijo del museo** (`FIJOS_GALERIA`): dos bancos de terciopelo en medio y dos plantas
+  grandes junto al arco; no se pisan, como los sitios (`tapaSitio`, `room.js`, el paso en 3D y el servidor).
+- **El museo de noche** (`salas3d.js`, `museoDeNoche` y `pintarMuseo`): un cuadro en cada marco dorado (paisajes inventados: mar con
+  luna, colinas al atardecer, un pueblo con las ventanas encendidas, un bosque en otoño) con su luz de latón encima; apliques entre los
+  cuadros; una vitrina colgada junto al arco con sus tesoros; techo artesonado de nogal; tres lámparas de araña; un foco de bronce sobre
+  cada sitio; la alfombra granate con su medallón bajo los bancos; y dos luces más, cálidas, sobre las filas de peanas. Todo cajas en la
+  misma malla.
+- **Migración** `20270202120000_galeria_noche.sql` (la aplica Francisco): `piso_sala_ancho/fondo/muebles` de la galería (12, 10, 40),
+  `piso_sala_paso_tapado` con los sitios nuevos, los bancos y las plantas, y el repaso de las galerías: lo que pisa un sitio, un banco o
+  una planta vuelve a la balda (la copia sigue siendo tuya) y las de peana propia, ahora también el bosque, a la suya.
+- **Pruebas**: `galeria-noche.rls.test.js` (PGlite: medidas, cada casilla igual que la app, el repaso y que se puede repetir), las de
+  `galeriaMuseo`, `salas`, `paquetesMiniatura` (varias de golpe), `casa-crece.rls` y `miniatura-botica.rls` al día con el reparto nuevo,
+  y la e2e `v1225-galeria-noche.spec.js` a 360 y 390 (la botica: seis cajas en la caja grande y cada pieza montada en su peana; la
+  galería de noche con todas en su sitio).

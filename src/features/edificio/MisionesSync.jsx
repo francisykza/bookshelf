@@ -8,7 +8,7 @@ import { useCommunity } from '../social/hooks/useCommunity';
 import { isActive } from '../../domain/reading';
 import { missionsOf, todayKey } from './dailyMissions';
 import { conectarMisiones, cumplirMision, idsDeHoy, publicarMision } from './misionesDia';
-import { miniaturaAlDia } from './miniatura';
+import { faseDe, miniaturaAlDia, serieDe } from './miniatura';
 import { llegaPieza } from './paquetesMiniatura';
 import { cachedMyPiso, rememberMyPiso } from './myPisoCache';
 import { cobrarLectura, cobrarLibro, contarDiaria, loadArmario } from './service';
@@ -51,8 +51,10 @@ export function MisionesSync() {
           // Lo que esta pestaña recuerda de tu piso, ya con la fase nueva de la miniatura (aunque no estés en él)
           if (armario.pieza) {
             // 1.172: su caja de cartón queda por abrir (paquetesMiniatura.js), aunque no estés en tu piso
-            llegaPieza(uid, armario.pieza);
+            // 1.225: con lo que tenías de esa miniatura en tu piso recordado, si llegan varias, cada una en su caja
             const recordado = cachedMyPiso(uid);
+            const antes = recordado?.room?.items?.find((i) => serieDe(i.id) === serieDe(armario.pieza));
+            llegaPieza(uid, armario.pieza, antes ? faseDe(antes.id) : null);
             if (recordado?.room) rememberMyPiso(uid, { room: miniaturaAlDia(recordado.room, armario.pieza) });
           }
           publicarMision({ mision: id, dia, armario });

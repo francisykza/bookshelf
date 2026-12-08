@@ -63,14 +63,25 @@ function escribir(uid, v) {
 // esperan en su caja (`cajas`). Solo esperan las que llegaron en este dispositivo: las de otro ya se abrieron allí.
 const cajasDe = (v) => (Array.isArray(v.cajas) ? v.cajas.filter(esMiniatura) : []);
 
-/** Ha llegado la pieza `id` a este dispositivo: espera en su caja (si de su miniatura no se sabía nada, lo de antes, abierto). */
-export function llegaPieza(uid, id) {
+/**
+ * Ha llegado la pieza `id` a este dispositivo: espera en su caja (si de su miniatura no se sabía nada, lo de antes, abierto).
+ * 1.225 · `desde`: la fase que tenías antes, si se sabe. Si llegan varias de golpe (con Plumas de sobra, el servidor monta
+ * hasta la última y solo dice esa), cada una espera en su caja: de la siguiente a `desde` hasta `id`.
+ */
+export function llegaPieza(uid, id, desde = null) {
   if (!uid || !esMiniatura(id)) return;
   const v = leer(uid);
   const s = serieDe(id);
-  if (!Number.isInteger(v[s])) v[s] = faseDe(id) - 1;
+  const fase = faseDe(id);
+  const antes = Number.isInteger(desde) && desde >= 0 && desde < fase ? desde : fase - 1;
+  if (!Number.isInteger(v[s])) v[s] = antes;
   const cajas = cajasDe(v);
-  if (faseDe(id) > v[s] && !cajas.includes(id)) v.cajas = [...cajas, id];
+  const nuevas = [];
+  for (let f = Math.max(antes, v[s]) + 1; f <= fase; f += 1) {
+    const x = idMiniatura(f, s);
+    if (x && !cajas.includes(x)) nuevas.push(x);
+  }
+  if (nuevas.length) v.cajas = [...cajas, ...nuevas];
   escribir(uid, v);
 }
 

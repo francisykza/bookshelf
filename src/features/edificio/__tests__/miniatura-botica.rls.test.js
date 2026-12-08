@@ -206,13 +206,14 @@ describe("montarla", () => {
 describe("en la galería", () => {
   it("su sitio fijo, de 2 × 2 junto a la única; el servidor no deja poner nada de suelo encima, igual que aquí", async () => {
     const sitio = SITIOS_GALERIA.find((s) => s.serie === "botica");
-    expect(sitio).toMatchObject({ x: 7, y: 5, w: 2, d: 2, grande: true });
+    // 1.225: en la galería de 12 × 10, en la esquina de delante, mirando al arco
+    expect(sitio).toMatchObject({ x: 10, y: 8, w: 2, d: 2, grande: true });
     for (const [x, y, w, d] of [
-      [7, 5, 1, 1],
-      [8, 6, 1, 1],
-      [6, 5, 2, 1],
-      [7, 7, 1, 1],
-      [6, 6, 1, 1],
+      [10, 8, 1, 1],
+      [11, 9, 1, 1],
+      [9, 8, 2, 1],
+      [10, 7, 1, 1],
+      [9, 7, 1, 1],
     ]) {
       const { rows } = await db.query(
         "select piso_sala_paso_tapado('galeria', $1, $2, $3, $4) as t",

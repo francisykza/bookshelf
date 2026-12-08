@@ -30,9 +30,9 @@ import { crearHuerto } from './huertoTerraza';
 import { camino, crearPlano, taparRect } from '../edificio/andarLibre';
 import { crearDecor } from './decorEscena';
 import { CAPAS_VISTA, VISTA, VISTA_FASES, cilindroDeCapa, pintarNubes, pintarVistaTerraza } from './vistaTerraza';
-import { SITIOS_GALERIA, enGaleria, sitiosDeGaleria } from '../edificio/galeriaMuseo';
+import { FIJOS_GALERIA, SITIOS_GALERIA, enGaleria, sitiosDeGaleria } from '../edificio/galeriaMuseo';
 import { ALTO_COLUMNA, ALTO_PEANA, PARED_SALA, marcasDePaso, pintarMuseo, pintarPasos, segmentosConPaso, pintarSalas, salaEn, sitioEnSala, suelosDeSalas, tramosSin, zonasDeAndar } from './salas3d';
-import { huecoEn, itemsDeSala, salaComoPiso, salasDe, todosLosMuebles } from '../edificio/salas';
+import { SALAS, huecoEn, itemsDeSala, salaComoPiso, salasDe, todosLosMuebles } from '../edificio/salas';
 import { origenSala } from '../edificio/room';
 
 /** Ojos de una persona sentada: un poco por encima del respaldo del sillón (1,75 celdas, furniture.js). */
@@ -603,7 +603,9 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   const conMuseo = (conSalas && salasDe(room).includes('galeria')) || room.sala === 'galeria';
   const colocadas = !conMuseo ? [] : room.sala ? (room.fuera ?? []).map((i) => ({ id: i.id, donde: 'casa' })) : [...room.items.map((i) => ({ id: i.id, donde: 'cuarto' })), ...itemsDeSala(room, 'terraza').map((i) => ({ id: i.id, donde: 'terraza' }))];
   const sitiosMuseo = conMuseo ? sitiosDeGaleria(enGaleria(), colocadas) : null;
-  const lucesSalas = conSalas ? pintarSalas({ room, M: ROOM, pushBox, linear, solido: salasSolido, luz: salasLuz, arriba, sitios: sitiosMuseo }) : [];
+  // 1.225 · El paño de cada sitio tapado, en su malla: se quita al montar ahí la primera pieza que llega en su caja
+  const panosMuseo = {};
+  const lucesSalas = conSalas ? pintarSalas({ room, M: ROOM, pushBox, linear, solido: salasSolido, luz: salasLuz, arriba, sitios: sitiosMuseo, panos: panosMuseo }) : [];
   // Al decorar la galería, sus sitios en su suelo (no se quitan con las paredes)
   const placasMuseo = room.sala === 'galeria' ? pintarMuseo({ sitios: sitiosMuseo, ox: 0, oz: 0, pushBox, linear, solido: shell, luz: shell }) : (lucesSalas.placas ?? []);
   // La cornisa, en cada pared (en el orden de NOMBRES_PARED)
@@ -649,6 +651,13 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   scene.add(floor);
   // 1.204 · Las salas de la casa: lo fijo, en una malla; las bombillas de la guirnalda, con su luz; cada suelo con el suyo
   if (conSalas && salasSolido.pos.length) scene.add(mallaDe(salasSolido));
+  const telas = new Map();
+  for (const [serie, datos] of Object.entries(panosMuseo)) {
+    const tela = mallaDe(datos);
+    tela.userData.pano = serie;
+    telas.set(serie, tela);
+    scene.add(tela);
+  }
   if (conSalas && salasLuz.pos.length) {
     const bombillas = mallaDe(salasLuz);
     bombillas.material = glow;
@@ -819,35 +828,54 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   }
 
   // 1.206 · Las miniaturas de la galería, cada una sola en su sitio (a medio montar, como vaya), y la placa de cada sitio
+  // 1.225: cada miniatura de la galería, en `minisMuseo` (serie → malla), y cada placa, en `placasPorSerie`: al montar ahí una pieza
+  // que llega en su caja se cambian sin volver a montar la escena (`peana`, abajo)
+  const minisMuseo = new Map();
+  const placasPorSerie = new Map();
+  const origenMuseo = room.sala === 'galeria' ? { x: 0, z: 0 } : conMuseo ? origenSala(room, 'galeria') : null;
+  /** La miniatura `id` sobre el sitio `s` de la galería: su malla, su escala y dónde va (sin añadirla a la escena). */
+  function mallaDePeana(s, id) {
+    const cat = catalogItem(id);
+    if (!cat) return null;
+    const geometry = catalogGeometry({ id, tono: 0, rot: s.rot, uid: 0 }, cat, false, true);
+    usedShared.add(geometry);
+    if (!geometry.boundingBox) geometry.computeBoundingBox();
+    const alto = Math.max(0.1, geometry.boundingBox.max.y);
+    const sc = s.grande ? 0.82 : Math.min(0.5, 0.64 / alto);
+    const mesh = new Mesh(geometry, [skinMat, glow]);
+    mesh.scale.setScalar(sc);
+    const o = origenMuseo;
+    mesh.position.set(o.x + s.x + (s.w * (1 - sc)) / 2, s.grande ? ALTO_PEANA : ALTO_COLUMNA, o.z + s.y + (s.d * (1 - sc)) / 2);
+    mesh.userData = { id, peana: s.serie };
+    return mesh;
+  }
+  const propioMuseo = Boolean(piso?.propio);
+  /** La segunda línea de la placa de un sitio («3 de 6 piezas», «Aún no la tienes»…), o null. */
+  function segundaDePlaca(s) {
+    const lugar = { cuarto: propioMuseo ? 'Está en tu cuarto' : 'Está en su cuarto', terraza: 'Está en la terracita', casa: 'Está en otra parte de tu casa' };
+    const fase = s.id ? faseDe(s.id) : 0;
+    return s.estado === 'tapada' ? (propioMuseo ? 'Aún no la tienes' : 'Aún no la tiene') : s.estado === 'fuera' ? lugar[s.donde] ?? lugar.casa : fase && fase < 6 ? `${fase} de 6 piezas` : null;
+  }
+  const texturaDePlaca = (s, p) => {
+    const tex = own('textures', new CanvasTexture(placaDeMuseo([s.nombre, segundaDePlaca(s)], p.ancho, p.alto)));
+    tex.colorSpace = SRGBColorSpace;
+    return tex;
+  };
   if (sitiosMuseo) {
-    const o = room.sala === 'galeria' ? { x: 0, z: 0 } : origenSala(room, 'galeria');
     for (const s of sitiosMuseo) {
       if (s.estado !== 'aqui') continue;
-      const cat = catalogItem(s.id);
-      if (!cat) continue;
-      const geometry = catalogGeometry({ id: s.id, tono: 0, rot: s.rot, uid: 0 }, cat, false, true);
-      usedShared.add(geometry);
-      if (!geometry.boundingBox) geometry.computeBoundingBox();
-      const alto = Math.max(0.1, geometry.boundingBox.max.y);
-      const sc = s.grande ? 0.82 : Math.min(0.5, 0.64 / alto);
-      const mesh = new Mesh(geometry, [skinMat, glow]);
-      mesh.scale.setScalar(sc);
-      mesh.position.set(o.x + s.x + (s.w * (1 - sc)) / 2, s.grande ? ALTO_PEANA : ALTO_COLUMNA, o.z + s.y + (s.d * (1 - sc)) / 2);
-      mesh.userData = { id: s.id, peana: s.serie };
+      const mesh = mallaDePeana(s, s.id);
+      if (!mesh) continue;
+      minisMuseo.set(s.serie, mesh);
       furniture.add(mesh);
     }
-    const propio = Boolean(piso?.propio);
-    const lugar = { cuarto: propio ? 'Está en tu cuarto' : 'Está en su cuarto', terraza: 'Está en la terracita', casa: 'Está en otra parte de tu casa' };
     for (const p of placasMuseo) {
       const s = p.sitio;
-      const fase = s.id ? faseDe(s.id) : 0;
-      const segunda = s.estado === 'tapada' ? (propio ? 'Aún no la tienes' : 'Aún no la tiene') : s.estado === 'fuera' ? lugar[s.donde] ?? lugar.casa : fase && fase < 6 ? `${fase} de 6 piezas` : null;
-      const tex = own('textures', new CanvasTexture(placaDeMuseo([s.nombre, segunda], p.ancho, p.alto)));
-      tex.colorSpace = SRGBColorSpace;
-      const plano = new Mesh(own('geometries', new PlaneGeometry(p.ancho, p.alto)), tinted(new MeshBasicMaterial({ map: tex })));
+      const plano = new Mesh(own('geometries', new PlaneGeometry(p.ancho, p.alto)), tinted(new MeshBasicMaterial({ map: texturaDePlaca(s, p) })));
       const giro = { 0: 0, 2: Math.PI, 1: -Math.PI / 2, 3: Math.PI / 2 }[p.giro] ?? 0;
       plano.rotation.y = giro;
       plano.position.set(p.x + Math.sin(giro) * 0.008, p.y, p.z + Math.cos(giro) * 0.008);
+      placasPorSerie.set(s.serie, { plano, p });
       scene.add(plano);
     }
   }
@@ -2340,7 +2368,8 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     // 1.206 · Los sitios de las miniaturas de la galería, con sus cordones: no se pisan
     if (conSalas && sitiosMuseo) {
       const o = origenSala(room, 'galeria');
-      for (const s of SITIOS_GALERIA) taparRect(p, o.x + s.x, o.z + s.y, o.x + s.x + s.w, o.z + s.y + s.d);
+      // 1.225: y los bancos y las plantas del museo de noche
+      for (const s of [...SITIOS_GALERIA, ...FIJOS_GALERIA]) taparRect(p, o.x + s.x, o.z + s.y, o.x + s.x + s.w, o.z + s.y + s.d);
     }
     planoPiso = p;
     return p;
@@ -2826,6 +2855,27 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     let boxes = shapeOf(id, tono).filter((b) => !viejas.has(JSON.stringify(b)));
     if (!boxes.length) boxes = shapeOf(id, tono);
     let pos = null;
+    // 1.225 · Una con peana propia, en su sitio de la galería: vuela hasta allí y se monta en la peana
+    const peana = destino?.donde === 'peana' && origenMuseo ? SITIOS_GALERIA.find((x) => x.serie === destino.serie) : null;
+    if (peana) {
+      const sc = 0.82;
+      boxes = boxes.map((b) => ({ ...b, b: turned(cat, peana.rot, b.b) }));
+      const geometry = geometryOf(boxes);
+      geometry.computeBoundingBox();
+      const centro = geometry.boundingBox.getCenter(new Vector3());
+      const tam = geometry.boundingBox.getSize(new Vector3());
+      const at = new Vector3(origenMuseo.x + peana.x + (peana.w * (1 - sc)) / 2, ALTO_PEANA, origenMuseo.z + peana.y + (peana.d * (1 - sc)) / 2);
+      const target = at.clone().add(centro.clone().multiplyScalar(sc));
+      // Desde el centro de la galería, en diagonal: así no la tapan las columnas de al lado, que están contra la misma pared
+      const { w: gw, d: gd } = SALAS.galeria;
+      const hacia = new Vector3(origenMuseo.x + gw / 2 - target.x, 0, origenMuseo.z + gd / 2 - target.z);
+      if (hacia.lengthSq() < 1e-6) hacia.set(0, 0, 1);
+      hacia.normalize();
+      const distancia = destino.distancia ?? 3.2;
+      const vista = { pos: target.clone().addScaledVector(hacia, distancia), target };
+      vista.pos.y = target.y + distancia * 0.32;
+      return { geometry, mats: [skinMat, glow], centro, lado: ladoMax / Math.max(0.05, tam.x, tam.y, tam.z), final: { pos: at, escala: sc, vista, uid: null } };
+    }
     if (item && destino.donde === 'sitio') {
       boxes = boxes.map((b) => ({ ...b, b: turned(cat, item.rot ?? 0, b.b) }));
       pos = new Vector3(item.x, heightOf(room, item), item.y);
@@ -3574,6 +3624,39 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         mesh.userData.id = id;
       }
       invalidate();
+    },
+    /**
+     * 1.225 · En la galería, el sitio de la serie `serie` enseña ahora la fase `id` (la pieza recién montada desde su caja): se
+     * quita el paño, se cambia la miniatura y su placa, sin volver a montar la escena. Con `id` null, otra vez tapada.
+     */
+    peana(serie, id) {
+      const s = sitiosMuseo?.find((x) => x.serie === serie);
+      if (!s || !origenMuseo) return false;
+      const vieja = minisMuseo.get(serie);
+      if (vieja) {
+        furniture.remove(vieja);
+        minisMuseo.delete(serie);
+      }
+      const nueva = id ? mallaDePeana(s, id) : null;
+      if (nueva) {
+        furniture.add(nueva);
+        minisMuseo.set(serie, nueva);
+      }
+      const tela = telas.get(serie);
+      if (tela) tela.visible = !nueva;
+      Object.assign(s, { estado: nueva ? 'aqui' : 'tapada', id: nueva ? id : null });
+      const placa = placasPorSerie.get(serie);
+      if (placa) {
+        placa.plano.material.map = texturaDePlaca(s, placa.p);
+        placa.plano.material.needsUpdate = true;
+      }
+      invalidate();
+      return true;
+    },
+    /** 1.225 · Para las pruebas: lo que enseña el sitio de la serie `serie` en la galería ({ estado, id }), o null. */
+    peanaForTest(serie) {
+      const s = sitiosMuseo?.find((x) => x.serie === serie);
+      return s ? { estado: s.estado, id: s.id ?? null, malla: minisMuseo.get(serie)?.userData.id ?? null, pano: telas.get(serie)?.visible ?? null } : null;
     },
     /** 1.192 · Otro reparto de las miniaturas en los expositores ("expositores" del piso): rehace solo los expositores. */
     repartir(expositores) {

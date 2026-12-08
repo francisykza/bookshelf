@@ -42,7 +42,7 @@ describe('las salas de la casa', () => {
   it('decorar una sala: sus medidas, identificadores nuevos y vuelta a la casa', () => {
     const casa = validateRoom(base({ salas: { galeria: [] } }));
     const sala = salaComoPiso(casa, 'galeria');
-    expect(medidas(sala)).toMatchObject({ w: 9, d: 9, maxItems: 30 });
+    expect(medidas(sala)).toMatchObject({ w: 12, d: 10, maxItems: 40 });
     const { room, item } = addItem(sala, 'mesa-baja');
     expect(item.uid).toBe(2);
     const otra = conSala(casa, 'galeria', room);

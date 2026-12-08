@@ -124,7 +124,8 @@ test('la galería: con dos acabadas, tras el arco; después, la segunda obra', a
   await ready3d(page);
   await abrirObras(page);
   let h = hoja(page);
-  await expect(h.getByText('La galería de las miniaturas, 9 × 9')).toBeVisible();
+  // 1.225: la galería, de 12 × 10
+  await expect(h.getByText('La galería de las miniaturas, 12 × 10')).toBeVisible();
   await expect(h.getByRole('button', { name: 'Antes: dos miniaturas acabadas' })).toBeDisabled();
   await expect(h.locator('.obp-paso[data-hecho]')).toHaveCount(2);
   await page.waitForTimeout(400);

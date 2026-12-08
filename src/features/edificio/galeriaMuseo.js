@@ -12,34 +12,48 @@
 import { CATALOG } from './catalog';
 import { MINIATURAS, PIEZAS_MINIATURA, esEspecialSerie, esMiniatura, faseDe, miniaturaActual, serieDe } from './miniatura';
 
-/** Las miniaturas únicas (premios de las reformas): no tienen serie, son un solo mueble. */
-export const UNICAS = Object.freeze({ maestro: 'maestro-miniatura' });
+/** Las miniaturas únicas (premios de las reformas y del calendario): no tienen serie, son un solo mueble. */
+// 1.225 · El bosque bajo la lluvia (visita 28 del calendario), también con su peana en la galería
+export const UNICAS = Object.freeze({ maestro: 'maestro-miniatura', bosque: 'bosque-miniatura' });
 
 /**
- * Los sitios de la galería (9 × 9, el arco a la izquierda en las casillas 3 y 4). `w` × `d`: lo que ocupa en el suelo; `rot`: hacia
- * dónde mira la miniatura (0, hacia delante; 2, hacia el fondo; 1, hacia el arco). El pasillo del arco al fondo (las filas 3 y 4)
- * queda libre: la alfombra roja lleva hasta la única, al fondo.
+ * Los sitios de la galería (12 × 10 desde la 1.225; el arco a la izquierda en las casillas 3 y 4). `w` × `d`: lo que ocupa en el
+ * suelo; `rot`: hacia dónde mira la miniatura (0, hacia delante; 2, hacia el fondo; 1, hacia el arco). El pasillo del arco al
+ * fondo (las filas 3 y 4) queda libre: la alfombra roja lleva hasta la única, al fondo. Las especiales y las únicas, en las
+ * esquinas y al fondo; las de la cola, entre ellas, a lo largo de las paredes.
  */
 export const SITIOS_GALERIA = Object.freeze([
   Object.freeze({ serie: 'banos', x: 1, y: 0, w: 2, d: 2, rot: 0, grande: true }),
-  Object.freeze({ serie: 'bruma', x: 4, y: 0, w: 2, d: 2, rot: 0, grande: true }),
-  Object.freeze({ serie: 'arena', x: 1, y: 7, w: 2, d: 2, rot: 2, grande: true }),
-  Object.freeze({ serie: 'libo', x: 4, y: 7, w: 2, d: 2, rot: 2, grande: true }),
-  Object.freeze({ serie: 'maestro', x: 7, y: 3, w: 2, d: 2, rot: 1, grande: true }),
-  // 1.216 · La botica del palacio, junto a la única, mirando al arco
-  Object.freeze({ serie: 'botica', x: 7, y: 5, w: 2, d: 2, rot: 1, grande: true }),
-  Object.freeze({ serie: 'libreria', x: 3, y: 0, w: 1, d: 1, rot: 0 }),
-  Object.freeze({ serie: 'victoriana', x: 6, y: 0, w: 1, d: 1, rot: 0 }),
-  Object.freeze({ serie: 'barco', x: 3, y: 8, w: 1, d: 1, rot: 2 }),
-  Object.freeze({ serie: 'dragon', x: 6, y: 8, w: 2, d: 1, rot: 2 }),
-  Object.freeze({ serie: 'bar', x: 8, y: 1, w: 1, d: 1, rot: 1 }),
+  Object.freeze({ serie: 'bruma', x: 6, y: 0, w: 2, d: 2, rot: 0, grande: true }),
+  Object.freeze({ serie: 'arena', x: 1, y: 8, w: 2, d: 2, rot: 2, grande: true }),
+  Object.freeze({ serie: 'libo', x: 6, y: 8, w: 2, d: 2, rot: 2, grande: true }),
+  Object.freeze({ serie: 'maestro', x: 10, y: 3, w: 2, d: 2, rot: 1, grande: true }),
+  Object.freeze({ serie: 'bosque', x: 10, y: 0, w: 2, d: 2, rot: 1, grande: true }),
+  Object.freeze({ serie: 'botica', x: 10, y: 8, w: 2, d: 2, rot: 1, grande: true }),
+  Object.freeze({ serie: 'libreria', x: 4, y: 0, w: 1, d: 1, rot: 0 }),
+  Object.freeze({ serie: 'victoriana', x: 9, y: 0, w: 1, d: 1, rot: 0 }),
+  Object.freeze({ serie: 'barco', x: 4, y: 9, w: 1, d: 1, rot: 2 }),
+  Object.freeze({ serie: 'dragon', x: 8, y: 9, w: 2, d: 1, rot: 2 }),
+  Object.freeze({ serie: 'bar', x: 11, y: 6, w: 1, d: 1, rot: 1 }),
+]);
+
+/**
+ * 1.225 · Lo que trae la galería, fijo, como un museo de noche (Francisco, 8-12-2026: «que haga que se vea super cozy y
+ * impactante»; eligió «Museo de noche»): dos bancos de terciopelo en medio, mirando a las peanas, y dos plantas grandes en las
+ * esquinas del arco. Se dibujan en salas3d.js; no se pisan, como los sitios.
+ */
+export const FIJOS_GALERIA = Object.freeze([
+  Object.freeze({ que: 'banco', x: 3, y: 6, w: 2, d: 1 }),
+  Object.freeze({ que: 'banco', x: 7, y: 6, w: 2, d: 1 }),
+  Object.freeze({ que: 'planta', x: 0, y: 0, w: 1, d: 1 }),
+  Object.freeze({ que: 'planta', x: 0, y: 9, w: 1, d: 1 }),
 ]);
 
 const overlap = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
-/** Las casillas de un sitio: { x0, y0, x1, y1 }. */
+/** Las casillas de un sitio (o de un fijo): { x0, y0, x1, y1 }. */
 export const rectSitio = (s) => ({ x0: s.x, y0: s.y, x1: s.x + s.w, y1: s.y + s.d });
-/** ¿Pisa el rectángulo `r` (casillas de la galería) algún sitio de una miniatura? */
-export const tapaSitio = (r) => SITIOS_GALERIA.some((s) => overlap(r, rectSitio(s)));
+/** ¿Pisa el rectángulo `r` (casillas de la galería) algún sitio de una miniatura, o un banco o una planta de la galería? */
+export const tapaSitio = (r) => [...SITIOS_GALERIA, ...FIJOS_GALERIA].some((s) => overlap(r, rectSitio(s)));
 
 /** ¿Es una miniatura con peana propia (una especial, en cualquier fase, o una única)? Esas no se colocan sueltas en la galería. */
 export const esDePeana = (id) => Object.values(UNICAS).includes(id) || (esMiniatura(id) && esEspecialSerie(serieDe(id)));
@@ -82,8 +96,14 @@ export function verGaleriaDe(ids) {
 export function recordarUnicas(inventario) {
   unicas = Object.values(UNICAS).filter((id) => inventario?.copias?.[id] > 0);
 }
-/** Lo que tiene quien vive en el piso que se dibuja: una fase por serie empezada y sus únicas. */
-export const enGaleria = () => ajenas ?? [...miniaturaActual(), ...unicas];
+// 1.225 · En tu piso, las fases que se ven mientras hay cajas por abrir (como vitrinaALaVista): null, todas las que tienes
+let propias = null;
+/** Las fases que se ven en tu galería mientras hay cajas por abrir (una lista de ids); con null, todas las que tienes. */
+export function galeriaALaVista(ids) {
+  propias = Array.isArray(ids) ? ids.filter(esMiniatura) : null;
+}
+/** Lo que tiene quien vive en el piso que se dibuja: una fase por serie empezada y sus únicas (sin lo que espera en su caja). */
+export const enGaleria = () => ajenas ?? [...(propias ?? miniaturaActual()), ...unicas];
 
 /** 1.206 · Las fases de una cuenta por lo que lleva de cada miniatura ({ libreria: 6, banos: 2… }, de piso_visita): todas. */
 export function fasesDeSeries(series) {
