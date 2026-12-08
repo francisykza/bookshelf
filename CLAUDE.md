@@ -690,8 +690,8 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
       uno esperando en tu banco; no caduca; quien restaura gana la mitad y quien lo manda, nada; al terminar vuelve a su dueño
       con aviso en su ordenador y su buzón, la ficha «antes / después» y tu nombre, y una franja dorada «restaurado por …» en
       ese lomo de su café; sin texto libre). Cada entrega con su migración (la aplica él), vídeo y capturas a 360 y 390.
-      **La 3a, hecha en la 1.228.0** (SPEC §228; migración `20270204120000_cafe_taller_segunda.sql`), **aprobada** el 8-12-2026
-      («Sí, apruébala»; evidencias en `qa-report/v1228/`). La 3b, después.
+      **La 3a, hecha en la 1.228.0** (SPEC §228; migración `20270204120000_cafe_taller_segunda.sql`), **aprobada y publicada** el
+      8-12-2026 («Sí, apruébala»; migración aplicada; evidencias en `qa-report/v1228/`). La 3b, después.
       **Tras ver la 1.133** (Francisco, 14-11-2026, «me gusta pero…»): **los gestos, más cortos** («algunas acciones tardan
       demasiado, como quitar el polvo»); el taller con **sus propios sonidos** y **su propia música**, como el café; **don
       Celestino, mucho más único** (no una figura de cliente con mandil); y **el menú del taller con más alma** que el del café
