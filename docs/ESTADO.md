@@ -6,14 +6,14 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **Aprobada (8-12-2026, «Sí, la 3b» y «Sí, apruébala»), a falta de la migración y de publicar: 1.229.0, el taller de la trastienda, el encargo de un amigo
-  (entrega 3b)** (SPEC §229): «Mandar un libro a…» desde el banco (amigos con el taller, uno de tus leídos, uno al día enviado y uno
+- **Publicada en producción (8-12-2026, «Sí, la 3b» y «Sí, apruébala»; main avanzó de `e28d882` a `4ef2b4e`, `libotown.es/sw.js` sirve la
+  1.229.0): 1.229.0, el taller de la trastienda, el encargo de un amigo (entrega 3b)** (SPEC §229): «Mandar un libro a…» desde el banco (amigos con el taller, uno de tus leídos, uno al día enviado y uno
   recibido); el libro del amigo llega a su banco antes que el del cliente, se restaura igual y paga la mitad (quien lo manda, nada);
   la vuelta, con la carta «Ha vuelto un libro» en tu café (antes / después, estrellas y quién), el buzón, el aviso del ordenador y la
   franja dorada en su lomo. Tras ver las evidencias pidió que el libro que te mandan avise también en tu ordenador y lleve directo a
   restaurarlo: hecho («Restaurarlo en tu taller», con `cafe_por_restaurar` en la misma migración). Migración
-  `20270205120000_cafe_taller_amigo.sql` **SIN APLICAR** (la aplica él, por el SQL Editor, antes
-  de publicar). Evidencias en `qa-report/v1229/`. Sin verificar en móviles reales.
+  `20270205120000_cafe_taller_amigo.sql` **aplicada** (8-12-2026, por el SQL Editor: él pulsó Run, SHA-256 `329255c1…5b87`
+  igual al del commit; «Success»); con la clave pública, las ocho funciones nuevas y `cafe_envios` responden 42501. Evidencias en `qa-report/v1229/`. Sin verificar en móviles reales.
 - **Publicada en producción (8-12-2026, «Sí, apruébala»; main avanzó de `1ef73c3` a `215d35d`, `libotown.es/sw.js` sirve la 1.228.0):
   1.228.0, el taller de la trastienda, segunda tanda (entrega 3a)** (SPEC §228):
   la página rasgada, el cuadernillo suelto y las esquinas rotas con su gesto, herramienta y sonido; hasta 6 daños desde el nivel 7;
@@ -1199,7 +1199,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 8-12-2026 · 1.229.0, el taller de la trastienda, el encargo de un amigo: entrega 3b (Claude; aprobada)
+### 8-12-2026 · 1.229.0, el taller de la trastienda, el encargo de un amigo: entrega 3b (Claude; aprobada y publicada)
 
 - Francisco: «Sí, la 3b» (lo aprobado en `docs/qa/cafe-libreria.md` §16.4 y §16.8).
 - Hecho (SPEC §229): la migración `20270205120000_cafe_taller_amigo.sql` (tabla `cafe_envios` y nueve funciones; `cafe_taller_de` y
@@ -1219,7 +1219,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   también en tu pc y puedas ir directamente a restaurarla»: hecho (aviso «… te ha mandado «…» para que se lo restaures.» con
   «Restaurarlo en tu taller», que entra directo al banco; también en el buzón). Se añadió `cafe_por_restaurar` a la migración, que
   aún no estaba aplicada. E2e v1229 con 5 pruebas a 390 y 4 a 360, en verde.
-- Francisco la aprobó: «Sí, apruébala». Queda la migración por el SQL Editor (él pulsa Run) y publicar.
+- Francisco la aprobó: «Sí, apruébala». Migración aplicada por el SQL Editor (él pulsó Run; SHA-256 `329255c1…5b87`, el del commit
+  `4ef2b4e`; «Success. No rows returned»). Con la clave pública: `cafe_taller_amigos`, `cafe_mandar_libro`, `cafe_restaurar_amigo`,
+  `cafe_restaurados`, `cafe_restaurado_visto`, `cafe_por_restaurar`, `cafe_amigo_de` y `cafe_premio_amigo` dan 42501, y la tabla
+  `cafe_envios` también. Publicada: main avanzó de `e28d882` a `4ef2b4e` sin forzar; `libotown.es/sw.js` sirve la 1.229.0 y el código
+  de producción ya llama a `cafe_por_restaurar`. Sin verificar en móviles reales.
 - **Encargos nuevos, en cola tras la 1.229** (Francisco, 8-12-2026): 1) que las notificaciones digan **la hora** a la que llegaron;
   2) en el tablón, **poder borrar las notificaciones** que ya no quieras ver; 3) **quitar «Volver al sillón»**; 4) al pulsar los
   **atajos a sitios de tu casa, el personaje va demasiado lento**. Y después, **el bloque de pago** («El siguiente bloque con el que
