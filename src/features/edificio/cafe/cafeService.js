@@ -5,7 +5,7 @@ import { conSesionAlDia, esSesionCaducada, esSinRed } from '../../../services/se
 import { cumplirMision } from '../misionesDia';
 import { anfitrion } from './cafePersonaje';
 import { CAFE_MUEBLES, cabe, deCasa, medidas } from './cafeCatalogo';
-import { encargoDe } from './cafeTaller';
+import { encargoAmigoDe, encargoDe } from './cafeTaller';
 import { pilarDe } from './cafeCuaderno';
 
 // 1.207: con la sesión caducada (el móvil dormido), se renueva y se repite la llamada una vez (sesionAlDia.js)
@@ -285,7 +285,8 @@ export async function recogerSaco(dia) {
 function normalizarTaller(t) {
   if (!t || typeof t !== 'object') return null;
   const hoy = t.hoy && Number.isInteger(t.hoy.estrellas) ? { n: t.hoy.n, libro: t.hoy.libro, quien: t.hoy.quien, estrellas: t.hoy.estrellas, granos: entero(t.hoy.granos), reputacion: entero(t.hoy.reputacion) } : null;
-  return { encargo: encargoDe(t.encargo), hechos: entero(t.hechos), hoy };
+  // 1.229: y el libro de un amigo que espera en el banco (sin la migración, nunca hay)
+  return { encargo: encargoDe(t.encargo), hechos: entero(t.hechos), hoy, amigo: encargoAmigoDe(t.amigo) };
 }
 /**
  * El taller del día (`dia`, el de la app): el encargo que espera en el banco (si hoy no ha llegado ni se ha terminado otro, llega
@@ -318,10 +319,105 @@ export async function cargarLibroTaller() {
   if (sinMigracion(error)) return null;
   fail(error);
   const registro = (Array.isArray(data?.registro) ? data.registro : [])
-    .filter((r) => Number.isInteger(r?.n) && Number.isInteger(r?.libro) && Number.isInteger(r?.estrellas))
-    .map((r) => ({ n: r.n, libro: r.libro, quien: Number.isInteger(r.quien) ? r.quien : 0, dia: typeof r.dia === 'string' ? r.dia : null, estrellas: r.estrellas, hallazgo: Number.isInteger(r.hallazgo) ? r.hallazgo : null }));
+    .map((r) => {
+      if (!Number.isInteger(r?.estrellas)) return null;
+      const dia = typeof r.dia === 'string' ? r.dia : null;
+      // 1.229: los libros de los amigos que has restaurado, con su título y de quién son
+      if (r.amigo) return Number.isInteger(r.id) && typeof r.titulo === 'string' ? { amigo: true, id: r.id, titulo: r.titulo, alias: typeof r.alias === 'string' ? r.alias : 'Un amigo', dia, estrellas: r.estrellas } : null;
+      if (!Number.isInteger(r.n) || !Number.isInteger(r.libro)) return null;
+      return { n: r.n, libro: r.libro, quien: Number.isInteger(r.quien) ? r.quien : 0, dia, estrellas: r.estrellas, hallazgo: Number.isInteger(r.hallazgo) ? r.hallazgo : null };
+    })
+    .filter(Boolean);
   const hallazgos = [...new Set((Array.isArray(data?.hallazgos) ? data.hallazgos : []).filter((k) => Number.isInteger(k) && k >= 0 && k < 12))].sort((x, y) => x - y);
   return { registro, hallazgos };
+}
+
+// ── 1.229: el encargo de un amigo (`20270205120000_cafe_taller_amigo.sql`) ──
+const texto = (v, max = 200) => (typeof v === 'string' ? v.slice(0, max) : '');
+function normalizarAmigosTaller(d) {
+  if (!d || typeof d !== 'object') return null;
+  const lista = (v) => (Array.isArray(v) ? v : []);
+  return {
+    amigos: lista(d.amigos)
+      .filter((a) => typeof a?.user_id === 'string')
+      .map((a) => ({ user_id: a.user_id, alias: texto(a.alias, 60) || 'Un amigo', avatar_id: a.avatar_id ?? null, motivo: a.motivo === 'espera' || a.motivo === 'hoy' ? a.motivo : null })),
+    mandado: Boolean(d.mandado),
+    libros: lista(d.libros)
+      .filter((b) => typeof b?.clave === 'string' && typeof b?.titulo === 'string')
+      .map((b) => ({ clave: b.clave, titulo: texto(b.titulo), genero: texto(b.genero, 40) })),
+    fuera: lista(d.fuera)
+      .filter((b) => Number.isInteger(b?.id))
+      .map((b) => ({ id: b.id, titulo: texto(b.titulo), alias: texto(b.alias, 60) || 'Un amigo', dia: typeof b.dia === 'string' ? b.dia : null })),
+  };
+}
+/**
+ * «Mandar un libro a…»: tus amigos con el taller (`motivo`: 'espera', ya tiene uno en su banco; 'hoy', hoy ya le llegó uno; o
+ * null), si hoy ya mandaste uno, tus leídos que están en casa y los que están fuera. null sin la migración.
+ */
+export async function cargarAmigosTaller(dia) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('cafe_taller_amigos', { dia });
+  if (sinMigracion(error)) return null;
+  fail(error);
+  return normalizarAmigosTaller(data);
+}
+/** Mandar uno de tus leídos (`clave`) al banco de un amigo (`para`). Devuelve lo mismo que `cargarAmigosTaller`. */
+export async function mandarLibro(dia, para, clave) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('cafe_mandar_libro', { dia, para, clave });
+  fail(error);
+  return normalizarAmigosTaller(data);
+}
+/** Terminar el libro de un amigo (como `restaurarEncargo`, con la mitad del premio y sin hallazgo). */
+export async function restaurarAmigo(dia, envio, mimo) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('cafe_restaurar_amigo', { dia, envio, mimo: mimo.map((m) => (m === 2 ? 2 : 1)) });
+  fail(error);
+  return { ...conDia(data), taller: normalizarTaller(data?.taller) };
+}
+function normalizarRestaurados(d) {
+  return (Array.isArray(d) ? d : [])
+    .filter((r) => Number.isInteger(r?.id) && typeof r?.clave === 'string' && typeof r?.titulo === 'string' && Number.isInteger(r?.estrellas))
+    .map((r) => ({
+      id: r.id,
+      clave: r.clave,
+      titulo: texto(r.titulo),
+      genero: texto(r.genero, 40),
+      danos: Array.isArray(r.danos) ? r.danos.filter((x) => typeof x === 'string') : [],
+      estrellas: r.estrellas,
+      dia: typeof r.dia === 'string' ? r.dia : null,
+      hecho: typeof r.hecho === 'string' ? r.hecho : null,
+      por: typeof r.por === 'string' ? r.por : null,
+      alias: texto(r.alias, 60) || 'Un amigo',
+      avatar_id: r.avatar_id ?? null,
+      visto: Boolean(r.visto),
+    }));
+}
+/** Tus libros que han vuelto restaurados (del último al primero): qué, quién y cuántas estrellas. null sin la migración. */
+export async function cargarRestaurados() {
+  const sb = await client();
+  const { data, error } = await sb.rpc('cafe_restaurados');
+  if (sinMigracion(error)) return null;
+  fail(error);
+  return normalizarRestaurados(data);
+}
+/**
+ * 1.229: el libro de un amigo que te espera en el banco del taller (`encargoAmigoDe`; null si no hay ninguno o sin la migración).
+ * Solo lee: para el aviso del ordenador y el buzón.
+ */
+export async function cargarPorRestaurar() {
+  const sb = await client();
+  const { data, error } = await sb.rpc('cafe_por_restaurar');
+  if (sinMigracion(error)) return null;
+  fail(error);
+  return encargoAmigoDe(data);
+}
+/** Ya has visto que ha vuelto (su aviso se quita). Devuelve la lista otra vez. */
+export async function restauradoVisto(envio) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('cafe_restaurado_visto', { envio });
+  fail(error);
+  return normalizarRestaurados(data);
 }
 
 // ── Bloque 4b (1.123): el escaparate y lo que se ve desde la calle (`20261213120000_cafe_ampliacion.sql`) ──
@@ -568,6 +664,10 @@ export function errorCafe(e) {
   if (/cafe:tazas/.test(m)) return 'Ya tienes 99 tazas guardadas: sirve unas cuantas y vuelve a por el saco.';
   if (/cafe:servido/.test(m)) return 'A este cliente ya lo has atendido hoy.';
   if (/cafe:influencer/.test(m)) return 'Ese cliente ya se ha ido. Vuelve a entrar en el café.';
+  if (/cafe:envio_amigo/.test(m)) return 'Solo se le puede mandar a un amigo que también tenga el taller.';
+  if (/cafe:envio_libro/.test(m)) return 'Ese libro ya no está en casa. Elige otro de tus leídos.';
+  if (/cafe:envio_mandado/.test(m)) return 'Hoy ya has mandado un libro. Mañana, otro.';
+  if (/cafe:envio_ocupado/.test(m)) return 'Ya tiene un libro esperando en su banco, o hoy ya le llegó uno. Prueba mañana.';
   if (/cafe:taller/.test(m)) return 'El taller se abre en el nivel 3, con la librería.';
   if (/cafe:encargo/.test(m)) return 'Ese encargo ya está terminado. Vuelve a entrar en el taller.';
   if (/cafe:masa/.test(m)) return 'La masa del pan aún está en la bodega: mañana se greña.';

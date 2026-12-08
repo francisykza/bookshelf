@@ -691,7 +691,10 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
       con aviso en su ordenador y su buzón, la ficha «antes / después» y tu nombre, y una franja dorada «restaurado por …» en
       ese lomo de su café; sin texto libre). Cada entrega con su migración (la aplica él), vídeo y capturas a 360 y 390.
       **La 3a, hecha en la 1.228.0** (SPEC §228; migración `20270204120000_cafe_taller_segunda.sql`), **aprobada y publicada** el
-      8-12-2026 («Sí, apruébala»; migración aplicada; evidencias en `qa-report/v1228/`). La 3b, después.
+      8-12-2026 («Sí, apruébala»; migración aplicada; evidencias en `qa-report/v1228/`). **La 3b, hecha en la 1.229.0** (SPEC §229;
+      migración `20270205120000_cafe_taller_amigo.sql`): el libro del amigo va al banco antes que el del cliente (salvo el primero
+      de don Celestino) y no trae hallazgo; la vuelta, con la carta «Ha vuelto un libro» al entrar en tu café, el buzón y el aviso
+      del ordenador.
       **Tras ver la 1.133** (Francisco, 14-11-2026, «me gusta pero…»): **los gestos, más cortos** («algunas acciones tardan
       demasiado, como quitar el polvo»); el taller con **sus propios sonidos** y **su propia música**, como el café; **don
       Celestino, mucho más único** (no una figura de cliente con mandil); y **el menú del taller con más alma** que el del café

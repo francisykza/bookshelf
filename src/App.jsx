@@ -437,6 +437,10 @@ function Sanctuary() {
           }
           here(desde);
           if (destino === 'amigos') openPanel({ type: 'social', tab: 'amigos' });
+          // 1.229: el libro que te han devuelto restaurado, en tu café (allí espera su carta)
+          else if (destino === 'cafe') openPanel({ type: 'edificio', id: 'tienda' });
+          // 1.229: el libro que un amigo te ha mandado: al café y, nada más entrar, a su banco del taller
+          else if (destino === 'taller') openPanel({ type: 'edificio', id: 'tienda', section: 'taller' });
           else openPanel({ type: 'pisoLab', id: panel.id, select: 'tablon:recibidas' });
         };
         return (

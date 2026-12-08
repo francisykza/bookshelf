@@ -1,6 +1,6 @@
 // 1.169 · Los avisos del ordenador, pedidos a lo que ya hay en el servidor (sin migración nueva): tus regalos por abrir
 // (`piso_regalos_por_abrir`, 1.166), lo recibido en tu tablón (`tablon_cargar`) y lo que te ha llegado de tus amigos
-// (`amigos_panel`, 1.153). Las tres a la vez; la que falla o no existe en el servidor se queda fuera y las demás siguen. Se guarda
+// (`amigos_panel`, 1.153), y desde la 1.229 los libros que un amigo te ha devuelto restaurados (`cafe_restaurados`) y el libro de un amigo que te espera en el taller (`cafe_por_restaurar`). Todas a la vez; la que falla o no existe en el servidor se queda fuera y las demás siguen. Se guarda
 // unos segundos para no pedirlo dos veces al ir y volver del ordenador, y se olvida al cambiar de cuenta o al ir a un aviso (allí
 // se abrirá, se leerá o se responderá).
 import { useCallback, useEffect, useState } from 'react';
@@ -17,10 +17,21 @@ export function olvidarAvisos() {
 }
 
 async function pedir(uid) {
-  const [{ regalosPorAbrir }, { loadBoard }, { loadAmigos }] = await Promise.all([import('../../edificio/service'), import('../../tablon/service'), import('../services/amigos')]);
+  const [{ regalosPorAbrir }, { loadBoard }, { loadAmigos }, { cargarRestaurados, cargarPorRestaurar }] = await Promise.all([
+    import('../../edificio/service'),
+    import('../../tablon/service'),
+    import('../services/amigos'),
+    import('../../edificio/cafe/cafeService'),
+  ]);
   const nada = () => null;
-  const [regalos, tablon, amigos] = await Promise.all([regalosPorAbrir().catch(nada), loadBoard(uid).catch(nada), loadAmigos().catch(nada)]);
-  const lista = avisosDe({ regalos, recibidas: tablon && !tablon.local ? tablon.recibidas : null, amigos, ahoraNo: ahoraNo(uid) });
+  const [regalos, tablon, amigos, restaurados, porRestaurar] = await Promise.all([
+    regalosPorAbrir().catch(nada),
+    loadBoard(uid).catch(nada),
+    loadAmigos().catch(nada),
+    cargarRestaurados().catch(nada),
+    cargarPorRestaurar().catch(nada),
+  ]);
+  const lista = avisosDe({ regalos, recibidas: tablon && !tablon.local ? tablon.recibidas : null, amigos, ahoraNo: ahoraNo(uid), restaurados, porRestaurar });
   // Lo recibido en el tablón no trae el retrato de quien lo deja: se piden juntos los que falten (con la caché de perfiles)
   const faltan = [...new Set(lista.filter((a) => a.de && !a.avatar_id).map((a) => a.de))];
   if (!faltan.length) return lista;

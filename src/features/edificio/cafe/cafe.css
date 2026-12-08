@@ -5068,3 +5068,141 @@ button.cf3-retrato--guia:focus-visible {
     transform: none;
   }
 }
+
+/* 1.229 · El encargo de un amigo. «Mandar un libro a…»: dos pasos en el cuaderno del banco (a quién y cuál de tus leídos), cada
+   opción una tarjetita de estraza; la elegida, con el filete dorado. Un amigo que no puede recibir, atenuado y con el porqué */
+.cf3-mandar__paso {
+  margin: 0;
+  color: #f6d88a;
+  font: 400 12px/14px var(--pp-title);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cf3-mandar__lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cf3-mandar__lista--libros {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+.cf3-mandar__opcion {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 10px 9px;
+  border: 0;
+  background: var(--cf3-estraza);
+  box-shadow:
+    inset 0 0 0 2px var(--cf3-ink),
+    inset 0 -3px 0 var(--cf3-estraza-d);
+  color: #2e1e14;
+  font:
+    0.8rem/1.25 'Lora',
+    Georgia,
+    serif;
+  text-align: left;
+  cursor: pointer;
+}
+.cf3-mandar__opcion[aria-pressed='true'] {
+  background: #f6e3b0;
+  box-shadow:
+    inset 0 0 0 2px var(--cf3-ink),
+    inset 0 0 0 4px var(--cf3-oro),
+    inset 0 -5px 0 #d9b86a;
+}
+.cf3-mandar__opcion:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.cf3-mandar__opcion:focus-visible {
+  outline: 2px solid var(--cf3-cream);
+  outline-offset: 2px;
+}
+.cf3-mandar__nombre {
+  font-weight: 600;
+}
+.cf3-mandar__motivo {
+  color: #6b4a32;
+  font-size: 0.72rem;
+  font-style: italic;
+}
+.cf3-mandar__ya {
+  justify-self: start;
+}
+.cf3-mandar__fuera {
+  margin: 0;
+  color: rgb(243 230 200 / 0.8);
+  font:
+    italic 0.74rem/1.3 'Lora',
+    Georgia,
+    serif;
+}
+/* En la ficha del libro de un amigo, a quién vuelve */
+.cf3-vuelve {
+  grid-column: 1 / span 2;
+  margin: 0;
+  color: rgb(243 230 200 / 0.92);
+  font:
+    italic 0.8rem/1.3 'Lora',
+    Georgia,
+    serif;
+  text-align: center;
+}
+.cf3-vuelve b {
+  color: #ffe08a;
+  font-style: normal;
+}
+/* La carta de la vuelta: la ficha «antes / después» en la carta del logro, en su sitio y no colgada de la escena */
+.cf3-vuelta__t {
+  margin: 0;
+  color: #ffe08a;
+  font:
+    italic 600 1.05rem/1.25 'Lora',
+    Georgia,
+    serif;
+}
+.cf3-vuelta__por {
+  margin: 0;
+  font:
+    0.82rem/1.4 'Lora',
+    Georgia,
+    serif;
+}
+.cf3-vuelta__por b {
+  color: #ffe08a;
+}
+.cf3-cartulina--vuelta {
+  position: relative;
+  top: auto;
+  right: auto;
+  width: min(240px, 100%);
+  margin: 4px 0 8px;
+  transform: rotate(-1deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cf3-cartulina--vuelta {
+    animation: cf3-cartulina-vuelta 0.5s steps(5, end) both;
+  }
+}
+@keyframes cf3-cartulina-vuelta {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) rotate(-5deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-1deg);
+  }
+}
+/* 1.229: el sello del libro que te devolvieron restaurado, en oro como la franja de su lomo */
+.cf3-sello-leido--oro {
+  background: #fbefc8;
+  box-shadow: inset 0 0 0 1px #9a6a18;
+  color: #7a5212;
+}

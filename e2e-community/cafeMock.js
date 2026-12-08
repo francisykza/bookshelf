@@ -24,7 +24,7 @@ import {
 } from '../src/features/edificio/cafe/cafeClientes';
 import { estrellasTotal, extraLibro, repartoDelNivel, REPARTO_TUYOS_CADA } from '../src/features/edificio/cafe/cafeLibreria';
 import { CATALOGO_LIBROS } from '../src/features/edificio/cafe/cafeCatalogoLibros';
-import { PRIMER_ENCARGO, TALLER_NIVEL, estrellasTaller, premioTaller } from '../src/features/edificio/cafe/cafeTaller';
+import { PRIMER_ENCARGO, TALLER_NIVEL, estrellasTaller, premioAmigo, premioTaller } from '../src/features/edificio/cafe/cafeTaller';
 import { FAVORITOS, HITOS_OBRADOR, bandejaLibre, BANDEJAS, CABE_VITRINA, CUPO_MOSTRADOR, enVitrina, estrellasBebida, estrellasHornada, HORNABLES, maestriaDe, MEJORAS_OBRADOR, OBRADOR_NIVEL, PIDE_COMIDA_CADA, piezasDe, precioMesa, PRIMERA_HORNADA, recetaObrador, siguienteMejora, TARTAS, tartasEn, TOPE_HORNADAS } from '../src/features/edificio/cafe/cafeObrador';
 
 const json = (route, data, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) });
@@ -293,17 +293,76 @@ export async function simularCafe(page, estado, { piso = () => ({ copias: {}, la
     if (clientes && taller && ['cafe_taller', 'cafe_restaurar'].includes(rpc)) return tallerDelCafe(route, rpc, body);
     // 1.228: el libro del taller (con `taller.segunda`; sin ella, como sin la migración)
     if (taller?.segunda && rpc === 'cafe_libro_taller') return json(route, libroTaller());
+    // 1.229: el encargo de un amigo (con `taller.amigos`; sin él, como sin la migración)
+    if (am && ['cafe_taller_amigos', 'cafe_mandar_libro', 'cafe_restaurar_amigo', 'cafe_restaurados', 'cafe_restaurado_visto', 'cafe_por_restaurar'].includes(rpc)) return amigosDelTaller(route, rpc, body);
     return json(route, { code: 'PGRST202', message: 'no existe' }, 404);
   });
   // ── 1.133: el taller de la trastienda (`20261220120000_cafe_taller.sql`): un encargo al día como mucho, que no caduca ──
   // 1.228 (`20270204120000_cafe_taller_segunda.sql`, con `taller.segunda`): `taller.hallazgos`, lo que trae cada encargo que se
   // termina, en orden (un índice de HALLAZGOS o null)
   const tal = taller ? { encargos: structuredClone(taller.encargos ?? []), siguientes: structuredClone(taller.siguientes ?? []), hallazgos: structuredClone(taller.hallazgos ?? []) } : null;
+  // 1.229 (`20270205120000_cafe_taller_amigo.sql`, con `taller.amigos`): { amigos: [{ user_id, alias, avatar_id, motivo }], libros:
+  // [{ clave, titulo, genero }] (tus leídos), mandado, fuera: [{ id, titulo, alias, dia }], llega: el libro de un amigo en tu banco
+  // ({ id, titulo, genero, danos, de, alias, avatar_id, llega }) o null, restaurados: los tuyos que han vuelto (como `cafe_restaurados`) }
+  const am = taller?.amigos ? structuredClone(taller.amigos) : null;
+  if (am) {
+    am.fuera ??= [];
+    am.restaurados ??= [];
+    am.hechos ??= [];
+    am.mandado ??= false;
+  }
+  if (c && am) c.amigos = am;
+  const amigosJson = () => ({
+    amigos: am.amigos,
+    mandado: am.mandado,
+    libros: am.libros.filter((b) => !am.fuera.some((f) => f.clave === b.clave)),
+    fuera: am.fuera.map(({ id, titulo, alias, dia }) => ({ id, titulo, alias, dia })),
+  });
+  function amigosDelTaller(route, rpc, body) {
+    if (rpc === 'cafe_restaurados') return json(route, am.restaurados);
+    if (rpc === 'cafe_por_restaurar') return json(route, am.llega ? { ...am.llega } : null);
+    if (rpc === 'cafe_restaurado_visto') {
+      const v = am.restaurados.find((x) => x.id === body.envio);
+      if (v) v.visto = true;
+      return json(route, am.restaurados);
+    }
+    if (!c?.inaugurado) return falla(route, 'cafe:cerrado');
+    if (c.nivel < TALLER_NIVEL) return falla(route, 'cafe:taller');
+    if (rpc === 'cafe_taller_amigos') return json(route, amigosJson());
+    if (rpc === 'cafe_mandar_libro') {
+      const a = am.amigos.find((x) => x.user_id === body.para);
+      if (!a) return falla(route, 'cafe:envio_amigo');
+      const b = am.libros.find((x) => x.clave === body.clave);
+      if (!b || am.fuera.some((f) => f.clave === b.clave)) return falla(route, 'cafe:envio_libro');
+      if (am.mandado) return falla(route, 'cafe:envio_mandado');
+      if (a.motivo) return falla(route, 'cafe:envio_ocupado');
+      am.mandado = true;
+      a.motivo = 'espera';
+      am.fuera.push({ id: 500 + am.fuera.length, clave: b.clave, titulo: b.titulo, alias: a.alias, dia: body.dia });
+      return json(route, amigosJson());
+    }
+    // cafe_restaurar_amigo
+    const e = am.llega;
+    if (!e || e.id !== body.envio) return falla(route, 'cafe:encargo');
+    if (!Array.isArray(body.mimo) || body.mimo.length !== e.danos.length || body.mimo.some((m) => m !== 1 && m !== 2)) return falla(route, 'cafe:mimo');
+    const estrellas = estrellasTaller(body.mimo);
+    const p = premioAmigo(estrellas);
+    am.llega = null;
+    am.hechos.unshift({ amigo: true, id: e.id, titulo: e.titulo, alias: e.alias, dia: body.dia, estrellas });
+    const d = (dias[body.dia] ??= { dia: body.dia, clientes: clientesDelNivel(c.nivel, asientosDe(c.plano)), habituales: 0, servidos: {}, carta: cartaDe(c.reputacion), tickets: 0 });
+    c.granos = Math.min(100000, c.granos + p.granos);
+    c.reputacion += p.reputacion;
+    const progreso = { de: c.nivel, a: c.nivel, niveles: [], hitos: [], granos: 0, tickets_dia: 0, tickets: 0 };
+    return json(route, { cafe: vista(), dia: diaJson(d), libros: librosJson(), taller: tallerDe(body.dia), dado: { ...p, estrellas, mimo: body.mimo, amigo: true }, progreso });
+  }
   const libroTaller = () => ({
-    registro: tal.encargos
-      .filter((x) => x.hecho)
-      .sort((a, b) => b.n - a.n)
-      .map((x) => ({ n: x.n, libro: x.libro, quien: x.quien, dia: x.dia_hecho, estrellas: x.estrellas, hallazgo: x.hallazgo ?? null })),
+    registro: [
+      ...(am?.hechos ?? []),
+      ...tal.encargos
+        .filter((x) => x.hecho)
+        .sort((a, b) => b.n - a.n)
+        .map((x) => ({ n: x.n, libro: x.libro, quien: x.quien, dia: x.dia_hecho, estrellas: x.estrellas, hallazgo: x.hallazgo ?? null })),
+    ],
     hallazgos: [...new Set(tal.encargos.filter((x) => Number.isInteger(x.hallazgo)).map((x) => x.hallazgo))].sort((a, b) => a - b),
   });
   if (c && tal) c.taller = tal;
@@ -320,6 +379,7 @@ export async function simularCafe(page, estado, { piso = () => ({ copias: {}, la
       encargo: e ? { n: e.n, libro: e.libro, quien: e.quien, danos: e.danos, llega: e.llega } : null,
       hechos: tal.encargos.filter((x) => x.hecho).length,
       hoy: h ? { n: h.n, libro: h.libro, quien: h.quien, estrellas: h.estrellas, granos: h.granos, reputacion: h.reputacion } : null,
+      ...(am ? { amigo: am.llega ? { ...am.llega } : null } : {}),
     };
   };
   function tallerDelCafe(route, rpc, body) {

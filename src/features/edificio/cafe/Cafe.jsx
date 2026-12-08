@@ -30,10 +30,11 @@ import { anclaVisible } from '../../libo/LiboRincon';
 import { haVisto, liboDe, presentadoAqui } from '../../libo/libo';
 import { fijarVistaPrevia } from '../../../domain/suscripcion';
 import { SITIOS } from './cafeLayout';
-import { bienvenidaLibros, cargarCafe, misTitulos, cargarDia, cargarJornada, cargarObrador, cargarTaller, cobrarMostrador, comprarCafe, empezarInfluencer, entregarInfluencer, errorCafe, guardarCafe, entregarCliente, inaugurarCafe, llegaHabitual, nuevaJornada, ponerEscaparate, recogerHucha, servirComida } from './cafeService';
+import { bienvenidaLibros, cargarCafe, cargarRestaurados, misTitulos, cargarDia, cargarJornada, cargarObrador, cargarTaller, cobrarMostrador, comprarCafe, empezarInfluencer, entregarInfluencer, errorCafe, guardarCafe, entregarCliente, inaugurarCafe, llegaHabitual, nuevaJornada, ponerEscaparate, recogerHucha, restauradoVisto, servirComida } from './cafeService';
 import { enFrase } from './cafeInfluencers';
 import { cartaDe, hayLogro, sacoListo, tuesteAbierto, umbralHito } from './cafeNiveles';
 import { LogroCafe } from './LogroCafe';
+import { VueltaLibro } from './VueltaLibro';
 import { BIENVENIDA, TOPE_CLIENTES, clientesDelDia, clientesDelNivel, enBalda, enCajas, librosDeLaBalda, sesionesDeHoy, titulosDelCafe, titulosDistribuidora } from './cafeClientes';
 import { pedidosLibro } from './cafeLibreria';
 import { usePortadasBalda } from './usePortadasBalda';
@@ -104,7 +105,7 @@ function librosDelCafe(books = []) {
 const PLANO_VACIO = { v: 1, items: [] };
 const nombreDe = (id) => CAFE_MUEBLES.find((m) => m.id === id)?.nombre ?? catalogItem(id)?.nombre ?? id;
 
-export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, onVisitar = null, userId = null }) {
+export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, onVisitar = null, userId = null, abrir = null }) {
   // 1.141: el ranking de los cafés (tu edificio y a quien sigues), en la franja de abajo
   const [panelRanking, setPanelRanking] = useState(false);
   // 1.142: el cuaderno de Pilar (las tareas que se le encargan)
@@ -145,6 +146,10 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
   const [plantaEscena, setPlantaEscena] = useState('calle');
   // Bloque 4a: lo conseguido en el último servicio (subida, hitos, tickets del día), que se enseña al acabar con el cliente
   const [logro, setLogro] = useState(null);
+  // 1.229: tus libros que han vuelto restaurados del taller de un amigo (null sin la migración); el primero sin ver, su carta
+  const [restaurados, setRestaurados] = useState(null);
+  const vuelto = restaurados?.find((r) => !r.visto) ?? null;
+  const clavesRestauradas = useMemo(() => (restaurados ?? []).map((r) => r.clave), [restaurados]);
   // Lo que ve la escena: el nivel de antes mientras quede por enseñar el cartel de la subida (al cerrarlo, se abre lo nuevo
   // con un recorrido de cámara)
   const nivelEscena = logro && logro.a > logro.de ? logro.de : (local?.nivel ?? 1);
@@ -195,6 +200,11 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
   // Las estanterías enseñan lo que hay en la balda, un lomo por ejemplar (sin la migración de los libros, tus leídos, como en la 1.120)
   const titulos = useMemo(() => (librosCafe === null ? libros.map((b) => b.title) : (librosCafe?.libros ?? []).flatMap((b) => Array(b.balda).fill(b.titulo))), [librosCafe, libros]);
   const deLaBalda = useMemo(() => librosDeLaBalda(librosCafe, libros), [librosCafe, libros]);
+  // 1.229: al sacar de la balda un libro que te devolvieron restaurado, su ficha dice quién lo restauró
+  const baldaAtender = useMemo(() => {
+    const por = new Map((restaurados ?? []).map((r) => [r.clave, r.alias]));
+    return por.size ? deLaBalda.map((b) => (por.has(b.clave) ? { ...b, restauradoPor: por.get(b.clave) } : b)) : deLaBalda;
+  }, [deLaBalda, restaurados]);
   const porColocar = enCajas(librosCafe);
   const sesiones = sesionesDeHoy(state?.progress, hoy);
   // 1.130: cada cliente pide de lo que hay en la balda ahora (con la balda vacía, solo el café)
@@ -276,6 +286,10 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
     cargarCafe().then(
       (c) => alive && setLocal(c),
       () => alive && setLocal(null),
+    );
+    cargarRestaurados().then(
+      (r) => alive && setRestaurados(r),
+      () => {},
     );
     return () => {
       alive = false;
@@ -409,7 +423,7 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
   }, [hayObrador, jornada, diaJuego, nClientes, nHabituales, obradorAbierto]);
   // El letrero del taller aparece (o cambia de texto) cuando llega el encargo: un fotograma para colocarlo, porque con la
   // escena quieta (movimiento reducido) no se vuelve a dibujar sola y se quedaría escondido
-  const letreroTaller = taller ? (taller.encargo ? 'encargo' : 'taller') : null;
+  const letreroTaller = taller ? (taller.encargo && taller.amigo ? 'dos' : taller.encargo || taller.amigo ? 'encargo' : 'taller') : null;
   useEffect(() => {
     if (letreroTaller) api.current?.invalidate?.();
   }, [letreroTaller]);
@@ -567,6 +581,18 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
   // Atrás del móvil hace lo mismo que su botón de volver; a mitad de una taza, sin botón de volver, no hace nada. En Decorar con
   // cambios sin guardar tampoco, para no perderlos
   const raizCafe = useRef(null);
+  // 1.229: desde el aviso del ordenador («Restaurarlo en tu taller»), nada más entrar se va al taller, una vez
+  const abrirTaller = useRef(abrir === 'taller');
+  useEffect(() => {
+    if (!abrirTaller.current || !ready || !abierto || !taller) return;
+    abrirTaller.current = false;
+    // Como al tocar su letrero: la escena anda hasta la puerta y entra
+    setHablando(null);
+    setAviso('');
+    setError('');
+    setPanelLibros(null);
+    setEnTaller(true);
+  }, [ready, abierto, taller]);
   const capaAbierta = Boolean(
     (panelLibros && librosCafe) ||
       (panelRanking && onVisitar && !enTaller) ||
@@ -713,13 +739,14 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
       balda: librosCafe != null ? deLaBalda : null,
       decor: decorLeidos,
       portadasBalda,
+      restaurados: clavesRestauradas,
     });
     api.current?.decorar(decorando, { sel, mal: false, planta: plantaDecor });
     if (mirarCaja.current && porColocar > 0 && !decorando) {
       mirarCaja.current = false;
       api.current?.go('libros');
     }
-  }, [ready, abierto, local?.nombre, plano, titulos, porColocar, librosCafe, decorando, sel, nivelEscena, escaparateTitulos, portadasEsc, plantaDecor, deLaBalda, decorLeidos, portadasBalda]);
+  }, [ready, abierto, local?.nombre, plano, titulos, porColocar, librosCafe, decorando, sel, nivelEscena, escaparateTitulos, portadasEsc, plantaDecor, deLaBalda, decorLeidos, portadasBalda, clavesRestauradas]);
   // Los clientes, sentados: los atendidos, con el libro que les diste (o uno de tu estantería si fue en otra visita)
   useEffect(() => {
     if (!ready) return;
@@ -1257,8 +1284,8 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
                 ? `${s.nombre} · ${porColocar}`
                 : id === 'tostador' && saco
                   ? `${s.nombre} · saco listo`
-                  : id === 'taller' && taller?.encargo
-                    ? `${s.nombre} · un encargo`
+                  : id === 'taller' && (taller?.encargo || taller?.amigo)
+                    ? `${s.nombre} · ${taller.encargo && taller.amigo ? 'dos encargos' : 'un encargo'}`
                     : id === 'obrador' && !obradorHoy
                       ? '¿Y esta pared?'
                       : id === 'obrador' && hornadaLista
@@ -1437,6 +1464,17 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
       )}
       {guia && <GuiaCafe key={`${guia.capitulo}-${guia.repaso}`} raiz={raizCafe} pasos={guia.pasos} quien={quien} repaso={guia.repaso} onFin={() => setGuia(null)} />}
       {logro && !clienteAtendido && !enObrador && !enCaja && !decorando && !enTaller && <LogroCafe logro={logro} soundOn={soundOn} onCerrar={cerrarLogro} />}
+      {vuelto && abierto && !logro && !clienteAtendido && !enObrador && !enCaja && !decorando && !enTaller && (
+        <VueltaLibro
+          key={vuelto.id}
+          vuelto={vuelto}
+          soundOn={soundOn}
+          onCerrar={() => {
+            setRestaurados((l) => l.map((r) => (r.id === vuelto.id ? { ...r, visto: true } : r)));
+            restauradoVisto(vuelto.id).then(setRestaurados, () => {});
+          }}
+        />
+      )}
       {decorando && (local?.nivel ?? 1) >= BODEGA_NIVEL && (
         <div className="cf3-plantas" role="group" aria-label="Qué planta decoras">
           {[
@@ -1692,7 +1730,7 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
         <Atender
           key={clienteAtendido.n}
           cliente={clienteAtendido}
-          balda={deLaBalda}
+          balda={baldaAtender}
           dominio={local?.dominio}
           obrador={obradorHoy}
           especialidad={especialidad}

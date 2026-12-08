@@ -14,6 +14,18 @@ export function lineasCorreo(social) {
   ];
 }
 
+/** 1.229: los libros que un amigo te ha devuelto restaurados de su taller (de `cargarRestaurados`), los cinco últimos. */
+export function lineasRestaurados(restaurados) {
+  return (restaurados ?? [])
+    .slice(0, 5)
+    .map((r) => `${r.alias ?? 'Un amigo'} te ha devuelto «${r.titulo}» restaurado en su taller (${'★'.repeat(r.estrellas ?? 1)}). Lleva su franja dorada en el lomo.`);
+}
+
+/** 1.229: el libro que un amigo te ha mandado para que se lo restaures (de `cargarPorRestaurar`), mientras espera en tu banco. */
+export function lineaPorRestaurar(e) {
+  return e ? [`${e.amigo?.alias ?? 'Un amigo'} te ha mandado «${e.titulo}» para que se lo restaures. Te espera en el banco de tu taller.`] : [];
+}
+
 // Lo del buzón que ya has leído (1.78): la carta y su número solo cuentan lo nuevo; se guarda por usuario en este aparato
 const clave = (uid) => `bookshelf:edificio:correo-leido:${uid}`;
 

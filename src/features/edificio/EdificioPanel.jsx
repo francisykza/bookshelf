@@ -8,7 +8,7 @@ import { ReaderAvatar } from '../../components/avatars/ReaderAvatar';
 import { PanelShell } from '../../components/panels/PanelShell';
 import { dayKey } from '../../domain/dates';
 import { useCommunity } from '../social/hooks/useCommunity';
-import { correoLeido, lineasCorreo, marcarCorreo } from './correo';
+import { correoLeido, lineaPorRestaurar, lineasCorreo, lineasRestaurados, marcarCorreo } from './correo';
 import { adoptMyPiso, rememberMyPiso, saveMyPiso } from './myPiso';
 import './edificio.css';
 import { mountCalleView } from './calleView';
@@ -25,7 +25,7 @@ import { GranHotel } from './hotel/GranHotel';
 import { mesasQueEsperan } from './hotel/veintiuna';
 import { StarterPicker } from './StarterPicker';
 import { Cafe } from './cafe/Cafe';
-import { cargarFachada } from './cafe/cafeService';
+import { cargarFachada, cargarPorRestaurar, cargarRestaurados } from './cafe/cafeService';
 import { PantallaCarga } from '../../ui/PantallaCarga';
 import { SinTresD } from './SinTresD';
 import { mensajeLlegada } from './llegada';
@@ -299,6 +299,8 @@ export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde
   // 1.123 (bloque 4b): tu café visto desde la calle; se vuelve a pedir al salir del café (puede haber subido de nivel o
   // cambiado el escaparate). Sin la migración o sin café, null: la fachada de siempre
   const [fachadaCafe, setFachadaCafe] = useState(null);
+  const [restaurados, setRestaurados] = useState([]);
+  const [porRestaurar, setPorRestaurar] = useState(null);
   useEffect(() => {
     if (inShop) return undefined;
     let vivo = true;
@@ -307,6 +309,15 @@ export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde
       // Solo cambia la calle si cambia lo que se ve
       setFachadaCafe((antes) => (JSON.stringify(antes) === JSON.stringify(c) ? antes : c));
     });
+    // 1.229: tus libros que un amigo te ha devuelto restaurados, también al buzón (sin la migración, nada)
+    cargarRestaurados().then(
+      (r) => vivo && setRestaurados(r ?? []),
+      () => {},
+    );
+    cargarPorRestaurar().then(
+      (e) => vivo && setPorRestaurar(e),
+      () => {},
+    );
     return () => {
       vivo = false;
     };
@@ -588,7 +599,7 @@ export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde
         <VisitaCafe key={cafeVisita.userId} visita={cafeVisita} soundOn={soundOn} />
       </Suspense>
     ) : (
-      <Cafe inventario={inventory} layoutPiso={me?.room ?? null} soundOn={soundOn} onVisitar={setCafeVisita} userId={community.userId} />
+      <Cafe inventario={inventory} layoutPiso={me?.room ?? null} soundOn={soundOn} onVisitar={setCafeVisita} userId={community.userId} abrir={sala === 'taller' ? 'taller' : null} />
     );
   } else if (pisoId && !open) {
     body = <p className="ed-note">Este piso ya no está en tu edificio.</p>;
@@ -646,6 +657,8 @@ export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde
     // El correo del buzón dibujado en la fachada (1.73: sin la tarjeta «Tu buzón» ni el título, a petición de Francisco)
     const mail = [
       ...lineasCorreo(social),
+      ...lineaPorRestaurar(porRestaurar),
+      ...lineasRestaurados(restaurados),
       // Con su fecha: el buzón recuerda lo leído por su texto, y mañana puede ser otra mesa con la misma persona
       ...mesasQueEsperan(mesas).map((m) => `${avisoMesa(m)} (${fechaCorta(m.dia)})`),
       ...mesas.filter((m) => m.estado === 'cerrada').map((m) => `Ha terminado la mesa para dos con ${nombreMesa(m)}: mira el resultado en el casino. (${fechaCorta(m.dia)})`),

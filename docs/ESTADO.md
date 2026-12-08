@@ -6,6 +6,14 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **Aprobada (8-12-2026, «Sí, la 3b» y «Sí, apruébala»), a falta de la migración y de publicar: 1.229.0, el taller de la trastienda, el encargo de un amigo
+  (entrega 3b)** (SPEC §229): «Mandar un libro a…» desde el banco (amigos con el taller, uno de tus leídos, uno al día enviado y uno
+  recibido); el libro del amigo llega a su banco antes que el del cliente, se restaura igual y paga la mitad (quien lo manda, nada);
+  la vuelta, con la carta «Ha vuelto un libro» en tu café (antes / después, estrellas y quién), el buzón, el aviso del ordenador y la
+  franja dorada en su lomo. Tras ver las evidencias pidió que el libro que te mandan avise también en tu ordenador y lleve directo a
+  restaurarlo: hecho («Restaurarlo en tu taller», con `cafe_por_restaurar` en la misma migración). Migración
+  `20270205120000_cafe_taller_amigo.sql` **SIN APLICAR** (la aplica él, por el SQL Editor, antes
+  de publicar). Evidencias en `qa-report/v1229/`. Sin verificar en móviles reales.
 - **Publicada en producción (8-12-2026, «Sí, apruébala»; main avanzó de `1ef73c3` a `215d35d`, `libotown.es/sw.js` sirve la 1.228.0):
   1.228.0, el taller de la trastienda, segunda tanda (entrega 3a)** (SPEC §228):
   la página rasgada, el cuadernillo suelto y las esquinas rotas con su gesto, herramienta y sonido; hasta 6 daños desde el nivel 7;
@@ -1190,6 +1198,33 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 8-12-2026 · 1.229.0, el taller de la trastienda, el encargo de un amigo: entrega 3b (Claude; aprobada)
+
+- Francisco: «Sí, la 3b» (lo aprobado en `docs/qa/cafe-libreria.md` §16.4 y §16.8).
+- Hecho (SPEC §229): la migración `20270205120000_cafe_taller_amigo.sql` (tabla `cafe_envios` y nueve funciones; `cafe_taller_de` y
+  `cafe_libro_taller` redefinidas); en `cafeTaller.js`, `premioAmigo`, `tapaDe` y `encargoAmigoDe`; en `cafeService.js`,
+  `cargarAmigosTaller`, `mandarLibro`, `restaurarAmigo`, `cargarRestaurados` y `restauradoVisto`; en `Taller.jsx`, «Mandar un libro
+  a…» y el libro del amigo en el banco; la carta `VueltaLibro.jsx` en `Cafe.jsx`; la franja dorada en `cafe3d.js`; el sello
+  «Restaurado por …» en la ficha del libro (`Libreria.jsx`); el buzón (`correo.js`, `EdificioPanel.jsx`) y el aviso del ordenador
+  (`avisos.js`, `useAvisos.js`, destino `cafe` en `App.jsx`); el simulador (`cafeMock.js`, con `taller.amigos`).
+- Interpretaciones que contarle: el libro del amigo va al banco antes que el del cliente (salvo el primer encargo, el de don
+  Celestino); sus daños los sortea el servidor al mandarlo, según el nivel de quien lo recibe; no trae hallazgo; la franja dorada se
+  queda en ese lomo para siempre (aunque se mande otra vez).
+- Pruebas: `cafeTallerAmigo.test.js`, `avisos-restaurado.test.js`, `cafeTaller.test.js` y `avisos.test.js` (39, en verde);
+  `cafe-taller-amigo.rls.test.js` con `cafe-taller.rls.test.js` y `cafe-taller-segunda.rls.test.js` (20, en verde); e2e
+  `v1229-cafe-taller-amigo.spec.js` a 360 y 390 (7, en verde); repetidas en verde a 390 `v1228`, `v1133`, `v1169-avisos` y
+  `libo-avisos`; oxlint y build.
+- Al ver las evidencias: «la notificación de que te han enviado el libro para restaurar, me gustaría que la notificación salga
+  también en tu pc y puedas ir directamente a restaurarla»: hecho (aviso «… te ha mandado «…» para que se lo restaures.» con
+  «Restaurarlo en tu taller», que entra directo al banco; también en el buzón). Se añadió `cafe_por_restaurar` a la migración, que
+  aún no estaba aplicada. E2e v1229 con 5 pruebas a 390 y 4 a 360, en verde.
+- Francisco la aprobó: «Sí, apruébala». Queda la migración por el SQL Editor (él pulsa Run) y publicar.
+- **Encargos nuevos, en cola tras la 1.229** (Francisco, 8-12-2026): 1) que las notificaciones digan **la hora** a la que llegaron;
+  2) en el tablón, **poder borrar las notificaciones** que ya no quieras ver; 3) **quitar «Volver al sillón»**; 4) al pulsar los
+  **atajos a sitios de tu casa, el personaje va demasiado lento**. Y después, **el bloque de pago** («El siguiente bloque con el que
+  me gustaría que nos pusiéramos es el de pago»): proponérselo antes (choca con «los Libocoins solo se ganan leyendo» y «las Plumas
+  nunca se compran»; ver `docs/qa/pase-socio.md` y la suscripción con `esSuscriptor()`).
 
 ### 8-12-2026 · 1.228.0, el taller de la trastienda, segunda tanda: entrega 3a (Claude; aprobada y publicada)
 

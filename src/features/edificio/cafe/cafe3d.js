@@ -146,6 +146,9 @@ const VELVET = [124, 36, 50];
 const BRASS = [214, 170, 92];
 // 1.139: la cinta de «Leído por ti» en los lomos de tus leídos (la misma que en la balda del cuadro de libros)
 const CINTA_LEIDO = [150, 40, 54];
+// 1.229: la franja dorada de «restaurado por…» en el lomo de tus libros que un amigo te ha devuelto restaurados (sus claves)
+const ORO_RESTAURADO = [236, 192, 86];
+let RESTAURADOS = new Set();
 const GREEN = [76, 110, 80];
 const CARTON = [184, 142, 92];
 const CARTON_D = [164, 122, 80];
@@ -2112,6 +2115,8 @@ function caraKit(s, F, l, z, { sale = 0, foco = false } = {}) {
   pushBox(s, [F - 0.097 + a, y0 + 0.08, zz + 0.22, F - 0.096 + a, y1 - 0.08, zz + 0.235], claro);
   // 1.139: los tuyos, con la cinta de «Leído por ti» colgando por delante
   if (!String(l.clave ?? '').startsWith('cat:')) pushBox(s, [F - 0.093 + a, y1 - 0.05, zz, F - 0.088 + a, y1 - 0.034, zz + 0.12], CINTA_LEIDO);
+  // 1.229: restaurado por un amigo, con su franja dorada al pie de la tapa
+  if (RESTAURADOS.has(l.clave)) pushBox(s, [F - 0.097 + a, y0 + 0.004, zz + 0.05, F - 0.093 + a, y1 - 0.004, zz + 0.075], ORO_RESTAURADO, { glow: true });
   // El que asoma, con un filo de luz en la cabeza (lo que tocas)
   if (foco && sale < 0.05) pushBox(s, [F - 0.15, y0 + 0.004, zz + 0.38, F - 0.1, y1 - 0.004, zz + 0.386], [255, 214, 150], { glow: true });
   return { clave: l.clave, x: F - 0.094 + a, y: yc, z: zz + 0.2, ancho: y1 - y0 - 0.02, alto: 0.34 };
@@ -2142,6 +2147,8 @@ function lomosLibreria(s, tramos, dx = 0, { sin = null, portadas = [] } = {}) {
         const yc = (l.y0 + l.y1) / 2;
         pushBox(s, [dx + fondo - 0.04, yc - 0.008, z + l.alto - 0.085, dx + fondo - 0.032, yc + 0.008, z + l.alto + 0.012], CINTA_LEIDO);
       }
+      // 1.229: restaurado por un amigo, con su franja dorada al pie del lomo
+      if (RESTAURADOS.has(l.clave)) pushBox(s, [dx + fondo - 0.04, l.y0 + 0.003, z + 0.035, dx + fondo - 0.034, l.y1 - 0.003, z + 0.062], ORO_RESTAURADO, { glow: true });
     }
   }
   return placas;
@@ -6144,6 +6151,8 @@ export function mountCafe(container, { onPick = () => {}, onFrame = () => {}, on
             const ym = (l.y0 + l.y1) / 2;
             pushBox(s, [F - 0.04, ym - 0.008, z + l.alto - 0.085, F - 0.032, ym + 0.008, z + l.alto + 0.012], CINTA_LEIDO, o);
           }
+          // 1.229: y la franja dorada de restaurado, que también sale con él
+          if (RESTAURADOS.has(l.clave)) pushBox(s, [F - 0.04, l.y0 + 0.003, z + 0.035, F - 0.034, l.y1 - 0.003, z + 0.062], ORO_RESTAURADO, { ...o, glow: true });
           // El que asoma, con un filo de luz en la cabeza (lo que tocas)
           if (foco && sale < 0.05) pushBox(s, [F - 0.06, l.y0 + 0.004, z + l.alto, F - 0.035, l.y1 - 0.004, z + l.alto + 0.006], [255, 214, 150], { glow: true, xf: o.xf });
         }
@@ -7143,6 +7152,8 @@ export function mountCafe(container, { onPick = () => {}, onFrame = () => {}, on
     },
     /** Bloque 6a: en qué planta estás ('calle' o 'bodega'). */
     planta: () => planta,
+    /** 1.229: las claves de los lomos con la franja dorada (para las pruebas) */
+    restaurados: () => [...RESTAURADOS],
     /** ¿Se está cambiando de planta? (para las pruebas) */
     cambiando: () => Boolean(cambiando),
     /** Ponerse en un sitio de golpe (para las pruebas y las capturas). */
@@ -7186,7 +7197,9 @@ export function mountCafe(container, { onPick = () => {}, onFrame = () => {}, on
     },
     invalidate,
     /** El estado del local: si está inaugurado, su nombre, el plano y tus libros (títulos) para las estanterías. */
-    setLocal({ inaugurado = false, nombre = null, plano = { v: 1, items: [] }, libros = [], cajas = 0, vacias = false, nivel = 1, escaparate = [], portadas = [], balda = null, decor = [], portadasBalda = {} } = {}) {
+    setLocal({ inaugurado = false, nombre = null, plano = { v: 1, items: [] }, libros = [], cajas = 0, vacias = false, nivel = 1, escaparate = [], portadas = [], balda = null, decor = [], portadasBalda = {}, restaurados = [] } = {}) {
+      // 1.229: las claves de tus libros que han vuelto restaurados (la franja dorada de su lomo)
+      RESTAURADOS = new Set(restaurados);
       const nombreAntes = estado.nombre;
       const abre = inaugurado && !estado.inaugurado;
       const cambiaAbierto = inaugurado !== estado.inaugurado;

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.228.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.229.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11667,3 +11667,43 @@ Francisco, 8-12-2026, «Sí, así» a la segunda tanda del taller en dos entrega
   encargo, uno de cada tres sin repetir en rondas de 12 y los permisos); e2e `v1228-cafe-taller-segunda.spec.js` a 360 y 390 (los
   tres gestos a mano con sus sonidos, la ficha con el hallazgo, la caja y el libro; seis daños con movimiento reducido, que caben;
   y sin la migración).
+
+## 229. El taller de la trastienda, el encargo de un amigo (1.229.0)
+
+Francisco, 8-12-2026, «Sí, así» a la segunda tanda del taller en dos entregas (`docs/qa/cafe-libreria.md` §16.4 y §16.8). Esta es
+la **3b**, después de la 3a (§228).
+
+- **«Mandar un libro a…»**, desde el banco del taller (una pestaña más, junto a «Hallazgos» y «Libro del taller»): primero a quién
+  (tus amigos, es decir, os seguís los dos, que también tienen el taller) y después cuál de tus leídos; «Mandar «…» a …». Un amigo
+  que ya tiene uno esperando en su banco («Ya tiene uno en su banco») o que hoy ya recibió uno («Hoy ya le llegó uno») sale atenuado.
+  **Uno al día enviado y uno recibido** por persona; nadie te manda otro mientras haya uno esperando en tu banco; no caduca. Debajo,
+  «Fuera de casa» con los tuyos que están en el banco de un amigo. Sin texto libre.
+- **El aviso de que te han mandado uno** (Francisco, al ver las evidencias: «me gustaría que la notificación salga también en tu pc
+  y puedas ir directamente a restaurarla»): en los avisos de tu ordenador, «… te ha mandado «…» para que se lo restaures.», delante
+  de los demás, y su botón «Restaurarlo en tu taller» abre el café y entra directo al banco del taller (`abrir="taller"` en `Cafe.jsx`;
+  el destino `taller` en `App.jsx`). También en tu buzón («Te espera en el banco de tu taller.»), mientras espera.
+- **El libro de un amigo en tu banco**: llega como un paquete («Ha llegado un paquete de …») y va antes que el del cliente (salvo el
+  primero de todos, el que enseña don Celestino); el letrero del taller dice «dos encargos». Sus daños, según tu nivel (como los del
+  cliente; el servidor los sortea al mandarlo). Su tapa lleva la primera palabra de su título (`tapaDe`), la tela del color de su lomo
+  en el café de tu amigo (`colorDe`) y el adorno de su género (`ADORNO_GENERO`). Se restaura con los mismos gestos; **paga la mitad**
+  (3 / 5 / 6 granos y 8 / 11 / 15 de reputación) y **quien lo manda no gana nada**. No trae hallazgo. En la ficha: «Vuelve a la balda
+  de …, con tu nombre en el lomo.», y entra en tu libro del taller («de …»).
+- **La vuelta**: al entrar en tu café, la carta «Ha vuelto un libro» (`VueltaLibro.jsx`): la ficha «antes / después» (las dos tapas,
+  pintadas como en el taller), sus estrellas, «Restaurado por **…** en su taller» y «Ponerlo en la balda», que la da por vista. En tu
+  estantería, **ese lomo lleva una franja dorada** (y la tapa, si está de cara), y al sacarlo para un cliente su ficha dice
+  «Restaurado por …». También llega **a tu buzón** del portal («… te ha devuelto «…» restaurado en su taller (★★★)…») y **a los avisos
+  de tu ordenador** («te ha devuelto «…» restaurado en su taller.», con «Verlo en tu café»), hasta que la ves.
+- **El servidor** (`20270205120000_cafe_taller_amigo.sql`, re-ejecutable, no borra nada): la tabla `cafe_envios` (con RLS y sin
+  permisos directos; índices únicos para uno enviado y uno recibido al día, y uno esperando por banco), `cafe_premio_amigo`,
+  `cafe_con_taller` y `cafe_amigo_de` (sin permisos para nadie); `cafe_taller_de` y `cafe_libro_taller` redefinidas (el libro del
+  amigo en el banco; sus restauraciones en el libro del taller); y para `authenticated`, `cafe_taller_amigos`, `cafe_mandar_libro`
+  (errores `cafe:envio_amigo`, `cafe:envio_libro`, `cafe:envio_mandado` y `cafe:envio_ocupado`), `cafe_restaurar_amigo`,
+  `cafe_restaurados`, `cafe_restaurado_visto` y `cafe_por_restaurar` (solo lee: el libro que te espera, para el aviso). Sin la migración, la app sigue como antes: ni «Mandar un libro a…», ni libro de
+  amigo, ni carta, ni franja.
+- **Pruebas**: `cafeTallerAmigo.test.js` (la mitad del premio, la tapa, el encargo del amigo y la carta del buzón),
+  `avisos-restaurado.test.js` (el aviso del ordenador), `cafe-taller-amigo.rls.test.js` (pglite: solo amigos con taller y tus
+  leídos, uno al día, ocupado, la mitad para quien restaura y nada para quien manda, la vuelta y el visto, el libro del taller y los
+  permisos); `cafe-taller.rls.test.js` y `cafe-taller-segunda.rls.test.js` siguen pasando con las funciones redefinidas. E2e
+  `v1229-cafe-taller-amigo.spec.js` a 360 y 390 (mandar uno y restaurar el de Bea a mano, con su vídeo con sonido; la carta, el buzón
+  y la franja dorada; el aviso del ordenador que lleva al taller; con movimiento reducido; y sin la migración, a 390).
+

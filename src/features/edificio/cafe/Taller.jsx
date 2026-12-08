@@ -9,6 +9,9 @@
 // 1.228 (Francisco, 8-12-2026, «Sí, así»; §16.8): tres daños más (la página rasgada, el cuadernillo suelto y las esquinas
 // rotas), el hallazgo que a veces aparece entre las páginas (en la ficha) y, desde el banco, la caja de los hallazgos y el
 // libro del taller.
+// 1.229 (entrega 3b, §16.4): el libro de un amigo. Si hay uno esperando, va al banco antes que el del cliente (salvo el primer
+// encargo de todos, el que enseña don Celestino); se restaura igual, paga la mitad y vuelve a su dueño. Y desde el banco,
+// «Mandar un libro a…»: uno de tus leídos al banco de un amigo que también tenga el taller.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CELESTINO_FIN, CELESTINO_PRIMERA, CELESTINO_SIN, CLIENTES_TALLER, DANO, DANOS, EXLIBRIS, HALLAZGOS, LIBROS_TALLER, estrellasTaller, hallazgoDe } from './cafeTaller';
 import {
@@ -28,7 +31,7 @@ import {
 import { pintarFicha, vistasDe } from './cafeTallerPintura';
 import { AYUDA_PARADO_MS, ladoNota, verAyuda } from './cafeGestos';
 import { crearSfxBarra } from './cafeSfx';
-import { cargarLibroTaller, errorCafe, restaurarEncargo } from './cafeService';
+import { cargarAmigosTaller, cargarLibroTaller, errorCafe, mandarLibro, restaurarAmigo, restaurarEncargo } from './cafeService';
 import { iconoHallazgo } from './cafeHallazgosArte';
 import { DON_CELESTINO } from './cafeIconos';
 import { PixelArt } from './PixelArt';
@@ -223,13 +226,14 @@ function Cuaderno({ que, datos }) {
       {registro.length ? (
         <ol className="cf3-libro-taller" aria-label="El libro del taller">
           {registro.map((r) => {
-            const h = hallazgoDe(r.hallazgo);
+            const h = r.amigo ? null : hallazgoDe(r.hallazgo);
             return (
-              <li key={r.n}>
+              <li key={r.amigo ? `a${r.id}` : r.n} data-amigo={r.amigo ? 'true' : undefined}>
                 <span className="cf3-libro-taller__fecha">{fechaCorta(r.dia)}</span>
                 <span className="cf3-libro-taller__que">
-                  <cite>{LIBROS_TALLER[r.libro]?.titulo}</cite>
-                  <span className="cf3-libro-taller__de"> · {deQuien(CLIENTES_TALLER[r.quien]?.quien)}</span>
+                  <cite>{r.amigo ? r.titulo : LIBROS_TALLER[r.libro]?.titulo}</cite>
+                  {/* 1.229: los de tus amigos, con su nombre tal cual */}
+                  <span className="cf3-libro-taller__de"> · {r.amigo ? `de ${r.alias}` : deQuien(CLIENTES_TALLER[r.quien]?.quien)}</span>
                 </span>
                 <Estrellas n={r.estrellas} />
                 {h && (
@@ -244,6 +248,77 @@ function Cuaderno({ que, datos }) {
       ) : (
         <p className="cf3-cuaderno__vacio">Aún no hay ningún libro apuntado.</p>
       )}
+    </div>
+  );
+}
+
+/** 1.229: tus libros que están en el banco de algún amigo. */
+function Fuera({ fuera }) {
+  if (!fuera?.length) return null;
+  return <p className="cf3-mandar__fuera">Fuera de casa: {fuera.map((f) => `«${f.titulo}», en el banco de ${f.alias}`).join('; ')}.</p>;
+}
+
+/**
+ * 1.229: «Mandar un libro a…». Primero el amigo (los que tienen el taller; los que ya tienen uno esperando o hoy ya recibieron
+ * uno, sin poder elegirlos), luego uno de tus leídos y el botón de mandarlo. Uno al día. `datos`, de `cargarAmigosTaller`.
+ */
+function Mandar({ datos, enviando, onMandar }) {
+  const [para, setPara] = useState(null);
+  const [clave, setClave] = useState(null);
+  if (datos === undefined) return <p className="cf3-cuaderno__vacio">Abriendo…</p>;
+  if (datos.mandado)
+    return (
+      <div className="cf3-cuaderno" data-cuaderno="mandar">
+        <p className="cf3-cuaderno__vacio">Hoy ya has mandado un libro. Mañana podrás mandar otro.</p>
+        <Fuera fuera={datos.fuera} />
+      </div>
+    );
+  if (!datos.amigos.length)
+    return (
+      <div className="cf3-cuaderno" data-cuaderno="mandar">
+        <p className="cf3-cuaderno__vacio">Aún no tienes amigos con el taller. Cuando un amigo llegue a la Librería (el nivel 3), podrás mandarle uno de tus leídos.</p>
+        <Fuera fuera={datos.fuera} />
+      </div>
+    );
+  const amigo = datos.amigos.find((a) => a.user_id === para && !a.motivo) ?? null;
+  const libro = amigo ? (datos.libros.find((b) => b.clave === clave) ?? null) : null;
+  return (
+    <div className="cf3-cuaderno" data-cuaderno="mandar">
+      <p className="cf3-mandar__paso">¿A quién?</p>
+      <ul className="cf3-mandar__lista" aria-label="Tus amigos con el taller">
+        {datos.amigos.map((a) => (
+          <li key={a.user_id}>
+            <button type="button" className="cf3-mandar__opcion" aria-pressed={para === a.user_id} disabled={Boolean(a.motivo)} onClick={() => setPara(a.user_id)}>
+              <span className="cf3-mandar__nombre">{a.alias}</span>
+              {a.motivo && <span className="cf3-mandar__motivo">{a.motivo === 'espera' ? 'Ya tiene uno en su banco' : 'Hoy ya le llegó uno'}</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {amigo && (
+        <>
+          <p className="cf3-mandar__paso">¿Cuál de tus leídos?</p>
+          {datos.libros.length ? (
+            <ul className="cf3-mandar__lista cf3-mandar__lista--libros" aria-label="Tus leídos">
+              {datos.libros.map((b) => (
+                <li key={b.clave}>
+                  <button type="button" className="cf3-mandar__opcion" aria-pressed={clave === b.clave} onClick={() => setClave(b.clave)}>
+                    <cite>{b.titulo}</cite>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="cf3-cuaderno__vacio">Aún no tienes leídos en tu café. Cuando termines un libro, podrás mandarlo.</p>
+          )}
+        </>
+      )}
+      {amigo && libro && (
+        <button type="button" className="cf3-btn cf3-btn--verde cf3-mandar__ya" disabled={enviando} onClick={() => onMandar(amigo.user_id, libro.clave)}>
+          Mandar «{libro.titulo}» a {amigo.alias}
+        </button>
+      )}
+      <Fuera fuera={datos.fuera} />
     </div>
   );
 }
@@ -283,9 +358,10 @@ function Estrellas({ n }) {
  * en el ex libris).
  */
 export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ayudas = 'auto', nivel = 3, onHecho, onCerrar }) {
-  // El encargo de cuando entraste (al terminarlo, el servidor ya no lo tiene pendiente, pero la ficha sigue siendo suya)
-  const [encargo] = useState(() => estado?.encargo ?? null);
-  const [primera] = useState(() => Boolean(estado?.encargo?.primero && !estado?.hechos));
+  // El encargo de cuando entraste (al terminarlo, el servidor ya no lo tiene pendiente, pero la ficha sigue siendo suya). 1.229:
+  // si un amigo te ha mandado un libro, va antes que el del cliente, salvo el primero de todos (el que enseña don Celestino)
+  const [encargo] = useState(() => (estado?.encargo?.primero ? estado.encargo : (estado?.amigo ?? estado?.encargo ?? null)));
+  const [primera] = useState(() => Boolean(encargo?.primero && !estado?.hechos));
   const medias = encargo ? (A_MEDIAS.get(encargo.n) ?? null) : null;
   const pasos = useMemo(() => pasosDe(encargo), [encargo]);
   // 'entrando', 'primera' (lo que cuenta don Celestino la primera vez), 'encargo', 'sin' (no hay encargo), 'gesto', 'respiro'
@@ -308,6 +384,10 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
   // mientras llega; null si el servidor aún no tiene la migración: entonces no se enseñan)
   const [cuaderno, setCuaderno] = useState(null);
   const [libroT, setLibroT] = useState(undefined);
+  // 1.229: «Mandar un libro a…» (undefined mientras llega; null sin la migración) y si acabas de mandar uno
+  const [amigosT, setAmigosT] = useState(undefined);
+  const [enviando, setEnviando] = useState(false);
+  const [mandadoAhora, setMandadoAhora] = useState(false);
   const [sfx] = useState(() => crearSfxBarra());
   const zona = useRef(null);
   const rec = useRef(null);
@@ -338,6 +418,10 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
     );
   useEffect(() => {
     leerLibroT();
+    cargarAmigosTaller(dia).then(
+      (d) => setAmigosT(d),
+      () => setAmigosT(null),
+    );
     // Solo al entrar (al terminar un encargo se vuelve a leer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -716,7 +800,7 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
     setError('');
     setFase('guardando');
     const lista = encargo.danos.map((d) => (mimo.current[d] === 1 ? 1 : 2));
-    restaurarEncargo(dia, encargo.n, lista).then(
+    (encargo.amigo ? restaurarAmigo(dia, encargo.id, lista) : restaurarEncargo(dia, encargo.n, lista)).then(
       (r) => {
         A_MEDIAS.delete(encargo.n);
         const hallazgo = hallazgoDe(r.dado?.hallazgo);
@@ -812,7 +896,8 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
   }, [fase, encargo]);
 
   // ── El cuadro de abajo ──
-  const libro = encargo ? LIBROS_TALLER[encargo.libro] : null;
+  // 1.229: el libro de un amigo trae su título (y «De la balda de…» en vez de autoría)
+  const libro = encargo ? (encargo.amigo ? encargo : LIBROS_TALLER[encargo.libro]) : null;
   const que = ordenDe(paso, actual);
   const progreso = Math.round((actual?.progreso ?? 0) * 100);
   const trabajando = fase === 'gesto';
@@ -828,7 +913,9 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
         : fase === 'encargo'
           ? medias
             ? `«Lo dejaste a medias y aquí sigue, esperándote. ${faltan.length ? `Te falta: ${enLista(faltan)}` : 'Solo falta el ex libris'}.»`
-            : encargo.primero
+            : encargo.amigo
+              ? `«Ha llegado un paquete de ${encargo.amigo.alias}: uno de sus libros, para que se lo restaures.»`
+              : encargo.primero
               ? `«Mira, tu primer encargo: lo ha traído ${minus(encargo.cliente.quien)}.»`
               : `«Te han dejado un libro en el banco: lo ha traído ${minus(encargo.cliente.quien)}.»`
           : fase === 'sin'
@@ -850,15 +937,38 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
                       : '';
   const hoy = estado?.hoy && fase === 'sin' ? estado.hoy : null;
   // 1.228: la caja de los hallazgos y el libro del taller, desde el banco (con el encargo delante, sin encargo o con la ficha)
-  const conCuadernos = libroT !== null && (fase === 'encargo' || fase === 'sin' || fase === 'ficha');
-  const verCuaderno = conCuadernos && Boolean(cuaderno);
+  const enBanco = fase === 'encargo' || fase === 'sin' || fase === 'ficha';
+  const conCuadernos = libroT !== null && enBanco;
+  // 1.229: «Mandar un libro a…», con la migración del encargo del amigo
+  const conMandar = Boolean(amigosT) && enBanco;
+  const verCuaderno = cuaderno === 'mandar' ? conMandar : conCuadernos && Boolean(cuaderno);
   const nHallazgos = libroT?.hallazgos?.length ?? 0;
   const abrirCuaderno = (que) => {
     sfx.play('cuaderno');
+    setMandadoAhora(false);
+    setError('');
     setCuaderno(que);
   };
+  const mandar = (para, clave) => {
+    setEnviando(true);
+    setError('');
+    mandarLibro(dia, para, clave)
+      .then(
+        (d) => {
+          setAmigosT(d);
+          setMandadoAhora(true);
+          sfx.play('ficha');
+        },
+        (e) => setError(errorCafe(e)),
+      )
+      .finally(() => setEnviando(false));
+  };
   const dice = verCuaderno
-    ? cuaderno === 'caja'
+    ? cuaderno === 'mandar'
+      ? mandadoAhora
+        ? '«Lo envuelvo en papel de estraza y se lo llevo esta tarde. Cuando lo termine, vuelve a tu balda.»'
+        : '«¿A quién se lo mandamos? Elige un amigo y uno de tus leídos.»'
+      : cuaderno === 'caja'
       ? `«Lo que aparece entre las páginas, aquí lo guardo. Llevas ${nHallazgos} de ${HALLAZGOS.length}.»`
       : '«Aquí apunto cada libro que pasa por este banco. Da gusto hojearlo.»'
     : texto;
@@ -975,9 +1085,7 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
               )}
             </p>
             {verCuaderno && (
-              <div className="cf3-extra">
-                <Cuaderno que={cuaderno} datos={libroT} />
-              </div>
+              <div className="cf3-extra">{cuaderno === 'mandar' ? <Mandar datos={amigosT} enviando={enviando} onMandar={mandar} /> : <Cuaderno que={cuaderno} datos={libroT} />}</div>
             )}
             {!verCuaderno && fase === 'encargo' && (
               <div className="cf3-extra cf3-encargo">
@@ -1039,6 +1147,11 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
                   <span className="cf3-dado__ficha">+{resultado.granos} granos</span>
                   <span className="cf3-dado__ficha cf3-dado__ficha--rep">+{resultado.reputacion} reputación</span>
                 </p>
+                {encargo.amigo && (
+                  <p className="cf3-vuelve" role="status">
+                    Vuelve a la balda de <b>{encargo.amigo.alias}</b>, con tu nombre en el lomo.
+                  </p>
+                )}
                 {resultado.hallazgo && (
                   <div className="cf3-hallazgo" role="status">
                     <span className="cf3-hallazgo__icono">
@@ -1116,14 +1229,23 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
                 </button>
               )}
             </div>
-            {conCuadernos && !verCuaderno && (
+            {(conCuadernos || conMandar) && !verCuaderno && (
               <nav className="cf3-cuadernos" aria-label="Lo que guarda el taller">
-                <button type="button" className="cf3-cuadernos__btn" data-que="caja" onClick={() => abrirCuaderno('caja')}>
-                  Hallazgos <span className="cf3-cuadernos__n">{nHallazgos}/{HALLAZGOS.length}</span>
-                </button>
-                <button type="button" className="cf3-cuadernos__btn" data-que="libro" onClick={() => abrirCuaderno('libro')}>
-                  Libro del taller
-                </button>
+                {conCuadernos && (
+                  <>
+                    <button type="button" className="cf3-cuadernos__btn" data-que="caja" onClick={() => abrirCuaderno('caja')}>
+                      Hallazgos <span className="cf3-cuadernos__n">{nHallazgos}/{HALLAZGOS.length}</span>
+                    </button>
+                    <button type="button" className="cf3-cuadernos__btn" data-que="libro" onClick={() => abrirCuaderno('libro')}>
+                      Libro del taller
+                    </button>
+                  </>
+                )}
+                {conMandar && (
+                  <button type="button" className="cf3-cuadernos__btn" data-que="mandar" onClick={() => abrirCuaderno('mandar')}>
+                    Mandar un libro a…
+                  </button>
+                )}
               </nav>
             )}
           </div>

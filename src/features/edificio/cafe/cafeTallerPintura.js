@@ -747,7 +747,8 @@ function pintarExlibris(b, ex, nombre) {
 /** La portadilla (título y autor impresos, sin medias tintas), por libro. */
 const portadillaCache = new Map();
 function portadillaPx(encargo) {
-  const k = encargo?.libro ?? 0;
+  // 1.229: el libro de un amigo, por su número (su título no es el de ningún clásico)
+  const k = encargo?.amigo ? `a${encargo.n}` : (encargo?.libro ?? 0);
   if (portadillaCache.has(k)) return portadillaCache.get(k);
   const { w, h } = PLIEGO_PX;
   const out = [];

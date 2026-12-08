@@ -15,13 +15,14 @@
 // libro del taller.
 // Las cifras y las listas son las de las migraciones `20261220120000_cafe_taller.sql` y `20270204120000_cafe_taller_segunda.sql`
 // (una prueba lo comprueba). Solo reglas: sin React ni Three.
+import { colorDe } from './cafeMuebles';
 
 /** El nivel desde el que se abre el taller (la Librería). */
 export const TALLER_NIVEL = 3;
 
 /** Lo que paga un encargo según sus estrellas: [granos, reputación]. */
 export const PREMIO_TALLER = { 1: [6, 15], 2: [9, 22], 3: [12, 30] };
-/** Bloque 3 (aún no está): el encargo de un amigo paga la mitad (cifras aprobadas el 14-11-2026). */
+/** 1.229: el encargo de un amigo paga la mitad a quien lo restaura (cifras aprobadas el 14-11-2026; quien lo manda, nada). */
 export const PREMIO_AMIGO = { 1: [3, 8], 2: [5, 11], 3: [6, 15] };
 
 /** Los daños, en el orden en que se trabajan: la tapa, el libro abierto (las páginas y el cosido) y otra vez cerrado. */
@@ -223,6 +224,74 @@ export function encargoDe(e) {
   const danos = Array.isArray(e.danos) ? e.danos.filter((d) => DANOS.includes(d)) : [];
   if (!danos.length) return null;
   return { n: e.n, libro: e.libro, quien: e.quien, danos, llega: e.llega ?? null, primero: e.n === 1, ...LIBROS_TALLER[e.libro], cliente: CLIENTES_TALLER[e.quien] };
+}
+
+/** Lo que paga el encargo de un amigo con esas estrellas: { granos, reputacion }. */
+export function premioAmigo(estrellas) {
+  const [granos, reputacion] = PREMIO_AMIGO[Math.min(3, Math.max(1, estrellas | 0))];
+  return { granos, reputacion };
+}
+
+// ── 1.229: el encargo de un amigo (`20270205120000_cafe_taller_amigo.sql`) ──
+/** El número de un encargo de amigo en el banco (aparte de los de los clientes, que van de 1 a 1.000.000). */
+export const AMIGO_N = 1000000;
+/** El adorno de la tapa según el género del libro (los de `ADORNOS_TALLER`). */
+export const ADORNO_GENERO = {
+  novela: 'pluma',
+  fantasia: 'estrella',
+  misterio: 'llave',
+  amor: 'rosa',
+  clasico: 'torre',
+  'ciencia-ficcion': 'luna',
+  poesia: 'golondrina',
+  historia: 'ancla',
+  biografia: 'hoja',
+  juvenil: 'sol',
+};
+const VACIAS = new Set(['EL', 'LA', 'LOS', 'LAS', 'UN', 'UNA', 'UNOS', 'UNAS', 'DE', 'DEL', 'Y', 'E', 'EN', 'A', 'AL', 'THE', 'OF', 'AND']);
+/** Lo que va en la tapa de un libro cualquiera: su primera palabra con peso, en mayúsculas, sin tildes (la Ñ, sí) y hasta 9 letras. */
+export function tapaDe(titulo = '') {
+  const limpio = [...String(titulo).toUpperCase()]
+    .map((ch) => (ch === 'Ñ' ? ch : ch.normalize('NFD')[0]))
+    .join('')
+    .replace(/[^A-ZÑ ]/g, ' ');
+  const palabras = limpio.split(/\s+/).filter(Boolean);
+  const buena = palabras.find((p) => !VACIAS.has(p)) ?? palabras[0] ?? 'LIBRO';
+  return buena.slice(0, 9);
+}
+/** Lo que dice el libro de un amigo al llegar (frase cerrada: sin texto libre). */
+export const AMIGO_DICE = 'Te lo manda desde su café para que se lo dejes como nuevo. Cuando acabes, vuelve a su balda.';
+/** Un número estable para las semillas del dibujo del libro de un amigo (las manchas, la rotura…), por su título. */
+const libroSemilla = (titulo) => {
+  let h = 0;
+  for (const ch of String(titulo)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h % 997;
+};
+/**
+ * El libro de un amigo tal como llega del servidor, como un encargo más del banco: su título, su tapa (la palabra de su título),
+ * el color de su lomo en el café y el adorno de su género; «quien lo trae», tu amigo. null si no se entiende.
+ */
+export function encargoAmigoDe(a) {
+  if (!a || !Number.isInteger(a.id) || a.id < 1 || typeof a.titulo !== 'string' || !a.titulo.trim()) return null;
+  const danos = Array.isArray(a.danos) ? DANOS.filter((d) => a.danos.includes(d)) : [];
+  if (!danos.length) return null;
+  const alias = typeof a.alias === 'string' && a.alias ? a.alias : 'Un amigo';
+  return {
+    n: AMIGO_N + a.id,
+    id: a.id,
+    amigo: { de: a.de ?? null, alias, avatar_id: a.avatar_id ?? null },
+    libro: libroSemilla(a.titulo),
+    danos,
+    llega: a.llega ?? null,
+    primero: false,
+    titulo: a.titulo,
+    autor: `De la balda de ${alias}`,
+    tapa: tapaDe(a.titulo),
+    tela: colorDe(a.titulo),
+    adorno: ADORNO_GENERO[a.genero] ?? 'flor',
+    genero: a.genero ?? null,
+    cliente: { quien: alias, dice: AMIGO_DICE },
+  };
 }
 
 /** Lo que dice don Celestino la primera vez (frases cerradas), antes del primer encargo. */

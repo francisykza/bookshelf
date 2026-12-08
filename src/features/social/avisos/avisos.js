@@ -7,10 +7,11 @@
 
 /** Adónde lleva cada aviso: tu piso (el regalo envuelto), tu tablón (Recibidas) o la Comunidad (Amigos). */
 // 1.183 · «Quiere ser tu amigo» (quien te ha añadido y tú aún no; docs/qa/app-intuitiva.md §5), también a Amigos
-export const DESTINOS = { regalo: 'piso', postit: 'tablon', dibujo: 'tablon', recomendacion: 'amigos', juntos: 'amigos', llave: 'amigos', amigo: 'amigos' };
+// 1.229 · «Te ha devuelto … restaurado»: el libro que mandaste al taller de un amigo, de vuelta en tu café (su carta y su franja dorada)
+export const DESTINOS = { regalo: 'piso', postit: 'tablon', dibujo: 'tablon', recomendacion: 'amigos', juntos: 'amigos', llave: 'amigos', amigo: 'amigos', restaurado: 'cafe', porRestaurar: 'taller' };
 
 /** El botón de cada aviso. */
-export const BOTONES = { piso: 'Abrirlo en tu piso', tablon: 'Verlo en tu tablón', amigos: 'Verlo en Amigos' };
+export const BOTONES = { piso: 'Abrirlo en tu piso', tablon: 'Verlo en tu tablón', amigos: 'Verlo en Amigos', cafe: 'Verlo en tu café', taller: 'Restaurarlo en tu taller' };
 
 const quien = (x) => x?.alias || 'Alguien';
 const fecha = (v) => {
@@ -35,6 +36,10 @@ export function fraseDe(a) {
       return 'te ha dado la llave de su edificio.';
     case 'amigo':
       return 'quiere ser tu amigo.';
+    case 'porRestaurar':
+      return a.titulo ? `te ha mandado «${a.titulo}» para que se lo restaures.` : 'te ha mandado un libro para que se lo restaures.';
+    case 'restaurado':
+      return a.titulo ? `te ha devuelto «${a.titulo}» restaurado en su taller.` : 'te ha devuelto un libro restaurado en su taller.';
     default:
       return '';
   }
@@ -44,8 +49,18 @@ export function fraseDe(a) {
  * La lista de avisos, lo más reciente primero (lo que no trae fecha, como las llaves y las propuestas, va delante: suele ser lo
  * más importante y no caduca solo). Cada fuente puede faltar (null): sin su migración, o si no se ha podido pedir.
  */
-export function avisosDe({ regalos = null, recibidas = null, amigos = null, ahoraNo = null } = {}) {
+export function avisosDe({ regalos = null, recibidas = null, amigos = null, ahoraNo = null, restaurados = null, porRestaurar = null } = {}) {
   const lista = [];
+  // El libro de un amigo en el banco de tu taller, hasta que lo restauras (lleva directo al taller)
+  if (porRestaurar) {
+    const a = porRestaurar.amigo ?? {};
+    lista.push({ id: `porRestaurar:${porRestaurar.id}`, tipo: 'porRestaurar', de: a.de ?? null, alias: quien(a), avatar_id: a.avatar_id ?? null, titulo: porRestaurar.titulo ?? '', cuando: Infinity });
+  }
+  // Hasta verlo en tu café (al cerrar su carta queda visto)
+  for (const r of restaurados ?? []) {
+    if (r.visto) continue;
+    lista.push({ id: `restaurado:${r.id}`, tipo: 'restaurado', de: r.por ?? null, alias: quien(r), avatar_id: r.avatar_id ?? null, titulo: r.titulo ?? '', cuando: fecha(r.hecho) });
+  }
   for (const r of regalos ?? []) {
     lista.push({ id: `regalo:${r.id}`, tipo: 'regalo', de: r.de ?? null, alias: quien(r), avatar_id: r.avatar_id ?? null, cuando: fecha(r.creado) });
   }
