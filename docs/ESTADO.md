@@ -6,10 +6,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **Aprobada, sin publicar (8-12-2026): 1.224.0, los suelos nuevos** (SPEC §224): seis suelos (tres maderas y tres baldosas) con dos o tres
-  tonos cada uno, a la venta en el muestrario del almacén («de paredes y suelos») y con su tono en Decorar. Migración
-  `20270201120000_suelos.sql` **sin aplicar**. Evidencias en `qa-report/v1224-suelos/`, **aprobadas** («Sí, apruébala»). Antes de publicar,
-  aplicar la migración. Sin verificar en móviles reales.
+- **Publicada en producción (8-12-2026, «Sí, hazlo tú»; main avanzó de `7248780` a `c555723`, `libotown.es/sw.js` sirve la 1.224.0): 1.224.0,
+  los suelos nuevos** (SPEC §224): seis suelos (tres maderas y tres baldosas) con dos o tres tonos cada uno, a la venta en el muestrario
+  del almacén («de paredes y suelos») y con su tono en Decorar. Migración `20270201120000_suelos.sql` **APLICADA** el 8-12-2026 (al
+  anónimo, 42501 en `piso_mis_paredes`, `piso_comprar_pared`, `piso_pared_es` y `piso_pared_precio`). Evidencias en
+  `qa-report/v1224-suelos/`, aprobadas («Sí, apruébala»). Sin verificar en móviles reales. **No queda nada a medias.**
 - **Publicada en producción (7-12-2026, «hazlo tú»; main avanzó de `4d7cab9` a `b67f12b`, `libotown.es/sw.js` sirve la 1.223.0): 1.223.0,
   Buscar portada y la foto de la portada** (SPEC §223): en la ficha del
   piso, «Buscar portada» (o «Cambiar portada») busca otra vez en Google Books y Open Library la de su edición y las de otras; si no hay,
@@ -1164,7 +1165,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 8-12-2026 · 1.224.0, los suelos nuevos (Claude; evidencias aprobadas, sin publicar)
+### 8-12-2026 · 1.224.0, los suelos nuevos, aprobada y publicada con su migración (Claude)
 
 - Francisco: «suelos nuevos para acompañar las paredes nuevas que hicimos». Eligió maderas (espiga, tarima de nogal, tablas encaladas) y
   baldosas (hidráulico, barro hexagonal, terrazo), solo en el almacén, con dos o tres tonos cada uno y a precio de pared (60–150); anotado
@@ -1180,7 +1181,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   con toda la carpeta a la vez, tiempos agotados en `lonja`, `sala-lectura`, `sala-parejas` y `miniatura-libo` (pasan solas).
 - Evidencias en `qa-report/v1224-suelos/` (capturas a 360 y 390, `lamina-capturas.png` y dos vídeos a 390). Sondas `_probe-suelos.spec.js`
   (no va en commits). Sin verificar en móviles reales.
-- Francisco aprobó las evidencias («Sí, apruébala», 8-12-2026). Falta aplicar la migración (flujo del SQL Editor) y publicar.
+- Francisco aprobó las evidencias («Sí, apruébala», 8-12-2026) y pidió «Sí, hazlo tú»: flujo del SQL Editor (él ya tenía la sesión
+  abierta en el panel); pegué `20270201120000_suelos.sql` desde `git show HEAD:` con su SHA-256 comprobado en la página (dad996f2…,
+  11080 bytes) y él pulsó «Run»: «Success. No rows returned». Antes, comprobado que ninguna migración posterior a la 1.218 redefine
+  `piso_valido`, `piso_mis_paredes`, `piso_pared_es`, `piso_pared_precio` ni `pisos_paredes_tuyas`.
+- Con la clave pública: 42501 en `piso_mis_paredes`, `piso_comprar_pared`, `piso_pared_es` y `piso_pared_precio`.
+- Publicada: `main` avanzó de `7248780` a `c555723` (sin forzar) y la rama también; `libotown.es/sw.js` sirve la 1.224.0 y el
+  muestrario «de paredes y suelos» está en el paquete de producción. Nada a medias.
 
 ### 7-12-2026 · Migraciones de la 1.222 y la 1.223 aplicadas; las dos versiones, publicadas (Claude)
 
