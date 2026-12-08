@@ -1722,3 +1722,73 @@
     transform: translate(calc(var(--g) * 6px), calc(20px + var(--d) * 10px));
   }
 }
+
+/* ── 1.234 · Libo socio (Francisco, 8-12-2026): con LiboPremium lleva corona (va en sus poses: scripts/libo-corona.mjs); con
+   LiboPremium+, la de gala, un halo dorado y tres destellos que titilan junto a la corona. Con movimiento reducido, quietos. */
+.libo-rincon__gato[data-socio='plus'] img {
+  filter: drop-shadow(0 2px 0 rgb(48 37 31 / 0.35)) drop-shadow(0 0 5px rgb(255 214 110 / 0.55));
+}
+
+.libo-rincon__brillo {
+  position: absolute;
+  inset: -14px 0 auto;
+  height: 40px;
+  translate: -9px 0;
+  pointer-events: none;
+}
+
+.libo-rincon__brillo i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: #fff3c4;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  filter: drop-shadow(0 0 2px rgb(255 200 80 / 0.9));
+}
+
+.libo-rincon__brillo i[data-i='0'] {
+  left: 2px;
+  top: 10px;
+}
+
+.libo-rincon__brillo i[data-i='1'] {
+  right: 2px;
+  top: 2px;
+  width: 9px;
+  height: 9px;
+}
+
+.libo-rincon__brillo i[data-i='2'] {
+  left: 50%;
+  top: -4px;
+  width: 5px;
+  height: 5px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .libo-rincon__brillo i {
+    animation: libo-destello 2.4s ease-in-out infinite;
+  }
+
+  .libo-rincon__brillo i[data-i='1'] {
+    animation-delay: 0.8s;
+  }
+
+  .libo-rincon__brillo i[data-i='2'] {
+    animation-delay: 1.6s;
+  }
+}
+
+@keyframes libo-destello {
+  0%,
+  100% {
+    opacity: 0;
+    scale: 0.4;
+  }
+
+  40%,
+  60% {
+    opacity: 1;
+    scale: 1;
+  }
+}

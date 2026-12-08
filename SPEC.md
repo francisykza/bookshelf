@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.233.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.234.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11825,3 +11825,24 @@ LiboPremium y 500 con LiboPremium+ (en vez de 200), +15 y +30 cada día, y la me
   E2e `v1233-libopremium-monedas.spec.js` a 360 y 390 (el mes al activar y la fecha de los siguientes, +15 al volver a entrar y
   una sola vez, el tique con sus dos líneas, la subida a + con 300 y 15, la mesa de socio burdeos con su etiqueta; sin plan, la de
   siempre) y, sin cambios, `v1231`, `v1232`, `v1217-economia-diaria` y `v1107-casino3d`. El simulador lleva `db.socio_cobros`.
+
+## 234. Libo socio: con LiboPremium, de chaqueta y corona; con LiboPremium+, de rey (1.234.0)
+
+Francisco, 8-12-2026, al aprobar la 1.233: «cuando tienes el plan de libopremium al libo que hay en tu habitación y en el resto de
+salas le aparezca una corona y con el plus sea algo más reluciente o que esté él con un trajecito». Primero se le puso la corona de
+la ficha encima; después él dibujó las dos hojas de las 15 poses: «la que se usaría para libo cuando tenga la persona la sub normal
+y para libo con la versión premium».
+
+- **Sus dibujos** (originales fuera de git: `libotown-marca/libo-poses-premium.webp` y `libo-poses-plus.webp`), recortados con
+  `scripts/libo-corona.mjs` en `public/assets/libo/poses-premium/` y `poses-plus/`: con **LiboPremium**, chaqueta verde con ribete
+  dorado, bufanda dorada y su corona con la esmeralda; con **LiboPremium+**, de rey, con capa burdeos de armiño y corona real. Cada
+  pose, en el mismo lienzo de 420 × 400 que las de siempre (sus casillas de la hoja, a la misma escala; el fondo beis se quita por lo
+  unido a los bordes): Libo queda en el mismo sitio y tamaño, con los pies donde siempre (comprobado pose a pose; solo la capa
+  ocupa algo más a los lados).
+- **En la app**: `poseUrl(pose, plan)` (`src/features/libo/poses.js`) da la del plan de la cuenta (`planSocio()`), así que Libo va
+  vestido en tu habitación y en todas las salas donde está (el edificio, el café, la Comunidad, «Lo de hoy», sus guías, los
+  ajustes…); su rincón escucha el plan (`oirSuscripcion`) y pide de antemano el juego de poses que toca. Con **LiboPremium+**, además,
+  un halo dorado y tres destellos que titilan junto a su corona; con movimiento reducido, quietos. Sin plan, el de siempre.
+- **Pruebas**: e2e `v1234-libo-corona.spec.js` a 360 y 390 (sin plan, con LiboPremium y con +: la pose de su carpeta en tu
+  habitación, al tocarle y en el edificio; los destellos solo con +; quietos con movimiento reducido); `libo-poses` y
+  `v1161-libocoins-saldo`, sin cambios.

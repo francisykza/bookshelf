@@ -2,7 +2,7 @@
 // el corazón del logo. La primera vez que llegas a cada sitio te lo enseña: señala, paso a paso, los controles de verdad
 // (nunca un dibujo) y se puede saltar en cualquier momento. Sin temporizadores que avancen solos, sin sonido antes de un
 // toque y, con movimiento reducido, quieto.
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useLibrary } from '../../state/useLibrary';
 import { dayKey } from '../../domain/dates';
@@ -27,17 +27,19 @@ import { Pixeles } from '../../components/ui/Pixeles.jsx';
 import { Chispas, EsquinasLaton } from '../../components/ui/Artesanal.jsx';
 import { AvisoLogro } from './AvisoLogro';
 import { TiqueDelDia } from './TiqueDelDia';
+import { oirSuscripcion, planSocio } from '../../domain/suscripcion';
 import './libo.css';
 
 export { colocar };
 
 
 // Las poses se piden una vez por sesión, cuando el navegador está libre: al cambiar de pose no hay hueco mientras llega la imagen
-let posesPedidas = false;
-function pedirPoses() {
-  if (posesPedidas || typeof Image === 'undefined') return;
-  posesPedidas = true;
-  const pedir = () => POSES.forEach((p) => (new Image().src = poseUrl(p)));
+// (1.234: una vez por cada juego de poses: sin plan, con la corona de LiboPremium o con la de LiboPremium+)
+const posesPedidas = new Set();
+function pedirPoses(plan = planSocio()) {
+  if (posesPedidas.has(plan ?? '') || typeof Image === 'undefined') return;
+  posesPedidas.add(plan ?? '');
+  const pedir = () => POSES.forEach((p) => (new Image().src = poseUrl(p, plan)));
   if ('requestIdleCallback' in window) window.requestIdleCallback(pedir, { timeout: 4000 });
   else setTimeout(pedir, 1500);
 }
@@ -680,6 +682,8 @@ const SITIOS = ['edificio', 'cafe', 'hotel'];
 export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = true, espera = null, respiro = 600, raiz = null, onAjustes, variante = 'barra', hub = false, avisos = SIN_AVISOS, amigos = null, onIr = null, cargarHoy = null, saldo = true, anuncio = null, onAnuncio = null, onAnunciando = null, fiesta = 0, escena = null }) {
   const { state, actions } = useLibrary();
   const community = useCommunity();
+  // 1.234 · Con LiboPremium, Libo lleva corona (las poses con ella, poseUrl); con LiboPremium+, la de gala y más brillo
+  const socio = useSyncExternalStore(oirSuscripcion, planSocio, planSocio);
   const { tickets, ganado } = useSaldoLibo(saldo && variante !== 'cabecera' && lugar !== 'telefonillo' && community.status === 'ready' && community.member);
   const { settings, books } = state;
   const log = state.progress?.readingLog;
@@ -951,8 +955,10 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
   const [llega, setLlega] = useState(false);
   const toques = useRef([]);
   useEffect(() => {
+    if (visible) pedirPoses(socio);
+  }, [visible, socio]);
+  useEffect(() => {
     if (!visible) return undefined;
-    pedirPoses();
     if (reducido || llegadas.has(lugar)) return undefined;
     setLlega(true);
     // Se apunta al terminar la carrera: si la escena se rehace a mitad (o React monta dos veces), vuelve a llegar y no se
@@ -1179,6 +1185,7 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
           data-nota={(hayAlgo && !abierto) || undefined}
           data-gesto={(enCalma && gesto) || undefined}
           data-pose={pose}
+          data-socio={socio ?? undefined}
           // 1.180 · Libo suena con lo suyo, la kalimba (o nada si le tocas muy seguido), nunca con la madera de los demás controles
           data-sin-toque=""
           onClick={() => {
@@ -1199,7 +1206,15 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
             setAbierto((v) => !v);
           }}
         >
-          <img key={pose} src={poseUrl(pose)} data-pose={pose} alt="" draggable="false" />
+          <img key={pose} src={poseUrl(pose, socio)} data-pose={pose} alt="" draggable="false" />
+          {/* 1.234 · Con LiboPremium+, unos destellos dorados junto a su corona */}
+          {socio === 'plus' && (
+            <span className="libo-rincon__brillo" aria-hidden="true">
+              {[0, 1, 2].map((i) => (
+                <i key={i} data-i={i} />
+              ))}
+            </span>
+          )}
           {/* Tiene algo que contarte: el corazón del logo, quieto, junto a su oreja */}
           {hayAlgo && !abierto && (
             <span className="libo-rincon__nota" id="libo-nota">

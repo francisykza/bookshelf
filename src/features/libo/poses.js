@@ -1,14 +1,19 @@
 // Las poses de Libo (Francisco, 26-11-2026: «añádelas a lo largo de la app, para que parezca que libo está vivo y le dé más
 // alegría»). Las dibujó él; `scripts/libo-poses.mjs` las recorta de su hoja en lienzos iguales (420 × 400, apoyadas abajo y a la
 // misma escala), así que cambiar de pose no cambia el tamaño de Libo. Reglas puras, sin React: qué pose toca en cada momento.
+import { planSocio } from '../../domain/suscripcion';
 
 export const POSES = Object.freeze(['de-pie', 'saluda', 'lee', 'camina', 'celebra', 'duerme', 'duda', 'carino', 'enfado', 'sorpresa', 'abraza', 'corre', 'gatito', 'asoma', 'espaldas']);
 
 /** El lienzo de todas las poses y lo que ocupa Libo de pie en él (para que se vea del mismo tamaño que antes). */
 export const LIENZO = Object.freeze({ w: 420, h: 400, dePie: 365 });
 
-/** La imagen de una pose (si no existe, de pie). */
-export const poseUrl = (pose) => `/assets/libo/poses/${POSES.includes(pose) ? pose : 'de-pie'}.webp`;
+/**
+ * La imagen de una pose (si no existe, de pie). 1.234 · Con LiboPremium, Libo lleva su corona, y con LiboPremium+, la de gala
+ * (Francisco, 8-12-2026): las mismas poses con la corona ya puesta (scripts/libo-corona.mjs). `plan`: el de la cuenta, por defecto.
+ */
+export const poseUrl = (pose, plan = planSocio()) =>
+  `/assets/libo/poses${plan === 'premium' || plan === 'plus' ? `-${plan}` : ''}/${POSES.includes(pose) ? pose : 'de-pie'}.webp`;
 
 /** Cuánto dura cada reacción antes de volver a su pose de siempre (ms). */
 export const DURA = Object.freeze({ celebra: 3000, abraza: 3800, enfado: 1500, carino: 1900, espaldas: 1300, corre: 800 });
