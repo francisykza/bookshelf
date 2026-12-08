@@ -6,13 +6,15 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **Hecha, pendiente de aprobar (8-12-2026): 1.225.0, todas las miniaturas y la galería, un museo de noche** (SPEC §225): varias piezas
-  de golpe llegan cada una en su caja (en la caja grande) y las de peana propia se montan en su peana de la galería; la galería pasa a
-  12 × 10 y 40 muebles, con sitio para el bosque bajo la lluvia, bancos, plantas, cuadros, apliques, focos y artesonado. Migración
-  `20270202120000_galeria_noche.sql` **sin aplicar**. Evidencias en `qa-report/v1225-galeria-noche/`, **sin aprobar**. El guion de su
-  cuenta (las nueve acabadas, la botica a 0 con 900 Plumas apartadas, el maestro y el bosque) está fuera del repositorio: lleva su
-  correo y no va a git. Sin verificar en móviles reales.
-- **Publicada en producción (8-12-2026, «Sí, hazlo tú»; main avanzó de `7248780` a `c555723`, `libotown.es/sw.js` sirve la 1.224.0): 1.224.0,
+- **Publicada en producción (8-12-2026, «Sí, apruébala»; main avanzó de `29ba3ca` a `f266b5b`, `libotown.es/sw.js` sirve la 1.225.0):
+  1.225.0, todas las miniaturas y la galería, un museo de noche** (SPEC §225): varias piezas de golpe llegan cada una en su caja (en la
+  caja grande) y las de peana propia se montan en su peana de la galería; la galería pasa a 12 × 10 y 40 muebles, con sitio para el
+  bosque bajo la lluvia, bancos, plantas, cuadros, apliques, focos y artesonado. Migración `20270202120000_galeria_noche.sql`
+  **APLICADA** el 8-12-2026 (al anónimo, 42501 en `piso_sala_ancho` y `piso_sala_paso_tapado`). El guion de su cuenta (fuera del
+  repositorio: lleva su correo) **también se pasó**: nueve series a 6, el maestro y el bosque en el inventario, la botica sin empezar y
+  980 Plumas (llegan de golpe, en seis cajas, con lo siguiente que dé Plumas, o con «Conseguir más» +10 en Encargos). Evidencias en
+  `qa-report/v1225-galeria-noche/`, aprobadas. Sin verificar en móviles reales. **No queda nada a medias.**
+- **Publicada antes (8-12-2026, «Sí, hazlo tú»; main avanzó de `7248780` a `c555723`, `libotown.es/sw.js` sirve la 1.224.0): 1.224.0,
   los suelos nuevos** (SPEC §224): seis suelos (tres maderas y tres baldosas) con dos o tres tonos cada uno, a la venta en el muestrario
   del almacén («de paredes y suelos») y con su tono en Decorar. Migración `20270201120000_suelos.sql` **APLICADA** el 8-12-2026 (al
   anónimo, 42501 en `piso_mis_paredes`, `piso_comprar_pared`, `piso_pared_es` y `piso_pared_precio`). Evidencias en
@@ -1171,7 +1173,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 8-12-2026 · 1.225.0, todas las miniaturas y la galería, un museo de noche (Claude; sin aprobar, sin publicar)
+### 8-12-2026 · 1.225.0, todas las miniaturas y la galería, un museo de noche (Claude; aprobada y publicada)
 
 - Francisco: todas las miniaturas a su cuenta, al menos una en paquete para grabar cómo se monta, y la galería más grande y «super cozy
   y impactante». Eligió la botica en paquete y «Museo de noche»; anotado en CLAUDE.md.
@@ -1192,6 +1194,9 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   lo siguiente que dé Plumas: cambiar 10 Plumas en «Conseguir más» o cumplir un encargo. Ojo: si al abrir la app se cuenta un encargo
   (p. ej. leer hoy), llegan en ese momento. El guion (fuera del repo, probado en PGlite y repetible) usa `piso_miniatura_avanzar` para
   las nueve, aparta 900 Plumas una sola vez y da el maestro y el bosque si faltan. Sondas `_probe-galeria-llena.spec.js` (no va en commits).
+
+- Aprobada («Sí, apruébala»), commit `f266b5b`; migración aplicada por Francisco (Run) y comprobada (42501); guion de su cuenta
+  pasado (nueve series a 6, maestro y bosque, botica a 0 y 980 Plumas); main en `f266b5b`, `libotown.es/sw.js` sirve la 1.225.0.
 
 ### 8-12-2026 · 1.224.0, los suelos nuevos, aprobada y publicada con su migración (Claude)
 
