@@ -7,7 +7,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 ## Estado actual
 
 - **Siguiente: LiboPremium y LiboPremium+ (propuesta aprobada por partes, 8-12-2026; nada construido)**: todo en
-- **LiboPremium, bloque 2 hecho (1.232.0, 8-12-2026; pendiente de aprobar, sin commit ni migración aplicada)**: probar un plan de verdad desde la ficha (`socio_estado`, `piso_es_suscriptor()` real), lo premium no se regala y el aviso es solo la corona con destellos y monedas. Al aprobar: commit, migración `20270208120000_socio_estado.sql` por el SQL Editor y publicar.
+- **LiboPremium, bloque 2 publicado (1.232.0, 8-12-2026; migración aplicada)**: probar un plan de verdad desde la ficha (`socio_estado`, `piso_es_suscriptor()` real), lo premium no se regala y el aviso es solo la corona con destellos y monedas. Siguiente: el bloque 3 (lo que da cada plan: monedas del mes y del día, mesa de socio); las tres miniaturas de + siguen provisionales.
 - **LiboPremium, bloque 1 publicado (1.231.0, 8-12-2026)**: la ficha, el aviso y el Menú, solo para las tres cuentas de `socio_probadores` (migración aplicada). Siguiente: el bloque 2 (activar para probar y el estado del socio en el servidor); las tres miniaturas de + siguen provisionales.
   `docs/qa/libopremium.md`. Decidido: 2,99 € y 5,99 €/mes; 200 / 500 Libocoins al mes (500 en vez de 200) y +15 / +30 al día;
   Olmo, el 40 % en la colección premium y una mesa de socio en el casino (que sigue gratis para todos); el regalo de bienvenida
@@ -1214,7 +1214,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 8-12-2026 · 1.232.0, LiboPremium, fase 1, bloque 2: probar un plan de verdad y la corona como aviso (Claude; pendiente de aprobar)
+### 8-12-2026 · 1.232.0, LiboPremium, fase 1, bloque 2: probar un plan de verdad y la corona como aviso (Claude; aprobada y publicada)
 
 - Francisco: «Sí, el bloque 2»; lo premium comprado barato, «No se regala»; y que el letrero del aviso sea la corona sola con brillos
   y monedas que inviten a tocarla.
@@ -1224,7 +1224,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   la corona en `LiboPremium.jsx` y `premium.css`, `giftable` en `VecinoMesa.jsx` y el simulador.
 - Pruebas: `socio-estado.rls.test.js`, `regalar-premium.test.js` y las de `src/domain` y `premium` (233, en verde); e2e
   `v1232-libopremium-probar.spec.js` y `v1231-libopremium.spec.js` a 360 y 390 (6, en verde); oxlint sin errores nuevos; build.
-  Evidencias en `qa-report/v1232/`. Sin verificar en móviles reales. **Sin commit; la migración, sin aplicar.**
+  Evidencias en `qa-report/v1232/`. Sin verificar en móviles reales.
+- Francisco la aprobó: «Sí, apruébala». Commit `9e41b27`; migración aplicada por el SQL Editor (él pulsó Run; SHA-256
+  `3e7d5b9d…3c60`, el del commit; «Success»); con la clave pública, `socio_mi_estado`, `socio_probar`, `socio_dejar_de_probar`,
+  `socio_plan_de`, `piso_es_suscriptor` y la tabla `socio_estado` dan 42501. Publicada: main avanzó de `d50af86` a `9e41b27` sin
+  forzar; `libotown.es/sw.js` sirve la 1.232.0. Siguiente: el bloque 3 (lo que da cada plan) y que Francisco elija las tres
+  miniaturas de + y vea el dibujo de «El puente de los jinetes».
 
 ### 8-12-2026 · 1.231.0, LiboPremium, fase 1, bloque 1: la ficha y el aviso, solo para las cuentas de prueba (Claude; aprobada y publicada)
 
