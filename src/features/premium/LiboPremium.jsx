@@ -7,13 +7,18 @@
 // Retoques sobre la maqueta (§3): la × y las flechas, de 44 px; nada por debajo de 12 px; el Atrás del móvil la cierra; con
 // movimiento reducido, sin brillos que laten; «Acceso al casino» pasa a «Mesa de socio en el casino» (el casino sigue gratis); y
 // la cinta de + dice lo que es verdad: «Incluye todo lo de LiboPremium», también el regalo de bienvenida.
-import { useEffect, useMemo, useState } from 'react';
+// 1.232 · Bloque 2 (Francisco, 8-12-2026, «Sí, el bloque 2»): abajo, «Probar LiboPremium» / «Probar LiboPremium+» activa ese plan
+// en la cuenta (sin pagar) y «Dejar de probarlo» lo quita; mientras, la cuenta es socia de verdad (lo premium al 40 % y Olmo en
+// el café). Y el aviso deja de ser un letrero (Francisco: «cambia el letrero […] por esa corona del propio letrero y unos brillos o
+// monedas, algún efecto que dé pie a pulsarla»): la corona sola, con destellos y monedas que saltan; sale mientras no tengas plan.
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Button, EsquinasLaton, FilterBar, ModalShell } from '../../components/ui';
 import { playUiSound } from '../../audio/uiSounds';
 import { renderThumb } from '../edificio/render';
 import { poseOlmoUrl } from '../edificio/cafe/olmoPoses';
 import { dibujoMiniatura, nombreMiniatura } from '../celestino/miniaturasHoja';
-import { soyProbadorSocio } from './premiumService';
+import { oirSuscripcion, planSocio } from '../../domain/suscripcion';
+import { dejarDeProbar, estadoSocio, probarPlan } from './premiumService';
 import './premium.css';
 
 const ARTE = '/assets/premium';
@@ -76,13 +81,16 @@ function dibujoMueble(id) {
   return DIBUJOS.get(id);
 }
 
+/** El plan de la cuenta ('premium', 'plus' o null), al día con cada cambio. */
+export const usePlanSocio = () => useSyncExternalStore(oirSuscripcion, planSocio, planSocio);
+
 /** ¿Prueba LiboPremium esta cuenta? undefined mientras pregunta; luego true o false. Solo pregunta con `activo`. */
-export function useProbadorSocio(activo, preguntar = soyProbadorSocio) {
+export function useProbadorSocio(activo, preguntar = estadoSocio) {
   const [si, setSi] = useState(undefined);
   useEffect(() => {
     if (!activo) return undefined;
     let vivo = true;
-    preguntar().then((r) => vivo && setSi(r === true));
+    preguntar().then((r) => vivo && setSi(r?.probador === true));
     return () => {
       vivo = false;
     };
@@ -142,12 +150,45 @@ export function LiboPremium({ onClose, plan: planInicial = 'premium' }) {
     playUiSound('toque');
     setPlan(id);
   };
+  const activo = usePlanSocio();
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState('');
+  const pedir = async (fn) => {
+    setOcupado(true);
+    setError('');
+    try {
+      await fn();
+      playUiSound('save-success');
+    } catch {
+      setError('No se ha podido cambiar ahora. Prueba otra vez en un momento.');
+    } finally {
+      setOcupado(false);
+    }
+  };
+  const esEste = activo === plan;
   const pie = (
     <div className="prem-pie">
-      <Button variant="accent" size="lg" ancho disabled className="prem-activar">
-        Activar para probar
-      </Button>
-      <p className="prem-pie__nota">Ficha de prueba, sin precios ni pagos. Activarlo llega en el siguiente paso.</p>
+      {activo && (
+        <p className="prem-pie__activo" role="status">
+          <span aria-hidden="true">★</span> Estás probando {PLANES[activo].nombre}
+        </p>
+      )}
+      {esEste ? (
+        <Button variant="secondary" size="lg" ancho className="prem-activar" disabled={ocupado} onClick={() => pedir(dejarDeProbar)}>
+          Dejar de probarlo
+        </Button>
+      ) : (
+        <Button variant="accent" size="lg" ancho className="prem-activar" disabled={ocupado} onClick={() => pedir(() => probarPlan(plan))}>
+          {activo ? `Cambiar a ${p.nombre}` : `Probar ${p.nombre}`}
+        </Button>
+      )}
+      {error ? (
+        <p className="prem-pie__error" role="alert">
+          {error}
+        </p>
+      ) : (
+        <p className="prem-pie__nota">Prueba sin precios ni pagos. Por ahora cambian lo premium al 40 % y Olmo en tu café; lo demás llega pronto.</p>
+      )}
     </div>
   );
   return (
@@ -239,41 +280,23 @@ export function LiboPremium({ onClose, plan: planInicial = 'premium' }) {
   );
 }
 
-// El aviso pequeño bajo la barra de arriba de tu piso (§3): se cierra con la × y no vuelve en 7 días
-const SIETE_DIAS = 7 * 24 * 60 * 60 * 1000;
-const claveAviso = (uid) => `bookshelf:premium:aviso:${uid ?? 'anon'}`;
-export function avisoPremiumCerrado(uid, ahora = Date.now()) {
-  try {
-    const t = Number(localStorage.getItem(claveAviso(uid)));
-    return Number.isFinite(t) && t > 0 && ahora - t < SIETE_DIAS;
-  } catch {
-    return false;
-  }
-}
-
-export function AvisoPremium({ uid, onVer }) {
-  const [cerrado, setCerrado] = useState(() => avisoPremiumCerrado(uid));
-  if (cerrado) return null;
-  const cerrar = () => {
-    try {
-      localStorage.setItem(claveAviso(uid), String(Date.now()));
-    } catch {
-      // sin almacenamiento, vuelve la próxima vez
-    }
-    setCerrado(true);
-  };
+// El aviso: la corona del letrero sola, bajo «Al edificio», con destellos y monedas que saltan para invitar a tocarla (con
+// movimiento reducido, quieta). Abre la ficha; sale mientras la cuenta no tenga plan
+const DESTELLOS = [0, 1, 2, 3];
+const MONEDAS = [0, 1, 2];
+export function AvisoPremium({ onVer }) {
+  const plan = usePlanSocio();
+  if (plan) return null;
   return (
-    <aside className="prem-aviso" aria-label="LiboPremium">
-      <button type="button" className="prem-aviso__ver" onClick={onVer}>
-        <img src={`${ARTE}/corona.webp`} alt="" draggable={false} />
-        <span>
-          <strong>LiboPremium</strong>
-          <small>Tu cuenta puede probarlo · sin pagos</small>
-        </span>
-      </button>
-      <button type="button" className="prem-aviso__cerrar" aria-label="Ocultar el aviso de LiboPremium" onClick={cerrar}>
-        <span aria-hidden="true">×</span>
-      </button>
-    </aside>
+    <button type="button" className="prem-aviso" aria-label="LiboPremium: tu cuenta puede probarlo, sin pagos" onClick={onVer}>
+      <span className="prem-aviso__halo" aria-hidden="true" />
+      {MONEDAS.map((i) => (
+        <img key={`m${i}`} className="prem-aviso__moneda" data-i={i} src="/assets/libo/libocoin-48.webp" alt="" draggable={false} />
+      ))}
+      <img className="prem-aviso__corona" src={`${ARTE}/corona.webp`} alt="" draggable={false} />
+      {DESTELLOS.map((i) => (
+        <i key={`d${i}`} className="prem-aviso__destello" data-i={i} aria-hidden="true" />
+      ))}
+    </button>
   );
 }

@@ -407,11 +407,6 @@
   gap: 4px;
 }
 
-.prem-activar[disabled] {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 .prem-pie__nota {
   margin: 0;
   color: var(--arte-texto-suave);
@@ -432,75 +427,191 @@
   }
 }
 
-/* El aviso pequeño bajo la barra de arriba de tu piso */
+/* El aviso (1.232): la corona sola, bajo «Al edificio», con su halo, destellos que parpadean y tres monedas que saltan por turnos.
+   Se toca en 64 × 64. Con movimiento reducido, quieta y con los destellos a la vista */
 .prem-aviso {
   position: fixed;
   z-index: 6;
-  top: calc(var(--hud-alto) + 6px);
-  left: 50%;
-  display: flex;
-  align-items: stretch;
-  width: min(330px, calc(100% - 24px));
-  translate: -50% 0;
-  border: 2px solid var(--arte-tinta);
-  border-radius: var(--arte-radio);
-  background: linear-gradient(var(--arte-esmeralda), var(--arte-esmeralda-hondo));
-  box-shadow:
-    inset 0 0 0 1px var(--arte-laton-hondo),
-    0 3px 0 var(--arte-tinta);
-  color: var(--arte-pergamino);
-}
-
-.prem-aviso__ver {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  min-height: 44px;
-  padding: 4px 4px 4px 8px;
-  border: 0;
-  background: none;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.prem-aviso__ver img {
-  flex: none;
-  width: 32px;
-  height: auto;
-}
-
-.prem-aviso__ver span {
+  top: calc(var(--hud-alto) + 8px);
+  left: var(--safe-left);
   display: grid;
-  min-width: 0;
-}
-
-.prem-aviso__ver strong {
-  color: var(--arte-oro);
-  font: 400 15px / 1.2 var(--font-ui-display);
-  text-shadow: 0 1px 0 var(--arte-tinta);
-}
-
-.prem-aviso__ver small {
-  overflow: hidden;
-  font: 600 12px / 1.3 var(--font-ui-body);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.prem-aviso__cerrar {
-  display: grid;
-  flex: none;
   place-items: center;
-  width: 44px;
-  min-height: 44px;
+  width: 64px;
+  height: 64px;
   padding: 0;
   border: 0;
-  border-left: 2px solid rgb(0 0 0 / 0.3);
   background: none;
-  color: var(--arte-pergamino);
-  font: 700 22px / 1 var(--font-ui-body);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.prem-aviso:focus-visible {
+  outline: 3px solid var(--arte-oro);
+  outline-offset: 2px;
+}
+
+.prem-aviso__halo {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 210 76 / 0.55), rgb(255 210 76 / 0) 70%);
+}
+
+.prem-aviso__corona {
+  position: relative;
+  z-index: 1;
+  width: 52px;
+  height: auto;
+  filter: drop-shadow(0 2px 0 var(--arte-tinta));
+  user-select: none;
+}
+
+.prem-aviso__moneda {
+  position: absolute;
+  z-index: 2;
+  width: 16px;
+  height: 16px;
+  bottom: 6px;
+  opacity: 0;
+  image-rendering: pixelated;
+}
+
+.prem-aviso__moneda[data-i='0'] {
+  left: 6px;
+}
+.prem-aviso__moneda[data-i='1'] {
+  left: 24px;
+}
+.prem-aviso__moneda[data-i='2'] {
+  right: 6px;
+}
+
+.prem-aviso__destello {
+  position: absolute;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  background:
+    linear-gradient(var(--arte-laton-claro), var(--arte-laton-claro)) center / 2px 100% no-repeat,
+    linear-gradient(var(--arte-laton-claro), var(--arte-laton-claro)) center / 100% 2px no-repeat;
+  filter: drop-shadow(0 0 3px var(--arte-oro));
+}
+
+.prem-aviso__destello[data-i='0'] {
+  top: 4px;
+  left: 6px;
+}
+.prem-aviso__destello[data-i='1'] {
+  top: 2px;
+  right: 8px;
+}
+.prem-aviso__destello[data-i='2'] {
+  top: 30px;
+  right: 0;
+}
+.prem-aviso__destello[data-i='3'] {
+  top: 32px;
+  left: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .prem-aviso__corona {
+    animation: prem-corona 2.4s ease-in-out infinite;
+  }
+  .prem-aviso__halo {
+    animation: prem-halo 2.4s ease-in-out infinite;
+  }
+  .prem-aviso__destello {
+    animation: prem-destello 1.6s ease-in-out infinite;
+  }
+  .prem-aviso__destello[data-i='1'] {
+    animation-delay: 0.4s;
+  }
+  .prem-aviso__destello[data-i='2'] {
+    animation-delay: 0.8s;
+  }
+  .prem-aviso__destello[data-i='3'] {
+    animation-delay: 1.2s;
+  }
+  .prem-aviso__moneda {
+    animation: prem-moneda 2.4s ease-out infinite;
+  }
+  .prem-aviso__moneda[data-i='1'] {
+    animation-delay: 0.8s;
+  }
+  .prem-aviso__moneda[data-i='2'] {
+    animation-delay: 1.6s;
+  }
+}
+
+@keyframes prem-corona {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(3deg);
+  }
+}
+
+@keyframes prem-halo {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes prem-destello {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes prem-moneda {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  15% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(-34px);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: translateY(-46px);
+  }
+}
+
+/* Lo que se prueba, encima del botón; y si algo falla, dicho claro */
+.prem-pie__activo {
+  margin: 0;
+  color: var(--arte-esmeralda);
+  font: 700 14px / 1.3 var(--font-ui-body);
+  text-align: center;
+}
+
+.prem-modal--plus .prem-pie__activo {
+  color: var(--arte-burdeos);
+}
+
+.prem-pie__error {
+  margin: 0;
+  color: var(--arte-gema);
+  font: 700 13px / 1.3 var(--font-ui-body);
+  text-align: center;
 }

@@ -1101,7 +1101,7 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     propuesta): chéster 600, biblioteca 550, vidriera 400, globo 350 y candelabro 300 (2.200 en total), y con la suscripción el
     40 % (880). **Un solo punto dice si alguien es suscriptor**: `esSuscriptor()` en `src/domain/suscripcion.js` y
     `piso_es_suscriptor()` en el servidor; hoy siempre no. La suscripción se enchufa cambiando solo esos dos, nunca el catálogo.
-    Antes de enchufarla hay que decidir qué pasa con regalar o poner en la Lonja lo premium comprado barato.
+    **Lo premium no se regala** (Francisco, 8-12-2026), lo compraras al precio que fuera (`piso_regalar` y `giftable`).
     **El pase de socio** (idea de Francisco, 4-12-2026: «un pase libopremium o algo así» con Libocoins cada día, Olmo y rebajas en
     lo premium; «Proponla para el futuro tenerlo apuntado»): propuesta en `docs/qa/pase-socio.md`, **sin decidir ni construir**.
     Antes de nada: nombre, contenido, cifras y precio, el canal de pago (web o Google Play Billing) y lo legal.
@@ -1110,7 +1110,9 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     (no 700); la serie de socio nueva (las únicas siguen siendo de sus hitos). **Fase 1: solo lo ven las cuentas de
     `socio_probadores`, sin precios ni pagos** (la suya, la de su pareja y la de Patri; los correos nunca van a git ni a la memoria,
     solo al guion aparte que pega en el SQL Editor). La ficha y el aviso, hechos en la 1.231.0 (SPEC §231) con los dibujos
-    recortados de sus maquetas (`scripts/libopremium-arte.mjs`). Siguen los bloques 2 a 5 de §4.
+    recortados de sus maquetas (`scripts/libopremium-arte.mjs`). En la 1.232.0 (SPEC §232) se prueba un plan de verdad desde la
+    ficha (`socio_estado`; `piso_es_suscriptor()` ya dice que sí con plan) y **el aviso es solo la corona** con halo, destellos y
+    monedas, sin texto ni ×, que se va mientras pruebas un plan. Siguen los bloques 3 a 5 de §4.
   - **Identidad de los muebles** (4-11-2026, aprobado por Francisco; por bloques con capturas). Motivo: nadie compraría en la
     Lonja un sofá que la tienda vende igual.
     - **Acabados**: algunas copias salen con un acabado propio (cambio de colores y efecto discreto sobre el mismo dibujo;

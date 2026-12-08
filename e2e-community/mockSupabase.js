@@ -234,6 +234,17 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
     if (table === 'rpc/sala_lectura_personajes') return json(db.sala_personajes ?? []);
     // 1.231 · LiboPremium, fase 1: la cuenta simulada prueba LiboPremium solo si la prueba lo dice (`db.socio_probador`)
     if (table === 'rpc/socio_soy_probador') return json(db.socio_probador === true);
+    // 1.232 · El plan de prueba (`db.socio_plan`) y activarlo o dejarlo
+    if (table === 'rpc/socio_mi_estado') return json({ probador: db.socio_probador === true, plan: db.socio_plan ?? null });
+    if (table === 'rpc/socio_probar') {
+      if (db.socio_probador !== true) return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message: 'socio:probador' }) });
+      db.socio_plan = req.postDataJSON?.()?.plan ?? null;
+      return json({ probador: true, plan: db.socio_plan });
+    }
+    if (table === 'rpc/socio_dejar_de_probar') {
+      db.socio_plan = null;
+      return json({ probador: db.socio_probador === true, plan: null });
+    }
     // 1.165: el busto del personaje en la Comunidad. Sin `db.comunidadPersonajes`, como sin la migración (los retratos de antes)
     if (table === 'rpc/comunidad_personajes') {
       if (!db.comunidadPersonajes) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });

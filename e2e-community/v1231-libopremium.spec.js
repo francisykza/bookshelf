@@ -94,16 +94,13 @@ test('la cuenta de prueba ve el aviso y la ficha con sus dos pestañas, sin prec
   await expect(aviso(page)).toBeVisible({ timeout: 15000 });
   const [a, volver] = await Promise.all([aviso(page).boundingBox(), page.getByRole('button', { name: 'Al edificio' }).boundingBox()]);
   expect(a.y).toBeGreaterThanOrEqual(volver.y + volver.height);
-  const cerrarAviso = await aviso(page).getByRole('button', { name: 'Ocultar el aviso de LiboPremium' }).boundingBox();
-  expect(cerrarAviso.width).toBeGreaterThanOrEqual(44);
-  expect(cerrarAviso.height).toBeGreaterThanOrEqual(44);
+  // 1.232: el aviso es la corona sola, que se toca en 64 × 64
+  expect(a.width).toBeGreaterThanOrEqual(44);
+  expect(a.height).toBeGreaterThanOrEqual(44);
   await shot(page, info, '01-aviso');
 
   // La ficha de LiboPremium: el regalo de bienvenida y las cuatro ventajas
-  await aviso(page)
-    .getByRole('button', { name: /LiboPremium/ })
-    .first()
-    .click();
+  await aviso(page).click();
   await expect(ficha(page)).toBeVisible();
   await expect(ficha(page).getByRole('tab', { name: 'LiboPremium', exact: true })).toHaveAttribute('aria-selected', 'true');
   await expect(ficha(page)).toContainText('Regalo de bienvenida');
@@ -111,7 +108,8 @@ test('la cuenta de prueba ve el aviso y la ficha con sus dos pestañas, sin prec
   await expect(ficha(page)).toContainText('200 Libocoins al mes');
   await expect(ficha(page)).toContainText('Mesa de socio en el casino');
   await expect(ficha(page)).not.toContainText('€');
-  await expect(ficha(page).getByRole('button', { name: 'Activar para probar' })).toBeDisabled();
+  // 1.232: el botón ya activa la prueba (v1232-libopremium-probar.spec.js)
+  await expect(ficha(page).getByRole('button', { name: 'Probar LiboPremium', exact: true })).toBeEnabled();
   await expect(ficha(page).locator('.prem-carrusel__nombre')).toHaveText('Estantería de arco');
   for (const img of await ficha(page).locator('img').all()) expect(await img.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
   await reglas(page);
@@ -151,14 +149,6 @@ test('la cuenta de prueba ve el aviso y la ficha con sus dos pestañas, sin prec
   await page.goBack();
   await expect(ficha(page)).toHaveCount(0);
   await expect(page.locator('.plab-stage')).toBeVisible();
-
-  // La × del aviso lo oculta, y no vuelve al entrar otra vez
-  await aviso(page).getByRole('button', { name: 'Ocultar el aviso de LiboPremium' }).click();
-  await expect(aviso(page)).toHaveCount(0);
-  await page.goto('/?inicio=habitacion');
-  await ready3d(page);
-  await page.waitForTimeout(1500);
-  await expect(aviso(page)).toHaveCount(0);
-  await shot(page, info, '07-aviso-oculto');
+  // (1.231: la × del aviso lo ocultaba 7 días; desde la 1.232 el aviso es la corona y se va al tener plan)
   expect(errores).toEqual([]);
 });

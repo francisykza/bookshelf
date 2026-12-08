@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.231.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.232.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11768,3 +11768,31 @@ las cuentas que te diga tengan esta opción visible para probarla y claro está 
   el aviso bajo «Al edificio», la ficha con sus dos pestañas, el carrusel y las mesitas, sin «€», todo a 44 px y 12 px, la × y el
   Atrás la cierran, el Menú la abre y la × del aviso lo oculta al volver). El simulador responde `socio_soy_probador` con
   `db.socio_probador`.
+
+## 232. LiboPremium, fase 1, bloque 2: probar un plan de verdad, sin pagar, y la corona como aviso (1.232.0)
+
+Francisco, 8-12-2026: «Sí, el bloque 2». Sobre lo premium comprado barato: «No se regala». Y del aviso: «cambia el letrero […] por
+esa corona del propio letrero y unos brillos o monedas algun efecto que de pie a pulsarla».
+
+- **El estado del socio, en el servidor** (migración `20270208120000_socio_estado.sql`): la tabla `socio_estado` (plan `premium` o
+  `plus`, `prueba`, `desde`) con RLS y sin permisos para nadie; `socio_mi_estado()` (`{probador, plan}`), `socio_probar(plan)` (solo
+  las cuentas de `socio_probadores`; si no, `socio:probador`; un plan raro, `socio:plan`) y `socio_dejar_de_probar()`. Un plan de
+  prueba vale mientras la cuenta siga en `socio_probadores`: si se la quita, deja de ser socia sin tocar nada más.
+  **`piso_es_suscriptor()` ya responde de verdad** (por `socio_plan_de`, que nadie puede llamar desde fuera): con plan, la colección
+  premium cuesta el 40 % en el servidor. El anónimo, 42501 en todo.
+- **Lo premium no se regala**, lo compraras al precio que fuera: `piso_regalar` lo rechaza («Lo de la colección premium no se
+  regala.») y la mesa del vecino no lo ofrece (`giftable` en `VecinoMesa.jsx`). La Lonja sigue cerrada.
+- **En la app**: al entrar con cuenta, `estadoSocio()` (`premiumService.js`) pregunta el estado y lo deja en `fijarSuscripcion`
+  (`src/domain/suscripcion.js`, ahora con el plan y `oirSuscripcion`), así los precios del almacén coinciden con los del servidor
+  (con Olmo en tu café incluido); al salir, se olvida. En la ficha, abajo: «Probar LiboPremium» o «Probar LiboPremium+»; con un plan,
+  «★ Estás probando …», «Dejar de probarlo» en su pestaña y «Cambiar a …» en la otra; si falla, «No se ha podido cambiar ahora».
+  La nota: «Prueba sin precios ni pagos. Por ahora cambian lo premium al 40 % y Olmo en tu café; lo demás llega pronto.»
+- **El aviso es la corona sola** (`AvisoPremium`), de 64 × 64 bajo «Al edificio»: la corona de la ficha que se mece, con un halo,
+  cuatro destellos y tres Libocoins que saltan; sin texto ni ×, con su nombre para el lector de pantalla. Se va mientras pruebas un
+  plan y vuelve al dejarlo. Con movimiento reducido, quieta. (Ya no hay «ocultar 7 días».)
+- **Pruebas**: `socio-estado.rls.test.js` (pglite: sin plan, 600; con plan, socio y 240; cambiar a +; las demás cuentas no pueden;
+  nadie toca la tabla; el anónimo, sin permiso; lo premium no se regala y lo demás sí; dejarlo o salir de la lista quita el plan) y
+  `regalar-premium.test.js`. E2e `v1232-libopremium-probar.spec.js` a 360 y 390 (la corona con sus destellos y monedas; probar,
+  cambiar a + y dejarlo, con el plan en el servidor simulado; tras recargar, sigue; con movimiento reducido, quieta) y
+  `v1231-libopremium.spec.js` adaptado a la corona. El simulador responde `socio_mi_estado`, `socio_probar` y `socio_dejar_de_probar`
+  con `db.socio_plan`.

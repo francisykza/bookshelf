@@ -17,9 +17,10 @@ import { DAY_MS, lastGift, markGift } from './regaloDiario';
 
 export const TODAY_GIFT = 'Ya has hecho tu regalo de hoy; mañana, otro.';
 
-/** Lo que puedes regalar: hasta «raro», sin sagas, y solo si tienes más de una copia y alguna sin colocar. */
+/** Lo que puedes regalar: hasta «raro», sin sagas, y solo si tienes más de una copia y alguna sin colocar. Desde la 1.232, lo de la
+ * colección premium no se regala (Francisco, 8-12-2026: «No se regala»; lo comprueba también el servidor). */
 export function giftable(inventory, room) {
-  return CATALOG.filter((c) => !c.set && REGALABLES.has(c.rareza ?? 'comun'))
+  return CATALOG.filter((c) => !c.set && !c.premium && REGALABLES.has(c.rareza ?? 'comun'))
     .flatMap((c) => [null, ...Object.keys(acabadosDe(inventory, c.id))].map((acabado) => ({ c, acabado, owned: ownedCopies(inventory, c.id), n: freeCopies(inventory, room, c.id, acabado) })))
     .filter((x) => x.owned !== Infinity && x.owned > 1 && x.n > 0)
     .map(({ c, n, acabado }) => ({ c, n, acabado, key: `${c.id}@${acabado ?? ''}`, nombre: acabado ? `${c.nombre} ${acabadoOf(acabado).nombre}` : c.nombre }));

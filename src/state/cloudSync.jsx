@@ -7,6 +7,7 @@ import { serializeState } from './serialize';
 import { cloudEnabled, fetchLibrary, fetchLibraryStamp, getClient, saveLibrary, signOut as cloudSignOut } from '../services/cloud';
 import { DEVICE_SETTINGS, hydrate, useLibrary } from './useLibrary';
 import { demoLibraryActive } from '../features/pisoLab/sampleLibrary';
+import { estadoSocio, olvidarSocio } from '../features/premium/premiumService';
 
 // Con una biblioteca de demostración del piloto en este navegador, la nube queda apagada: ni baja ni sube nada. Se mira al
 // montar, no al cargar el módulo: la biblioteca de prueba se siembra justo antes (main.jsx)
@@ -231,6 +232,12 @@ export function CloudProvider({ children }) {
       sub?.unsubscribe();
     };
   }, [syncEnabled]);
+
+  // 1.232 · Al entrar, el plan de LiboPremium de la cuenta (los precios de lo premium y Olmo lo miran); al salir, ninguno
+  useEffect(() => {
+    if (user?.id) estadoSocio();
+    else olvidarSocio();
+  }, [user?.id]);
 
   // Al entrar (o al resolverse una elección), sincroniza
   useEffect(() => {

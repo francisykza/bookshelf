@@ -5,18 +5,32 @@
 // Decisión de Francisco (26-11-2026): la colección premium la ve todo el mundo, se compra con tickets a precios muy altos y
 // quien pague la suscripción la tiene mucho más barata.
 
-let estado = { suscriptor: false };
+// 1.232 · Enchufada: la cuenta pregunta al servidor al entrar (`socio_mi_estado()`, src/features/premium/premiumService.js) y lo
+// apunta aquí; de momento solo las cuentas de prueba pueden tener un plan (LiboPremium o LiboPremium+), sin pagar.
+let estado = { suscriptor: false, plan: null };
+const oyentes = new Set();
 
-/** ¿Es suscriptor quien usa la app? Hoy, siempre no. */
+/** ¿Es suscriptor quien usa la app? */
 export const esSuscriptor = () => estado.suscriptor === true;
+
+/** Su plan: 'premium', 'plus' o null. */
+export const planSocio = () => estado.plan;
+
+/** Avisa de cada cambio (la ficha y el aviso de LiboPremium se ponen al día). Devuelve cómo dejar de oír. */
+export function oirSuscripcion(fn) {
+  oyentes.add(fn);
+  return () => oyentes.delete(fn);
+}
 
 /**
  * Para enchufar la suscripción más adelante: quien sepa la verdad (la cuenta, al sincronizar con el servidor) la apunta aquí.
- * Hoy no lo llama nadie. El servidor manda: si este valor y `piso_es_suscriptor()` no coinciden, la compra no cuadra y no se
+ * Desde la 1.232 lo llama premiumService.js al saber el estado de la cuenta. El servidor manda: si este valor y `piso_es_suscriptor()` no coinciden, la compra no cuadra y no se
  * cobra nada («almacen:precio»).
  */
-export function fijarSuscripcion(suscriptor) {
-  estado = { suscriptor: suscriptor === true };
+export function fijarSuscripcion(suscriptor, plan = null) {
+  const si = suscriptor === true;
+  estado = { suscriptor: si, plan: si ? (plan === 'plus' ? 'plus' : 'premium') : null };
+  for (const fn of oyentes) fn(estado);
 }
 
 // 1.150 · Olmo, el búho librero (decisión de Francisco, 26-11-2026): con la suscripción, Olmo atiende el café en lugar de Pilar.
