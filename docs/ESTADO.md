@@ -7,7 +7,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 ## Estado actual
 
 - **Siguiente: LiboPremium y LiboPremium+ (propuesta aprobada por partes, 8-12-2026; nada construido)**: todo en
-- **LiboPremium, bloque 1 hecho (1.231.0, sin commit, 8-12-2026)**: la ficha con sus dos pestañas, el aviso y la entrada del Menú, solo para `socio_probadores` y sin precios ni pagos (SPEC §231). Migración `20270207120000_socio_probadores.sql` sin aplicar y guion `supabase/scripts/socio_probador.sql` (sin correos). Evidencias en `qa-report/v1231/`. Falta: que Francisco apruebe la entrega, aplicar la migración y añadir las tres cuentas en el SQL Editor; luego commit y publicar. Las tres miniaturas de + son provisionales.
+- **LiboPremium, bloque 1 publicado (1.231.0, 8-12-2026)**: la ficha, el aviso y el Menú, solo para las tres cuentas de `socio_probadores` (migración aplicada). Siguiente: el bloque 2 (activar para probar y el estado del socio en el servidor); las tres miniaturas de + siguen provisionales.
   `docs/qa/libopremium.md`. Decidido: 2,99 € y 5,99 €/mes; 200 / 500 Libocoins al mes (500 en vez de 200) y +15 / +30 al día;
   Olmo, el 40 % en la colección premium y una mesa de socio en el casino (que sigue gratis para todos); el regalo de bienvenida
   (estantería o mesita) en los dos planes; en +, además, una miniatura de Plumas a elegir entre 3, avatares y marcos exclusivos y
@@ -1213,7 +1213,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 8-12-2026 · 1.231.0, LiboPremium, fase 1, bloque 1: la ficha y el aviso, solo para las cuentas de prueba (Claude; aprobada)
+### 8-12-2026 · 1.231.0, LiboPremium, fase 1, bloque 1: la ficha y el aviso, solo para las cuentas de prueba (Claude; aprobada y publicada)
 
 - Francisco: sus maquetas de las dos fichas y el código de Gemini; decidido todo en `docs/qa/libopremium.md` (nuevo en este commit) y
   «Sí, el bloque 1». Las cuentas de prueba: la suya, la de su pareja y la de Patri (los correos, nunca en git ni en la memoria).
@@ -1225,7 +1225,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   hasta el bloque 2. Las tres miniaturas de + (librería, victoriana, barco), provisionales.
 - Pruebas: `socio-probadores.rls.test.js` y las de `pisoLab` y `components/ui` (111, en verde); e2e `v1231-libopremium.spec.js` a 360
   y 390 (2 y 2, en verde); oxlint sin errores nuevos; build. Evidencias en `qa-report/v1231/`.
-- Francisco la aprobó: «Sí, apruébala». Sigue: aplicar la migración, añadir las tres cuentas y publicar.
+- Francisco la aprobó: «Sí, apruébala». Commit `7756ea5`; migración aplicada por el SQL Editor (él pulsó Run; SHA-256 `a73d62f0…dcb73`,
+  el del commit; «Success»); con la clave pública, `socio_soy_probador` y la tabla dan 42501. Las tres cuentas, añadidas con un guion
+  aparte (la suya y la de su pareja desde `cafe_probadores`, la de Patri por su correo): 3 en `socio_probadores`, 2 en el café.
+  Publicada: main avanzó de `9c9278b` a `7756ea5` sin forzar; `libotown.es/sw.js` sirve la 1.231.0. Sin verificar en móviles reales.
+  Siguiente: el bloque 2 (el estado del socio, «Activar para probar» / «Dejar de probar», `piso_es_suscriptor()` de verdad) y que
+  Francisco elija las tres miniaturas de + y vea el dibujo de «El puente de los jinetes».
 
 ### 8-12-2026 · 1.230.0, retoques: la hora de los avisos, quitarlos, sin «Volver al sillón» y los atajos deprisa (Claude; aprobada y publicada)
 
