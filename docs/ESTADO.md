@@ -7,6 +7,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 ## Estado actual
 
 - **Siguiente: LiboPremium y LiboPremium+ (propuesta aprobada por partes, 8-12-2026; nada construido)**: todo en
+- **LiboPremium, bloque 3 hecho (1.233.0, 8-12-2026; pendiente de aprobar, sin commit ni migración aplicada)**: los Libocoins de cada plan (200/500 al mes, +15/+30 al día) y la mesa de socio del casino. Al aprobar: commit, migración `20270209120000_socio_monedas.sql` por el SQL Editor y publicar.
 - **LiboPremium, bloque 2 publicado (1.232.0, 8-12-2026; migración aplicada)**: probar un plan de verdad desde la ficha (`socio_estado`, `piso_es_suscriptor()` real), lo premium no se regala y el aviso es solo la corona con destellos y monedas. Siguiente: el bloque 3 (lo que da cada plan: monedas del mes y del día, mesa de socio); las tres miniaturas de + siguen provisionales.
 - **LiboPremium, bloque 1 publicado (1.231.0, 8-12-2026)**: la ficha, el aviso y el Menú, solo para las tres cuentas de `socio_probadores` (migración aplicada). Siguiente: el bloque 2 (activar para probar y el estado del socio en el servidor); las tres miniaturas de + siguen provisionales.
   `docs/qa/libopremium.md`. Decidido: 2,99 € y 5,99 €/mes; 200 / 500 Libocoins al mes (500 en vez de 200) y +15 / +30 al día;
@@ -1213,6 +1214,16 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 8-12-2026 · 1.233.0, LiboPremium, fase 1, bloque 3: lo que da cada plan (Claude; pendiente de aprobar)
+
+- Francisco: «Sí, el bloque 3».
+- Hecho (SPEC §233): migración `20270209120000_socio_monedas.sql` (`socio_cobros`, `socio_cobrar`, `socio_al_dia`, `socio_mi_estado`
+  y `socio_probar` con lo del mes, `piso_hoy` con las líneas `socio` y `socio_mes`), `premiumService.js` (`socio_al_dia` al entrar,
+  `mesSocio`), el tique de «Lo de hoy», la ficha con lo del mes y la mesa de socio en `casino3d.js` y `Casino.jsx`; el simulador.
+- Pruebas: `socio-monedas.rls.test.js`, las de `premium`, `libo` y `economia-diaria.rls` (76, en verde); e2e `v1233`, `v1232`,
+  `v1231`, `v1217` y `v1107` a 360 y 390 (18, en verde); oxlint sin errores nuevos; build. Evidencias en `qa-report/v1233/`. Sin
+  verificar en móviles reales. **Sin commit; la migración, sin aplicar.**
 
 ### 8-12-2026 · 1.232.0, LiboPremium, fase 1, bloque 2: probar un plan de verdad y la corona como aviso (Claude; aprobada y publicada)
 

@@ -15,6 +15,9 @@ const NOMBRES = {
   cafe: 'Tu café',
   huerto: 'Tu huerto',
   hucha: 'Libo, en tu hucha',
+  // 1.233 · Los Libocoins de LiboPremium (el nombre del plan no hace falta: con uno u otro, «tu LiboPremium»)
+  socio_mes: 'Tu LiboPremium, el mes',
+  socio: 'Tu LiboPremium, hoy',
 };
 
 /** `tique`: lo que da `cargarHoy` (o null, y entonces no sale nada). */

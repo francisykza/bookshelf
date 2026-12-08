@@ -11,6 +11,8 @@
 // en la cuenta (sin pagar) y «Dejar de probarlo» lo quita; mientras, la cuenta es socia de verdad (lo premium al 40 % y Olmo en
 // el café). Y el aviso deja de ser un letrero (Francisco: «cambia el letrero […] por esa corona del propio letrero y unos brillos o
 // monedas, algún efecto que dé pie a pulsarla»): la corona sola, con destellos y monedas que saltan; sale mientras no tengas plan.
+// 1.233 · Bloque 3 («Sí, el bloque 3»): con un plan llegan sus Libocoins (200 o 500 al mes, +15 o +30 cada día que entras; los
+// da el servidor) y la ficha dice lo de este mes y cuándo llega lo siguiente; la mesa del casino se viste de socio.
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Button, EsquinasLaton, FilterBar, ModalShell } from '../../components/ui';
 import { playUiSound } from '../../audio/uiSounds';
@@ -18,7 +20,7 @@ import { renderThumb } from '../edificio/render';
 import { poseOlmoUrl } from '../edificio/cafe/olmoPoses';
 import { dibujoMiniatura, nombreMiniatura } from '../celestino/miniaturasHoja';
 import { oirSuscripcion, planSocio } from '../../domain/suscripcion';
-import { dejarDeProbar, estadoSocio, probarPlan } from './premiumService';
+import { dejarDeProbar, estadoSocio, mesSocio, oirMesSocio, probarPlan } from './premiumService';
 import './premium.css';
 
 const ARTE = '/assets/premium';
@@ -133,6 +135,11 @@ function Carrusel({ items, elegido, onElegir, etiqueta, tipo }) {
   );
 }
 
+// Lo de cada día (el servidor es quien lo da: 20270209120000_socio_monedas.sql)
+const DIARIO = Object.freeze({ premium: 15, plus: 30 });
+/** «2027-01-07» → «7 ene». */
+export const fechaCorta = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('.', '');
+
 /** La ficha de los dos planes. `plan`: con cuál se abre ('premium' o 'plus'). */
 export function LiboPremium({ onClose, plan: planInicial = 'premium' }) {
   const [plan, setPlan] = useState(planInicial === 'plus' ? 'plus' : 'premium');
@@ -151,6 +158,7 @@ export function LiboPremium({ onClose, plan: planInicial = 'premium' }) {
     setPlan(id);
   };
   const activo = usePlanSocio();
+  const mes = useSyncExternalStore(oirMesSocio, mesSocio, mesSocio);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
   const pedir = async (fn) => {
@@ -173,6 +181,11 @@ export function LiboPremium({ onClose, plan: planInicial = 'premium' }) {
           <span aria-hidden="true">★</span> Estás probando {PLANES[activo].nombre}
         </p>
       )}
+      {activo && mes && (
+        <p className="prem-pie__mes">
+          Este mes, <b>{mes.pagado} Libocoins</b> ya en tu monedero; los siguientes, el {fechaCorta(mes.siguiente)}. Cada día que entras, <b>+{DIARIO[activo]}</b>.
+        </p>
+      )}
       {esEste ? (
         <Button variant="secondary" size="lg" ancho className="prem-activar" disabled={ocupado} onClick={() => pedir(dejarDeProbar)}>
           Dejar de probarlo
@@ -187,7 +200,7 @@ export function LiboPremium({ onClose, plan: planInicial = 'premium' }) {
           {error}
         </p>
       ) : (
-        <p className="prem-pie__nota">Prueba sin precios ni pagos. Por ahora cambian lo premium al 40 % y Olmo en tu café; lo demás llega pronto.</p>
+        <p className="prem-pie__nota">Prueba sin precios ni pagos. Ya van los Libocoins, Olmo, lo premium al 40 % y la mesa de socio; lo demás llega pronto.</p>
       )}
     </div>
   );

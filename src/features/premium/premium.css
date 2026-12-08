@@ -609,6 +609,22 @@
   color: var(--arte-burdeos);
 }
 
+/* 1.233 · Lo de este mes y de cada día */
+.prem-pie__mes {
+  margin: 0;
+  color: var(--arte-tinta);
+  font: 600 13px / 1.35 var(--font-ui-body);
+  text-align: center;
+}
+
+.prem-pie__mes b {
+  color: var(--arte-esmeralda);
+}
+
+.prem-modal--plus .prem-pie__mes b {
+  color: var(--arte-burdeos);
+}
+
 .prem-pie__error {
   margin: 0;
   color: var(--arte-gema);

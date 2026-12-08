@@ -645,8 +645,34 @@ function vitrina(s, glass) {
   }
 }
 
-/** La mesa de «Las 21 páginas»: media luna de tapete verde con su borde de nogal y latón, sus naipes y fichas, la lámpara de flecos y tres taburetes. */
-function buildMesa() {
+// 1.233 · LiboPremium, bloque 3: la mesa de socio, solo de aspecto (el casino sigue gratis para todos): el tapete esmeralda oscuro
+// (LiboPremium) o burdeos (LiboPremium+) con una corona de latón incrustada del lado de quien juega
+const TAPETE_SOCIO = { premium: [22, 92, 64], plus: [112, 28, 46] };
+/** La corona incrustada en el paño, plana; su base hacia quien juega (+x) y las puntas hacia el crupier. */
+function coronaEnPano(s, cx, cy, z, g) {
+  const c = GOLD;
+  const t = 0.004;
+  // La banda (con su filo más oscuro del lado de quien juega) y el cuerpo, que se estrecha hacia arriba
+  pushBox(s, [cx + 0.1, cy - 0.27, z, cx + 0.15, cy + 0.27, z + t], GOLD_D, { g });
+  pushBox(s, [cx - 0.02, cy - 0.27, z, cx + 0.1, cy + 0.27, z + t], c, { g });
+  pushBox(s, [cx - 0.08, cy - 0.24, z, cx - 0.02, cy + 0.24, z + t], c, { g });
+  // Tres puntas en escalón (la del medio, más alta), cada una con su bolita
+  for (const [dy, alto] of [[-0.19, 0.14], [0, 0.2], [0.19, 0.14]]) {
+    for (let k = 0; k < 3; k += 1) {
+      const w = 0.07 - k * 0.022;
+      const xa = cx - 0.08 - (alto / 3) * (k + 1);
+      pushBox(s, [xa, cy + dy - w, z, xa + alto / 3 + 0.001, cy + dy + w, z + t], c, { g });
+    }
+    const xb = cx - 0.08 - alto - 0.05;
+    pushBox(s, [xb, cy + dy - 0.03, z, xb + 0.05, cy + dy + 0.03, z + t], c, { g });
+  }
+  // Las gemas: una esmeralda en el centro y dos rubíes
+  pushBox(s, [cx - 0.03, cy - 0.04, z + t, cx + 0.03, cy + 0.04, z + 2 * t], [40, 170, 110], { glow: true });
+  for (const dy of [-0.17, 0.17]) pushBox(s, [cx - 0.02, cy + dy - 0.03, z + t, cx + 0.02, cy + dy + 0.03, z + 2 * t], [190, 40, 60], { g });
+}
+
+/** La mesa de «Las 21 páginas»: media luna de tapete verde con su borde de nogal y latón, sus naipes y fichas, la lámpara de flecos y tres taburetes. Con `socio`, la mesa de socio. */
+function buildMesa(socio = null) {
   const s = kit();
   const { x0, x1, y0, y1, alto } = MESA;
   const R = x1 - x0;
@@ -657,7 +683,8 @@ function buildMesa() {
   pushBox(s, [x0 + 0.35, 7.15, 0.12, x0 + 0.85, 7.85, alto - 0.12], WALNUT_L, { g });
   disco(s, { y0, y1, z0: alto - 0.16, z1: alto - 0.06, n: 24, ancho: (t) => half(t) + 0.12, desde: x0 }, WALNUT, { g });
   disco(s, { y0: y0 + 0.02, y1: y1 - 0.02, z0: alto - 0.06, z1: alto - 0.02, n: 24, ancho: (t) => half(t) + 0.08, desde: x0 }, GOLD, { g });
-  disco(s, { y0: y0 + 0.12, y1: y1 - 0.12, z0: alto - 0.02, z1: alto, n: 24, ancho: (t) => half(t) - 0.02, desde: x0 + 0.05 }, FELT, { g });
+  disco(s, { y0: y0 + 0.12, y1: y1 - 0.12, z0: alto - 0.02, z1: alto, n: 24, ancho: (t) => half(t) - 0.02, desde: x0 + 0.05 }, TAPETE_SOCIO[socio] ?? FELT, { g });
+  if (TAPETE_SOCIO[socio]) coronaEnPano(s, x0 + 1.78, 7.5, alto, g);
   // Un filete dorado pintado en el paño alrededor de donde caen las cartas (las del crupier y las tuyas)
   const filete = (ax, bx, ay, by) => {
     const c = [196, 160, 84];
@@ -1242,7 +1269,7 @@ function mapacheKits(g) {
   return { cuerpo: una(MAPACHE.cuerpo), cola: una(MAPACHE.cola), ficha: una(MAPACHE.ficha), parpados: MAPACHE.parpados.map((p) => una([p])) };
 }
 
-export function mountCasino(container, { onPick = () => {}, onFrame = () => {}, onLost = () => {}, onMove = () => {}, onChistera = () => {}, onPremio = () => {}, companero = null } = {}) {
+export function mountCasino(container, { onPick = () => {}, onFrame = () => {}, onLost = () => {}, onMove = () => {}, onChistera = () => {}, onPremio = () => {}, companero = null, socio = null } = {}) {
   const renderer = new WebGLRenderer({ antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: true });
   const canvas = renderer.domElement;
   canvas.className = 'cs3-canvas';
@@ -1317,7 +1344,8 @@ export function mountCasino(container, { onPick = () => {}, onFrame = () => {}, 
     scene.add(new Mesh(own(geometryOf(buildSala(glass))), flat));
     scene.add(new Mesh(own(geometryOf(glass)), own(new MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.28, depthWrite: false }))));
   }
-  scene.add(new Mesh(own(geometryOf(buildMesa())), flat));
+  scene.add(new Mesh(own(geometryOf(buildMesa(socio))), flat));
+  canvas.dataset.socio = TAPETE_SOCIO[socio] ? socio : '';
   scene.add(new Mesh(own(geometryOf(buildRuleta())), flat));
   scene.add(new Mesh(own(geometryOf(buildChisteras())), flat));
   scene.add(new Mesh(own(geometryOf(buildCaja())), flat));

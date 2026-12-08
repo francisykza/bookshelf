@@ -36,17 +36,17 @@ beforeAll(async () => {
 
 describe('probar LiboPremium', () => {
   it('sin plan, nadie es socio y lo premium cuesta lo de siempre', async () => {
-    expect(await estado(F)).toEqual({ probador: true, plan: null });
-    expect(await estado(B)).toEqual({ probador: false, plan: null });
+    expect(await estado(F)).toMatchObject({ probador: true, plan: null });
+    expect(await estado(B)).toMatchObject({ probador: false, plan: null });
     expect(await call(F, 'select piso_es_suscriptor()')).toBe(false);
     expect(await precioChester(F)).toBe(600);
   });
 
   it('la cuenta de prueba activa LiboPremium, cambia a + y es socia; las demás no pueden', async () => {
-    expect(await call(F, "select socio_probar('premium')")).toEqual({ probador: true, plan: 'premium' });
+    expect(await call(F, "select socio_probar('premium')")).toMatchObject({ probador: true, plan: 'premium' });
     expect(await call(F, 'select piso_es_suscriptor()')).toBe(true);
     expect(await precioChester(F)).toBe(240);
-    expect(await call(F, "select socio_probar('plus')")).toEqual({ probador: true, plan: 'plus' });
+    expect(await call(F, "select socio_probar('plus')")).toMatchObject({ probador: true, plan: 'plus' });
     expect(await rejects(call(F, "select socio_probar('oro')"))).toMatch(/socio:plan/);
     expect(await rejects(call(B, "select socio_probar('premium')"))).toMatch(/socio:probador/);
     expect(await call(B, 'select piso_es_suscriptor()')).toBe(false);
@@ -74,11 +74,11 @@ describe('probar LiboPremium', () => {
   });
 
   it('al dejarlo, o si la cuenta deja de ser de prueba, ya no es socia', async () => {
-    expect(await call(F, 'select socio_dejar_de_probar()')).toEqual({ probador: true, plan: null });
+    expect(await call(F, 'select socio_dejar_de_probar()')).toMatchObject({ probador: true, plan: null });
     expect(await call(F, 'select piso_es_suscriptor()')).toBe(false);
     await call(F, "select socio_probar('plus')");
     await db.query('delete from socio_probadores where user_id = $1', [F]);
-    expect(await estado(F)).toEqual({ probador: false, plan: null });
+    expect(await estado(F)).toMatchObject({ probador: false, plan: null });
     expect(await call(F, 'select piso_es_suscriptor()')).toBe(false);
     expect(await precioChester(F)).toBe(600);
   });

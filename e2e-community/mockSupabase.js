@@ -235,11 +235,44 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
     // 1.231 · LiboPremium, fase 1: la cuenta simulada prueba LiboPremium solo si la prueba lo dice (`db.socio_probador`)
     if (table === 'rpc/socio_soy_probador') return json(db.socio_probador === true);
     // 1.232 · El plan de prueba (`db.socio_plan`) y activarlo o dejarlo
-    if (table === 'rpc/socio_mi_estado') return json({ probador: db.socio_probador === true, plan: db.socio_plan ?? null });
+    // 1.233 · Y sus Libocoins (20270209120000_socio_monedas.sql): 200/500 al mes (al subir, la diferencia) y +15/+30 al día,
+    // apuntado en `db.socio_cobros` ({ mes_desde, mes_pagado, dia, dia_pagado }); «hoy» es el día que manda la app (o el de hoy)
+    const CIFRAS_SOCIO = { premium: { mes: 200, dia: 15 }, plus: { mes: 500, dia: 30 } };
+    const hoyMock = () => new Date().toISOString().slice(0, 10);
+    const masDias = (d, n) => new Date(Date.parse(`${d}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+    const estadoSocioMock = (extra = {}) => {
+      const k = db.socio_cobros;
+      const mes = db.socio_plan && k?.mes_desde ? { pagado: k.mes_pagado, siguiente: masDias(k.mes_desde, 30) } : null;
+      return { probador: db.socio_probador === true, plan: db.socio_plan ?? null, mes, tickets: db.piso_cuentas?.[userId]?.tickets ?? 0, ...extra };
+    };
+    const cobrarSocio = (dia) => {
+      const c = CIFRAS_SOCIO[db.socio_plan];
+      if (!c || db.socio_probador !== true) return { mes: 0, dia: 0 };
+      const k = (db.socio_cobros ??= { mes_desde: null, mes_pagado: 0, dia: null, dia_pagado: 0 });
+      const hoy = dia ?? hoyMock();
+      let mes = 0;
+      let d = 0;
+      if (!k.mes_desde || hoy >= masDias(k.mes_desde, 30)) [mes, k.mes_desde, k.mes_pagado] = [c.mes, hoy, c.mes];
+      else if (c.mes > k.mes_pagado) [mes, k.mes_pagado] = [c.mes - k.mes_pagado, c.mes];
+      if (dia) {
+        if (!k.dia || dia > k.dia) [d, k.dia, k.dia_pagado] = [c.dia, dia, c.dia];
+        else if (dia === k.dia && c.dia > k.dia_pagado) [d, k.dia_pagado] = [c.dia - k.dia_pagado, c.dia];
+      }
+      const cuenta = (db.piso_cuentas ??= {})[userId] ?? (db.piso_cuentas[userId] = { tickets: 0 });
+      cuenta.tickets += mes + d;
+      return { mes, dia: d };
+    };
+    if (table === 'rpc/socio_mi_estado') return json(estadoSocioMock());
+    if (table === 'rpc/socio_al_dia') {
+      if (db.sinSocioMonedas) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
+      const cobrado = cobrarSocio(req.postDataJSON?.()?.dia ?? null);
+      return json(estadoSocioMock({ cobrado }));
+    }
     if (table === 'rpc/socio_probar') {
       if (db.socio_probador !== true) return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message: 'socio:probador' }) });
       db.socio_plan = req.postDataJSON?.()?.plan ?? null;
-      return json({ probador: true, plan: db.socio_plan });
+      const cobrado = cobrarSocio(null);
+      return json(estadoSocioMock({ cobrado }));
     }
     if (table === 'rpc/socio_dejar_de_probar') {
       db.socio_plan = null;
@@ -1306,7 +1339,8 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       const mia = db.diarias?.[userId];
       const ids = mia?.otro?.[dia] ? missionsOf(dia).map((m) => (m.id === mia.otro[dia].quita ? mia.otro[dia].pone : m.id)) : missionsOf(dia).map((m) => m.id);
       const hechas = (mia?.dias?.[dia] ?? []).filter((m) => ids.includes(m));
-      const lineas = { calendario: 0, leer: 0, libros: 0, encargos: 0, semana: 0, cafe: 0, huerto: 0, hucha: 0, ...(db.tique[userId] ?? {}) };
+      const k = db.socio_cobros;
+      const lineas = { calendario: 0, leer: 0, libros: 0, encargos: 0, semana: 0, cafe: 0, huerto: 0, hucha: 0, socio: k?.dia === dia ? k.dia_pagado : 0, socio_mes: k?.mes_desde === dia ? k.mes_pagado : 0, ...(db.tique[userId] ?? {}) };
       return json({ dia, lineas, plumas: hechas.reduce((n, m) => n + plumasDeMision(m), 0), encargos: hechas.length, tickets: c.tickets ?? 0, hucha: c.hucha ?? 0, meta: metaHucha(c) });
     }
     // 1.212 · Lo que ve quien te visita (piso_visita_casa): lo llena que está tu hucha y tus plantas; los mismos permisos que

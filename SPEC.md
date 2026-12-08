@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.232.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.233.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11796,3 +11796,32 @@ esa corona del propio letrero y unos brillos o monedas algun efecto que de pie a
   cambiar a + y dejarlo, con el plan en el servidor simulado; tras recargar, sigue; con movimiento reducido, quieta) y
   `v1231-libopremium.spec.js` adaptado a la corona. El simulador responde `socio_mi_estado`, `socio_probar` y `socio_dejar_de_probar`
   con `db.socio_plan`.
+
+## 233. LiboPremium, fase 1, bloque 3: lo que da cada plan (1.233.0)
+
+Francisco, 8-12-2026: «Sí, el bloque 3». Con las cifras ya decididas (docs/qa/libopremium.md §1): 200 Libocoins al mes con
+LiboPremium y 500 con LiboPremium+ (en vez de 200), +15 y +30 cada día, y la mesa de socio del casino (el casino sigue gratis).
+
+- **Los Libocoins, en el servidor** (migración `20270209120000_socio_monedas.sql`): lo cobrado se apunta en `socio_cobros` (RLS y
+  sin permisos para nadie), que no se borra al dejar el plan, así que dejarlo y volver a activarlo no da nada otra vez.
+  - **El mes**: al activar un plan, al momento (`socio_probar`); mientras siga, cada 30 días (el día de Libotown, Europe/Madrid).
+    Al subir de LiboPremium a + dentro del mes, la diferencia (300) ese día, una sola vez; al bajar, nada.
+  - **El día**: `socio_al_dia(dia)`, que la app llama al entrar con cuenta (y `piso_hoy`, al abrir «Lo de hoy»): +15 o +30 la
+    primera vez de cada día; los días que no entras no se acumulan; al subir a + ese día, la diferencia. Solo cuenta un día
+    posterior al último cobrado, para que cambiar la fecha del aparato no dé más.
+  - `socio_mi_estado()` trae además lo del mes en curso (`mes: { pagado, siguiente }`). `socio_cobrar` y `socio_monedas` solo se
+    usan por dentro. El anónimo, 42501.
+- **En la app**: `estadoSocio()` (`premiumService.js`) llama a `socio_al_dia` y publica el saldo (Libo celebra la subida con sus
+  monedas); lo del mes queda en `mesSocio()`. El **tique de «Lo de hoy»** suma dos líneas, «Tu LiboPremium, el mes» (el día que
+  llega) y «Tu LiboPremium, hoy». En la **ficha**, bajo «★ Estás probando…»: «Este mes, 200 Libocoins ya en tu monedero; los
+  siguientes, el 7 ene. Cada día que entras, +15.», y la nota: «Ya van los Libocoins, Olmo, lo premium al 40 % y la mesa de socio;
+  lo demás llega pronto.»
+- **La mesa de socio** (`casino3d.js`, solo de aspecto): con un plan, el tapete de «Las 21 páginas» es esmeralda oscuro
+  (LiboPremium) o burdeos (LiboPremium+) con una corona de latón incrustada del lado de quien juega, y su etiqueta lleva «de socio».
+  Las partidas, los premios y las fichas, iguales para todos.
+- **Pruebas**: `socio-monedas.rls.test.js` (pglite: sin plan, nada; al activar, 200; +15 una vez al día, tampoco con la fecha de
+  ayer; al subir, 300 y 15; bajar y volver, nada; dejarlo y volver, nada; al día siguiente, +30; los días sin entrar no se
+  acumulan; a los 30 días, 500; nadie toca la tabla ni cobra por otro; el anónimo, sin permiso; fuera de la lista, nada).
+  E2e `v1233-libopremium-monedas.spec.js` a 360 y 390 (el mes al activar y la fecha de los siguientes, +15 al volver a entrar y
+  una sola vez, el tique con sus dos líneas, la subida a + con 300 y 15, la mesa de socio burdeos con su etiqueta; sin plan, la de
+  siempre) y, sin cambios, `v1231`, `v1232`, `v1217-economia-diaria` y `v1107-casino3d`. El simulador lleva `db.socio_cobros`.

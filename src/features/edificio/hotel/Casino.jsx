@@ -11,7 +11,7 @@
 // botones gruesos. Con movimiento reducido, sin animaciones; los sonidos, breves y solo con el sonido de la app activado.
 // Tres pestañas: a solas, la mesa para dos (MesaParaDos.jsx), con un amigo y el mismo crupier, en diferido, y la caja
 // (CajaCasino.jsx), donde las fichas se cambian por premios; la ventanilla de la sala también la abre.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { dayKey } from '../../../domain/dates';
 import { useCommunity } from '../../social/hooks/useCommunity';
 import { canjearChisteras, elegirChistera, escucharMesas, girarRuleta, jugarCasino, loadCasino, loadChisteras, loadRuleta, loadVitrina, repartirCasino, salaPersonajes, verChisteras } from '../service';
@@ -32,6 +32,7 @@ import { catalogItem } from '../catalog';
 import './casino3d.css';
 import { PantallaCarga } from '../../../ui/PantallaCarga';
 import { pulsarAtras, useAtras } from '../../../hooks/useAtras';
+import { oirSuscripcion, planSocio } from '../../../domain/suscripcion';
 import { CurrencyPill, Button } from '../../../components/ui';
 
 /** 1.107 · Lo que aún no se juega en la sala (los bloques siguientes), dicho tal cual. Desde la 1.111, todo se juega. */
@@ -74,6 +75,7 @@ function manoDice(m, k, mesas) {
 const MIRAR_MS = 15000;
 
 export function Casino({ onStreet, soundOn = false }) {
+  const socio = useSyncExternalStore(oirSuscripcion, planSocio, planSocio);
   const community = useCommunity({ autoload: true });
   const member = community.status === 'ready' && community.member;
   const [data, setData] = useState(undefined);
@@ -201,6 +203,8 @@ export function Casino({ onStreet, soundOn = false }) {
             onChistera: (k) => elegirSitio.current(k),
             onPremio: (id) => elegirPremioRef.current(id),
             onLost: () => alive && setSin3d(true),
+            // 1.233 · La mesa de socio (LiboPremium), solo de aspecto
+            socio: planSocio(),
             onFrame: (tags) => {
               const w = host.current?.clientWidth ?? 0;
               for (const [id, t] of Object.entries(tags)) {
@@ -627,6 +631,7 @@ export function Casino({ onStreet, soundOn = false }) {
               <button key={id} type="button" className={s.pronto ? 'cs3-tag is-pronto' : 'cs3-tag'} ref={(el) => (tagEls.current[id] = el)} data-off="true" onClick={() => elegir.current(id)}>
                 {s.nombre}
                 {s.pronto && <i>pronto</i>}
+                {id === 'mesa' && socio && <i className={`cs3-tag__socio cs3-tag__socio--${socio}`}>de socio</i>}
               </button>
             ))}
             <p className="cs3-dice" ref={(el) => (tagEls.current.dice = el)} data-off="true" data-vacio={dice ? undefined : 'true'}>

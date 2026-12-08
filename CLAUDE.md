@@ -1112,7 +1112,9 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     solo al guion aparte que pega en el SQL Editor). La ficha y el aviso, hechos en la 1.231.0 (SPEC §231) con los dibujos
     recortados de sus maquetas (`scripts/libopremium-arte.mjs`). En la 1.232.0 (SPEC §232) se prueba un plan de verdad desde la
     ficha (`socio_estado`; `piso_es_suscriptor()` ya dice que sí con plan) y **el aviso es solo la corona** con halo, destellos y
-    monedas, sin texto ni ×, que se va mientras pruebas un plan. Siguen los bloques 3 a 5 de §4.
+    monedas, sin texto ni ×, que se va mientras pruebas un plan. En la 1.233.0 (SPEC §233), los Libocoins de cada plan (el mes al
+    activarlo y cada 30 días, al subir solo la diferencia; el día, la primera vez que entras; apuntado en `socio_cobros`, que no se
+    borra al dejarlo) y la mesa de socio del casino (solo de aspecto). Siguen los bloques 4 y 5 de §4.
   - **Identidad de los muebles** (4-11-2026, aprobado por Francisco; por bloques con capturas). Motivo: nadie compraría en la
     Lonja un sofá que la tienda vende igual.
     - **Acabados**: algunas copias salen con un acabado propio (cambio de colores y efecto discreto sobre el mismo dibujo;

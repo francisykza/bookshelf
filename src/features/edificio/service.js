@@ -392,7 +392,8 @@ export async function pedirOtroEncargo(mision, dia) {
   return { ...conDiarias(dia, normalizeArmario(data)), cambiada: data?.cambiada ?? null, nuevaMision: data?.nueva ?? null };
 }
 
-const LINEAS_HOY = ['calendario', 'leer', 'libros', 'encargos', 'semana', 'cafe', 'huerto', 'hucha'];
+// 1.233 · Más lo de LiboPremium: lo del día (`socio`) y lo del mes, el día que llega (`socio_mes`)
+const LINEAS_HOY = ['calendario', 'leer', 'libros', 'encargos', 'semana', 'cafe', 'huerto', 'hucha', 'socio', 'socio_mes'];
 /**
  * 1.217 · El tique del día (piso_hoy): { lineas: { calendario, leer, libros, encargos, semana, cafe, huerto, hucha }, plumas,
  * encargos, tickets, hucha, meta }, lo ganado hoy en cada sitio. Sin la migración o sin red, null (Libo no lo enseña).
