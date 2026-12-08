@@ -10,8 +10,11 @@
 // - Al terminar, el ex libris del taller en la guarda y la ficha «antes / después».
 // - Estrellas de 1 a 3 según el mimo de cada daño (nunca cero; se ve qué se podía mejorar). Paga 6 / 9 / 12 granos y 15 / 22 /
 //   30 de reputación, aparte del tope diario y sin tickets. Pilar no restaura.
-// Las cifras y las listas son las de la migración `20261220120000_cafe_taller.sql` (una prueba lo comprueba). Solo reglas:
-// sin React ni Three.
+// 1.228 (Francisco, 8-12-2026, «Sí, así»; §16.8): la segunda tanda, entrega 3a. Tres daños más (el desgarro, el cuadernillo
+// suelto y las esquinas rotas), hasta 6 por libro desde el nivel 7, los hallazgos (12, de adorno, que sortea el servidor) y el
+// libro del taller.
+// Las cifras y las listas son las de las migraciones `20261220120000_cafe_taller.sql` y `20270204120000_cafe_taller_segunda.sql`
+// (una prueba lo comprueba). Solo reglas: sin React ni Three.
 
 /** El nivel desde el que se abre el taller (la Librería). */
 export const TALLER_NIVEL = 3;
@@ -21,8 +24,8 @@ export const PREMIO_TALLER = { 1: [6, 15], 2: [9, 22], 3: [12, 30] };
 /** Bloque 3 (aún no está): el encargo de un amigo paga la mitad (cifras aprobadas el 14-11-2026). */
 export const PREMIO_AMIGO = { 1: [3, 8], 2: [5, 11], 3: [6, 15] };
 
-/** Los daños de esta tanda, en el orden en que se trabajan. */
-export const DANOS = ['polvo', 'manchas', 'arrugas', 'lomo', 'dorado'];
+/** Los daños, en el orden en que se trabajan: la tapa, el libro abierto (las páginas y el cosido) y otra vez cerrado. */
+export const DANOS = ['polvo', 'manchas', 'arrugas', 'desgarro', 'cuadernillo', 'lomo', 'esquinas', 'dorado'];
 
 /**
  * Cada daño: su nombre, su objeto, lo que se pide y su ayuda, el atajo (un toque, con movimiento reducido o con el teclado)
@@ -59,6 +62,30 @@ export const DANO = {
     bien: '«Lisa como el primer día. Pegada al pliegue, así se hace.»',
     mejor: 'Pegada al pliegue, la plegadera alisa sin marcar el papel de alrededor.',
   },
+  desgarro: {
+    nombre: 'Página rasgada',
+    objeto: 'el papel japonés y el engrudo',
+    orden: 'Pon la tira de papel japonés sobre la rotura',
+    ayuda: 'Arrastra la tira desde el banco hasta encima de la rotura.',
+    pincelar: 'Pincela el engrudo a lo largo de la tira',
+    ayudaPincelar: 'Una pasada con el pincel de punta a punta, sin cargar.',
+    asentar: 'Asiéntala con el dedo',
+    ayudaAsentar: 'Desliza el dedo a lo largo de la tira, de una punta a la otra.',
+    atajo: 'Reparar la rotura',
+    bien: '«¿Ves la rotura? Yo tampoco. El papel japonés es así de noble.»',
+    mejor: 'Con la tira justo encima de la rotura y el engrudo fino, ni se nota.',
+  },
+  cuadernillo: {
+    nombre: 'Cuadernillo suelto',
+    objeto: 'la aguja curva y el hilo de lino',
+    orden: 'Cose el cuadernillo por sus agujeros',
+    ayuda: 'Pasa la aguja por los agujeros del pliegue, de arriba abajo y en orden.',
+    tirar: 'Tira del hilo para tensar la costura',
+    ayudaTirar: 'Arrastra el hilo hacia fuera, lejos del lomo.',
+    atajo: 'Coser el cuadernillo',
+    bien: '«Puntadas parejas: ese cuadernillo no se vuelve a soltar.»',
+    mejor: 'Siguiendo los agujeros en orden, la costura queda pareja y no tira del papel.',
+  },
   lomo: {
     nombre: 'Lomo despegado',
     objeto: 'la cola caliente y la prensa',
@@ -70,6 +97,15 @@ export const DANO = {
     bien: '«Ese lomo aguanta otros cien años.»',
     mejor: 'Una capa más fina: la cola de más rezuma por la cabeza del libro.',
   },
+  esquinas: {
+    nombre: 'Esquinas rotas',
+    objeto: 'la piel nueva',
+    orden: 'Dobla la piel sobre cada esquina',
+    ayuda: 'Desde la punta de la esquina, arrastra en diagonal hacia el centro de la tapa.',
+    atajo: 'Forrar las esquinas',
+    bien: '«Esquinas de piel, limpias y en su ángulo. Eso ya no se gasta.»',
+    mejor: 'Bien en diagonal, la piel dobla sin arrugarse en la punta.',
+  },
   dorado: {
     nombre: 'Título borrado',
     objeto: 'el pan de oro y el hierro caliente',
@@ -80,6 +116,25 @@ export const DANO = {
     mejor: 'Con el hierro justo en el centro de cada letra, el oro no se sale del surco.',
   },
 };
+
+/**
+ * Los hallazgos (1.228): lo que a veces aparece entre las páginas al restaurar un libro, de su dueño anterior. Solo de adorno,
+ * en la caja de los hallazgos. El índice es el que guarda el servidor (`cafe_hallazgo_de`).
+ */
+export const HALLAZGOS = [
+  { id: 'flor', nombre: 'Una flor prensada', dice: 'Una violeta, plana y casi transparente. Alguien la guardó aquí hace mucho.' },
+  { id: 'tranvia', nombre: 'Un billete de tranvía', dice: 'Línea 3, del muelle a la plaza. Picado una sola vez.' },
+  { id: 'postal', nombre: 'Una postal del puerto', dice: 'El faro y tres barcas. Por detrás, solo pone «Te espero».' },
+  { id: 'carta', nombre: 'Una carta sin abrir', dice: 'Lacrada y sin abrir. Hay cosas que es mejor dejar como están.' },
+  { id: 'foto', nombre: 'Una foto en sepia', dice: 'Una pareja en la playa, riéndose de algo que ya nadie recuerda.' },
+  { id: 'teatro', nombre: 'Una entrada de teatro', dice: 'Fila 7, butaca 12. Función de tarde.' },
+  { id: 'trebol', nombre: 'Un trébol de cuatro hojas', dice: 'Seco y entero. Le dio suerte a alguien, seguro.' },
+  { id: 'sello', nombre: 'Un sello antiguo', dice: 'Un velero azul, sin matasellos. Nunca llegó a viajar.' },
+  { id: 'marcapaginas', nombre: 'Un marcapáginas de cuero', dice: 'Cuero gastado con unas iniciales grabadas.' },
+  { id: 'hoja', nombre: 'Una hoja de otoño', dice: 'Una hoja de plátano, roja y dorada, entre dos capítulos.' },
+  { id: 'receta', nombre: 'Una receta escrita a mano', dice: 'Bizcocho de limón «de la tía Rosario». Letra redonda, con manchas de harina.' },
+  { id: 'mapa', nombre: 'Un mapa dibujado', dice: 'Un mapa del barrio a lápiz, con una cruz junto a la fuente.' },
+];
 
 /** El ex libris del taller, en la guarda, para terminar. */
 export const EXLIBRIS = {
@@ -134,11 +189,15 @@ export const PRIMER_ENCARGO = { libro: 0, quien: 0, danos: ['polvo', 'arrugas', 
 
 /**
  * Cuántos daños trae un libro según el nivel del café y su semilla (la del servidor, 0 a 999.999): 2 o 3 en los niveles 3 y
- * 4, 3 o 4 en el 5 y el 6, y 4 o 5 desde el 7.
+ * 4, 3 o 4 en el 5 y el 6, y (1.228) de 4 a 6 desde el 7.
  */
 export function cuantosDanos(nivel, semilla) {
-  return Math.min(DANOS.length, 2 + Math.floor((Math.max(TALLER_NIVEL, nivel) - TALLER_NIVEL) / 2) + (semilla % 2));
+  if (nivel >= 7) return 4 + (semilla % 3);
+  return 2 + Math.floor((Math.max(TALLER_NIVEL, nivel) - TALLER_NIVEL) / 2) + (semilla % 2);
 }
+
+/** El hallazgo tal como llega del servidor (su índice), o null. */
+export const hallazgoDe = (k) => (Number.isInteger(k) && HALLAZGOS[k] ? { k, ...HALLAZGOS[k] } : null);
 
 /**
  * Las estrellas de un encargo según cómo quedó cada daño (`mimo`: 2, bien; 1, se podía mejorar): 3 con todos bien, 2 con al

@@ -6,13 +6,30 @@
 // una cartulina sobre el banco. Las estrellas salen del mimo de cada daño y el servidor paga (`cafe_restaurar`). Sin reloj ni
 // prisas: lo que se deja a medias se recuerda mientras la app sigue abierta. Con movimiento reducido o con el teclado, cada
 // gesto se hace de una vez. Pilar no restaura.
+// 1.228 (Francisco, 8-12-2026, «Sí, así»; §16.8): tres daños más (la página rasgada, el cuadernillo suelto y las esquinas
+// rotas), el hallazgo que a veces aparece entre las páginas (en la ficha) y, desde el banco, la caja de los hallazgos y el
+// libro del taller.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CELESTINO_FIN, CELESTINO_PRIMERA, CELESTINO_SIN, DANO, DANOS, EXLIBRIS, LIBROS_TALLER, estrellasTaller } from './cafeTaller';
-import { PLIEGUE, crearGestoTaller, gestosDano, letrasTapa, manchasDe, semillaEncargo, superficieDe } from './cafeTallerGestos';
+import { CELESTINO_FIN, CELESTINO_PRIMERA, CELESTINO_SIN, CLIENTES_TALLER, DANO, DANOS, EXLIBRIS, HALLAZGOS, LIBROS_TALLER, estrellasTaller, hallazgoDe } from './cafeTaller';
+import {
+  CENTRO_DESGARRO,
+  COSIDO,
+  DESGARRO,
+  PLIEGUE,
+  TIRA_INICIAL,
+  crearGestoTaller,
+  esquinasDe,
+  gestosDano,
+  letrasTapa,
+  manchasDe,
+  semillaEncargo,
+  superficieDe,
+} from './cafeTallerGestos';
 import { pintarFicha, vistasDe } from './cafeTallerPintura';
 import { AYUDA_PARADO_MS, ladoNota, verAyuda } from './cafeGestos';
 import { crearSfxBarra } from './cafeSfx';
-import { errorCafe, restaurarEncargo } from './cafeService';
+import { cargarLibroTaller, errorCafe, restaurarEncargo } from './cafeService';
+import { iconoHallazgo } from './cafeHallazgosArte';
 import { DON_CELESTINO } from './cafeIconos';
 import { PixelArt } from './PixelArt';
 import { Pista } from './Pista';
@@ -20,6 +37,8 @@ import { Pista } from './Pista';
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const reloj = () => performance.now();
 const minus = (s = '') => s.charAt(0).toLowerCase() + s.slice(1);
+/** «de» delante de quién era el libro, con la contracción («del cartero del muelle», no «de el…»). */
+const deQuien = (s = '') => (/^El /.test(s) ? `del ${s.slice(3)}` : `de ${minus(s)}`);
 /** «a», «a y b», «a, b y c». */
 const enLista = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}` : (xs[0] ?? ''));
 
@@ -35,10 +54,43 @@ const GESTO_T = {
   prensa: { vista: 'prensa', abre: 0, enPrensa: 1, herramienta: null, pista: 'giro', bucle: null },
   dorado: { vista: 'titulo', abre: 0, herramienta: 'hierro', tono: 440, pista: 'mantener', bucle: null },
   exlibris: { vista: 'izquierda', abre: 1, herramienta: 'sello', tono: 196, pista: 'mantener', bucle: null },
+  // 1.228: la tira de papel japonés (luego el pincel del engrudo y el dedo), la aguja curva y la piel nueva
+  desgarro: { vista: 'derecha', abre: 1, herramienta: 'tira', tono: 349, pista: 'arrastrar', bucle: null },
+  coser: { vista: 'cosido', abre: 1, herramienta: 'aguja', tono: 523, pista: 'vaiven-vertical', bucle: 'hilo' },
+  esquinas: { vista: 'tapa', abre: 0, herramienta: 'piel', tono: 196, pista: 'diagonal', bucle: null },
 };
-const BUCLES_T = ['brocha', 'goma', 'plegadera', 'cola'];
+const BUCLES_T = ['brocha', 'goma', 'plegadera', 'cola', 'engrudo', 'dedo', 'hilo'];
 /** Lo que suena al hacer un gesto de una vez (movimiento reducido o teclado), antes del «hecho». */
-const ATAJO_SUENA = { polvo: ['moho'], manchas: ['migas'], arrugas: ['alisado', { ultima: true }], dorado: ['oro', { k: 4 }] };
+const ATAJO_SUENA = { polvo: ['moho'], manchas: ['migas'], arrugas: ['alisado', { ultima: true }], dorado: ['oro', { k: 4 }], esquinas: ['esquina', { k: 2 }] };
+/** El bucle que suena en cada momento del gesto (la página rasgada cambia de herramienta: el pincel y luego el dedo). */
+function bucleDe(s, tipo) {
+  if (s.fase === 'barrer') return 'plegadera';
+  if (tipo === 'desgarro') return { pincelar: 'engrudo', asentar: 'dedo' }[s.fase] ?? null;
+  return GESTO_T[tipo].bucle;
+}
+/** La pista de cada momento del gesto. */
+function pistaDe(tipo, g) {
+  if (g?.fase === 'barrer') return 'barrer';
+  if (tipo === 'desgarro' && g && g.fase !== 'colocar') return 'vaiven';
+  if (tipo === 'coser' && g?.fase === 'tirar') return 'derecha-recta';
+  return GESTO_T[tipo].pista;
+}
+/** ¿Aún no se ha empezado lo de ahora? (para enseñar la pista; los gestos de varios momentos, en cada uno) */
+function sinEmpezarDe(g) {
+  if (!g) return true;
+  if (g.fase === 'barrer') return !(g.vista.barrido > 0);
+  if (g.tipo === 'desgarro') {
+    if (g.fase === 'colocar') return !g.pulsado;
+    if (g.fase === 'pincelar') return !g.vista.engrudo.some((x) => x > 0);
+    return !(g.vista.asentada > 0);
+  }
+  if (g.tipo === 'coser') return g.fase === 'tirar' ? !(g.vista.tension > 0) : !g.vista.orden.length;
+  if (g.tipo === 'esquinas') return !g.pulsado && (g.vista.esquinas.find((e) => e.piel < 1)?.piel ?? 1) === 0;
+  return !(g.progreso > 0);
+}
+/** Las marcas de la tira ya puesta y de la esquina de abajo (la pista va girada sobre ellas). */
+const MARCA_TIRA = `pliego:${CENTRO_DESGARRO.u}:${CENTRO_DESGARRO.v}`;
+const MARCA_ESQUINA = { arriba: 'tapa:0.84:0.1', abajo: 'tapa:0.84:0.9' };
 
 /** Lo que se deja a medias, por encargo, mientras la app siga abierta: { i, mimo, hechas, colaMimo }. */
 const A_MEDIAS = new Map();
@@ -65,6 +117,9 @@ function poseInicial(tipo, encargo) {
     const l = letrasTapa(encargo?.tapa ?? '')[0];
     return l ? { u: l.u, v: l.v + 0.08, baja: 0 } : null;
   }
+  if (tipo === 'desgarro') return { ...TIRA_INICIAL, baja: 0 };
+  if (tipo === 'coser') return { u: COSIDO.u + 0.04, v: COSIDO.v[0] - 0.06, baja: 0 };
+  if (tipo === 'esquinas') return { u: 0.86, v: esquinasDe(semillaEncargo(encargo))[0] === 'arriba' ? 0.12 : 0.88, baja: 0 };
   return null;
 }
 
@@ -83,6 +138,20 @@ function marcaDe(tipo, g) {
     const k = g ? g.vista.oro.findIndex((o) => o < 1) : 0;
     return `letra:${Math.max(0, k)}`;
   }
+  if (tipo === 'desgarro') {
+    if (g && g.fase !== 'colocar') return MARCA_TIRA;
+    const t = g?.vista.tira ?? TIRA_INICIAL;
+    return `pliego:${t.u.toFixed(2)}:${t.v.toFixed(2)}`;
+  }
+  if (tipo === 'coser') {
+    if (g?.fase === 'tirar') return `pliego:${COSIDO.u + 0.07}:${COSIDO.v[COSIDO.v.length - 1]}`;
+    const k = g ? g.vista.puntadas.findIndex((x) => !x) : 0;
+    return `pliego:${COSIDO.u}:${COSIDO.v[Math.max(0, k)]}`;
+  }
+  if (tipo === 'esquinas') {
+    const e = g ? g.vista.esquinas.find((x) => x.piel < 1) : null;
+    return MARCA_ESQUINA[e?.c ?? 'arriba'];
+  }
   return 'guarda';
 }
 
@@ -93,7 +162,90 @@ function ordenDe(paso, g) {
   const d = DANO[paso.dano];
   if (paso.tipo === 'prensa') return { orden: d.prensa, ayuda: d.ayudaPrensa };
   if (paso.tipo === 'manchas' && g?.fase === 'barrer') return { orden: d.barrer, ayuda: d.ayudaBarrer };
+  if (paso.tipo === 'desgarro' && g?.fase === 'pincelar') return { orden: d.pincelar, ayuda: d.ayudaPincelar };
+  if (paso.tipo === 'desgarro' && g?.fase === 'asentar') return { orden: d.asentar, ayuda: d.ayudaAsentar };
+  if (paso.tipo === 'coser' && g?.fase === 'tirar') return { orden: d.tirar, ayuda: d.ayudaTirar };
   return d;
+}
+
+/** Una fecha del servidor (`2026-12-08`), corta y en español. */
+const fechaCorta = (dia) => {
+  if (!dia) return '';
+  const f = new Date(`${dia}T12:00:00`);
+  return Number.isNaN(f.getTime()) ? dia : f.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+
+/**
+ * 1.228: la caja de los hallazgos (los doce, con los que aún faltan en blanco; al tocar uno, lo que cuenta) y el libro del
+ * taller (cada restauración: fecha, libro, de quién era, estrellas y hallazgo). `datos`, de `cargarLibroTaller` (undefined
+ * mientras llega).
+ */
+function Cuaderno({ que, datos }) {
+  const [visto, setVisto] = useState(null);
+  if (datos === undefined) return <p className="cf3-cuaderno__vacio">Abriendo…</p>;
+  if (que === 'caja') {
+    const tiene = new Set(datos?.hallazgos ?? []);
+    const h = visto != null ? HALLAZGOS[visto] : null;
+    return (
+      <div className="cf3-cuaderno" data-cuaderno="caja">
+        <ul className="cf3-caja-hallazgos" aria-label={`La caja de los hallazgos: ${tiene.size} de ${HALLAZGOS.length}`}>
+          {HALLAZGOS.map((x, k) => (
+            <li key={x.id} data-tiene={tiene.has(k) ? 'true' : undefined}>
+              {tiene.has(k) ? (
+                <button type="button" className="cf3-caja-hallazgos__boton" aria-pressed={visto === k} onClick={() => setVisto(visto === k ? null : k)}>
+                  <PixelArt icono={iconoHallazgo(x.id)} titulo={x.nombre} />
+                </button>
+              ) : (
+                <span className="cf3-caja-hallazgos__hueco">
+                  <span className="px-sr">Aún sin encontrar</span>
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p className="cf3-cuaderno__dice" aria-live="polite">
+          {h ? (
+            <>
+              <b>{h.nombre}.</b> {h.dice}
+            </>
+          ) : tiene.size ? (
+            'Toca uno para verlo de cerca.'
+          ) : (
+            'Aún está vacía. A veces, entre las páginas de un libro, aparece algo de su dueño.'
+          )}
+        </p>
+      </div>
+    );
+  }
+  const registro = datos?.registro ?? [];
+  return (
+    <div className="cf3-cuaderno" data-cuaderno="libro">
+      {registro.length ? (
+        <ol className="cf3-libro-taller" aria-label="El libro del taller">
+          {registro.map((r) => {
+            const h = hallazgoDe(r.hallazgo);
+            return (
+              <li key={r.n}>
+                <span className="cf3-libro-taller__fecha">{fechaCorta(r.dia)}</span>
+                <span className="cf3-libro-taller__que">
+                  <cite>{LIBROS_TALLER[r.libro]?.titulo}</cite>
+                  <span className="cf3-libro-taller__de"> · {deQuien(CLIENTES_TALLER[r.quien]?.quien)}</span>
+                </span>
+                <Estrellas n={r.estrellas} />
+                {h && (
+                  <span className="cf3-libro-taller__hallazgo">
+                    <PixelArt icono={iconoHallazgo(h.id)} titulo={`Hallazgo: ${h.nombre.toLowerCase()}`} />
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <p className="cf3-cuaderno__vacio">Aún no hay ningún libro apuntado.</p>
+      )}
+    </div>
+  );
 }
 
 /** Cuando la cámara ha llegado (la escena está quieta), una vez. Devuelve cómo cancelarlo. */
@@ -152,6 +304,10 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
   const [error, setError] = useState('');
   // 1.133.2: el ex libris recién puesto (el sello en grande sobre la pantalla y lo que dice don Celestino)
   const [sellado, setSellado] = useState(false);
+  // 1.228: la caja de los hallazgos o el libro del taller, abiertos ('caja', 'libro' o null), y lo que hay en ellos (undefined
+  // mientras llega; null si el servidor aún no tiene la migración: entonces no se enseñan)
+  const [cuaderno, setCuaderno] = useState(null);
+  const [libroT, setLibroT] = useState(undefined);
   const [sfx] = useState(() => crearSfxBarra());
   const zona = useRef(null);
   const rec = useRef(null);
@@ -172,10 +328,19 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
   const sc = useRef({ vista: 'entrada', abre: 0, enPrensa: 0, herramienta: null, superficie: null, pose: null, nube: [], golpe: 0, levanta: 0, brillo: null });
 
   const paso = fase === 'gesto' ? (pasos[pi] ?? null) : null;
-  const def = paso ? GESTO_T[paso.tipo] : null;
   const actual = paso && g?.tipo === paso.tipo ? g : null;
 
   useEffect(() => sfx.setActivo(soundOn), [sfx, soundOn]);
+  const leerLibroT = () =>
+    cargarLibroTaller().then(
+      (d) => setLibroT(d),
+      () => setLibroT(null),
+    );
+  useEffect(() => {
+    leerLibroT();
+    // Solo al entrar (al terminar un encargo se vuelve a leer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // ── La escena: lo que se ve en el banco ──
   const estadoEscena = () => {
@@ -432,6 +597,26 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
       } else if (ev === 'tope') sfx.play('tope');
       else if (ev === 'hierro') sfx.play('hierro');
       else if (ev.startsWith('oro:')) sfx.play('oro', { k: Number(ev.slice(4)) });
+      // 1.228: la página rasgada (la tira, el engrudo y el dedo), el cuadernillo y las esquinas
+      else if (ev === 'tiraCoge') sfx.play('tiraCoge');
+      else if (ev === 'tiraPosa') {
+        sfx.play('tiraPosa');
+        sc.current.herramienta = 'engrudo';
+      } else if (ev === 'tiraSuelta') sfx.play('herramienta', { f: 300 });
+      else if (ev.startsWith('engrudo:')) sfx.play('engrudo', { k: Number(ev.slice(8)) });
+      else if (ev === 'engrudado') {
+        sfx.play('herramienta', { f: 330 });
+        sc.current.herramienta = 'dedo';
+      } else if (ev.startsWith('asienta:')) {
+        const k = Number(ev.slice(8));
+        if (k % 2 === 0) sfx.play('asienta', { k });
+      } else if (ev === 'asentado') sfx.play('asentado');
+      else if (ev.startsWith('puntada:')) sfx.play('puntada', { k: Number(ev.slice(8)) });
+      else if (ev === 'cosido') sfx.play('herramienta', { f: 392 });
+      else if (ev.startsWith('tira:')) sfx.play('hiloTira', { k: Number(ev.slice(5)) });
+      else if (ev === 'tensado') sfx.play('tensado');
+      else if (ev === 'piel') sfx.play('pielCoge');
+      else if (ev.startsWith('esquina:')) sfx.play('esquina', { k: Number(ev.slice(8)) });
       else if (ev === 'sellado') {
         sfx.play('exlibris');
         escena?.tallerGolpe?.(1);
@@ -439,7 +624,7 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
         espera.current = setTimeout(() => sfx.play('celestino'), reduced() ? 300 : 650);
       }
     }
-    const bucle = s.fase === 'barrer' ? 'plegadera' : GESTO_T[p.tipo].bucle;
+    const bucle = bucleDe(s, p.tipo);
     for (const b of BUCLES_T) sfx.bucle(b, b === bucle && s.frota && !s.hecho);
     if (s.tipo !== 'prensa' && s.tipo !== 'exlibris' && s.pose?.u != null) sc.current.pose = { ...s.pose };
     if (s.tipo === 'polvo') {
@@ -510,7 +695,7 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
       return;
     }
     // Con ratón, sin apretar, la herramienta sigue a la mano por encima del libro
-    if (e.pointerType !== 'mouse' || fase !== 'gesto' || !listo || terminado.current || !sc.current.superficie || sc.current.herramienta === 'sello') return;
+    if (e.pointerType !== 'mouse' || fase !== 'gesto' || !listo || terminado.current || !sc.current.superficie || sc.current.herramienta === 'sello' || sc.current.herramienta === 'tira') return;
     const p = punto(e);
     if (p.u == null || p.u < -0.1 || p.u > 1.1 || p.v < -0.1 || p.v > 1.1) return;
     sc.current.pose = { u: p.u, v: p.v, baja: 0 };
@@ -534,11 +719,17 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
     restaurarEncargo(dia, encargo.n, lista).then(
       (r) => {
         A_MEDIAS.delete(encargo.n);
-        setResultado({ granos: r.dado?.granos ?? 0, reputacion: r.dado?.reputacion ?? 0, estrellas: r.dado?.estrellas ?? estrellasTaller(lista) });
+        const hallazgo = hallazgoDe(r.dado?.hallazgo);
+        setResultado({ granos: r.dado?.granos ?? 0, reputacion: r.dado?.reputacion ?? 0, estrellas: r.dado?.estrellas ?? estrellasTaller(lista), hallazgo });
         onHecho?.(r);
         sfx.play('ficha');
-        espera.current = setTimeout(() => sfx.play('entregaTaller'), reduced() ? 0 : 700);
+        espera.current = setTimeout(() => {
+          sfx.play('entregaTaller');
+          // 1.228: lo que había entre las páginas
+          if (hallazgo) espera.current = setTimeout(() => sfx.play('hallazgo'), reduced() ? 0 : 900);
+        }, reduced() ? 0 : 700);
         setFase('ficha');
+        if (libroT !== null) leerLibroT();
       },
       (e) => {
         setError(errorCafe(e));
@@ -586,6 +777,13 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
         const b = escena.tallerMarca('pliegue:b');
         if (a && b) ang = Math.atan2(-(b.x - a.x), b.y - a.y);
       }
+      // 1.228: a lo largo de la tira puesta; y en la esquina de abajo, la diagonal hacia arriba
+      if (objetivo === MARCA_TIRA) {
+        const a = escena.tallerMarca(`pliego:${DESGARRO.a[0]}:${DESGARRO.a[1]}`);
+        const b = escena.tallerMarca(`pliego:${DESGARRO.b[0]}:${DESGARRO.b[1]}`);
+        if (a && b) ang = Math.atan2(b.y - a.y, b.x - a.x);
+      }
+      if (objetivo === MARCA_ESQUINA.abajo) ang = Math.PI / 2;
       if (m) setPistaEn({ clave: objetivo, x: m.x - r.left, y: m.y - r.top, ang });
     });
   }, [objetivo, escena]);
@@ -599,7 +797,7 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
     return () => clearTimeout(id);
   }, [fase, listo, ayudas, objetivo, toques, progreso10, apretando]);
   const pista = pistaEn && pistaEn.clave === objetivo ? pistaEn : null;
-  const sinEmpezar = actual ? (actual.fase === 'barrer' ? !(actual.vista.barrido > 0) : !(actual.progreso > 0)) : true;
+  const sinEmpezar = sinEmpezarDe(actual);
   const ayuda = Boolean(paso && listo && !apretando && verAyuda(ayudas, nivel, parado));
 
   // ── La ficha «antes / después»: dos tapas pintadas en su cartulina ──
@@ -651,6 +849,19 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
                       ? `${que.orden}.`
                       : '';
   const hoy = estado?.hoy && fase === 'sin' ? estado.hoy : null;
+  // 1.228: la caja de los hallazgos y el libro del taller, desde el banco (con el encargo delante, sin encargo o con la ficha)
+  const conCuadernos = libroT !== null && (fase === 'encargo' || fase === 'sin' || fase === 'ficha');
+  const verCuaderno = conCuadernos && Boolean(cuaderno);
+  const nHallazgos = libroT?.hallazgos?.length ?? 0;
+  const abrirCuaderno = (que) => {
+    sfx.play('cuaderno');
+    setCuaderno(que);
+  };
+  const dice = verCuaderno
+    ? cuaderno === 'caja'
+      ? `«Lo que aparece entre las páginas, aquí lo guardo. Llevas ${nHallazgos} de ${HALLAZGOS.length}.»`
+      : '«Aquí apunto cada libro que pasa por este banco. Da gusto hojearlo.»'
+    : texto;
 
   return (
     <>
@@ -659,6 +870,7 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
         className="cf3-gesto cf3-taller"
         data-activo={trabajando && listo ? 'true' : undefined}
         data-gesto={trabajando ? (actual?.fase === 'barrer' ? 'barrer' : paso.tipo) : undefined}
+        data-momento={trabajando ? (actual?.fase ?? undefined) : undefined}
         data-fase={fase}
         role={trabajando && listo ? 'button' : undefined}
         tabIndex={trabajando && listo ? 0 : -1}
@@ -679,7 +891,7 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
         {trabajando && ayuda && pista && <span className="cf3-ayuda cf3-ayuda--gesto" data-para={objetivo} style={{ left: `${pista.x}px`, top: `${pista.y}px` }} aria-hidden="true" />}
         {trabajando && pista && sinEmpezar && (
           <span className="cf3-gesto__pista" style={{ left: `${pista.x}px`, top: `${pista.y}px`, transform: `translate(-50%, -50%) rotate(${pista.ang}rad)` }}>
-            <Pista trazo={actual?.fase === 'barrer' ? 'barrer' : def.pista} />
+            <Pista trazo={pistaDe(paso.tipo, actual)} />
           </span>
         )}
         {trabajando && pista && sinEmpezar && !reduced() && (
@@ -751,18 +963,23 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
             <p className="cf3-dice" aria-live="polite">
               {trabajando ? (
                 <>
-                  {texto}
+                  {dice}
                   <span className="px-sr"> {que.ayuda}</span>
                 </>
               ) : (
                 <>
                   <span className="px-sr">Don Celestino: </span>
-                  {texto}
+                  {dice}
                   {fase === 'primera' && <span className="cf3-sigue" aria-hidden="true" />}
                 </>
               )}
             </p>
-            {fase === 'encargo' && (
+            {verCuaderno && (
+              <div className="cf3-extra">
+                <Cuaderno que={cuaderno} datos={libroT} />
+              </div>
+            )}
+            {!verCuaderno && fase === 'encargo' && (
               <div className="cf3-extra cf3-encargo">
                 <p className="cf3-encargo__cita">
                   <span className="px-sr">{encargo.cliente.quien} dice: </span>«{encargo.cliente.dice}»
@@ -780,7 +997,7 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
                 </ul>
               </div>
             )}
-            {hoy && (
+            {!verCuaderno && hoy && (
               <div className="cf3-extra cf3-encargo">
                 <p className="cf3-encargo__libro">
                   Hoy restauraste <cite>{LIBROS_TALLER[hoy.libro]?.titulo}</cite>.
@@ -808,7 +1025,7 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
                 </div>
               </div>
             )}
-            {fase === 'ficha' && resultado && (
+            {!verCuaderno && fase === 'ficha' && resultado && (
               <div className="cf3-extra cf3-resultado">
                 <Estrellas n={resultado.estrellas} />
                 <ul className="cf3-repaso" aria-label="Cómo quedó cada cosa">
@@ -822,6 +1039,16 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
                   <span className="cf3-dado__ficha">+{resultado.granos} granos</span>
                   <span className="cf3-dado__ficha cf3-dado__ficha--rep">+{resultado.reputacion} reputación</span>
                 </p>
+                {resultado.hallazgo && (
+                  <div className="cf3-hallazgo" role="status">
+                    <span className="cf3-hallazgo__icono">
+                      <PixelArt icono={iconoHallazgo(resultado.hallazgo.id)} />
+                    </span>
+                    <p className="cf3-hallazgo__texto">
+                      <b>Entre sus páginas había {minus(resultado.hallazgo.nombre)}.</b> {resultado.hallazgo.dice} <span className="cf3-hallazgo__caja">Va a la caja de los hallazgos.</span>
+                    </p>
+                  </div>
+                )}
               </div>
             )}
             {error && (
@@ -830,7 +1057,11 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
               </p>
             )}
             <div className="cf3-botones">
-              {fase === 'primera' ? (
+              {verCuaderno ? (
+                <button type="button" className="cf3-btn" onClick={() => setCuaderno(null)}>
+                  Cerrar
+                </button>
+              ) : fase === 'primera' ? (
                 <button
                   type="button"
                   className="cf3-btn"
@@ -885,6 +1116,16 @@ export function Taller({ escena, estado, dia, nombre = null, soundOn = false, ay
                 </button>
               )}
             </div>
+            {conCuadernos && !verCuaderno && (
+              <nav className="cf3-cuadernos" aria-label="Lo que guarda el taller">
+                <button type="button" className="cf3-cuadernos__btn" data-que="caja" onClick={() => abrirCuaderno('caja')}>
+                  Hallazgos <span className="cf3-cuadernos__n">{nHallazgos}/{HALLAZGOS.length}</span>
+                </button>
+                <button type="button" className="cf3-cuadernos__btn" data-que="libro" onClick={() => abrirCuaderno('libro')}>
+                  Libro del taller
+                </button>
+              </nav>
+            )}
           </div>
         </div>
       )}

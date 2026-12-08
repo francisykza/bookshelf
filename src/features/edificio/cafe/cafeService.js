@@ -308,6 +308,21 @@ export async function restaurarEncargo(dia, n, mimo) {
   fail(error);
   return { ...conDia(data), taller: normalizarTaller(data?.taller) };
 }
+/**
+ * 1.228 (`20270204120000_cafe_taller_segunda.sql`): el libro del taller, { registro: [{ n, libro, quien, dia, estrellas,
+ * hallazgo }] (del último al primero), hallazgos: [índices de `HALLAZGOS`] }. null si el servidor aún no tiene la migración.
+ */
+export async function cargarLibroTaller() {
+  const sb = await client();
+  const { data, error } = await sb.rpc('cafe_libro_taller');
+  if (sinMigracion(error)) return null;
+  fail(error);
+  const registro = (Array.isArray(data?.registro) ? data.registro : [])
+    .filter((r) => Number.isInteger(r?.n) && Number.isInteger(r?.libro) && Number.isInteger(r?.estrellas))
+    .map((r) => ({ n: r.n, libro: r.libro, quien: Number.isInteger(r.quien) ? r.quien : 0, dia: typeof r.dia === 'string' ? r.dia : null, estrellas: r.estrellas, hallazgo: Number.isInteger(r.hallazgo) ? r.hallazgo : null }));
+  const hallazgos = [...new Set((Array.isArray(data?.hallazgos) ? data.hallazgos : []).filter((k) => Number.isInteger(k) && k >= 0 && k < 12))].sort((x, y) => x - y);
+  return { registro, hallazgos };
+}
 
 // ── Bloque 4b (1.123): el escaparate y lo que se ve desde la calle (`20261213120000_cafe_ampliacion.sql`) ──
 /** Pone en el escaparate hasta tres de tus leídos (`titulosDelCafe` de los elegidos). */

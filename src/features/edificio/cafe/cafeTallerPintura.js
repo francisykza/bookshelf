@@ -3,7 +3,27 @@
 // cada gesto (`vista` de `crearGestoTaller`): el polvo y el moho que se van, las manchas que se borran, el pliego que se alisa,
 // la cola que brilla en el lomo y el oro que se enciende letra a letra. Las cubiertas son nuestras (tela, filete y un adorno
 // dibujado), nunca la de una edición real. Solo lienzos: sin React ni Three (lo usan la escena y el cuadro del taller).
-import { LIBRO_TALLER, MEDIDAS_TALLER, PLIEGUE, TAPA_PX, TRAMOS_PLIEGUE, arrugaEn, letrasTapa, manchasDe, polvoInicial, semillaEncargo } from './cafeTallerGestos';
+// 1.228: la rotura y la tira de papel japonés (con el engrudo húmedo y, al asentarla, casi invisible), el cuadernillo suelto con
+// sus agujeros y la costura de lino, y las esquinas rotas que se forran de piel.
+import {
+  COSIDO,
+  DESGARRO,
+  ESQUINAS_TAPA,
+  LIBRO_TALLER,
+  MEDIDAS_TALLER,
+  PLIEGUE,
+  TAPA_PX,
+  TIRA,
+  TIRA_INICIAL,
+  TRAMOS_ENGRUDO,
+  TRAMOS_PLIEGUE,
+  arrugaEn,
+  esquinasDe,
+  letrasTapa,
+  manchasDe,
+  polvoInicial,
+  semillaEncargo,
+} from './cafeTallerGestos';
 
 export { TAPA_PX };
 /** Los píxeles de las dos páginas, con el libro abierto. */
@@ -47,6 +67,8 @@ const PAPEL_D = [214, 200, 168];
 const TINTA = [70, 56, 48];
 const CARTON = [150, 128, 100];
 const HILO = [226, 214, 186];
+/** El hilo de lino encerado del cosido (1.228), granate: se ve sobre el papel. */
+const HILO_LINO = [150, 52, 44];
 const COLA = [188, 142, 80];
 const COLA_BRILLO = [236, 206, 146];
 const MIGA = [222, 206, 200];
@@ -261,11 +283,30 @@ export function vistasIniciales(encargo) {
     dorado: d.has('dorado') ? { oro: letrasTapa(encargo?.tapa ?? '').map(() => 0), letra: -1 } : null,
     exlibris: { exlibris: { baja: 0, presion: 0, sellado: false, u: 0.25, v: 0.5 } },
     pegado: !d.has('lomo'),
+    desgarro: d.has('desgarro')
+      ? { tira: { ...TIRA_INICIAL }, puesta: false, engrudo: new Array(TRAMOS_ENGRUDO).fill(0), asentada: 0, fase: 'colocar' }
+      : null,
+    coser: d.has('cuadernillo') ? { puntadas: COSIDO.v.map(() => false), orden: [], tension: 0, fase: 'coser' } : null,
+    esquinas: d.has('esquinas') ? { esquinas: esquinasDe(semilla).map((c) => ({ c, piel: 0 })), cogida: -1 } : null,
   };
 }
 /** Todo hecho (la ficha de «después»). */
 export function vistasHechas(encargo, exlibris = null) {
-  return { polvo: null, manchas: null, arrugas: null, cola: null, prensa: null, dorado: null, exlibris: { exlibris: exlibris ?? { baja: 0, presion: 1, sellado: true, u: 0.25, v: 0.5 } }, pegado: true };
+  const d = new Set(encargo?.danos ?? []);
+  return {
+    polvo: null,
+    manchas: null,
+    arrugas: null,
+    cola: null,
+    prensa: null,
+    dorado: null,
+    exlibris: { exlibris: exlibris ?? { baja: 0, presion: 1, sellado: true, u: 0.25, v: 0.5 } },
+    pegado: true,
+    // 1.228: la rotura y el cosido, ya sin verse; las esquinas, con su piel nueva (también en la ficha de «después»)
+    desgarro: null,
+    coser: null,
+    esquinas: d.has('esquinas') ? { esquinas: esquinasDe(semillaEncargo(encargo)).map((c) => ({ c, piel: 1 })), cogida: -1 } : null,
+  };
 }
 /**
  * Las vistas de ahora: las iniciales, con lo que ya ha hecho cada gesto encima (`hechas`: { polvo, manchas, …, la vista de
@@ -379,6 +420,9 @@ export function pintarTapa(canvas, encargo, vistas = vistasIniciales(encargo)) {
       for (let d = 0; d < 3; d += 1) b.put(lomoX + d, y + (d % 2), COLA);
     });
   }
+  // 1.228: las esquinas rotas (el cartón deshilachado al aire) y la piel nueva que las va forrando, doblada en diagonal
+  const es = vistas?.esquinas?.esquinas ?? null;
+  if (es) pintarEsquinas(b, es, semilla);
   // El polvo y el moho, por encima de todo
   const pv = vistas?.polvo ?? null;
   if (pv) {
@@ -412,6 +456,122 @@ export function pintarTapa(canvas, encargo, vistas = vistasIniciales(encargo)) {
       }
   }
   return volcar(lienzo(w, h, canvas), b);
+}
+
+const PIEL = [104, 62, 38];
+const PIEL_L = [138, 88, 56];
+const PIEL_D = [70, 40, 26];
+/** Lo que mide la esquina forrada (px de la tapa, a lo largo de cada canto). */
+const ESQUINA_PX = 15;
+/** Las esquinas de la tapa: rotas (el cartón al aire, con fibras) y, con `piel` de 0 a 1, el triángulo de piel que crece desde la punta. */
+function pintarEsquinas(b, esquinas, semilla) {
+  const { w, h } = b;
+  for (const { c, piel } of esquinas) {
+    const [cu, cv] = ESQUINAS_TAPA[c] ?? [1, 0];
+    for (let y = 0; y < h; y += 1)
+      for (let x = 0; x < w; x += 1) {
+        // a lo largo de cada canto, desde la punta
+        const dx = cu ? w - 1 - x : x;
+        const dy = cv ? h - 1 - y : y;
+        const diag = dx + dy;
+        if (diag > ESQUINA_PX + 2) continue;
+        const lado = ESQUINA_PX * clamp(piel);
+        if (piel > 0 && diag <= lado) {
+          // La piel: su grano, la luz en el canto doblado y la sombra de la vuelta
+          const grano = hash(x, y, semilla + 41) < 0.2 ? PIEL_D : hash(x, y, semilla + 43) > 0.9 ? PIEL_L : PIEL;
+          b.put(x, y, diag >= lado - 1 ? PIEL_D : diag >= lado - 2.2 ? PIEL_L : grano);
+        } else if (piel < 1) {
+          // Rota: el cartón comido, con el borde de fibras sueltas
+          const borde = 7.5 + (hash(x, y, semilla + 47) - 0.5) * 3;
+          if (Math.hypot(dx, dy) < borde) b.put(x, y, hash(x, y, semilla + 49) < 0.25 ? oscuro(CARTON, 0.8) : (x + y) % 3 ? CARTON : claro(CARTON, 22));
+          else if (Math.hypot(dx, dy) < borde + 1.2) b.put(x, y, claro(CARTON, 34), 0.6);
+        }
+      }
+  }
+}
+
+/** La rotura de la página de la derecha: un corte quebrado del canto hacia dentro, con el borde levantado. `k`, lo que se ve (1, entera). */
+function pintarRotura(b, k, semilla) {
+  if (k <= 0) return;
+  const { w, h } = b;
+  const [ax, ay, bx, by] = [DESGARRO.a[0] * w, DESGARRO.a[1] * h, DESGARRO.b[0] * w, DESGARRO.b[1] * h];
+  const n = Math.ceil(Math.hypot(bx - ax, by - ay) * 2);
+  for (let i = 0; i <= n; i += 1) {
+    const t = i / n;
+    const quiebre = (hash(Math.floor(t * 9), 3, semilla + 51) - 0.5) * 2.6;
+    const x = ax + (bx - ax) * t;
+    const y = ay + (by - ay) * t + quiebre * Math.sin(t * Math.PI);
+    b.put(Math.round(x), Math.round(y), [112, 96, 78], 0.9 * k);
+    b.put(Math.round(x), Math.round(y) - 1, [252, 248, 232], 0.75 * k);
+    b.put(Math.round(x), Math.round(y) + 1, oscuro(PAPEL_D, 0.86), 0.45 * k);
+  }
+}
+
+/**
+ * La tira de papel japonés sobre la rotura (o donde se haya dejado): fibras blancas, translúcidas; el engrudo, húmedo y con
+ * brillo, tramo a tramo; asentada, casi transparente.
+ */
+function pintarTira(b, de, semilla) {
+  const { w, h } = b;
+  const W = LIBRO_TALLER.ancho * 2;
+  const D = LIBRO_TALLER.hondo;
+  const [ax, ay, bx, by] = [DESGARRO.a[0] * W, DESGARRO.a[1] * D, DESGARRO.b[0] * W, DESGARRO.b[1] * D];
+  const L = Math.hypot(bx - ax, by - ay);
+  const [ex, ey] = [(bx - ax) / L, (by - ay) / L];
+  const [cx, cy] = [de.tira.u * W, de.tira.v * D];
+  const asentada = clamp(de.asentada ?? 0);
+  for (let y = 0; y < h; y += 1)
+    for (let x = 0; x < w; x += 1) {
+      const [mx, my] = [((x + 0.5) / w) * W - cx, ((y + 0.5) / h) * D - cy];
+      const s = mx * ex + my * ey;
+      const d = -mx * ey + my * ex;
+      if (Math.abs(s) > TIRA.largo / 2 || Math.abs(d) > TIRA.ancho / 2) continue;
+      // El borde de la tira, deshilachado (las fibras del papel japonés no se cortan, se rasgan)
+      const borde = Math.abs(d) > TIRA.ancho / 2 - 0.0028 || Math.abs(s) > TIRA.largo / 2 - 0.0028;
+      if (borde && hash(x, y, semilla + 61) < 0.45) continue;
+      const fibra = hash(x >> 1, y, semilla + 63) > 0.82;
+      const alfa = (borde ? 0.32 : 0.5) * (1 - asentada * 0.72);
+      b.put(x, y, fibra ? [255, 253, 246] : [246, 242, 230], alfa);
+      const k = Math.min(TRAMOS_ENGRUDO - 1, Math.max(0, Math.floor((s / TIRA.largo + 0.5) * TRAMOS_ENGRUDO)));
+      const eng = clamp(de.engrudo?.[k] ?? 0);
+      if (eng > 0 && asentada < 1) {
+        b.put(x, y, [214, 222, 228], 0.28 * eng);
+        if (hash(x, y, semilla + 65) < 0.06 * eng) b.put(x, y, [255, 255, 255], 0.8);
+      }
+    }
+}
+
+/** El cuadernillo suelto: el canto que asoma junto al pliegue, sus cinco agujeros y la costura de lino (floja hasta tensarla). */
+function pintarCosido(b, co) {
+  const { w, h } = b;
+  const x = Math.round(COSIDO.u * w);
+  const tension = clamp(co.tension ?? 0);
+  const ys = COSIDO.v.map((v) => Math.round(v * h));
+  // Suelto, el cuadernillo asoma un poco: su canto con su sombra
+  if (tension < 1)
+    for (let y = ys[0] - 10; y <= ys[ys.length - 1] + 10; y += 1) {
+      b.put(x + 3, y, [252, 248, 236], 1 - tension);
+      b.put(x + 4, y, oscuro(PAPEL, 0.8), (1 - tension) * 0.8);
+    }
+  // El hilo viejo, roto, que cuelga del primer agujero
+  if (!co.orden?.length) for (let k = 0; k < 7; k += 1) b.put(x + 1 + (k % 2), ys[0] - 2 - k, oscuro(HILO_LINO, 0.82));
+  // Las puntadas: de un agujero al siguiente por el pliegue; flojas, con su vuelta
+  const orden = co.orden ?? [];
+  for (let i = 1; i < orden.length; i += 1) {
+    const [y0, y1] = [ys[orden[i - 1]], ys[orden[i]]].sort((p, q) => p - q);
+    for (let y = y0; y <= y1; y += 1) {
+      const t = (y - y0) / Math.max(1, y1 - y0);
+      const floja = Math.round(Math.sin(t * Math.PI) * 2 * (1 - tension));
+      b.put(x - 1 - floja, y, HILO_LINO);
+      b.put(x - 2 - floja, y, oscuro(HILO_LINO, 0.8), 0.6);
+    }
+  }
+  // Los agujeros (los cosidos, con su punto de hilo)
+  ys.forEach((y, k) => {
+    b.put(x, y, co.puntadas?.[k] ? HILO_LINO : [86, 72, 60]);
+    if (co.puntadas?.[k]) b.put(x, y - 1, oscuro(HILO_LINO, 0.8));
+    b.put(x + 1, y, oscuro(PAPEL, 0.7), 0.6);
+  });
 }
 
 /**
@@ -709,6 +869,14 @@ export function pintarPliego(canvas, encargo, vistas = vistasIniciales(encargo))
     }
     for (const g of mv.migas) b.put(Math.round(g.u * w), Math.round(g.v * h), g.g > 0.5 ? MIGA : oscuro(MIGA, 0.88));
   }
+  // 1.228: la rotura (que desaparece al asentar la tira), la tira de papel japonés ya puesta y el cuadernillo suelto
+  const dg = vistas?.desgarro ?? null;
+  if (dg) {
+    pintarRotura(b, 1 - clamp(dg.asentada ?? 0) * 0.9, semilla);
+    if (dg.puesta) pintarTira(b, dg, semilla);
+  }
+  const co = vistas?.coser ?? null;
+  if (co) pintarCosido(b, co);
   // El ex libris del taller, en la guarda, con el nombre del café (`vistas.nombre`)
   const ex = vistas?.exlibris?.exlibris ?? null;
   if (ex && (ex.presion > 0 || ex.sellado)) pintarExlibris(b, ex, vistas?.nombre);

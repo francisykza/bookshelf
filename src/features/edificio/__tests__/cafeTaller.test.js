@@ -2,9 +2,30 @@
 // límite; lo hecho no se pierde al soltar; con movimiento reducido o teclado, de una vez y bien. El mimo de cada daño (2 bien,
 // 1 se podía mejorar) da las estrellas.
 import { describe, expect, it } from 'vitest';
-import { CLIENTES_TALLER, DANO, DANOS, LIBROS_TALLER, PRIMER_ENCARGO, cuantosDanos, encargoDe, estrellasTaller, premioTaller } from '../cafe/cafeTaller';
-import { LIBRO_TALLER, PLIEGUE, TRAMOS_PLIEGUE, alturaPliegue, crearGestoTaller, gestosDano, letrasTapa, manchasDe, mohoDe, polvoInicial, superficieDe } from '../cafe/cafeTallerGestos';
-import { EMBLEMA_EXLIBRIS, EXLIBRIS_PX, LETRAS_SELLO, altoExlibris, anchoSello, renglonesExlibris } from '../cafe/cafeTallerPintura';
+import { CLIENTES_TALLER, DANO, DANOS, HALLAZGOS, LIBROS_TALLER, PRIMER_ENCARGO, cuantosDanos, encargoDe, estrellasTaller, hallazgoDe, premioTaller } from '../cafe/cafeTaller';
+import {
+  CENTRO_DESGARRO,
+  COSIDO,
+  DESGARRO,
+  ESQUINAS_TAPA,
+  LIBRO_TALLER,
+  PLIEGUE,
+  TIRA,
+  TIRA_INICIAL,
+  TRAMOS_PLIEGUE,
+  alturaPliegue,
+  crearGestoTaller,
+  esquinasDe,
+  gestosDano,
+  letrasTapa,
+  manchasDe,
+  mohoDe,
+  polvoInicial,
+  sobreDesgarro,
+  superficieDe,
+} from '../cafe/cafeTallerGestos';
+import { EMBLEMA_EXLIBRIS, EXLIBRIS_PX, LETRAS_SELLO, altoExlibris, anchoSello, renglonesExlibris, vistasHechas, vistasIniciales } from '../cafe/cafeTallerPintura';
+import { iconoHallazgo } from '../cafe/cafeHallazgosArte';
 import { CAFE_NOMBRES } from '../cafe/cafeCatalogo';
 
 /** Una pasada de lado a lado de la superficie a la altura `v`; `paso` en `u` cada 10 ms. */
@@ -74,7 +95,8 @@ function alisar(g, { desvio = 0, idas = 2 } = {}) {
 
 describe('el encargo del taller', () => {
   it('las cifras aprobadas y las listas', () => {
-    expect(DANOS).toEqual(['polvo', 'manchas', 'arrugas', 'lomo', 'dorado']);
+    // 1.228: ocho daños, en el orden del banco (la tapa, el libro abierto y otra vez cerrado)
+    expect(DANOS).toEqual(['polvo', 'manchas', 'arrugas', 'desgarro', 'cuadernillo', 'lomo', 'esquinas', 'dorado']);
     for (const d of DANOS) expect(DANO[d].nombre && DANO[d].objeto && DANO[d].orden && DANO[d].ayuda && DANO[d].atajo).toBeTruthy();
     expect([premioTaller(1), premioTaller(2), premioTaller(3)]).toEqual([
       { granos: 6, reputacion: 15 },
@@ -86,8 +108,9 @@ describe('el encargo del taller', () => {
     expect(PRIMER_ENCARGO.danos).toEqual(['polvo', 'arrugas', 'dorado']);
     expect(encargoDe({ n: 1, libro: 0, quien: 0, danos: PRIMER_ENCARGO.danos, llega: '2026-11-14' })).toMatchObject({ primero: true, tapa: 'QUIJOTE' });
     expect(encargoDe(null)).toBeNull();
-    // De 2 a 5 daños: más con el nivel
-    expect([cuantosDanos(3, 0), cuantosDanos(3, 1), cuantosDanos(5, 0), cuantosDanos(7, 1), cuantosDanos(12, 1)]).toEqual([2, 3, 3, 5, 5]);
+    // De 2 a 6 daños: más con el nivel (1.228: de 4 a 6 desde el 7)
+    expect([cuantosDanos(3, 0), cuantosDanos(3, 1), cuantosDanos(5, 0), cuantosDanos(6, 1), cuantosDanos(7, 0), cuantosDanos(7, 1), cuantosDanos(8, 2), cuantosDanos(12, 1)]).toEqual([2, 3, 3, 4, 4, 5, 6, 5]);
+    for (let nivel = 3; nivel <= 8; nivel += 1) for (let sem = 0; sem < 6; sem += 1) expect(cuantosDanos(nivel, sem)).toBeLessThanOrEqual(nivel >= 7 ? 6 : 4);
   });
   it('las estrellas salen del mimo: todo bien, 3; al menos la mitad, 2; si no, 1 (nunca 0)', () => {
     expect(estrellasTaller([2, 2, 2])).toBe(3);
@@ -98,8 +121,8 @@ describe('el encargo del taller', () => {
     expect(estrellasTaller([])).toBe(1);
   });
   it('cada daño, sus gestos y su superficie; el lomo, la cola y luego la prensa', () => {
-    expect(DANOS.flatMap(gestosDano)).toEqual(['polvo', 'manchas', 'arrugas', 'cola', 'prensa', 'dorado']);
-    expect(['polvo', 'manchas', 'arrugas', 'cola', 'prensa', 'dorado', 'exlibris'].map(superficieDe)).toEqual(['tapa', 'pliego', 'pliego', 'tapa', null, 'tapa', 'pliego']);
+    expect(DANOS.flatMap(gestosDano)).toEqual(['polvo', 'manchas', 'arrugas', 'desgarro', 'coser', 'cola', 'prensa', 'esquinas', 'dorado']);
+    expect(['polvo', 'manchas', 'arrugas', 'desgarro', 'coser', 'cola', 'prensa', 'esquinas', 'dorado', 'exlibris'].map(superficieDe)).toEqual(['tapa', 'pliego', 'pliego', 'pliego', 'pliego', 'tapa', null, 'tapa', 'tapa', 'pliego']);
   });
   it('las letras del título: sin los espacios, con la Ñ, y cada libro con su moho y sus manchas', () => {
     expect(letrasTapa('MOBY DICK').map((l) => l.ch).join('')).toBe('MOBYDICK');
@@ -363,5 +386,232 @@ describe('1.133.2: el ex libris con el nombre del café', () => {
     ).toEqual(['E', 'A']);
     expect(renglonesExlibris('Año').flat()[1]).toEqual({ ch: 'N', tilde: 'virgulilla' });
     expect([altoExlibris('Taza y Lomo'), altoExlibris('La Biblioteca de Pilar')]).toEqual([43, 51]);
+  });
+});
+
+// ── 1.228: la segunda tanda (Francisco, 8-12-2026, «Sí, así»; §16.8) ──
+const W2 = LIBRO_TALLER.ancho * 2;
+const D2 = LIBRO_TALLER.hondo;
+/** Arrastrar de un punto a otro (en u y v de la superficie) a pasitos, apretando y soltando al final. */
+function arrastre(g, de, a, { pasos = 20, t0 = 0, soltar = true } = {}) {
+  let t = t0;
+  let s = g.abajo({ ...de, t });
+  const eventos = [...s.eventos];
+  for (let k = 1; k <= pasos; k += 1) {
+    t += 16;
+    s = g.mover({ u: de.u + ((a.u - de.u) * k) / pasos, v: de.v + ((a.v - de.v) * k) / pasos, t });
+    eventos.push(...s.eventos);
+  }
+  if (soltar) {
+    s = g.arriba();
+    eventos.push(...s.eventos);
+  }
+  return { s, t, eventos };
+}
+/** Un punto de la tira puesta: `f` de 0 a 1 a lo largo (con sus puntas) y `d` m de lado. */
+function enTira(f, d = 0) {
+  const [ax, ay, bx, by] = [DESGARRO.a[0] * W2, DESGARRO.a[1] * D2, DESGARRO.b[0] * W2, DESGARRO.b[1] * D2];
+  const L = Math.hypot(bx - ax, by - ay);
+  const [ex, ey] = [(bx - ax) / L, (by - ay) / L];
+  const [cx, cy] = [CENTRO_DESGARRO.u * W2, CENTRO_DESGARRO.v * D2];
+  const s = (f - 0.5) * TIRA.largo * 0.98;
+  return { u: (cx + ex * s - ey * d) / W2, v: (cy + ey * s + ex * d) / D2 };
+}
+
+describe('1.228: la página rasgada, el cuadernillo y las esquinas', () => {
+  it('la página rasgada: llevar la tira hasta la rotura, una pasada de engrudo y asentarla con el dedo', () => {
+    const g = crearGestoTaller('desgarro', { semilla: 7 });
+    expect(g.estado.fase).toBe('colocar');
+    // Soltada lejos, se queda donde cae (nada falla)
+    let r = arrastre(g, TIRA_INICIAL, { u: TIRA_INICIAL.u - 0.05, v: TIRA_INICIAL.v });
+    expect(r.eventos).toContain('tiraCoge');
+    expect(r.eventos).toContain('tiraSuelta');
+    expect(r.s.fase).toBe('colocar');
+    // Sobre la rotura, encaja
+    const ahora = g.estado.vista.tira;
+    r = arrastre(g, ahora, CENTRO_DESGARRO);
+    expect(r.eventos).toContain('tiraPosa');
+    expect(r.s.fase).toBe('pincelar');
+    expect(r.s.vista.puesta).toBe(true);
+    expect(r.s.progreso).toBeCloseTo(0.3, 5);
+    // Una pasada de punta a punta con el pincel
+    r = arrastre(g, enTira(0), enTira(1), { pasos: 30 });
+    expect(r.eventos.filter((e) => e.startsWith('engrudo:'))).toHaveLength(6);
+    expect(r.eventos).toContain('engrudado');
+    expect(r.s.fase).toBe('asentar');
+    // Y el dedo, a lo largo
+    r = arrastre(g, enTira(1), enTira(0), { pasos: 30 });
+    expect(r.eventos).toContain('asentado');
+    expect(r.s.hecho).toBe(true);
+    expect(r.s.mimo).toBe(2);
+    expect(r.s.vista.asentada).toBe(1);
+  });
+  it('la tira un poco torcida o con engrudo de más: «se podía mejorar»', () => {
+    const torcida = crearGestoTaller('desgarro', { semilla: 7 });
+    arrastre(torcida, TIRA_INICIAL, { u: CENTRO_DESGARRO.u, v: CENTRO_DESGARRO.v + 0.03 / D2 });
+    expect(torcida.estado.fase).toBe('pincelar');
+    arrastre(torcida, enTira(0), enTira(1), { pasos: 30 });
+    expect(arrastre(torcida, enTira(0), enTira(1), { pasos: 30 }).s.mimo).toBe(1);
+    const cargada = crearGestoTaller('desgarro', { semilla: 7 });
+    arrastre(cargada, TIRA_INICIAL, CENTRO_DESGARRO);
+    // Un tramo a vueltas, una y otra vez: sobra engrudo
+    for (let k = 0; k < 4; k += 1) arrastre(cargada, enTira(0.02), enTira(0.16), { pasos: 8 });
+    let s = arrastre(cargada, enTira(0), enTira(1), { pasos: 30 }).s;
+    expect(s.fase).toBe('asentar');
+    s = arrastre(cargada, enTira(0), enTira(1), { pasos: 30 }).s;
+    expect(s.hecho).toBe(true);
+    expect(s.mimo).toBe(1);
+  });
+  it('la tira, de cerca: sus puntas también cuentan y lejos de ella no', () => {
+    expect(sobreDesgarro(enTira(0).u, enTira(0).v).s).toBeCloseTo(0.01, 2);
+    expect(sobreDesgarro(enTira(1).u, enTira(1).v).s).toBeCloseTo(0.99, 2);
+    expect(Math.abs(sobreDesgarro(enTira(0.5, 0.01).u, enTira(0.5, 0.01).v).d)).toBeCloseTo(0.01, 4);
+  });
+
+  /** Pasar la aguja por el agujero `k`, llegando y saliendo por fuera del pliegue (sin rozar los demás). */
+  function puntada(g, k, t0) {
+    const fuera = { u: COSIDO.u + 0.12, v: COSIDO.v[k] };
+    let t = t0;
+    let s = g.abajo({ ...fuera, t });
+    const eventos = [...s.eventos];
+    for (const p of [{ u: COSIDO.u + 0.05, v: COSIDO.v[k] }, { u: COSIDO.u, v: COSIDO.v[k] }, { u: COSIDO.u - 0.03, v: COSIDO.v[k] }]) {
+      t += 20;
+      s = g.mover({ ...p, t });
+      eventos.push(...s.eventos);
+    }
+    g.arriba();
+    return { s, t, eventos };
+  }
+  it('el cuadernillo: la aguja por los cinco agujeros en orden y tirar del hilo', () => {
+    const g = crearGestoTaller('coser', { semilla: 3 });
+    let t = 0;
+    const eventos = [];
+    for (const k of [0, 1, 2, 3, 4]) {
+      const r = puntada(g, k, t);
+      t = r.t;
+      eventos.push(...r.eventos);
+    }
+    expect(eventos.filter((e) => e.startsWith('puntada:'))).toEqual(['puntada:1', 'puntada:2', 'puntada:3', 'puntada:4', 'puntada:5']);
+    expect(eventos).toContain('cosido');
+    expect(g.estado.fase).toBe('tirar');
+    expect(g.estado.hecho).toBe(false);
+    // Tirar del hilo (seguir arrastrando tras el último agujero ya cuenta): cada cuarto, la cuerda más tensa; al final, tensa
+    const r = arrastre(g, { u: 0.6, v: 0.8 }, { u: 0.6 + 0.07 / W2, v: 0.8 }, { t0: t });
+    expect([...eventos, ...r.eventos].filter((e) => e.startsWith('tira:'))).toEqual(['tira:1', 'tira:2', 'tira:3']);
+    expect(r.eventos).toContain('tensado');
+    expect(r.s.hecho).toBe(true);
+    expect(r.s.mimo).toBe(2);
+    // De abajo arriba también es en orden
+    const h = crearGestoTaller('coser', { semilla: 3 });
+    for (const k of [4, 3, 2, 1, 0]) t = puntada(h, k, t).t;
+    expect(arrastre(h, { u: 0.6, v: 0.5 }, { u: 0.6, v: 0.5 + 0.07 / D2 }).s.mimo).toBe(2);
+  });
+  it('saltándose agujeros, la costura queda floja: «se podía mejorar» (con un salto, aún bien)', () => {
+    const g = crearGestoTaller('coser', { semilla: 3 });
+    let t = 0;
+    for (const k of [0, 2, 4, 1, 3]) t = puntada(g, k, t).t;
+    expect(arrastre(g, { u: 0.6, v: 0.8 }, { u: 0.6 + 0.07 / W2, v: 0.8 }).s.mimo).toBe(1);
+    const h = crearGestoTaller('coser', { semilla: 3 });
+    for (const k of [0, 1, 3, 4, 2]) t = puntada(h, k, t).t;
+    expect(arrastre(h, { u: 0.6, v: 0.8 }, { u: 0.6 + 0.07 / W2, v: 0.8 }).s.mimo).toBe(1);
+    const u = crearGestoTaller('coser', { semilla: 3 });
+    for (const k of [1, 2, 3, 4, 0]) t = puntada(u, k, t).t;
+    expect(arrastre(u, { u: 0.6, v: 0.8 }, { u: 0.6 + 0.07 / W2, v: 0.8 }).s.mimo).toBe(2);
+  });
+
+  /** Doblar la piel de una esquina: desde la punta hacia dentro, en diagonal (o torcida `giro` rad). */
+  function doblar(g, c, { giro = 0, largo = 0.05, t0 = 0 } = {}) {
+    const W = LIBRO_TALLER.ancho;
+    const D = LIBRO_TALLER.hondo;
+    const [cu, cv] = ESQUINAS_TAPA[c];
+    const de = { u: cu - (cu ? 0.03 : -0.03), v: cv - (cv ? 0.03 : -0.03) };
+    const bis = [(0.5 - cu) * W, (0.5 - cv) * D];
+    const n = Math.hypot(...bis);
+    const [x, y] = [bis[0] / n, bis[1] / n];
+    const [rx, ry] = [x * Math.cos(giro) - y * Math.sin(giro), x * Math.sin(giro) + y * Math.cos(giro)];
+    return arrastre(g, de, { u: de.u + (rx * largo) / W, v: de.v + (ry * largo) / D }, { t0 });
+  }
+  const conDos = [...Array(40).keys()].find((k) => esquinasDe(k).length === 2);
+  const conUna = [...Array(40).keys()].find((k) => esquinasDe(k).length === 1);
+  it('las esquinas: una o las dos, según el libro; la piel se dobla en diagonal desde la punta', () => {
+    expect(conDos).toBeDefined();
+    expect(conUna).toBeDefined();
+    expect(esquinasDe(conDos)).toEqual(['arriba', 'abajo']);
+    const g = crearGestoTaller('esquinas', { semilla: conDos });
+    let r = doblar(g, 'arriba');
+    expect(r.eventos).toContain('piel');
+    expect(r.eventos).toContain('esquina:1');
+    expect(r.s.hecho).toBe(false);
+    expect(r.s.progreso).toBeCloseTo(0.5, 5);
+    // Soltar a medias no pierde lo doblado
+    r = doblar(g, 'abajo', { largo: 0.02 });
+    const media = r.s.vista.esquinas.find((e) => e.c === 'abajo').piel;
+    expect(media).toBeGreaterThan(0.3);
+    expect(media).toBeLessThan(1);
+    r = doblar(g, 'abajo');
+    expect(r.eventos).toContain('esquina:2');
+    expect(r.s.hecho).toBe(true);
+    expect(r.s.mimo).toBe(2);
+  });
+  it('doblada torcida (lejos de la diagonal), «se podía mejorar»; un poco, aún bien', () => {
+    const g = crearGestoTaller('esquinas', { semilla: conUna });
+    const c = esquinasDe(conUna)[0];
+    expect(doblar(g, c, { giro: 0.7, largo: 0.09 }).s).toMatchObject({ hecho: true, mimo: 1 });
+    const h = crearGestoTaller('esquinas', { semilla: conUna });
+    expect(doblar(h, c, { giro: 0.2 }).s).toMatchObject({ hecho: true, mimo: 2 });
+  });
+  it('con movimiento reducido o teclado, los tres de una vez y bien', () => {
+    for (const tipo of ['desgarro', 'coser', 'esquinas']) {
+      const s = crearGestoTaller(tipo, { semilla: 5 }).completar();
+      expect(s, tipo).toMatchObject({ hecho: true, mimo: 2, progreso: 1 });
+    }
+    expect(crearGestoTaller('desgarro').completar().eventos).toContain('asentado');
+    expect(crearGestoTaller('coser').completar().vista.tension).toBe(1);
+  });
+  it('lo que se ve: cada daño nuevo, solo si el libro lo trae; hecho, las esquinas con su piel', () => {
+    const e = { n: 4, libro: 2, danos: ['desgarro', 'cuadernillo', 'esquinas'] };
+    const ini = vistasIniciales(e);
+    expect(ini.desgarro).toMatchObject({ puesta: false, fase: 'colocar', asentada: 0 });
+    expect(ini.coser.puntadas).toEqual([false, false, false, false, false]);
+    expect(ini.esquinas.esquinas.every((x) => x.piel === 0)).toBe(true);
+    const sin = vistasIniciales({ n: 4, libro: 2, danos: ['polvo'] });
+    expect([sin.desgarro, sin.coser, sin.esquinas]).toEqual([null, null, null]);
+    const fin = vistasHechas(e);
+    expect(fin.esquinas.esquinas.every((x) => x.piel === 1)).toBe(true);
+    expect([fin.desgarro, fin.coser]).toEqual([null, null]);
+    for (const d of ['desgarro', 'cuadernillo', 'esquinas']) expect(DANO[d].nombre && DANO[d].objeto && DANO[d].orden && DANO[d].ayuda && DANO[d].atajo && DANO[d].bien && DANO[d].mejor).toBeTruthy();
+  });
+});
+
+describe('1.228: los hallazgos', () => {
+  it('doce, con su dibujo de 12 × 12 y lo que cuentan', () => {
+    expect(HALLAZGOS).toHaveLength(12);
+    expect(new Set(HALLAZGOS.map((h) => h.id)).size).toBe(12);
+    expect(HALLAZGOS.map((h) => h.nombre)).toEqual([
+      'Una flor prensada',
+      'Un billete de tranvía',
+      'Una postal del puerto',
+      'Una carta sin abrir',
+      'Una foto en sepia',
+      'Una entrada de teatro',
+      'Un trébol de cuatro hojas',
+      'Un sello antiguo',
+      'Un marcapáginas de cuero',
+      'Una hoja de otoño',
+      'Una receta escrita a mano',
+      'Un mapa dibujado',
+    ]);
+    for (const h of HALLAZGOS) {
+      expect(h.dice.length).toBeGreaterThan(10);
+      const ic = iconoHallazgo(h.id);
+      expect(ic, h.id).toBeTruthy();
+      expect(ic.filas).toHaveLength(12);
+      for (const f of ic.filas) {
+        expect(f, h.id).toHaveLength(12);
+        for (const ch of f) expect(ch === '.' || Boolean(ic.paleta[ch]), `${h.id}: ${ch}`).toBe(true);
+      }
+    }
+    expect(hallazgoDe(3)).toMatchObject({ k: 3, id: 'carta' });
+    expect([hallazgoDe(12), hallazgoDe(null), hallazgoDe(undefined)]).toEqual([null, null, null]);
   });
 });

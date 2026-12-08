@@ -6,6 +6,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **Aprobada (8-12-2026, «Sí, apruébala»): 1.228.0, el taller de la trastienda, segunda tanda (entrega 3a)** (SPEC §228):
+  la página rasgada, el cuadernillo suelto y las esquinas rotas con su gesto, herramienta y sonido; hasta 6 daños desde el nivel 7;
+  12 hallazgos (los sortea el servidor) en la caja de los hallazgos; y el libro del taller. Migración
+  `20270204120000_cafe_taller_segunda.sql` **SIN APLICAR** (la aplica Francisco en el SQL Editor). Evidencias en `qa-report/v1228/`.
+  Por aplicar la migración y publicar. Después, la 3b (el encargo de un amigo, con su migración).
 - **Publicada en producción (8-12-2026, «Sí, apruébala»; main avanzó de `15f8f68` a `7c17211`, `libotown.es/sw.js` sirve la 1.227.0):
   1.227.0, el mapa de Libotown con su arte** (SPEC §227): el
   fondo del mapa es su ilustración de noche (recortada por `scripts/mapa-libotown.mjs` desde `../libotown-marca/mapa-libotown.webp`, a
@@ -1183,6 +1188,21 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 8-12-2026 · 1.228.0, el taller de la trastienda, segunda tanda: entrega 3a (Claude; aprobada)
+
+- Francisco eligió seguir con el taller del café y aprobó la propuesta de la segunda tanda en dos entregas: «Sí, así» (apuntado en
+  `docs/qa/cafe-libreria.md` §16.8 y en CLAUDE.md).
+- Hecho (SPEC §228): la migración `20270204120000_cafe_taller_segunda.sql`; en `cafeTaller.js`, los daños nuevos y `HALLAZGOS`;
+  los gestos `desgarro`, `coser` y `esquinas` en `cafeTallerGestos.js`, su pintura, sus útiles en 3D y sus sonidos; el dibujo de
+  los hallazgos (`cafeHallazgosArte.js`); en `Taller.jsx`, la caja de los hallazgos, el libro del taller y el hallazgo de la ficha;
+  `cargarLibroTaller` en `cafeService.js`; el simulador (`cafeMock.js`, con `taller.segunda` y `taller.hallazgos`).
+- Interpretaciones que contarle: con el nivel máximo en 8, «hasta 6 desde el nivel 7» son 4, 5 o 6 en el 7 y el 8; el primer
+  encargo restaurado trae siempre hallazgo; el hallazgo se sortea al terminar, no al llegar.
+- Pruebas: `cafeTaller.test.js`, `cafe-taller.rls.test.js` y `cafe-taller-segunda.rls.test.js` (39, en verde); e2e
+  `v1228-cafe-taller-segunda.spec.js` a 360 y 390 (5, en verde); oxlint y build.
+- Francisco vio las evidencias (vídeo a 390 con sonido y capturas) y la aprobó: «Sí, apruébala». Falta aplicar la migración (SQL
+  Editor) y publicar. Después, la 3b.
 
 ### 8-12-2026 · 1.227.0, el mapa de Libotown con el arte de Francisco (Claude; aprobada y publicada)
 

@@ -796,6 +796,71 @@ const SONIDOS = {
     nota(b, { f: 1318.5, pico: 0.025, caida: 0.8, d: 0.12 });
     for (let k = 0; k < 6; k += 1) ruido(b, { f: 3000 + k * 250, q: 4, pico: 0.03, caida: 0.025, d: 0.3 + k * 0.035 });
   },
+  // ── 1.228: la segunda tanda del taller (por la trastienda) ──
+  /** Coger la tira de papel japonés: un susurro de papel muy fino. */
+  tiraCoge: (b) => {
+    ruido(b, { f: 3600, q: 0.9, pico: 0.035, ataque: 0.02, caida: 0.12, barrido: 1.25 });
+  },
+  /** La tira encaja sobre la rotura: el papel que se posa y una nota de madera. */
+  tiraPosa: (b) => {
+    ruido(b, { f: 2400, q: 0.8, pico: 0.05, ataque: 0.03, caida: 0.2, barrido: 0.6 });
+    madera(b, { f: 349.23, pico: 0.03, caida: 0.24, d: 0.12 });
+  },
+  /** Un tramo de la tira con su engrudo: una gota blanda que sube con cada tramo. */
+  engrudo: (b, datos = {}) => {
+    const k = Math.max(1, datos.k ?? 1);
+    tono(b, { f: 420 + k * 30, a: 260 + k * 20, pico: 0.03, ataque: 0.004, caida: 0.09 });
+    nota(b, { f: ESCALA[(k - 1) % ESCALA.length], pico: 0.012, caida: 0.35, d: 0.03 });
+  },
+  /** Una franja de la tira, asentada: el dedo que aprieta el papel húmedo (un roce sordo). */
+  asienta: (b, datos = {}) => {
+    const k = datos.k ?? 1;
+    ruido(b, { f: 900 + k * 40, q: 1.4, pico: 0.02, ataque: 0.006, caida: 0.05 });
+  },
+  /** La tira, asentada: la rotura desaparece (el papel que se calma y un acorde pequeño). */
+  asentado: (b) => {
+    ruido(b, { f: 1600, q: 0.8, pico: 0.04, ataque: 0.04, caida: 0.3, barrido: 0.5 });
+    [392, 493.88, 587.33].forEach((f, i) => nota(b, { f, pico: 0.02, caida: 0.7, d: 0.1 + i * 0.07 }));
+  },
+  /** Una puntada: la aguja que atraviesa el papel (un pinchazo seco) y el hilo que corre, más agudo con cada agujero. */
+  puntada: (b, datos = {}) => {
+    const k = Math.max(1, datos.k ?? 1);
+    ruido(b, { f: 5200, q: 6, pico: 0.03, ataque: 0.001, caida: 0.012 });
+    ruido(b, { f: 2600 + k * 200, q: 3, pico: 0.03, ataque: 0.03, caida: 0.14, barrido: 1.3, d: 0.03 });
+    nota(b, { f: ESCALA[(k - 1) % ESCALA.length], pico: 0.016, caida: 0.4, d: 0.06 });
+  },
+  /** Tirar del hilo: una cuerda que se va tensando (pulsada, cada vez más aguda). */
+  hiloTira: (b, datos = {}) => {
+    const k = datos.k ?? 1;
+    tono(b, { f: [196, 233.08, 293.66][Math.min(2, k - 1)], tipo: 'triangle', pico: 0.035, ataque: 0.003, caida: 0.35 });
+  },
+  /** La costura, tensa: la cuerda afinada y la madera del banco. */
+  tensado: (b) => {
+    tono(b, { f: 392, tipo: 'triangle', pico: 0.04, ataque: 0.003, caida: 0.6 });
+    tono(b, { f: 784, pico: 0.012, ataque: 0.003, caida: 0.3 });
+    madera(b, { f: 262, pico: 0.03, caida: 0.3, d: 0.1 });
+  },
+  /** Coger la piel nueva: cuero blando contra el tapete. */
+  pielCoge: (b) => {
+    ruido(b, { f: 700, q: 1.2, pico: 0.04, ataque: 0.01, caida: 0.1 });
+  },
+  /** Una esquina forrada: la piel que dobla (un crujido grave de cuero) y su nota. */
+  esquina: (b, datos = {}) => {
+    const k = Math.max(1, datos.k ?? 1);
+    ruido(b, { f: 520, q: 2.2, pico: 0.06, ataque: 0.02, caida: 0.16, barrido: 0.75 });
+    tono(b, { f: 120, a: 96, tipo: 'triangle', pico: 0.05, caida: 0.12, d: 0.04 });
+    nota(b, { f: ESCALA[k + 1], pico: 0.022, caida: 0.5, d: 0.12 });
+  },
+  /** Un hallazgo entre las páginas: el papel que se desliza y una cajita de música que se abre. */
+  hallazgo: (b) => {
+    ruido(b, { f: 3000, q: 0.8, pico: 0.04, ataque: 0.05, caida: 0.25, barrido: 0.6 });
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => nota(b, { f, pico: 0.02, caida: 0.9, d: 0.2 + i * 0.09 }));
+  },
+  /** Abrir la caja de los hallazgos o el libro del taller: madera y una hoja. */
+  cuaderno: (b) => {
+    madera(b, { f: 233.08, pico: 0.035, caida: 0.2 });
+    ruido(b, { f: 2200, q: 0.8, pico: 0.035, ataque: 0.03, caida: 0.15, barrido: 0.7, d: 0.06 });
+  },
   // ── 1.143: el obrador (por la sala cálida, como el libro) ──
   /** El tabique que cae y deja ver el horno: un golpe sordo, el yeso que se desmorona y, al final, un acorde cálido. */
   tabique: (b) => {
@@ -1066,6 +1131,10 @@ const BUCLES = {
   plegadera: { tipo: 'bandpass', f: 2600, q: 1.6, pico: 0.03 },
   /** El pincel con la cola caliente: húmedo y espeso. */
   cola: { tipo: 'lowpass', f: 900, q: 1.1, pico: 0.06 },
+  /** 1.228: el pincel del engrudo (más blando y húmedo que la cola), el dedo sobre el papel y el hilo que corre por el agujero. */
+  engrudo: { tipo: 'lowpass', f: 650, q: 1.3, pico: 0.05 },
+  dedo: { tipo: 'bandpass', f: 1500, q: 1, pico: 0.025 },
+  hilo: { tipo: 'bandpass', f: 3400, q: 3, pico: 0.018 },
 };
 
 /** 1.131: los sonidos del libro, que suenan en la sala de la librería (`calido`). */
@@ -1093,9 +1162,21 @@ const DEL_TALLER = new Set([
   'danoHecho',
   'ficha',
   'entregaTaller',
+  'tiraCoge',
+  'tiraPosa',
+  'engrudo',
+  'asienta',
+  'asentado',
+  'puntada',
+  'hiloTira',
+  'tensado',
+  'pielCoge',
+  'esquina',
+  'hallazgo',
+  'cuaderno',
 ]);
 /** Los bucles del taller, que también suenan en la trastienda. */
-const BUCLES_TALLER = new Set(['brocha', 'goma', 'plegadera', 'cola']);
+const BUCLES_TALLER = new Set(['brocha', 'goma', 'plegadera', 'cola', 'engrudo', 'dedo', 'hilo']);
 /** El bus de un sonido: el del libro, por la sala de la librería; el del taller, por la trastienda; y con su ganancia. */
 const busDe = (b, nombre) => conGanancia(DEL_TALLER.has(nombre) ? trastienda(b) : DEL_LIBRO.has(nombre) ? calido(b) : b, nombre);
 

@@ -681,7 +681,17 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
       granos extra**, sin tickets, y tienen **identidad propia**. Pilar no restaura. **Cifras aprobadas** (Francisco, 14-11-2026,
       «Sí, esas cifras del taller»; §16.3): el encargo de un cliente, **6 / 9 / 12 granos y 15 / 22 / 30 de reputación** (1★ /
       2★ / 3★); el de un amigo, la mitad (**3 / 5 / 6 granos y 8 / 11 / 15**); aparte del tope diario de reputación. La
-      interpretación del encargo del amigo (§16.4) sigue **pendiente de su visto bueno**; hace falta para el bloque 3.
+      interpretación del encargo del amigo (§16.4) la **aprobó el 8-12-2026** («Sí, así», con la segunda tanda en dos
+      entregas; §16.8): **3a** (coser el cuadernillo, el desgarro y las esquinas rotas, cada uno con su herramienta, gesto y
+      sonido y cortos; **hasta 6 daños desde el nivel 7**; **12 hallazgos** fijos, uno de cada tres encargos más o menos, sin
+      repetir hasta tenerlos todos, los sortea el servidor, solo de adorno, en **la caja de los hallazgos**; y **el libro del
+      taller** con cada restauración) y **3b** (el encargo del amigo: un amigo mutuo que también tenga el taller te manda uno de
+      sus leídos con «Mandar un libro a…»; como mucho uno al día enviado y uno recibido, y nadie te manda otro mientras haya
+      uno esperando en tu banco; no caduca; quien restaura gana la mitad y quien lo manda, nada; al terminar vuelve a su dueño
+      con aviso en su ordenador y su buzón, la ficha «antes / después» y tu nombre, y una franja dorada «restaurado por …» en
+      ese lomo de su café; sin texto libre). Cada entrega con su migración (la aplica él), vídeo y capturas a 360 y 390.
+      **La 3a, hecha en la 1.228.0** (SPEC §228; migración `20270204120000_cafe_taller_segunda.sql`), **aprobada** el 8-12-2026
+      («Sí, apruébala»; evidencias en `qa-report/v1228/`). La 3b, después.
       **Tras ver la 1.133** (Francisco, 14-11-2026, «me gusta pero…»): **los gestos, más cortos** («algunas acciones tardan
       demasiado, como quitar el polvo»); el taller con **sus propios sonidos** y **su propia música**, como el café; **don
       Celestino, mucho más único** (no una figura de cliente con mandil); y **el menú del taller con más alma** que el del café

@@ -42,6 +42,9 @@ const TRAZOS = {
   pasadas: 'M 6 30 L 82 30 Q 88 41 82 52 L 6 52',
   circulos: 'M 44 30 a 14 14 0 1 1 -0.1 0 m 0.1 6 a 8 8 0 1 1 -0.1 0',
   barrer: 'M 6 44 L 82 44 M 82 44 L 72 36 M 82 44 L 72 52',
+  // 1.228: llevar la tira de papel japonés hasta la rotura y doblar la piel de la esquina en diagonal, hacia dentro
+  arrastrar: 'M 20 72 L 68 18 M 68 18 L 54 20 M 68 18 L 66 32',
+  diagonal: 'M 76 12 L 26 62 M 26 62 L 28 48 M 26 62 L 40 60',
   // 1.145, el obrador: la ola de la glasa, el empujón de la palma, el tajo, la jota de la espátula, abrir el huevo y media vuelta
   ola: 'M 6 44 Q 20 22 34 44 T 62 44 T 84 44',
   empujar: 'M 44 72 L 44 16 M 34 28 L 44 16 L 54 28',

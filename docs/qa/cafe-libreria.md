@@ -758,6 +758,27 @@ cinta de registro. El taller suena en su propia sala, la trastienda (la voz de d
 polvo), y su música lleva violonchelo con arco, lluvia en el cristal y brasas. Las evidencias van con sonido. Sin cambios de
 servidor, cifras ni economía.
 
+### 16.8 Bloque 3, aprobado (Francisco, 8-12-2026, «Sí, así»)
+
+La interpretación de §16.4 queda aprobada, y el bloque 3 se hace en dos entregas, cada una con su migración (la aplica él),
+vídeo y capturas a 360 y 390:
+
+- **3a · El taller crece** (1.228):
+  - **Tres daños nuevos**, cada uno con su herramienta, su gesto y su sonido, cortos: **coser el cuadernillo** (la aguja curva
+    sigue los agujeros en orden y luego se tira del hilo), **el desgarro** (colocar la tira de papel japonés, pincelar el
+    engrudo y asentarla con el dedo) y **las esquinas rotas** (doblar la piel nueva en diagonal).
+  - **Hasta 6 daños por libro desde el nivel 7** (hasta ahora, 5).
+  - **Los hallazgos**: una lista fija de 12 (flor prensada, billete de tranvía, postal del puerto, carta sin abrir, foto en
+    sepia, entrada de teatro, trébol de cuatro hojas, sello antiguo, marcapáginas de cuero, hoja de otoño, receta escrita a
+    mano y mapa dibujado). Sale uno en uno de cada tres encargos, más o menos; no se repite hasta tenerlos todos; lo sortea el
+    servidor; solo de adorno, guardado en **la caja de los hallazgos**.
+  - **El libro del taller**: el registro de cada restauración (fecha, título, de quién era, estrellas y hallazgo).
+- **3b · El encargo de un amigo** (después): un amigo (os seguís los dos) que también tenga el taller te manda uno de sus
+  leídos con «Mandar un libro a…». Como mucho uno al día enviado y uno recibido por persona, y nadie te manda otro mientras
+  haya uno esperando en tu banco. No caduca. Quien restaura gana la mitad (3 / 5 / 6 granos y 8 / 11 / 15 de reputación); quien
+  lo manda, nada. Al terminarlo vuelve a su dueño: aviso en su ordenador y en su buzón con la ficha «antes / después» y tu
+  nombre, y una franja dorada «restaurado por …» en ese lomo de su café. Sin texto libre.
+
 ## 17. De dónde salen los libros (aprobada el 16-11-2026, «Sí, esas cifras»; hecha en la 1.139.0, SPEC §139)
 
 Francisco, 16-11-2026: la mecánica de sacar y preparar el libro le gusta; lo que no le convence es **comprar los libros** y que

@@ -9,6 +9,10 @@
 // - Lomo despegado: la cola caliente, pincelar el lomo de la cabeza al pie; y la prensa, girar el husillo hasta el tope.
 // - Título borrado: el hierro caliente sobre el pan de oro, apretar y mantener sobre cada letra.
 // - El ex libris: apretar y mantener el sello en la guarda.
+// 1.228 (Francisco, 8-12-2026, «Sí, así»; §16.8), tres más, cortos:
+// - Página rasgada: arrastrar la tira de papel japonés hasta la rotura, pincelar el engrudo a lo largo y asentarla con el dedo.
+// - Cuadernillo suelto: la aguja curva por los cinco agujeros del pliegue, en orden, y tirar del hilo.
+// - Esquinas rotas: doblar la piel nueva en diagonal desde la punta de cada esquina hacia el centro de la tapa.
 // Reglas (las de la barra): ningún gesto falla ni tiene tiempo límite; lo hecho no se pierde al soltar; con movimiento reducido o
 // con el teclado, cada gesto se hace de una vez (`completar`) y queda bien. A diferencia de la barra, aquí el mimo cuenta: cada
 // daño queda «bien» (2) o «se podía mejorar» (1), y de ahí salen las estrellas (`estrellasTaller`). Solo cuentas: sin React ni
@@ -54,6 +58,23 @@ export const MEDIDAS_TALLER = {
   oroCentro: 1,
   /** El ex libris: lo que se mantiene el sello (ms). */
   exlibrisMs: 650,
+  /**
+   * 1.228, la página rasgada: la tira encaja sola si se suelta a menos de `encaje` (m) de la rotura (a menos de `alineada`,
+   * bien); el pincel y el dedo cuentan a menos de `sobreTira` de ella. Una pasada de engrudo basta (`engrudo` por tramo); con
+   * más de `engrudoDeMas`, sobra. Asentada, con `asentar` de la tira recorrida con el dedo.
+   */
+  encaje: 0.045,
+  alineada: 0.014,
+  sobreTira: 0.022,
+  engrudo: 1.3,
+  engrudoDeMas: 3.4,
+  asentar: 0.8,
+  /** El cuadernillo: lo cerca (m) que pasa la aguja de cada agujero y lo que hay que tirar del hilo (m) para tensarlo. */
+  agujero: 0.016,
+  tirarHilo: 0.055,
+  /** Las esquinas: lo que se arrastra (m) para doblar la piel y lo que puede torcerse de la diagonal (rad) para quedar bien. */
+  doblez: 0.04,
+  torcida: 0.38,
 };
 
 const M = MEDIDAS_TALLER;
@@ -150,6 +171,43 @@ export function alturaPliegue(tramos, u, v) {
   return ALTO_PLIEGUE * k * (cresta(d, 0.016) + 0.45 * cresta(d - 0.022, 0.011));
 }
 
+/** 1.228: la rotura de la página de la derecha, del canto hacia dentro (en `u` y `v` de las dos páginas), y su centro. */
+export const DESGARRO = { a: [0.99, 0.55], b: [0.83, 0.6] };
+export const CENTRO_DESGARRO = { u: (DESGARRO.a[0] + DESGARRO.b[0]) / 2, v: (DESGARRO.a[1] + DESGARRO.b[1]) / 2 };
+/** Donde espera la tira de papel japonés, al pie de la página. */
+export const TIRA_INICIAL = { u: 0.72, v: 0.86 };
+/** La tira, en metros: algo más larga que la rotura. */
+export const TIRA = { largo: 0.1, ancho: 0.016 };
+/** El engrudo va por tramos a lo largo de la tira; la tira se asienta por franjas. */
+export const TRAMOS_ENGRUDO = 6;
+export const FRANJAS_TIRA = 10;
+/** 1.228: los cinco agujeros del cuadernillo suelto, junto al pliegue del centro (en `u` y `v` de las dos páginas). */
+export const COSIDO = { u: 0.512, v: [0.2, 0.35, 0.5, 0.65, 0.8] };
+/** 1.228: las esquinas de la tapa que pueden llegar rotas (las de fuera; a la izquierda va el lomo), en `u` y `v`. */
+export const ESQUINAS_TAPA = { arriba: [1, 0], abajo: [1, 1] };
+
+/** Las esquinas rotas de un libro: una o las dos, según la semilla. */
+export function esquinasDe(semilla = 1) {
+  const r = azar(semilla * 19 + 7);
+  if (r() < 0.5) return ['arriba', 'abajo'];
+  return [r() < 0.5 ? 'arriba' : 'abajo'];
+}
+
+/** Dónde cae un punto respecto a un tramo `[a, b]` (en `u` y `v` de una superficie de `W` × `D` m): `s` a lo largo y `d` de lado. */
+function sobreTramo([a, b], u, v, W, D) {
+  const [ax, ay, bx, by] = [a[0] * W, a[1] * D, b[0] * W, b[1] * D];
+  const L = Math.hypot(bx - ax, by - ay);
+  const [x, y] = [u * W, v * D];
+  return { s: ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / (L * L), d: ((x - ax) * -(by - ay) + (y - ay) * (bx - ax)) / L, L };
+}
+/** Dónde cae un punto de las dos páginas respecto a la tira, ya puesta sobre la rotura (`s` de 0 a 1 a lo largo, `d` en m). */
+export function sobreDesgarro(u, v) {
+  const r = sobreTramo([DESGARRO.a, DESGARRO.b], u, v, LIBRO_TALLER.ancho * 2, LIBRO_TALLER.hondo);
+  // La tira es algo más larga que la rotura: sus puntas también cuentan
+  const extra = (TIRA.largo - r.L) / 2 / r.L;
+  return { s: (r.s + extra) / (1 + 2 * extra), d: r.d };
+}
+
 /** Las casillas de la tapa con moho (tres, según la semilla). */
 export function mohoDe(semilla = 1) {
   const r = azar(semilla * 7 + 11);
@@ -174,12 +232,23 @@ export function polvoInicial(semilla = 1) {
 }
 
 /** El ancho de la superficie de cada gesto (la tapa o las dos páginas). */
-const SUPERFICIE = { polvo: 'tapa', cola: 'tapa', dorado: 'tapa', manchas: 'pliego', arrugas: 'pliego', exlibris: 'pliego', prensa: null };
+const SUPERFICIE = {
+  polvo: 'tapa',
+  cola: 'tapa',
+  dorado: 'tapa',
+  esquinas: 'tapa',
+  manchas: 'pliego',
+  arrugas: 'pliego',
+  desgarro: 'pliego',
+  coser: 'pliego',
+  exlibris: 'pliego',
+  prensa: null,
+};
 export const superficieDe = (tipo) => SUPERFICIE[tipo] ?? null;
 const anchoDe = (tipo) => (SUPERFICIE[tipo] === 'pliego' ? LIBRO_TALLER.ancho * 2 : LIBRO_TALLER.ancho);
 
-/** Los gestos de un daño, en orden (el lomo, la cola y luego la prensa). */
-export const gestosDano = (dano) => (dano === 'lomo' ? ['cola', 'prensa'] : [dano]);
+/** Los gestos de un daño, en orden (el lomo, la cola y luego la prensa; el cuadernillo, coserlo). */
+export const gestosDano = (dano) => (dano === 'lomo' ? ['cola', 'prensa'] : dano === 'cuadernillo' ? ['coser'] : [dano]);
 
 /**
  * Un gesto del taller. `tapa`: el título de la tapa (para el oro); `semilla`: la del encargo; `centro` y `escala`, solo la
@@ -194,7 +263,7 @@ export function crearGestoTaller(tipo, { tapa = '', semilla = 1, centro = null, 
   let hecho = false;
   let pulsado = false;
   let mimo = null;
-  let fase = tipo === 'manchas' ? 'frotar' : null;
+  let fase = { manchas: 'frotar', desgarro: 'colocar', coser: 'coser' }[tipo] ?? null;
   let ultimo = null;
   let frota = false;
   let pose = { u: 0.5, v: 0.5, baja: 0 };
@@ -234,6 +303,23 @@ export function crearGestoTaller(tipo, { tapa = '', semilla = 1, centro = null, 
   let letra = -1;
   let tPulsa = 0;
   let exlibris = { baja: 0, presion: 0, sellado: false, u: 0.25, v: 0.5 };
+  // 1.228: la página rasgada (dónde está la tira, si se lleva cogida, el engrudo por tramos y lo asentado por franjas)
+  let tira = { ...TIRA_INICIAL };
+  let agarrada = null;
+  let alineada = true;
+  const engrudo = tipo === 'desgarro' ? new Array(TRAMOS_ENGRUDO).fill(0) : null;
+  const asentada = tipo === 'desgarro' ? new Array(FRANJAS_TIRA).fill(false) : null;
+  // El cuadernillo: los agujeros cosidos, en qué orden, los saltos y el hilo
+  const puntadas = tipo === 'coser' ? new Array(COSIDO.v.length).fill(false) : null;
+  const orden = [];
+  let saltos = 0;
+  let tension = 0;
+  let hiloDesde = null;
+  // Las esquinas: cada una con lo doblado de su piel; la que se dobla ahora y desde dónde; las torcidas
+  const esquinas = tipo === 'esquinas' ? esquinasDe(semilla).map((c) => ({ c, piel: 0 })) : null;
+  let cogida = -1;
+  let desde = null;
+  let torcidas = 0;
   const r = azar(semilla * 17 + 3);
 
   const vista = () => {
@@ -244,7 +330,17 @@ export function crearGestoTaller(tipo, { tapa = '', semilla = 1, centro = null, 
     if (tipo === 'prensa') return { prensa: clamp(girado / (M.vueltas * Math.PI * 2)), angulo };
     if (tipo === 'dorado') return { oro, letra };
     if (tipo === 'exlibris') return { exlibris };
+    if (tipo === 'desgarro') return { tira: { ...tira }, puesta: fase !== 'colocar', engrudo: [...engrudo], asentada: asentada.filter(Boolean).length / FRANJAS_TIRA, fase };
+    if (tipo === 'coser') return { puntadas: [...puntadas], orden: [...orden], tension, fase };
+    if (tipo === 'esquinas') return { esquinas: esquinas.map((e) => ({ ...e })), cogida };
     return {};
+  };
+  /** El progreso de la página rasgada: colocar, hasta un 30 %; el engrudo, hasta un 70 %; asentar, el resto. */
+  const progresoDesgarro = () => {
+    if (fase === 'colocar') return 0;
+    const e = engrudo.reduce((s, x) => s + Math.min(1, x), 0) / TRAMOS_ENGRUDO;
+    if (fase === 'pincelar') return 0.3 + e * 0.4;
+    return 0.7 + (asentada.filter(Boolean).length / FRANJAS_TIRA / M.asentar) * 0.3;
   };
   const estado = (eventos = []) => ({ tipo, progreso, hecho, pulsado, fase, mimo, vista: vista(), pose, eventos, frota });
   const terminar = (eventos, m) => {
@@ -409,6 +505,110 @@ export function crearGestoTaller(tipo, { tapa = '', semilla = 1, centro = null, 
       }
       return;
     }
+    if (tipo === 'desgarro') {
+      if (fase === 'colocar') {
+        // La tira va con el dedo (con lo que separaba al cogerla)
+        if (!agarrada) return;
+        tira = { u: b.u + agarrada.u, v: b.v + agarrada.v };
+        pose = { ...pose, u: tira.u, v: tira.v };
+        return;
+      }
+      const pasos = Math.max(1, Math.ceil(len / 0.004));
+      let toca = false;
+      for (let i = 1; i <= pasos; i += 1) {
+        const { s, d } = sobreDesgarro(a.u + ((b.u - a.u) * i) / pasos, a.v + ((b.v - a.v) * i) / pasos);
+        if (Math.abs(d) > M.sobreTira || s < -0.04 || s > 1.04) continue;
+        toca = true;
+        if (fase === 'pincelar') {
+          const k = clamp(Math.floor(clamp(s, 0, 0.999) * TRAMOS_ENGRUDO), 0, TRAMOS_ENGRUDO - 1);
+          const antes = engrudo[k];
+          engrudo[k] += ((len / pasos) / (TIRA.largo / TRAMOS_ENGRUDO)) * M.engrudo;
+          if (antes < 1 && engrudo[k] >= 1) eventos.push(`engrudo:${engrudo.filter((x) => x >= 1).length}`);
+        } else {
+          const k = clamp(Math.floor(clamp(s, 0, 0.999) * FRANJAS_TIRA), 0, FRANJAS_TIRA - 1);
+          if (!asentada[k]) {
+            asentada[k] = true;
+            eventos.push(`asienta:${asentada.filter(Boolean).length}`);
+          }
+        }
+      }
+      frota = toca && len > 0.0005;
+      if (fase === 'pincelar' && engrudo.every((x) => x >= 1)) {
+        fase = 'asentar';
+        frota = false;
+        eventos.push('engrudado');
+      } else if (fase === 'asentar' && asentada.filter(Boolean).length / FRANJAS_TIRA >= M.asentar) {
+        asentada.fill(true);
+        eventos.push('asentado');
+        terminar(eventos, alineada && engrudo.every((x) => x <= M.engrudoDeMas) ? 2 : 1);
+        return;
+      }
+      progreso = clamp(progresoDesgarro());
+      return;
+    }
+    if (tipo === 'coser') {
+      if (fase === 'tirar') {
+        if (!hiloDesde) hiloDesde = { ...a };
+        const t0 = tension;
+        tension = clamp(Math.hypot((b.u - hiloDesde.u) * W, (b.v - hiloDesde.v) * D) / M.tirarHilo, tension, 1);
+        frota = tension > t0;
+        for (let q = 1; q <= 3; q += 1) if (t0 < q / 4 && tension >= q / 4) eventos.push(`tira:${q}`);
+        progreso = clamp(0.8 + tension * 0.2);
+        if (tension >= 1) {
+          eventos.push('tensado');
+          terminar(eventos, saltos >= 2 ? 1 : 2);
+        }
+        return;
+      }
+      const pasos = Math.max(1, Math.ceil(len / 0.003));
+      for (let i = 1; i <= pasos; i += 1) {
+        const x = (a.u + ((b.u - a.u) * i) / pasos) * W;
+        const y = (a.v + ((b.v - a.v) * i) / pasos) * D;
+        COSIDO.v.forEach((hv, k) => {
+          if (puntadas[k] || Math.hypot(COSIDO.u * W - x, hv * D - y) > M.agujero) return;
+          // En orden: el agujero de al lado del último (de arriba abajo o al revés); el primero, cualquiera
+          const ultimo = orden[orden.length - 1];
+          if (ultimo != null && Math.abs(k - ultimo) !== 1) saltos += 1;
+          puntadas[k] = true;
+          orden.push(k);
+          eventos.push(`puntada:${orden.length}`);
+        });
+      }
+      frota = len > 0.0005;
+      progreso = clamp((orden.length / COSIDO.v.length) * 0.8);
+      if (puntadas.every(Boolean)) {
+        fase = 'tirar';
+        hiloDesde = { ...b };
+        frota = false;
+        eventos.push('cosido');
+      }
+      return;
+    }
+    if (tipo === 'esquinas') {
+      if (cogida < 0 || !desde) return;
+      const e = esquinas[cogida];
+      const [cu, cv] = ESQUINAS_TAPA[e.c];
+      // Hacia dentro, en diagonal: desde la esquina hacia el centro de la tapa
+      const bis = [(0.5 - cu) * W, (0.5 - cv) * D];
+      const nb = Math.hypot(bis[0], bis[1]);
+      const [dx, dy] = [(b.u - desde.u) * W, (b.v - desde.v) * D];
+      const proj = (dx * bis[0] + dy * bis[1]) / nb;
+      const antes = e.piel;
+      e.piel = clamp(proj / M.doblez, e.piel, 1);
+      frota = e.piel > antes;
+      if (e.piel >= 1) {
+        const n = Math.hypot(dx, dy);
+        const torcido = Math.acos(clamp(proj / Math.max(1e-6, n), -1, 1));
+        if (torcido > M.torcida) torcidas += 1;
+        eventos.push(`esquina:${esquinas.filter((x) => x.piel >= 1).length}`);
+        cogida = -1;
+        desde = null;
+        frota = false;
+      }
+      progreso = clamp(esquinas.reduce((s2, x) => s2 + x.piel, 0) / esquinas.length);
+      if (esquinas.every((x) => x.piel >= 1)) terminar(eventos, torcidas ? 1 : 2);
+      return;
+    }
     if (tipo === 'cola') {
       const pasos = Math.max(1, Math.ceil(len / 0.004));
       let pinta = false;
@@ -476,6 +676,30 @@ export function crearGestoTaller(tipo, { tapa = '', semilla = 1, centro = null, 
       if (tipo === 'exlibris') {
         tPulsa = t;
         exlibris = { ...exlibris, baja: 1, u: clamp(u, 0.2, 0.275), v: clamp(v, 0.3, 0.68) };
+      }
+      if (tipo === 'desgarro' && fase === 'colocar') {
+        // Se coge la tira esté donde esté el dedo (luego va con él)
+        agarrada = { u: tira.u - u, v: tira.v - v };
+        pose = { u: tira.u, v: tira.v, baja: 1 };
+        eventos.push('tiraCoge');
+      }
+      if (tipo === 'coser' && fase === 'tirar') hiloDesde = { u, v };
+      if (tipo === 'esquinas') {
+        // La esquina que falta más cerca del dedo
+        let mejor = -1;
+        let dm = Infinity;
+        esquinas.forEach((e, k) => {
+          if (e.piel >= 1) return;
+          const [cu, cv] = ESQUINAS_TAPA[e.c];
+          const d = Math.hypot((u - cu) * W, (v - cv) * D);
+          if (d < dm) {
+            dm = d;
+            mejor = k;
+          }
+        });
+        cogida = mejor;
+        desde = { u, v };
+        if (mejor >= 0) eventos.push('piel');
       }
       return estado(eventos);
     },
@@ -565,7 +789,26 @@ export function crearGestoTaller(tipo, { tapa = '', semilla = 1, centro = null, 
       pose = { ...pose, baja: 0 };
       // El pliegue: soltar no pierde nada de lo alisado
       if (tipo === 'arrugas') sAnt = null;
-      return estado(['arriba']);
+      const eventos = ['arriba'];
+      if (tipo === 'desgarro' && fase === 'colocar' && agarrada) {
+        agarrada = null;
+        // Cerca de la rotura, la tira encaja en su sitio; si no, se queda donde se suelte
+        const d = Math.hypot((tira.u - CENTRO_DESGARRO.u) * W, (tira.v - CENTRO_DESGARRO.v) * D);
+        if (d <= M.encaje) {
+          alineada = d <= M.alineada;
+          tira = { ...CENTRO_DESGARRO };
+          fase = 'pincelar';
+          progreso = 0.3;
+          eventos.push('tiraPosa');
+        } else eventos.push('tiraSuelta');
+        pose = { ...pose, u: tira.u, v: tira.v };
+      }
+      if (tipo === 'esquinas') {
+        cogida = -1;
+        desde = null;
+      }
+      if (tipo === 'coser') hiloDesde = null;
+      return estado(eventos);
     },
     /** De una vez (movimiento reducido o teclado): queda hecho y bien. */
     completar() {
@@ -591,6 +834,23 @@ export function crearGestoTaller(tipo, { tapa = '', semilla = 1, centro = null, 
         exlibris = { ...exlibris, sellado: true, baja: 0, presion: 1 };
         eventos.push('sellado');
       }
+      if (tipo === 'desgarro') {
+        tira = { ...CENTRO_DESGARRO };
+        fase = 'asentar';
+        engrudo.fill(1);
+        asentada.fill(true);
+        eventos.push('asentado');
+      }
+      if (tipo === 'coser') {
+        COSIDO.v.forEach((_, k) => {
+          if (!puntadas[k]) orden.push(k);
+        });
+        puntadas.fill(true);
+        tension = 1;
+        fase = 'tirar';
+        eventos.push('tensado');
+      }
+      if (esquinas) for (const e of esquinas) e.piel = 1;
       terminar(eventos, 2);
       return estado(eventos);
     },

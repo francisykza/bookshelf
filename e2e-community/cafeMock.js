@@ -291,10 +291,21 @@ export async function simularCafe(page, estado, { piso = () => ({ copias: {}, la
     if (conInf && ['cafe_influencer_empezar', 'cafe_influencer_entregar'].includes(rpc)) return diaDelCafe(route, rpc, body);
     if (clientes && ['cafe_bienvenida', 'cafe_comprar_caja', 'cafe_colocar'].includes(rpc)) return libros(route, rpc, body);
     if (clientes && taller && ['cafe_taller', 'cafe_restaurar'].includes(rpc)) return tallerDelCafe(route, rpc, body);
+    // 1.228: el libro del taller (con `taller.segunda`; sin ella, como sin la migración)
+    if (taller?.segunda && rpc === 'cafe_libro_taller') return json(route, libroTaller());
     return json(route, { code: 'PGRST202', message: 'no existe' }, 404);
   });
   // ── 1.133: el taller de la trastienda (`20261220120000_cafe_taller.sql`): un encargo al día como mucho, que no caduca ──
-  const tal = taller ? { encargos: structuredClone(taller.encargos ?? []), siguientes: structuredClone(taller.siguientes ?? []) } : null;
+  // 1.228 (`20270204120000_cafe_taller_segunda.sql`, con `taller.segunda`): `taller.hallazgos`, lo que trae cada encargo que se
+  // termina, en orden (un índice de HALLAZGOS o null)
+  const tal = taller ? { encargos: structuredClone(taller.encargos ?? []), siguientes: structuredClone(taller.siguientes ?? []), hallazgos: structuredClone(taller.hallazgos ?? []) } : null;
+  const libroTaller = () => ({
+    registro: tal.encargos
+      .filter((x) => x.hecho)
+      .sort((a, b) => b.n - a.n)
+      .map((x) => ({ n: x.n, libro: x.libro, quien: x.quien, dia: x.dia_hecho, estrellas: x.estrellas, hallazgo: x.hallazgo ?? null })),
+    hallazgos: [...new Set(tal.encargos.filter((x) => Number.isInteger(x.hallazgo)).map((x) => x.hallazgo))].sort((a, b) => a - b),
+  });
   if (c && tal) c.taller = tal;
   const tallerDe = (dia) => {
     let e = tal.encargos.find((x) => !x.hecho);
@@ -322,7 +333,8 @@ export async function simularCafe(page, estado, { piso = () => ({ copias: {}, la
     if (!Array.isArray(body.mimo) || body.mimo.length !== e.danos.length || body.mimo.some((m) => m !== 1 && m !== 2)) return falla(route, 'cafe:mimo');
     const estrellas = estrellasTaller(body.mimo);
     const p = premioTaller(estrellas);
-    Object.assign(e, { hecho: true, dia_hecho: body.dia, estrellas, mimo: body.mimo, ...p });
+    const hallazgo = taller.segunda ? (tal.hallazgos.length ? tal.hallazgos.shift() : null) : undefined;
+    Object.assign(e, { hecho: true, dia_hecho: body.dia, estrellas, mimo: body.mimo, ...p, hallazgo: hallazgo ?? null });
     const d = (dias[body.dia] ??= { dia: body.dia, clientes: clientesDelNivel(c.nivel, asientosDe(c.plano)), habituales: 0, servidos: {}, carta: cartaDe(c.reputacion), tickets: 0 });
     c.granos = Math.min(100000, c.granos + p.granos);
     const antes = c.reputacion;
@@ -334,7 +346,7 @@ export async function simularCafe(page, estado, { piso = () => ({ copias: {}, la
     const granosDeHitos = nov.hitos.filter((h) => h.hito === 3).reduce((s, h) => s + granosHito(h.nivel), 0);
     c.granos = Math.min(100000, c.granos + granosDeHitos);
     const progreso = { de, a: c.nivel, niveles: nov.niveles, hitos: nov.hitos.map(({ nivel, hito }) => ({ nivel, hito })), granos: granosDeHitos, tickets_dia: 0, tickets: nov.niveles.reduce((s, x) => s + x.tickets, 0) };
-    return json(route, { cafe: vista(), dia: diaJson(d), libros: librosJson(), taller: tallerDe(body.dia), dado: { ...p, estrellas, mimo: body.mimo }, progreso });
+    return json(route, { cafe: vista(), dia: diaJson(d), libros: librosJson(), taller: tallerDe(body.dia), dado: { ...p, estrellas, mimo: body.mimo, ...(taller.segunda ? { hallazgo } : {}) }, progreso });
   }
   // ── Los clientes del día (bloque 3) ──
   const dias = {};

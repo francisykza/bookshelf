@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.227.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.228.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11633,3 +11633,37 @@ ubicación actual, selección de destino y contadores de notificaciones.»
   390 (el plano es su dibujo, cargado y a todo el lienzo; los carteles dentro y sin pisarse; el elegido al 105 %; la miniatura del
   mismo dibujo; «Ir ahora» al café y el mapa abierto allí); regresión con `mapa.spec.js`.
 
+## 228. El taller de la trastienda, segunda tanda: tres daños nuevos, los hallazgos y el libro del taller (1.228.0)
+
+Francisco, 8-12-2026, «Sí, así» a la segunda tanda del taller en dos entregas (`docs/qa/cafe-libreria.md` §16.8). Esta es la
+**3a**; la **3b** (el encargo de un amigo) va después, con su propia migración.
+
+- **Tres daños nuevos**, cada uno con su herramienta, su gesto y su sonido, sintetizados y nuestros, y cortos
+  (`cafeTallerGestos.js`, `cafeTallerPintura.js`, `cafe3d.js`, `cafeSfx.js`):
+  - **La página rasgada** («Reparar la rotura»): se lleva la tira de papel japonés hasta la rotura, se pincela el engrudo de punta
+    a punta y se asienta con el dedo de vuelta. Se podía mejorar si la tira queda torcida o con engrudo de más.
+  - **El cuadernillo suelto** («Coser el cuadernillo»): la aguja curva por los cinco agujeros del pliegue, en orden, y tirar del
+    hilo de lino encerado (granate, para que se vea en el papel) hasta tensar la costura. Se podía mejorar si se salta agujeros.
+  - **Las esquinas rotas** («Forrar las esquinas»): una o dos esquinas de la tapa con el cartón asomando; desde la punta, en
+    diagonal hacia el centro, se dobla la piel nueva. Se podía mejorar si queda torcida.
+  - Con movimiento reducido, cada uno de un toque (su botón). Nada falla y no hay tiempo.
+- **Hasta 6 daños por libro desde el nivel 7** (4, 5 o 6; del 3 al 6, como antes). Las siete etapas (seis y el ex libris) caben a
+  360. Ocho daños en total, en el orden en que se trabajan: polvo, manchas, arrugas, desgarro, cuadernillo, lomo, esquinas, dorado.
+- **Los hallazgos**: 12 fijos (`HALLAZGOS` en `cafeTaller.js`, con su dibujo de píxel en `cafeHallazgosArte.js`): una flor
+  prensada, un billete de tranvía, una postal del puerto, una carta, una foto en sepia, una entrada de teatro, un trébol, un sello,
+  un marcapáginas, una hoja de otoño, una receta y un mapa. Al terminar un encargo, más o menos uno de cada tres trae uno (el
+  primero, siempre); no se repite ninguno hasta tenerlos todos. Lo sortea el servidor y no paga nada. En la ficha: «Entre sus
+  páginas había… Va a la caja de los hallazgos.», con su sonido.
+- **La caja de los hallazgos y el libro del taller**, desde el banco (dos pestañas bajo los botones, «Hallazgos n/12» y «Libro del
+  taller»): la caja, doce casillas (las que faltan, en blanco) y lo que dice cada uno al tocarlo; el libro, cada restauración con
+  su fecha, el libro, de quién era, sus estrellas y su hallazgo, de la última a la primera.
+- **El servidor** (`20270204120000_cafe_taller_segunda.sql`, re-ejecutable, no borra nada): amplía la comprobación de daños (1 a 6
+  de los 8), añade `hallazgo` a `cafe_encargos`, redefine `cafe_danos_taller`, `cafe_taller_cuantos` y `cafe_restaurar` (que
+  devuelve `dado.hallazgo`) y añade `cafe_hallazgos_taller`, `cafe_hallazgo_de` (sin permisos para nadie) y `cafe_libro_taller`
+  (para `authenticated`). La tabla sigue con RLS y sin permisos directos. Sin la migración, la app sigue como antes: sin caja ni
+  libro y sin hallazgos (`cargarLibroTaller` devuelve null).
+- **Pruebas**: `cafeTaller.test.js` (los tres gestos, su mimo y los hallazgos; las cifras iguales que en el SQL),
+  `cafe-taller.rls.test.js` y `cafe-taller-segunda.rls.test.js` (pglite: las cifras, la comprobación, el hallazgo del primer
+  encargo, uno de cada tres sin repetir en rondas de 12 y los permisos); e2e `v1228-cafe-taller-segunda.spec.js` a 360 y 390 (los
+  tres gestos a mano con sus sonidos, la ficha con el hallazgo, la caja y el libro; seis daños con movimiento reducido, que caben;
+  y sin la migración).

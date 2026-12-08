@@ -108,7 +108,7 @@ import { ASIENTOS, CUADRICULA, SOTANO, casillaValida, columnasDe, filasDe, medid
 import { cajasDe, colorDe } from './cafeMuebles';
 import { footprint } from '../room';
 import { atrezzoEstante, estanteLibreria } from './cafeLibreria';
-import { LIBRO_TALLER, PLIEGUE, alturaPliegue, letrasTapa, manchasDe, semillaEncargo } from './cafeTallerGestos';
+import { DESGARRO, LIBRO_TALLER, PLIEGUE, alturaPliegue, letrasTapa, manchasDe, semillaEncargo } from './cafeTallerGestos';
 import { EXLIBRIS_PX, PLIEGO_PX, TAPA_PX, altoExlibris, lienzo, pintarPliego, pintarTapa } from './cafeTallerPintura';
 
 const ART_W = 320;
@@ -4891,12 +4891,30 @@ function utilesTaller(s, mano, sello = tamExlibris(null)) {
   pushBox(s, [62.37, 0.23, z + 0.006, 62.45, 0.31, z + 0.007], [236, 196, 100]);
   // El pincel de la cola, apoyado en el cazo
   if (mano !== 'pincel') paloKit(s, [60.61, 0.6, z + 0.15], [60.67, 0.66, z + 0.32], 0.014, ROBLE_TD);
+  // 1.228, a la izquierda del libro: el papel japonés (unas hojas finas), las pieles nuevas, el acerico con la aguja curva y el
+  // carrete de lino; y el pincel del engrudo, apoyado en su bote
+  for (let k = 0; k < 3; k += 1) pushBox(s, [61.3 + k * 0.004, 0.72 - k * 0.006, z + k * 0.0012, 61.46 + k * 0.004, 0.84 - k * 0.006, z + k * 0.0012 + 0.001], k % 2 ? [242, 238, 226] : [250, 248, 240]);
+  pushBox(s, [61.3, 0.47, z, 61.42, 0.6, z + 0.004], [104, 62, 38]);
+  pushBox(s, [61.31, 0.49, z + 0.004, 61.44, 0.61, z + 0.007], [126, 78, 48]);
+  pushBox(s, [61.33, 0.17, z, 61.42, 0.26, z + 0.026], [150, 46, 44]);
+  pushBox(s, [61.335, 0.175, z + 0.026, 61.415, 0.255, z + 0.034], [170, 60, 56]);
+  if (mano !== 'aguja') paloKit(s, [61.37, 0.21, z + 0.03], [61.41, 0.19, z + 0.07], 0.003, [206, 210, 216]);
+  pushBox(s, [61.46, 0.18, z, 61.53, 0.25, z + 0.008], WOOD_L);
+  pushBox(s, [61.468, 0.188, z + 0.008, 61.522, 0.242, z + 0.05], HILO_T);
+  pushBox(s, [61.46, 0.18, z + 0.05, 61.53, 0.25, z + 0.058], WOOD_L);
+  if (mano !== 'engrudo') {
+    paloKit(s, [60.88, 0.69, z + 0.12], [61.0, 0.6, z + 0.24], 0.012, ROBLE_TD);
+    pushBox(s, [60.865, 0.68, z + 0.1, 60.895, 0.7, z + 0.125], [240, 236, 226]);
+  }
 }
+const HILO_T = [150, 52, 44];
 
 /** El pliegue de la página, en el mundo: su ángulo sobre el banco y un paso de 3,5 cm a lo largo de él (en `u` y `v` del pliego). */
 const PLIEGUE_M = [(PLIEGUE.b[0] - PLIEGUE.a[0]) * LIBRO_TALLER.ancho * 2, (PLIEGUE.b[1] - PLIEGUE.a[1]) * LIBRO_TALLER.hondo];
 const ANGULO_PLIEGUE = Math.atan2(PLIEGUE_M[1], PLIEGUE_M[0]);
 const PASO_PLIEGUE = [(0.035 * Math.cos(ANGULO_PLIEGUE)) / (LIBRO_TALLER.ancho * 2), (0.035 * Math.sin(ANGULO_PLIEGUE)) / LIBRO_TALLER.hondo];
+/** 1.228: la rotura de la página, en el mundo: su ángulo sobre el banco (la tira va a lo largo de ella). */
+const ANGULO_DESGARRO = Math.atan2((DESGARRO.b[1] - DESGARRO.a[1]) * LIBRO_TALLER.hondo, (DESGARRO.b[0] - DESGARRO.a[0]) * LIBRO_TALLER.ancho * 2);
 /** Lo que mide la marca del ex libris en la guarda (m), según el nombre del café (el sello es de su tamaño). */
 const tamExlibris = (nombre) => ({ w: (EXLIBRIS_PX.w * LIBRO_TALLER.ancho * 2) / PLIEGO_PX.w, h: (altoExlibris(nombre) * LIBRO_TALLER.hondo) / PLIEGO_PX.h });
 
@@ -4932,6 +4950,38 @@ function herramientaKit(s, nombre, [x, y, z], { baja = 0 } = {}) {
     pushBox(s, [x - 0.008, y - 0.008, z0, x + 0.008, y + 0.008, z0 + 0.02], COLA_T, o);
     pushBox(s, [x - 0.007, y - 0.007, z0 + 0.02, x + 0.007, y + 0.007, z0 + 0.034], LATON_T, o);
     mango([x, y, z0 + 0.038], 0.08, ROBLE_TD, 0.008);
+  } else if (nombre === 'tira') {
+    // 1.228: la tira de papel japonés, cogida con las pinzas de hueso por una punta
+    const oo = { ...o, xf: giro([x, y, z0], 'z', ANGULO_DESGARRO) };
+    pushBox(s, [x - 0.05, y - 0.008, z0, x + 0.05, y + 0.008, z0 + 0.0012], [248, 245, 234], oo);
+    for (let k = 0; k < 6; k += 1) pushBox(s, [x - 0.046 + k * 0.018, y - 0.0085, z0 + 0.0012, x - 0.04 + k * 0.018, y + 0.0085, z0 + 0.0014], [255, 253, 246], oo);
+    paloKit(s, [x - 0.046, y - 0.003, z0 + 0.002], [x - 0.07, y + 0.05, z0 + 0.05], 0.004, HUESO, o);
+    paloKit(s, [x - 0.046, y + 0.003, z0 + 0.002], [x - 0.064, y + 0.054, z0 + 0.05], 0.004, HUESO, o);
+  } else if (nombre === 'engrudo') {
+    // El pincel plano del engrudo, con su pasta blanca
+    pushBox(s, [x - 0.012, y - 0.005, z0, x + 0.012, y + 0.005, z0 + 0.018], [238, 234, 222], o);
+    pushBox(s, [x - 0.013, y - 0.006, z0, x + 0.013, y + 0.006, z0 + 0.004], [250, 250, 246], o);
+    pushBox(s, [x - 0.012, y - 0.006, z0 + 0.018, x + 0.012, y + 0.006, z0 + 0.028], LATON_T, o);
+    mango([x, y, z0 + 0.03], 0.08, ROBLE_TD, 0.008);
+  } else if (nombre === 'dedo') {
+    // El índice que asienta la tira, con su uña, y la mano detrás
+    pushBox(s, [x - 0.009, y - 0.012, z0, x + 0.009, y + 0.03, z0 + 0.016], PIEL_T, o);
+    pushBox(s, [x - 0.007, y - 0.012, z0 + 0.016, x + 0.007, y + 0.002, z0 + 0.018], [246, 214, 196], o);
+    paloKit(s, [x, y + 0.03, z0 + 0.012], [x + 0.03, y + 0.09, z0 + 0.06], 0.036, PIEL_T, o);
+    paloKit(s, [x + 0.03, y + 0.09, z0 + 0.06], [x + 0.07, y + 0.15, z0 + 0.1], 0.042, [150, 140, 72], o);
+  } else if (nombre === 'aguja') {
+    // La aguja curva de acero, con su hilo de lino que sube hacia la mano
+    for (let k = 0; k < 5; k += 1) {
+      const [a0, a1] = [(k / 5) * Math.PI * 0.85, ((k + 1) / 5) * Math.PI * 0.85];
+      paloKit(s, [x + 0.024 - Math.cos(a0) * 0.024, y, z0 + Math.sin(a0) * 0.024], [x + 0.024 - Math.cos(a1) * 0.024, y, z0 + Math.sin(a1) * 0.024], 0.0035, [206, 210, 216], o);
+    }
+    paloKit(s, [x + 0.045, y, z0 + 0.008], [x + 0.075, y + 0.08, z0 + 0.06], 0.0025, HILO_T, o);
+  } else if (nombre === 'piel') {
+    // Un retal de piel nueva, cortado en cuadrado y cogido de canto
+    const oo = { ...o, xf: giro([x, y, z0], 'z', Math.PI / 4) };
+    pushBox(s, [x - 0.018, y - 0.018, z0, x + 0.018, y + 0.018, z0 + 0.0025], [104, 62, 38], oo);
+    pushBox(s, [x - 0.016, y - 0.016, z0 + 0.0025, x + 0.016, y + 0.016, z0 + 0.003], [126, 78, 48], oo);
+    paloKit(s, [x + 0.01, y + 0.012, z0 + 0.004], [x + 0.05, y + 0.07, z0 + 0.05], 0.03, PIEL_T, o);
   } else if (nombre === 'hierro') {
     // El mango viene hacia ti y un poco a la izquierda, bajo el título y hacia lo ya dorado (hacia la derecha o hacia arriba
     // taparía las letras que faltan)
@@ -5782,6 +5832,9 @@ export function mountCafe(container, { onPick = () => {}, onFrame = () => {}, on
         return encima(enPliego(L, 0.25, 0.5), 0.36);
       case 'derecha':
         return encima(enPliego(L, 0.75, 0.5), 0.36);
+      case 'cosido':
+        // 1.228: el pliegue del centro, de cerca (los cinco agujeros del cuadernillo)
+        return encima(enPliego(L, 0.52, 0.5), 0.3);
       case 'prensa':
         return encima([PRENSA_TALLER.x, PRENSA_TALLER.y + 0.02, 1.15], 1.0, 0.55, 0.22);
       case 'ficha':

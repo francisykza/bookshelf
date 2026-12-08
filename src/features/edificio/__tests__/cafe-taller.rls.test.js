@@ -119,8 +119,9 @@ describe('el café-librería del bajo, el taller de la trastienda (primera tanda
     await taller(C, ayer);
     await restaurar(C, ayer, 1, [2, 2, 2]);
     const e = (await taller(C, hoy)).encargo;
+    // 1.228: de 4 a 6 desde el nivel 7
     expect(e.danos.length).toBeGreaterThanOrEqual(4);
-    expect(e.danos.length).toBeLessThanOrEqual(5);
+    expect(e.danos.length).toBeLessThanOrEqual(6);
     expect(e.danos).toEqual(DANOS.filter((d) => e.danos.includes(d)));
   });
 
