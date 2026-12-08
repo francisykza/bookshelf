@@ -1216,7 +1216,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 8-12-2026 · 1.235.0, LiboPremium, fase 1, bloque 4: el regalo de bienvenida (Claude; aprobada)
+### 8-12-2026 · 1.235.0, LiboPremium, fase 1, bloque 4: el regalo de bienvenida (Claude; aprobada y publicada)
 
 - Francisco: «Sí, el bloque 4»; eligió «Librería, victoriana, barco» para la miniatura de + y que al volver a empezar la prueba
   lo recibido se quede («Se quedan»). Hecho (SPEC §235): migración `20270210120000_socio_bienvenida.sql` (**sin aplicar**; la
@@ -1226,8 +1226,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   exportarse.
 - Pruebas: premium en vitest (21, con `socio-bienvenida.rls.test.js`); e2e v1231 a v1235 a 360 y 390 (18), v1209 y v1220 a 390 (7),
   en verde; oxlint sin errores; build. Evidencias en `qa-report/v1235/`. Sin verificar en móviles reales.
-- Francisco la aprobó: «Sí, apruébala». Tras el commit: migración en el SQL Editor (SHA-256, él pulsa Run), anónimo con 42501 en
-  `socio_recoger`, `socio_volver_a_empezar` y `socio_bienvenida_*`, y publicar.
+- Francisco la aprobó: «Sí, apruébala». Commit `7819e90`; migración aplicada en el SQL Editor (SHA-256 `e940044e…85fa`
+  comprobado, él pulsó Run: «Success»); con la clave pública, `socio_recoger`, `socio_volver_a_empezar`,
+  `socio_bienvenida_muebles`, `socio_bienvenida_miniaturas` y la tabla `socio_regalos` dan 42501. Publicada: main avanzó de
+  `8344264` a `7819e90` sin forzar; `libotown.es/sw.js` sirve la 1.235.0. Sigue el bloque 5 de LiboPremium (marcos y avatares).
 
 ### 8-12-2026 · 1.234.0, Libo socio: de chaqueta y corona; con +, de rey (Claude; aprobada y publicada)
 
