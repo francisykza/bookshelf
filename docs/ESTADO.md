@@ -6,6 +6,14 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **Siguiente: LiboPremium y LiboPremium+ (propuesta aprobada por partes, 8-12-2026; nada construido)**: todo en
+- **LiboPremium, bloque 1 hecho (1.231.0, sin commit, 8-12-2026)**: la ficha con sus dos pestañas, el aviso y la entrada del Menú, solo para `socio_probadores` y sin precios ni pagos (SPEC §231). Migración `20270207120000_socio_probadores.sql` sin aplicar y guion `supabase/scripts/socio_probador.sql` (sin correos). Evidencias en `qa-report/v1231/`. Falta: que Francisco apruebe la entrega, aplicar la migración y añadir las tres cuentas en el SQL Editor; luego commit y publicar. Las tres miniaturas de + son provisionales.
+  `docs/qa/libopremium.md`. Decidido: 2,99 € y 5,99 €/mes; 200 / 500 Libocoins al mes (500 en vez de 200) y +15 / +30 al día;
+  Olmo, el 40 % en la colección premium y una mesa de socio en el casino (que sigue gratis para todos); el regalo de bienvenida
+  (estantería o mesita) en los dos planes; en +, además, una miniatura de Plumas a elegir entre 3, avatares y marcos exclusivos y
+  **una serie de miniaturas de socio** (la primera, de dragones inspirada en «Alas de sangre», solo género; en dibujo antes de
+  partirla). Fase 1 solo para tres cuentas de prueba (Francisco, su pareja y Patri; correos fuera de git), sin precios ni pagos;
+  al publicar, 7 días gratis sin regalos, monedas del mes ni el 40 %.
 - **Publicada en producción (8-12-2026, «Sí, empieza» y «Sí, apruébala»; main avanzó de `fc53b6f` a `80efcd5`, `libotown.es/sw.js`
   sirve la 1.230.0): 1.230.0, retoques** (SPEC §230): la
   hora de cada aviso del ordenador («Hoy, 18:42», «Ayer, 9:05», «3 dic, 18:42»), quitar avisos con una × (solo en el ordenador,
@@ -1204,6 +1212,20 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 8-12-2026 · 1.231.0, LiboPremium, fase 1, bloque 1: la ficha y el aviso, solo para las cuentas de prueba (Claude; aprobada)
+
+- Francisco: sus maquetas de las dos fichas y el código de Gemini; decidido todo en `docs/qa/libopremium.md` (nuevo en este commit) y
+  «Sí, el bloque 1». Las cuentas de prueba: la suya, la de su pareja y la de Patri (los correos, nunca en git ni en la memoria).
+- Hecho (SPEC §231): migración `20270207120000_socio_probadores.sql` (tabla con RLS y sin permisos, `socio_soy_probador()`), guion
+  `supabase/scripts/socio_probador.sql` (sin correos), `src/features/premium/` (ficha `LiboPremium.jsx` con sus dos pestañas, el aviso
+  `AvisoPremium`, `useProbadorSocio`, `premiumService.js`, `premium.css`), `--arte-burdeos*` en `tokens.css`, la entrada del Menú y el
+  aviso en `PisoLabPanel.jsx`, y `socio_soy_probador` en `mockSupabase.js`. Los dibujos, recortados de sus maquetas con
+  `scripts/libopremium-arte.mjs` (originales fuera de git en `libotown-marca/libopremium*.webp`). «Activar para probar», apagado
+  hasta el bloque 2. Las tres miniaturas de + (librería, victoriana, barco), provisionales.
+- Pruebas: `socio-probadores.rls.test.js` y las de `pisoLab` y `components/ui` (111, en verde); e2e `v1231-libopremium.spec.js` a 360
+  y 390 (2 y 2, en verde); oxlint sin errores nuevos; build. Evidencias en `qa-report/v1231/`.
+- Francisco la aprobó: «Sí, apruébala». Sigue: aplicar la migración, añadir las tres cuentas y publicar.
 
 ### 8-12-2026 · 1.230.0, retoques: la hora de los avisos, quitarlos, sin «Volver al sillón» y los atajos deprisa (Claude; aprobada y publicada)
 

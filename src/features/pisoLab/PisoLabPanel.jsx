@@ -79,6 +79,7 @@ import { CelestinoRincon } from '../celestino/CelestinoRincon';
 import { poseCelestinoUrl } from '../celestino/poses';
 import { BotonMapa } from '../mapa/BotonMapa';
 import { colocarCartel } from './cartelFlotante';
+import { AvisoPremium, LiboPremium, useProbadorSocio } from '../premium/LiboPremium';
 
 /** 1.179 · Adónde lleva el «Ir» de cada encargo de don Celestino (lo que entiende `onLibo`). */
 const ENCARGO_IR = { leer: 'registrar', cafe: 'cafe', casino: 'casino', albaran: 'almacen-hotel', tablon: 'tablon', visita: 'comunidad', decorar: 'decorar', armario: 'misiones' };
@@ -521,6 +522,8 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   // 1.158 · Lo de hoy: lo que Libo pregunta al servidor al abrir su tarjeta, y las misiones, en tu piso del edificio
   const uidLibo = real?.userId ?? null;
   const cargarHoy = useCallback(() => cargarHoyLibo(uidLibo), [uidLibo]);
+  // 1.231 · LiboPremium, fase 1: solo las cuentas de `socio_probadores` ven el aviso, el Menú y la ficha (sin precios ni pagos)
+  const probadorSocio = useProbadorSocio(Boolean(home && real && editable));
   // 1.179 · Las misiones de «Lo de hoy» abren los encargos de don Celestino, aquí encima
   const irLibo = useCallback((ir, libro) => (ir === 'misiones' && uidLibo ? onSelect('encargos') : onLibo?.(ir, ir === 'misiones' ? uidLibo : libro)), [onLibo, onSelect, uidLibo]);
   // Cada encargo lleva a donde se hace; el armario está en tu piso del edificio. Atrás vuelve a los encargos
@@ -1509,7 +1512,15 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
                 }
                 // 1.189 · El Menú, solo sitios y ajustes (docs/qa/app-intuitiva.md §7): Decorar está en la barra; Calendario, Mi diario y
                 // Registrar lectura, en el ordenador y en la barra. Al pie, los encargos de don Celestino
-                more={editable && home && real ? [{ title: 'Don Celestino', items: [{ name: 'Encargos de don Celestino', img: poseCelestinoUrl('saluda'), run: () => onSelect('encargos') }] }] : []}
+                more={
+                  editable && home && real
+                    ? [
+                        { title: 'Don Celestino', items: [{ name: 'Encargos de don Celestino', img: poseCelestinoUrl('saluda'), run: () => onSelect('encargos') }] },
+                        // 1.231 · LiboPremium, solo para quien lo prueba
+                        ...(probadorSocio ? [{ title: 'LiboPremium', items: [{ name: 'LiboPremium', img: '/assets/premium/corona.webp', run: () => onSelect('premium') }] }] : []),
+                      ]
+                    : []
+                }
               />
             </div>
             {!editable && <p className="plab-note">Puedes mirar y salir por la puerta; lo demás no se toca.</p>}
@@ -1525,6 +1536,10 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
                 onVer={verEnPiso}
               />
             )}
+            {/* 1.231 · La ficha de LiboPremium y LiboPremium+, encima de tu piso (Atrás o la «×» vuelven a él) */}
+            {select === 'premium' && home && real && editable && probadorSocio && <LiboPremium onClose={onBack} />}
+            {/* y su aviso pequeño bajo la barra de arriba, que se oculta 7 días con la × */}
+            {home && real && editable && probadorSocio && !select && !probando && <AvisoPremium uid={uidLibo} onVer={() => onSelect('premium')} />}
             {probando && (
               <div className="cel-prueba" role="status" aria-live="polite">
                 <p>

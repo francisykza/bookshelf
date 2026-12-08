@@ -232,6 +232,8 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
     if (table.startsWith('rpc/cafe_')) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
     if (table.startsWith('rpc/tablon_') ||table.startsWith('rpc/piso_publicar_expuestos') || table.startsWith('rpc/piso_expuestos_de')) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
     if (table === 'rpc/sala_lectura_personajes') return json(db.sala_personajes ?? []);
+    // 1.231 · LiboPremium, fase 1: la cuenta simulada prueba LiboPremium solo si la prueba lo dice (`db.socio_probador`)
+    if (table === 'rpc/socio_soy_probador') return json(db.socio_probador === true);
     // 1.165: el busto del personaje en la Comunidad. Sin `db.comunidadPersonajes`, como sin la migración (los retratos de antes)
     if (table === 'rpc/comunidad_personajes') {
       if (!db.comunidadPersonajes) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });

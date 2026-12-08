@@ -1105,6 +1105,12 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     **El pase de socio** (idea de Francisco, 4-12-2026: «un pase libopremium o algo así» con Libocoins cada día, Olmo y rebajas en
     lo premium; «Proponla para el futuro tenerlo apuntado»): propuesta en `docs/qa/pase-socio.md`, **sin decidir ni construir**.
     Antes de nada: nombre, contenido, cifras y precio, el canal de pago (web o Google Play Billing) y lo legal.
+    **Decidido como LiboPremium y LiboPremium+** (Francisco, 8-12-2026; todo en `docs/qa/libopremium.md`): 2,99 y 5,99 €/mes; el
+    casino sigue gratis para todos (solo una «mesa de socio»); + incluye también el mueble de bienvenida; 500 Libocoins en vez de 200
+    (no 700); la serie de socio nueva (las únicas siguen siendo de sus hitos). **Fase 1: solo lo ven las cuentas de
+    `socio_probadores`, sin precios ni pagos** (la suya, la de su pareja y la de Patri; los correos nunca van a git ni a la memoria,
+    solo al guion aparte que pega en el SQL Editor). La ficha y el aviso, hechos en la 1.231.0 (SPEC §231) con los dibujos
+    recortados de sus maquetas (`scripts/libopremium-arte.mjs`). Siguen los bloques 2 a 5 de §4.
   - **Identidad de los muebles** (4-11-2026, aprobado por Francisco; por bloques con capturas). Motivo: nadie compraría en la
     Lonja un sofá que la tienda vende igual.
     - **Acabados**: algunas copias salen con un acabado propio (cambio de colores y efecto discreto sobre el mismo dibujo;

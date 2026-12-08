@@ -182,6 +182,11 @@
   --arte-papel-tostado: #eed7ac;
   --arte-sobre-esmeralda: #f3e6ce;
   --arte-radio: 4px;
+  /* 1.231 · LiboPremium+ (la maqueta de Francisco, 8-12-2026): la ficha de socio+ va en burdeos, con terciopelo y oro */
+  --arte-burdeos: #7a1f34;
+  --arte-burdeos-hondo: #4a1020;
+  --arte-burdeos-claro: #9c3049;
+  --arte-terciopelo: #2a0d16;
   /* Los botones de la idea y del pie, como en la maqueta: el aro claro de dentro (bisel) de cada color, la tinta del de miel y el
      borde marrón suave de los de pergamino */
   --arte-esmeralda-boton: #23744b;

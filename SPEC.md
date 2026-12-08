@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.230.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.231.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11735,3 +11735,36 @@ la hora: «Hoy, 18:42 / ayer, 9:05 / 3 dic, 18:42».
   y `cafe-taller-amigo.rls.test.js`. E2e `v1230-retoques-casa.spec.js` a 360 y 390 (la hora en la tarjeta y la pantalla, quitar
   el del regalo y que siga quitado al volver; de pie sin el botón, los atajos a la galería y a la terracita en menos de 2,6 s y
   «Tu cuarto» que te sienta).
+
+## 231. LiboPremium, fase 1, bloque 1: la ficha y el aviso, solo para las cuentas de prueba (1.231.0)
+
+Francisco, 8-12-2026, con sus maquetas de las dos fichas y el código de Gemini (decisiones en `docs/qa/libopremium.md`): «Que solo
+las cuentas que te diga tengan esta opción visible para probarla y claro está sin precios ni pagos». «Sí, el bloque 1».
+
+- **Quién lo ve**: las cuentas de `socio_probadores` (migración `20270207120000_socio_probadores.sql`: la tabla con RLS y sin
+  permisos para nadie, y `socio_soy_probador()` para quien tiene cuenta; el anónimo, 42501). Se añaden a mano con
+  `supabase/scripts/socio_probador.sql` en el SQL Editor (los correos nunca van al repositorio). `piso_es_suscriptor()` no cambia:
+  nadie es socio y ningún precio cambia. En la app, `soyProbadorSocio()` (`src/features/premium/premiumService.js`) y
+  `useProbadorSocio()`; sin la migración o sin red, que no, y no sale nada.
+- **La ficha** (`src/features/premium/LiboPremium.jsx`, `premium.css`), como su maqueta: el `ModalShell` de siempre (Escape, Atrás,
+  foco) con el marco de caoba y las esquinas de latón del acabado artesanal (§221); dos pestañas, **LiboPremium** (cabecera
+  esmeralda, Libo y don Celestino de esmoquin) y **LiboPremium+** (burdeos, `--arte-burdeos*` en `tokens.css`, de gala con sus
+  coronas); el expositor con su carrusel (flechas de 44 px; «Tu elección» en el centro): el **regalo de bienvenida**, 3 estanterías
+  (librería de nogal, de arco, del santuario) o 3 mesitas (de costura, kotatsu, de raíces), dibujadas con `renderThumb`; en +, **una
+  miniatura a tu elección** entre 3 (provisionales: la librería, la casa victoriana y el barco en botella) en sus peanas, y la cinta
+  «Incluye todo lo de LiboPremium, también el regalo de bienvenida». Las cuatro ventajas en 2 × 2: 200 Libocoins al mes y +15 cada
+  día, Olmo atiende tu café (su pose `cafe`), **mesa de socio en el casino** (el casino sigue gratis) y la colección premium al
+  40 %; en +, 500 al mes en vez de 200, +30 cada día, la serie de socio y avatares y marcos exclusivos. Abajo, «Activar para probar»
+  **apagado** (llega en el bloque 2) y «Ficha de prueba, sin precios ni pagos». Nada por debajo de 12 px; con movimiento reducido,
+  la corona de + no late.
+- **Los dibujos** (`public/assets/premium/`), recortados de sus maquetas sin redibujar con `scripts/libopremium-arte.mjs` (los
+  originales, fuera de git en `libotown-marca/libopremium.webp` y `libopremium-plus.webp`): las dos parejas de gala, las dos
+  coronas y los iconos de las ventajas. Olmo es el nuestro.
+- **El aviso** bajo la barra de arriba de tu piso (`AvisoPremium`), solo en tu piso, sin nada abierto: la corona, «LiboPremium · Tu
+  cuenta puede probarlo · sin pagos»; tocarlo abre la ficha y su × (44 px) lo oculta 7 días en ese aparato
+  (`bookshelf:premium:aviso:<uid>`). **En el Menú**, al pie, «LiboPremium» con la corona, solo para quien lo prueba.
+- **Pruebas**: `socio-probadores.rls.test.js` (pglite: solo quien está en la lista; nadie la lee ni se añade; el anónimo, sin
+  permiso; probar no hace a nadie socio). E2e `v1231-libopremium.spec.js` a 360 y 390 (sin ser de prueba, ni aviso ni Menú; siéndolo,
+  el aviso bajo «Al edificio», la ficha con sus dos pestañas, el carrusel y las mesitas, sin «€», todo a 44 px y 12 px, la × y el
+  Atrás la cierran, el Menú la abre y la × del aviso lo oculta al volver). El simulador responde `socio_soy_probador` con
+  `db.socio_probador`.

@@ -1,0 +1,506 @@
+/* 1.231 · La ficha de LiboPremium y LiboPremium+ (la maqueta de Francisco, 8-12-2026): el marco de caoba con esquinas de latón del
+   acabado artesanal (1.221), la cabecera esmeralda (o burdeos en +) con Libo y don Celestino de gala y la corona encima, el
+   expositor oscuro con el carrusel y las ventajas en tarjetas de pergamino. Todo con los --arte-* de tokens.css; el diálogo es el
+   ModalShell de siempre (Escape, Atrás, foco). Nada informativo por debajo de 12 px; lo que se toca, a 44 px */
+
+.lt-modal-capa:has(> .prem-modal) {
+  z-index: calc(1000 + var(--z-modal));
+}
+
+.lt-modal.prem-modal {
+  --prem-cabecera: var(--arte-esmeralda);
+  --prem-cabecera-hondo: var(--arte-esmeralda-hondo);
+  --prem-expositor: var(--arte-tabla);
+  --prem-expositor-hondo: var(--arte-veta);
+  width: min(460px, 100%);
+  margin: 0;
+  padding: 8px;
+  border-radius: 0;
+  overflow: visible;
+  background: var(--arte-caoba);
+  box-shadow:
+    inset 3px 3px 0 var(--arte-caoba-claro),
+    inset -3px -3px 0 var(--arte-caoba-hondo),
+    0 0 0 2px var(--arte-tinta),
+    0 3px 0 2px var(--arte-tinta),
+    0 0 28px 4px var(--arte-halo);
+  color: var(--arte-tinta);
+}
+
+.lt-modal.prem-modal--plus {
+  --prem-cabecera: var(--arte-burdeos);
+  --prem-cabecera-hondo: var(--arte-burdeos-hondo);
+  --prem-expositor: var(--arte-burdeos-hondo);
+  --prem-expositor-hondo: var(--arte-terciopelo);
+  background: var(--arte-tinta);
+  box-shadow:
+    inset 3px 3px 0 var(--arte-laton-hondo),
+    inset -3px -3px 0 var(--arte-terciopelo),
+    0 0 0 2px var(--arte-tinta),
+    0 3px 0 2px var(--arte-tinta),
+    0 0 36px 8px rgb(255 210 76 / 0.32);
+}
+
+/* La corona, encima de la cabecera, como en la maqueta */
+.prem-corona {
+  position: absolute;
+  z-index: 3;
+  top: -18px;
+  left: 50%;
+  width: 46px;
+  height: auto;
+  translate: -50% 0;
+  filter: drop-shadow(0 2px 0 var(--arte-tinta));
+  pointer-events: none;
+}
+
+.prem-modal--plus .prem-corona {
+  top: -34px;
+  width: 64px;
+}
+
+/* La cabecera: Libo y don Celestino a la izquierda, cortados por abajo como en la maqueta; el nombre en oro y el lema */
+.prem-modal .lt-modal__cabecera {
+  position: relative;
+  gap: 6px;
+  min-height: 84px;
+  padding: 0 6px 0 4px;
+  overflow: visible;
+  border: 2px solid var(--arte-tinta);
+  border-radius: var(--arte-radio) var(--arte-radio) 0 0;
+  background: linear-gradient(to bottom, var(--prem-cabecera), var(--prem-cabecera-hondo));
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.12);
+}
+
+.prem-gala {
+  flex: none;
+  align-self: flex-end;
+  width: clamp(100px, 30vw, 150px);
+  height: auto;
+  /* las chisteras y la corona asoman por encima de la cabecera, como en la maqueta */
+  margin-top: -26px;
+  margin-bottom: 0;
+  user-select: none;
+}
+
+.prem-modal .lt-modal__titulo {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+}
+
+.prem-titulo {
+  display: grid;
+  gap: 2px;
+}
+
+.prem-titulo__nombre {
+  color: var(--arte-oro);
+  font: 400 clamp(14px, 4.3vw, 22px) / 1.1 var(--font-ui-display);
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 0 var(--arte-tinta);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.prem-titulo__lema {
+  color: var(--arte-sobre-esmeralda);
+  font: 600 13px / 1.2 var(--font-ui-body);
+}
+
+/* La «×»: de pergamino, se dibuja en 36 y se toca en 44 */
+.prem-modal .lt-modal__cerrar {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  width: 36px;
+  height: 36px;
+  margin: 6px 2px 2px 0;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 3px;
+  background: linear-gradient(var(--arte-pergamino), var(--arte-pergamino-x));
+  color: var(--arte-tinta);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.6),
+    2px 2px 0 var(--arte-tinta);
+}
+
+.prem-modal .lt-modal__cerrar::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.lt-modal.prem-modal .lt-modal__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 8px;
+  border-inline: 2px solid var(--arte-tinta);
+  background: linear-gradient(var(--arte-pergamino), var(--arte-pergamino-hondo));
+}
+
+/* En la columna, nada se encoge (las filas de filtros, que se desplazan de lado, se quedarían sin alto) */
+.lt-modal.prem-modal .lt-modal__cuerpo > * {
+  flex: none;
+}
+
+.prem-incluye {
+  align-self: center;
+}
+
+/* Las pestañas de los dos planes */
+.prem-planes .lt-chip {
+  min-height: 44px;
+  font-weight: 700;
+}
+
+.prem-modal--plus .prem-planes .lt-chip--activo {
+  background: var(--arte-burdeos);
+}
+
+/* El expositor: madera oscura (terciopelo en +) con su luz en el centro */
+.prem-escaparate {
+  display: grid;
+  gap: 6px;
+  padding: 10px 6px 8px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: var(--arte-radio);
+  background:
+    radial-gradient(ellipse 45% 70% at 50% 62%, rgb(255 214 150 / 0.28), transparent 70%), linear-gradient(var(--prem-expositor), var(--prem-expositor-hondo));
+  box-shadow:
+    inset 0 0 0 2px var(--arte-laton-hondo),
+    inset 0 4px 12px rgb(0 0 0 / 0.45);
+  color: var(--arte-pergamino);
+  text-align: center;
+}
+
+.prem-escaparate__titulo {
+  margin: 0;
+  color: var(--arte-pergamino);
+  font: 400 18px / 1.2 var(--font-ui-display);
+  text-shadow: 0 2px 0 var(--arte-tinta);
+}
+
+.prem-escaparate__nota {
+  margin: 0;
+  color: var(--arte-miel);
+  font: 600 13px / 1.3 var(--font-ui-body);
+}
+
+.prem-tipo {
+  justify-self: center;
+  width: min(100%, 280px);
+}
+
+.prem-tipo .lt-chip {
+  min-height: 44px;
+}
+
+.prem-carrusel {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 2px;
+}
+
+.prem-flecha {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--arte-oro);
+  font: 400 34px / 1 var(--font-ui-display);
+  text-shadow: 0 2px 0 var(--arte-tinta);
+  cursor: pointer;
+}
+
+.prem-flecha:focus-visible,
+.prem-carrusel__boton:focus-visible,
+.prem-aviso button:focus-visible {
+  outline: 3px solid var(--arte-oro);
+  outline-offset: 2px;
+}
+
+.prem-carrusel__fila {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  align-items: end;
+  gap: 4px;
+  margin: 0;
+  padding: 14px 0 0;
+  list-style: none;
+}
+
+.prem-carrusel__hueco {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+
+.prem-carrusel__boton {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  width: 100%;
+  min-height: 74px;
+  padding: 4px 2px;
+  border: 2px solid transparent;
+  border-radius: var(--arte-radio);
+  background: rgb(0 0 0 / 0.22);
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity 160ms ease;
+}
+
+.prem-carrusel__boton img {
+  width: 100%;
+  max-width: 82px;
+  height: auto;
+  image-rendering: pixelated;
+  user-select: none;
+}
+
+.prem-carrusel__sin {
+  width: 60px;
+  height: 60px;
+}
+
+.prem-carrusel__hueco[data-centro] .prem-carrusel__boton {
+  min-height: 96px;
+  border-color: var(--arte-laton);
+  background: radial-gradient(ellipse 60% 80% at 50% 70%, rgb(255 214 150 / 0.4), rgb(0 0 0 / 0.15) 80%);
+  box-shadow: 0 0 16px 2px rgb(255 210 76 / 0.35);
+  opacity: 1;
+}
+
+.prem-carrusel__hueco[data-centro] .prem-carrusel__boton img {
+  max-width: 104px;
+}
+
+/* Las miniaturas, en su peana de latón */
+.prem-peana {
+  display: block;
+  width: 78%;
+  height: 10px;
+  margin-top: 2px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 2px;
+  background: linear-gradient(var(--arte-laton-claro), var(--arte-laton-hondo));
+}
+
+.prem-elegida {
+  position: absolute;
+  top: -12px;
+  padding: 1px 7px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 999px;
+  background: linear-gradient(var(--arte-oro), var(--arte-miel-hondo));
+  color: var(--arte-tinta);
+  font: 700 12px / 1.4 var(--font-ui-body);
+  white-space: nowrap;
+}
+
+.prem-carrusel__nombre {
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+  color: var(--arte-pergamino);
+  font: 700 14px / 1.3 var(--font-ui-body);
+}
+
+/* La cinta de +: lo que incluye, en verde, como en la maqueta */
+.prem-incluye {
+  justify-self: center;
+  margin: -16px 0 0;
+  padding: 4px 12px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 999px;
+  background: linear-gradient(var(--arte-esmeralda-boton), var(--arte-esmeralda-boton-hondo));
+  box-shadow: 0 2px 0 var(--arte-tinta);
+  color: var(--arte-sobre-esmeralda);
+  font: 700 13px / 1.3 var(--font-ui-body);
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+/* Las cuatro ventajas, en 2 × 2 */
+.prem-ventajas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prem-ventaja {
+  position: relative;
+  display: grid;
+  grid-template-rows: 64px auto auto;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  padding: 10px 6px 8px;
+  border: 2px solid var(--arte-borde-suave);
+  border-radius: var(--arte-radio);
+  background: linear-gradient(var(--arte-tarjeta), var(--arte-tarjeta-hondo));
+  box-shadow:
+    inset 0 0 0 2px rgb(255 255 255 / 0.55),
+    0 2px 0 var(--arte-borde-suave);
+  text-align: center;
+}
+
+.prem-ventaja__dibujo {
+  align-self: center;
+  max-width: 92%;
+  max-height: 64px;
+  object-fit: contain;
+  user-select: none;
+}
+
+.prem-ventaja__dibujo--olmo {
+  max-height: 70px;
+}
+
+.prem-ventaja strong {
+  color: var(--arte-tinta);
+  font: 700 14px / 1.2 var(--font-ui-body);
+}
+
+.prem-ventaja small {
+  color: var(--arte-texto-suave);
+  font: 600 12px / 1.25 var(--font-ui-body);
+}
+
+.prem-ventaja__sello {
+  position: absolute;
+  z-index: 1;
+  top: -9px;
+  right: -4px;
+  padding: 1px 6px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 4px;
+  background: linear-gradient(var(--arte-oro), var(--arte-ambar));
+  color: var(--arte-tinta);
+  font: 700 12px / 1.4 var(--font-ui-body);
+}
+
+.prem-modal--plus .prem-ventaja__sello {
+  background: linear-gradient(var(--arte-burdeos-claro), var(--arte-burdeos));
+  color: var(--arte-pergamino);
+}
+
+/* El pie: el botón (sin pagar nada) y su nota */
+.prem-modal .lt-modal__pie {
+  padding: 8px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 0 0 var(--arte-radio) var(--arte-radio);
+  background: linear-gradient(var(--arte-tarjeta), var(--arte-pergamino-hondo));
+}
+
+.prem-pie {
+  display: grid;
+  gap: 4px;
+}
+
+.prem-activar[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.prem-pie__nota {
+  margin: 0;
+  color: var(--arte-texto-suave);
+  font: 600 12px / 1.3 var(--font-ui-body);
+  text-align: center;
+}
+
+/* Con brillo que late, solo si se puede mover */
+@media (prefers-reduced-motion: no-preference) {
+  .prem-modal--plus:not(.prem-modal--quieto) .prem-corona {
+    animation: prem-brilla 2.6s ease-in-out infinite;
+  }
+}
+
+@keyframes prem-brilla {
+  50% {
+    filter: drop-shadow(0 2px 0 var(--arte-tinta)) drop-shadow(0 0 8px rgb(255 210 76 / 0.8));
+  }
+}
+
+/* El aviso pequeño bajo la barra de arriba de tu piso */
+.prem-aviso {
+  position: fixed;
+  z-index: 6;
+  top: calc(var(--hud-alto) + 6px);
+  left: 50%;
+  display: flex;
+  align-items: stretch;
+  width: min(330px, calc(100% - 24px));
+  translate: -50% 0;
+  border: 2px solid var(--arte-tinta);
+  border-radius: var(--arte-radio);
+  background: linear-gradient(var(--arte-esmeralda), var(--arte-esmeralda-hondo));
+  box-shadow:
+    inset 0 0 0 1px var(--arte-laton-hondo),
+    0 3px 0 var(--arte-tinta);
+  color: var(--arte-pergamino);
+}
+
+.prem-aviso__ver {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 4px 4px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.prem-aviso__ver img {
+  flex: none;
+  width: 32px;
+  height: auto;
+}
+
+.prem-aviso__ver span {
+  display: grid;
+  min-width: 0;
+}
+
+.prem-aviso__ver strong {
+  color: var(--arte-oro);
+  font: 400 15px / 1.2 var(--font-ui-display);
+  text-shadow: 0 1px 0 var(--arte-tinta);
+}
+
+.prem-aviso__ver small {
+  overflow: hidden;
+  font: 600 12px / 1.3 var(--font-ui-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prem-aviso__cerrar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-left: 2px solid rgb(0 0 0 / 0.3);
+  background: none;
+  color: var(--arte-pergamino);
+  font: 700 22px / 1 var(--font-ui-body);
+  cursor: pointer;
+}
