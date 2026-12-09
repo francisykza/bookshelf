@@ -783,6 +783,22 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
+- **Encargo del 9-12-2026, tras publicar la 1.236.0** (Francisco: «Varias cosas para hacer cuando se resetee el uso»; nada
+  empezado). Por bloques con evidencias, como siempre:
+  1. **Quitar «Mi rincón»** (se abre desde el avatar propio en la Comunidad). Sin borrar datos.
+  2. **El pasaporte de socio encoge**: al elegir un avatar y un marco, la tarjeta del avatar se hace bastante más pequeña
+     (`AspectoSocio.jsx`, `.prem-pasaporte` en `premium.css`, el `ReaderAvatar` con `vista` y el marco de `socio-aspecto-236.css`).
+  3. **Quitar los Clubes por ahora** (la pestaña de la Comunidad). Sin borrar datos; apuntar cómo volver a mostrarlos.
+  4. **Personalizar tu perfil, más intuitivo** (hoy está en «Mi perfil y avatar», escondido tras tu avatar): proponerle cómo antes
+     de construirlo.
+  5. **Al llegar, Libo y los encargos de don Celestino se solapan** (lo que dice Libo y el aviso de don Celestino): que no
+     coincidan en pantalla.
+  6. **Una animación divertida al recibir los Libocoins de LiboPremium** (los del mes y los del día).
+  7. **Paredes y suelos desde Decorar**, como se le sugirió (hoy se compran en el almacén y en Decorar solo se eligen). Francisco
+     pasará además **una reestructuración de la opción de Decorar**: esperarla antes de rehacerlo.
+  8. **Los avatares y marcos de socio no se ven bien a la otra persona** (fallo): mirar `socio_aspectos`, la caché de `retratos.js`
+     (`aspectos`, `sinAspectos`, `vueltaRetratos`) y cuándo se vuelve a preguntar; comprobar con dos cuentas en el simulador.
+
 - ~~**Commit y publicación de la 1.221.0**~~ **hecho** («Si», 7-12-2026). Rutas que llevó: lo modificado
   (`git diff --name-only`) más `scripts/corcho-grano.mjs`, `src/components/ui/Artesanal.jsx`, `src/components/ui/artesanal.css`,
   `src/features/libo/IconoPixel.jsx`, `public/assets/puerto/tablon/corcho-grano.png` y `public/assets/libo/libo-retrato-{48,96,144}.webp`.
