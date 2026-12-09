@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.235.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.236.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11868,3 +11868,35 @@ la prueba, **lo recibido se queda** («Se quedan»): solo se puede elegir otra v
 - **Pruebas**: `socio-bienvenida.rls.test.js` (PGlite: sin plan, el mueble una vez, la miniatura solo con +, de la fase 3 a la 6
   sin tocar Plumas ni la elegida, la acabada rechazada sin dar el mueble pedido con ella, volver a empezar y permisos); e2e
   `v1235-libopremium-bienvenida.spec.js` a 360 y 390; v1231 a v1234, v1209 y v1220, sin cambios.
+
+## 236. LiboPremium, bloque 5: tu identidad de socio, con los retratos y los marcos de LiboPremium+ (1.236.0)
+
+Francisco, 8-12-2026, «Sí, el bloque 5» (`docs/qa/libopremium.md` §1 y §4: «Avatares y marcos exclusivos de socio+, solo de
+aspecto»). Eligió **retratos de gala** sacados de sus dibujos en lugar del busto del personaje; **se eligen en la ficha y desde tu
+perfil**, y al dejar el plan **se guardan** (los demás vuelven a ver tu busto hasta que vuelvas a tener +). Después pasó sus recursos
+(«Te paso recursos para que utilices para marcos y avatares»: una hoja de 8 marcos de fantasía y anime, 8 avatares de píxel y la
+maqueta de la ficha) y eligió **«Tus 8 marcos; 12 retratos»** (sus marcos sustituyen a los 4 de colores que se propusieron) y **«Solo la
+identidad»** (de la maqueta, solo la sección del avatar; el resto de la ficha, igual por ahora).
+
+- **Los retratos** (12, en `public/assets/premium/retrato-*.webp`, 128 × 128 sin suavizar; nada redibujado):
+  - `scripts/retratos-socio.mjs`: Libo con corona y Libo de rey (de sus hojas de poses de socio), Olmo, el librero (su pose de
+    saludar) y don Celestino de gala (de la cabecera de la ficha de +).
+  - `scripts/marcos-avatares-socio.mjs`, de `../libotown-marca/avatares-fantasia.webp` (fuera de git): la bruja de las gafas, la
+    elfa, el dragoncito, el zorro, la caballera, el inventor, la hechicera y la druida.
+- **Los marcos** (8, `scripts/marcos-avatares-socio.mjs`, de `../libotown-marca/marcos-fantasia.webp`; se quita el pergamino del
+  fondo desde los bordes y el centro, sin tocar el dibujo): bosque élfico, grimorio arcano, sakura, dragón dorado, santuario kitsune,
+  taller de alquimia, noche estrellada y caballero de fantasía, en `public/assets/premium/marco-*.webp` (256 × 256). En
+  `src/styles/socio-aspecto-236.css` el marco cubre el avatar entero y el retrato va dentro, al 68 %.
+- **Servidor** (migración `20270211120000_socio_aspecto.sql`, la aplica él): tabla `socio_aspecto` (RLS, sin permisos directos; no se
+  borra al dejar el plan; solo acepta los 12 retratos y los 8 marcos); `socio_elegir_aspecto(retrato, marco)`, solo con LiboPremium+;
+  `socio_mi_aspecto()`, lo guardado; y `socio_aspectos(ids)`, el de quien tiene + ahora mismo, con las reglas de
+  `comunidad_personajes` (tú siempre; los demás, con la comunidad activada y sin bloqueo; hasta 60).
+- **En la app**: `retratos.js` pide los aspectos en el mismo lote que los personajes y `ReaderAvatar` pone el retrato de gala y el
+  marco (`data-gala`, `data-marco`) en todos los sitios donde sale un lector (Comunidad, Amigos, la visita, el telefonillo, el café,
+  el hotel…); con `vista`, enseña una elección antes de guardarla. **«Tu identidad de socio»** (`AspectoSocio.jsx`, como su maqueta):
+  a la izquierda **el pasaporte de socio** (tu avatar con lo elegido, con marco de oro); a la derecha, «Retrato de socio» (tu personaje
+  o uno de los 12) y «Marco de socio» (sin marco o uno de los 8); abajo, «Guardar cambios de socio». En la pestaña de + de la ficha
+  (con +) y en «Mi perfil y avatar» de la Comunidad (con +). Al cambiar de plan, los retratos vuelven a preguntar.
+- **Pruebas**: `socio-aspecto.rls.test.js` (PGlite: sin + no se elige, se valida, lo ven los de la comunidad, al dejarlo no se ve
+  y se guarda, comunidad apagada o bloqueo, permisos); e2e `v1236-libopremium-avatar.spec.js` a 360 y 390; v1231 a v1235, v1165 y
+  v1167, sin cambios.

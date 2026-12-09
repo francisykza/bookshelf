@@ -319,6 +319,28 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       const c = db.piso_cuentas?.[userId] ?? {};
       return json(estadoSocioMock({ recibido: { mueble, pieza, desde }, inventario: { inicio_elegido: true, tickets: c.tickets ?? 0, sin_raro: 0, acabados: {}, reclamadas: [], copias: { ...inv } } }));
     }
+    // 1.236 · El retrato de gala y el marco de LiboPremium+ (como 20270211120000_socio_aspecto.sql). db.socio_aspecto: { userId:
+    // { retrato, marco } }; db.socio_planes: el plan de los demás (el tuyo es db.socio_plan). Sin db.socio_aspecto, como sin la migración
+    if (['rpc/socio_mi_aspecto', 'rpc/socio_elegir_aspecto', 'rpc/socio_aspectos'].includes(table)) {
+      if (!db.socio_aspecto) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
+      const RET = ['libo-corona', 'libo-rey', 'olmo', 'celestino', 'bruja', 'elfa', 'dragoncito', 'zorro', 'caballera', 'inventor', 'hechicera', 'druida'];
+      const MAR = ['bosque', 'grimorio', 'sakura', 'dragon', 'kitsune', 'alquimia', 'noche', 'caballero'];
+      const body = req.postDataJSON?.() ?? {};
+      const planDe = (id) => (id === userId ? (db.socio_probador === true ? db.socio_plan : null) : db.socio_planes?.[id]);
+      const mio = () => ({ retrato: db.socio_aspecto[userId]?.retrato ?? null, marco: db.socio_aspecto[userId]?.marco ?? null });
+      if (table === 'rpc/socio_mi_aspecto') return json(mio());
+      if (table === 'rpc/socio_elegir_aspecto') {
+        const no = (message) => route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message }) });
+        if (planDe(userId) !== 'plus') return no('socio:plus');
+        if (body.retrato != null && !RET.includes(body.retrato)) return no('socio:retrato');
+        if (body.marco != null && !MAR.includes(body.marco)) return no('socio:marco');
+        db.socio_aspecto[userId] = { retrato: body.retrato ?? null, marco: body.marco ?? null };
+        (db.llamadasAspecto ??= []).push({ ...db.socio_aspecto[userId] });
+        return json(mio());
+      }
+      const ids = (body.ids ?? []).slice(0, 60);
+      return json(ids.filter((id) => planDe(id) === 'plus' && (db.socio_aspecto[id]?.retrato || db.socio_aspecto[id]?.marco)).map((id) => ({ user_id: id, retrato: db.socio_aspecto[id].retrato ?? null, marco: db.socio_aspecto[id].marco ?? null })));
+    }
     if (table === 'rpc/socio_volver_a_empezar') {
       if (db.socio_probador !== true) return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message: 'socio:probador' }) });
       db.socio_regalo = null;

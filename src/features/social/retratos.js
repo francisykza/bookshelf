@@ -2,13 +2,26 @@
 // personaje, el mismo en la Comunidad, Amigos, la visita y el telefonillo. El aspecto lo da `comunidad_personajes` (migración
 // 20270102120000), por lotes: los avatares que se piden a la vez van en una sola llamada. Sin la migración, la app sigue con los
 // retratos de antes; sin personaje, Libo. El dibujo lo hace el motor del edificio, que se carga solo cuando hace falta.
+// 1.236 · Y, de quien tiene LiboPremium+, su retrato de gala y su marco (`socio_aspectos`, migración 20270211120000), en el mismo
+// lote. Sin esa migración, nadie tiene: el busto de siempre.
 import { validateAvatar } from '../edificio/actor';
+import { limpiarAspecto } from '../premium/aspecto';
 import { client, fail } from './services/community';
 
 const TAM = 96;
 const personajes = new Map(); // userId → personaje validado o null (no tiene)
 const esperando = new Map(); // userId → [resolve]
 const bustos = new Map(); // aspecto → dataURL
+const aspectos = new Map(); // userId → { retrato, marco } de socio+ o null
+const oyentes = new Set();
+let sinAspectos = false;
+let vuelta = 0;
+const avisar = () => {
+  vuelta += 1;
+  oyentes.forEach((f) => f());
+};
+/** Cambia cada vez que hay que volver a pintar los retratos. */
+export const vueltaRetratos = () => vuelta;
 let sinMigracion = false;
 let lote = null;
 
@@ -16,7 +29,26 @@ let lote = null;
 export function clearRetratos() {
   personajes.clear();
   bustos.clear();
+  aspectos.clear();
   sinMigracion = false;
+  sinAspectos = false;
+  avisar();
+}
+
+/** El retrato de gala y el marco de un lector (o null): se sabe con su personaje. */
+export const aspectoSabido = (userId) => aspectos.get(userId) ?? null;
+
+/** Avisa cuando hay que volver a pintar los retratos (p. ej., al elegir tu marco). */
+export function oirRetratos(fn) {
+  oyentes.add(fn);
+  return () => oyentes.delete(fn);
+}
+
+/** Olvida lo sabido de un lector (para volver a preguntarlo) y avisa a sus retratos. */
+export function refrescarRetrato(userId) {
+  personajes.delete(userId);
+  aspectos.delete(userId);
+  avisar();
 }
 
 /** ¿Ya se sabe que el servidor no tiene la migración? (entonces, los retratos de antes) */
@@ -38,6 +70,13 @@ async function pedirLote() {
       fail(error);
       const recibidos = new Map((data ?? []).map((f) => [f.user_id, validateAvatar(f.personaje)]));
       for (const id of trozo) personajes.set(id, recibidos.get(id) ?? null);
+      // Los de socio+, aparte: si falla, el busto de siempre
+      if (!sinAspectos) {
+        const a = await sb.rpc('socio_aspectos', { ids: trozo });
+        if (a.error) sinAspectos = ['PGRST202', '42883'].includes(a.error.code);
+        const suyos = new Map((a.error ? [] : (a.data ?? [])).map((f) => [f.user_id, limpiarAspecto(f)]));
+        for (const id of trozo) aspectos.set(id, suyos.get(id) ?? null);
+      }
     }
   } catch (e) {
     // Sin la migración (o sin nube): los de antes, sin volver a preguntar en esta sesión

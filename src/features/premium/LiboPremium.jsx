@@ -16,6 +16,7 @@
 // 1.235 · Bloque 4 («Sí, el bloque 4»): con un plan, el regalo de bienvenida se recoge desde el expositor («Quedarme con este»: el
 // mueble llega envuelto a tu puerta) y, con +, la miniatura («Elegir esta»: llega entera, pieza a pieza en sus cajas; la que ya
 // tienes acabada dice «Ya la tienes»). Una vez por cuenta; «Volver a empezar la prueba» deja elegir otra vez (lo recibido se queda).
+// 1.236 · Bloque 5 («Sí, el bloque 5»): con LiboPremium+, en su pestaña, «Tu avatar de socio» (retrato de gala y marco).
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Button, EsquinasLaton, FilterBar, ModalShell } from '../../components/ui';
 import { playUiSound } from '../../audio/uiSounds';
@@ -24,6 +25,7 @@ import { poseOlmoUrl } from '../edificio/cafe/olmoPoses';
 import { dibujoMiniatura, nombreMiniatura } from '../celestino/miniaturasHoja';
 import { oirSuscripcion, planSocio } from '../../domain/suscripcion';
 import { dejarDeProbar, estadoSocio, mesSocio, oirMesSocio, probarPlan, recogerRegalo, regaloSocio, volverAEmpezar } from './premiumService';
+import { AspectoSocio } from './AspectoSocio';
 import './premium.css';
 
 const ARTE = '/assets/premium';
@@ -155,7 +157,7 @@ const DIARIO = Object.freeze({ premium: 15, plus: 30 });
 export const fechaCorta = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('.', '');
 
 /** La ficha de los dos planes. `plan`: con cuál se abre ('premium' o 'plus'). */
-export function LiboPremium({ onClose, plan: planInicial = 'premium', onRegalo = null }) {
+export function LiboPremium({ onClose, plan: planInicial = 'premium', onRegalo = null, userId = null, alias = '' }) {
   const [plan, setPlan] = useState(planInicial === 'plus' ? 'plus' : 'premium');
   const [mueble, setMueble] = useState('estanteria');
   const [elegidoMueble, setElegidoMueble] = useState({ estanteria: 1, mesita: 1 });
@@ -243,7 +245,7 @@ export function LiboPremium({ onClose, plan: planInicial = 'premium', onRegalo =
           {error}
         </p>
       ) : (
-        <p className="prem-pie__nota">Prueba sin precios ni pagos. Ya van los Libocoins, Olmo, lo premium al 40 %, la mesa de socio y el regalo de bienvenida; lo demás llega pronto.</p>
+        <p className="prem-pie__nota">Prueba sin precios ni pagos. Ya van los Libocoins, Olmo, lo premium al 40 %, la mesa de socio, el regalo de bienvenida y los avatares de +; la serie de socio llega pronto.</p>
       )}
       {(regalo.mueble || regalo.miniatura) && (
         <button type="button" className="prem-empezar" disabled={ocupado} onClick={() => pedir(volverAEmpezar)}>
@@ -340,6 +342,8 @@ export function LiboPremium({ onClose, plan: planInicial = 'premium', onRegalo =
           </li>
         ))}
       </ul>
+      {/* 1.236 · Con LiboPremium+, el retrato de gala y el marco, en la pestaña de + */}
+      {plan === 'plus' && activo === 'plus' && userId && <AspectoSocio userId={userId} alias={alias} />}
     </ModalShell>
   );
 }

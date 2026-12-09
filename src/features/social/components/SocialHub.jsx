@@ -3,7 +3,7 @@
 // 1.60 (SPEC §60): todo el panel va en el cuaderno de cuero con anillas (el mismo recurso que la ficha del libro), con
 // pestañas de papel y un título por sección como en las maquetas («Tu perfil lector», «Comunidad», «Entre lectores»).
 import { Check } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { NotebookShell } from '../../../components/primitives';
 import { ReaderAvatar } from '../../../components/avatars/ReaderAvatar';
 import { AVATARS } from '../../../domain/avatars';
@@ -14,6 +14,8 @@ import { useCommunity } from '../hooks/useCommunity';
 import { fetchMyBlocks, unblockUser } from '../services/community';
 import { Libo } from '../../libo/LiboRincon';
 import { pedirPersonaje, retratosAntiguos } from '../retratos';
+import { oirSuscripcion, planSocio } from '../../../domain/suscripcion';
+import { AspectoSocio } from '../../premium/AspectoSocio';
 import { ClubTab } from './ClubTab';
 import { CornerTab, ReadersTab, RoomTab } from './SocialTabs';
 import { AmigosAjustes, AmigosApp } from '../amigos/AmigosApp';
@@ -50,6 +52,8 @@ function ProfileTab() {
   // queda guardado); sin la migración, el selector de siempre
   // (con el id de la sesión: una cuenta nueva aún no tiene perfil y también tiene que poder elegir)
   const yo = community.userId;
+  // 1.236 · Con LiboPremium+, tu retrato de gala y tu marco también se eligen aquí
+  const plan = useSyncExternalStore(oirSuscripcion, planSocio, planSocio);
   const [conPersonajes, setConPersonajes] = useState(() => !retratosAntiguos() && null);
   const [tengoPersonaje, setTengoPersonaje] = useState(false);
   useEffect(() => {
@@ -127,7 +131,9 @@ function ProfileTab() {
             </>
           )}
         </p>
-      ) : conPersonajes === false && (
+      ) : null}
+      {conPersonajes && plan === 'plus' && yo && <AspectoSocio userId={yo} alias={alias} className="profile-aspecto" />}
+      {conPersonajes === false && (
       <fieldset className="avatar-picker" role="radiogroup" aria-label="Avatar">
         <legend className="profile-heading">Elige tu avatar</legend>
         <div className="avatar-picker__grid">

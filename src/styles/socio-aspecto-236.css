@@ -1,0 +1,108 @@
+/* 1.236 · LiboPremium+, bloque 5: el retrato de gala o de fantasía (de los dibujos de Francisco) va como el busto, en su cuadro de
+   esquinas de píxel; y el marco de socio, por encima, en lugar del filo de tinta de siempre (solo de aspecto, los ven todos). */
+.reader-avatar[data-retrato='gala'] {
+  position: relative;
+  border-radius: 0;
+  background: #e8d9b8;
+  padding: 0;
+  clip-path: polygon(
+    0 4px,
+    2px 4px,
+    2px 2px,
+    4px 2px,
+    4px 0,
+    calc(100% - 4px) 0,
+    calc(100% - 4px) 2px,
+    calc(100% - 2px) 2px,
+    calc(100% - 2px) 4px,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 2px) calc(100% - 4px),
+    calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 4px) calc(100% - 2px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    4px calc(100% - 2px),
+    2px calc(100% - 2px),
+    2px calc(100% - 4px),
+    0 calc(100% - 4px)
+  );
+  box-shadow: none;
+}
+.comunidad-px .reader-avatar[data-retrato='gala'] {
+  clip-path: var(--cx-esq-p);
+}
+.reader-avatar[data-retrato='gala'] img {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  background: #e8d9b8;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.reader-avatar[data-gala='olmo'] img,
+.reader-avatar[data-gala='celestino'] img {
+  background: #eadcc0;
+}
+.reader-avatar[data-retrato='gala']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 0 0 3px #3b2618,
+    inset 0 0 0 4px rgb(255 250 240 / 0.35);
+  pointer-events: none;
+}
+
+/* Los marcos (los 8 de fantasía y anime de Francisco, recortados por scripts/marcos-avatares-socio.mjs): el marco ocupa todo el
+   avatar, sin el cuadro de esquinas de píxel, y el retrato va dentro de su hueco (en los 8, más o menos el 18 % por cada lado) */
+.reader-avatar[data-marco] {
+  position: relative;
+  clip-path: none !important;
+  background: transparent !important;
+  overflow: visible;
+}
+.reader-avatar[data-marco] img {
+  position: absolute;
+  inset: 16%;
+  width: 68% !important;
+  height: 68% !important;
+  background: #e8d9b8;
+  transform: none !important;
+}
+.reader-avatar[data-retrato='libo'][data-marco] img {
+  object-position: 60% 30%;
+}
+.reader-avatar[data-marco]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: none !important;
+  background: none center / 100% 100% no-repeat;
+  image-rendering: auto;
+  pointer-events: none;
+}
+.reader-avatar[data-marco='bosque']::after {
+  background-image: url('/assets/premium/marco-bosque.webp');
+}
+.reader-avatar[data-marco='grimorio']::after {
+  background-image: url('/assets/premium/marco-grimorio.webp');
+}
+.reader-avatar[data-marco='sakura']::after {
+  background-image: url('/assets/premium/marco-sakura.webp');
+}
+.reader-avatar[data-marco='dragon']::after {
+  background-image: url('/assets/premium/marco-dragon.webp');
+}
+.reader-avatar[data-marco='kitsune']::after {
+  background-image: url('/assets/premium/marco-kitsune.webp');
+}
+.reader-avatar[data-marco='alquimia']::after {
+  background-image: url('/assets/premium/marco-alquimia.webp');
+}
+.reader-avatar[data-marco='noche']::after {
+  background-image: url('/assets/premium/marco-noche.webp');
+}
+.reader-avatar[data-marco='caballero']::after {
+  background-image: url('/assets/premium/marco-caballero.webp');
+}

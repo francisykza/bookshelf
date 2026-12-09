@@ -8,7 +8,8 @@
 // cuándo llega lo siguiente) queda en `mesSocio()` para la ficha.
 // 1.235 · El regalo de bienvenida (`socio_recoger`, `socio_volver_a_empezar`, migración 20270210120000_socio_bienvenida.sql): lo
 // recogido y las miniaturas de + que ya tienes acabadas quedan en `regaloSocio()` para la ficha.
-import { fijarSuscripcion } from '../../domain/suscripcion';
+import { fijarSuscripcion, planSocio } from '../../domain/suscripcion';
+import { clearRetratos } from '../social/retratos';
 import { inventario as inventarioDelServidor } from '../edificio/service';
 import { todayKey } from '../edificio/dailyMissions';
 import { publicarSaldo } from '../edificio/saldo';
@@ -54,7 +55,10 @@ const cifra = (n) => (Number.isInteger(n) && n > 0 ? n : 0);
 
 function aplicar(data) {
   const e = { probador: data?.probador === true, plan: data?.plan === 'plus' || data?.plan === 'premium' ? data.plan : null };
+  // 1.236 · Al cambiar de plan cambia tu avatar de socio (con + se ve; sin él, el busto): los retratos vuelven a preguntar
+  const antes = planSocio();
   fijarSuscripcion(Boolean(e.plan), e.plan);
+  if (antes !== e.plan && (antes === 'plus' || e.plan === 'plus')) clearRetratos();
   const m = e.plan ? leerMes(data?.mes) : null;
   if (m?.pagado !== mes?.pagado || m?.siguiente !== mes?.siguiente) {
     mes = m;

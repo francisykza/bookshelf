@@ -1216,6 +1216,22 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
+### 8-12-2026 · 1.236.0, LiboPremium, fase 1, bloque 5: tu identidad de socio, retratos y marcos de LiboPremium+ (Claude; aprobada)
+
+- Francisco: «Sí, el bloque 5»; retratos de gala de sus dibujos en lugar del busto, elegirlos en la ficha y en el perfil, y al
+  dejar el plan se guardan. Luego pasó sus recursos (8 marcos de fantasía y anime, 8 avatares de píxel y la maqueta «Tu identidad de
+  socio»; originales en `../libotown-marca/marcos-fantasia.webp`, `avatares-fantasia.webp` y `libopremium-plus-identidad.webp`) y
+  eligió **«Tus 8 marcos; 12 retratos»** y **«Solo la identidad»**. Hecho (SPEC §236): migración `20270211120000_socio_aspecto.sql`
+  (**sin aplicar**), `scripts/retratos-socio.mjs` y `scripts/marcos-avatares-socio.mjs` con `public/assets/premium/retrato-*.webp`
+  (12) y `marco-*.webp` (8), `premium/aspecto.js`, `premium/AspectoSocio.jsx` (el pasaporte de socio, como su maqueta), `retratos.js`
+  y `ReaderAvatar.jsx` (retrato de gala, marco y `vista`), `src/styles/socio-aspecto-236.css`, el perfil de `SocialHub.jsx` y el
+  simulador (`db.socio_aspecto`, `db.socio_planes`).
+- Pruebas: premium en vitest (26, con `socio-aspecto.rls.test.js`); e2e v1231 a v1236, v1165 y v1167 a 360 y 390 (40), en
+  verde; oxlint sin errores; build. A 360 el pasaporte se queda fijo (sticky) al bajar a los marcos. Evidencias en `qa-report/v1236/`. Sin verificar en móviles reales.
+- Francisco la aprobó: «Sí, apruébala». Tras el commit: migración en el SQL Editor (SHA-256), anónimo con 42501 en
+  `socio_mi_aspecto`, `socio_elegir_aspecto`, `socio_aspectos` y la tabla `socio_aspecto`, y publicar. Con esto queda la fase 1 de
+  LiboPremium salvo la serie de socio («El puente de los jinetes», pendiente de su visto bueno en dibujo).
+
 ### 8-12-2026 · 1.235.0, LiboPremium, fase 1, bloque 4: el regalo de bienvenida (Claude; aprobada y publicada)
 
 - Francisco: «Sí, el bloque 4»; eligió «Librería, victoriana, barco» para la miniatura de + y que al volver a empezar la prueba

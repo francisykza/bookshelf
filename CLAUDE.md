@@ -1119,7 +1119,17 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     y `poseUrl(pose, plan)`; con +, además, destellos). En la 1.235.0 (SPEC §235), **el regalo de bienvenida**: con un plan, un mueble
     de los 3 + 3 desde el expositor (llega envuelto a la puerta) y, con +, una miniatura entera de **«Librería, victoriana, barco»**
     (la que ya tengas acabada, «Ya la tienes»); una vez por cuenta (`socio_regalos`), y **«Volver a empezar la prueba»** deja elegir
-    otra vez, **lo recibido se queda** (Francisco: «Se quedan»). Sigue el bloque 5 de §4.
+    otra vez, **lo recibido se queda** (Francisco: «Se quedan»). **Bloque 5, decidido** (Francisco, 8-12-2026, «Sí, el bloque 5»,
+    las tres recomendadas): los avatares exclusivos de LiboPremium+ son **retratos de gala** sacados de sus dibujos (Libo con corona,
+    Libo de rey, Olmo y don Celestino de gala; nada redibujado) en lugar del busto del personaje; **cuatro marcos de píxel** nuestros
+    (latón, esmeralda, burdeos y estrellas) alrededor del avatar, que ven los demás; **se eligen en la ficha y desde tu perfil de la
+    Comunidad**, y **al dejar el plan se vuelve al busto de siempre pero la elección se guarda** para cuando vuelvas. Solo de aspecto.
+    **Sus recursos** (Francisco, 8-12-2026, al ver la 1.236: «Te paso recursos para que utilices para marcos y avatares»; originales
+    fuera de git en `libotown-marca/marcos-fantasia.webp`, `avatares-fantasia.webp` y la maqueta `libopremium-plus-identidad.webp`):
+    eligió **«Tus 8 marcos; 12 retratos»** (sus 8 marcos de fantasía y anime sustituyen a los 4 de colores; los retratos son los 4 de
+    gala más sus 8 avatares de fantasía) y **«Solo la identidad»**: la sección pasa a ser **«Tu identidad de socio»** con el
+    **pasaporte de socio** (tu retrato a la izquierda, retrato y marco a la derecha) como en su maqueta; el resto de la ficha, igual por
+    ahora. Se recortan de su material con un script, nunca se redibujan.
   - **Identidad de los muebles** (4-11-2026, aprobado por Francisco; por bloques con capturas). Motivo: nadie compraría en la
     Lonja un sofá que la tienda vende igual.
     - **Acabados**: algunas copias salen con un acabado propio (cambio de colores y efecto discreto sobre el mismo dibujo;
