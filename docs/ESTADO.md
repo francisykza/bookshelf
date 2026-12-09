@@ -798,6 +798,9 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
      pasará además **una reestructuración de la opción de Decorar**: esperarla antes de rehacerlo.
   8. **Los avatares y marcos de socio no se ven bien a la otra persona** (fallo): mirar `socio_aspectos`, la caché de `retratos.js`
      (`aspectos`, `sinAspectos`, `vueltaRetratos`) y cuándo se vuelve a preguntar; comprobar con dos cuentas en el simulador.
+  9. **El armario** (Francisco, el mismo día): **no se abre bien** (fallo) y **está escondido en la vista isométrica antigua del
+     piso**, que quiere **quitar salvo en Decorar**. Hay que **buscarle otro sitio al armario** (proponérselo antes) y, después,
+     quitar esa vista fuera de Decorar. Sin borrar datos de ropa ni del personaje.
 
 - ~~**Commit y publicación de la 1.221.0**~~ **hecho** («Si», 7-12-2026). Rutas que llevó: lo modificado
   (`git diff --name-only`) más `scripts/corcho-grano.mjs`, `src/components/ui/Artesanal.jsx`, `src/components/ui/artesanal.css`,
