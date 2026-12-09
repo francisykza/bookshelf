@@ -7,6 +7,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 ## Estado actual
 
 - **Siguiente: LiboPremium y LiboPremium+ (propuesta aprobada por partes, 8-12-2026; nada construido)**: todo en
+- **LiboPremium, bloques 4 y 5 publicados (1.235.0 y 1.236.0, 8-12-2026; migraciones aplicadas)**: el regalo de bienvenida y «Tu identidad de socio» de + (12 retratos, sus 8 marcos, el pasaporte de socio; lo ven los demás mientras tienes +). Quedan la serie de socio («El puente de los jinetes», en dibujo) y el resto de su maqueta de la ficha.
 - **Libo de socio publicado (1.234.0, 8-12-2026; sin migración)**: con LiboPremium, Libo va de chaqueta verde y corona en todas las salas; con +, de rey con capa y destellos (las dos hojas de poses, dibujadas por Francisco).
 - **LiboPremium, bloque 3 publicado (1.233.0, 8-12-2026; migración aplicada)**: los Libocoins de cada plan (200/500 al mes, +15/+30 al día) y la mesa de socio del casino. Siguen los bloques 4 (regalo de bienvenida y miniatura) y 5 (marcos y avatares).
 - **LiboPremium, bloque 2 publicado (1.232.0, 8-12-2026; migración aplicada)**: probar un plan de verdad desde la ficha (`socio_estado`, `piso_es_suscriptor()` real), lo premium no se regala y el aviso es solo la corona con destellos y monedas. Siguiente: el bloque 3 (lo que da cada plan: monedas del mes y del día, mesa de socio); las tres miniaturas de + siguen provisionales.
@@ -1216,7 +1217,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 8-12-2026 · 1.236.0, LiboPremium, fase 1, bloque 5: tu identidad de socio, retratos y marcos de LiboPremium+ (Claude; aprobada)
+### 8-12-2026 · 1.236.0, LiboPremium, fase 1, bloque 5: tu identidad de socio, retratos y marcos de LiboPremium+ (Claude; aprobada y publicada)
 
 - Francisco: «Sí, el bloque 5»; retratos de gala de sus dibujos en lugar del busto, elegirlos en la ficha y en el perfil, y al
   dejar el plan se guardan. Luego pasó sus recursos (8 marcos de fantasía y anime, 8 avatares de píxel y la maqueta «Tu identidad de
@@ -1228,9 +1229,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   simulador (`db.socio_aspecto`, `db.socio_planes`).
 - Pruebas: premium en vitest (26, con `socio-aspecto.rls.test.js`); e2e v1231 a v1236, v1165 y v1167 a 360 y 390 (40), en
   verde; oxlint sin errores; build. A 360 el pasaporte se queda fijo (sticky) al bajar a los marcos. Evidencias en `qa-report/v1236/`. Sin verificar en móviles reales.
-- Francisco la aprobó: «Sí, apruébala». Tras el commit: migración en el SQL Editor (SHA-256), anónimo con 42501 en
-  `socio_mi_aspecto`, `socio_elegir_aspecto`, `socio_aspectos` y la tabla `socio_aspecto`, y publicar. Con esto queda la fase 1 de
-  LiboPremium salvo la serie de socio («El puente de los jinetes», pendiente de su visto bueno en dibujo).
+- Francisco la aprobó: «Sí, apruébala». Commit `4bb7801`; migración aplicada en el SQL Editor (SHA-256 `5d14e8ab…083a`
+  comprobado, él pulsó Run: «Success»); con la clave pública, `socio_mi_aspecto`, `socio_elegir_aspecto`, `socio_aspectos` y la
+  tabla `socio_aspecto` dan 42501. Publicada: main avanzó de `af39bed` a `4bb7801` sin forzar; `libotown.es/sw.js` sirve la
+  1.236.0. Con esto queda la fase 1 de LiboPremium salvo la serie de socio («El puente de los jinetes», pendiente de su visto
+  bueno en dibujo) y el resto de su maqueta de la ficha (ventajas en tres, Sala de socios, pie), aparcado («Solo la identidad»).
 
 ### 8-12-2026 · 1.235.0, LiboPremium, fase 1, bloque 4: el regalo de bienvenida (Claude; aprobada y publicada)
 
