@@ -89,7 +89,7 @@ test('el muestrario del almacén: se elige una muestra y se paga una vez, con tu
   await card.getByRole('button', { name: /Papel de rayas/ }).click();
   await shot(page, info, '03-elegida');
   await card.getByRole('button', { name: 'Comprar por 60 Libocoins' }).click();
-  await expect(card).toContainText('¡Papel de rayas, ya es tuya! Póntela en Decorar, en Paredes y suelo.');
+  await expect(card).toContainText('¡Papel de rayas, ya es tuya! Póntela en Decorar, en Paredes.');
   await expect(card.getByRole('button', { name: /Papel de rayas/ })).toBeDisabled();
   await expect(card.getByRole('button', { name: /Papel de rayas/ })).toContainText('Ya es tuya');
   expect(mock.db.paredes[ANA.id]).toEqual({ rayas: 'compra' });
@@ -122,7 +122,8 @@ test('en Decorar solo salen las tuyas, y la pared se guarda con su revestimiento
   await expect(page.locator('.pantalla-carga')).toHaveCount(0, {
     timeout: 30000,
   });
-  await page.getByRole('button', { name: 'Paredes y suelo' }).click();
+  await page.getByRole('button', { name: 'Paredes', exact: true }).click();
+  await page.getByRole('button', { name: 'Pintura', exact: true }).click();
   const revest = page.getByRole('group', {
     name: 'Revestimiento de las paredes',
   });
@@ -130,7 +131,7 @@ test('en Decorar solo salen las tuyas, y la pared se guarda con su revestimiento
   // Liso y las dos compradas; el regalo aún envuelto, no
   await expect(revest.locator('.ep-swatch:visible')).toHaveText(['Liso', 'Papel de rayas', 'Ladrillo visto']);
   await expect(colores.locator('.ep-swatch:visible')).toHaveText(['Yeso cálido', 'Salvia', 'Rosa palo', 'Azul noche', 'Terracota']);
-  await expect(page.locator('.ep-house__nota')).toHaveText('Más paredes y suelos, en el muestrario del almacén del Gran Hotel.');
+  await expect(page.locator('.ep-house__nota:visible')).toHaveText('Más paredes, en el muestrario del almacén del Gran Hotel.');
   await shot(page, info, '11-decorar');
 
   await revest.getByRole('button', { name: 'Ladrillo visto' }).click();

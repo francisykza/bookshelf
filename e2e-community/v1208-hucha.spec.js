@@ -169,7 +169,7 @@ test('sin la miniatura se ahorra igual, pero no se rompe; en Obras cuenta lo de 
   await page.reload();
   await ready3d(page);
   await page.getByRole('button', { name: 'Decorar' }).click();
-  await page.locator('.ep-chip[data-cat="casa"]').click();
+  // 1.241 · Las obras, arriba («Obras · usados/máximo»)
   await page.getByRole('button', { name: 'Ver las obras' }).click();
   const obras = page.getByRole('dialog', { name: 'Las obras de tu piso' });
   await expect(obras.getByText('Tienes 250 y 1200 en tu hucha')).toBeVisible();

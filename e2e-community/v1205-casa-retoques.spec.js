@@ -109,7 +109,8 @@ test('la casa, retocada: Decorar, la galería, las vistas y la portada', async (
   await page.getByRole('button', { name: 'Decorar' }).click();
   const pestanas = page.getByRole('tablist', { name: 'Qué parte de tu casa decoras' });
   await expect(pestanas).toBeVisible({ timeout: 15000 });
-  const [tabs, balda] = await Promise.all([pestanas.boundingBox(), page.locator('.ep-shelf').boundingBox()]);
+  // 1.241: asoman por encima del cajón de madera, como las de un archivador, y quedan sobre la balda
+  const [tabs, balda] = await Promise.all([pestanas.boundingBox(), page.locator('.ep-shelf__board').boundingBox()]);
   expect(tabs.y + tabs.height).toBeLessThanOrEqual(balda.y + 2);
   await expect(page.locator('.ep-ess__card[data-rol="sillon"]')).toContainText('desde él miras tu cuarto');
   await expect(page.locator('.ep-ess__card[data-rol="sillon"]').getByRole('button', { name: 'Cambiar sillón' })).toBeVisible();

@@ -6,6 +6,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.241.0, aprobada y publicada (10-12-2026; Francisco: «Si»)**: el rediseño de Decorar, «Modo
+  Catálogo de Madera» (SPEC §241; sin servidor ni migración): arriba «← Volver», «Obras · usados/máximo» y el ojo; el carril con
+  Deshacer, Cuadrícula y «En el piso»; la barra del mueble elegido encima del cajón; el cajón de madera con pestañas de
+  archivador, categorías en iconos, Paredes y Suelos con «Objetos | Pintura» y la balda de tarjetas. Evidencias en `qa-report/v1241/`.
+  `e2e-community/_probe-decorar.spec.js` es una sonda y no se sube.
 - **1.240.0, aprobada y publicada (10-12-2026; Francisco: «Si»)**: punto 9 del encargo del 9-12-2026
   (SPEC §240): tu ventana de la fachada y el telefonillo llevan a tu piso 3D (ya no a la vista isométrica, que solo queda en
   Decorar) y «Tu mudanza» de las cuentas nuevas sale en Decorar (`MudanzaPiso.jsx`). Sin migración. Evidencias en `qa-report/v1240/`.
@@ -825,6 +830,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
      **Llegó el 10-12-2026: «Rediseño del Menú de Decorar (Modo Catálogo de Madera)»** (resumen en CLAUDE.md, con maqueta). Se le
      enseñó qué archivos se tocan y cómo va el estado (el ojo, en `PisoLabPanel`; la barra del mueble elegido, en `piso.js`, que ya
      sabe qué está elegido; Deshacer y la cuadrícula son nuevos). Eligió terminar antes la 1.240 y hacer Decorar como **1.241**.
+     **Hecho, aprobado y publicado en la 1.241.0** (SPEC §241). «Paredes y suelos desde Decorar» (comprarlos ahí)
+     sigue sin hacer: ahora en Decorar están Paredes y Suelos, cada uno con su «Pintura», y se siguen comprando en el almacén.
   8. ~~**Los avatares y marcos de socio no se ven bien a la otra persona**~~ **hecho y publicado en la 1.237.0** (la caché no caducaba; si sigue pasando en los móviles, mirar el servidor) (fallo): mirar `socio_aspectos`, la caché de `retratos.js`
      (`aspectos`, `sinAspectos`, `vueltaRetratos`) y cuándo se vuelve a preguntar; comprobar con dos cuentas en el simulador.
   9. **El armario** (Francisco, el mismo día): **no se abre bien** (fallo) y **está escondido en la vista isométrica antigua del
@@ -1267,6 +1274,26 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 10-12-2026 · 1.241.0, Decorar «Modo Catálogo de Madera» (Claude; aprobada y publicada)
+
+- Francisco vio las evidencias (vídeos a 390 y 360 y capturas) y la aprobó («Si»). Commit y subida a `main`.
+
+- Francisco pidió el rediseño con maqueta y eligió hacerlo tras la 1.240 («Rediseño»). Todo es de aspecto y de colocación de la
+  interfaz: la lógica de colocar, arrastrar, girar, guardar, obras y salas no cambia.
+- `piso.js`: `mBtn` (botón con icono de píxel y texto), la barra del mueble con texto (Color, solo icono), el carril (Deshacer con
+  historial de 40 en `commit`, Cuadrícula, «En el piso»), la píldora de Obras y el ojo (`setLimpio`, `onLimpio`; con la interfaz
+  escondida, Escape es local, `data-escape-local`), categorías Paredes (`CAT_PAREDES`) y Suelos (`CAT_SUELOS`) con «Objetos |
+  Pintura» (fuera la pestaña «Paredes y suelo» y su grupo de obras), la nota que se va a los 3 s, `placeTools` sin mover la barra
+  en Decorar. `decorEscena.js`/`decorar3d.js`: `cuadricula(on)`. `pixelUi.js`: iconos deshacer, rejilla, ojo y martillo.
+  `PisoLabPanel.jsx`: estado del ojo con `useAtras`, «Volver» (aria «Volver al sillón») y `inert`. CSS nuevo
+  `src/features/pisoLab/decorar-madera.css`. Textos del almacén («en Paredes», «en Suelos») en `ParedesMuestrario.jsx` y
+  `CajaMiniatura.jsx`. Versión 1.241.0 en `diag.js`, `package.json`, `sw.js` y la cabecera de SPEC.
+- Pruebas: nueva `v1241-decorar-madera` en verde a 360 y 390 (vídeo y capturas en `qa-report/v1241/`). Adaptadas y en verde a
+  390: v1197, v1201, v1204, v1218, v1219, v1224, v1173 (el sillón de cerca queda bajo el carril: elige la mesa) y v1205 (las
+  pestañas, sobre la balda). Fallan igual en la 1.240 publicada (comprobado en una copia aparte), sin relación: v188 «tres
+  vistas» y «sin sesión», v189 «Esenciales…» (la mecedora vuelve a estar en el sillón) y v1208 «sin la miniatura…».
+- Sin probar en un móvil físico. Queda la sonda `_probe-decorar.spec.js` (no se sube).
 
 ### 10-12-2026 · 1.240.0, sin la vista isométrica de tu piso (Claude; aprobada y publicada)
 

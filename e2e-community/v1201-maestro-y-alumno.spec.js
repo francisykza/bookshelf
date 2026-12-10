@@ -58,7 +58,7 @@ test('la segunda obra trae la estatua: su premio en el presupuesto, hecha, envue
 
   // 1 · El presupuesto de la segunda obra enseña su premio
   await page.getByRole('button', { name: 'Decorar' }).click();
-  await page.locator('.ep-chip[data-cat="casa"]').click();
+  // 1.241 · Las obras, arriba («Obras · usados/máximo»)
   await page.getByRole('button', { name: 'Ver las obras' }).click();
   const h = hoja(page);
   await expect(h.getByText('Segunda obra')).toBeVisible();

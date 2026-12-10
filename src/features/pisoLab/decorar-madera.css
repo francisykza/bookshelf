@@ -1,0 +1,540 @@
+/* 1.241 · Decorar, «Modo Catálogo de Madera» (Francisco, 10-12-2026, con maqueta; qa-report/v1241/maqueta.jpeg).
+   La habitación 3D, libre: arriba «← Volver», «Obras · usados/máximo» y el ojo; a la derecha, un carril de caoba con Deshacer,
+   la cuadrícula y «En el piso»; con un mueble elegido, una barra encima del cajón con Girar, Guardar y «Listo»; abajo, un cajón de
+   madera con remaches, pestañas de archivador, categorías en iconos cuadrados (la elegida, píldora miel con su nombre) y la balda
+   de tarjetas de pergamino. Solo aspecto: piso.js pone el marcado (clase `ep--madera`) y no cambia nada de colocar ni guardar.
+   Paleta con los tokens --arte-* (nunca negro); borde de 2 px --arte-tinta, sombra dura de 2 px y, al pulsar, bajan 2 px. */
+
+.plab-room .ep.ep--madera {
+  background: var(--arte-caoba-hondo);
+}
+
+/* ── Botones de madera ── */
+.plab-room .ep--madera .ep-mbtn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 6px;
+  background: var(--arte-pergamino);
+  box-shadow: 0 2px 0 var(--arte-tinta);
+  color: var(--arte-tinta);
+  font: 700 15px/1.1 var(--font-ui-body);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.plab-room .ep--madera .ep-mbtn[hidden] {
+  display: none;
+}
+.plab-room .ep--madera .ep-mbtn .px-icon {
+  width: 22px;
+  height: 22px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.plab-room .ep--madera .ep-mbtn:not(:has(.ep-mbtn__txt)) {
+  width: 44px;
+  padding: 0;
+}
+.plab-room .ep--madera .ep-mbtn:active:not(:disabled),
+.plab-room .ep--madera .ep-chip:active,
+.plab-room .ep--madera .ep-item:active,
+.plab-room .ep--madera .ep-swatch:active,
+.plab-room .ep--madera .ep-ess__btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.plab-room .ep--madera .ep-mbtn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.plab-room .ep--madera .ep-mbtn[aria-pressed='true'] {
+  background: var(--arte-miel);
+}
+.plab-room .ep--madera .ep-mbtn--verde {
+  background: var(--arte-esmeralda);
+  color: var(--arte-pergamino);
+}
+/* El icono de píxel va en tinta: sobre el verde, en crema */
+.plab-room .ep--madera .ep-mbtn--verde .px-icon {
+  filter: brightness(0) invert(0.93) sepia(0.25);
+}
+.plab-room .ep--madera .ep-mbtn:focus-visible,
+.plab-room .ep--madera .ep-chip:focus-visible,
+.plab-room .ep--madera .ep-item:focus-visible,
+.plab-room .ep--madera .ep-seg__btn:focus-visible {
+  outline: 3px solid var(--arte-oro);
+  outline-offset: 2px;
+}
+
+/* ── Arriba a la derecha: las obras y el ojo (a la altura de «← Volver») ── */
+.plab-room .ep--madera .ep-arriba {
+  position: absolute;
+  z-index: 6;
+  top: var(--safe-top, 12px);
+  right: var(--safe-right, 12px);
+  display: flex;
+  gap: 8px;
+}
+.plab-room .ep--madera .ep-obras-pill {
+  padding: 0 12px 0 8px;
+}
+
+/* ── El carril de la derecha ── */
+.plab-room .ep--madera .ep-carril {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  right: max(8px, env(safe-area-inset-right));
+  display: grid;
+  gap: 6px;
+  padding: 6px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 8px;
+  background: var(--arte-caoba);
+  box-shadow: 0 3px 0 var(--arte-tinta);
+  transform: translateY(-50%);
+}
+
+/* ── La barra del mueble elegido: encima del cajón, centrada ── */
+.plab-room .ep--madera .ep-tools {
+  top: auto;
+  right: 0;
+  bottom: 10px;
+  left: 0;
+  z-index: 5;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  margin-inline: auto;
+  padding: 5px;
+  border: 2px solid var(--arte-tinta);
+  border-image: none;
+  border-radius: 8px;
+  background: var(--arte-caoba);
+  box-shadow: 0 3px 0 var(--arte-tinta);
+  filter: none;
+  transform: none !important;
+}
+.plab-room .ep--madera .ep-tools__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+/* Más justas que los demás botones: Girar, Color, Guardar y Listo, en una fila a 360 px */
+.plab-room .ep--madera .ep-tools .ep-mbtn {
+  gap: 4px;
+  padding: 0 8px;
+  font-size: 14px;
+}
+.plab-room .ep--madera .ep-tools .ep-mbtn:not(:has(.ep-mbtn__txt)) {
+  padding: 0;
+}
+.plab-room .ep--madera .ep-tools .ep-mbtn .px-icon {
+  width: 20px;
+  height: 20px;
+}
+.plab-room .ep--madera .ep-tools__galeria {
+  margin: 0;
+}
+
+/* ── El aviso: una nota de pergamino que se va sola a los 3 s ── */
+.plab-room .ep--madera .ep-overlay {
+  bottom: 72px;
+  right: 64px;
+}
+.plab-room .ep--madera .ep-status {
+  max-width: 300px;
+  padding: 6px 10px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 6px;
+  background: var(--arte-pergamino);
+  box-shadow: 0 2px 0 var(--arte-tinta);
+  color: var(--arte-tinta);
+  font: 600 14px/1.3 var(--font-ui-body);
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.plab-room .ep--madera .ep-status.is-visto {
+  opacity: 1;
+}
+
+/* ── El cajón de madera ── */
+.plab-room .ep--madera .ep-shelf {
+  position: relative;
+  width: auto;
+  max-height: none;
+  margin: 36px 8px calc(8px + env(safe-area-inset-bottom));
+  padding: 6px 10px 10px;
+  overflow: visible;
+  border: 2px solid var(--arte-tinta);
+  border-image: none;
+  border-radius: 8px;
+  /* Los cuatro remaches de latón de las esquinas */
+  background:
+    radial-gradient(circle, var(--arte-laton-claro) 0 2px, var(--arte-laton) 2px 3px, var(--arte-tinta) 3px 4px, transparent 4.5px) top 3px left 3px / 10px 10px no-repeat,
+    radial-gradient(circle, var(--arte-laton-claro) 0 2px, var(--arte-laton) 2px 3px, var(--arte-tinta) 3px 4px, transparent 4.5px) top 3px right 3px / 10px 10px no-repeat,
+    radial-gradient(circle, var(--arte-laton-claro) 0 2px, var(--arte-laton) 2px 3px, var(--arte-tinta) 3px 4px, transparent 4.5px) bottom 3px left 3px / 10px 10px no-repeat,
+    radial-gradient(circle, var(--arte-laton-claro) 0 2px, var(--arte-laton) 2px 3px, var(--arte-tinta) 3px 4px, transparent 4.5px) bottom 3px right 3px / 10px 10px no-repeat,
+    var(--arte-caoba);
+  box-shadow:
+    inset 0 2px 0 var(--arte-caoba-claro),
+    0 3px 0 var(--arte-tinta);
+  color: var(--arte-pergamino);
+  filter: none;
+}
+/* Sin salas no hay pestañas: el cajón no deja hueco arriba */
+.plab-room .ep--madera .ep-shelf:has(> .ep-ranura:empty) {
+  margin-top: 8px;
+}
+
+/* Las pestañas de archivador, asomando por encima del cajón */
+.plab-room .ep--madera .ep-ranura {
+  margin: -40px 0 2px;
+  padding: 0 4px;
+}
+.plab-room .ep--madera .plab-casa {
+  gap: 6px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.plab-room .ep--madera .plab-casa .lt-chip {
+  position: relative;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--arte-tinta);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: var(--arte-pergamino-hondo);
+  box-shadow: none;
+  color: var(--arte-tinta);
+  font: 700 15px/1.1 var(--font-ui-body);
+}
+.plab-room .ep--madera .plab-casa .lt-chip--activo {
+  background: var(--arte-esmeralda);
+  color: var(--arte-pergamino);
+}
+/* Los dos topes de latón de la pestaña elegida */
+.plab-room .ep--madera .plab-casa .lt-chip--activo::before,
+.plab-room .ep--madera .plab-casa .lt-chip--activo::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--arte-tinta);
+  border-radius: 1px;
+  background: var(--arte-laton);
+}
+.plab-room .ep--madera .plab-casa .lt-chip--activo::before {
+  right: auto;
+  left: 10px;
+}
+.plab-room .ep--madera .plab-casa .lt-chip--activo::after {
+  right: 10px;
+  left: auto;
+}
+
+/* La fila de categorías y el interruptor «Objetos | Pintura» */
+.plab-room .ep--madera .ep-shelf__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.plab-room .ep--madera .ep-cats {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  gap: 6px;
+  padding: 2px 14px 4px 2px;
+  /* Un difuminado corto donde sigue la fila: que no se coma la píldora elegida */
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 12px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 12px), transparent);
+}
+.plab-room .ep--madera .ep-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--arte-tinta);
+  border-image: none;
+  border-radius: 6px;
+  background: var(--arte-pergamino);
+  box-shadow: 0 2px 0 var(--arte-tinta);
+  opacity: 1;
+  transform: none;
+}
+.plab-room .ep--madera .ep-chip .ep-chip__img {
+  width: 30px;
+  height: 30px;
+}
+.plab-room .ep--madera .ep-chip .ep-chip__name {
+  display: none;
+}
+.plab-room .ep--madera .ep-chip[aria-pressed='true'] {
+  padding: 0 12px 0 6px;
+  background: var(--arte-miel);
+}
+.plab-room .ep--madera .ep-chip[aria-pressed='true'] .ep-chip__name {
+  display: inline;
+  position: static;
+  color: var(--arte-tinta);
+  font: 700 15px/1 var(--font-ui-body);
+  white-space: nowrap;
+  text-shadow: none;
+}
+.plab-room .ep--madera .ep-seg {
+  display: flex;
+  flex: none;
+  padding: 2px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 6px;
+  background: var(--arte-pergamino-hondo);
+}
+.plab-room .ep--madera .ep-seg[hidden],
+.plab-room .ep--madera .ep-shelf__title[hidden] {
+  display: none;
+}
+.plab-room .ep--madera .ep-seg__btn {
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--arte-tinta);
+  font: 600 14px/1 var(--font-ui-body);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.plab-room .ep--madera .ep-seg__btn[aria-pressed='true'] {
+  background: var(--arte-tarjeta);
+  box-shadow: 0 2px 0 var(--arte-tinta);
+  font-weight: 700;
+}
+.plab-room .ep--madera .ep-shelf__title {
+  display: block;
+  flex: none;
+  max-width: 45%;
+  margin: 0;
+  color: var(--arte-pergamino);
+  font: 600 13px/1.2 var(--font-ui-body);
+}
+
+/* La balda: una repisa de madera oscura que se recorre de lado */
+.plab-room .ep--madera .ep-shelf__board {
+  height: 136px;
+  box-sizing: content-box;
+  overflow-y: auto;
+  padding: 8px 6px 14px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 4px;
+  background: var(--arte-caoba-hondo);
+  box-shadow: inset 0 3px 0 rgb(43 26 18 / 0.5);
+}
+.plab-room .ep--madera .ep-shelf__board::after {
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: linear-gradient(var(--arte-caoba-claro) 0 3px, var(--arte-madera-marco) 3px 8px);
+}
+.plab-room .ep--madera .ep-grid,
+.plab-room .ep--madera .ep-inroom__list {
+  align-items: stretch;
+  gap: 8px;
+  padding: 0 2px 4px;
+}
+
+/* Las tarjetas de pergamino, con cuántas te quedan en miel */
+.plab-room .ep--madera .ep-item {
+  width: 84px;
+  min-height: 104px;
+  box-sizing: border-box;
+  align-content: start;
+  gap: 4px;
+  padding: 8px 4px 6px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 6px;
+  background: var(--arte-pergamino);
+  box-shadow: 0 2px 0 var(--arte-tinta);
+  color: var(--arte-tinta);
+  font: 600 12px/1.2 var(--font-ui-body);
+}
+.plab-room .ep--madera .ep-item img {
+  order: 0;
+  width: 52px;
+  height: 52px;
+  margin: 0;
+  filter: none;
+}
+.plab-room .ep--madera .ep-item span {
+  order: 1;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  text-shadow: none;
+}
+.plab-room .ep--madera .ep-item__count {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  bottom: auto;
+  left: auto;
+  height: auto;
+  width: auto;
+  padding: 1px 4px;
+  border: 1px solid var(--arte-tinta);
+  border-radius: 4px;
+  background: var(--arte-miel);
+  color: var(--arte-tinta);
+  font: 700 12px/1.1 var(--font-ui-body);
+}
+.plab-room .ep--madera .ep-item__count[hidden] {
+  display: none;
+}
+.plab-room .ep--madera .ep-item.is-out {
+  opacity: 0.5;
+}
+.plab-room .ep--madera .ep-item[aria-pressed='true'] {
+  background: var(--arte-miel);
+}
+.plab-room .ep--madera .ep-shelf__empty {
+  margin: 0 4px;
+  color: var(--arte-pergamino);
+  font: 600 13px/1.3 var(--font-ui-body);
+}
+
+/* Pintura: las muestras, como tarjetas */
+.plab-room .ep--madera .ep-house {
+  gap: 10px;
+  padding-bottom: 4px;
+}
+.plab-room .ep--madera .ep-house__label {
+  margin: 0 2px 2px;
+  color: var(--arte-pergamino);
+  font: 700 13px/1.2 var(--font-ui-body);
+}
+.plab-room .ep--madera .ep-swatches {
+  gap: 6px;
+}
+.plab-room .ep--madera .ep-swatch {
+  min-width: 76px;
+  min-height: 76px;
+  gap: 4px;
+  padding: 6px 4px;
+  border: 2px solid var(--arte-tinta);
+  border-image: none;
+  border-radius: 6px;
+  background: var(--arte-pergamino);
+  box-shadow: 0 2px 0 var(--arte-tinta);
+  color: var(--arte-tinta);
+  font: 600 12px/1.2 var(--font-ui-body);
+}
+.plab-room .ep--madera .ep-swatch[aria-pressed='true'] {
+  background: var(--arte-esmeralda);
+  color: var(--arte-pergamino);
+}
+.plab-room .ep--madera .ep-house__nota {
+  color: var(--arte-pergamino);
+  font: 600 12px/1.3 var(--font-ui-body);
+}
+
+/* Esenciales: fichas de pergamino con botones de madera, de lado como el resto de la balda */
+.plab-room .ep--madera .ep-ess {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 8px;
+  max-height: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 2px 4px;
+  scrollbar-width: none;
+}
+.plab-room .ep--madera .ep-ess::-webkit-scrollbar {
+  display: none;
+}
+.plab-room .ep--madera .ep-ess__group {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+.plab-room .ep--madera .ep-ess__card {
+  flex: none;
+  width: 236px;
+  box-sizing: border-box;
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-areas: 'img txt' 'acts acts';
+  align-content: start;
+  gap: 4px 8px;
+  padding: 6px 8px 8px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 6px;
+  background: var(--arte-pergamino);
+  box-shadow: 0 2px 0 var(--arte-tinta);
+  color: var(--arte-tinta);
+}
+.plab-room .ep--madera .ep-ess__card[data-estado='falta'] {
+  border-style: dashed;
+  background: var(--arte-tarjeta-hondo);
+}
+.plab-room .ep--madera .ep-ess__card img {
+  grid-area: img;
+  image-rendering: pixelated;
+}
+.plab-room .ep--madera .ep-ess__txt {
+  grid-area: txt;
+}
+.plab-room .ep--madera .ep-ess__acts {
+  grid-area: acts;
+}
+.plab-room .ep--madera .ep-ess__acts .ep-ess__btn {
+  flex: 1;
+}
+/* Elige tu sillón, tu estantería o tu mesita: la lista se recorre hacia abajo dentro de la balda */
+.plab-room .ep--madera .ep-sil {
+  flex: 1 0 100%;
+  color: var(--arte-pergamino);
+}
+.plab-room .ep--madera .ep-ess__btn {
+  border-radius: 6px;
+  background: var(--arte-tarjeta);
+  box-shadow: 0 2px 0 var(--arte-tinta);
+  font: 700 13px/1.1 var(--font-ui-body);
+}
+.plab-room .ep--madera .ep-ess__opts {
+  color: var(--arte-pergamino);
+}
+
+/* ── El ojo: con la interfaz escondida, solo queda él, semitransparente ── */
+.plab-room .ep--madera.is-limpio .ep-shelf,
+.plab-room .ep--madera.is-limpio .ep-carril,
+.plab-room .ep--madera.is-limpio .ep-tools,
+.plab-room .ep--madera.is-limpio .ep-obras-pill,
+.plab-room .ep--madera.is-limpio .ep-overlay {
+  display: none;
+}
+.plab-room .ep--madera.is-limpio .ep-ojo {
+  opacity: 0.55;
+}
+.plab-room[data-limpio] .plab-bar,
+.plab-room[data-limpio] .plab-saving {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plab-room .ep--madera .ep-status {
+    transition: none;
+  }
+}

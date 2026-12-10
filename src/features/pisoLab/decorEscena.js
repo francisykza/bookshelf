@@ -7,7 +7,7 @@
 // 1.174 (Francisco: «más dinámico»): la copia no salta, va hacia donde está ahora (sigue al dedo con un poco de retraso, sube al
 // cogerla, cae con un rebote al soltarla y se gira de un cuarto de vuelta en vez de aparecer girada); y en la mano lleva debajo
 // su huella en el suelo, ámbar o roja, donde caería.
-import { Box3, Box3Helper, BoxGeometry, Color, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, Plane, PlaneGeometry, Raycaster, Vector2, Vector3 } from 'three';
+import { Box3, Box3Helper, BoxGeometry, BufferGeometry, Color, Float32BufferAttribute, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, Plane, PlaneGeometry, Raycaster, Vector2, Vector3 } from 'three';
 import { catalogItem } from '../edificio/catalog';
 import { heightOf, medidas, rectOf } from '../edificio/room';
 import { isRetirado } from '../edificio/retirados';
@@ -130,6 +130,17 @@ export function crearDecor({ scene, camera, container, room, shelf, floor, geome
   huella.userData.decor = true;
   huella.renderOrder = 5;
   scene.add(huella);
+  // 1.241 · La cuadrícula del suelo (el botón «Cuadrícula» del carril de Decorar): una línea por celda, apagada hasta pedirla
+  const lineas = [];
+  for (let x = 0; x <= ROOM.w; x += 1) lineas.push(x, 0.02, 0, x, 0.02, ROOM.d);
+  for (let y = 0; y <= ROOM.d; y += 1) lineas.push(0, 0.02, y, ROOM.w, 0.02, y);
+  const geoRejilla = own('geometries', new BufferGeometry());
+  geoRejilla.setAttribute('position', new Float32BufferAttribute(lineas, 3));
+  const rejilla = new LineSegments(geoRejilla, own('materials', new LineBasicMaterial({ color: new Color('#f5cf82'), transparent: true, opacity: 0.55, depthWrite: false })));
+  rejilla.visible = false;
+  rejilla.userData.decor = true;
+  rejilla.renderOrder = 4;
+  scene.add(rejilla);
 
   function esconder(uids) {
     const nuevos = new Set(uids);
@@ -408,6 +419,11 @@ export function crearDecor({ scene, camera, container, room, shelf, floor, geome
       const dentro = HACIA_DENTRO[item.pared] ?? HACIA_DENTRO.fondo;
       return { x: p.x + dentro.x * 0.8, y: p.z + dentro.z * 0.8 };
     },
+    /** 1.241 · Enseña o esconde la cuadrícula del suelo. */
+    cuadricula(on) {
+      rejilla.visible = Boolean(on);
+      invalidate();
+    },
     /** Para las pruebas: si alguna copia sigue de camino a su sitio. */
     moviendo: () => Boolean(anim),
     /** Los uids que tienen algo en la escena (para las pruebas). */
@@ -417,6 +433,7 @@ export function crearDecor({ scene, camera, container, room, shelf, floor, geome
       anim = 0;
       limpiar();
       huella.removeFromParent();
+      rejilla.removeFromParent();
     },
   };
 }

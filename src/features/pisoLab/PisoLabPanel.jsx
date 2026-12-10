@@ -31,6 +31,8 @@ import { ESTANTERIA, LIBRO_PLUMA, PINCEL, SALA_CUARTO, SALA_GALERIA, SALA_TERRAZ
 /** 1.206 · El dibujo de cada sitio en la plaquita de los atajos. */
 const ICONO_SALA = { cuarto: SALA_CUARTO, terraza: SALA_TERRAZA, galeria: SALA_GALERIA };
 import './pisoLab.css';
+import './decorar-madera.css';
+import { useAtras } from '../../hooks/useAtras';
 import { PisoLibrary, emptyLibraryMemory } from './PisoLibrary';
 import { roomLimit, toggleExhibit } from './roomSelection';
 import { TOP_ROW, copyData, fitSlots, sceneKey, shelfRows } from './shelfLayout';
@@ -129,8 +131,11 @@ function Portal({ onOpen, onPress, doorRef }) {
  * antigua de app», la isométrica, y confunde): con `tres` ({ book, shelfBooks, hora }) el editor dibuja sobre la misma
  * habitación 3D vista desde arriba (decorar3d.js). Sin 3D en el dispositivo, el dibujo isométrico de siempre.
  */
-function VistaActual({ piso, room, editable, evening, inventory = null, paredes = null, onChange, onView, tres = null, onObras = null, onGaleria = null, placeId = null, placeAcabado = null, pestanas = null }) {
+function VistaActual({ piso, room, editable, evening, inventory = null, paredes = null, onChange, onView, tres = null, onObras = null, onGaleria = null, placeId = null, placeAcabado = null, pestanas = null, onLimpio = null }) {
   const ref = useRef(null);
+  // 1.241 · El ojo de Decorar: el editor avisa al esconder o enseñar la interfaz (el panel esconde lo suyo)
+  const limpioRef = useRef(onLimpio);
+  limpioRef.current = onLimpio;
   // 1.205 · El hueco del editor encima de la balda, para las pestañas de las salas
   const [ranura, setRanura] = useState(null);
   const api = useRef(null);
@@ -145,7 +150,7 @@ function VistaActual({ piso, room, editable, evening, inventory = null, paredes 
     const escena3d = en3d ? (el) => crearDecorar3d(el, { montar, alListo: () => setListo(true), alFallo: () => setSin3d(true) }) : null;
     setListo(!en3d);
     // Tu piso real: tus copias de cada mueble, como al decorar en el edificio (el servidor decide al guardar)
-    const view = mountPiso(ref.current, { room, editable, decorate: editable, inside: true, evening, label: `Piso ${doorLabel(piso)}`, onChange, stackTaps: true, inventory, paredes, escena3d, onObras, onGaleria, placeId, placeAcabado });
+    const view = mountPiso(ref.current, { room, editable, decorate: editable, inside: true, evening, label: `Piso ${doorLabel(piso)}`, onChange, stackTaps: true, inventory, paredes, escena3d, onObras, onGaleria, placeId, placeAcabado, onLimpio: (on) => limpioRef.current?.(on) });
     api.current = view;
     setRanura(view.ranura ?? null);
     if (import.meta.env.DEV) window.__edificioPiso = view;
@@ -153,6 +158,7 @@ function VistaActual({ piso, room, editable, evening, inventory = null, paredes 
     return () => {
       api.current = null;
       onView?.(null);
+      limpioRef.current?.(false);
       view.destroy();
     };
     // Se monta una vez (o, si el 3D no puede, otra vez con el dibujo isométrico): los cambios los lleva él y avisa con onChange
@@ -544,6 +550,9 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   // 1.197 · Las obras de tu piso (ObrasPiso.jsx), desde Decorar → «Paredes y suelo». `obraNueva`: hecha una, al cerrar la hoja
   // se vuelve a montar Decorar con el piso más grande
   const [obras, setObras] = useState(false);
+  // 1.241 · La interfaz de Decorar escondida con el ojo: solo se ve el ojo; Atrás (y Escape) la vuelve a enseñar
+  const [limpio, setLimpio] = useState(false);
+  useAtras(limpio, () => isoView.current?.setLimpio(false));
   const obraNueva = useRef(false);
   // 1.208 · La hucha de las obras (HuchaEscena.jsx): lo que tiene dentro ({ hucha, tickets, meta }; null sin la migración) y cuándo se abre
   const [hucha, setHucha] = useState(null);
@@ -1235,12 +1244,13 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
 
   const title = piso.propio ? `Tu piso · ${doorLabel(piso)}` : `Piso de ${piso.nombre} · ${doorLabel(piso)}`;
   return (
-    <div ref={raiz} className="ed-room ed-inside plab-room">
+    <div ref={raiz} className="ed-room ed-inside plab-room" data-limpio={limpio ? '' : undefined}>
       <div className="ed-bar plab-bar" inert={listing} data-tapa-arriba="">
         {/* Design System, Fase 2: volver, el mismo botón que en todas las escenas. 1.191: al portal, siempre «Al edificio»
             (también desde el piso de un vecino) */}
-        <SceneBackButton enEsquina={false} onClick={leave}>
-          {view === 'decorar' || view === 'balda' ? (editable ? 'Volver al sillón' : 'Volver a la sala') : view === 'actual' ? 'Volver' : 'Al edificio'}
+        {/* 1.241 · En Decorar, «← Volver» (el lector de pantalla oye adónde: al sillón) */}
+        <SceneBackButton enEsquina={false} onClick={leave} inert={limpio} aria-label={view === 'decorar' && editable ? 'Volver al sillón' : undefined}>
+          {view === 'decorar' && editable ? 'Volver' : view === 'decorar' || view === 'balda' ? (editable ? 'Volver al sillón' : 'Volver a la sala') : view === 'actual' ? 'Volver' : 'Al edificio'}
         </SceneBackButton>
         {/* 1.188 · El mapa de Libotown: en tu piso, en la vista de siempre (no decorando ni con la estantería abierta) */}
         {home && editable && !select && <BotonMapa donde="piso" className="plab-bar__mapa" />}
@@ -1268,6 +1278,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             paredes={paredes?.paredes ?? null}
             onChange={salaActual ? onChangeSala(salaActual) : onChange}
             onView={(v) => (isoView.current = v)}
+            onLimpio={setLimpio}
             // En una sala no van tus libros ni tu lectura: son del cuarto
             tres={view === 'decorar' && !noGpu ? (salaActual ? { reading: null, shelfBooks: null, hora } : { reading, shelfBooks, hora }) : null}
             onObras={real && view === 'decorar' && !salaActual ? abrirObras : null}

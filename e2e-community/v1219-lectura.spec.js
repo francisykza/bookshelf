@@ -283,7 +283,6 @@ test('en las obras se ve el regalo de cada paso', async ({ page }, info) => {
   const mock = enSuPiso();
   await alPiso(page, mock);
   await aEsenciales(page);
-  await page.getByRole('button', { name: 'Paredes y suelo' }).click();
   await page.getByRole('button', { name: /obra/i }).first().click();
   const hoja = page.getByRole('dialog', { name: 'Las obras de tu piso' });
   await expect(hoja).toContainText('Baúl de viaje');
@@ -299,7 +298,6 @@ test('con un servidor de antes no hay regalos ni se nombran', async ({ page }) =
   await page.waitForTimeout(2500);
   await expect(page.locator('.caja-mini__suelo')).toHaveCount(0);
   await aEsenciales(page);
-  await page.getByRole('button', { name: 'Paredes y suelo' }).click();
   await page.getByRole('button', { name: /obra/i }).first().click();
   const hoja = page.getByRole('dialog', { name: 'Las obras de tu piso' });
   await expect(hoja).toBeVisible();

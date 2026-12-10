@@ -45,7 +45,7 @@ async function recargar(page) {
 }
 async function abrirObras(page) {
   await page.getByRole('button', { name: 'Decorar' }).click();
-  await page.locator('.ep-chip[data-cat="casa"]').click();
+  // 1.241 · Las obras, arriba («Obras · usados/máximo»)
 }
 
 test.beforeEach(async ({ page }, info) => {
@@ -61,7 +61,7 @@ test('la primera obra: el plano y el presupuesto; hecha, el piso es de 10 × 10 
   await page.goto('/?inicio=habitacion');
   await ready3d(page);
   await abrirObras(page);
-  await expect(page.getByText('9 × 9, caben 40 muebles')).toBeVisible();
+  await expect(page.locator('.ep-obras-pill')).toContainText('/40');
   await page.getByRole('button', { name: 'Ver las obras' }).click();
   const h = hoja(page);
   await expect(h.getByText('Primera obra')).toBeVisible();
@@ -80,8 +80,8 @@ test('la primera obra: el plano y el presupuesto; hecha, el piso es de 10 × 10 
   await h.getByRole('button', { name: 'Decorar lo nuevo' }).click();
   await expect(hoja(page)).toHaveCount(0);
   // Decorar, otra vez montado, ya en el piso de 10 × 10
-  await page.locator('.ep-chip[data-cat="casa"]').click();
-  await expect(page.getByText('10 × 10, caben 46 muebles')).toBeVisible({ timeout: 30000 });
+  // 1.241 · Las obras, arriba («Obras · usados/máximo»)
+  await expect(page.locator('.ep-obras-pill')).toContainText('/46', { timeout: 30000 });
   await page.waitForTimeout(1200);
   await page.screenshot({ path: join(dir(info), '3-decorar-10x10.png') });
   // Lo de antes, donde estaba (el limonero de la esquina, en 8,8), en Decorar y en lo guardado
@@ -96,7 +96,7 @@ test('la primera obra: el plano y el presupuesto; hecha, el piso es de 10 × 10 
   await page.reload();
   await ready3d(page);
   await abrirObras(page);
-  await expect(page.getByText('10 × 10, caben 46 muebles')).toBeVisible();
+  await expect(page.locator('.ep-obras-pill')).toContainText('/46');
 });
 
 test('lo que falta: antes, las miniaturas; luego, los Libocoins; con las tres hechas, lo dice', async ({ page }, info) => {
@@ -135,7 +135,7 @@ test('lo que falta: antes, las miniaturas; luego, los Libocoins; con las tres he
   mock.db.pisos.find((p) => p.user_id === ANA.id).layout.tam = 12;
   await recargar(page);
   await abrirObras(page);
-  await expect(page.getByText('12 × 12, caben 60 muebles')).toBeVisible();
+  await expect(page.locator('.ep-obras-pill')).toContainText('/60');
   await page.getByRole('button', { name: 'Ver las obras' }).click();
   h = hoja(page);
   await expect(h.getByText('Tu casa ya tiene todas las obras y reformas: tu cuarto es de 12 × 12, con la terracita y la galería.')).toBeVisible();

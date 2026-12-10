@@ -40,7 +40,7 @@ const hoja = (page) => page.getByRole('dialog', { name: 'Las obras de tu piso' }
 const suyo = (mock) => mock.db.pisos.find((p) => p.user_id === ANA.id).layout;
 async function abrirObras(page) {
   await page.getByRole('button', { name: 'Decorar' }).click();
-  await page.locator('.ep-chip[data-cat="casa"]').click();
+  // 1.241 · Las obras, arriba («Obras · usados/máximo»)
   await page.getByRole('button', { name: 'Ver las obras' }).click();
 }
 /** Pone un mueble de la pestaña Salón en lo que se decora (en su primer hueco libre). */

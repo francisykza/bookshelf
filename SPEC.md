@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.240.0 · 2026-12-10 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.241.0 · 2026-12-10 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12069,3 +12069,40 @@ Francisco, 9-12-2026 (punto 9 del encargo): el armario «está escondido en la v
   `edificio/mudanza.css`) en una hoja (`ModalShell`, por encima del piso). «Llevármelos» los pide al servidor
   (`piso_elegir_inicio`, una sola vez), aparecen en la balda y queda «Ya están en tu balda: arrástralos a tu cuarto». «Más tarde»,
   la × o Escape la cierran sin elegir.
+
+
+## 241. Decorar, «Modo Catálogo de Madera» (1.241.0)
+
+Francisco, 10-12-2026, con maqueta (`qa-report/v1241/maqueta.jpeg`, fuera de git): liberar la habitación 3D, ningún texto
+cortado, todo a un pulgar a 360–390 px y **sin tocar la lógica** (colocar, arrastrar, girar, guardar, obras y salas). Eligió
+hacerlo después de la 1.240. Sin servidor ni migración.
+
+### 241.1 Lo que cambia
+
+- **Arriba**: «← Volver» (`SceneBackButton`; para el lector de pantalla sigue siendo «Volver al sillón»), la píldora
+  «Obras · usados/máximo» con el martillo (abre la hoja de las obras; sustituye a «Ver las obras» de la pestaña de la casa) y **el
+  ojo**, que esconde toda la interfaz y deja solo el ojo semitransparente. Escape, el Atrás del móvil (`useAtras`) o el ojo la
+  devuelven; esconderla suelta el mueble elegido; salir de Decorar la devuelve siempre.
+- **El carril de caoba**, a la derecha: **Deshacer** (apagado sin cambios; hasta 40 pasos de esta sesión de Decorar, por
+  `commit`, también pintar y guardar), **Cuadrícula** (líneas miel en el suelo de la escena, `cuadricula()` de `decorEscena.js` y
+  `decorar3d.js`; solo se ve, no cambia dónde cabe nada) y **«En el piso»** (lo colocado en la habitación; otra vez, vuelve a la
+  categoría de antes).
+- **La barra del mueble elegido**, encima del cajón, en una fila: Girar, Color (solo su icono, y solo si el mueble tiene tonos),
+  Guardar, «A la galería» cuando toca y «✓ Listo» en esmeralda. Ya no flota junto al mueble (`placeTools` no la mueve en Decorar).
+- **Fuera el cartel fijo** «Decorando: arrastra…»: los avisos salen en una nota de pergamino que se va a los 3 s.
+- **El cajón de madera** (`decorar-madera.css`, todo bajo `.plab-room .ep--madera`, con los tokens `--arte-*`): remaches de
+  latón; las pestañas Tu cuarto | Terracita | Galería asoman encima como las de un archivador (la activa, esmeralda con topes de
+  oro); las categorías, cuadrados con su icono y solo la elegida se abre en píldora miel con su nombre; la balda, tarjetas de
+  pergamino con el dibujo, el nombre entero y «×N» en miel; Esenciales, tarjetas en fila.
+- **Paredes y Suelos**, dos categorías en lugar de «Paredes y suelo»: cada una con «Objetos | Pintura» en la misma fila
+  (Objetos, lo colgado o las alfombras; Pintura, el color y el revestimiento, o el suelo y su tono). Si no tienes objetos de esa
+  clase, se abre en Pintura. Los textos del almacén dicen «en Paredes» o «en Suelos».
+- Botones: borde de 2 px `--arte-tinta`, sombra dura de 2 px y, al pulsar, bajan 2 px sin sombra; 44 px de toque.
+
+### 241.2 Pruebas
+
+`e2e-community/v1241-decorar-madera.spec.js` (vídeo y capturas a 360 y 390 en `qa-report/v1241/`): arriba, la nota que se va,
+las categorías, Deshacer (colocar, guardar y pintar), la barra en una fila encima del cajón, Paredes y Suelos con «Objetos |
+Pintura», «En el piso», la cuadrícula, el ojo con Escape y con Atrás, y que ningún texto se corta. Adaptadas a la píldora de
+Obras y a Paredes/Suelos: v188, v1197, v1201, v1204, v1208, v1218, v1219, v1224, y v1173 y v1205 (el sillón de cerca queda bajo
+el carril; las pestañas, sobre la balda).

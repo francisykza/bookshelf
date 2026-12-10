@@ -187,10 +187,11 @@ test('arrastrar por un hueco gira la habitación sin soltar lo elegido, y la rue
   await expect.poll(async () => (await camara(page)).zoom).toBeGreaterThan(1.8);
   await page.waitForTimeout(200);
   await shot(page, info, '9-de-cerca');
-  // De cerca se sigue eligiendo un mueble
-  const sillon = await dondeEsta(page, 'sillon');
-  await page.mouse.click(sillon.x, sillon.y);
-  await expect(page.locator('.ep-tools__name')).toContainText(/sill/i);
+  // De cerca se sigue eligiendo un mueble (1.241: el del centro; el sillón, de cerca, queda bajo el carril de la derecha)
+  await page.locator('.ep-tools__name').evaluate(() => window.__edificioPiso.selectItem(null));
+  const laMesa = await dondeEsta(page, 'mesa-baja');
+  await page.mouse.click(laMesa.x, laMesa.y);
+  await expect(page.locator('.ep-tools__name')).toContainText(/mesa/i);
   for (let i = 0; i < 6; i += 1) await page.mouse.wheel(0, 300);
   await expect.poll(async () => (await camara(page)).zoom).toBe(1);
   expect(errors).toEqual([]);

@@ -52,6 +52,8 @@ export function crearDecorar3d(el, { montar, alListo = () => {}, alFallo = () =>
   let timer = 0;
   let destruido = false;
   let rehechas = 0;
+  // 1.241 · La cuadrícula del suelo, encendida o no (se vuelve a poner en cada escena que se monta)
+  let rejilla = false;
   // 1.197 · Las medidas del piso que se decora (con obras, más grande)
   const M = () => medidas(actual?.room ?? deseado);
 
@@ -247,6 +249,7 @@ export function crearDecorar3d(el, { montar, alListo = () => {}, alFallo = () =>
     actual = { vista, decor, room, host };
     // La escena nueva, mirada desde donde se miraba la de antes
     vista.vistaDecor?.(camara, true);
+    decor.cuadricula?.(rejilla);
     host.style.visibility = '';
     rehechas += 1;
     pintar();
@@ -278,6 +281,11 @@ export function crearDecorar3d(el, { montar, alListo = () => {}, alFallo = () =>
     /** 1.174 · Avisa cada vez que la cámara se mueve (piso.js recoloca sus herramientas y lo que va en la mano). */
     alMover(fn) {
       alMover = fn ?? (() => {});
+    },
+    /** 1.241 · Enseña o esconde la cuadrícula del suelo. */
+    cuadricula(on) {
+      rejilla = Boolean(on);
+      actual?.decor.cuadricula?.(rejilla);
     },
     pick: (x, y) => actual?.decor.pick(x, y) ?? 0,
     /** Lo de debajo: sin contar `fuera` (lo ya elegido de esa pila). */

@@ -64,6 +64,11 @@ const ICONS = {
   botonLuz: ['...ooooo...', '.ooAAAAaoo.', '.oAAaaaaao.', 'oAaaaaaaayo', 'oAaaaaaaayo', 'oAaaaaaaayo', 'oaaaaaaaayo', 'oaaaaaaayyo', '.oyaaaayyo.', '.ooyyyyyoo.', '...ooooo...'],
   // Piloto del piso: la balda con sus libros
   balda: ['...........', '.ooo.oo.oo.', '.oro.oGoo..', '.oro.oGo.oo', '.oro.oGo.oy', '.oro.oGo.oy', '.oro.oGo.oo', '.ooo.ooo...', 'ooooooooooo', 'owwwwwwwwwo', 'ooooooooooo'],
+  // 1.241 · Decorar, «Modo Catálogo de Madera»: deshacer, la cuadrícula, el ojo que esconde la interfaz y el martillo de las obras
+  deshacer: ['...........', '..o........', '.oo........', 'ooooooooo..', '.oo......o.', '..o.......o', '..........o', '..........o', '.........o.', '....oooooo.', '...........'],
+  rejilla: ['...........', '...o...o...', '...o...o...', 'ooooooooooo', '...o...o...', '...o...o...', '...o...o...', 'ooooooooooo', '...o...o...', '...o...o...', '...........'],
+  ojo: ['...........', '...........', '...ooooo...', '..o.....o..', '.o..ooo..o.', 'o..oohoo..o', '.o..ooo..o.', '..o.....o..', '...ooooo...', '...........', '...........'],
+  martillo: ['...........', '..ooooooo..', '.oyYYYYYyo.', '.oybbbbbyo.', '..oooWooo..', '....oWo....', '....oWo....', '....owo....', '....owo....', '....ooo....', '...........'],
   lupa: ['...ooo.....', '..o...o....', '.o.....o...', '.o.....o...', '.o.....o...', '..o...o....', '...ooo.o...', '........o..', '.........o.', '..........o', '...........'],
   sobre: ['...........', '...........', 'ooooooooooo', 'oopppppppoo', 'opopppppopo', 'oppopppoppo', 'opppoRopppo', 'opppppppppo', 'ossssssssso', 'ooooooooooo', '...........'],
 };

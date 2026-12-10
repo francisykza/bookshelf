@@ -98,14 +98,15 @@ test('en Decorar solo salen los tuyos, y el suelo se guarda con su tono', async 
   await page.getByRole('button', { name: 'Decorar', exact: true }).click();
   await expect(page.locator('.ep-canvas--3d canvas')).toHaveCount(1, { timeout: 15000 });
   await expect(page.locator('.pantalla-carga')).toHaveCount(0, { timeout: 30000 });
-  await page.getByRole('button', { name: 'Paredes y suelo' }).click();
+  await page.getByRole('button', { name: 'Suelos', exact: true }).click();
+  await page.getByRole('button', { name: 'Pintura', exact: true }).click();
   const suelo = page.getByRole('group', { name: 'Suelo', exact: true });
   const tonos = page.getByRole('group', { name: 'Tono del suelo' });
   // Los tres de siempre y los dos comprados; los demás, no
   await expect(suelo.locator('.ep-swatch:visible')).toHaveText(['Tablas de madera', 'Baldosa en damero', 'Barro cocido', 'Parquet en espiga', 'Mosaico hidráulico']);
   // Un suelo de siempre no tiene tonos
   await expect(tonos).toBeHidden();
-  await expect(page.locator('.ep-house__nota')).toHaveText('Más paredes y suelos, en el muestrario del almacén del Gran Hotel.');
+  await expect(page.locator('.ep-house__nota:visible')).toHaveText('Más suelos, en el muestrario del almacén del Gran Hotel.');
   await shot(page, info, '11-decorar');
 
   await suelo.getByRole('button', { name: 'Parquet en espiga' }).click();
@@ -143,7 +144,8 @@ test('en Decorar solo salen los tuyos, y el suelo se guarda con su tono', async 
   await page.reload();
   await expect(page.locator('.ep-canvas--3d canvas')).toHaveCount(1, { timeout: 30000 });
   await expect(page.locator('.pantalla-carga')).toHaveCount(0, { timeout: 30000 });
-  await page.getByRole('button', { name: 'Paredes y suelo' }).click();
+  await page.getByRole('button', { name: 'Suelos', exact: true }).click();
+  await page.getByRole('button', { name: 'Pintura', exact: true }).click();
   await expect(suelo.getByRole('button', { name: 'Parquet en espiga' })).toHaveAttribute('aria-pressed', 'true');
   await expect(tonos.getByRole('button', { name: 'Miel' })).toHaveAttribute('aria-pressed', 'true');
   await page.waitForTimeout(2500);

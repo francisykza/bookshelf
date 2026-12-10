@@ -33,7 +33,6 @@ const DRAG_PX = 6;
 // mantiene pulsado un momento sin mover el dedo; un toque lo elige y un deslizamiento rápido no lo mueve
 const HOLD_MS = 200;
 const HOLD_SLOP_PX = 14; // lo que puede temblar el dedo mientras se mantiene
-const OUTFIT = 'personaje'; // pestaña de la balda con el armario de tu personaje (§69)
 const WALK_SPEED = 2.4; // celdas por segundo
 const STEP_S = 0.16; // cada zancada
 const FRAME_MS = 70; // el personaje se redibuja a unos 14 fotogramas por segundo
@@ -50,8 +49,10 @@ const WARDROBE = [
 const PASEO = 6; // celdas andadas tocando el suelo para la misión «Da un paseo»
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TONE_NAMES = ['tono 1', 'tono 2', 'tono 3', 'tono 4', 'tono 5'];
-const HOUSE = 'casa'; // pestaña de la balda con paredes y suelo
 const INROOM = 'lista'; // pestaña de la balda con lo que hay en tu piso
+// 1.241 · «Paredes y suelo» se parte en dos categorías, cada una con «Objetos | Pintura»
+const CAT_PAREDES = 'paredes';
+const CAT_SUELOS = 'suelos';
 const SAGAS = 'sagas'; // pestaña de la balda con los sets de sagas (§64), que se eligen de uno en uno
 const HINT = 'Tira de un mueble hacia tu piso, o tócalo.';
 // Cómo se pinta cada suelo en las muestras de la balda (x, y: píxel de la muestra)
@@ -112,7 +113,7 @@ const vaALaGaleria = (cat) => Boolean(cat) && cat.capa === 'suelo' && (Boolean(c
 /** 1.204 · Al decorar una sala de la casa (salaComoPiso): sin esenciales, que son de tu cuarto; lo demás, como siempre. */
 const SIN_ESENCIALES = { toJSON: () => undefined, essential: () => false, keeps: () => false, turnsWithTops: () => false, check: () => null };
 
-export function mountPiso(container, { room: initial, editable = false, evening = false, muted = true, label = 'Piso', inside = false, placeAcabado = null, decorate = false, inventory = null, avatar = null, prendas = null, missions = null, onChange = () => {}, onAction = null, onAvatarChange = () => {}, onEvent = () => {}, likes = null, onLike = null, companion = null, onCompanionChange = () => {}, onDressing = () => {}, placeId = null, stackTaps = false, escena3d = null, onObras = null, onGaleria = null, paredes = null } = {}) {
+export function mountPiso(container, { room: initial, editable = false, evening = false, muted = true, label = 'Piso', inside = false, placeAcabado = null, decorate = false, inventory = null, avatar = null, prendas = null, missions = null, onChange = () => {}, onAction = null, onAvatarChange = () => {}, onEvent = () => {}, likes = null, onLike = null, companion = null, onCompanionChange = () => {}, onDressing = () => {}, placeId = null, stackTaps = false, escena3d = null, onObras = null, onGaleria = null, paredes = null, onLimpio = () => {} } = {}) {
   // 1.218 · Las paredes que tienes (revestimientos y colores comprados en el almacén, y los regalos de la hucha ya abiertos)
   let misParedes = new Set(paredes ?? []);
   const sfx = createSfx({ muted });
@@ -170,6 +171,13 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   const artH = () => (tres ? canvas.clientHeight || 1 : ART_H);
   const status = el('p', { class: 'ep-status', role: 'status', 'aria-live': 'polite' });
   const ranura = el('div', { class: 'ep-ranura' });
+  let tostada = 0; // 1.241 · El aviso de abajo se va a los 3 s
+  const historial = []; // 1.241 · Los pisos de antes de cada cambio, para «Deshacer»
+  let deshaciendo = false;
+  let rejilla = false;
+  let limpio = false; // 1.241 · La interfaz escondida con el ojo
+  let modoCasa = 'objetos'; // En Paredes y en Suelos: «Objetos» o «Pintura»
+  let antesDeLaLista = null; // La categoría a la que vuelve «En el piso»
   const actionRow = el('div', { class: 'ep-action', hidden: true });
 
   // Botones de píxel: un icono y, si hace falta, su nombre al lado (si no, el nombre es solo para lectores de pantalla)
@@ -184,14 +192,19 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   const lightBtn = pxButton('Luz de tarde', isEvening ? 'luna' : 'sol', { cls: 'px-btn--icon', label: false, attrs: { 'aria-pressed': String(isEvening) } });
 
   // ── Herramientas del objeto elegido: una etiqueta de papel que flota junto a él, dentro de la habitación ──
-  const toolName = el('p', { class: 'ep-tools__name' });
-  const rotateBtn = pxButton('Girar', 'girar', { cls: 'px-btn--icon', label: false, attrs: { 'aria-keyshortcuts': 'R' } });
-  const colorBtn = pxButton('Color', 'color', { cls: 'px-btn--icon', label: false, attrs: { 'aria-keyshortcuts': 'C' } });
-  const storeBtn = pxButton('Guardar', 'guardar', { cls: 'px-btn--icon', label: false, attrs: { 'aria-keyshortcuts': 'Delete' } });
-  const doneBtn = pxButton('Listo', 'listo', { cls: 'px-btn--icon px-btn--sage', label: false, attrs: { 'aria-keyshortcuts': 'Escape' } });
+  // 1.241 · «Modo Catálogo de Madera» (Francisco, 10-12-2026): botones de madera con su icono y su nombre, borde de 2 px y sombra dura
+  const mBtn = (name, icon, { cls = '', label = true, attrs = {} } = {}) =>
+    el('button', { type: 'button', class: `ep-mbtn ${cls}`, title: label ? null : name, ...(label ? {} : { 'aria-label': name }), ...attrs }, pixelIcon(icon), label ? el('span', { class: 'ep-mbtn__txt', text: name }) : null);
+  // Herramientas del mueble elegido: una barra de caoba encima del cajón, siempre en el mismo sitio (ya no flota junto al mueble)
+  const toolName = el('p', { class: 'ep-tools__name px-sr' });
+  const rotateBtn = mBtn('Girar', 'girar', { attrs: { 'aria-keyshortcuts': 'R' } });
+  // El color, solo con su icono: así Girar, Guardar y Listo caben en una fila a 360 px
+  const colorBtn = mBtn('Color', 'color', { label: false, attrs: { 'aria-keyshortcuts': 'C' } });
+  const storeBtn = mBtn('Guardar', 'guardar', { attrs: { 'aria-keyshortcuts': 'Delete' } });
+  const doneBtn = mBtn('Listo', 'listo', { cls: 'ep-mbtn--verde', attrs: { 'aria-keyshortcuts': 'Escape' } });
   // 1.205 · Una miniatura de suelo o un expositor, a la galería de las miniaturas
-  const galeriaBtn = pxButton('A la galería', 'dentro', { cls: 'px-btn--sage ep-tools__galeria', attrs: { hidden: true } });
-  const tools = el('div', { class: 'ep-tools', hidden: true, role: 'group', 'aria-label': 'Mueble elegido' }, toolName, el('div', { class: 'ep-tools__row' }, rotateBtn, colorBtn, storeBtn, doneBtn), galeriaBtn);
+  const galeriaBtn = mBtn('A la galería', 'dentro', { cls: 'ep-tools__galeria', attrs: { hidden: true } });
+  const tools = el('div', { class: 'ep-tools', hidden: true, role: 'group', 'aria-label': 'Mueble elegido' }, toolName, el('div', { class: 'ep-tools__row' }, rotateBtn, colorBtn, storeBtn, galeriaBtn, doneBtn));
 
   // «Decorar» y la luz, en las esquinas de abajo de la habitación (el dibujo deja ahí dos huecos)
   const decorateBtn = pxButton('Decorar', 'decorar', { cls: 'px-btn--sage ep-corner ep-corner--right', attrs: { 'aria-expanded': 'false' } });
@@ -211,8 +224,16 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   // En 3D solo se decora: se sale con «Volver al sillón»
   if (tres) menu.style.display = 'none';
   const overlay = el('div', { class: 'ep-overlay' });
-  const stage = el('div', { class: 'ep-stage' }, canvas, menu, todayCard, tools, overlay);
-  const root = el('div', { class: 'ep' }, stage, status);
+  // 1.241 · A la derecha, un carril de caoba con Deshacer, la cuadrícula y «En el piso»; arriba, las obras y el ojo
+  const undoBtn = mBtn('Deshacer', 'deshacer', { label: false, attrs: { disabled: true } });
+  const gridBtn = mBtn('Cuadrícula', 'rejilla', { label: false, attrs: { 'aria-pressed': 'false', hidden: !renderer.cuadricula } });
+  const enPisoBtn = mBtn(room.sala ? 'En la sala' : 'En el piso', 'guardar', { label: false, attrs: { 'aria-pressed': 'false' } });
+  const carril = el('div', { class: 'ep-carril', role: 'group', 'aria-label': 'Atajos de Decorar' }, undoBtn, gridBtn, enPisoBtn);
+  const obrasPill = el('button', { type: 'button', class: 'ep-mbtn ep-obras-pill', hidden: !onObras }, pixelIcon('martillo'), el('span', { class: 'ep-mbtn__txt' }));
+  const ojoBtn = mBtn('Esconder la interfaz', 'ojo', { cls: 'ep-ojo', label: false, attrs: { 'aria-pressed': 'false' } });
+  const arriba = el('div', { class: 'ep-arriba' }, obrasPill, ojoBtn);
+  const stage = el('div', { class: 'ep-stage' }, canvas, menu, todayCard, tools, overlay, ...(editable ? [carril, arriba] : []));
+  const root = el('div', { class: editable ? 'ep ep--madera' : 'ep' }, stage, status);
   for (const [k, v] of Object.entries(pixelVars())) root.style.setProperty(k, v);
 
   // ── La balda: catálogo, paredes y suelo ──
@@ -228,18 +249,23 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   // Los suelos nuevos traen sus tonos (suelos.js): la fila sale solo con uno de ellos puesto
   const floorToneRow = el('div', { class: 'ep-swatches', role: 'group', 'aria-label': 'Tono del suelo' });
   const floorToneGroup = el('div', { class: 'ep-house__group', hidden: true }, el('span', { class: 'ep-house__label', text: 'Tono del suelo' }), floorToneRow);
-  // 1.197 · Las obras de tu piso: delante de las paredes, lo que mide y «Ver las obras» (la hoja la pone quien monta el piso)
-  const obrasMide = el('span', { class: 'ep-obras__mide' });
-  const obrasBtn = el('button', { type: 'button', class: 'ep-ess__btn ep-obras__btn', text: 'Ver las obras' });
-  if (onObras) obrasBtn.addEventListener('click', () => onObras());
-  const obrasGroup = el('div', { class: 'ep-house__group', hidden: !onObras }, el('span', { class: 'ep-house__label', text: 'Tu piso' }), el('div', { class: 'ep-obras' }, obrasMide, obrasBtn));
-  const pintaObras = () => {
-    const m = M();
-    obrasMide.textContent = `${m.w} × ${m.d}, caben ${m.maxItems} muebles`;
+  // 1.197 · Las obras de tu piso: desde la 1.241, «Obras · usados/máximo» arriba (la hoja la pone quien monta el piso)
+  // 1.241 · Paredes y Suelos, cada una con su «Pintura»: el color y el revestimiento de las paredes; el suelo y su tono
+  const notaAlmacen = (text) => el('p', { class: 'ep-house__nota', text });
+  const pinturaParedes = el('div', { class: 'ep-house', hidden: true, 'data-casa': 'paredes' }, el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Color' }), wallRow), el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Revestimiento' }), revestRow), notaAlmacen('Más paredes, en el muestrario del almacén del Gran Hotel.'));
+  const pinturaSuelos = el('div', { class: 'ep-house', hidden: true, 'data-casa': 'suelos' }, el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Suelo' }), floorRow), floorToneGroup, notaAlmacen('Más suelos, en el muestrario del almacén del Gran Hotel.'));
+  const house = el('div', { class: 'ep-house-box' }, pinturaParedes, pinturaSuelos);
+  // El interruptor «Objetos | Pintura», en la misma fila que las categorías
+  const segBtn = (id, text) => {
+    const b = el('button', { type: 'button', class: 'ep-seg__btn', 'data-modo': id, 'aria-pressed': String(id === modoCasa), text });
+    b.addEventListener('click', () => {
+      modoCasa = id;
+      fillGrid();
+    });
+    return b;
   };
-  // Paredes y suelo en una sola fila que se recorre de lado, como los muebles
-  const house = el('div', { class: 'ep-house', hidden: true }, obrasGroup, el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Paredes' }), wallRow), el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Revestimiento' }), revestRow), el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Suelo' }), floorRow), floorToneGroup, el('p', { class: 'ep-house__nota', text: 'Más paredes y suelos, en el muestrario del almacén del Gran Hotel.' }));
-  const hint = el('p', { class: 'ep-shelf__hint', text: HINT });
+  const segmento = el('div', { class: 'ep-seg', role: 'group', 'aria-label': 'Qué poner', hidden: true }, segBtn('objetos', 'Objetos'), segBtn('pintura', 'Pintura'));
+  const hint = el('p', { class: 'ep-shelf__hint', text: HINT, hidden: editable });
   // 1.89.3: un piso antiguo con algo en la celda del libro: se avisa al decorar y se arregla solo si se pide
   const bookNoteText = el('p', { class: 'ep-book-note__text' });
   const bookNoteBtn = el('button', { type: 'button', class: 'ep-book-note__btn', text: 'Dejar sitio al libro' });
@@ -261,12 +287,12 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   const conMuebles = ZONAS.filter((z) => CATALOG.some((c) => zonaOf(c) === z.id && !c.compania && !isRetirado(c.id)));
   const misticosTab = CATEGORIES.filter((g) => g.id === 'misticos');
   // 1.204 · En una sala de la casa no hay esenciales ni paredes que pintar (ni nada que colgar): sus muebles, lo místico y lo que hay
-  const CATS = [{ id: ESENCIALES_TAB, nombre: 'Esenciales' }, ...conMuebles, { id: HOUSE, nombre: 'Paredes y suelo' }, ...misticosTab, { id: OUTFIT, nombre: 'Tu personaje' }, { id: INROOM, nombre: room.sala ? 'En la sala' : 'En el piso' }].filter((c) => !room.sala || (c.id !== ESENCIALES_TAB && c.id !== HOUSE));
+  // 1.241 · Paredes y Suelos, por separado; el armario ya está en «Tu perfil» (1.239) y «En el piso» va en el carril de la derecha
+  const CATS = [{ id: ESENCIALES_TAB, nombre: 'Esenciales' }, ...conMuebles.map((z) => ({ ...z, nombre: z.corto })), { id: CAT_PAREDES, nombre: 'Paredes' }, { id: CAT_SUELOS, nombre: 'Suelos' }, ...misticosTab, { id: INROOM, nombre: room.sala ? 'En la sala' : 'En el piso' }].filter((c) => !room.sala || (c.id !== ESENCIALES_TAB && c.id !== CAT_PAREDES && c.id !== CAT_SUELOS));
   if (!CATS.some((c) => c.id === category)) category = CATS[0].id;
   // Cada pestaña lleva el dibujo de un mueble de su tipo; la de paredes y suelo, una muestra de los de tu piso
   // 1.74: el nombre corto, a la vista bajo el dibujo de cada pestaña
-  const TAB_SHORT = { [ESENCIALES_TAB]: 'Esenciales', ...Object.fromEntries(ZONAS.map((z) => [z.id, z.corto])), [OUTFIT]: 'Armario', [HOUSE]: 'Paredes', [INROOM]: room.sala ? 'En la sala' : 'En el piso' };
-  const TAB_ICON = { [ESENCIALES_TAB]: 'estanteria', ...Object.fromEntries(ZONAS.map((z) => [z.id, z.icono])), misticos: 'farol-azul' };
+  const TAB_ICON = { [ESENCIALES_TAB]: 'estanteria', ...Object.fromEntries(ZONAS.map((z) => [z.id, z.icono])), misticos: 'farol-azul', [CAT_PAREDES]: 'cuadro', [CAT_SUELOS]: 'alfombra' };
   const hasMisticos = () => CATALOG.some((c) => c.cat === 'misticos' && !c.compania && !isRetirado(c.id) && ownedCopies(inv, c.id) > 0);
   function syncMisticTab() {
     const b = catRow.querySelector('[data-cat="misticos"]');
@@ -276,15 +302,11 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   const houseTab = el('img', { class: 'ep-chip__img', alt: '', width: 33, height: 33 });
 
   if (editable) {
-    for (const c of CATS) {
-      const img = c.id === HOUSE ? houseTab : c.id === OUTFIT ? outfitTab : c.id === INROOM ? pixelIcon('lista') : el('img', { class: 'ep-chip__img', alt: '', width: 33, height: 33, src: renderThumb(TAB_ICON[c.id], 0, 33).toDataURL() });
-      const b = el('button', { type: 'button', class: 'ep-chip', 'data-cat': c.id, 'aria-pressed': String(c.id === category), 'aria-label': c.nombre, title: c.nombre }, img, el('span', { class: 'ep-chip__name', 'aria-hidden': 'true', text: TAB_SHORT[c.id] ?? c.nombre }));
-      b.addEventListener('click', () => {
-        if (c.id === OUTFIT) return openWardrobe();
-        category = c.id;
-        for (const x of catRow.children) x.setAttribute('aria-pressed', String(x.dataset.cat === category));
-        fillGrid();
-      });
+    // 1.241 · Cuadrados con su icono; solo la elegida se abre en píldora miel con su nombre entero
+    for (const c of CATS.filter((x) => x.id !== INROOM)) {
+      const img = el('img', { class: 'ep-chip__img', alt: '', width: 33, height: 33, src: renderThumb(TAB_ICON[c.id], 0, 33).toDataURL() });
+      const b = el('button', { type: 'button', class: 'ep-chip', 'data-cat': c.id, 'aria-pressed': String(c.id === category), 'aria-label': c.nombre, title: c.nombre }, img, el('span', { class: 'ep-chip__name', 'aria-hidden': 'true', text: c.nombre }));
+      b.addEventListener('click', () => elegirCategoria(c.id));
       catRow.append(b);
     }
     syncMisticTab();
@@ -321,11 +343,11 @@ export function mountPiso(container, { room: initial, editable = false, evening 
       });
       floorToneRow.append(b);
     }
-    panel.append(el('div', { class: 'ep-shelf__head' }, catRow, catTitle), el('div', { class: 'ep-shelf__board' }, setRow, essBox, grid, house, listBox), hint);
-    panel.prepend(bookNote);
+    panel.append(el('div', { class: 'ep-shelf__head' }, catRow, segmento, catTitle), el('div', { class: 'ep-shelf__board' }, setRow, essBox, grid, house, listBox), hint);
     // 1.205 · Un hueco justo encima de la balda para lo que pone quien monta el editor (las pestañas de las salas de tu casa):
-    // abajo, donde llega el pulgar, y no arriba, donde se pisaban con las herramientas del mueble
-    root.append(ranura, panel, actionRow);
+    // abajo, donde llega el pulgar. 1.241: dentro del cajón, como pestañas de archivador que asoman por arriba
+    panel.prepend(ranura, bookNote);
+    root.append(panel, actionRow);
     // Fuera del panel: un antepasado con transform haría que «fixed» no siguiera al dedo
     document.body.append(ghost);
   } else {
@@ -515,26 +537,53 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     catTitle.textContent = essTitle();
   }
 
+  /** 1.241 · Elige una categoría del cajón (o «En el piso», desde el carril). */
+  function elegirCategoria(id) {
+    if (id !== INROOM) antesDeLaLista = null;
+    if (id !== category && (id === CAT_PAREDES || id === CAT_SUELOS)) modoCasa = 'objetos';
+    category = id;
+    for (const x of catRow.children) x.setAttribute('aria-pressed', String(x.dataset.cat === category));
+    enPisoBtn.setAttribute('aria-pressed', String(category === INROOM));
+    fillGrid();
+    // La elegida se abre en píldora: que se vea entera en la fila (solo de lado, sin mover la página)
+    requestAnimationFrame(() => {
+      const b = catRow.querySelector('[aria-pressed="true"]');
+      if (!b) return;
+      if (b.offsetLeft < catRow.scrollLeft) catRow.scrollLeft = Math.max(0, b.offsetLeft - 8);
+      else if (b.offsetLeft + b.offsetWidth > catRow.scrollLeft + catRow.clientWidth) catRow.scrollLeft = b.offsetLeft + b.offsetWidth - catRow.clientWidth + 8;
+    });
+  }
+
   function fillGrid() {
-    const isHouse = category === HOUSE;
+    const isCasa = category === CAT_PAREDES || category === CAT_SUELOS;
     const isList = category === INROOM;
     const isEss = category === ESENCIALES_TAB;
     const set = category === SAGAS ? SETS.find((x) => x.id === sagaSet) : null;
-    catTitle.textContent = isEss ? essTitle() : isList ? inRoomTitle() : set ? set.nombre : CATS.find((c) => c.id === category).nombre;
+    // Lo de pared o las alfombras que tienes; si no tienes nada, se abre en «Pintura»
+    const deCasa = (c) => zonaOf(c) === ZONA_PAREDES && (category === CAT_PAREDES ? c.cat === 'pared' : c.cat === 'alfombras');
+    if (isCasa && modoCasa === 'objetos' && !CATALOG.some((c) => deCasa(c) && ownedCopies(inv, c.id) > 0 && !c.compania && !isRetirado(c.id))) modoCasa = 'pintura';
+    const isPintura = isCasa && modoCasa === 'pintura';
+    // El nombre lo dice la píldora de la categoría: aquí, solo lo que añade algo (lo que falta, lo que hay en el piso)
+    const faltanEss = faltan(room).length;
+    catTitle.textContent = isEss ? (faltanEss ? `Falta${faltanEss > 1 ? 'n' : ''} ${faltanEss}` : '') : isList ? inRoomTitle() : set ? set.nombre : '';
+    catTitle.hidden = !catTitle.textContent;
     hint.textContent = set ? set.guino : HINT;
     setRow.hidden = !set;
-    house.hidden = !isHouse;
-    if (isHouse) pintaObras();
+    segmento.hidden = !isCasa;
+    for (const b of segmento.children) b.setAttribute('aria-pressed', String(b.dataset.modo === modoCasa));
+    pinturaParedes.hidden = !(isPintura && category === CAT_PAREDES);
+    pinturaSuelos.hidden = !(isPintura && category === CAT_SUELOS);
+    house.hidden = !isPintura;
     listBox.hidden = !isList;
     essBox.hidden = !isEss;
-    // En «Paredes y suelo», lo de pared y las alfombras encima de los colores y el suelo
-    grid.hidden = isList || isEss;
-    hint.hidden = isHouse || isList || isEss;
+    grid.hidden = isList || isEss || isPintura;
+    hint.hidden = editable || isCasa || isList || isEss;
     grid.replaceChildren();
+    panel.dataset.cat = category;
     if (isEss) fillEss();
-    if (isList || isEss) return;
-    const zona = isHouse ? ZONA_PAREDES : category;
-    for (const cat of CATALOG.filter((c) => zonaOf(c) === zona && (!set || c.set === set.id))) {
+    if (isList || isEss || isPintura) return;
+    const zona = isCasa ? ZONA_PAREDES : category;
+    for (const cat of CATALOG.filter((c) => zonaOf(c) === zona && (!isCasa || deCasa(c)) && (!set || c.set === set.id))) {
       // Lo que no tienes no está en tu balda (llegará con la tienda)
       if (ownedCopies(inv, cat.id) === 0 || cat.compania || isRetirado(cat.id)) continue;
       for (const acabado of Object.keys(acabadosDe(inv, cat.id))) grid.append(shelfTile(cat, acabado));
@@ -553,8 +602,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
       b.addEventListener('pointerdown', (e) => onShelfDown(e, cat.id, b));
       grid.append(b);
     }
-    if (!grid.children.length && !isHouse) grid.append(el('p', { class: 'ep-shelf__empty', text: 'Aún no tienes nada de esto.' }));
-    grid.hidden = isHouse && !grid.children.length;
+    if (!grid.children.length) grid.append(el('p', { class: 'ep-shelf__empty', text: 'Aún no tienes nada de esto. Lo hay en el almacén del Gran Hotel.' }));
     grid.scrollLeft = 0;
     refreshCounts();
   }
@@ -1087,6 +1135,50 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   // ── Estado y dibujo ──
   function say(text) {
     status.textContent = text;
+    if (!editable) return;
+    // 1.241 · Al decorar, el aviso es una nota que se va sola a los 3 s (el texto se queda para los lectores de pantalla)
+    clearTimeout(tostada);
+    status.classList.toggle('is-visto', Boolean(text));
+    tostada = setTimeout(() => status.classList.remove('is-visto'), 3000);
+  }
+
+  /** 1.241 · Lo de arriba y el carril: las obras (usados / máximo) y si se puede deshacer. */
+  function syncArriba() {
+    if (!editable) return;
+    obrasPill.lastChild.textContent = `Obras · ${room.items.length}/${M().maxItems}`;
+    obrasPill.setAttribute('aria-label', `Obras: ${room.items.length} de ${M().maxItems} muebles. Ver las obras`);
+    undoBtn.disabled = !historial.length;
+  }
+
+  function deshacer() {
+    const antes = historial.pop();
+    if (!antes) return;
+    deshaciendo = true;
+    if (selected && !antes.items.some((i) => i.uid === selected)) selected = null;
+    sfx.play('back');
+    commit(antes, 'Deshecho.');
+    deshaciendo = false;
+  }
+
+  function setLimpio(on) {
+    if (!editable || on === limpio) return;
+    limpio = on;
+    if (on && selected) select(null);
+    root.classList.toggle('is-limpio', on);
+    refreshUi();
+    for (const e of [panel, carril, tools, obrasPill]) e.inert = on;
+    ojoBtn.setAttribute('aria-pressed', String(on));
+    ojoBtn.setAttribute('aria-label', on ? 'Enseñar la interfaz' : 'Esconder la interfaz');
+    ojoBtn.title = ojoBtn.getAttribute('aria-label');
+    if (on) document.addEventListener('keydown', onLimpioKey);
+    else document.removeEventListener('keydown', onLimpioKey);
+    onLimpio(on);
+  }
+  function onLimpioKey(e) {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    // Después de que el panel vea que Escape es de aquí (data-escape-local), no antes
+    setTimeout(() => setLimpio(false));
   }
 
   function group(uid) {
@@ -1223,6 +1315,8 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     root.classList.toggle('has-tools', show);
     tools.classList.toggle('is-away', !show);
     if (!show) return;
+    // 1.241 · Al decorar, la barra va siempre encima del cajón
+    if (editable) return;
     const box = boxOf(item.uid);
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
@@ -1256,7 +1350,8 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     const item = selected ? room.items.find((i) => i.uid === selected) : null;
     tools.hidden = !item;
     // Dentro de un panel de la app, Escape suelta lo elegido en vez de cerrar el panel (PanelShell lo respeta)
-    if (item && decorating) root.dataset.escapeLocal = 'open';
+    // 1.241 · Y con la interfaz escondida (el ojo): Escape la vuelve a enseñar
+    if ((item && decorating) || limpio) root.dataset.escapeLocal = 'open';
     else delete root.dataset.escapeLocal;
     if (item) {
       const cat = catalogItem(item.id);
@@ -1267,6 +1362,8 @@ export function mountPiso(container, { room: initial, editable = false, evening 
       storeBtn.title = storeBtn.disabled ? 'Sustitúyelo desde Esenciales' : '';
       galeriaBtn.hidden = !(onGaleria && room.sala !== 'galeria' && vaALaGaleria(cat));
       colorBtn.disabled = cat.tonos.length < 2 || Boolean(item.acabado);
+      // 1.241 · En la barra de abajo, Color solo si el mueble tiene colores
+      colorBtn.hidden = colorBtn.disabled;
     }
     // Las muestras enseñan cómo quedaría tu piso: cada pared con tu suelo, y cada suelo con tu pared
     const wallOf = (id) => PAREDES.find((p) => p.id === id)?.color ?? PAREDES[0].color;
@@ -1308,6 +1405,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     }
     listSummary.textContent = inRoomTitle();
     if (category === INROOM) catTitle.textContent = listSummary.textContent;
+    syncArriba();
     list.replaceChildren(
       ...room.items.map((i) => {
         const fixed = Boolean(room.guard?.essential(room, i));
@@ -1334,6 +1432,11 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   }
 
   function commit(next, message) {
+    // 1.241 · Cada cambio se apunta para poder deshacerlo (hasta 40)
+    if (editable && !deshaciendo && next !== room) {
+      historial.push(room);
+      if (historial.length > 40) historial.shift();
+    }
     room = next;
     syncBookNote();
     settleActor();
@@ -1409,7 +1512,8 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     if (on) {
       syncBookNote();
       fillGrid();
-      say('Decorando: arrastra algo de la balda o toca un mueble.');
+      // 1.241 · Sin el cartel fijo: una nota que se va a los 3 s
+      say('Arrastra algo de la balda o toca un mueble.');
       requestDraw();
     } else {
       select(null);
@@ -1917,6 +2021,22 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     if (item && onGaleria) onGaleria(item);
   });
   doneBtn.addEventListener('click', onDone);
+  undoBtn.addEventListener('click', deshacer);
+  gridBtn.addEventListener('click', () => {
+    rejilla = !rejilla;
+    renderer.cuadricula?.(rejilla);
+    gridBtn.setAttribute('aria-pressed', String(rejilla));
+    say(rejilla ? 'Cuadrícula a la vista.' : 'Sin cuadrícula.');
+  });
+  enPisoBtn.addEventListener('click', () => {
+    if (category === INROOM) return elegirCategoria(antesDeLaLista ?? CATS[0].id);
+    const vuelve = category;
+    elegirCategoria(INROOM);
+    antesDeLaLista = vuelve;
+    return undefined;
+  });
+  if (onObras) obrasPill.addEventListener('click', () => onObras());
+  ojoBtn.addEventListener('click', () => setLimpio(!limpio));
   readyBtn.addEventListener('click', () => closeWardrobe(true));
   if (editable) root.append(dock);
 
@@ -1970,6 +2090,11 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     },
     get selected() {
       return selected;
+    },
+    /** 1.241 · La interfaz de Decorar escondida (el ojo) o no; desde fuera, el Atrás del móvil la vuelve a enseñar. */
+    setLimpio,
+    get limpio() {
+      return limpio;
     },
     /** Dónde está el personaje y qué hace (para las pruebas): { x, y, pose, facing, seat } o null. */
     get actor() {
@@ -2085,6 +2210,8 @@ export function mountPiso(container, { room: initial, editable = false, evening 
       if (life) cancelAnimationFrame(life);
       clearTimeout(wanderTimer);
       document.removeEventListener('keydown', onDressKey);
+      document.removeEventListener('keydown', onLimpioKey);
+      clearTimeout(tostada);
       window.removeEventListener('resize', measureDressing);
       endShelf();
       resize?.disconnect();

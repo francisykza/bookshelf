@@ -412,7 +412,7 @@ function AbrirPaquete({ apiRef, caja, quedan, cambiaPor = null, deVarios = false
             <div className="caja-mini__texto">
               <p className="caja-mini__num">{pared ? 'Pared nueva · regalo de tu hucha' : obra ? 'No se vende · regalo de tu obra' : regalo ? `Un regalo de ${caja.alias}` : premio ? (deVisitas ? 'Miniatura única · el premio de tus visitas' : 'Miniatura única · el premio de tu obra') : deSocio ? 'De socio · tu regalo de bienvenida' : `Tu pedido · ${k + 1} de ${muebles.length}`}</p>
               <h2>{pared ? nombrePared(caja.pared) : nombreMueble(id)}</h2>
-              <p>{pared ? 'No se vende en el almacén. Ya es tuya: ponla ahora o elígela cuando quieras en Decorar, en Paredes y suelo.' : premio ? 'Solo se gana con las obras. Ya es tuya: colócala ahora o déjala en tu balda de Decorar.' : papel ? `Puede ser tu ${papel === 'mesita' ? 'mesita, con tu libro encima' : 'estantería, con tus libros'}: va a su mismo sitio y la de ahora vuelve a tu balda. O cámbiala otro día en Decorar, en Esenciales.` : 'Ya es tuyo: colócalo ahora o déjalo en tu balda de Decorar.'}</p>
+              <p>{pared ? 'No se vende en el almacén. Ya es tuya: ponla ahora o elígela cuando quieras en Decorar, en Paredes.' : premio ? 'Solo se gana con las obras. Ya es tuya: colócala ahora o déjala en tu balda de Decorar.' : papel ? `Puede ser tu ${papel === 'mesita' ? 'mesita, con tu libro encima' : 'estantería, con tus libros'}: va a su mismo sitio y la de ahora vuelve a tu balda. O cámbiala otro día en Decorar, en Esenciales.` : 'Ya es tuyo: colócalo ahora o déjalo en tu balda de Decorar.'}</p>
             </div>
           </div>
           {pared ? (

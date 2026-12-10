@@ -1,7 +1,7 @@
 // 1.218 · El muestrario de paredes del almacén (Francisco, 7-12-2026: «En el almacén»). Un libro de muestras en un atril junto al
 // muro de exposición: los revestimientos y los dos colores nuevos que se compran, una vez y para siempre, con tu saldo; y los
 // cinco que solo regala la hucha a mitad de cada paso, para que se sepa que existen. Se elige una muestra y se paga abajo; luego
-// se pone en Decorar, en «Paredes y suelo».
+// se pone en Decorar, en «Paredes» o en «Suelos» (1.241).
 // 1.224 · Y los suelos nuevos (Francisco, 8-12-2026: «suelos nuevos para acompañar las paredes nuevas»): se compran igual, una vez,
 // con todos sus tonos; el tono se elige en Decorar.
 import { useEffect, useMemo, useState } from 'react';
@@ -104,7 +104,7 @@ export function ParedesMuestrario({ tickets = null, onComprada = () => {} }) {
 
   return (
     <div className="alm-muestrario">
-      <p className="alm-nota">Se compran una vez y son para siempre. Se ponen en Decorar, en Paredes y suelo: las paredes con el color que quieras y los suelos con todos sus tonos.</p>
+      <p className="alm-nota">Se compran una vez y son para siempre. Se ponen en Decorar, en «Pintura» de Paredes y de Suelos: las paredes con el color que quieras y los suelos con todos sus tonos.</p>
       <section className="alm-dir__seccion" aria-label="Papeles, revestimientos y colores">
         <h5>Papeles y colores</h5>
         <ul className="alm-muestrario__lista">
@@ -161,7 +161,7 @@ export function ParedesMuestrario({ tickets = null, onComprada = () => {} }) {
       <div className="alm-acciones alm-acciones--pie alm-muestrario__pie">
         {estado.hecha && !sel && (
           <p className="alm-nota alm-muestrario__hecha" role="status">
-            {estado.hecha.suelo ? `¡${estado.hecha.nombre}, ya es tuyo! Póntelo en Decorar, en Paredes y suelo, y elige su tono.` : `¡${estado.hecha.nombre}, ya es tuya! Póntela en Decorar, en Paredes y suelo.`}
+            {estado.hecha.suelo ? `¡${estado.hecha.nombre}, ya es tuyo! Póntelo en Decorar, en Suelos, y elige su tono.` : `¡${estado.hecha.nombre}, ya es tuya! Póntela en Decorar, en Paredes.`}
           </p>
         )}
         {estado.error && (

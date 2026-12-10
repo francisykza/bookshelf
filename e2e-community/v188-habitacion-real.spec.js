@@ -38,7 +38,8 @@ async function enterHome(page) {
 
 /** En Decorar (de la habitación o del edificio): pestaña «Paredes» y un color. */
 async function paint(page, pared) {
-  await page.locator('.ep-chip[data-cat="casa"]').click();
+  await page.getByRole('button', { name: 'Paredes', exact: true }).click();
+  await page.getByRole('button', { name: 'Pintura', exact: true }).click();
   await page.locator(`.ep-swatch[data-pared="${pared}"]`).click();
 }
 
