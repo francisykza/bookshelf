@@ -6,10 +6,14 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.238.0, aprobada (10-12-2026, «Sí, apruébala»; sin migración)**: punto 6 del encargo del 9-12-2026, la fiesta de los Libocoins
+  de LiboPremium (SPEC §238): el cofre del mes con la corona, la fuente de monedas y la cinta «¡Tu mes de socio!»; la corona del día
+  que vierte sus monedas en la de Libo; luego Libo las suma (`LluviaSocio.jsx`). Evidencias en `qa-report/v1238/`. Quedan los
+  puntos 4, 7 y 9.
 - **1.237.0, publicada (10-12-2026, «Sí, apruébala»; commit 32d526c, main 26f2050 → 32d526c; sin migración)**: del encargo del 9-12-2026, los puntos
   1, 2, 3, 5 y 8 (SPEC §237; sin servidor ni migración): sin «Mi rincón» ni Clubes (`src/features/social/ocultos.js`), el pasaporte
   de socio que ya no encoge (el marco por fuera), don Celestino espera a que Libo se calle, y los avatares y marcos de los demás se
-  vuelven a preguntar (`caducarRetratos`). Evidencias en `qa-report/v1237/`. Quedan los puntos 4, 6, 7 y 9.
+  vuelven a preguntar (`caducarRetratos`). Evidencias en `qa-report/v1237/`.
 - **Siguiente: LiboPremium y LiboPremium+ (propuesta aprobada por partes, 8-12-2026; nada construido)**: todo en
 - **LiboPremium, bloques 4 y 5 publicados (1.235.0 y 1.236.0, 8-12-2026; migraciones aplicadas)**: el regalo de bienvenida y «Tu identidad de socio» de + (12 retratos, sus 8 marcos, el pasaporte de socio; lo ven los demás mientras tienes +). Quedan la serie de socio («El puente de los jinetes», en dibujo) y el resto de su maqueta de la ficha.
 - **Libo de socio publicado (1.234.0, 8-12-2026; sin migración)**: con LiboPremium, Libo va de chaqueta verde y corona en todas las salas; con +, de rey con capa y destellos (las dos hojas de poses, dibujadas por Francisco).
@@ -797,7 +801,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
      de construirlo.
   5. ~~**Al llegar, Libo y los encargos de don Celestino se solapan**~~ **hecho y publicado en la 1.237.0** (lo que dice Libo y el aviso de don Celestino): que no
      coincidan en pantalla.
-  6. **Una animación divertida al recibir los Libocoins de LiboPremium** (los del mes y los del día).
+  6. **Una animación divertida al recibir los Libocoins de LiboPremium** (los del mes y los del día). **Hecha, aprobada y publicada en la 1.238.0** (SPEC §238).
   7. **Paredes y suelos desde Decorar**, como se le sugirió (hoy se compran en el almacén y en Decorar solo se eligen). Francisco
      pasará además **una reestructuración de la opción de Decorar**: esperarla antes de rehacerlo.
   8. ~~**Los avatares y marcos de socio no se ven bien a la otra persona**~~ **hecho y publicado en la 1.237.0** (la caché no caducaba; si sigue pasando en los móviles, mirar el servidor) (fallo): mirar `socio_aspectos`, la caché de `retratos.js`
@@ -1239,6 +1243,20 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 10-12-2026 · 1.238.0, la fiesta de los Libocoins de LiboPremium (Claude; aprobada)
+
+- Francisco eligió «La animación Libocoins» (punto 6 del encargo del 9-12-2026). Todo en cliente (SPEC §238):
+  `src/features/premium/LluviaSocio.jsx`, `lluvia-socio.css` y `lluviaSfx.js`; en `premiumService.js` la fiesta pendiente
+  (`celebracionSocio`, `reclamarCelebracion`, `soltarCelebracion`, `acabarCelebracion`); en `saldo.js`, `retenerGanado` y
+  `asegurarGanado`; `LiboRincon.jsx` no celebra mientras está retenido; montado en `PisoLabPanel.jsx`; `.socio-lluvia` en el
+  `LIBO_HABLA` de `CelestinoRincon.jsx`. Versión 1.238.0 en `diag.js`, `package.json` y `sw.js`.
+- Pruebas: e2e nueva `v1238-lluvia-socio` (3, a 360 y 390) y repasadas v1233, v1234, v1235, v1161, v1162 y v1179; vitest de
+  Libocoins y premium (29). `v1179` «los encargos» falló a 360 solo con la máquina cargada (sola, en verde). Simulado.
+- Evidencias en `qa-report/v1238/` (capturas a 360 y 390 y `videos/`).
+- **Aprobada** («Sí, apruébala», 10-12-2026). Sin migración. Sin verificar en móviles reales (ni el sonido).
+- Quedan del encargo del 9-12-2026: 4 (personalizar el perfil: proponer antes), 7 (paredes y suelos en Decorar: esperar su
+  reestructuración) y 9 (el armario: proponerle otro sitio antes).
 
 ### 10-12-2026 · 1.237.0, encargo del 9-12-2026, primera tanda (Claude; aprobada y publicada)
 

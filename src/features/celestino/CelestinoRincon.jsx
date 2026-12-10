@@ -41,7 +41,8 @@ const apuntarAsomo = (dia) => {
 
 // 1.237 (Francisco, 9-12-2026: «Cuando llegas se solapa lo que te dice libo con las misiones de celestino»): Libo habla con su
 // bocadillo o con la guía; mientras tanto don Celestino espera, y si Libo se pone a hablar con él a la vista, se va antes.
-const LIBO_HABLA = '.libo-bocadillo, .libo-guia';
+// 1.238: y la fiesta de los Libocoins de LiboPremium (`.socio-lluvia`), que también es de Libo
+const LIBO_HABLA = '.libo-bocadillo, .libo-guia, .socio-lluvia';
 export const liboHablando = () => typeof document !== 'undefined' && Boolean(document.querySelector(LIBO_HABLA));
 const CALLADO_MS = 900;
 

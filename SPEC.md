@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.237.0 · 2026-12-10 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.238.0 · 2026-12-10 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11946,3 +11946,44 @@ pregunta falla un momento, se queda lo que ya se sabía.
 - Siguen fallando como antes (textos de la 1.94): `v162` «Visitar el rincón de Carla» y «Ver el rincón de Bruno».
 - En el simulador el pasaporte no encogía ni en Chromium ni en WebKit: el arreglo cambia el porqué (el retrato dentro del marco),
   pero falta verlo en el iPhone.
+
+## 238. La fiesta de los Libocoins de LiboPremium (1.238.0)
+
+Francisco, 9-12-2026 (punto 6 del encargo): «Tener una animación divertida cuando recibes las monedas del premium». Hasta ahora
+llegaban sin verse: eran la primera cifra de la sesión y Libo no las contaba como ganadas. Sin servidor ni migración.
+
+### 238.1 Cuándo
+
+- `premiumService.aplicar()`: si el servidor dice `cobrado` (mes o día > 0) con un plan, se apunta una fiesta pendiente (`mes`, `dia`,
+  `plan`, `siguiente`), sumando si llega más de una vez antes de verla, y `asegurarGanado()` (`saldo.js`) marca esas monedas como
+  ganadas aunque sean la primera cifra de la sesión.
+- `LluviaSocio.jsx`, montado en tu piso (`PisoLabPanel`, con la escena lista y sin probar muebles), la reclama (`reclamarCelebracion`,
+  que pone `retenerGanado(true)`: Libo no hace su lluvia de monedas mientras tanto) y empieza cuando Libo lleva 0,6 s callado y la
+  pestaña se ve. Al acabar, `acabarCelebracion()` suelta y Libo suma las monedas a la suya con su fiesta de siempre. Si sales de tu
+  piso antes, se suelta y queda pendiente; si nadie la reclama en 25 s (no estás en tu piso), Libo las celebra a su manera.
+- Don Celestino también espera: `.socio-lluvia` cuenta como que Libo habla (`LIBO_HABLA`).
+
+### 238.2 Cómo se ve
+
+- **El mes** (al activar el plan y cada 30 días): velo, rayos de oro que giran, el cofre de la ficha cae con un golpe y se aplasta,
+  la corona del plan (`corona-plus.webp` o `corona.webp`) baja girando y se posa encima, el cofre suelta una fuente de 18 Libocoins
+  y se despliega la cinta (burdeos con LiboPremium+, esmeralda con LiboPremium; filete de oro, esquinas de píxel): «¡Tu mes de
+  socio!», «+500» (o +200), «Libocoins de LiboPremium+, y +30 de hoy» y «Los siguientes, el …». Unos 5 s; tocar, Atrás, Escape,
+  Intro o espacio la acaban antes.
+- **El día solo** (+15 o +30): la corona llega volando junto a la moneda de Libo, se inclina hacia ella y vierte seis monedas dentro,
+  con la etiqueta «+30 · tu día de socio». Unos 3 s; no tapa nada ni se toca.
+- Los dibujos son los de la ficha (recortados de la maqueta de Francisco), en píxel nítido. Texto para lectores de pantalla en
+  `role="status"`. Con movimiento reducido: la cinta o la etiqueta, quietas, y una campanilla.
+- Sonidos sintetizados (`lluviaSfx.js`, por el bus de sonidos táctiles: silencio, volumen y sin audio hasta el primer toque): golpe
+  del cofre, tin de la corona, fanfarria corta y la cascada de tintineos de Libo; en el día, dos notas de campanilla y las monedas.
+
+### 238.3 Pruebas
+
+- E2e nueva `v1238-lluvia-socio` (a 360 y 390): el mes con LiboPremium+ (Libo sigue en 30 mientras dura; tocar la acaba; Libo suma
+  hasta 560; al volver el mismo día, sin fiesta), el día con LiboPremium (la corona sobre la moneda de Libo; 30 → 45) y con
+  movimiento reducido (sin vuelos; 30 → 245).
+- Repasadas en verde: v1233, v1234, v1235, v1161, v1162 y v1179 a 360 y 390; vitest de Libocoins y premium (29).
+- `v1179` «los encargos de don Celestino» falló dos veces a 360 con varias pruebas a la vez y la máquina cargada (no llega a ver
+  la fase «esta»); sola, 4 de 4 en verde. Sin plan de socio, la fiesta ni se monta: no es de esta versión.
+- Simulado; el sonido no sale en los vídeos de Playwright, y no está probado en móviles reales.
+

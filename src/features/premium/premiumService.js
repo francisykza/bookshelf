@@ -12,7 +12,7 @@ import { fijarSuscripcion, planSocio } from '../../domain/suscripcion';
 import { clearRetratos } from '../social/retratos';
 import { inventario as inventarioDelServidor } from '../edificio/service';
 import { todayKey } from '../edificio/dailyMissions';
-import { publicarSaldo } from '../edificio/saldo';
+import { asegurarGanado, publicarSaldo, retenerGanado } from '../edificio/saldo';
 import { client, fail } from '../social/services/community';
 
 export async function soyProbadorSocio() {
@@ -50,6 +50,55 @@ function fijarRegalo(data) {
   oyentes.forEach((f) => f());
 }
 
+// 1.238 (Francisco, 9-12-2026: «Tener una animación divertida cuando recibes las monedas del premium»): lo cobrado ahora mismo
+// ({ mes, dia, plan, siguiente }) espera a que `LluviaSocio.jsx` lo celebre en tu piso. Mientras tanto Libo no lo suma (lo
+// retiene el saldo); si nadie lo reclama en 25 s (no estás en tu piso), Libo lo celebra a su manera y no queda nada pendiente.
+let porCelebrar = null;
+let reclamada = false;
+let plazo = 0;
+const oyentesFiesta = new Set();
+const avisarFiesta = () => oyentesFiesta.forEach((f) => f());
+export const celebracionSocio = () => porCelebrar;
+export function oirCelebracionSocio(fn) {
+  oyentesFiesta.add(fn);
+  return () => oyentesFiesta.delete(fn);
+}
+/** La fiesta la hace quien la reclama (tu piso a la vista): Libo sigue esperando hasta `acabarCelebracion`. */
+export function reclamarCelebracion() {
+  if (!porCelebrar) return null;
+  clearTimeout(plazo);
+  reclamada = true;
+  retenerGanado(true);
+  return porCelebrar;
+}
+/** Se suelta sin haberla hecho (se desmonta tu piso): Libo ya puede sumarlo; la fiesta sigue pendiente para cuando vuelvas. */
+export function soltarCelebracion() {
+  reclamada = false;
+  retenerGanado(false);
+}
+/** Hecha: Libo suma las monedas a la suya. */
+export function acabarCelebracion() {
+  clearTimeout(plazo);
+  porCelebrar = null;
+  reclamada = false;
+  retenerGanado(false);
+  avisarFiesta();
+}
+function apuntarCelebracion(c) {
+  porCelebrar = c;
+  if (!reclamada) {
+    retenerGanado(true);
+    clearTimeout(plazo);
+    plazo = setTimeout(() => {
+      if (reclamada) return;
+      porCelebrar = null;
+      retenerGanado(false);
+      avisarFiesta();
+    }, 25000);
+  }
+  avisarFiesta();
+}
+
 const leerMes = (m) => (m && Number.isInteger(m.pagado) && m.pagado > 0 && /^\d{4}-\d{2}-\d{2}$/.test(m.siguiente ?? '') ? { pagado: m.pagado, siguiente: m.siguiente } : null);
 const cifra = (n) => (Number.isInteger(n) && n > 0 ? n : 0);
 
@@ -66,8 +115,15 @@ function aplicar(data) {
   }
   // Sin el bloque 4 en el servidor no llega `regalo`: se queda como estaba
   if (data && ('regalo' in data || 'acabadas' in data || !e.probador)) fijarRegalo(e.probador ? data : null);
+  const cobrado = { mes: cifra(data?.cobrado?.mes), dia: cifra(data?.cobrado?.dia) };
+  if (e.plan && Number.isInteger(data?.tickets) && cobrado.mes + cobrado.dia > 0) {
+    // Lo que se suma a lo que ya esperaba (p. ej., el mes al activarlo y el día después, sin haberlo visto)
+    const antes = porCelebrar ?? { mes: 0, dia: 0 };
+    apuntarCelebracion({ mes: antes.mes + cobrado.mes, dia: antes.dia + cobrado.dia, plan: e.plan, siguiente: m?.siguiente ?? null, k: Date.now() });
+  }
   if (Number.isInteger(data?.tickets)) publicarSaldo(data.tickets);
-  return { ...e, cobrado: { mes: cifra(data?.cobrado?.mes), dia: cifra(data?.cobrado?.dia) } };
+  if (porCelebrar && Number.isInteger(data?.tickets)) asegurarGanado(porCelebrar.mes + porCelebrar.dia);
+  return { ...e, cobrado };
 }
 
 /**
@@ -125,4 +181,8 @@ export async function volverAEmpezar() {
 }
 
 /** Al salir de la cuenta, nadie es socio. */
-export const olvidarSocio = () => aplicar(NINGUNO);
+export const olvidarSocio = () => {
+  // Al cerrar sesión o cambiar de cuenta, ninguna fiesta pendiente de la otra cuenta
+  if (porCelebrar || reclamada) acabarCelebracion();
+  return aplicar(NINGUNO);
+};

@@ -18,7 +18,7 @@ import { libocoinsText } from '../../domain/libocoins';
 import { Libocoin } from '../../ui/Libocoin';
 import { useSaldoLibo } from './useSaldoLibo';
 import { tintinear } from './tintineo';
-import { leerSaldo, tomarGanado } from '../edificio/saldo';
+import { ganadoRetenido, leerSaldo, tomarGanado } from '../edificio/saldo';
 import { MARGEN, colocar } from './colocar';
 import { comoHagoDe } from './comoHago';
 import { pedirSenal } from './senal';
@@ -159,7 +159,8 @@ function Monedero({ tickets, ganado, reducido, onCelebra }) {
   useEffect(() => {
     if (!ganado || fiesta) return undefined;
     const intentar = () => {
-      if (!aLaVista(boton.current)) return false;
+      // 1.238: mientras dura la fiesta de los Libocoins de LiboPremium, espera
+      if (ganadoRetenido() || !aLaVista(boton.current)) return false;
       const g = tomarGanado();
       const hasta = leerSaldo().tickets;
       if (!g || hasta === null) return true;

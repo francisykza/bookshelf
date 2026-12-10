@@ -76,6 +76,7 @@ import { weekKey } from '../../domain/dates';
 import { llenadoDe } from './huchaForma';
 import { EncargosCelestino } from '../celestino/EncargosCelestino';
 import { CelestinoRincon } from '../celestino/CelestinoRincon';
+import { LluviaSocio } from '../premium/LluviaSocio';
 import { poseCelestinoUrl } from '../celestino/poses';
 import { BotonMapa } from '../mapa/BotonMapa';
 import { colocarCartel } from './cartelFlotante';
@@ -1567,6 +1568,8 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             )}
             {/* 1.179 · Don Celestino se asoma por el borde izquierdo cuando tiene algo que decir (Libo es el único fijo): tocándole, sus encargos */}
             {home && real && editable && !select && !probando && <CelestinoRincon onAbrir={() => onSelect('encargos')} />}
+            {/* 1.238 · La fiesta de los Libocoins de LiboPremium (el cofre del mes, la corona del día) */}
+            {home && real && editable && !probando && <LluviaSocio listo={boardReady > 0} />}
             {/* Libo vive en la esquina de tu piso de inicio; la primera vez, la bienvenida */}
             {home && real && editable && !select && !probando && <Libo lugar="piso" capitulo="bienvenida" contexto={{ leyendo: Boolean(reading), ejemplo: reading?.source === 'sample', titulo: reading?.title ?? '', hayEjemplos }} escena={escenaLibo} listo={boardReady > 0} raiz={raiz} onAjustes={() => onSelect('abrir:libo')} hub avisos={avisosLibo} amigos={amigosLibo} onIr={irLibo} cargarHoy={cargarHoy} anuncio={anuncioLibo} onAnunciando={alHablarLibo} onAnuncio={() => {
                 if (anuncioLibo?.tipo !== 'paquete') return onSelect('decorar');

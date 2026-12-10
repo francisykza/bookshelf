@@ -33,8 +33,28 @@ export function tomarGanado() {
   return g;
 }
 
+// 1.238 · Los Libocoins de LiboPremium llegan con su propia fiesta (el cofre o la corona, `LluviaSocio.jsx`): mientras dura, Libo
+// espera para sumarlos (`ganadoRetenido`), y lo cobrado cuenta como ganado aunque sea la primera cifra de la sesión.
+let retenido = false;
+/** Que Libo espere (true) o celebre ya lo ganado (false). */
+export function retenerGanado(si) {
+  if (retenido === Boolean(si)) return;
+  retenido = Boolean(si);
+  avisar();
+}
+export const ganadoRetenido = () => retenido;
+/** Lo ganado sin celebrar llega al menos a `n` (sin pasar del saldo). */
+export function asegurarGanado(n) {
+  if (!Number.isInteger(n) || n <= 0 || actual.tickets === null) return;
+  const ganado = Math.min(actual.tickets, Math.max(actual.ganado, n));
+  if (ganado === actual.ganado) return;
+  actual = { ...actual, ganado };
+  avisar();
+}
+
 /** Olvida el saldo (cambio de cuenta, cierre de sesión o las pruebas). */
 export function olvidarSaldo() {
+  retenido = false;
   actual = { tickets: null, t: 0, ganado: 0 };
   avisar();
 }
