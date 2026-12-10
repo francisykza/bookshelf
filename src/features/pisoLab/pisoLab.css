@@ -559,8 +559,10 @@
 }
 
 
-/* La barra no corta la habitación: los botones flotan sobre ella, en sus esquinas */
-.panel--edificio:has(.ed-inside) .plab-bar {
+/* La barra no corta la habitación: los botones flotan sobre ella, en sus esquinas.
+   1.242.4 · Con `.panel` delante: `.panel--edificio:has(.ed-inside) .ed-bar` (edificio.css) pesa lo mismo y, si su hoja llega
+   después, la barra vuelve a ocupar sitio con su franja crema y la escena baja (el móvil de Francisco, 10-12-2026). */
+.panel.panel--edificio:has(.ed-inside) .plab-bar {
   position: absolute;
   z-index: 5;
   top: 0;
@@ -697,8 +699,10 @@
    Menú. Mismo radio, borde de 2 px, brillo interior arriba y sombra dura de 3 px; al pulsar, bajan 2 px y la sombra se queda
    en 1. Solo aquí: volver y el mapa de las demás escenas no cambian. */
 
-/* «Al edificio»: la cápsula de pergamino (el resto del Button, como siempre: su flecha, su letra y su Atrás) */
-.plab-bar > .lt-volver {
+/* «Al edificio»: la cápsula de pergamino (el resto del Button, como siempre: su flecha, su letra y su Atrás).
+   1.242.4 · `.ed-bar.plab-bar`: `.ed-bar > .lt-volver` (edificio.css, sin margen abajo) pesa lo mismo y, si llega después, la
+   bajaba 2 px y la sacaba de la línea del mapa */
+.ed-bar.plab-bar > .lt-volver {
   min-height: 48px;
   margin: 0 0 3px;
   padding-inline: 14px 18px;

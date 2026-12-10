@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.242.3 · 2026-12-10 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.242.4 · 2026-12-10 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12173,3 +12173,10 @@ La prueba `v12421` lo comprueba aplastando la escena a propósito.
 de dos filas y la sala de tu piso, sola en el panel, caía en la primera, la de la barra. Arreglo en `pisoLab.css`: la regla de tu
 piso con `.panel` delante (pesa más, llegue cuando llegue) y la sala ocupando todas las filas (`grid-row: 1 / -1`). La prueba
 `v12421` (la 4.ª) pone la hoja del edificio siempre la última: sin el arreglo falla, con él pasa. El aviso y `?diag` se quedan.
+
+**1.242.4, la barra.** Con la 1.242.3 su piso ya cargaba, pero con una franja crema arriba y la escena más abajo («las cosas se ven
+descolocadas»): el mismo choque con `.panel--edificio:has(.ed-inside) .ed-bar` (la barra con fondo y ocupando sitio) y con
+`.ed-bar > .lt-volver` (sin margen abajo: «Al edificio» 2 px más baja que el mapa). Las dos reglas de tu piso pesan ahora más
+(`.panel.panel--edificio:has(.ed-inside) .plab-bar` y `.ed-bar.plab-bar > .lt-volver`). La 4.ª prueba de `v12421` pone **la hoja
+entera** de `edificio.css` la última y exige la barra flotando sin fondo, la escena de arriba abajo y volver a la altura del mapa;
+comparando cada pieza de tu piso y de Decorar con y sin esa hoja al final, ninguna diferencia.

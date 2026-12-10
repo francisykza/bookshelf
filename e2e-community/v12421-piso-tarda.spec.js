@@ -2,7 +2,7 @@
 // los 12 s no está a la vista, el aviso «Tu piso no termina de abrirse» dice en qué paso se ha quedado y lo último que falló, con
 // «Reintentar». Con tu piso abierto a tiempo, no sale. Supabase simulado; no sustituye a la prueba en un móvil físico.
 import { expect, test } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createMockSupabase } from './mockSupabase';
 
@@ -96,17 +96,31 @@ test('aunque la hoja del edificio llegue la última, tu piso llena la pantalla',
   test.setTimeout(60000);
   const mock = seed();
   await mock.attach(page, ANA);
-  await page.addInitScript(() => {
+  // 1.242.4 · La hoja entera del edificio, siempre la última (como en la compilación): ninguna de sus reglas puede pisar tu piso
+  const hoja = readFileSync('src/features/edificio/edificio.css', 'utf8');
+  await page.addInitScript((css) => {
     const s = document.createElement('style');
-    s.textContent = '.panel--edificio:has(.ed-inside) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }';
-    // Siempre la última, también detrás de las hojas que se cargan luego (como en la compilación de producción)
+    s.textContent = css;
     setInterval(() => document.head && document.head.lastElementChild !== s && document.head.append(s), 50);
-  });
+  }, hoja);
   await page.goto('/?inicio=habitacion');
   await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 30000 });
   const alto = await page.evaluate(() => ({ sala: document.querySelector('.plab-room').getBoundingClientRect().height, lienzo: document.querySelector('.plab-stage canvas').clientHeight, ventana: innerHeight }));
   expect(alto.sala).toBeGreaterThan(alto.ventana - 2);
   expect(alto.lienzo).toBeGreaterThan(alto.ventana / 2);
+  // La barra flota sobre la escena, sin franja: la escena empieza arriba del todo y llega abajo
+  const barra = await page.evaluate(() => {
+    const b = document.querySelector('.plab-bar');
+    const st = document.querySelector('.plab-stage').getBoundingClientRect();
+    return { pos: getComputedStyle(b).position, fondo: getComputedStyle(b).backgroundColor, arriba: st.top, abajo: st.bottom, ventana: innerHeight };
+  });
+  expect(barra.pos).toBe('absolute');
+  expect(barra.fondo).toBe('rgba(0, 0, 0, 0)');
+  expect(barra.arriba).toBeLessThanOrEqual(1);
+  expect(barra.abajo).toBeGreaterThan(barra.ventana - 2);
+  // «Al edificio» y el mapa, en la misma línea (la regla del edificio le quitaba el margen y la bajaba 2 px)
+  const [volver, mapa] = await Promise.all([page.locator('.plab-bar > .lt-volver').boundingBox(), page.locator('.plab-bar__mapa').boundingBox()]);
+  expect(Math.abs(volver.y - mapa.y)).toBeLessThanOrEqual(1);
   await expect(page.getByRole('button', { name: /Registrar lectura/ })).toBeVisible();
   await page.waitForTimeout(13000);
   await expect(aviso(page)).toHaveCount(0);
