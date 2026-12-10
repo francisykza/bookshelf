@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.238.0, aprobada (10-12-2026, «Sí, apruébala»; sin migración)**: punto 6 del encargo del 9-12-2026, la fiesta de los Libocoins
+- **1.238.0, publicada (10-12-2026, «Sí, apruébala»; commit 9121d29, main 055786f → 9121d29; sin migración)**: punto 6 del encargo del 9-12-2026, la fiesta de los Libocoins
   de LiboPremium (SPEC §238): el cofre del mes con la corona, la fuente de monedas y la cinta «¡Tu mes de socio!»; la corona del día
   que vierte sus monedas en la de Libo; luego Libo las suma (`LluviaSocio.jsx`). Evidencias en `qa-report/v1238/`. Quedan los
   puntos 4, 7 y 9.
@@ -1244,7 +1244,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 10-12-2026 · 1.238.0, la fiesta de los Libocoins de LiboPremium (Claude; aprobada)
+### 10-12-2026 · 1.238.0, la fiesta de los Libocoins de LiboPremium (Claude; aprobada y publicada)
 
 - Francisco eligió «La animación Libocoins» (punto 6 del encargo del 9-12-2026). Todo en cliente (SPEC §238):
   `src/features/premium/LluviaSocio.jsx`, `lluvia-socio.css` y `lluviaSfx.js`; en `premiumService.js` la fiesta pendiente
@@ -1254,7 +1254,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 - Pruebas: e2e nueva `v1238-lluvia-socio` (3, a 360 y 390) y repasadas v1233, v1234, v1235, v1161, v1162 y v1179; vitest de
   Libocoins y premium (29). `v1179` «los encargos» falló a 360 solo con la máquina cargada (sola, en verde). Simulado.
 - Evidencias en `qa-report/v1238/` (capturas a 360 y 390 y `videos/`).
-- **Aprobada** («Sí, apruébala», 10-12-2026). Sin migración. Sin verificar en móviles reales (ni el sonido).
+- **Aprobada y publicada** («Sí, apruébala», 10-12-2026): commit 9121d29, `main` avanzó de 055786f a 9121d29 sin forzar;
+  `libotown.es/sw.js` sirve la v1.238.0. Sin migración. Sin verificar en móviles reales (ni el sonido).
 - Quedan del encargo del 9-12-2026: 4 (personalizar el perfil: proponer antes), 7 (paredes y suelos en Decorar: esperar su
   reestructuración) y 9 (el armario: proponerle otro sitio antes).
 
