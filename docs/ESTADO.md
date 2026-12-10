@@ -1278,7 +1278,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   (en verde a 390, salvo dos de `v162` que fallan en «Ver el rincón» / «Visitar el rincón de Carla», que ya fallaban antes (textos de
   la 1.94, anotado en la 1.237); no tocan el perfil). Simulado; sin verificar en móviles reales.
 - Evidencias en `qa-report/v1239/` (capturas a 360 y 390 y `videos/`).
-- **Aprobada y publicada** («Sí, apruébala», 10-12-2026): `main` avanzó sin forzar desde fd03bac. Sin migración. Sin verificar
+- **Aprobada y publicada** («Sí, apruébala», 10-12-2026): `main` avanzó sin forzar de fd03bac a 8ae373f; `libotown.es/sw.js` sirve la v1.239.0. Sin migración. Sin verificar
   en móviles reales. Quedan del encargo del 9-12-2026: 9 (quitar la isométrica fuera de Decorar; confirmarlo con él) y 7 (esperar su
   reestructuración de Decorar).
 
