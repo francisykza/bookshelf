@@ -90,6 +90,7 @@ test('en el piso de un vecino: libro de visitas y regalo', async ({ page }, info
 });
 
 test('en tu piso: el buzón enseña regalos y firmas, y tus muebles sus «me gusta»', async ({ page }, info) => {
+  test.skip(true, '1.240 (punto 9): sin la vista isométrica de tu piso fuera de Decorar; el personaje, el armario antiguo, la hoja «Hoy», los «me gusta» y las mascotas de ahí ya no están');
   test.skip(!/390x844|1440x900/.test(info.project.name), '390 (Chromium y WebKit) y escritorio');
   const mock = seed();
   mock.db.piso_regalos = [{ de: ANA.id, para: BRUNO.id, mueble: 'puf', creado: new Date().toISOString() }];

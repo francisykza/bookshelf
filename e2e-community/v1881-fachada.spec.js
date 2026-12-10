@@ -117,7 +117,7 @@ test.beforeEach(async ({ page }, info) => {
   await page.addInitScript(() => localStorage.setItem('bookshelf:signs-hint-done', 'true'));
 });
 
-test('la fachada no se queda recortada ni con placas fuera: desde la habitación, tras Decorar, tras un vecino y con las barras', async ({ page }, info) => {
+test('la fachada no se queda recortada ni con placas fuera: desde la habitación, tras tu piso, tras un vecino y con las barras', async ({ page }, info) => {
   test.setTimeout(120000);
   const mock = seed();
   await mock.attach(page, ANA);
@@ -132,26 +132,16 @@ test('la fachada no se queda recortada ni con placas fuera: desde la habitación
   clean(await frames(page), 'desde la habitación');
   await settled(page);
 
-  // 2. Tu piso, Decorar y volver: la vista se aleja desde tu ventana
+  // 2. Tu ventana lleva a tu piso 3D (1.240, punto 9: ya no a la vista isométrica); de vuelta con «Al edificio», la fachada entera
   await portal.getByRole('button', { name: 'Entrar en tu piso, 2.º B' }).click();
-  await expect(page.locator('.ep-canvas')).toBeVisible({ timeout: 15000 });
-  await page.getByRole('button', { name: 'Decorar' }).first().click();
-  await page.waitForTimeout(400);
+  await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 30000 });
+  await expect(page.locator('.ep-canvas')).toHaveCount(0);
   await record(page);
-  await page.goBack();
-  // Si Decorar ocupaba su propio paso del historial, aún queda salir del piso
-  await page.waitForTimeout(800);
-  if (!(await portal.locator('.ed-facade').isVisible())) {
-    await record(page);
-    await page.goBack();
-  }
+  await page.getByRole('button', { name: 'Al edificio' }).first().click();
   await expect(portal.locator('.ed-facade')).toBeVisible({ timeout: 15000 });
   await page.waitForTimeout(150);
-  await shot(page, info, 'v1881-vuelta-decorar');
-  const fromDecor = await frames(page);
-  // El recorrido de verdad: se aleja desde la ventana (no llega por el muelle)
-  expect(fromDecor.some((f) => f.returning)).toBe(true);
-  clean(fromDecor, 'tras Decorar');
+  await shot(page, info, 'v1881-vuelta-tu-piso');
+  clean(await frames(page), 'tras tu piso');
   await settled(page);
 
   // 3. El piso de otra persona y regresar

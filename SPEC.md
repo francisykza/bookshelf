@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.239.0 · 2026-12-10 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.240.0 · 2026-12-10 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12044,3 +12044,28 @@ principal». Sin servidor ni migración: usa `pisos.personaje` y `companero`, el
 - Actualizadas `entrega2`, `v1165`, `v1167`, `v1236` y `v162` a la hoja nueva. Dos de `v162` («Ver el rincón» y «Visitar el rincón de
   Carla») fallan como antes (textos de la 1.94, ya anotado en la 1.237); no tocan el perfil.
 - Simulado; sin verificar en móviles reales.
+
+## 240. Sin la vista isométrica de tu piso (1.240.0)
+
+Francisco, 9-12-2026 (punto 9 del encargo): el armario «está escondido en la vista isométrica antigua del piso», que quiere
+**quitar salvo en Decorar**. Con el armario ya en «Tu perfil» (1.239), propuesta enseñada el 10-12-2026 con capturas
+(`qa-report/punto9/`) y, para la mudanza de las cuentas nuevas, eligió «Llevarlo al piso 3D». Sin servidor ni migración.
+
+### 240.1 Lo que cambia
+
+- **Tu ventana de la fachada** y **«Entrar en tu piso» del telefonillo** llevan a tu piso 3D, con el mismo salto que «Tu piso»
+  en el mapa (`onOpenMiPiso` en `App.jsx`, `viaje.ir`): el historial queda como si hubieras vuelto andando. Si algo llega al
+  panel del edificio con tu piso (un enlace o un historial de antes), también te lleva al 3D.
+- Fuera de `EdificioPanel.jsx`: el piso isométrico propio (`PisoView`), «Luz», el armario antiguo, «Ver como ficha» / «Entrar en
+  la habitación», la hoja «Hoy en tu piso», «Elige tus 6 muebles» de la barra y el capítulo de Libo de ese sitio (queda definido
+  en `libo.js`, sin uso). Ningún dato se borra: ropa, personaje, compañía, misiones y muebles siguen en el servidor.
+- **Se quedan**: Decorar (en 3D; el editor isométrico de `piso.js` solo como respaldo de un móvil sin 3D y para «Verlos en la
+  vista de siempre»), la visita a los vecinos (en 3D desde la 1.155) y el mercadillo de la Lonja (cerrada).
+
+### 240.2 «Tu mudanza», en Decorar
+
+- `MudanzaPiso.jsx` (con `mudanza-piso.css`): mientras una cuenta no ha elegido sus muebles de inicio, en Decorar sale «Elige
+  tus 6 muebles de inicio» encima de la habitación; abre la misma caja de antes (`StarterPicker`, con su CSS ya aparte en
+  `edificio/mudanza.css`) en una hoja (`ModalShell`, por encima del piso). «Llevármelos» los pide al servidor
+  (`piso_elegir_inicio`, una sola vez), aparecen en la balda y queda «Ya están en tu balda: arrástralos a tu cuarto». «Más tarde»,
+  la × o Escape la cierran sin elegir.

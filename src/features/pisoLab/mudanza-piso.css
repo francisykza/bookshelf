@@ -1,0 +1,36 @@
+/* 1.240 · «Elige tus 6 muebles de inicio» en Decorar (MudanzaPiso.jsx): arriba, en el centro, bajo el HUD */
+.plab-mudanza {
+  position: absolute;
+  top: calc(var(--hud-alto, 64px) + 8px);
+  left: 50%;
+  z-index: 6;
+  transform: translateX(-50%);
+  max-width: calc(100% - 24px);
+}
+
+.plab-mudanza--hecha {
+  margin: 0;
+  padding: 8px 12px;
+  border: var(--border-ui);
+  background: var(--bg-cream);
+  font: 600 var(--text-body) / 1.3 var(--font-ui-body);
+  text-align: center;
+}
+
+/* Tu piso vive en #modal-root, en la capa 1000 (panels.css): la hoja va por encima, como las obras */
+.lt-modal-capa:has(> .plab-mudanza-hoja) {
+  z-index: calc(1000 + var(--z-modal));
+}
+
+/* En la hoja, los botones de la caja van sobre su papel, pegados al borde de abajo y sin dejar asomar las fichas de debajo
+   (el relleno de abajo del cuerpo dejaba ver tarjetas por debajo de los botones) */
+.plab-mudanza-hoja .lt-modal__cuerpo {
+  padding-bottom: 0;
+}
+
+.plab-mudanza-hoja .ed-start__actions {
+  margin: 0 -16px;
+  padding: 10px 16px 12px;
+  border-top: var(--border-ui);
+  background: var(--bg-cream);
+}

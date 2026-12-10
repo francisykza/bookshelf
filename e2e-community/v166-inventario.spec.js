@@ -22,10 +22,10 @@ async function openMyFlat(page, mock) {
   await alEdificio(page);
   const panel = page.getByRole('dialog', { name: 'El edificio del puerto' });
   await panel.getByRole('button', { name: /^Entrar en tu piso/ }).click({ timeout: 15000 });
-  // Desde la 1.78 se entra sin decorar: la balda sale con «Decorar»
-  const mine = page.getByRole('dialog', { name: 'Tu piso' });
-  await mine.getByRole('button', { name: 'Decorar' }).click();
-  return mine;
+  // 1.240: tu ventana lleva a tu piso 3D; la balda sale con «Decorar»
+  await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 30000 });
+  await page.getByRole('button', { name: 'Decorar', exact: true }).click();
+  return page.locator('.plab-room');
 }
 
 test('la balda con tus copias, lo agotado apagado y «Tu mudanza» con seis comunes', async ({ page }, info) => {
@@ -51,7 +51,7 @@ test('la balda con tus copias, lo agotado apagado y «Tu mudanza» con seis comu
   // Tu mudanza: seis comunes, una sola vez; el sofá es poco común desde la 1.67 y no se ofrece. Silla y banco, en
   // reforma desde el 9-11-2026: tampoco
   await mine.getByRole('button', { name: 'Elige tus 6 muebles' }).click();
-  const start = page.getByRole('region', { name: 'Tu mudanza' });
+  const start = page.getByRole('dialog', { name: 'Tu mudanza' });
   await expect(start).toBeVisible();
   const llevar = start.getByRole('button', { name: 'Llevármelos' });
   await expect(llevar).toBeDisabled();

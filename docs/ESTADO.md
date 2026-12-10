@@ -6,6 +6,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.240.0, aprobada y publicada (10-12-2026; Francisco: «Si»)**: punto 9 del encargo del 9-12-2026
+  (SPEC §240): tu ventana de la fachada y el telefonillo llevan a tu piso 3D (ya no a la vista isométrica, que solo queda en
+  Decorar) y «Tu mudanza» de las cuentas nuevas sale en Decorar (`MudanzaPiso.jsx`). Sin migración. Evidencias en `qa-report/v1240/`.
+  Después: el rediseño del menú de Decorar como 1.241 (ver «Pendiente» 7).
 - **1.239.0, aprobada y publicada (10-12-2026, «Sí, apruébala»; sin migración)**: punto 4 del encargo del
   9-12-2026, «Tu perfil» (SPEC §239; `src/features/perfil/`): una hoja con el acabado de LiboPremium que junta el armario, «Mi perfil
   y avatar» y «Lo que ven tus amigos», con el personaje centrado en el escaparate, la privacidad del tablón y un solo «Guardar»; se abre desde la placa de
@@ -818,11 +822,17 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   6. **Una animación divertida al recibir los Libocoins de LiboPremium** (los del mes y los del día). **Hecha, aprobada y publicada en la 1.238.0** (SPEC §238).
   7. **Paredes y suelos desde Decorar**, como se le sugirió (hoy se compran en el almacén y en Decorar solo se eligen). Francisco
      pasará además **una reestructuración de la opción de Decorar**: esperarla antes de rehacerlo.
+     **Llegó el 10-12-2026: «Rediseño del Menú de Decorar (Modo Catálogo de Madera)»** (resumen en CLAUDE.md, con maqueta). Se le
+     enseñó qué archivos se tocan y cómo va el estado (el ojo, en `PisoLabPanel`; la barra del mueble elegido, en `piso.js`, que ya
+     sabe qué está elegido; Deshacer y la cuadrícula son nuevos). Eligió terminar antes la 1.240 y hacer Decorar como **1.241**.
   8. ~~**Los avatares y marcos de socio no se ven bien a la otra persona**~~ **hecho y publicado en la 1.237.0** (la caché no caducaba; si sigue pasando en los móviles, mirar el servidor) (fallo): mirar `socio_aspectos`, la caché de `retratos.js`
      (`aspectos`, `sinAspectos`, `vueltaRetratos`) y cuándo se vuelve a preguntar; comprobar con dos cuentas en el simulador.
   9. **El armario** (Francisco, el mismo día): **no se abre bien** (fallo) y **está escondido en la vista isométrica antigua del
      piso**, que quiere **quitar salvo en Decorar**. Hay que **buscarle otro sitio al armario** (proponérselo antes) y, después,
      quitar esa vista fuera de Decorar. Sin borrar datos de ropa ni del personaje.
+     **El armario, en «Tu perfil» (1.239); la vista quitada en la 1.240.0** (SPEC §240, publicada; eligió «Llevarlo al piso 3D»
+     para la mudanza). La «parte B» de `amigos-vecinos.md` (tu piso desde la fachada con el personaje y sus misiones) queda hecha;
+     siguen de la B el respaldo de Decorar sin 3D y el mercadillo de la Lonja (cerrada).
 
 - ~~**Commit y publicación de la 1.221.0**~~ **hecho** («Si», 7-12-2026). Rutas que llevó: lo modificado
   (`git diff --name-only`) más `scripts/corcho-grano.mjs`, `src/components/ui/Artesanal.jsx`, `src/components/ui/artesanal.css`,
@@ -1257,6 +1267,27 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 10-12-2026 · 1.240.0, sin la vista isométrica de tu piso (Claude; aprobada y publicada)
+
+- Francisco vio las evidencias (vídeos a 390 y 360 y capturas) y la aprobó («Si»). Commit y subida a `main`.
+
+- Punto 9 (SPEC §240): `App.jsx` pasa `onOpenMiPiso` (salto `viaje.ir` a «Tu piso») a `EdificioPanel`, que ya no tiene `PisoView`,
+  la luz, el armario antiguo, «Ver como ficha», la hoja «Hoy en tu piso», «Elige tus 6 muebles» ni el capítulo de Libo de ese
+  sitio (queda en `libo.js` sin uso; quedan restos de CSS `.ed-inside`/`.ed-bar__view` en `edificio.css`). La mudanza, en Decorar:
+  `MudanzaPiso.jsx` + `mudanza-piso.css` (hoja `ModalShell` por encima del piso; botones pegados abajo), `StarterPicker` con
+  `titulo` y su CSS en `edificio/mudanza.css`. Versión 1.240.0 en `diag.js`, `package.json`, `sw.js` y la cabecera de SPEC.
+- Pruebas: nueva `v1240-sin-isometrica` (2 pruebas) en verde a 360 y 390. Las antiguas que entraban en tu piso por la fachada,
+  comparadas con la 1.239 en una copia aparte: a 390, 21 fallaban con estos cambios y 5 ya fallaban en la 1.239 (`v163` en la
+  visita a Bruno, `v188` ×2 en Decorar y «Volver a la experiencia anterior», `v178-tanda3` y `v1881` «Terminar»; siguen igual).
+  Adaptadas al piso 3D: `calle3d`, `v1124-placas`, `v163`, `v166` (la balda y la mudanza en Decorar), `v180` (la invitación del
+  casino), `v188` y `v1881` (fachada). **Saltadas con su motivo** (probaban lo que ya no existe fuera de Decorar: el personaje que
+  anda, el armario antiguo, la hoja «Hoy», los «me gusta» de tus muebles y las mascotas en la isométrica): `v169` ×2, `v170` ×3,
+  `v171` «en tu piso», `v172` ×2, `v177` ×2, `v178-mover` y `v178-tanda3` ×2. Resultado a 390: 24 en verde, 14 saltadas y las 4
+  que ya fallaban. Build sin errores; lint sin avisos nuevos.
+- **Visto al adaptar `v180`**: la nota de una invitación del casino, la sala o el almacén solo sale en el edificio
+  (`EdificioPanel`), no en tu piso 3D (antes tampoco, por el mapa o al abrir la app). Se le cuenta a Francisco.
+- Sin verificar en iPhone ni Safari reales.
 
 ### 10-12-2026 · 1.239.0, «Tu perfil» (Claude; aprobada y publicada)
 

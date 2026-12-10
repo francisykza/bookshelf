@@ -50,6 +50,7 @@ async function toPortal(page, mock) {
 const frame = (page) => page.evaluate(() => document.querySelector('canvas.ep-canvas').toDataURL());
 
 test('tu piso con la tanda nueva: el perrito se mueve solo y la capa deja polvo de estrellas', async ({ page }, info) => {
+  test.skip(true, '1.240 (punto 9): sin la vista isométrica de tu piso fuera de Decorar; el personaje, el armario antiguo, la hoja «Hoy», los «me gusta» y las mascotas de ahí ya no están');
   test.skip(!/chromium-(360x800|390x844|1440x900)$/.test(info.project.name), '360, 390 y escritorio en Chromium');
   const { mock, layout } = seed();
   for (const id of [...NUEVOS, 'jarron']) expect(layout.items.some((i) => i.id === id), id).toBe(true);
@@ -81,6 +82,7 @@ test('tu piso con la tanda nueva: el perrito se mueve solo y la capa deja polvo 
 });
 
 test('con movimiento reducido, el piso con mascota, búho y capa se queda quieto', async ({ page }, info) => {
+  test.skip(true, '1.240 (punto 9): sin la vista isométrica de tu piso fuera de Decorar; el personaje, el armario antiguo, la hoja «Hoy», los «me gusta» y las mascotas de ahí ya no están');
   test.skip(!/chromium-390x844$/.test(info.project.name), '390 en Chromium');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const { mock } = seed();

@@ -53,6 +53,7 @@ async function tapActor(page) {
 }
 
 test('en tu piso: colocar un místico y elegir quién te acompaña (se guarda)', async ({ page }, info) => {
+  test.skip(true, '1.240 (punto 9): sin la vista isométrica de tu piso fuera de Decorar; el personaje, el armario antiguo, la hoja «Hoy», los «me gusta» y las mascotas de ahí ya no están');
   test.skip(!/390x844|1440x900/.test(info.project.name), '390 (Chromium y WebKit) y escritorio');
   const mock = seed();
   const errors = [];
@@ -83,6 +84,7 @@ test('en tu piso: colocar un místico y elegir quién te acompaña (se guarda)',
 // «de visita: el piso del vecino con su compañero detrás» se retiró con la vista isométrica.
 
 test('sin ningún místico: ni pestaña en la balda ni compañeros en el armario', async ({ page }, info) => {
+  test.skip(true, '1.240 (punto 9): sin la vista isométrica de tu piso fuera de Decorar; el personaje, el armario antiguo, la hoja «Hoy», los «me gusta» y las mascotas de ahí ya no están');
   test.skip(!/390x844/.test(info.project.name), '390 (Chromium y WebKit)');
   const mock = seed({ misticos: false });
   const errors = [];

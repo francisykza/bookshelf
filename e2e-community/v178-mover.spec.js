@@ -36,6 +36,7 @@ const freeFloor = (page) =>
   });
 
 test('decorando: deslizar no mueve, mantener pulsado sí, y tocar un hueco suelta', async ({ page }, info) => {
+  test.skip(true, '1.240 (punto 9): sin la vista isométrica de tu piso fuera de Decorar; el personaje, el armario antiguo, la hoja «Hoy», los «me gusta» y las mascotas de ahí ya no están');
   test.skip(!/chromium-(360x800|390x844|1440x900)$/.test(info.project.name), '360, 390 y escritorio en Chromium');
   const mock = createMockSupabase({ edificio_vecinos: [], piso_cuentas: {} });
   mock.db.profiles.push({ user_id: ANA.id, alias: 'Ana lectora', avatar_id: 'gato-lector', community_enabled: true });

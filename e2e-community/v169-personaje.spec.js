@@ -40,6 +40,7 @@ async function tapActor(page, canvas) {
 }
 
 test('tu personaje: armario, se guarda, anda y se sienta', async ({ page }, info) => {
+  test.skip(true, '1.240 (punto 9): sin la vista isométrica de tu piso fuera de Decorar; el personaje, el armario antiguo, la hoja «Hoy», los «me gusta» y las mascotas de ahí ya no están');
   test.skip(!/320x640|390x844|1440x900/.test(info.project.name), '320, 390 (Chromium y WebKit) y escritorio');
   const mock = createMockSupabase({ edificio_vecinos: [], piso_cuentas: {} });
   mock.db.personajes = true;
@@ -88,6 +89,7 @@ test('tu personaje: armario, se guarda, anda y se sienta', async ({ page }, info
 });
 
 test('sin la migración, el personaje se queda en el dispositivo', async ({ page }, info) => {
+  test.skip(true, '1.240 (punto 9): sin la vista isométrica de tu piso fuera de Decorar; el personaje, el armario antiguo, la hoja «Hoy», los «me gusta» y las mascotas de ahí ya no están');
   test.skip(!/390x844/.test(info.project.name) || /webkit/.test(info.project.name), 'una vez basta');
   const mock = createMockSupabase({ edificio_vecinos: [], piso_cuentas: {} });
   mock.db.profiles.push({ user_id: ANA.id, alias: 'Ana lectora', avatar_id: 'gato-lector', community_enabled: true });

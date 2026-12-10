@@ -223,12 +223,11 @@ test('una invitación avisa en el edificio: la nota, el buzón y al casino con u
   await expect(portal.locator('.ed-mailnote')).toContainText('Bea lectora te invita a la mesa para dos del casino.');
   await portal.locator('.ed-mailbox').click();
 
-  // Otra invitación llega también dentro de tu piso, y un toque lleva a la mesa
+  // Otra invitación llega mientras estás en el edificio, y un toque lleva a la mesa
   mock.db.casino.mesas.push({ id: 'mesa-luis', dia, anfitrion: false, amigo: { uid: '33333333-3333-4333-8333-333333333333', alias: 'Luis', avatar_id: 'lectora-cafe' }, estado: 'invitada', fichas: 0, garbanzos: 0 });
-  await portal.getByRole('button', { name: /^Entrar en tu piso/ }).click({ timeout: 15000 });
+  // 1.240 (punto 9): tu ventana ya lleva a tu piso 3D, que no tiene esta nota; la otra invitación llega estando en el portal
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await expect(page.getByRole('dialog', { name: 'Tu piso' }).locator('canvas.ep-canvas')).toBeVisible();
-  await expect(aviso).toBeVisible();
+  await expect(aviso).toContainText('Luis', { timeout: 15000 });
   await shot(page, info, 'v181-aviso-piso');
   await aviso.getByRole('button', { name: 'Ir al casino' }).click();
   const casino = page.getByRole('region', { name: 'El casino del sótano' });

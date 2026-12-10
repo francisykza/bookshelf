@@ -83,42 +83,12 @@ test('el portal, tu piso guardado en el servidor y la visita', async ({ page }, 
   await page.waitForTimeout(400);
   await shot(page, info, 'v163-portal');
 
-  // Tu piso: decorar y se guarda solo
+  // Tu piso: desde la 1.240 (punto 9) tu ventana lleva a tu piso 3D; la vista isométrica solo queda en Decorar
   await panel.getByRole('button', { name: 'Entrar en tu piso, 2.º B' }).click();
-  const mine = page.getByRole('dialog', { name: 'Tu piso' });
-  await expect(mine.getByRole('heading', { name: 'Tu piso · 2.º B' })).toBeVisible();
-  // Por defecto, «dentro de la habitación», a pantalla completa y (desde la 1.78) sin decorar: la habitación manda y
-  // los menús van en una fila de iconos con su nombre; «Decorar» saca la balda abajo
-  await expect(mine.locator('.ed-inside .ep--inside')).toBeVisible();
-  await expect(mine.locator('.ep-shelf')).toBeHidden();
-  for (const name of ['Luz de tarde', 'Armario', 'Decorar']) await expect(mine.locator('.ep-menu').getByRole('button', { name })).toBeVisible();
-  await mine.getByRole('button', { name: 'Decorar' }).click();
-  await expect(mine.locator('.ep-shelf')).toBeVisible();
-  await expect(mine.getByRole('button', { name: 'Terminar' })).toBeVisible();
-  const stage = await mine.locator('.ep-stage').boundingBox();
-  const shelf = await mine.locator('.ep-shelf').boundingBox();
-  expect(stage.y + stage.height).toBeLessThanOrEqual(shelf.y + 1);
-  expect(shelf.y + shelf.height).toBeLessThanOrEqual((page.viewportSize().height) + 1);
-  await shot(page, info, 'v164-dentro');
-  await mine.locator('.ep-chip', { hasText: 'Plantas' }).click();
-  await mine.getByRole('button', { name: 'Añadir planta grande' }).click();
-  await expect(mine.locator('.ed-saving')).toHaveText('Guardado.', { timeout: 8000 });
-  expect(mock.db.pisos.find((p) => p.user_id === ANA.id).layout.items.filter((i) => i.id === 'planta-grande')).toHaveLength(2);
-  // Escape suelta lo elegido sin cerrar el panel
-  await mine.locator('.ep-canvas').focus();
-  await page.keyboard.press('Escape');
-  await expect(mine.locator('.ep-tools')).toBeHidden();
-  await expect(mine).toBeVisible();
-  await shot(page, info, 'v163-mi-piso');
-  // Se puede pasar a la vista de ficha (y se recuerda); luego se vuelve a «dentro»
-  await mine.getByRole('button', { name: 'Ver como ficha' }).click();
-  await expect(mine.locator('.ed-inside')).toHaveCount(0);
-  await expect(mine.locator('.ep-shelf')).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('bookshelf:edificio:vista'))).toBe('ficha');
-  await mine.getByRole('button', { name: 'Entrar en la habitación' }).click();
-  await expect(mine.locator('.ed-inside')).toBeVisible();
-  await mine.getByRole('button', { name: 'Al edificio' }).click();
-  await expect(panel.getByRole('button', { name: 'Entrar en tu piso, 2.º B' })).toBeVisible();
+  await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 30000 });
+  await expect(page.locator('.ed-inside .ep--inside')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Al edificio' }).first().click();
+  await expect(panel.getByRole('button', { name: 'Entrar en tu piso, 2.º B' })).toBeVisible({ timeout: 15000 });
 
   // Visita a Bruno: sin la migración de vecinos, solo mirar (1.78: ya no hay sellos)
   await panel.getByRole('button', { name: 'Llamar y entrar en el piso de Bruno, 1.º A' }).click();

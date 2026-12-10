@@ -89,19 +89,21 @@ test('tu piso en las tres vistas: entrada, Decorar, edificio, regreso y recarga;
   // De vuelta al sillón y al edificio: su piso ya con la pared nueva
   await page.getByRole('button', { name: 'Volver al sillón' }).click();
   await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 20000 });
-  await page.getByRole('button', { name: 'Al edificio' }).click();
+  await page.getByRole('button', { name: 'Al edificio' }).first().click();
   const portal = page.getByRole('dialog', { name: 'El edificio del puerto' });
+  // 1.240 (punto 9): tu ventana lleva a tu piso 3D (ya no hay vista isométrica fuera de Decorar), con la pared nueva
   await portal.getByRole('button', { name: 'Entrar en tu piso, 2.º B' }).click();
-  await expect(page.locator('.ep-canvas')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 20000 });
+  await page.getByRole('button', { name: 'Decorar' }).click();
+  await expect(page.locator('.ep-canvas')).toBeVisible();
   expect((await isoRoom(page)).pared).toBe('noche');
-
-  // Editar en el edificio se ve al volver a la habitación
-  await page.getByRole('button', { name: 'Decorar' }).first().click();
   await paint(page, 'rosa');
   await expect.poll(() => layoutOf(mock, ANA).pared, { timeout: 8000 }).toBe('rosa');
+  await page.getByRole('button', { name: 'Volver al sillón' }).click();
+  await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 20000 });
 
   // De visita en el piso de Bruno: se mira, no se decora, y su piso no cambia
-  await page.goBack();
+  await page.getByRole('button', { name: 'Al edificio' }).first().click();
   await portal.getByRole('button', { name: 'Llamar y entrar en el piso de Bruno, 1.º A' }).click();
   // 1.155: directamente en 3D
   await expect(page.locator('.ed-visita3d .plab-stage[data-ready]')).toBeVisible({ timeout: 30000 });
@@ -118,7 +120,6 @@ test('tu piso en las tres vistas: entrada, Decorar, edificio, regreso y recarga;
 
   // Recarga: sigue siendo el suyo, con lo último guardado (y Decorar, abierto al recargar, también)
   await page.reload();
-  console.log("ESTADO", JSON.stringify(await page.evaluate(() => history.state)));
   await expect(page.locator(".ep-canvas")).toBeVisible({ timeout: 20000 });
   expect((await isoRoom(page)).pared).toBe("rosa");
   await page.getByRole("button", { name: "Volver al sillón" }).click();

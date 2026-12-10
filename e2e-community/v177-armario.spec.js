@@ -83,6 +83,7 @@ const dragonPixels = (page) =>
   });
 
 test('Compañía: el dragón marcado se ve junto a tu personaje; volver deja lo de antes y «Listo» guarda', async ({ page }, info) => {
+  test.skip(true, '1.240 (punto 9): sin la vista isométrica de tu piso fuera de Decorar; el personaje, el armario antiguo, la hoja «Hoy», los «me gusta» y las mascotas de ahí ya no están');
   test.skip(!/chromium-390x844$/.test(info.project.name), '390 en Chromium');
   const mock = seed();
   const errors = [];
@@ -154,6 +155,7 @@ test('Compañía: el dragón marcado se ve junto a tu personaje; volver deja lo 
 });
 
 test('a 360 px, con movimiento reducido: tarjetas legibles, «Listo» a mano y el dragón quieto a tu lado', async ({ page }, info) => {
+  test.skip(true, '1.240 (punto 9): sin la vista isométrica de tu piso fuera de Decorar; el personaje, el armario antiguo, la hoja «Hoy», los «me gusta» y las mascotas de ahí ya no están');
   test.skip(!/chromium-360x800$/.test(info.project.name), '360 en Chromium');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const mock = seed();

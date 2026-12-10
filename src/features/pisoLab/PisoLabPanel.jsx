@@ -18,6 +18,7 @@ import { FACADE_HORA } from '../edificio/facade';
 import { mountFacade } from '../edificio/facadeView';
 import { mountPiso } from '../edificio/piso';
 import { installPixelVars } from '../edificio/pixelUi';
+import { MudanzaPiso } from './MudanzaPiso';
 import { preloadCover } from './coverPreload';
 import { bookFace } from './spineLooks';
 import { LabMeter, wantsMeter } from './LabMeter';
@@ -1288,6 +1289,8 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             }
           />
           {real && view === 'decorar' && <ObrasPiso abierto={obras} room={room} inventario={inventario} hucha={hucha} conRegalo={Boolean(regalosObra)} onCerrar={cerrarObras} onHecha={obraHecha} onDecorar={(sala) => (sala && setSalaDecor(sala), cerrarObras())} />}
+          {/* 1.240 (punto 9): «Tu mudanza», que estaba en la vista isométrica de la fachada */}
+          {real && view === 'decorar' && <MudanzaPiso inventario={inventario} onHecha={(inv) => inv && setInventarioNuevo(inv)} />}
           {real && view === 'decorar' && (
             <p className="ed-saving plab-saving" role="status" aria-live="polite">
               {saving}

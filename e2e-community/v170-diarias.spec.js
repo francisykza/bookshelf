@@ -89,6 +89,7 @@ async function lasQueFaltan(page, mine, mock, today) {
 }
 
 test('misiones del día: la hoja, las tres hechas y la prenda en el armario', async ({ page }, info) => {
+  test.skip(true, '1.240 (punto 9): sin la vista isométrica de tu piso fuera de Decorar; el personaje, el armario antiguo, la hoja «Hoy», los «me gusta» y las mascotas de ahí ya no están');
   test.skip(!/320x640|390x844|1440x900/.test(info.project.name), '320, 390 (Chromium y WebKit) y escritorio');
   const mock = createMockSupabase({ edificio_vecinos: [] });
   mock.db.personajes = true;
@@ -155,6 +156,7 @@ test('misiones del día: la hoja, las tres hechas y la prenda en el armario', as
 
 // 1.79: con todo el armario ya ganado, las tres del día dan 5 tickets en su lugar
 test('misiones del día con toda la ropa: 5 tickets', async ({ page }, info) => {
+  test.skip(true, '1.240 (punto 9): sin la vista isométrica de tu piso fuera de Decorar; el personaje, el armario antiguo, la hoja «Hoy», los «me gusta» y las mascotas de ahí ya no están');
   test.skip(!/chromium-(390x844|1440x900)$/.test(info.project.name), '390 y escritorio en Chromium');
   const mock = createMockSupabase({ edificio_vecinos: [] });
   mock.db.personajes = true;
@@ -180,6 +182,7 @@ test('misiones del día con toda la ropa: 5 tickets', async ({ page }, info) => 
 });
 
 test('sin la migración de las misiones, ni hoja ni prendas por ganar', async ({ page }, info) => {
+  test.skip(true, '1.240 (punto 9): sin la vista isométrica de tu piso fuera de Decorar; el personaje, el armario antiguo, la hoja «Hoy», los «me gusta» y las mascotas de ahí ya no están');
   test.skip(!/390x844/.test(info.project.name) || /webkit/.test(info.project.name), 'una vez basta');
   const mock = createMockSupabase({ edificio_vecinos: [] });
   mock.db.personajes = true;

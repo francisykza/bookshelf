@@ -37,6 +37,7 @@ import { useAppNavigation } from './hooks/useAppNavigation';
 import { ViajeProvider } from './features/mapa/viaje';
 import { SenalLibo } from './features/libo/SenalLibo';
 import { useViajeRaiz } from './features/mapa/viajeEstado';
+import { LUGARES } from './features/mapa/lugares';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { ENTERING, SHELF, useShelfTransition } from './hooks/useShelfTransition';
 import { CloudProvider } from './state/cloudSync';
@@ -522,6 +523,8 @@ function Sanctuary() {
             desde={panel.from ?? null}
             soundOn={settings.sound}
             onOpenPiso={(id) => openPanel({ type: 'edificio', id })}
+            // 1.240 (punto 9 del encargo del 9-12-2026): tu ventana y el telefonillo llevan a tu piso 3D, como «Tu piso» del mapa
+            onOpenMiPiso={() => viaje.ir(LUGARES.find((l) => l.id === 'piso'))}
             onClose={close}
             onOpenProfile={() => switchPanel({ type: 'social', tab: 'perfil' })}
             onOpenMissions={() => openPanel({ type: 'laptop', tab: 'missions' })}

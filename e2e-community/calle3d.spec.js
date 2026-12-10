@@ -51,10 +51,11 @@ test('el portal de la app', async ({ page }, info) => {
   await page.screenshot({ path: join(DIR, '1-despues-portal-girado.png') });
   // Un toque sí entra: la vista se acerca a la ventana y abre el piso; «Al edificio» se aleja desde ella
   await mine.click();
-  await expect(page.getByRole('dialog', { name: 'Tu piso' })).toBeVisible({ timeout: 15000 });
+  // 1.240 (punto 9): tu ventana lleva a tu piso 3D, ya no a la vista isométrica
+  await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 30000 });
   await page.waitForTimeout(800);
   await page.screenshot({ path: join(DIR, '1-despues-dentro.png') });
-  await page.getByRole('button', { name: 'Al edificio' }).click();
+  await page.getByRole('button', { name: 'Al edificio' }).first().click();
   await expect(limo).toBeVisible({ timeout: 15000 });
   await page.waitForTimeout(250);
   await page.screenshot({ path: join(DIR, '1-despues-volviendo.png') });
@@ -93,7 +94,7 @@ test('salir a pie: de tu piso a la calle', async ({ page }, info) => {
   await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 30000 });
   await page.waitForTimeout(600);
   await page.screenshot({ path: join(DIR, '4-app-1-piso.png') });
-  await page.getByRole('button', { name: 'Al edificio' }).click();
+  await page.getByRole('button', { name: 'Al edificio' }).first().click();
   await page.waitForTimeout(500);
   await page.screenshot({ path: join(DIR, '4-app-2-hacia-la-puerta.png') });
   const portal = page.getByRole('dialog', { name: 'El edificio del puerto' });

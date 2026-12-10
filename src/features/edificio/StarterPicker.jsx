@@ -5,8 +5,10 @@ import { useMemo, useState } from 'react';
 import { ZONAS, ZONA_PAREDES, zonaOf } from './catalog';
 import { START_PICKS, STARTER_CHOICES } from './inventory';
 import { renderThumb } from './render';
+import './mudanza.css';
 
-export function StarterPicker({ onPick, onLater }) {
+/** `titulo`: false dentro de una hoja que ya lo lleva (MudanzaPiso.jsx, 1.240). */
+export function StarterPicker({ onPick, onLater, titulo = true }) {
   const [picks, setPicks] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -29,8 +31,8 @@ export function StarterPicker({ onPick, onLater }) {
   };
 
   return (
-    <section className="ed-start" aria-labelledby="ed-start-title">
-      <h2 id="ed-start-title">Tu mudanza</h2>
+    <section className="ed-start" aria-labelledby={titulo ? 'ed-start-title' : undefined} aria-label={titulo ? undefined : 'Tu mudanza'}>
+      {titulo && <h2 id="ed-start-title">Tu mudanza</h2>}
       <p className="ed-start__lead">Elige {START_PICKS} muebles para empezar. Puedes repetir: dos sillas son dos.</p>
       <div className="ed-start__box" role="group" aria-label={`Tu caja: ${picks.length} de ${START_PICKS}`}>
         {Array.from({ length: START_PICKS }, (_, k) =>
