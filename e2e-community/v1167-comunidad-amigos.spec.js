@@ -237,23 +237,26 @@ test('en Lectores se sigue buscando por alias o por código, y «Seguir» se que
   await expect(res.getByRole('button', { name: 'Seguir a Bruno' })).toHaveCount(0);
 });
 
-test('lo que ven tus amigos, desde tu avatar: apagar «Qué leo ahora» lo borra del servidor', async ({ page }, info) => {
+// 1.239: «Lo que ven tus amigos» está en la pestaña Privacidad de «Tu perfil», y se guarda con su «Guardar»
+test('lo que ven tus amigos, desde tu avatar: apagar «Qué lees ahora» lo borra del servidor', async ({ page }, info) => {
   test.setTimeout(120000);
   const mock = seed();
   await comunidad(page, mock);
   await expect.poll(() => mock.db.amigos.lectura[ANA.id]?.leyendo?.length).toBe(1);
   await page.getByRole('button', { name: 'Tu perfil', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Lo que ven tus amigos' }).click();
-  await expect(page.locator('.social-hub__cabecera .lt-modal__titulo')).toHaveText('Lo que ven tus amigos');
-  const leo = page.getByRole('switch', { name: /Qué leo ahora/ });
+  const hoja = page.getByRole('dialog', { name: /Tu perfil/ });
+  await hoja.getByRole('tab', { name: 'Privacidad' }).click();
+  const leo = hoja.getByRole('switch', { name: /Qué lees ahora/ });
   await expect(leo).toBeChecked();
   await shot(page, info, '7-lo-que-ven');
-  await leo.click();
-  await expect(page.locator('.am--comunidad .am-aviso')).toHaveText('Hecho: ya no lo ven.');
+  await leo.click({ force: true });
   await expect(leo).not.toBeChecked();
+  await hoja.getByRole('button', { name: 'Guardar' }).click();
+  await expect(hoja.locator('.perfil-pie__nota')).toHaveText(/^Guardado/);
   expect(mock.db.amigos.lectura[ANA.id]).toMatchObject({ ver_leyendo: false, leyendo: null });
-  // Atrás vuelve a Amigos
+  // Atrás cierra la hoja y deja Amigos como estaba
   await page.goBack();
+  await expect(hoja).toHaveCount(0);
   await expect(page.getByRole('tab', { name: 'Amigos' })).toHaveAttribute('aria-selected', 'true');
 });
 

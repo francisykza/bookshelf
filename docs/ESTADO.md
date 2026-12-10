@@ -6,6 +6,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.239.0, aprobada y publicada (10-12-2026, «Sí, apruébala»; sin migración)**: punto 4 del encargo del
+  9-12-2026, «Tu perfil» (SPEC §239; `src/features/perfil/`): una hoja con el acabado de LiboPremium que junta el armario, «Mi perfil
+  y avatar» y «Lo que ven tus amigos», con el personaje centrado en el escaparate, la privacidad del tablón y un solo «Guardar»; se abre desde la placa de
+  arriba del Menú de tu piso y desde tu avatar de la Comunidad. Evidencias en `qa-report/v1239/`. Después: el punto 9 (quitar la
+  vista isométrica fuera de Decorar, con el armario ya en «Tu perfil»; confirmarlo con él) y el 7 (esperar su Decorar).
 - **1.238.0, publicada (10-12-2026, «Sí, apruébala»; commit 9121d29, main 055786f → 9121d29; sin migración)**: punto 6 del encargo del 9-12-2026, la fiesta de los Libocoins
   de LiboPremium (SPEC §238): el cofre del mes con la corona, la fuente de monedas y la cinta «¡Tu mes de socio!»; la corona del día
   que vierte sus monedas en la de Libo; luego Libo las suma (`LluviaSocio.jsx`). Evidencias en `qa-report/v1238/`. Quedan los
@@ -799,6 +804,15 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   3. ~~**Quitar los Clubes por ahora**~~ **hecho y publicado en la 1.237.0** (cómo volver, SPEC §237.1) (la pestaña de la Comunidad). Sin borrar datos; apuntar cómo volver a mostrarlos.
   4. **Personalizar tu perfil, más intuitivo** (hoy está en «Mi perfil y avatar», escondido tras tu avatar): proponerle cómo antes
      de construirlo.
+     **Propuesta enseñada el 10-12-2026** (`qa-report/perfil-propuesta/maqueta.png`, con las capturas de cómo es hoy en `antes/`):
+     un solo «Tu perfil» con la placa de tu retrato arriba del Menú de tu piso (y tu avatar de la Comunidad lleva directo, sin
+     menú), la tarjeta «Así te ven los demás» y tres pestañas: **Aspecto** (tu personaje de cuerpo entero con su compañía y el
+     armario dentro: Ropa, Pelo y piel, Compañía y, con +, «De socio»), **Nombre** (el alias) y **Privacidad** (participar, lo
+     que ven tus amigos y los bloqueados); un solo «Guardar». Así el armario sale de la vista antigua (punto 9). Francisco pidió «más atractivo visual como hicimos con
+     libopremium»: segunda maqueta (`maqueta.png`; la primera, `maqueta-1.png`) con el acabado de su ficha (caoba y remaches, cabecera
+     esmeralda con Libo, tu retrato como emblema, el escaparate con foco y peana, la placa de latón en el Menú). **Aprobada** con una
+     corrección («en la maqueta el personaje sale descentrado de los marcos y del eje principal»): **hecha, aprobada y publicada en la 1.239.0** (SPEC §239;
+     evidencias en `qa-report/v1239/`).
   5. ~~**Al llegar, Libo y los encargos de don Celestino se solapan**~~ **hecho y publicado en la 1.237.0** (lo que dice Libo y el aviso de don Celestino): que no
      coincidan en pantalla.
   6. **Una animación divertida al recibir los Libocoins de LiboPremium** (los del mes y los del día). **Hecha, aprobada y publicada en la 1.238.0** (SPEC §238).
@@ -1243,6 +1257,30 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 10-12-2026 · 1.239.0, «Tu perfil» (Claude; aprobada y publicada)
+
+- Francisco aprobó la maqueta 2 («Si pero en la mqueta el personaje sale descentrado de los marcos y del eje principal»). Hecho
+  (SPEC §239), todo en cliente: `src/features/perfil/TuPerfil.jsx`, `tu-perfil.css`, `PlacaPerfil.jsx` y `perfilVisto.js`;
+  `BlockedList.jsx` sale de `SocialHub.jsx`, que pierde `ProfileTab` y el menú de tu avatar (con «Mi rincón» oculto, el avatar abre
+  «Tu perfil»; los ids `perfil` y `amigos-ven` siguen valiendo); placa en `PisoMenu.jsx` (prop `perfil`) y `select === 'perfil'` en
+  `PisoLabPanel.jsx`; `renderActorThumb` acepta `facing`; `loadMiAspecto()` en `edificio/service.js`; `ReaderAvatar` acepta
+  `personaje` (enseñar un aspecto sin guardar). Versión 1.239.0 en `diag.js`, `package.json` y `sw.js`.
+- **Centrado**: el personaje se dibuja centrado en su imagen (`renderActorThumb` encuadra la caja girada) y la imagen, la peana, la
+  placa y el rótulo van en el eje del escaparate; la compañía, a un lado sin moverlo; los retratos, centrados en su hueco con el marco
+  por fuera. La e2e lo mide (±1 px las cajas y ±2 px los píxeles pintados).
+- Tras ver las evidencias, Francisco pidió llevar a Privacidad la del tablón («estaba muy oculta en su sitio»): sección «Tu tablón»
+  con «Tus visitas ven tu tablón» (despublicar), «Recibir post-its y dibujos» y el permiso público de cada post-it que has dejado,
+  dentro del mismo «Guardar» (funciones del tablón que ya existían; sin migración).
+- Retirado: el selector de avatares ilustrados de antes (solo salía sin la migración de los personajes) y el botón propio «Guardar
+  cambios de socio» del perfil (en la ficha de LiboPremium+ sigue). El armario del piso isométrico sigue ahí hasta el punto 9.
+- Pruebas: e2e nueva `v1239-tu-perfil` (3, a 360 y 390, en verde); actualizadas `entrega2`, `v1165`, `v1167`, `v1236` y `v162`
+  (en verde a 390, salvo dos de `v162` que fallan en «Ver el rincón» / «Visitar el rincón de Carla», que ya fallaban antes (textos de
+  la 1.94, anotado en la 1.237); no tocan el perfil). Simulado; sin verificar en móviles reales.
+- Evidencias en `qa-report/v1239/` (capturas a 360 y 390 y `videos/`).
+- **Aprobada y publicada** («Sí, apruébala», 10-12-2026): `main` avanzó sin forzar desde fd03bac. Sin migración. Sin verificar
+  en móviles reales. Quedan del encargo del 9-12-2026: 9 (quitar la isométrica fuera de Decorar; confirmarlo con él) y 7 (esperar su
+  reestructuración de Decorar).
 
 ### 10-12-2026 · 1.238.0, la fiesta de los Libocoins de LiboPremium (Claude; aprobada y publicada)
 

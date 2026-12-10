@@ -365,6 +365,20 @@ export async function loadMiPersonaje() {
   return { uid, personaje: delServidor ?? localAvatar(uid) ?? DEFAULT_AVATAR };
 }
 
+/**
+ * 1.239 · Tu perfil: quién soy, cómo voy y quién me acompaña: { uid, personaje, companero }. Como `loadMiPersonaje`, con el
+ * compañero guardado en tu piso (null si no hay o sin la migración).
+ */
+export async function loadMiAspecto() {
+  const sb = await client();
+  const { data } = await sb.auth.getSession();
+  const uid = data.session?.user?.id;
+  if (!uid) throw Object.assign(new Error('Inicia sesión para cambiar tu aspecto.'), { code: 'sin-sesion' });
+  const { data: fila, error } = await sb.from('pisos').select('personaje, companero').eq('user_id', uid).maybeSingle();
+  const delServidor = error ? null : validateAvatar(fila?.personaje ?? null);
+  return { uid, personaje: delServidor ?? localAvatar(uid) ?? DEFAULT_AVATAR, companero: error ? null : (fila?.companero ?? null), tienePiso: !error && Boolean(fila) };
+}
+
 /** Mi armario y lo hecho hoy (`dia`: «AAAA-MM-DD» del dispositivo). Sin la migración de las misiones, null. */
 export async function loadArmario(dia) {
   const sb = await client();

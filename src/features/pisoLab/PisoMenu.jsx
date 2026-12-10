@@ -74,7 +74,8 @@ function Item({ item, onChoose }) {
  * `main`: los accesos principales; `more`: [{ title, items }] con el resto. `off`: hay algo abierto encima, y la tecla no debe abrir el menú
  * debajo. `title`: en casa, «Tu rincón»; de visita, el nombre del piso.
  */
-export function PisoMenu({ main, more = [], title = 'Tu rincón', off = false }) {
+// 1.239 · `perfil`: { contenido, nombre, run }, la placa de «Tu perfil» arriba del todo (solo en tu piso)
+export function PisoMenu({ main, more = [], title = 'Tu rincón', off = false, perfil = null }) {
   const [open, setOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const sound = useSoundState();
@@ -168,6 +169,15 @@ export function PisoMenu({ main, more = [], title = 'Tu rincón', off = false })
               </button>
             </header>
             <nav aria-label="Accesos del piso">
+              {perfil && (
+                <ul className="pp-menu__shelves pp-menu__shelves--perfil">
+                  <li className="pp-menu__wide">
+                    <button type="button" className="pp-menu__perfil" aria-label={perfil.nombre} onClick={() => choose(perfil)}>
+                      {perfil.contenido}
+                    </button>
+                  </li>
+                </ul>
+              )}
               <ul className="pp-menu__shelves">
                 {main.map((item) => (
                   <Item key={item.name} item={withStatus(item)} onChoose={choose} />

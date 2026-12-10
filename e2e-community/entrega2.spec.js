@@ -20,28 +20,35 @@ async function ready(page) {
   await esperarInicio(page);
 }
 
-async function openProfile(page) {
-  // Tras recargar, la navegación puede haber restaurado ya el panel abierto
-  // (el panel se carga bajo demanda: se le da un momento antes de decidir)
+// 1.239: el perfil es «Tu perfil» (src/features/perfil/TuPerfil.jsx), una hoja con Aspecto, Nombre y Privacidad y un solo «Guardar»;
+// el selector de avatares ilustrados de antes (solo sin la migración de los personajes) ya no está
+async function openProfile(page, pestana = 'Nombre') {
+  const hoja = page.getByRole('dialog', { name: /Tu perfil/ });
+  // Tras recargar, la navegación puede haber restaurado ya la Comunidad abierta (el panel se carga bajo demanda: se le da un momento)
   const restored = await page
     .locator('.social-hub')
     .waitFor({ timeout: 3000 })
     .then(() => true)
     .catch(() => false);
-  if (restored) return;
-  // 1.46: el acceso se llama «Tu cuenta y copias» (con el estado de la copia detrás si lo hay)
-  await abrirCuenta(page);
-  await page.getByRole('button', { name: 'Abrir mi perfil' }).click();
-  // 1.62: el perfil ya no es una pestaña; se abre desde el avatar propio (aquí, desde «Tu cuenta»)
-  await expect(page.getByRole('heading', { name: 'Tu perfil lector' })).toBeVisible();
+  if (restored) {
+    if (!(await hoja.isVisible())) await page.getByRole('button', { name: 'Tu perfil', exact: true }).click();
+  } else {
+    await abrirCuenta(page);
+    await page.getByRole('button', { name: 'Abrir mi perfil' }).click();
+  }
+  await expect(hoja).toBeVisible();
+  await hoja.getByRole('tab', { name: pestana }).click();
+  return hoja;
 }
 
-async function saveProfile(page, alias, avatarLabel) {
-  await page.getByLabel('Alias público').fill(alias);
-  await page.getByRole('radio', { name: avatarLabel }).click();
-  await page.getByRole('checkbox', { name: /Participar en la comunidad/ }).check();
-  await page.getByRole('button', { name: 'Guardar perfil' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Guardado.' })).toBeVisible();
+async function saveProfile(page, alias) {
+  const hoja = page.getByRole('dialog', { name: /Tu perfil/ });
+  await hoja.getByLabel('Alias público').fill(alias);
+  await hoja.getByRole('tab', { name: 'Privacidad' }).click();
+  await hoja.getByRole('switch', { name: /Participar/ }).check({ force: true });
+  await hoja.getByRole('button', { name: 'Guardar' }).click();
+  await expect(hoja.locator('.perfil-pie__nota')).toHaveText(/^Guardado\./);
+  await hoja.getByRole('tab', { name: 'Nombre' }).click();
 }
 
 /** Abre la ficha del libro actual desde la habitación. */
@@ -57,25 +64,24 @@ test('perfil: alias elegido y avatar; nunca el correo; persiste al recargar', as
   await openProfile(page);
   // Sin perfil aún: el alias está vacío (no se rellena con el correo)
   await expect(page.getByLabel('Alias público')).toHaveValue('');
-  await expect(page.locator('.social-hub')).not.toContainText(ANA.email);
-  await saveProfile(page, 'Ana lectora', 'Gato lector');
-  expect(mock.db.profiles).toEqual([expect.objectContaining({ user_id: ANA.id, alias: 'Ana lectora', avatar_id: 'gato-lector', community_enabled: true })]);
+  await expect(page.locator('.perfil-modal')).not.toContainText(ANA.email);
+  await saveProfile(page, 'Ana lectora');
+  expect(mock.db.profiles).toEqual([expect.objectContaining({ user_id: ANA.id, alias: 'Ana lectora', community_enabled: true })]);
   await shot(page, info, 'perfil');
   // Recargar: el perfil viene del servidor
   await page.reload();
   await esperarInicio(page);
   await openProfile(page);
   await expect(page.getByLabel('Alias público')).toHaveValue('Ana lectora');
-  await expect(page.getByRole('radio', { name: 'Gato lector' })).toHaveAttribute('aria-checked', 'true');
   // Un solo scroll y controles táctiles de 44 px
   const geometry = await page.evaluate(() => {
-    const hub = document.querySelector('.social-hub');
-    const body = document.querySelector('.social-hub__body');
+    const hub = document.querySelector('.perfil-modal');
+    const body = document.querySelector('.perfil-modal .lt-modal__cuerpo');
     const small = [...hub.querySelectorAll('button, input')].filter((el) => el.offsetParent && el.offsetHeight < 43.5 && el.type !== 'checkbox').map((el) => el.textContent || el.getAttribute('aria-label'));
-    return { scrollers: [...hub.querySelectorAll('*')].filter((el) => ['auto', 'scroll'].includes(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight).length, bodyScrolls: getComputedStyle(body).overflowY, small, inputFont: getComputedStyle(document.querySelector('#profile-alias')).fontSize, hOverflow: document.documentElement.scrollWidth > innerWidth };
+    return { scrollers: [...hub.querySelectorAll('*')].filter((el) => ['auto', 'scroll'].includes(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight).length, bodyScrolls: getComputedStyle(body).overflowY, small, inputFont: getComputedStyle(document.querySelector('#perfil-alias')).fontSize, hOverflow: document.documentElement.scrollWidth > innerWidth };
   });
   expect(geometry.scrollers).toBeLessThanOrEqual(1);
-  expect(geometry.small.filter((t) => t !== '×')).toEqual([]);
+  expect(geometry.small.filter((t) => t !== 'Cerrar tu perfil')).toEqual([]);
   expect(geometry.inputFont).toBe('16px');
   expect(geometry.hOverflow).toBe(false);
 });
@@ -170,7 +176,10 @@ test('sin la migración social en el servidor: aviso claro y la biblioteca sigue
   await page.route('http://supabase.test/rest/v1/profiles**', (route) => route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST205', message: "Could not find the table 'public.profiles'" }) }));
   await ready(page);
   await openProfile(page);
-  await expect(page.locator('.social-hub')).toContainText('La comunidad aún no está disponible en este servidor');
+  await expect(page.getByRole('dialog', { name: /Tu perfil/ })).toContainText('La Comunidad aún no está disponible en este servidor');
+  // Escape cierra «Tu perfil» y luego la Comunidad
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: /Tu perfil/ })).toHaveCount(0);
   await page.keyboard.press('Escape');
   // La biblioteca sigue funcionando
   await abrirBiblioteca(page);
@@ -285,7 +294,7 @@ test('bloquear pide confirmación y se puede deshacer desde «Personas bloqueada
   // Desbloquear desde el perfil, también con confirmación
   await page.keyboard.press('Escape');
   await enInicio(page);
-  await openProfile(page);
+  await openProfile(page, 'Privacidad');
   const blocked = page.getByLabel('Personas bloqueadas');
   await expect(blocked).toContainText('Bruno');
   await blocked.getByRole('button', { name: 'Desbloquear' }).click();

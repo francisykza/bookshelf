@@ -1,0 +1,758 @@
+/* 1.239 · «Tu perfil» (maqueta 2 de Francisco, 10-12-2026): el acabado de la ficha de LiboPremium (marco de caoba con esquinas de
+   latón, cabecera esmeralda con Libo y el título en oro), tu retrato como emblema y el escaparate oscuro con tu personaje en su
+   peana. Regla de la maqueta corregida: el personaje y los retratos, centrados en su marco y en el eje del escaparate. Todo con los
+   --arte-* de tokens.css; nada informativo por debajo de 12 px; lo que se toca, a 44 px */
+
+.lt-modal-capa:has(> .perfil-modal) {
+  z-index: calc(1000 + var(--z-modal));
+}
+
+.lt-modal.perfil-modal {
+  width: min(460px, 100%);
+  margin: 40px 0 0;
+  padding: 8px;
+  border-radius: 0;
+  overflow: visible;
+  background: var(--arte-caoba);
+  box-shadow:
+    inset 3px 3px 0 var(--arte-caoba-claro),
+    inset -3px -3px 0 var(--arte-caoba-hondo),
+    0 0 0 2px var(--arte-tinta),
+    0 3px 0 2px var(--arte-tinta),
+    0 0 28px 4px var(--arte-halo);
+  color: var(--arte-tinta);
+}
+
+/* La cabecera: Libo saludando a la izquierda, el título en oro en el eje, la «×» de pergamino */
+.perfil-modal .lt-modal__cabecera {
+  position: relative;
+  gap: 6px;
+  min-height: 84px;
+  padding: 0 6px 0 4px;
+  overflow: visible;
+  border: 2px solid var(--arte-tinta);
+  border-radius: var(--arte-radio) var(--arte-radio) 0 0;
+  background: linear-gradient(to bottom, var(--arte-esmeralda), var(--arte-esmeralda-hondo));
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.12);
+}
+
+.perfil-libo {
+  flex: none;
+  align-self: flex-end;
+  width: clamp(64px, 19vw, 84px);
+  height: auto;
+  margin-top: -10px;
+  user-select: none;
+}
+
+.perfil-modal .lt-modal__titulo {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-top: 22px;
+  text-align: center;
+}
+
+.perfil-titulo {
+  display: grid;
+  gap: 2px;
+}
+
+.perfil-titulo__nombre {
+  color: var(--arte-oro);
+  font: 400 clamp(16px, 4.6vw, 22px) / 1.1 var(--font-ui-display);
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 0 var(--arte-tinta);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.perfil-titulo__lema {
+  color: var(--arte-sobre-esmeralda);
+  font: 600 13px / 1.2 var(--font-ui-body);
+}
+
+/* La «×»: de pergamino, se dibuja en 36 y se toca en 44 (como en LiboPremium) */
+.perfil-modal .lt-modal__cerrar {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  width: 36px;
+  height: 36px;
+  margin: 6px 2px 2px 0;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 3px;
+  background: linear-gradient(var(--arte-pergamino), var(--arte-pergamino-x));
+  color: var(--arte-tinta);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.6),
+    2px 2px 0 var(--arte-tinta);
+}
+
+.perfil-modal .lt-modal__cerrar::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+/* Tu retrato como emblema, encima de la cabecera y en su eje (el marco de socio va por fuera del retrato) */
+.perfil-emblema {
+  position: absolute;
+  z-index: 3;
+  top: -30px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  translate: -50% 0;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, var(--arte-laton-claro), var(--arte-laton) 60%, var(--arte-laton-hondo));
+  box-shadow: 0 2px 0 var(--arte-tinta);
+  pointer-events: none;
+}
+
+.perfil-emblema .reader-avatar {
+  width: 40px;
+  height: 40px;
+}
+
+.lt-modal.perfil-modal .lt-modal__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 8px;
+  border-inline: 2px solid var(--arte-tinta);
+  background: linear-gradient(var(--arte-pergamino), var(--arte-pergamino-hondo));
+}
+
+.lt-modal.perfil-modal .lt-modal__cuerpo > * {
+  flex: none;
+}
+
+.perfil-pestanas .lt-chip,
+.perfil-sub .lt-chip {
+  min-height: 44px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* «De socio», en burdeos como LiboPremium+ */
+.perfil-sub .lt-chip:last-child:nth-child(n + 4).lt-chip--activo {
+  background: var(--arte-burdeos);
+}
+
+/* ── El escaparate ── */
+.perfil-escaparate {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 10px 6px 10px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: var(--arte-radio);
+  background:
+    radial-gradient(ellipse 38% 62% at 50% 64%, var(--arte-luz-cono), transparent 72%),
+    linear-gradient(var(--arte-tabla), var(--arte-veta));
+  box-shadow:
+    inset 0 0 0 2px var(--arte-laton-hondo),
+    inset 0 4px 12px rgb(0 0 0 / 0.45);
+  color: var(--arte-pergamino);
+  text-align: center;
+}
+
+.perfil-escaparate__rotulo {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding-inline: 70px;
+  color: var(--arte-pergamino);
+  font: 400 16px / 1.2 var(--font-ui-display);
+  text-shadow: 0 2px 0 var(--arte-tinta);
+  text-transform: uppercase;
+}
+
+.perfil-escaparate__rotulo small {
+  color: var(--arte-miel);
+  font: 600 12px / 1.3 var(--font-ui-body);
+  text-shadow: none;
+  text-transform: none;
+  text-wrap: balance;
+}
+
+/* Tu retrato, en su esquina: el marco de socio se centra solo alrededor del retrato */
+.perfil-escaparate__retrato {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  /* del ancho de su rótulo: así el retrato queda en el centro del hueco */
+  width: max-content;
+  margin: 0;
+}
+
+.perfil-escaparate__retrato .reader-avatar {
+  width: 38px;
+  height: 38px;
+  margin-top: 8px;
+}
+
+.perfil-escaparate__retrato figcaption {
+  color: var(--arte-miel);
+  font: 600 12px / 1.1 var(--font-ui-body);
+  white-space: nowrap;
+}
+
+/* La escena: flechas a los lados y el eje en medio; el personaje, siempre centrado en él */
+.perfil-escaparate__escena {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: end;
+  min-height: 176px;
+}
+
+.perfil-escaparate__eje {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  min-width: 0;
+  padding-bottom: 4px;
+}
+
+.perfil-escaparate__pj {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 152px;
+  height: 152px;
+  margin-bottom: -12px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.35));
+}
+
+.perfil-escaparate__peana {
+  display: block;
+  width: 128px;
+  height: 22px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 30%, var(--arte-laton-claro), var(--arte-laton) 55%, var(--arte-laton-hondo));
+  box-shadow: 0 3px 0 var(--arte-tinta);
+}
+
+/* La compañía, a la derecha del eje (no lo mueve) */
+.perfil-escaparate__pal {
+  position: absolute;
+  z-index: 2;
+  bottom: 12px;
+  left: calc(50% + 38px);
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.perfil-escaparate__aviso {
+  display: grid;
+  place-items: center;
+  min-height: 140px;
+  margin: 0;
+  padding: 0 8px;
+  color: var(--arte-miel);
+  font: 600 13px / 1.3 var(--font-ui-body);
+}
+
+.perfil-flecha {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--arte-oro);
+  font: 400 34px / 1 var(--font-ui-display);
+  text-shadow: 0 2px 0 var(--arte-tinta);
+  cursor: pointer;
+}
+
+.perfil-flecha:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.perfil-flecha:focus-visible,
+.perfil-opcion:focus-visible,
+.perfil-btn:focus-visible,
+.perfil-palanca:has(input:focus-visible),
+.pp-menu__perfil:focus-visible {
+  outline: 3px solid var(--arte-oro);
+  outline-offset: 2px;
+}
+
+/* La placa de latón con tu nombre */
+.perfil-placa {
+  justify-self: center;
+  max-width: 100%;
+  margin: 6px 0 0;
+  padding: 4px 14px;
+  overflow: hidden;
+  border: 2px solid var(--arte-tinta);
+  background: linear-gradient(var(--arte-laton-claro), var(--arte-laton));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    0 2px 0 var(--arte-tinta);
+  color: var(--arte-tinta);
+  font: 400 14px / 1.2 var(--font-ui-display);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ── El armario, debajo ── */
+.perfil-estante {
+  display: grid;
+  gap: 10px;
+}
+
+.perfil-fila {
+  display: grid;
+  gap: 4px;
+}
+
+.perfil-fila__nombre {
+  margin: 0;
+  color: var(--arte-tinta);
+  font: 700 13px / 1.3 var(--font-ui-body);
+}
+
+.perfil-fila__opciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 6px;
+}
+
+.perfil-fila__opciones--seres {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+
+.perfil-fila__opciones--socio {
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+}
+
+.perfil-opcion {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  min-height: 44px;
+  padding: 6px 2px 4px;
+  border: 2px solid var(--arte-tarjeta-hondo);
+  border-radius: var(--arte-radio);
+  background: var(--arte-tarjeta);
+  box-shadow:
+    var(--arte-brillo-fino),
+    0 2px 0 rgb(59 38 24 / 0.25);
+  color: var(--arte-tinta);
+  font: 600 12px / 1.15 var(--font-ui-body);
+  cursor: pointer;
+}
+
+.perfil-opcion img {
+  width: 44px;
+  height: 44px;
+  image-rendering: pixelated;
+}
+
+.perfil-opcion--ser img {
+  width: 72px;
+  height: 72px;
+}
+
+.perfil-opcion span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.perfil-opcion[aria-pressed='true'],
+.perfil-opcion[aria-checked='true'] {
+  border-color: var(--arte-miel-hondo);
+  background: var(--arte-miel);
+  box-shadow:
+    0 0 0 2px var(--arte-oro),
+    var(--arte-brillo-fino);
+}
+
+.perfil-opcion[data-bloqueada] {
+  border-style: dashed;
+  border-color: var(--arte-texto-suave);
+  color: var(--arte-texto-suave);
+}
+
+.perfil-opcion[data-bloqueada] img {
+  opacity: 0.5;
+  filter: grayscale(0.7);
+}
+
+/* «Tu elección»: la etiqueta de oro de lo que llevas */
+.perfil-opcion__eleccion {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0 5px;
+  border: 2px solid var(--arte-tinta);
+  background: var(--arte-oro);
+  color: var(--arte-tinta);
+  font: 700 12px / 1.2 var(--font-ui-body);
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.perfil-fila__opciones:has(.perfil-opcion__eleccion) {
+  padding-top: 8px;
+}
+
+.perfil-opcion--socio {
+  aspect-ratio: 1;
+  place-items: center;
+  align-content: center;
+  padding: 3px;
+}
+
+.perfil-opcion--socio img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.perfil-opcion--marco img {
+  image-rendering: auto;
+}
+
+.perfil-opcion__mini.reader-avatar {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.perfil-opcion__sin {
+  width: 70%;
+  height: 70%;
+  border: 2px dashed var(--arte-texto-suave);
+}
+
+/* ── Nombre y Privacidad: fichas con su franja de caoba ── */
+.perfil-seccion {
+  overflow: hidden;
+  border: 2px solid var(--arte-tinta);
+  border-radius: var(--arte-radio);
+  background: var(--arte-tarjeta);
+  box-shadow: 0 2px 0 rgb(59 38 24 / 0.25);
+}
+
+.perfil-seccion__titulo,
+.perfil-bloqueos .blocked-list > h3 {
+  margin: 0;
+  padding: 6px 10px;
+  background: linear-gradient(var(--arte-caoba-claro), var(--arte-caoba));
+  color: var(--arte-pergamino);
+  font: 400 14px / 1.2 var(--font-ui-display);
+  text-shadow: 0 1px 0 var(--arte-tinta);
+}
+
+.perfil-seccion__cuerpo {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px 10px;
+}
+
+.perfil-bloqueos .blocked-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 10px;
+}
+
+.perfil-bloqueos .blocked-list > :not(h3) {
+  margin-inline: 10px;
+}
+
+.perfil-seccion__sub {
+  margin: 6px 0 0;
+  padding-top: 8px;
+  border-top: 2px dashed var(--arte-tarjeta-hondo);
+  font: 700 13px / 1.3 var(--font-ui-body);
+}
+
+.perfil-nota {
+  margin: 0;
+  color: var(--arte-texto-suave);
+  font: 500 13px / 1.35 var(--font-ui-body);
+}
+
+.perfil-nota--centro {
+  text-align: center;
+  text-wrap: balance;
+}
+
+.perfil-candado {
+  margin: 0;
+  color: var(--arte-texto-suave);
+  font: 600 13px / 1.3 var(--font-ui-body);
+  text-align: center;
+}
+
+.perfil-nombre {
+  display: grid;
+  gap: 6px;
+}
+
+.perfil-nombre__rotulo {
+  font: 700 13px / 1.3 var(--font-ui-body);
+}
+
+.perfil-nombre__campo {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: var(--arte-radio);
+  background: var(--arte-pergamino);
+  color: var(--arte-tinta);
+  font: 600 16px / 1.2 var(--font-ui-body);
+}
+
+.perfil-nombre__campo:focus-visible {
+  outline: 3px solid var(--arte-oro);
+  outline-offset: 1px;
+}
+
+.perfil-nombre__ayuda {
+  color: var(--arte-texto-suave);
+  font: 500 12px / 1.3 var(--font-ui-body);
+}
+
+.perfil-nombre__muestra {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px 0 6px;
+}
+
+.perfil-nombre__muestra .reader-avatar {
+  width: 56px;
+  height: 56px;
+}
+
+/* La palanca de latón: un interruptor de verdad, que se toca en toda su fila */
+.perfil-palanca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.perfil-palanca > span {
+  display: grid;
+  gap: 2px;
+}
+
+.perfil-palanca b {
+  font: 700 14px / 1.25 var(--font-ui-body);
+}
+
+.perfil-palanca small {
+  color: var(--arte-texto-suave);
+  font: 500 12px / 1.3 var(--font-ui-body);
+}
+
+.perfil-palanca input {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 28px;
+  margin: 0;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 14px;
+  background: var(--arte-tarjeta-hondo);
+  box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.15);
+  cursor: pointer;
+  appearance: none;
+}
+
+.perfil-palanca input::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 50%;
+  background: var(--arte-pergamino);
+  transition: translate 140ms ease-out;
+}
+
+.perfil-palanca input:checked {
+  background: var(--arte-esmeralda-boton);
+}
+
+.perfil-palanca input:checked::before {
+  translate: 24px 0;
+  background: radial-gradient(circle at 40% 35%, var(--arte-laton-claro), var(--arte-laton));
+}
+
+.perfil-palanca input:focus-visible {
+  outline: none;
+}
+
+/* ── El pie: lo que has cambiado, Deshacer y Guardar ── */
+.perfil-modal .lt-modal__pie {
+  border: 2px solid var(--arte-tinta);
+  border-top: 2px solid var(--arte-laton-hondo);
+  border-radius: 0 0 var(--arte-radio) var(--arte-radio);
+  background: var(--arte-pergamino-hondo);
+}
+
+.perfil-pie {
+  display: grid;
+  gap: 6px;
+}
+
+.perfil-pie__nota {
+  margin: 0;
+  color: var(--arte-tinta);
+  font: 600 13px / 1.3 var(--font-ui-body);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.perfil-pie__nota--fallo {
+  color: var(--arte-burdeos);
+}
+
+.perfil-pie__botones {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 8px;
+}
+
+.perfil-btn {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: var(--arte-radio);
+  color: var(--arte-tinta);
+  font: 700 15px / 1.2 var(--font-ui-body);
+  cursor: pointer;
+}
+
+.perfil-btn--suave {
+  background: var(--arte-tarjeta);
+  box-shadow: 0 2px 0 var(--arte-tinta);
+}
+
+.perfil-btn--miel {
+  background: linear-gradient(var(--arte-miel), var(--arte-miel-suave));
+  box-shadow:
+    var(--arte-brillo),
+    0 3px 0 var(--arte-miel-hondo),
+    0 3px 0 2px var(--arte-tinta);
+}
+
+.perfil-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ── La placa del Menú de tu piso ── */
+.pp-menu__shelves--perfil {
+  margin-bottom: 6px;
+}
+
+.pp-menu__perfil {
+  position: relative;
+  width: 100%;
+  min-height: 68px;
+  padding: 8px 12px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: var(--arte-radio);
+  background: linear-gradient(var(--arte-laton-claro), var(--arte-laton) 70%, var(--arte-laton-hondo));
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.5),
+    0 3px 0 var(--arte-tinta);
+  color: var(--arte-tinta);
+  text-align: left;
+  cursor: pointer;
+}
+
+.perfil-menu {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* El retrato, centrado en su hueco; el marco de socio sale por fuera sin moverlo */
+.perfil-menu__marco {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 2px solid var(--arte-tinta);
+  background: var(--arte-esmeralda-hondo);
+  box-shadow: inset 0 0 0 2px var(--arte-laton-hondo);
+}
+
+.perfil-menu__marco .reader-avatar {
+  width: 36px;
+  height: 36px;
+}
+
+.perfil-menu__texto {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+}
+
+.perfil-menu__texto b {
+  overflow: hidden;
+  font: 400 15px / 1.2 var(--font-ui-display);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.perfil-menu__texto small {
+  font: 600 12px / 1.25 var(--font-ui-body);
+}
+
+.perfil-menu__ir {
+  flex: none;
+  font: 400 26px / 1 var(--font-ui-display);
+}
+
+.perfil-menu__cinta {
+  position: absolute;
+  top: -10px;
+  right: 12px;
+  padding: 1px 8px;
+  border: 2px solid var(--arte-tinta);
+  background: var(--arte-burdeos);
+  color: var(--arte-oro);
+  font: 700 12px / 1.2 var(--font-ui-body);
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .perfil-palanca input::before {
+    transition: none;
+  }
+}

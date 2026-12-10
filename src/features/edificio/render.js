@@ -583,8 +583,9 @@ function thumbDe(id, cat, cajas, tonoIndex, size, acabado, tope, rot = 0) {
  */
 // 1.165: 'busto' (cabeza y hombros, con el jersey) es el retrato de quien lee en la Comunidad y en las visitas
 const THUMB_FRAMES = { head: (b) => b[2] >= 1.3, busto: (b) => b[5] >= 1.12, torso: (b) => b[2] >= 0.6 && b[5] <= 1.5, legs: (b) => b[5] <= 0.75, all: () => true };
-export function renderActorThumb(avatar, { frame = 'all', size = 33 } = {}) {
-  const boxes = actorBoxes(avatar, { x: 0, y: 0, facing: 0, pose: 'stand' });
+// 1.239: `facing` (0..3) gira al personaje (el escaparate de «Tu perfil»); el encuadre sigue centrado en él
+export function renderActorThumb(avatar, { frame = 'all', size = 33, facing = 0 } = {}) {
+  const boxes = actorBoxes(avatar, { x: 0, y: 0, facing, pose: 'stand' });
   const framed = boxes.filter((bx) => THUMB_FRAMES[frame](bx.b));
   const probe = createRaster({ W: 1, H: 1, S: 1, yaw: YAW, ox: 0, oy: 0 });
   const pts = [];

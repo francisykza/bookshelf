@@ -40,12 +40,33 @@ function useRetrato(userId) {
   return retrato;
 }
 
+/** El busto de un personaje que aún no se ha guardado (o null). */
+function useBusto(personaje) {
+  const [src, setSrc] = useState(null);
+  const clave = personaje ? JSON.stringify(personaje) : null;
+  useEffect(() => {
+    if (!clave) return undefined;
+    let vivo = true;
+    bustoDe(JSON.parse(clave)).then(
+      (url) => vivo && setSrc(url),
+      () => {},
+    );
+    return () => {
+      vivo = false;
+    };
+  }, [clave]);
+  return clave ? src : null;
+}
+
 /**
  * `vista`: { retrato, marco } para enseñar una elección antes de guardarla (la ficha de LiboPremium+); si no, lo que diga el
  * servidor de ese lector.
  */
-export function ReaderAvatar({ userId = null, avatarId, alias = '', size = 'list', className = '', decorative = false, vista = null }) {
-  const base = useRetrato(userId);
+// 1.239: `personaje`, para enseñar un aspecto antes de guardarlo («Tu perfil»): su busto en vez del que dice el servidor
+export function ReaderAvatar({ userId = null, avatarId, alias = '', size = 'list', className = '', decorative = false, vista = null, personaje = null }) {
+  const servidor = useRetrato(userId);
+  const local = useBusto(personaje);
+  const base = local && servidor.tipo !== 'antiguo' ? { ...servidor, tipo: 'personaje', src: local } : servidor;
   const aspecto = vista ?? base.aspecto ?? null;
   const gala = base.tipo === 'antiguo' ? null : retratoSocio(aspecto?.retrato);
   const retrato = gala ? { tipo: 'gala', src: gala.src, gala: gala.id } : base;

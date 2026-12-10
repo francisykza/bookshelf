@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.238.0 · 2026-12-10 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.239.0 · 2026-12-10 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11987,3 +11987,60 @@ llegaban sin verse: eran la primera cifra de la sesión y Libo no las contaba co
   la fase «esta»); sola, 4 de 4 en verde. Sin plan de socio, la fiesta ni se monta: no es de esta versión.
 - Simulado; el sonido no sale en los vídeos de Playwright, y no está probado en móviles reales.
 
+
+
+## 239. Tu perfil (1.239.0)
+
+Francisco, 9-12-2026 (punto 4 del encargo): «Hacer más intuitiva la opción de personalizar tu perfil». Maqueta 2 aprobada el
+10-12-2026 (`qa-report/perfil-propuesta/maqueta.png`) con una corrección: «el personaje sale descentrado de los marcos y del eje
+principal». Sin servidor ni migración: usa `pisos.personaje` y `companero`, el perfil de la Comunidad, `socio_elegir_aspecto` y
+`amigos_ajustes`.
+
+### 239.1 Dónde
+
+- **La placa del Menú de tu piso** (`PisoMenu`, prop `perfil`; `PlacaPerfil.jsx`): arriba del todo, latón con tu retrato en su
+  hueco, tu alias y «Tu perfil: aspecto, nombre y privacidad»; la cinta «Nuevo» hasta que lo abres (`bookshelf:perfil-visto`).
+  Abre `select: 'perfil'` encima de tu piso (Atrás o la «×» vuelven).
+- **Tu avatar de la Comunidad** abre la misma hoja encima de la pestaña en la que estás, sin menú (con «Mi rincón» visible, el menú
+  pequeño con «Tu perfil» y «Mi rincón»). Los ids `perfil` (Aspecto) y `amigos-ven` (Privacidad) siguen sirviendo para «Tu cuenta»,
+  la ficha del libro y los enlaces: abren la hoja encima de Lectores o de Amigos.
+- Sustituye a «Mi perfil y avatar» (`ProfileTab`), a «Lo que ven tus amigos» de la Comunidad y, cuando se haga el punto 9, al
+  armario del piso isométrico (sigue ahí hasta entonces).
+
+### 239.2 Cómo es
+
+- `TuPerfil.jsx` sobre `ModalShell`, con el acabado de la ficha de LiboPremium (`tu-perfil.css`, solo `--arte-*`): marco de caoba
+  con esquinas de latón, cabecera esmeralda con Libo saludando (con su ropa de socio si la tiene), «Tu perfil» en oro y «Tu ficha de
+  lector», tu retrato como emblema encima, en el eje. Pestañas Aspecto, Nombre y Privacidad.
+- **Aspecto**: el escaparate (madera oscura con foco, «Así te ven», tu retrato en su esquina) con tu personaje de cuerpo entero
+  (`renderActorThumb(…, { frame: 'all', facing })`) sobre una peana de latón y tu nombre en su placa; las flechas lo giran de cuarto en
+  cuarto. Debajo, Ropa (jersey, pantalón, gafas, complemento), Pelo (piel, pelo y color), Compañía (los seres que tienes) y, con
+  LiboPremium+, «De socio» (retrato de gala y marco). Lo que aún no es tuyo sale con borde discontinuo y dice cómo se gana. La
+  elección lleva «Tu elección». Sin piso todavía, solo lo de socio y «Hasta que tengas tu piso, te representa Libo».
+- **Centrado** (la corrección): la imagen del personaje, la peana, la placa y el rótulo comparten el eje del escaparate; la compañía
+  va a un lado sin moverlo; el personaje se dibuja centrado en su imagen en cualquier giro; los retratos (emblema, esquina, placa del
+  Menú) van centrados en su hueco y el marco de socio sale por fuera.
+- **Nombre**: el alias (2 a `ALIAS_MAX`), con la muestra en su placa. **Privacidad**: fichas con su franja de caoba, palancas de latón
+  (`role="switch"`): «Participar» en la Comunidad, lo que ven tus amigos (qué lees, lo que terminas, el avance al leer a la vez) y las
+  personas bloqueadas (`BlockedList.jsx`, igual que antes); «Tu correo nunca se muestra».
+- **Tu tablón** (Francisco, al ver las evidencias: «añade también la opción de privacidad de los tablones en la nueva pestaña de
+  privacidad, que actualmente estaba muy oculta en su sitio»), solo con tablón en la nube: «Tus visitas ven tu tablón» (con la
+  composición publicada; apagarlo es `tablon_despublicar`, y volver a enseñarlo se hace desde el tablón con «Publicar…», porque
+  publicar elige composición), «Recibir post-its y dibujos» (`tablon_ajustes`) y, si has dejado alguno, «Lo que has dejado en otros
+  tablones»: una palanca por post-it o dibujo para que quien lo recibió pueda enseñarlo en público (`tablon_permiso_nota`). Entra en
+  el mismo «Guardar» y «Deshacer». En el menú del tablón sigue todo igual.
+- **Un solo «Guardar»** al pie, con «Deshacer»: lo tocado se ve al momento arriba y no se guarda hasta pulsarlo; cerrar lo deja como
+  estaba. Guarda solo lo cambiado: `savePersonaje`, `saveCompanero`, `elegirAspecto`, `amigos_ajustes` y el perfil; luego
+  `refrescarRetrato`. Sonidos de siempre (`playUiSound`).
+- Retirado: el selector de avatares ilustrados (solo sin la migración de los personajes, que ya está en el servidor) y el «Guardar
+  cambios de socio» del perfil (en la ficha de LiboPremium+ sigue `AspectoSocio`).
+
+### 239.3 Pruebas
+
+- E2e nueva `v1239-tu-perfil` (a 360 y 390): la placa y su cinta, el escaparate con el centrado medido (cajas ±1 px y píxeles
+  pintados ±2 px, también girado y con la compañía), vestirse, el pelo, el dragoncillo, el marco de socio, «Guardar» (personaje,
+  compañero y marco en el servidor), «Deshacer»; Nombre y Privacidad con el mismo «Guardar» (también lo del tablón: despublicar,
+  cerrar la recepción y el permiso de un post-it enviado, nada antes de «Guardar»); y desde la Comunidad.
+- Actualizadas `entrega2`, `v1165`, `v1167`, `v1236` y `v162` a la hoja nueva. Dos de `v162` («Ver el rincón» y «Visitar el rincón de
+  Carla») fallan como antes (textos de la 1.94, ya anotado en la 1.237); no tocan el perfil.
+- Simulado; sin verificar en móviles reales.

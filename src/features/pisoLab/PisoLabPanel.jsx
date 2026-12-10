@@ -81,6 +81,8 @@ import { poseCelestinoUrl } from '../celestino/poses';
 import { BotonMapa } from '../mapa/BotonMapa';
 import { colocarCartel } from './cartelFlotante';
 import { AvisoPremium, LiboPremium, useProbadorSocio } from '../premium/LiboPremium';
+import { TuPerfil } from '../perfil/TuPerfil';
+import { PlacaPerfil } from '../perfil/PlacaPerfil';
 
 /** 1.179 · Adónde lleva el «Ir» de cada encargo de don Celestino (lo que entiende `onLibo`). */
 const ENCARGO_IR = { leer: 'registrar', cafe: 'cafe', casino: 'casino', albaran: 'almacen-hotel', tablon: 'tablon', visita: 'comunidad', decorar: 'decorar', armario: 'misiones' };
@@ -1504,6 +1506,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
               <PisoMenu
                 off={overlay}
                 title={editable ? 'Tu rincón' : `Piso de ${piso.nombre}`}
+                perfil={editable && home && real ? { nombre: 'Tu perfil: aspecto, nombre y privacidad', contenido: <PlacaPerfil userId={real.userId} />, run: () => onSelect('perfil') } : null}
                 main={
                   editable
                     ? [
@@ -1553,6 +1556,8 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
                 onVer={verEnPiso}
               />
             )}
+            {/* 1.239 · Tu perfil, encima de tu piso (Atrás o la «×» vuelven a él) */}
+            {select === 'perfil' && home && real && editable && <TuPerfil onClose={onBack} />}
             {/* 1.231 · La ficha de LiboPremium y LiboPremium+, encima de tu piso (Atrás o la «×» vuelven a él) */}
             {select === 'premium' && home && real && editable && probadorSocio && <LiboPremium onClose={onBack} onRegalo={regaloSocio} userId={real.userId} />}
             {/* y su aviso: la corona con destellos y monedas, mientras no tengas plan (1.232) */}

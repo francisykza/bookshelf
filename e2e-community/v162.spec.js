@@ -74,23 +74,20 @@ test('las pestañas sin desplazamiento (cuatro desde la 1.167); lo tuyo desde el
   await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
   expect(await page.evaluate(() => history.state.bookshelf.loc.panel)).toEqual({ type: 'social', tab: 'sala' });
   await tabs.nth(1).click();
-  // Tu avatar: «Tu perfil lector»; Atrás vuelve a Lectores
+  // Tu avatar (1.239): abre «Tu perfil» directamente, sin menú (con «Mi rincón» oculto); Atrás vuelve a Lectores
   await page.getByRole('button', { name: 'Tu perfil', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Mi perfil y avatar' }).click();
-  await expect(page.getByRole('heading', { name: 'Tu perfil lector' })).toBeVisible();
-  await expect(page.getByLabel('Alias público')).toBeVisible();
+  const hoja = page.getByRole('dialog', { name: /Tu perfil/ });
+  await expect(hoja).toBeVisible();
   await page.goBack();
+  await expect(hoja).toHaveCount(0);
   await expect(page.locator('.social-hub__cabecera .lt-modal__titulo')).toHaveText('Comunidad');
   await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
-  // 1.237: «Mi rincón» ya no está en el menú de tu avatar (oculto por ahora, src/features/social/ocultos.js)
-  await page.getByRole('button', { name: 'Tu perfil', exact: true }).click();
-  await expect(page.getByRole('menuitem', { name: 'Mi perfil y avatar' })).toBeVisible();
   await expect(page.getByRole('menuitem', { name: 'Mi rincón' })).toHaveCount(0);
-  await page.keyboard.press('Escape');
-  // El menú se cierra con Escape sin cerrar el panel
+  // Escape cierra «Tu perfil» sin cerrar el panel
   await page.getByRole('button', { name: 'Tu perfil', exact: true }).click();
+  await expect(hoja).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(hoja).toHaveCount(0);
   await expect(page.getByRole('tablist', { name: 'Secciones de la comunidad' })).toBeVisible();
 });
 

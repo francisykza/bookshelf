@@ -155,25 +155,24 @@ test('en la Comunidad: los demás ven tu avatar de socio y, desde tu perfil, se 
   await expect(tuyo).toHaveAttribute('data-marco', 'grimorio');
   await shot(page, info, '06-lectores-con-marcos');
 
-  // Tu perfil: «Tu identidad de socio»; cambias el marco y se ve al momento, también arriba
+  // Tu perfil (1.239: la hoja «Tu perfil», pestaña «De socio»): cambias el marco y se ve al momento, también en el emblema
   await page.getByRole('button', { name: 'Tu perfil', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Mi perfil y avatar' }).click();
-  const zona = page.locator('.prem-aspecto');
-  await expect(zona).toBeVisible({ timeout: 10000 });
-  await expect(zona.getByRole('radio', { name: 'La elfa' })).toHaveAttribute('aria-checked', 'true');
+  const hoja = page.getByRole('dialog', { name: /Tu perfil/ });
+  await hoja.getByRole('tab', { name: 'De socio' }).click();
+  const zona = hoja.locator('.perfil-estante');
+  await expect(zona.getByRole('radio', { name: 'La elfa' })).toHaveAttribute('aria-checked', 'true', { timeout: 10000 });
   await zona.getByRole('radio', { name: 'Taller de alquimia' }).click();
-  await zona.getByRole('button', { name: 'Guardar cambios de socio' }).click();
-  await expect(zona.getByRole('status')).toHaveText(/Guardado/);
+  await hoja.getByRole('button', { name: 'Guardar' }).click();
+  await expect(hoja.locator('.perfil-pie__nota')).toHaveText(/Guardado/);
   expect(mock.db.socio_aspecto[ANA.id]).toEqual({ retrato: 'elfa', marco: 'alquimia' });
-  await expect(page.locator('.profile-hero .reader-avatar')).toHaveAttribute('data-marco', 'alquimia', { timeout: 10000 });
-  await page.locator('.profile-hero').scrollIntoViewIfNeeded();
+  await expect(page.locator('.perfil-emblema .reader-avatar')).toHaveAttribute('data-marco', 'alquimia', { timeout: 10000 });
   await shot(page, info, '07-tu-perfil');
   await zona.scrollIntoViewIfNeeded();
   await shot(page, info, '08-tu-perfil-avatar-de-socio');
   expect(errores).toEqual([]);
 });
 
-test('sin LiboPremium+, tu perfil no tiene «Tu identidad de socio» y se te ve el busto', async ({ page }) => {
+test('sin LiboPremium+, tu perfil no tiene «De socio» y se te ve el busto', async ({ page }) => {
   const mock = semilla({ plan: 'premium', aspecto: { [ANA.id]: { retrato: 'elfa', marco: 'grimorio' } } });
   await mock.attach(page, ANA);
   await page.addInitScript(() => {
@@ -187,9 +186,10 @@ test('sin LiboPremium+, tu perfil no tiene «Tu identidad de socio» y se te ve 
   await expect(tuyo).toHaveAttribute('data-retrato', 'personaje', { timeout: 10000 });
   await expect(tuyo).not.toHaveAttribute('data-marco', /.+/);
   await page.getByRole('button', { name: 'Tu perfil', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Mi perfil y avatar' }).click();
-  await expect(page.getByText('Tu retrato es tu personaje')).toBeVisible({ timeout: 10000 });
-  await expect(page.locator('.prem-aspecto')).toHaveCount(0);
+  const hoja = page.getByRole('dialog', { name: /Tu perfil/ });
+  await expect(hoja.getByRole('tab', { name: 'Ropa' })).toBeVisible({ timeout: 10000 });
+  await expect(hoja.getByRole('tab', { name: 'De socio' })).toHaveCount(0);
+  await expect(page.locator('.perfil-emblema .reader-avatar')).not.toHaveAttribute('data-marco', /.+/);
 });
 
 // 1.237 (Francisco, 9-12-2026: «Los avatares y marcos no se ven para la otra persona correctamente»): lo sabido de los demás ya no

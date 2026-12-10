@@ -111,23 +111,23 @@ test('la Comunidad al día: papel de píxel y el busto del personaje de cada lec
   await shot(page, info, '4-salon');
 
   // Tu perfil: tu retrato es tu personaje (ya no se elige un avatar ilustrado)
+  // 1.239: tu avatar abre «Tu perfil» directamente, con tu retrato de emblema y tu personaje en el escaparate
   await page.getByRole('button', { name: 'Tu perfil', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Mi perfil y avatar' }).click();
-  await expect(page.locator('.profile-hero .reader-avatar')).toHaveAttribute('data-retrato', 'personaje', { timeout: 10000 });
+  await expect(page.locator('.perfil-emblema .reader-avatar')).toHaveAttribute('data-retrato', 'personaje', { timeout: 10000 });
   await expect(page.getByRole('radiogroup', { name: 'Avatar' })).toHaveCount(0);
-  await expect(page.getByText('Tu retrato es tu personaje')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: /Tu perfil/ })).toBeVisible();
   await page.waitForTimeout(300);
   await shot(page, info, '6-tu-perfil');
   expect(errores).toEqual([]);
 });
 
-test('sin la migración de los personajes, los retratos de antes y el selector de avatar', async ({ page }, info) => {
+// 1.239: sin la migración, «Tu perfil» enseña el retrato de antes (el selector de avatares ilustrados se retiró con la hoja nueva)
+test('sin la migración de los personajes, los retratos de antes', async ({ page }, info) => {
   await abrir(page, semilla({ personajes: false }));
   const retrato = page.getByRole('button', { name: 'Ver el perfil de Bruno' }).first().locator('.reader-avatar');
   await expect(retrato).toHaveAttribute('data-retrato', 'antiguo', { timeout: 10000 });
   await expect(retrato.locator('img')).toHaveAttribute('src', /avatars|webp|png/);
   await page.getByRole('button', { name: 'Tu perfil', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Mi perfil y avatar' }).click();
-  await expect(page.getByRole('radiogroup', { name: 'Avatar' })).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('.perfil-emblema .reader-avatar')).toHaveAttribute('data-retrato', 'antiguo', { timeout: 10000 });
   await shot(page, info, '7-sin-migracion');
 });
