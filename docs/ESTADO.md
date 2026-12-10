@@ -1279,14 +1279,23 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 10-12-2026 · 1.242.4, sin franja arriba en tu piso (Claude; esperando permiso para publicar)
+### 10-12-2026 · 1.243.0, las invitaciones de un amigo en tu piso 3D (Claude; commit sin publicar, esperando su aprobación)
+
+- Hecho lo aprobado («Sí, constrúyela»; SPEC §243): Libo anuncia la invitación con su tarjeta (De, A, Cuándo), «Ir a…» y «Luego»;
+  con «Luego», en «Lo de hoy»; lleva al casino, al almacén (unido a la sala del amigo) o a la sala de lectura. Sin migración.
+- Pruebas: `v1243-invitaciones-piso` a 360 y 390, con capturas y vídeo en `qa-report/v1243/`; v1158, libo-atras-salas, v1117,
+  v12421 y v199 en verde.
+- **Sin arreglar, de antes**: `libo-avisos.spec.js` «Libo reúne los avisos» a 360 falla al cerrar «Lo de hoy» tocando (30, 120); ya
+  fallaba con la 1.242.0. Sin mirar si es la prueba o la app.
+
+### 10-12-2026 · 1.242.4, sin franja arriba en tu piso (Claude; publicada; Francisco lo confirmó en su móvil: «Sí, ya se ve bien»)
 
 - Con la 1.242.3 su piso carga, pero con una franja crema arriba y lo de la escena más abajo. Misma causa (reglas de `edificio.css`
   que pesan igual y llegan después): la barra y el margen de «Al edificio». Arreglado en `pisoLab.css` (SPEC §242.1).
 - Comprobado: con toda la hoja del edificio al final, tu piso y Decorar miden igual pieza a pieza (0 diferencias); `v12421`
   falla con la 1.242.3 y pasa ahora; 42 en verde a 360 y 390 (v12421, v1241, v1242, v1173, v1209, v1204, v1230, v1164); compila.
 
-### 10-12-2026 · 1.242.3, tu piso vuelve a verse (Claude; publicada, «Sí, publícala»; falta que Francisco lo confirme en su móvil)
+### 10-12-2026 · 1.242.3, tu piso vuelve a verse (Claude; publicada; Francisco lo confirmó en su móvil: «Sí, ya se ve bien»)
 
 - Captura de Francisco con la 1.242.2: la sala de tu piso medía 111 (su barra) dentro de un panel de 837. Causa: en la compilación
   `.panel--edificio:has(.ed-inside)` (edificio.css, dos filas) llega después que la regla de tu piso y pesan igual; la sala caía en
@@ -1295,7 +1304,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   edificio forzada la última: falla sin el arreglo y pasa con él (8 en verde a 360 y 390); v1241, v1242, v1173, v1209, v1204 y
   v1230 (32) y v1164 en verde; compila. Las invitaciones siguen fuera del commit.
 
-### 10-12-2026 · 1.242.2, el aviso de tu piso dice qué aplasta la escena (Claude; publicada, «Sí, publícala»; esperando su captura)
+### 10-12-2026 · 1.242.2, el aviso de tu piso dice qué aplasta la escena (Claude; publicada; sirvió para encontrar la causa)
 
 - La captura de Francisco con la 1.242.1: «lista, pero el lienzo mide 385×0»; «Reintentar» vuelve a dejarlo en blanco y «Mi
   biblioteca» funciona. La escena se monta, pero a 0 de alto; su fondo es pergamino (no la madera de `.plab-room:has(>
@@ -1303,7 +1312,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 - 1.242.2: con el lienzo a 0, el aviso lista lo que hay junto a la escena con sus alturas, los de encima, la ventana, `:has` y el
   navegador. `v12421` (6 en verde a 360 y 390).
 
-### 10-12-2026 · 1.242.1, tu piso nunca se queda en blanco en silencio (Claude; publicada, «Sí, publícala»; esperando la captura del aviso)
+### 10-12-2026 · 1.242.1, tu piso nunca se queda en blanco en silencio (Claude; publicada; su captura llevó a la causa)
 
 - Francisco, con captura: su piso no carga (solo «Al edificio» y el mapa sobre pergamino; sin pantalla de carga ni barra de
   abajo). Cerrar y abrir no lo arregla; «Al edificio» responde; deslizar no enseña nada. Producción sirve bien los archivos de la

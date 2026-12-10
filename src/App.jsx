@@ -59,6 +59,7 @@ const VisitaLector = lazy(() => import('./features/pisoLab/VisitaLector'));
 const TablonPanel = lazy(() => import('./features/tablon/TablonPanel'));
 import { PanelShell } from './components/panels/PanelShell';
 import { BuscadorSemanal } from './features/portadas/BuscadorSemanal';
+import { unirseAlAlmacen } from './features/edificio/invitaciones';
 // Piloto del piso en primera persona (solo laboratorio): se abre con /?piloto=piso; el inicio no cambia
 const PISO_MESA = { on: 'Está sobre la mesa', off: 'Dejar sobre la mesa' };
 const PisoLabPanel = lazy(() => import('./features/pisoLab/PisoLabPanel').then((m) => ({ default: m.PisoLabPanel })));
@@ -404,6 +405,11 @@ function Sanctuary() {
               else if (ir === 'misiones' && libro) openPanel({ type: 'edificio', id: libro });
               // 1.179 · El «Ir» de los encargos de don Celestino: el almacén del hotel, tu tablón, la Comunidad y Decorar
               else if (ir === 'almacen-hotel') openPanel({ type: 'edificio', id: 'hotel', section: 'lonja' });
+              // 1.243 · Las invitaciones de un amigo: al almacén, unido a su sala; a la sala de lectura del hotel
+              else if (ir?.startsWith('almacen-amigo:')) {
+                unirseAlAlmacen(ir.slice('almacen-amigo:'.length));
+                openPanel({ type: 'edificio', id: 'hotel', section: 'lonja' });
+              } else if (ir === 'sala') openPanel({ type: 'edificio', id: 'hotel', section: 'cafe' });
               else if (ir === 'tablon') aqui('tablon');
               else if (ir === 'comunidad') openPanel({ type: 'social' });
               else if (ir === 'decorar') aqui('decorar');

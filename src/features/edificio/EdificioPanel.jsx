@@ -131,12 +131,13 @@ export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde
   // Mis copias de cada mueble (1.66, §66); null: sin la migración del inventario, todo libre como antes
   const [inventory, setInventory] = useState(null);
   // Dentro del hotel, la sala en la que estás (1.75): null es la fachada; el «Volver» de la barra sale a la calle
-  const [hotelRoom, setHotelRoom] = useState(() => (pisoId === HOTEL_ID && (sala === 'lonja' || sala === 'casino') ? sala : null));
+  // 1.243 · También la sala de lectura ('cafe'), desde la invitación de un amigo en tu piso
+  const [hotelRoom, setHotelRoom] = useState(() => (pisoId === HOTEL_ID && (sala === 'lonja' || sala === 'casino' || sala === 'cafe') ? sala : null));
   // Desde el ordenador (1.134): el almacén con ese mueble delante, y la barra vuelve al ordenador
   const delOrdenador = desde === 'ordenador' && pisoId === HOTEL_ID && sala === 'lonja';
   // 1.158 · Desde «Lo de hoy» de Libo, directamente en el casino: Atrás y la barra vuelven a tu piso, como el almacén al ordenador
-  const deLibo = pisoId === HOTEL_ID && sala === 'casino' && desde !== 'mapa';
-  const directo = (delOrdenador && hotelRoom === 'lonja') || (deLibo && hotelRoom === 'casino');
+  const deLibo = pisoId === HOTEL_ID && (sala === 'casino' || sala === 'cafe') && desde !== 'mapa';
+  const directo = (delOrdenador && hotelRoom === 'lonja') || (deLibo && hotelRoom === sala);
   const [hotelDir, setHotelDir] = useState(false);
   // 1.155: la visita a un vecino es siempre en 3D; true si este móvil no ha podido dibujarla
   const [visitaSin3d, setVisitaSin3d] = useState(false);

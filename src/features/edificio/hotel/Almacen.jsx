@@ -46,7 +46,9 @@ const CESTA_KEY = 'bookshelf:almacen-cesta';
 /** Bloque 3 · La clave del pago de la ropa (la misma en cada reintento mientras no cambie lo que se paga). */
 const COMPRA_ROPA_KEY = 'bookshelf:almacen-compra-ropa';
 /** La sala a la que se entra al llegar (la deja el aviso de invitación del edificio). */
-export const UNIRSE_KEY = 'bookshelf:almacen-unirse';
+// 1.243: vive en invitaciones.js (también la usa tu piso, sin cargar el almacén)
+export { UNIRSE_KEY } from '../invitaciones';
+import { UNIRSE_KEY } from '../invitaciones';
 const PULSO_MS = 1000;
 const IDO_S = 15;
 const MAX_N = 10;

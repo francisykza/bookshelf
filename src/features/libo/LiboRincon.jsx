@@ -69,7 +69,12 @@ function Partes({ partes }) {
  * papel de estraza con su cordel, el matasellos con la moneda de Olmo, «Frágil» y lo que trae. 1.193 · También el de un pedido del
  * almacén (`de`, el matasellos con un Libocoin) y el de un regalo (`titulo` «Regalo», `marca` de quién, sin matasellos).
  */
-function Albaran({ trae, de = 'el taller de Olmo', sello = '/assets/libo/plumas-48.webp', titulo = 'Paquete', marca = 'Frágil' }) {
+// 1.243 · `lineas` ([etiqueta, texto]) en vez de «De» y «Trae»: la invitación de un amigo (De, A, Cuándo)
+function Albaran({ trae, de = 'el taller de Olmo', sello = '/assets/libo/plumas-48.webp', titulo = 'Paquete', marca = 'Frágil', lineas = null }) {
+  const filas = lineas ?? [
+    ['De', de],
+    ['Trae', trae],
+  ];
   return (
     <div className="libo-albaran" data-sin-sello={sello ? undefined : 'si'}>
       {sello && (
@@ -80,12 +85,11 @@ function Albaran({ trae, de = 'el taller de Olmo', sello = '/assets/libo/plumas-
       <p className="libo-albaran__titulo">
         {titulo} {marca && <span className="libo-albaran__fragil">{marca}</span>}
       </p>
-      <p className="libo-albaran__linea">
-        <span>De</span> {de}
-      </p>
-      <p className="libo-albaran__linea">
-        <span>Trae</span> {trae}
-      </p>
+      {filas.map(([k, v]) => (
+        <p key={k} className="libo-albaran__linea">
+          <span>{k}</span> {v}
+        </p>
+      ))}
     </div>
   );
 }
@@ -836,7 +840,11 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
     };
   }, [preguntar, cargarHoy]);
   const hoyServidor = useMemo(() => (datosHoy ? hoyDeLibo(datosHoy) : { pendientes: [], hechas: [] }), [datosHoy]);
-  const pendientesHoy = useMemo(() => [...avisos.filter((a) => a.icono), ...hoyServidor.pendientes], [avisos, hoyServidor]);
+  // 1.243 · Con la invitación del casino en la lista (de quién y qué toca), sobra «Te esperan en una mesa para dos» del servidor
+  const pendientesHoy = useMemo(() => {
+    const conMesa = avisos.some((a) => a.invitacion?.tipo === 'casino');
+    return [...avisos.filter((a) => a.icono), ...hoyServidor.pendientes.filter((p) => !(conMesa && p.id === 'mesa'))];
+  }, [avisos, hoyServidor]);
   const hechasHoy = hoyServidor.hechas;
   const todoHecho = hub && !mirando && !pendientesHoy.length && hechasHoy.length > 0;
 

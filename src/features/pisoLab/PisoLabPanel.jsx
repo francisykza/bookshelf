@@ -54,6 +54,7 @@ import { renderThumb } from '../edificio/render';
 import { marcarSalida } from '../edificio/salida';
 import { useMonitorAlmacen } from '../edificio/hotel/almacenHoy';
 import { cargarHoyLibo, useAmigosLibo, useAvisosLibo } from '../libo/useAvisosLibo';
+import { anuncioDeInvitacion, avisoDeInvitacion, useInvitaciones } from '../edificio/invitaciones';
 import { savable, useMyPiso, withDoorAndComputer } from './useMyPiso';
 import { expuestosDe, publicarExpuestos } from './expuestos';
 import '../tablon/tablon.css';
@@ -562,6 +563,10 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   // Libo (bloque 3): en tu piso de inicio reúne los avisos del almacén, el café y el buzón
   const avisosLibo = useAvisosLibo(Boolean(home && real && editable), real?.userId ?? null);
   const amigosLibo = useAmigosLibo(Boolean(home && real && editable), real?.userId ?? null);
+  // 1.243 · Las invitaciones de un amigo (casino, almacén, sala de lectura), también aquí: Libo las anuncia y, con «Luego», se
+  // quedan en «Lo de hoy» hasta que vas o caducan (Francisco, 10-12-2026, «Sí, constrúyela»)
+  const invitaciones = useInvitaciones(Boolean(home && real && editable));
+  const avisosConInvitaciones = useMemo(() => (invitaciones.length ? [...invitaciones.map(avisoDeInvitacion), ...avisosLibo] : avisosLibo), [invitaciones, avisosLibo]);
   // 1.158 · Lo de hoy: lo que Libo pregunta al servidor al abrir su tarjeta, y las misiones, en tu piso del edificio
   const uidLibo = real?.userId ?? null;
   const cargarHoy = useCallback(() => cargarHoyLibo(uidLibo), [uidLibo]);
@@ -945,9 +950,14 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   const paquetes = useMemo(() => [...cajas, ...enPuerta], [cajas, enPuerta]);
   // 1.219 · De uno en uno: con varios esperando, el que llegaba después pisaba el aviso del primero antes de que se leyera
   const avisando = useRef(false);
+  // 1.243 · Al cerrarse un anuncio, el siguiente que esperaba (otro paquete o una invitación) puede salir
+  const [libreLibo, setLibreLibo] = useState(0);
   const alHablarLibo = useCallback((habla) => {
     setLiboHabla(habla);
-    if (!habla) avisando.current = false;
+    if (!habla && avisando.current) {
+      avisando.current = false;
+      setLibreLibo((n) => n + 1);
+    }
   }, []);
   // Libo los anuncia una vez (en este dispositivo), como la pieza al llegar
   useEffect(() => {
@@ -976,7 +986,32 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
       setAnuncioLibo(juntos.length > 1 ? anuncioDeVarios(juntos) : anuncioDePaquete(juntos[0]));
     }, 500);
     return () => clearTimeout(t);
-  }, [uidCajas, listoPiso, enPuerta]);
+  }, [uidCajas, listoPiso, enPuerta, libreLibo]);
+  // 1.243 · Cada invitación, una vez por dispositivo y de una en una, después de los paquetes (que salen a los 0,5 s)
+  useEffect(() => {
+    if (!uidCajas || !listoPiso || avisando.current || !invitaciones.length) return undefined;
+    const k = `bookshelf:invitaciones-anunciadas:${uidCajas}`;
+    let vistas = [];
+    try {
+      vistas = JSON.parse(localStorage.getItem(k) ?? '[]');
+      if (!Array.isArray(vistas)) vistas = [];
+    } catch {
+      vistas = [];
+    }
+    const nueva = invitaciones.find((i) => !vistas.includes(i.clave));
+    if (!nueva) return undefined;
+    const t = setTimeout(() => {
+      if (avisando.current) return;
+      try {
+        localStorage.setItem(k, JSON.stringify([...vistas, nueva.clave].slice(-40)));
+      } catch {
+        // Sin almacenamiento, Libo la anuncia también la próxima vez
+      }
+      avisando.current = true;
+      setAnuncioLibo(anuncioDeInvitacion(nueva));
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [uidCajas, listoPiso, invitaciones, libreLibo]);
   // 1.218 · La pared se da por abierta en el servidor al salir el rollo; «Ponerla ahora» espera a eso antes de guardarla puesta
   const abriendoPared = useRef(null);
   const abriendoObra = useRef(null);
@@ -1641,7 +1676,8 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             {/* 1.238 · La fiesta de los Libocoins de LiboPremium (el cofre del mes, la corona del día) */}
             {home && real && editable && !probando && <LluviaSocio listo={boardReady > 0} />}
             {/* Libo vive en la esquina de tu piso de inicio; la primera vez, la bienvenida */}
-            {home && real && editable && !select && !probando && <Libo lugar="piso" capitulo="bienvenida" contexto={{ leyendo: Boolean(reading), ejemplo: reading?.source === 'sample', titulo: reading?.title ?? '', hayEjemplos }} escena={escenaLibo} listo={boardReady > 0} raiz={raiz} onAjustes={() => onSelect('abrir:libo')} hub avisos={avisosLibo} amigos={amigosLibo} onIr={irLibo} cargarHoy={cargarHoy} anuncio={anuncioLibo} onAnunciando={alHablarLibo} onAnuncio={() => {
+            {home && real && editable && !select && !probando && <Libo lugar="piso" capitulo="bienvenida" contexto={{ leyendo: Boolean(reading), ejemplo: reading?.source === 'sample', titulo: reading?.title ?? '', hayEjemplos }} escena={escenaLibo} listo={boardReady > 0} raiz={raiz} onAjustes={() => onSelect('abrir:libo')} hub avisos={avisosConInvitaciones} amigos={amigosLibo} onIr={irLibo} cargarHoy={cargarHoy} anuncio={anuncioLibo} onAnunciando={alHablarLibo} onAnuncio={() => {
+                if (anuncioLibo?.tipo === 'invitacion') return irLibo(anuncioLibo.invitacion.ir);
                 if (anuncioLibo?.tipo !== 'paquete') return onSelect('decorar');
                 setAbrirCajaId(anuncioLibo.id);
                 setAbrirCajaYa((n) => n + 1);

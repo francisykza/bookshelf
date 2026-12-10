@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.242.4 · 2026-12-10 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.243.0 · 2026-12-10 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12180,3 +12180,31 @@ descolocadas»): el mismo choque con `.panel--edificio:has(.ed-inside) .ed-bar` 
 (`.panel.panel--edificio:has(.ed-inside) .plab-bar` y `.ed-bar.plab-bar > .lt-volver`). La 4.ª prueba de `v12421` pone **la hoja
 entera** de `edificio.css` la última y exige la barra flotando sin fondo, la escena de arriba abajo y volver a la altura del mapa;
 comparando cada pieza de tu piso y de Decorar con y sin esa hoja al final, ninguna diferencia.
+
+## 243. Las invitaciones de un amigo, también en tu piso 3D (1.243.0)
+
+Francisco, 10-12-2026: «Sí, constrúyela» a la maqueta de `qa-report/invitacion-propuesta/` (`maqueta.png`, `maqueta-casino.png`).
+Hasta ahora, la invitación de un amigo (la mesa para dos del casino, recorrer el almacén juntos, leer juntos en la sala) solo salía
+como nota en el edificio; en tu piso 3D no te enterabas.
+
+- `src/features/edificio/invitaciones.js`: las mismas tres consultas que la nota del edificio (`loadCasino` y `mesasQueEsperan`,
+  `almacenAmigos`, `salaCitas`), cada 20 s, al volver a la app y al cambiar las mesas; `invitacionesDe` las junta con su clave
+  (la misma que la nota), de quién, a qué, cuándo, una frase de Libo y adónde lleva. `UNIRSE_KEY` y `unirseAlAlmacen` viven aquí
+  (`Almacen.jsx` la reexporta).
+- **Libo la anuncia** como un paquete (`anuncioDeInvitacion`): «¡Te invitan!» y una tarjeta de invitación (el albarán de siempre,
+  título «Invitación», sin sello, con las filas De / A / Cuándo; `Albaran` acepta `lineas`), con «Ir al casino», «Ir al almacén» o
+  «Ir a la sala» y «Luego». Una vez por invitación y dispositivo (`bookshelf:invitaciones-anunciadas:<uid>`), de una en una y
+  después de los paquetes: al cerrarse un anuncio sale el siguiente que esperaba (`libreLibo`; antes, un segundo paquete tenía que
+  esperar a otra visita).
+- **Con «Luego», en «Lo de hoy»** mientras siga en pie (`avisoDeInvitacion`, con el dibujo del casino, del hotel o del lacre). La
+  invitación del casino sustituye a «Te esperan en una mesa para dos» del servidor, para no decirlo dos veces.
+- **Adónde lleva**: al casino como desde «Lo de hoy» (la barra vuelve «A tu piso»); al almacén, unido a la sala de tu amigo (como la
+  nota del edificio); a la sala de lectura del hotel (`section: 'cafe'`), que ahora también se abre directa desde tu piso y vuelve
+  «A tu piso».
+- Sin servidor nuevo ni migración.
+
+Pruebas: `e2e-community/v1243-invitaciones-piso.spec.js` a 360 y 390 (capturas y vídeo en `qa-report/v1243/`): el anuncio del
+casino con su tarjeta y botones de 44 px sin desborde, «Luego» y su ficha en «Lo de hoy» (sin la fila repetida), de ahí al casino;
+la de la sala lleva a la sala de lectura y, al volver, no se anuncia otra vez. En verde también v1158, libo-atras-salas, v1117,
+v12421 y v199 (almacén). `libo-avisos` («Libo reúne los avisos», a 360) falla al cerrar «Lo de hoy» tocando en (30, 120): ya
+fallaba igual con la 1.242.0 (comprobado en una copia limpia), no es de esta versión.
