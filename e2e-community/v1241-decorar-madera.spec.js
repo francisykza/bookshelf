@@ -59,7 +59,7 @@ test.beforeEach(async ({ page }, info) => {
 const piso = (page) => page.evaluate(() => window.__edificioPiso.room.items.map((i) => i.id));
 const sinCortes = (page) =>
   page.evaluate(() =>
-    [...document.querySelectorAll('.ep--madera .ep-item span, .ep--madera .ep-chip[aria-pressed="true"] .ep-chip__name, .ep--madera .ep-mbtn__txt, .ep--madera .ep-seg__btn, .ep--madera .plab-casa .lt-chip')]
+    [...document.querySelectorAll('.ep--madera .ep-item span, .ep--madera .ep-shelf__nombre, .ep--madera .ep-mbtn__txt, .ep--madera .ep-seg__btn, .ep--madera .plab-casa .lt-chip')]
       .filter((e) => e.getClientRects().length && getComputedStyle(e).display !== 'none')
       .filter((e) => e.scrollWidth > e.clientWidth + 1)
       .map((e) => e.textContent),
@@ -92,16 +92,25 @@ test('Decorar, el catálogo de madera: arriba, el carril, la barra del mueble, e
   await page.waitForTimeout(1200);
   await shot(page, info, '01-decorar');
   await expect(aviso).toHaveCSS('opacity', '0', { timeout: 4000 });
-  // Las categorías: cuadrados con su icono; solo la elegida dice su nombre
-  await expect(page.locator('.ep-chip[aria-pressed="true"] .ep-chip__name')).toBeVisible();
-  await expect(page.locator('.ep-chip[aria-pressed="false"] .ep-chip__name').first()).toBeHidden();
+  // Las categorías: cuadrados iguales con su dibujo, todos dentro de la fila; el nombre de la elegida, debajo (1.242)
+  const todasDentro = () =>
+    page.evaluate(() => {
+      const fila = document.querySelector('.ep--madera .ep-cats').getBoundingClientRect();
+      return [...document.querySelectorAll('.ep--madera .ep-chip')].filter((c) => c.getClientRects().length).every((c) => {
+        const r = c.getBoundingClientRect();
+        return r.left >= fila.left - 0.5 && r.right <= fila.right + 0.5 && r.height >= 44;
+      });
+    });
+  expect(await todasDentro()).toBe(true);
+  await expect(page.locator('.ep-shelf__nombre')).toHaveText('Esenciales');
   // Deshacer, apagado hasta que cambies algo
   const deshacer = page.getByRole('button', { name: 'Deshacer' });
   await expect(deshacer).toBeDisabled();
 
   // De la balda al cuarto, y Deshacer lo devuelve
   await page.locator('.ep-chip[data-cat="salon"]').click();
-  await expect(page.locator('.ep-chip[data-cat="salon"] .ep-chip__name')).toHaveText('Salón');
+  await expect(page.locator('.ep-shelf__nombre')).toHaveText('Salón');
+  expect(await todasDentro()).toBe(true);
   const tarjeta = page.locator('.ep-item[data-id="libreria-miniatura"]');
   await expect(tarjeta.locator('.ep-item__count')).toHaveText('×1');
   await page.waitForTimeout(400);

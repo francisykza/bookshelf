@@ -113,12 +113,23 @@
   width: max-content;
   max-width: calc(100% - 16px);
   margin-inline: auto;
-  padding: 5px;
+  padding: 7px 9px;
   border: 2px solid var(--arte-tinta);
   border-image: none;
   border-radius: 8px;
-  background: var(--arte-caoba);
-  box-shadow: 0 3px 0 var(--arte-tinta);
+  background:
+    linear-gradient(var(--arte-laton), var(--arte-laton)) top 2px left 2px / 10px 3px no-repeat,
+    linear-gradient(var(--arte-laton), var(--arte-laton)) top 2px left 2px / 3px 10px no-repeat,
+    linear-gradient(var(--arte-laton), var(--arte-laton)) top 2px right 2px / 10px 3px no-repeat,
+    linear-gradient(var(--arte-laton), var(--arte-laton)) top 2px right 2px / 3px 10px no-repeat,
+    linear-gradient(var(--arte-laton), var(--arte-laton)) bottom 2px left 2px / 10px 3px no-repeat,
+    linear-gradient(var(--arte-laton), var(--arte-laton)) bottom 2px left 2px / 3px 10px no-repeat,
+    linear-gradient(var(--arte-laton), var(--arte-laton)) bottom 2px right 2px / 10px 3px no-repeat,
+    linear-gradient(var(--arte-laton), var(--arte-laton)) bottom 2px right 2px / 3px 10px no-repeat,
+    var(--arte-caoba);
+  box-shadow:
+    inset 0 2px 0 var(--arte-caoba-claro),
+    0 3px 0 var(--arte-tinta);
   filter: none;
   transform: none !important;
 }
@@ -172,18 +183,22 @@
   position: relative;
   width: auto;
   max-height: none;
-  margin: 36px 8px calc(8px + env(safe-area-inset-bottom));
-  padding: 6px 10px 10px;
+  margin: 36px 8px calc(6px + env(safe-area-inset-bottom));
+  padding: 8px 10px 9px;
   overflow: visible;
   border: 2px solid var(--arte-tinta);
   border-image: none;
   border-radius: 8px;
-  /* Los cuatro remaches de latón de las esquinas */
+  /* 1.242 · Las cuatro escuadras de latón de las esquinas, como en la maqueta */
   background:
-    radial-gradient(circle, var(--arte-laton-claro) 0 2px, var(--arte-laton) 2px 3px, var(--arte-tinta) 3px 4px, transparent 4.5px) top 3px left 3px / 10px 10px no-repeat,
-    radial-gradient(circle, var(--arte-laton-claro) 0 2px, var(--arte-laton) 2px 3px, var(--arte-tinta) 3px 4px, transparent 4.5px) top 3px right 3px / 10px 10px no-repeat,
-    radial-gradient(circle, var(--arte-laton-claro) 0 2px, var(--arte-laton) 2px 3px, var(--arte-tinta) 3px 4px, transparent 4.5px) bottom 3px left 3px / 10px 10px no-repeat,
-    radial-gradient(circle, var(--arte-laton-claro) 0 2px, var(--arte-laton) 2px 3px, var(--arte-tinta) 3px 4px, transparent 4.5px) bottom 3px right 3px / 10px 10px no-repeat,
+    linear-gradient(var(--arte-laton), var(--arte-laton)) top 3px left 3px / 14px 4px no-repeat,
+    linear-gradient(var(--arte-laton), var(--arte-laton)) top 3px left 3px / 4px 14px no-repeat,
+    linear-gradient(var(--arte-laton), var(--arte-laton)) top 3px right 3px / 14px 4px no-repeat,
+    linear-gradient(var(--arte-laton), var(--arte-laton)) top 3px right 3px / 4px 14px no-repeat,
+    linear-gradient(var(--arte-laton), var(--arte-laton)) bottom 3px left 3px / 14px 4px no-repeat,
+    linear-gradient(var(--arte-laton), var(--arte-laton)) bottom 3px left 3px / 4px 14px no-repeat,
+    linear-gradient(var(--arte-laton), var(--arte-laton)) bottom 3px right 3px / 14px 4px no-repeat,
+    linear-gradient(var(--arte-laton), var(--arte-laton)) bottom 3px right 3px / 4px 14px no-repeat,
     var(--arte-caoba);
   box-shadow:
     inset 0 2px 0 var(--arte-caoba-claro),
@@ -217,7 +232,7 @@
   background: var(--arte-pergamino-hondo);
   box-shadow: none;
   color: var(--arte-tinta);
-  font: 700 15px/1.1 var(--font-ui-body);
+  font: 700 14px/1.1 var(--font-ui-body);
 }
 .plab-room .ep--madera .plab-casa .lt-chip--activo {
   background: var(--arte-esmeralda);
@@ -244,30 +259,37 @@
   left: auto;
 }
 
-/* La fila de categorías y el interruptor «Objetos | Pintura» */
+/* La fila de categorías y, debajo, su nombre y el interruptor «Objetos | Pintura» */
+/* 1.242 · Todas a la vista: cuadrados iguales que se reparten la fila; la elegida no se ensancha (Francisco: «cuando seleccionas
+   una categoría el resto se dejan de ver correctamente»), se pinta de miel y su nombre va debajo */
 .plab-room .ep--madera .ep-shelf__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  column-gap: 8px;
+  row-gap: 6px;
   margin-bottom: 6px;
 }
 .plab-room .ep--madera .ep-cats {
   position: relative;
-  flex: 1;
+  display: flex;
+  flex: 1 1 100%;
   min-width: 0;
-  gap: 6px;
-  padding: 2px 14px 4px 2px;
-  /* Un difuminado corto donde sigue la fila: que no se coma la píldora elegida */
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 12px), transparent);
-  mask-image: linear-gradient(90deg, #000 calc(100% - 12px), transparent);
+  gap: 4px;
+  padding: 2px 0 4px;
+  overflow: visible;
+  scroll-snap-type: none;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 .plab-room .ep--madera .ep-chip {
   display: flex;
+  flex: 1 1 0;
   align-items: center;
   justify-content: center;
-  gap: 6px;
   width: auto;
-  min-width: 44px;
+  min-width: 0;
+  max-width: 58px;
   height: 44px;
   padding: 0;
   border: 2px solid var(--arte-tinta);
@@ -278,28 +300,42 @@
   opacity: 1;
   transform: none;
 }
-.plab-room .ep--madera .ep-chip .ep-chip__img {
-  width: 30px;
-  height: 30px;
+.plab-room .ep--madera .ep-chip[hidden] {
+  display: none;
 }
-.plab-room .ep--madera .ep-chip .ep-chip__name {
+.plab-room .ep--madera .ep-chip .ep-chip__img {
+  width: 33px;
+  height: 33px;
+  image-rendering: pixelated;
+}
+.plab-room .ep--madera .ep-chip .ep-chip__name,
+.plab-room .ep--madera .ep-chip[aria-pressed='true'] .ep-chip__name {
   display: none;
 }
 .plab-room .ep--madera .ep-chip[aria-pressed='true'] {
-  padding: 0 12px 0 6px;
   background: var(--arte-miel);
+  box-shadow:
+    inset 0 0 0 2px var(--arte-laton-claro),
+    0 2px 0 var(--arte-tinta);
 }
-.plab-room .ep--madera .ep-chip[aria-pressed='true'] .ep-chip__name {
-  display: inline;
-  position: static;
-  color: var(--arte-tinta);
-  font: 700 15px/1 var(--font-ui-body);
-  white-space: nowrap;
-  text-shadow: none;
+.plab-room .ep--madera .ep-chip:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.plab-room .ep--madera .ep-shelf__nombre {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 2px;
+  color: var(--arte-miel);
+  font: 700 14px/1.2 var(--font-ui-body);
+}
+.plab-room .ep--madera .ep-shelf__nombre[hidden] {
+  display: none;
 }
 .plab-room .ep--madera .ep-seg {
   display: flex;
   flex: none;
+  margin-left: auto;
   padding: 2px;
   border: 2px solid var(--arte-tinta);
   border-radius: 6px;
@@ -311,12 +347,12 @@
 }
 .plab-room .ep--madera .ep-seg__btn {
   min-height: 40px;
-  padding: 0 8px;
+  padding: 0 7px;
   border: 0;
   border-radius: 4px;
   background: none;
   color: var(--arte-tinta);
-  font: 600 14px/1 var(--font-ui-body);
+  font: 600 13px/1 var(--font-ui-body);
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -336,10 +372,11 @@
 
 /* La balda: una repisa de madera oscura que se recorre de lado */
 .plab-room .ep--madera .ep-shelf__board {
-  height: 136px;
+  /* 1.242 · Justa para las tarjetas, que quedan de pie sobre la repisa (sin hueco debajo, como en la maqueta) */
+  height: 118px;
   box-sizing: content-box;
   overflow-y: auto;
-  padding: 8px 6px 14px;
+  padding: 8px 6px 12px;
   border: 2px solid var(--arte-tinta);
   border-radius: 4px;
   background: var(--arte-caoba-hondo);
@@ -428,6 +465,8 @@
 }
 .plab-room .ep--madera .ep-swatches {
   gap: 6px;
+  /* Sitio arriba para el precio de lo que está a la venta (1.242) */
+  padding: 10px 8px 4px 2px;
 }
 .plab-room .ep--madera .ep-swatch {
   min-width: 76px;
@@ -445,6 +484,36 @@
 .plab-room .ep--madera .ep-swatch[aria-pressed='true'] {
   background: var(--arte-esmeralda);
   color: var(--arte-pergamino);
+}
+/* 1.242 · A la venta: la muestra con su precio en miel arriba a la derecha y un borde de puntos (aún no es tuya) */
+.plab-room .ep--madera .ep-swatch {
+  position: relative;
+}
+.plab-room .ep--madera .ep-swatch.is-venta {
+  border-style: dashed;
+  background: var(--arte-pergamino-hondo, var(--arte-pergamino));
+}
+.plab-room .ep--madera .ep-swatch__precio {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 4px;
+  border: 1px solid var(--arte-tinta);
+  border-radius: 4px;
+  background: var(--arte-miel);
+  color: var(--arte-tinta);
+  font: 700 12px/1.1 var(--font-ui-body);
+}
+.plab-room .ep--madera .ep-swatch__precio[hidden] {
+  display: none;
+}
+.plab-room .ep--madera .ep-swatch__precio img {
+  width: 14px;
+  height: 14px;
+  image-rendering: pixelated;
 }
 .plab-room .ep--madera .ep-house__nota {
   color: var(--arte-pergamino);
@@ -537,4 +606,20 @@
   .plab-room .ep--madera .ep-status {
     transition: none;
   }
+}
+
+/* 1.242 · «← Volver», como los demás botones de Decorar (pergamino, borde de tinta y sombra dura), no la cápsula de las escenas */
+.plab-room .plab-volver--madera {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 6px;
+  background: var(--arte-pergamino);
+  box-shadow: 0 2px 0 var(--arte-tinta);
+  color: var(--arte-tinta);
+  font: 700 15px/1.1 var(--font-ui-body);
+}
+.plab-room .plab-volver--madera:active {
+  transform: translateY(2px);
+  box-shadow: none;
 }

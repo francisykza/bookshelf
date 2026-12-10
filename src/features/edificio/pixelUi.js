@@ -23,6 +23,10 @@ const INK = {
   a: '#ffb43c', // luz ámbar (1.75: el botón encendido del ascensor)
   A: '#ffe9a0',
   c: '#fbf3df',
+  n: '#2f3b5c', // tinta azul (1.242: el tintero del Estudio)
+  N: '#5b6f9e',
+  v: '#6b4c9a', // violeta (1.242: la estrella de los Místicos)
+  V: '#a988d6',
 };
 
 // Marcos de 7 × 7: esquinas de 2 píxeles (escalonadas), el centro se estira
@@ -70,6 +74,15 @@ const ICONS = {
   ojo: ['...........', '...........', '...ooooo...', '..o.....o..', '.o..ooo..o.', 'o..oohoo..o', '.o..ooo..o.', '..o.....o..', '...ooooo...', '...........', '...........'],
   martillo: ['...........', '..ooooooo..', '.oyYYYYYyo.', '.oybbbbbyo.', '..oooWooo..', '....oWo....', '....oWo....', '....owo....', '....owo....', '....ooo....', '...........'],
   lupa: ['...ooo.....', '..o...o....', '.o.....o...', '.o.....o...', '.o.....o...', '..o...o....', '...ooo.o...', '........o..', '.........o.', '..........o', '...........'],
+  // 1.242 · Las categorías de Decorar: un dibujo que dice de qué va cada una (no un mueble suyo)
+  casa: ['.....o.....', '....oRo....', '...oRRro...', '..oRRrrro..', '.oRRrrrrro.', 'ooooooooooo', '.opppppppo.', '.oYyppwwpo.', '.oyyppwwpo.', '.oppppwwpo.', 'ooooooooooo'],
+  libro: ['...........', '...........', '.oooo.oooo.', 'ohhhhohhhho', 'ohsshohssho', 'ohhhhohhhho', 'ohsshohssho', 'ohhhhohhhho', 'oooooRooooo', '.....r.....', '...........'],
+  taza: ['...l..l....', '..l..l.....', '...l..l....', '...........', '.ooooooo...', '.ohhhhhoooo', '.orrrrro..o', '.orrrrro..o', '.ohhhhhoooo', '..ohhho....', 'ooooooooo..'],
+  dormir: ['........Y..', '...oooo.YYY', '..oYYyo..Y.', '.oYYyo.....', '.oYyo......', 'oYYyo......', 'oYYyo...Y..', 'oYYyyo.....', '.oYYyyoooo.', '..oYYYYYyo.', '...oooooo..'],
+  pluma: ['.........oo', '........oho', '.......ohso', '......ohso.', '.....ohso..', '....oyoo...', '...ooooo...', '..onnnnno..', '.onNnnnnno.', '.onnnnnnno.', '.ooooooooo.'],
+  rodillo: ['.ooooooooo.', 'oRRRRRRRRRo', 'orrrrrrrrro', '.ooooooooo.', '.........o.', '.....ooooo.', '.....o.....', '....ooo....', '....owo....', '....owo....', '....ooo....'],
+  tablones: ['ooooooooooo', 'olllllolllo', 'owwwwwowwwo', 'ooooooooooo', 'ollollllllo', 'owwowwwwwwo', 'ooooooooooo', 'olllllllolo', 'owwwwwwwowo', 'ooooooooooo', '...........'],
+  magia: ['.....o.....', '....oVo....', '....oVo....', 'ooooVVvoooo', '.oVVVVVvvo.', '..oVVVvvo..', '..oVvvvvo..', '.oVvo.ovvo.', '.ovo...ovo.', 'oo.......oo', '...........'],
   sobre: ['...........', '...........', 'ooooooooooo', 'oopppppppoo', 'opopppppopo', 'oppopppoppo', 'opppoRopppo', 'opppppppppo', 'ossssssssso', 'ooooooooooo', '...........'],
 };
 

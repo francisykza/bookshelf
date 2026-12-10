@@ -19,7 +19,7 @@ import { CATALOG, CATEGORIES, COMPANEROS, PAREDES, REVESTIMIENTOS, SETS, SUELOS,
 import { createCompanion, misticoThumb } from './misticos';
 import { acabadoOf } from './acabados';
 import { acabadosDe, freeCopies, ownedCopies, plainCopies } from './inventory';
-import { houseSwatch, pixelIcon, pixelVars } from './pixelUi';
+import { houseSwatch, pixelIcon, pixelIconSrc, pixelVars } from './pixelUi';
 import { COLORES_PELO, COMPLEMENTOS, CONJUNTO_ESTRELLAS, DEFAULT_AVATAR, JERSEYS, PANTALONES, PELOS, PIELES, actorBoxes, isPrenda, prendaKey, prendaNombre, prendaOrigen, approachCell, blockedCells, facingOf, findPath, isSeat, nearestFree, seatOf, validateAvatar } from './actor';
 import { ACTOR_ID, ART_H, ART_W, backdropImage, createRoomRenderer, renderActorThumb, renderThumb } from './render';
 import { dejarSitioAlLibro, sitioValido, zonaLibro, CAMBIABLES, ESENCIALES_TAB, GUARDIA, MESITA, ROLES, conBasicos, faltan, hacerPrincipal, itemsDeRol, opcionesDe, ordenadorDe, sustituir } from './esenciales';
@@ -27,6 +27,7 @@ import { EFECTOS_APAGADOS, esperanSitio, isRetirado, tieneVida } from './retirad
 import { addItem, medidas, check, heightOf, itemsOn, moveItem, reasonText, recolorItem, rectOf, removeItem, rotateItem, setFloor, setRevest, setWall, wallLength } from './room';
 import { muestraPared } from '../pisoLab/revestimientos';
 import { TONOS_SUELO, esSueloNuevo, muestraSuelo, tonoDeSuelo } from './suelos';
+import { libocoinsText } from '../../domain/libocoins';
 
 const DRAG_PX = 6;
 // 1.78 (encargo del 3-11-2026, «más difícil mover un mueble sin querer»): un mueble del piso solo se levanta si se
@@ -113,9 +114,11 @@ const vaALaGaleria = (cat) => Boolean(cat) && cat.capa === 'suelo' && (Boolean(c
 /** 1.204 · Al decorar una sala de la casa (salaComoPiso): sin esenciales, que son de tu cuarto; lo demás, como siempre. */
 const SIN_ESENCIALES = { toJSON: () => undefined, essential: () => false, keeps: () => false, turnsWithTops: () => false, check: () => null };
 
-export function mountPiso(container, { room: initial, editable = false, evening = false, muted = true, label = 'Piso', inside = false, placeAcabado = null, decorate = false, inventory = null, avatar = null, prendas = null, missions = null, onChange = () => {}, onAction = null, onAvatarChange = () => {}, onEvent = () => {}, likes = null, onLike = null, companion = null, onCompanionChange = () => {}, onDressing = () => {}, placeId = null, stackTaps = false, escena3d = null, onObras = null, onGaleria = null, paredes = null, onLimpio = () => {} } = {}) {
+export function mountPiso(container, { room: initial, editable = false, evening = false, muted = true, label = 'Piso', inside = false, placeAcabado = null, decorate = false, inventory = null, avatar = null, prendas = null, missions = null, onChange = () => {}, onAction = null, onAvatarChange = () => {}, onEvent = () => {}, likes = null, onLike = null, companion = null, onCompanionChange = () => {}, onDressing = () => {}, placeId = null, stackTaps = false, escena3d = null, onObras = null, onGaleria = null, paredes = null, onLimpio = () => {}, onComprarPared = null } = {}) {
   // 1.218 · Las paredes que tienes (revestimientos y colores comprados en el almacén, y los regalos de la hucha ya abiertos)
   let misParedes = new Set(paredes ?? []);
+  // 1.242 · Sin la lista del servidor (sin la migración o aún sin llegar) no se ofrece comprar nada
+  let paredesSabidas = paredes !== null;
   const sfx = createSfx({ muted });
   const tres = Boolean(escena3d);
   let room = initial;
@@ -242,6 +245,9 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   let essOpen = null;
   const catRow = el('div', { class: 'ep-cats', role: 'group', 'aria-label': 'Qué poner' });
   const catTitle = el('p', { class: 'ep-shelf__title', 'aria-hidden': 'true' });
+  // 1.242 · El nombre de la categoría elegida, debajo de la fila (la fila no se ensancha al elegir: se ven todas)
+  const catNombre = el('p', { class: 'ep-shelf__nombre', 'aria-hidden': 'true' });
+  const nombresCat = {};
   const grid = el('div', { class: 'ep-grid' });
   const wallRow = el('div', { class: 'ep-swatches', role: 'group', 'aria-label': 'Color de las paredes' });
   const revestRow = el('div', { class: 'ep-swatches', role: 'group', 'aria-label': 'Revestimiento de las paredes' });
@@ -252,8 +258,8 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   // 1.197 · Las obras de tu piso: desde la 1.241, «Obras · usados/máximo» arriba (la hoja la pone quien monta el piso)
   // 1.241 · Paredes y Suelos, cada una con su «Pintura»: el color y el revestimiento de las paredes; el suelo y su tono
   const notaAlmacen = (text) => el('p', { class: 'ep-house__nota', text });
-  const pinturaParedes = el('div', { class: 'ep-house', hidden: true, 'data-casa': 'paredes' }, el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Color' }), wallRow), el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Revestimiento' }), revestRow), notaAlmacen('Más paredes, en el muestrario del almacén del Gran Hotel.'));
-  const pinturaSuelos = el('div', { class: 'ep-house', hidden: true, 'data-casa': 'suelos' }, el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Suelo' }), floorRow), floorToneGroup, notaAlmacen('Más suelos, en el muestrario del almacén del Gran Hotel.'));
+  const pinturaParedes = el('div', { class: 'ep-house', hidden: true, 'data-casa': 'paredes' }, el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Color' }), wallRow), el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Revestimiento' }), revestRow), notaAlmacen(onComprarPared ? 'Las que tienen precio se compran aquí o en el almacén del Gran Hotel, una vez y para siempre.' : 'Más paredes, en el muestrario del almacén del Gran Hotel.'));
+  const pinturaSuelos = el('div', { class: 'ep-house', hidden: true, 'data-casa': 'suelos' }, el('div', { class: 'ep-house__group' }, el('span', { class: 'ep-house__label', text: 'Suelo' }), floorRow), floorToneGroup, notaAlmacen(onComprarPared ? 'Los que tienen precio se compran aquí o en el almacén del Gran Hotel, una vez y para siempre.' : 'Más suelos, en el muestrario del almacén del Gran Hotel.'));
   const house = el('div', { class: 'ep-house-box' }, pinturaParedes, pinturaSuelos);
   // El interruptor «Objetos | Pintura», en la misma fila que las categorías
   const segBtn = (id, text) => {
@@ -293,6 +299,8 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   // Cada pestaña lleva el dibujo de un mueble de su tipo; la de paredes y suelo, una muestra de los de tu piso
   // 1.74: el nombre corto, a la vista bajo el dibujo de cada pestaña
   const TAB_ICON = { [ESENCIALES_TAB]: 'estanteria', ...Object.fromEntries(ZONAS.map((z) => [z.id, z.icono])), misticos: 'farol-azul', [CAT_PAREDES]: 'cuadro', [CAT_SUELOS]: 'alfombra' };
+  // 1.242 · En el cajón de madera, cada categoría con un dibujo que la represente (Francisco: «algo más icónico» que un mueble)
+  const ICONO_CAT = { [ESENCIALES_TAB]: 'casa', lectura: 'libro', salon: 'taza', dormitorio: 'dormir', estudio: 'pluma', [CAT_PAREDES]: 'rodillo', [CAT_SUELOS]: 'tablones', misticos: 'magia' };
   const hasMisticos = () => CATALOG.some((c) => c.cat === 'misticos' && !c.compania && !isRetirado(c.id) && ownedCopies(inv, c.id) > 0);
   function syncMisticTab() {
     const b = catRow.querySelector('[data-cat="misticos"]');
@@ -304,10 +312,11 @@ export function mountPiso(container, { room: initial, editable = false, evening 
   if (editable) {
     // 1.241 · Cuadrados con su icono; solo la elegida se abre en píldora miel con su nombre entero
     for (const c of CATS.filter((x) => x.id !== INROOM)) {
-      const img = el('img', { class: 'ep-chip__img', alt: '', width: 33, height: 33, src: renderThumb(TAB_ICON[c.id], 0, 33).toDataURL() });
+      const img = el('img', { class: 'ep-chip__img', alt: '', width: 33, height: 33, src: ICONO_CAT[c.id] ? pixelIconSrc(ICONO_CAT[c.id]) : renderThumb(TAB_ICON[c.id], 0, 33).toDataURL() });
       const b = el('button', { type: 'button', class: 'ep-chip', 'data-cat': c.id, 'aria-pressed': String(c.id === category), 'aria-label': c.nombre, title: c.nombre }, img, el('span', { class: 'ep-chip__name', 'aria-hidden': 'true', text: c.nombre }));
       b.addEventListener('click', () => elegirCategoria(c.id));
       catRow.append(b);
+      nombresCat[c.id] = c.nombre;
     }
     syncMisticTab();
     for (const set of SETS) {
@@ -319,20 +328,26 @@ export function mountPiso(container, { room: initial, editable = false, evening 
       });
       setRow.append(b);
     }
+    // 1.242 · Lo que está a la venta y aún no es tuyo sale con su precio; tocarlo pide comprarlo (la hoja la abre el panel)
+    const precioTag = () => el('span', { class: 'ep-swatch__precio', hidden: true }, el('img', { src: '/assets/libo/libocoin-24.webp', alt: '', width: 14, height: 14 }), el('b'));
+    const pedirOPoner = (b, tipo, item, poner) => {
+      if (b.classList.contains('is-venta')) onComprarPared?.({ tipo, id: item.id, nombre: item.nombre, precio: item.precio, muestra: b.firstChild.src });
+      else poner();
+    };
     for (const p of PAREDES) {
-      const b = el('button', { type: 'button', class: 'ep-swatch', 'data-pared': p.id }, el('img', { class: 'ep-swatch__img', alt: '', width: 33, height: 33 }), el('span', { text: p.nombre }));
-      b.addEventListener('click', () => commit(setWall(room, p.id), `Paredes: ${p.nombre.toLowerCase()}.`));
+      const b = el('button', { type: 'button', class: 'ep-swatch', 'data-pared': p.id }, el('img', { class: 'ep-swatch__img', alt: '', width: 33, height: 33 }), el('span', { text: p.nombre }), precioTag());
+      b.addEventListener('click', () => pedirOPoner(b, 'pared', p, () => commit(setWall(room, p.id), `Paredes: ${p.nombre.toLowerCase()}.`)));
       wallRow.append(b);
     }
     // 1.218 · El revestimiento, en el color de tus paredes: liso y los que tengas
     for (const r of REVESTIMIENTOS) {
-      const b = el('button', { type: 'button', class: 'ep-swatch', 'data-revest': r.id }, el('img', { class: 'ep-swatch__img', alt: '', width: 33, height: 33 }), el('span', { text: r.nombre }));
-      b.addEventListener('click', () => commit(setRevest(room, r.id), `Paredes: ${r.nombre.toLowerCase()}.`));
+      const b = el('button', { type: 'button', class: 'ep-swatch', 'data-revest': r.id }, el('img', { class: 'ep-swatch__img', alt: '', width: 33, height: 33 }), el('span', { text: r.nombre }), precioTag());
+      b.addEventListener('click', () => pedirOPoner(b, 'revest', r, () => commit(setRevest(room, r.id), `Paredes: ${r.nombre.toLowerCase()}.`)));
       revestRow.append(b);
     }
     for (const s of SUELOS) {
-      const b = el('button', { type: 'button', class: 'ep-swatch', 'data-suelo': s.id }, el('img', { class: 'ep-swatch__img', alt: '', width: 33, height: 33 }), el('span', { text: s.nombre }));
-      b.addEventListener('click', () => commit(setFloor(room, s.id, s.id === room.suelo ? room.sueloTono : 0), `Suelo: ${s.nombre.toLowerCase()}.`));
+      const b = el('button', { type: 'button', class: 'ep-swatch', 'data-suelo': s.id }, el('img', { class: 'ep-swatch__img', alt: '', width: 33, height: 33 }), el('span', { text: s.nombre }), precioTag());
+      b.addEventListener('click', () => pedirOPoner(b, 'suelo', s, () => commit(setFloor(room, s.id, s.id === room.suelo ? room.sueloTono : 0), `Suelo: ${s.nombre.toLowerCase()}.`)));
       floorRow.append(b);
     }
     for (let t = 0; t < 3; t += 1) {
@@ -343,7 +358,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
       });
       floorToneRow.append(b);
     }
-    panel.append(el('div', { class: 'ep-shelf__head' }, catRow, segmento, catTitle), el('div', { class: 'ep-shelf__board' }, setRow, essBox, grid, house, listBox), hint);
+    panel.append(el('div', { class: 'ep-shelf__head' }, catRow, catNombre, segmento, catTitle), el('div', { class: 'ep-shelf__board' }, setRow, essBox, grid, house, listBox), hint);
     // 1.205 · Un hueco justo encima de la balda para lo que pone quien monta el editor (las pestañas de las salas de tu casa):
     // abajo, donde llega el pulgar. 1.241: dentro del cajón, como pestañas de archivador que asoman por arriba
     panel.prepend(ranura, bookNote);
@@ -550,7 +565,7 @@ export function mountPiso(container, { room: initial, editable = false, evening 
       const b = catRow.querySelector('[aria-pressed="true"]');
       if (!b) return;
       if (b.offsetLeft < catRow.scrollLeft) catRow.scrollLeft = Math.max(0, b.offsetLeft - 8);
-      else if (b.offsetLeft + b.offsetWidth > catRow.scrollLeft + catRow.clientWidth) catRow.scrollLeft = b.offsetLeft + b.offsetWidth - catRow.clientWidth + 8;
+      else if (b.offsetLeft + b.offsetWidth + 14 > catRow.scrollLeft + catRow.clientWidth) catRow.scrollLeft = b.offsetLeft + b.offsetWidth - catRow.clientWidth + 20; // 1.242: más que el difuminado del borde (12 px)
     });
   }
 
@@ -567,6 +582,8 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     const faltanEss = faltan(room).length;
     catTitle.textContent = isEss ? (faltanEss ? `Falta${faltanEss > 1 ? 'n' : ''} ${faltanEss}` : '') : isList ? inRoomTitle() : set ? set.nombre : '';
     catTitle.hidden = !catTitle.textContent;
+    catNombre.textContent = nombresCat[category] ?? '';
+    catNombre.hidden = !catNombre.textContent;
     hint.textContent = set ? set.guino : HINT;
     setRow.hidden = !set;
     segmento.hidden = !isCasa;
@@ -1370,21 +1387,39 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     if (editable) {
       // 1.218 · Los colores y revestimientos de pago o de regalo, solo si son tuyos (el que tienes puesto, siempre)
       const tuya = (id, puesta) => id === puesta || misParedes.has(id);
+      // 1.242 · Lo que está a la venta (tiene precio; los regalos de la hucha no) sale también, con su precio, si se puede comprar aquí
+      const marcarVenta = (b, nombre, precio, venta) => {
+        b.classList.toggle('is-venta', venta);
+        b.lastChild.hidden = !venta;
+        // La cifra, solo a la venta: así el texto de una muestra tuya es solo su nombre
+        b.lastChild.lastChild.textContent = venta ? String(precio) : '';
+        if (venta) b.setAttribute('aria-label', `${nombre}: comprar por ${libocoinsText(precio)}`);
+        else b.removeAttribute('aria-label');
+      };
       for (const b of wallRow.children) {
-        b.hidden = Boolean(PAREDES.find((p) => p.id === b.dataset.pared)?.precio) && !tuya(b.dataset.pared, room.pared);
+        const p = PAREDES.find((x) => x.id === b.dataset.pared);
+        const venta = Boolean(p?.precio) && !tuya(p.id, room.pared) && Boolean(onComprarPared) && paredesSabidas;
+        b.hidden = Boolean(p?.precio) && !tuya(b.dataset.pared, room.pared) && !venta;
+        marcarVenta(b, p?.nombre, p?.precio, venta);
         b.setAttribute('aria-pressed', String(b.dataset.pared === room.pared));
         b.firstChild.src = houseSwatch(wallOf(b.dataset.pared), FLOOR_INK[room.suelo] ?? FLOOR_INK.tablas);
       }
       for (const b of revestRow.children) {
         const id = b.dataset.revest;
-        b.hidden = id !== 'liso' && !tuya(id, room.revest);
+        const r = REVESTIMIENTOS.find((x) => x.id === id);
+        const venta = id !== 'liso' && r?.precio > 0 && !tuya(id, room.revest) && Boolean(onComprarPared) && paredesSabidas;
+        b.hidden = id !== 'liso' && !tuya(id, room.revest) && !venta;
+        marcarVenta(b, r?.nombre, r?.precio, venta);
         b.setAttribute('aria-pressed', String(id === (room.revest ?? 'liso')));
         if (!b.hidden) b.firstChild.src = muestraPared(id === 'liso' ? null : id, wallOf(room.pared)) ?? '';
       }
       for (const b of floorRow.children) {
         const id = b.dataset.suelo;
+        const su = SUELOS.find((x) => x.id === id);
+        const venta = esSueloNuevo(id) && su?.precio > 0 && !tuya(id, room.suelo) && Boolean(onComprarPared) && paredesSabidas;
         // Los suelos nuevos, solo si son tuyos (el que tienes puesto, siempre); se ven en su tono si es el tuyo
-        b.hidden = esSueloNuevo(id) && !tuya(id, room.suelo);
+        b.hidden = esSueloNuevo(id) && !tuya(id, room.suelo) && !venta;
+        marcarVenta(b, su?.nombre, su?.precio, venta);
         b.setAttribute('aria-pressed', String(id === room.suelo));
         if (!b.hidden) b.firstChild.src = esSueloNuevo(id) ? (muestraSuelo(id, id === room.suelo ? room.sueloTono : 0) ?? '') : houseSwatch(wallOf(room.pared), FLOOR_INK[id]);
       }
@@ -2143,7 +2178,17 @@ export function mountPiso(container, { room: initial, editable = false, evening 
     /** 1.218 · Las paredes que tienes (null: el servidor aún no las tiene; solo las de siempre). */
     setParedes(ids) {
       misParedes = new Set(ids ?? []);
+      paredesSabidas = ids !== null && ids !== undefined;
       if (editable) refreshUi();
+    },
+    /** 1.242 · Recién comprada en Decorar: se pone (ya es tuya) y se puede deshacer como cualquier cambio. */
+    ponerCompra(tipo, id) {
+      misParedes.add(id);
+      const item = (tipo === 'pared' ? PAREDES : tipo === 'revest' ? REVESTIMIENTOS : SUELOS).find((x) => x.id === id);
+      if (!item) return;
+      if (tipo === 'pared') commit(setWall(room, id), `Paredes: ${item.nombre.toLowerCase()}.`);
+      else if (tipo === 'revest') commit(setRevest(room, id), `Paredes: ${item.nombre.toLowerCase()}.`);
+      else commit(setFloor(room, id, 0), `Suelo: ${item.nombre.toLowerCase()}.`);
     },
     setInventory(next) {
       inv = conBasicos(next);

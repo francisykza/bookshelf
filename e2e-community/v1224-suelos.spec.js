@@ -103,10 +103,10 @@ test('en Decorar solo salen los tuyos, y el suelo se guarda con su tono', async 
   const suelo = page.getByRole('group', { name: 'Suelo', exact: true });
   const tonos = page.getByRole('group', { name: 'Tono del suelo' });
   // Los tres de siempre y los dos comprados; los demás, no
-  await expect(suelo.locator('.ep-swatch:visible')).toHaveText(['Tablas de madera', 'Baldosa en damero', 'Barro cocido', 'Parquet en espiga', 'Mosaico hidráulico']);
+  await expect(suelo.locator('.ep-swatch:visible:not(.is-venta)')).toHaveText(['Tablas de madera', 'Baldosa en damero', 'Barro cocido', 'Parquet en espiga', 'Mosaico hidráulico']);
   // Un suelo de siempre no tiene tonos
   await expect(tonos).toBeHidden();
-  await expect(page.locator('.ep-house__nota:visible')).toHaveText('Más suelos, en el muestrario del almacén del Gran Hotel.');
+  await expect(page.locator('.ep-house__nota:visible')).toHaveText('Los que tienen precio se compran aquí o en el almacén del Gran Hotel, una vez y para siempre.');
   await shot(page, info, '11-decorar');
 
   await suelo.getByRole('button', { name: 'Parquet en espiga' }).click();

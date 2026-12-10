@@ -101,8 +101,8 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
   arrastra…» (como mucho, una nota que se va a los 3 s). Arriba «← Volver», «Obras · usados/máximo» y un ojo que esconde toda la
   interfaz (solo queda el ojo, semitransparente); a la derecha un carril de caoba con Deshacer, Cuadrícula y «En el piso»; con un
   mueble elegido, una barra encima del cajón con Girar, Guardar y «✓ Listo» en esmeralda; abajo, un cajón de madera con remaches y
-  pestañas físicas Tu cuarto | Terracita | Galería, categorías en iconos cuadrados (solo la activa se abre en píldora miel con su
-  nombre), «Objetos | Pintura» cuando toca y una balda de tarjetas de pergamino con «×N». Plan de archivos y estado, enseñado el
+  pestañas físicas Tu cuarto | Terracita | Galería, categorías en iconos cuadrados (**desde la 1.242**, Francisco: todas a la vista, la activa en miel
+  sin ensancharse y su nombre debajo; cada una con un dibujo propio, no un mueble), «Objetos | Pintura» cuando toca y una balda de tarjetas de pergamino con «×N». Plan de archivos y estado, enseñado el
   10-12-2026 (respuesta en la conversación; `docs/ESTADO.md`, «Pendiente» 7). **Hecho, aprobado y publicado en la 1.241.0** (SPEC §241): «Paredes y suelo» pasa a ser dos categorías, **Paredes** y **Suelos**, cada una con «Objetos | Pintura»; las obras
   se abren desde la píldora de arriba. Interfaz nueva de Decorar, solo en `decorar-madera.css` (bajo `.ep--madera`).
 - **Visita social** (decisión de Francisco del 9-11-2026; sustituye a la fachada y al vídeo de la 1.62): «Visitar» abre directamente el piso actual del lector (`VisitaLector` → `VisitaPiso`). El rincón heredado, su vídeo y sus recursos están retirados: no volver a enlazarlos. Se puede ver el piso de los vecinos y de quien sigues (`piso_visita`, migración `20261119120000_piso_visita.sql`, la aplica Francisco), con comunidad activa y sin bloqueo. Volver lleva al origen: Comunidad, salón o edificio. **La biblioteca del visitante** enseña solo lo que el lector tiene expuesto en el mueble y lo que decide compartir (9-11-2026; `piso_expuestos`, migración `20261121120000_piso_expuestos.sql`), en solo lectura.
@@ -411,7 +411,7 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     × color** (eliges el revestimiento y lo tiñe uno de los colores): liso gratis; papel de rayas 60, de ramitos 90, friso de madera
     a media altura 120, ladrillo visto 150 y zócalo de azulejo hidráulico 150 Libocoins; dos colores nuevos, terracota y verde
     botella, a 30 cada uno. Se compra una vez y se queda. **Se compran en el almacén** (un muestrario de papel pintado en el almacén
-    del Gran Hotel); en Decorar solo se eligen las que ya tienes. **Los regalos a mitad de camino de la hucha son cinco paredes**,
+    del Gran Hotel); en Decorar solo se eligen las que ya tienes (**desde la 1.242**, Francisco, 10-12-2026, «A»: **también se compran en «Pintura» de Decorar**, con su precio y la misma compra del almacén; los regalos de la hucha siguen sin venderse). **Los regalos a mitad de camino de la hucha son cinco paredes**,
     una por paso de la escalera: papel de mapas antiguos, paneles de biblioteca de madera oscura con molduras, papel de estrellas de
     noche, terciopelo con cenefa dorada y un mural del puerto al atardecer pintado a mano; no se venden. **Quien ya pasó la mitad de
     un paso** (también la cuenta de Francisco) **los recibe al entrar en su piso**, envueltos junto a la puerta. Primero, todas en

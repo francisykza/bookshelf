@@ -6,6 +6,9 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.242.0, aprobada y publicada (10-12-2026; Francisco: «Sí, apruébala»)**: paredes y suelos también se compran
+  desde «Pintura» de Decorar (SPEC §242; eligió «A»; sin servidor ni migración: la compra del almacén), Decorar más cerca de
+  la maqueta y las categorías nuevas (todas a la vista, cada una con su dibujo). Evidencias en `qa-report/v1242/`.
 - **1.241.0, aprobada y publicada (10-12-2026; Francisco: «Si»)**: el rediseño de Decorar, «Modo
   Catálogo de Madera» (SPEC §241; sin servidor ni migración): arriba «← Volver», «Obras · usados/máximo» y el ojo; el carril con
   Deshacer, Cuadrícula y «En el piso»; la barra del mueble elegido encima del cajón; el cajón de madera con pestañas de
@@ -832,6 +835,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
      sabe qué está elegido; Deshacer y la cuadrícula son nuevos). Eligió terminar antes la 1.240 y hacer Decorar como **1.241**.
      **Hecho, aprobado y publicado en la 1.241.0** (SPEC §241). «Paredes y suelos desde Decorar» (comprarlos ahí)
      sigue sin hacer: ahora en Decorar están Paredes y Suelos, cada uno con su «Pintura», y se siguen comprando en el almacén.
+     **Comprarlos en Decorar, hecho en la 1.242.0** (SPEC §242; Francisco eligió «A», comprar en «Pintura»), aprobado y publicado.
   8. ~~**Los avatares y marcos de socio no se ven bien a la otra persona**~~ **hecho y publicado en la 1.237.0** (la caché no caducaba; si sigue pasando en los móviles, mirar el servidor) (fallo): mirar `socio_aspectos`, la caché de `retratos.js`
      (`aspectos`, `sinAspectos`, `vueltaRetratos`) y cuándo se vuelve a preguntar; comprobar con dos cuentas en el simulador.
   9. **El armario** (Francisco, el mismo día): **no se abre bien** (fallo) y **está escondido en la vista isométrica antigua del
@@ -1274,6 +1278,29 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 10-12-2026 · 1.242.0, paredes y suelos desde Decorar (Claude; aprobada y publicada)
+
+- Francisco vio las evidencias (capturas de las categorías y vídeos) y la aprobó («Sí, apruébala»). Commit y subida a `main`.
+
+- Francisco: «Vale continua» y, entre comprar en «Pintura» o un botón al almacén, «A». Sin servidor ni migración.
+- `piso.js`: opción `onComprarPared`; en las filas de color, revestimiento y suelo, lo que tiene precio y no es tuyo sale con
+  `.is-venta` y su precio (la cifra solo entonces, para que el texto de lo tuyo siga siendo su nombre); tocarlo llama a
+  `onComprarPared({ tipo, id, nombre, precio, muestra })`; `ponerCompra(tipo, id)` lo pone con `commit`; sin la lista del servidor
+  (`paredesSabidas`) no se vende nada. Nota de Pintura nueva. La píldora elegida se lleva entera a la vista (y sin `scroll-snap`).
+  `CompraPared.jsx` + `compra-pared.css` (hoja `ModalShell` por encima del piso); `PisoLabPanel.jsx` con el estado `compra`.
+  Versión 1.242.0 en `diag.js`, `package.json`, `sw.js` y la cabecera de SPEC.
+- Después, en la misma entrega, Francisco: «quiero que acerques más el diseño de decorar a la maqueta». En `decorar-madera.css`:
+  escuadras de latón en el cajón y la barra del mueble, «Volver» de pergamino (`plab-volver--madera`, clase desde `PisoLabPanel`),
+  balda de 118 px sin hueco debajo, letra un punto menor en pestañas, píldora e interruptor. Toques, 44 px.
+- Y después: «cuando seleccionas una categoría el resto se dejan de ver correctamente» y «que cada categoría lo represente algo
+  más icónico»: fila de cuadrados iguales, todos a la vista; la elegida en miel sin ensancharse y su nombre debajo; dibujos de
+  píxel propios por categoría (casita, libro, taza, luna, pluma, rodillo, tablones, estrella). v1241 y v1242 lo comprueban.
+- Fallo anterior, no de esta entrega: `v1204-casa-crece` «la galería…» a 360 falla también en la 1.241 publicada (copia limpia,
+  10-12-2026): el toque en el arco no deja de pie.
+- Pruebas: nueva `v1242-comprar-en-decorar` (2 pruebas) en verde a 360 y 390; con el ajuste de la maqueta, v1241, v1242, v1205,
+  v1173, v1218, v1224 y v1197 en verde a 360 y 390 (34); con las categorías, 38 de 39 (la que falla es la v1204 de arriba).
+  Sin probar en un móvil físico.
 
 ### 10-12-2026 · 1.241.0, Decorar «Modo Catálogo de Madera» (Claude; aprobada y publicada)
 

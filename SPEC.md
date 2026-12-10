@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.241.0 · 2026-12-10 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.242.0 · 2026-12-10 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12106,3 +12106,39 @@ las categorías, Deshacer (colocar, guardar y pintar), la barra en una fila enci
 Pintura», «En el piso», la cuadrícula, el ojo con Escape y con Atrás, y que ningún texto se corta. Adaptadas a la píldora de
 Obras y a Paredes/Suelos: v188, v1197, v1201, v1204, v1208, v1218, v1219, v1224, y v1173 y v1205 (el sillón de cerca queda bajo
 el carril; las pestañas, sobre la balda).
+
+
+## 242. Paredes y suelos, también se compran desde Decorar (1.242.0)
+
+Francisco, 10-12-2026: lo que quedaba del punto 7 del encargo del 9-12-2026 («Paredes y suelos desde Decorar»). De dos opciones
+(comprar en «Pintura» o un botón que lleve al almacén) eligió **«A», comprar en «Pintura»**. Sin servidor ni migración: es la misma
+compra del muestrario del almacén (`piso_comprar_pared`, SPEC §218 y §224), con los mismos precios.
+
+- En «Pintura» de Paredes (color y revestimiento) y de Suelos salen también **los que están a la venta y no tienes**, con borde de
+  puntos y su precio en una píldora miel con la moneda. **Los regalos de la hucha no se venden** y siguen sin salir hasta abrirlos.
+- Al tocar uno, **una hoja** (`CompraPared.jsx`, `ModalShell`): su muestra, qué es, que se compra una vez y es para siempre, lo
+  que tienes (`useSaldoLibo`) y «Comprar por N Libocoins»; si no llega, «te faltan N» y el botón apagado. «Ahora no», la × o
+  Escape la cierran.
+- **Comprado, se pone en tu cuarto** (`ponerCompra` de `piso.js`, un cambio más: Deshacer lo quita y sigue siendo tuyo) y el saldo
+  de Libo baja. Sin la lista del servidor (sin la migración o sin red) no se ofrece comprar nada.
+- La nota de Pintura: «Las que tienen precio se compran aquí o en el almacén del Gran Hotel, una vez y para siempre.»
+- De paso (1.241): la píldora de la categoría elegida ya no queda medio tapada por el difuminado junto a «Objetos | Pintura» (sin
+  el imán de desplazamiento de las pestañas de antes).
+
+**Más cerca de la maqueta** (Francisco, el mismo día: «quiero que acerques más el diseño de decorar a la maqueta que te pase»):
+el cajón y la barra del mueble llevan **escuadras de latón en las esquinas** (no remaches redondos); **«← Volver»** es un botón de
+pergamino como los demás de Decorar (`plab-volver--madera`), no la cápsula de las escenas; **la balda, justa para las tarjetas**
+(118 px, sin hueco debajo) y el cajón algo más bajo; pestañas, píldora e interruptor con la letra un punto más pequeña. Los
+toques siguen en 44 px.
+
+**Las categorías, todas a la vista y con su dibujo** (Francisco, el mismo día: «cuando seleccionas una categoría el resto se dejan
+de ver correctamente» y «en lugar de ser muebles cada categoría lo represente algo más icónico»): la fila del cajón son cuadrados
+iguales que se reparten el ancho (44 px de alto, sin desplazamiento ni difuminado); la elegida no se ensancha en píldora: se pinta
+de miel con un filo de latón y **su nombre va debajo** (`ep-shelf__nombre`), con «Objetos | Pintura» a la derecha cuando toca.
+Cada categoría lleva un dibujo de píxel propio (`pixelUi.js`, `ICONO_CAT` en `piso.js`): Esenciales, una casita; Lectura, un
+libro abierto; Salón, una taza humeante; Dormitorio, la luna con estrellas; Estudio, la pluma en el tintero; Paredes, un rodillo;
+Suelos, tablones; Místicos, una estrella violeta.
+
+Pruebas: `e2e-community/v1242-comprar-en-decorar.spec.js` (vídeo y capturas a 360 y 390 en `qa-report/v1242/`): precios, lo
+tuyo sin precio, los regalos que no salen, falta de saldo, la compra, que se pone, Deshacer y un servidor de antes. Adaptadas:
+v1218 y v1224 (cuentan solo lo tuyo; la nota nueva).

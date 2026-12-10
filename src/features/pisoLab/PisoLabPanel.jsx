@@ -19,6 +19,7 @@ import { mountFacade } from '../edificio/facadeView';
 import { mountPiso } from '../edificio/piso';
 import { installPixelVars } from '../edificio/pixelUi';
 import { MudanzaPiso } from './MudanzaPiso';
+import { CompraPared } from './CompraPared';
 import { preloadCover } from './coverPreload';
 import { bookFace } from './spineLooks';
 import { LabMeter, wantsMeter } from './LabMeter';
@@ -131,8 +132,11 @@ function Portal({ onOpen, onPress, doorRef }) {
  * antigua de app», la isométrica, y confunde): con `tres` ({ book, shelfBooks, hora }) el editor dibuja sobre la misma
  * habitación 3D vista desde arriba (decorar3d.js). Sin 3D en el dispositivo, el dibujo isométrico de siempre.
  */
-function VistaActual({ piso, room, editable, evening, inventory = null, paredes = null, onChange, onView, tres = null, onObras = null, onGaleria = null, placeId = null, placeAcabado = null, pestanas = null, onLimpio = null }) {
+function VistaActual({ piso, room, editable, evening, inventory = null, paredes = null, onChange, onView, tres = null, onObras = null, onGaleria = null, placeId = null, placeAcabado = null, pestanas = null, onLimpio = null, onComprarPared = null }) {
   const ref = useRef(null);
+  // 1.242 · Comprar paredes y suelos desde «Pintura»: el editor pide comprar y el panel abre la hoja
+  const compraRef = useRef(onComprarPared);
+  compraRef.current = onComprarPared;
   // 1.241 · El ojo de Decorar: el editor avisa al esconder o enseñar la interfaz (el panel esconde lo suyo)
   const limpioRef = useRef(onLimpio);
   limpioRef.current = onLimpio;
@@ -150,7 +154,7 @@ function VistaActual({ piso, room, editable, evening, inventory = null, paredes 
     const escena3d = en3d ? (el) => crearDecorar3d(el, { montar, alListo: () => setListo(true), alFallo: () => setSin3d(true) }) : null;
     setListo(!en3d);
     // Tu piso real: tus copias de cada mueble, como al decorar en el edificio (el servidor decide al guardar)
-    const view = mountPiso(ref.current, { room, editable, decorate: editable, inside: true, evening, label: `Piso ${doorLabel(piso)}`, onChange, stackTaps: true, inventory, paredes, escena3d, onObras, onGaleria, placeId, placeAcabado, onLimpio: (on) => limpioRef.current?.(on) });
+    const view = mountPiso(ref.current, { room, editable, decorate: editable, inside: true, evening, label: `Piso ${doorLabel(piso)}`, onChange, stackTaps: true, inventory, paredes, escena3d, onObras, onGaleria, placeId, placeAcabado, onLimpio: (on) => limpioRef.current?.(on), onComprarPared: compraRef.current ? (c) => compraRef.current?.(c) : null });
     api.current = view;
     setRanura(view.ranura ?? null);
     if (import.meta.env.DEV) window.__edificioPiso = view;
@@ -782,6 +786,8 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   // 1.218 · Tus paredes ({ paredes, envueltas }; null sin la migración): al entrar y cada vez que cambia la hucha (a mitad de cada
   // paso, su regalo llega envuelto junto a la puerta)
   const [paredes, setParedes] = useState(null);
+  // 1.242 · Lo que se está comprando desde «Pintura» de Decorar ({ tipo, id, nombre, precio, muestra }; null: nada)
+  const [compra, setCompra] = useState(null);
   const huchaVa = hucha ? `${hucha.hucha}:${hucha.meta?.tipo ?? ''}${hucha.meta?.n ?? ''}` : '';
   useEffect(() => {
     if (!recibe) return undefined;
@@ -1249,7 +1255,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
         {/* Design System, Fase 2: volver, el mismo botón que en todas las escenas. 1.191: al portal, siempre «Al edificio»
             (también desde el piso de un vecino) */}
         {/* 1.241 · En Decorar, «← Volver» (el lector de pantalla oye adónde: al sillón) */}
-        <SceneBackButton enEsquina={false} onClick={leave} inert={limpio} aria-label={view === 'decorar' && editable ? 'Volver al sillón' : undefined}>
+        <SceneBackButton enEsquina={false} onClick={leave} inert={limpio} className={view === 'decorar' && editable ? 'plab-volver--madera' : ''} aria-label={view === 'decorar' && editable ? 'Volver al sillón' : undefined}>
           {view === 'decorar' && editable ? 'Volver' : view === 'decorar' || view === 'balda' ? (editable ? 'Volver al sillón' : 'Volver a la sala') : view === 'actual' ? 'Volver' : 'Al edificio'}
         </SceneBackButton>
         {/* 1.188 · El mapa de Libotown: en tu piso, en la vista de siempre (no decorando ni con la estantería abierta) */}
@@ -1279,6 +1285,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             onChange={salaActual ? onChangeSala(salaActual) : onChange}
             onView={(v) => (isoView.current = v)}
             onLimpio={setLimpio}
+            onComprarPared={real && view === 'decorar' && !salaActual ? setCompra : null}
             // En una sala no van tus libros ni tu lectura: son del cuarto
             tres={view === 'decorar' && !noGpu ? (salaActual ? { reading: null, shelfBooks: null, hora } : { reading, shelfBooks, hora }) : null}
             onObras={real && view === 'decorar' && !salaActual ? abrirObras : null}
@@ -1301,6 +1308,16 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
           />
           {real && view === 'decorar' && <ObrasPiso abierto={obras} room={room} inventario={inventario} hucha={hucha} conRegalo={Boolean(regalosObra)} onCerrar={cerrarObras} onHecha={obraHecha} onDecorar={(sala) => (sala && setSalaDecor(sala), cerrarObras())} />}
           {/* 1.240 (punto 9): «Tu mudanza», que estaba en la vista isométrica de la fachada */}
+          <CompraPared
+            key={compra ? `${compra.tipo}:${compra.id}` : 'nada'}
+            compra={view === 'decorar' ? compra : null}
+            onCerrar={() => setCompra(null)}
+            onComprada={(r, c) => {
+              setParedes(r);
+              isoView.current?.setParedes?.(r?.paredes ?? null);
+              isoView.current?.ponerCompra?.(c.tipo, c.id);
+            }}
+          />
           {real && view === 'decorar' && <MudanzaPiso inventario={inventario} onHecha={(inv) => inv && setInventarioNuevo(inv)} />}
           {real && view === 'decorar' && (
             <p className="ed-saving plab-saving" role="status" aria-live="polite">

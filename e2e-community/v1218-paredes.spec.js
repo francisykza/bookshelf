@@ -129,9 +129,12 @@ test('en Decorar solo salen las tuyas, y la pared se guarda con su revestimiento
   });
   const colores = page.getByRole('group', { name: 'Color de las paredes' });
   // Liso y las dos compradas; el regalo aún envuelto, no
-  await expect(revest.locator('.ep-swatch:visible')).toHaveText(['Liso', 'Papel de rayas', 'Ladrillo visto']);
-  await expect(colores.locator('.ep-swatch:visible')).toHaveText(['Yeso cálido', 'Salvia', 'Rosa palo', 'Azul noche', 'Terracota']);
-  await expect(page.locator('.ep-house__nota:visible')).toHaveText('Más paredes, en el muestrario del almacén del Gran Hotel.');
+  // 1.242 · Lo que no tienes y está a la venta también sale, con su precio (`.is-venta`): aquí, solo lo tuyo
+  await expect(revest.locator('.ep-swatch:visible:not(.is-venta)')).toHaveText(['Liso', 'Papel de rayas', 'Ladrillo visto']);
+  await expect(colores.locator('.ep-swatch:visible:not(.is-venta)')).toHaveText(['Yeso cálido', 'Salvia', 'Rosa palo', 'Azul noche', 'Terracota']);
+  // Los regalos de la hucha no se venden: el de mapas, aún envuelto, no sale
+  await expect(revest.locator('.ep-swatch[data-revest="mapas"]')).toBeHidden();
+  await expect(page.locator('.ep-house__nota:visible')).toHaveText('Las que tienen precio se compran aquí o en el almacén del Gran Hotel, una vez y para siempre.');
   await shot(page, info, '11-decorar');
 
   await revest.getByRole('button', { name: 'Ladrillo visto' }).click();
