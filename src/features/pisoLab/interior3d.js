@@ -436,7 +436,8 @@ function coverCanvas(image, width, height) {
  * { id, title, color, thickness, height, coverLoad }; en un piso ajeno, null). Avisa con `onBook()`, `onShelf(balda)`, `onShelfTap()` (de cerca, fuera de un libro) y `onLost()` (se ha perdido la GPU).
  * Lanza un error si no se puede crear WebGL: quien monta ofrece entonces la salida en HTML.
  */
-export async function mountInterior(container, { room, piso, ventanas, book = null, shelfBooks = null, hora: startHora = 'tarde', startYaw = 0, onPie = () => {}, onBook = () => {}, onShelf = () => {}, onShelfTap = () => {}, onLost = () => {}, onDesk = null, onDoor = null, onBoard = null, onVitrina = null, onHucha = null, onCalendario = null, onHuerto = null, onMiniatura = null, onPoint = null, arriba = false }) {
+export async function mountInterior(container, { room, piso, ventanas, book = null, shelfBooks = null, hora: startHora = 'tarde', startYaw = 0, onPie = () => {}, onBook = () => {}, onShelf = () => {}, onShelfTap = () => {}, onLost = () => {}, onDesk = null, onDoor = null, onBoard = null, onVitrina = null, onHucha = null, onCalendario = null, onHuerto = null, onMiniatura = null, onPoint = null, arriba = false, onEtapa = () => {} }) {
+  onEtapa('construyendo la habitación');
   // 1.197 · Las medidas de este piso, con sus obras (10 × 10 a 12 × 12): una obra vuelve a montar la escena
   const ROOM = medidas(room);
   const renderer = new WebGLRenderer({ antialias: false, powerPreference: 'low-power' });
@@ -2690,10 +2691,14 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   applyLight();
   resize();
   // El piso se enseña entero: con su vista por la ventana y, si llega a tiempo, con la cubierta sobre la mesa
+  // 1.242.1 · Cada espera, apuntada (el aviso de tu piso que no termina de abrirse dice en cuál se ha quedado)
+  onEtapa('pintando la vista de las ventanas');
   await paintWindows();
   if (destroyed) return null;
+  onEtapa('esperando las portadas');
   await Promise.race([Promise.all([coverReady, shelfCoverReady]), new Promise((resolve) => setTimeout(resolve, COVER_WAIT))]);
   if (destroyed) return null;
+  onEtapa('poniendo el lienzo');
   container.append(canvas);
   draw();
   syncWater();

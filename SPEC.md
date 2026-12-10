@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.242.0 · 2026-12-10 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.242.1 · 2026-12-10 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12142,3 +12142,22 @@ Suelos, tablones; Místicos, una estrella violeta.
 Pruebas: `e2e-community/v1242-comprar-en-decorar.spec.js` (vídeo y capturas a 360 y 390 en `qa-report/v1242/`): precios, lo
 tuyo sin precio, los regalos que no salen, falta de saldo, la compra, que se pone, Deshacer y un servidor de antes. Adaptadas:
 v1218 y v1224 (cuentan solo lo tuyo; la nota nueva).
+
+### 242.1 Tu piso nunca se queda en blanco en silencio (1.242.1)
+
+Francisco, 10-12-2026, con una captura: «me he intentado meter a la app, y, me sale esto y mi piso no carga». Solo se veían
+«Al edificio» y el mapa sobre pergamino, sin la pantalla de carga ni la barra de abajo; cerrar y abrir la app no lo arreglaba y
+«Al edificio» respondía. Con las cuentas de prueba (también una casa llena) tu piso abre bien, y desde aquí no se ve su móvil.
+
+- `src/ui/registroFallos.js`: apunta, solo en memoria, los últimos errores que no recoge la red de seguridad (`error`,
+  `unhandledrejection` y `console.error`) y el paso en el que va tu piso. Se instala en `main.jsx`.
+- Los pasos: tu cuenta (`HomePiso`), el código de la escena 3D, montando la escena, y dentro de `mountInterior` (`onEtapa`)
+  construyendo la habitación, pintando la vista de las ventanas, esperando las portadas y poniendo el lienzo. Al acabar,
+  «lista» solo si el lienzo está y tiene tamaño (si no, lo dice). Decorar y el aviso de un móvil sin 3D no cuentan como fallo.
+- `AvisoPisoTarda.jsx`: si a los 12 s tu piso no está a la vista (y no hay nada abierto encima), una hoja de pergamino por
+  encima de todo, también de la pantalla de carga: «Tu piso no termina de abrirse», dónde se ha quedado y lo último que falló,
+  con «Reintentar» (vuelve a cargar), «Mi biblioteca» y «Cerrar». Se va sola si el piso acaba de abrirse.
+- `?diag`: la ficha de diagnóstico añade «Tu piso» (el paso) y los últimos fallos, y se repinta con ellos.
+
+Pruebas: `e2e-community/v12421-piso-tarda.spec.js` a 360 y 390 (capturas en `qa-report/v12421/`): con el código de la escena
+colgado sale el aviso con su paso y «Reintentar» lo abre; con el piso a tiempo, ningún aviso y `?diag` dice «lista».

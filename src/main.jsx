@@ -10,6 +10,10 @@ import { RedDeSeguridad } from './ui/RedDeSeguridad'
 import { recargarUnaVez } from './ui/recarga'
 import { vigilarVersion } from './ui/versionNueva'
 import { esProduccion } from './domain/direcciones'
+import { instalarRegistroFallos } from './ui/registroFallos'
+
+// 1.242.1 · Lo que falla sin romper la pantalla, apuntado para el aviso de tu piso y la ficha de ?diag
+instalarRegistroFallos()
 
 // Piloto: la biblioteca de prueba se prepara antes de que la app lea el almacenamiento
 if (location.search.includes('piloto=')) {

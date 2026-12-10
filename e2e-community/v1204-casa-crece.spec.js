@@ -160,6 +160,9 @@ test('la galería: con dos acabadas, tras el arco; después, la segunda obra', a
   // La terracita sigue como estaba
   expect(suyo(mock).salas.terraza.map((i) => i.id)).toEqual(['limonero']);
   // Mirar a la derecha, hacia el arco, y entrar
+  // (desde la 1.218, la reforma trae una pared de regalo: el albarán de Libo tapa el arco a 360 px; se deja para luego)
+  const luego = page.getByRole('button', { name: 'Luego', exact: true });
+  if (await luego.isVisible().catch(() => false)) await luego.click();
   await page.locator('canvas.plab-canvas').focus();
   for (let k = 0; k < 14; k += 1) await page.keyboard.press('ArrowLeft');
   await page.waitForTimeout(800);

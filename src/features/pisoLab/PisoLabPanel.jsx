@@ -20,6 +20,8 @@ import { mountPiso } from '../edificio/piso';
 import { installPixelVars } from '../edificio/pixelUi';
 import { MudanzaPiso } from './MudanzaPiso';
 import { CompraPared } from './CompraPared';
+import { AvisoPisoTarda } from './AvisoPisoTarda';
+import { apuntarFallo, etapaPiso } from '../../ui/registroFallos';
 import { preloadCover } from './coverPreload';
 import { bookFace } from './spineLooks';
 import { LabMeter, wantsMeter } from './LabMeter';
@@ -260,16 +262,22 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
     let view = null;
     setDePie(null);
     beginMount();
+    // 1.242.1 · Cada paso, apuntado para el aviso de tu piso si no termina de abrirse (AvisoPisoTarda.jsx)
+    etapaPiso('el código de la escena 3D');
     import('./interior3d')
       .then(({ mountInterior }) => {
         markCode();
+        etapaPiso('montando la escena');
         // Desmontado mientras llegaba el código (p. ej., al volver a montarse con una pieza nueva de la miniatura): nada que montar
         if (gone || !host.current) return null;
         // 1.212 · De visita, la hucha y el huerto solo se miran: sin tocarlos (tocar ahí es andar hasta allí)
-        return mountInterior(host.current, { room, piso, ventanas: ventanasDe(piso, room), book: tableData(reading), shelfBooks: shelfScene(shelfBooks), hora, startYaw: yawMemory.current, onPie: setDePie, onBook: () => handlers.current.onBook(), onShelf: (row) => handlers.current.onShelf(row), onShelfTap: () => handlers.current.onShelfTap(), onLost: () => handlers.current.onLost(), onDesk: () => handlers.current.onDesk?.(), onDoor: () => handlers.current.onDoor?.(), onBoard: () => handlers.current.onBoard?.(), onVitrina: () => handlers.current.onVitrina?.(), onHucha: deVisita ? null : () => handlers.current.onHucha?.(), onCalendario: deVisita ? null : () => handlers.current.onCalendario?.(), onHuerto: deVisita ? null : () => handlers.current.onHuerto?.(), onMiniatura: onMiniatura ? (serie) => handlers.current.onMiniatura?.(serie) : null, onPoint: setPointed });
+        return mountInterior(host.current, { room, piso, ventanas: ventanasDe(piso, room), book: tableData(reading), shelfBooks: shelfScene(shelfBooks), hora, startYaw: yawMemory.current, onEtapa: etapaPiso, onPie: setDePie, onBook: () => handlers.current.onBook(), onShelf: (row) => handlers.current.onShelf(row), onShelfTap: () => handlers.current.onShelfTap(), onLost: () => handlers.current.onLost(), onDesk: () => handlers.current.onDesk?.(), onDoor: () => handlers.current.onDoor?.(), onBoard: () => handlers.current.onBoard?.(), onVitrina: () => handlers.current.onVitrina?.(), onHucha: deVisita ? null : () => handlers.current.onHucha?.(), onCalendario: deVisita ? null : () => handlers.current.onCalendario?.(), onHuerto: deVisita ? null : () => handlers.current.onHuerto?.(), onMiniatura: onMiniatura ? (serie) => handlers.current.onMiniatura?.(serie) : null, onPoint: setPointed });
       })
       .then((v) => {
         if (gone) return v?.destroy();
+        // Montada, pero ¿se ve? Un lienzo que falta o sin tamaño deja la pantalla en blanco sin ningún error
+        const lienzo = host.current?.querySelector('canvas');
+        etapaPiso(!v ? 'la escena no se ha montado' : !lienzo ? 'lista, pero sin lienzo' : lienzo.clientWidth && lienzo.clientHeight ? 'lista' : `lista, pero el lienzo mide ${lienzo.clientWidth}×${lienzo.clientHeight}`);
         view = v;
         api.current = v;
         onApi(v);
@@ -281,6 +289,7 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
       })
       .catch((error) => {
         console.error('Piloto: no se ha podido montar el interior', error);
+        apuntarFallo(error, 'montar tu piso');
         if (!gone) handlers.current.onLost();
       });
     return () => {
@@ -882,6 +891,11 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
     return () => delete document.documentElement.dataset.uiTheme;
   }, [hora]);
   const [noGpu, setNoGpu] = useState(false);
+  // 1.242.1 · Decorar y el aviso de un móvil sin 3D no son un piso en blanco (AvisoPisoTarda.jsx)
+  useEffect(() => {
+    if (iso) etapaPiso('lista');
+    else if (noGpu) etapaPiso('sin 3D: el aviso de siempre');
+  }, [iso, noGpu]);
   const [boardReady, setBoardReady] = useState(0);
   // 1.193 · La caja, también para lo comprado y lo regalado (Francisco, 2-12-2026, «Sí, las dos»): lo que pagas en el almacén
   // llega en una caja de cartón por pedido (pedidosAlmacen.js) y el regalo de un vecino, en una caja envuelta en papel de regalo
@@ -1651,9 +1665,28 @@ function HomePiso({ onOpenLibrary, onEdificio, onOpenAccount, onOpenProfile, onL
   const mine = useMyPiso();
   const raiz = useRef(null);
   useEffect(() => installPixelVars(), []);
-  if (mine.state === 'ready') return <PisoView key={mine.piso.id} piso={mine.piso} real={{ userId: mine.userId, room: mine.room, inventory: mine.inventory }} onOpenLibrary={onOpenLibrary} onEdificio={onEdificio} onLibo={onLibo} {...rest} />;
+  // 1.242.1 · Si tu piso no termina de abrirse, un aviso con dónde se ha quedado (AvisoPisoTarda.jsx); con algo abierto encima
+  // (la ficha, el ordenador…) no hace falta
+  useEffect(() => {
+    // Ya con tu piso, lo apunta la escena (Interior); sus efectos van antes que este y no se pisan
+    if (mine.state !== 'ready') etapaPiso(`tu cuenta (${mine.state})`);
+  }, [mine.state]);
+  const tarda = !rest.select && <AvisoPisoTarda onBiblioteca={onOpenLibrary} />;
+  if (mine.state === 'ready')
+    return (
+      <>
+        <PisoView key={mine.piso.id} piso={mine.piso} real={{ userId: mine.userId, room: mine.room, inventory: mine.inventory }} onOpenLibrary={onOpenLibrary} onEdificio={onEdificio} onLibo={onLibo} {...rest} />
+        {tarda}
+      </>
+    );
   // 1.138 (SPEC §138): mientras llega tu piso, la pantalla de carga de Libotown, la misma que al abrir la app
-  if (mine.state === 'loading') return <PantallaCarga mensaje="Abriendo tu piso…" />;
+  if (mine.state === 'loading')
+    return (
+      <>
+        <PantallaCarga mensaje="Abriendo tu piso…" />
+        {tarda}
+      </>
+    );
   const text = {
     'signed-out': 'Tu habitación es tu piso del edificio del puerto: inicia sesión en «Tu cuenta» para entrar.',
     'no-member': 'Tu habitación es tu piso del edificio del puerto, que es para quien tiene la comunidad activada: tus vecinos verán tu piso y tu alias.',

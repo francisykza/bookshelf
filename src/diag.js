@@ -1,8 +1,9 @@
 // Diagnóstico para el móvil (SPEC §9bis, 1.16.2): con ?diag en la dirección se muestra una ficha con la
 // versión cargada y lo que el teléfono declara de su pantalla y su gráfica, para capturarla y compararla.
 import { LITE_SCENE } from './scene/renderMode';
+import { escucharFallos, etapaDelPiso, fallosApuntados } from './ui/registroFallos';
 
-export const APP_VERSION = '1.242.0';
+export const APP_VERSION = '1.242.1';
 
 function gpuInfo() {
   try {
@@ -35,6 +36,9 @@ export function showDiagnostics() {
     // viajar: así se sabe desde la ficha
     ['Reducir movimiento', window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'sí' : 'no'],
     ['Navegador', navigator.userAgent],
+    // 1.242.1 · En qué paso va tu piso y lo último que ha fallado
+    ['Tu piso', etapaDelPiso()],
+    ...fallosApuntados().map((f, i) => [`Fallo ${i + 1} (${f.hora})`, f.t]),
   ];
   const box = document.createElement('div');
   box.setAttribute('style', 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;padding:10px 12px;border-radius:10px;background:rgb(20 12 6 / 0.88);color:#fbf3e1;font:12px/1.45 monospace;word-break:break-word;pointer-events:none');
@@ -45,5 +49,6 @@ export function showDiagnostics() {
   img.onerror = paint;
   img.src = '/images/cozy-book-room.jpg';
   paint();
+  escucharFallos(paint);
   document.body.appendChild(box);
 }

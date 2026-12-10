@@ -1279,6 +1279,28 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
+### 10-12-2026 · 1.242.1, tu piso nunca se queda en blanco en silencio (Claude; sin commit, esperando permiso para publicar)
+
+- Francisco, con captura: su piso no carga (solo «Al edificio» y el mapa sobre pergamino; sin pantalla de carga ni barra de
+  abajo). Cerrar y abrir no lo arregla; «Al edificio» responde; deslizar no enseña nada. Producción sirve bien los archivos de la
+  1.242 (comprobado con curl) y la 1.242 no tocó el montaje del piso; con cuentas de prueba (también casa llena: v1225, v1230)
+  abre bien. Causa sin encontrar.
+- Hecho (SPEC §242.1): `ui/registroFallos.js`, los pasos del montaje (`onEtapa` en `mountInterior`), `AvisoPisoTarda.jsx` a los
+  12 s con el paso y el último fallo, y `?diag` con ellos. Prueba nueva `v12421-piso-tarda` (4 en verde a 360 y 390); v1241,
+  v1242, v1173, v1209 y v1204 en verde (28). Versión 1.242.1.
+- Ojo: lo de las invitaciones en tu piso 3D (`edificio/invitaciones.js`, `Almacen.jsx`, `LiboRincon.jsx`) sigue a medias y
+  **no va** en este commit.
+
+### 10-12-2026 · Arreglada la prueba v1204 de la galería (Claude; sin commit)
+
+- Francisco: «continua». `v1204-casa-crece` «la galería…» fallaba a 360 (también en la 1.241): no era la app, sino el albarán de
+  Libo «¡Te han llegado 2 paquetes!» (la pared de regalo de la reforma, desde la 1.218) tapando el punto donde la prueba toca el
+  arco. La prueba pulsa «Luego» antes de tocar. Solo cambia `e2e-community/v1204-casa-crece.spec.js`; 4 de 4 en verde a 360 y 390.
+  Sin commit: va con la próxima versión.
+- Después, «Sí, propónmela» (la nota de invitación en tu piso 3D): maqueta en `qa-report/invitacion-propuesta/`. La invitación
+  (mesa del casino, almacén con un amigo, cita de lectura) la anuncia Libo en tu piso como el albarán de los paquetes, con
+  «Ir a…» y «Luego»; con «Luego» queda como ficha en «Lo de hoy». Esperando su respuesta; nada construido.
+
 ### 10-12-2026 · 1.242.0, paredes y suelos desde Decorar (Claude; aprobada y publicada)
 
 - Francisco vio las evidencias (capturas de las categorías y vídeos) y la aprobó («Sí, apruébala»). Commit y subida a `main`.

@@ -1,0 +1,50 @@
+/* 1.242.1 · El aviso de tu piso que no termina de abrirse: una hoja de pergamino por encima de todo (la pantalla de carga va a
+   10000). Tokens del sistema; texto de 14 px como poco y botones de 44 px. */
+.aviso-piso-tarda {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  z-index: 10001;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 16px;
+  background: var(--arte-pergamino);
+  color: var(--arte-tinta);
+  border: 2px solid var(--arte-tinta);
+  box-shadow: 2px 2px 0 var(--arte-tinta);
+  font: 14px/1.45 'Lora', Georgia, serif;
+}
+.aviso-piso-tarda h2 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+.aviso-piso-tarda p {
+  margin: 0 0 10px;
+}
+.aviso-piso-tarda dl {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  background: var(--arte-pergamino-hondo);
+  border: 2px solid var(--arte-borde-suave);
+}
+.aviso-piso-tarda dt {
+  font-size: 12px;
+  color: var(--arte-texto-suave);
+}
+.aviso-piso-tarda dd {
+  margin: 0 0 6px;
+  font: 13px/1.4 ui-monospace, monospace;
+  word-break: break-word;
+}
+.aviso-piso-tarda dd:last-child {
+  margin-bottom: 0;
+}
+.aviso-piso-tarda__botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.aviso-piso-tarda__botones > * {
+  min-height: 44px;
+}
