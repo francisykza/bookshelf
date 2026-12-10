@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.242.2 · 2026-12-10 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.242.3 · 2026-12-10 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12166,3 +12166,10 @@ colgado sale el aviso con su paso y «Reintentar» lo abre; con el piso a tiempo
 algo la deja a 0 de alto. Ahora, en ese caso, el aviso dice también qué hay junto a la escena y cuánto mide cada cosa, la altura
 y el `display` de los de encima, la ventana, si el navegador entiende `:has` y el navegador (`quienOcupa` en `PisoLabPanel.jsx`).
 La prueba `v12421` lo comprueba aplastando la escena a propósito.
+
+**1.242.3, la causa y el arreglo.** El aviso de la 1.242.2 en su móvil (Android 10, Chrome 158): «ed-room.ed-inside 111» dentro de
+«panel--edificio 837 grid». Tu piso se quedaba a la altura de su barra. En la compilación, `.panel--edificio:has(.ed-inside)`
+(edificio.css: dos filas, barra y sala) llega después que `.panel--edificio:has(.plab-room)` (una fila) y pesan lo mismo: ganaba la
+de dos filas y la sala de tu piso, sola en el panel, caía en la primera, la de la barra. Arreglo en `pisoLab.css`: la regla de tu
+piso con `.panel` delante (pesa más, llegue cuando llegue) y la sala ocupando todas las filas (`grid-row: 1 / -1`). La prueba
+`v12421` (la 4.ª) pone la hoja del edificio siempre la última: sin el arreglo falla, con él pasa. El aviso y `?diag` se quedan.

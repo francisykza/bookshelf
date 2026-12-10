@@ -1,5 +1,8 @@
-/* Piloto «Del portal al sillón» (solo en el laboratorio). A pantalla completa en el móvil, como el edificio. */
-.panel--edificio:has(.plab-room) {
+/* Piloto «Del portal al sillón» (solo en el laboratorio). A pantalla completa en el móvil, como el edificio.
+   1.242.3 · Con `.panel` delante: `.panel--edificio:has(.ed-inside)` (edificio.css) pesa lo mismo y pone dos filas (barra y sala);
+   según el orden en que llegaban las hojas, ganaba esa y tu piso se quedaba en la primera fila, a la altura de su barra, con la
+   escena a 0 de alto (el móvil de Francisco, 10-12-2026: «lista, pero el lienzo mide 385×0», ed-room 111 dentro de 837). */
+.panel.panel--edificio:has(.plab-room) {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   gap: 0;
@@ -14,6 +17,12 @@
 .plab-room {
   position: relative;
   height: 100%;
+}
+/* Y la sala ocupa toda su fila aunque el 100 % no se resuelva */
+.panel.panel--edificio > .plab-room {
+  grid-row: 1 / -1;
+  align-self: stretch;
+  min-height: 0;
 }
 
 .plab-bar {

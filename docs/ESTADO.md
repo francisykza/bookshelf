@@ -1279,7 +1279,16 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 10-12-2026 · 1.242.2, el aviso de tu piso dice qué aplasta la escena (Claude; esperando permiso para publicar)
+### 10-12-2026 · 1.242.3, tu piso vuelve a verse (Claude; esperando permiso para publicar)
+
+- Captura de Francisco con la 1.242.2: la sala de tu piso medía 111 (su barra) dentro de un panel de 837. Causa: en la compilación
+  `.panel--edificio:has(.ed-inside)` (edificio.css, dos filas) llega después que la regla de tu piso y pesan igual; la sala caía en
+  la fila de la barra. Desde cuándo: depende del orden en que Vite junta las hojas, que cambió en alguna versión reciente.
+- Arreglo (SPEC §242.1): `.panel.panel--edificio:has(.plab-room)` y `grid-row: 1 / -1` en `pisoLab.css`. `v12421` con la hoja del
+  edificio forzada la última: falla sin el arreglo y pasa con él (8 en verde a 360 y 390); v1241, v1242, v1173, v1209, v1204 y
+  v1230 (32) y v1164 en verde; compila. Las invitaciones siguen fuera del commit.
+
+### 10-12-2026 · 1.242.2, el aviso de tu piso dice qué aplasta la escena (Claude; publicada, «Sí, publícala»; esperando su captura)
 
 - La captura de Francisco con la 1.242.1: «lista, pero el lienzo mide 385×0»; «Reintentar» vuelve a dejarlo en blanco y «Mi
   biblioteca» funciona. La escena se monta, pero a 0 de alto; su fondo es pergamino (no la madera de `.plab-room:has(>

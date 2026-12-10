@@ -89,3 +89,26 @@ test('con la escena aplastada, el aviso dice qué hay junto a ella, sus alturas 
   await expect(aviso(page)).toContainText('padres: ');
   await page.screenshot({ path: join(dir(info), '03-escena-aplastada.png') });
 });
+
+// 1.242.3 · La causa: `.panel--edificio:has(.ed-inside)` (edificio.css, dos filas) pesaba lo mismo que la regla de tu piso y, si su
+// hoja llegaba la última, la sala se quedaba en la fila de la barra. Aquí se fuerza ese orden: tu piso tiene que llenar la pantalla
+test('aunque la hoja del edificio llegue la última, tu piso llena la pantalla', async ({ page }, info) => {
+  test.setTimeout(60000);
+  const mock = seed();
+  await mock.attach(page, ANA);
+  await page.addInitScript(() => {
+    const s = document.createElement('style');
+    s.textContent = '.panel--edificio:has(.ed-inside) { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }';
+    // Siempre la última, también detrás de las hojas que se cargan luego (como en la compilación de producción)
+    setInterval(() => document.head && document.head.lastElementChild !== s && document.head.append(s), 50);
+  });
+  await page.goto('/?inicio=habitacion');
+  await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 30000 });
+  const alto = await page.evaluate(() => ({ sala: document.querySelector('.plab-room').getBoundingClientRect().height, lienzo: document.querySelector('.plab-stage canvas').clientHeight, ventana: innerHeight }));
+  expect(alto.sala).toBeGreaterThan(alto.ventana - 2);
+  expect(alto.lienzo).toBeGreaterThan(alto.ventana / 2);
+  await expect(page.getByRole('button', { name: /Registrar lectura/ })).toBeVisible();
+  await page.waitForTimeout(13000);
+  await expect(aviso(page)).toHaveCount(0);
+  await page.screenshot({ path: join(dir(info), '04-orden-de-hojas.png') });
+});
