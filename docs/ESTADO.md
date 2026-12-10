@@ -1279,7 +1279,15 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 10-12-2026 · 1.242.1, tu piso nunca se queda en blanco en silencio (Claude; sin commit, esperando permiso para publicar)
+### 10-12-2026 · 1.242.2, el aviso de tu piso dice qué aplasta la escena (Claude; esperando permiso para publicar)
+
+- La captura de Francisco con la 1.242.1: «lista, pero el lienzo mide 385×0»; «Reintentar» vuelve a dejarlo en blanco y «Mi
+  biblioteca» funciona. La escena se monta, pero a 0 de alto; su fondo es pergamino (no la madera de `.plab-room:has(>
+  .plab-controls)`) y no se ve la barra de abajo. Con cuentas de prueba no pasa.
+- 1.242.2: con el lienzo a 0, el aviso lista lo que hay junto a la escena con sus alturas, los de encima, la ventana, `:has` y el
+  navegador. `v12421` (6 en verde a 360 y 390).
+
+### 10-12-2026 · 1.242.1, tu piso nunca se queda en blanco en silencio (Claude; publicada, «Sí, publícala»; esperando la captura del aviso)
 
 - Francisco, con captura: su piso no carga (solo «Al edificio» y el mapa sobre pergamino; sin pantalla de carga ni barra de
   abajo). Cerrar y abrir no lo arregla; «Al edificio» responde; deslizar no enseña nada. Producción sirve bien los archivos de la

@@ -232,6 +232,26 @@ function Tool({ icon, icono = null, name, short, onClick }) {
   );
 }
 
+/**
+ * 1.242.2 · Con la escena aplastada (el lienzo a 0 de alto en el móvil de Francisco, 10-12-2026), lo que ocupa el sitio: lo que hay
+ * junto a la escena y sus alturas, la altura de los de encima y el navegador. Va en el aviso de tu piso (AvisoPisoTarda.jsx).
+ */
+function quienOcupa(stage) {
+  const nombre = (el) => (el.className && typeof el.className === 'string' ? el.className.trim().split(/\s+/).slice(0, 2).join('.') : el.tagName.toLowerCase());
+  const alto = (el) => Math.round(el.getBoundingClientRect().height);
+  try {
+    const sala = stage?.parentElement;
+    if (!sala) return 'sin sala';
+    const hijos = [...sala.children].map((c) => `${nombre(c)} ${alto(c)}`).join(', ');
+    const padres = [];
+    for (let el = sala; el && el !== document.body && padres.length < 5; el = el.parentElement) padres.push(`${nombre(el)} ${alto(el)} ${getComputedStyle(el).display}`);
+    const has = typeof CSS !== 'undefined' && CSS.supports?.('selector(:has(a))') ? 'con :has' : 'sin :has';
+    return `hijos: ${hijos} · padres: ${padres.join(' < ')} · ventana ${innerWidth}×${innerHeight} · ${has} · ${navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 110)}`;
+  } catch (e) {
+    return `sin medir (${e?.message ?? e})`;
+  }
+}
+
 export function Interior({ piso, room, hora, reading, balda, covered, leaning, listing, yawMemory, hint, shelfBooks, onBook, onShelf, onOpenBook, onLost, onApi, onDesk, onDoor, onBoard, onVitrina = null, onHucha = null, hucha = null, onCalendario = null, calendario = null, onHuerto = null, huerto = null, onMiniatura = null, deVisita = false, onReady, aviso = false, cargando = null }) {
   const [picked, setPicked] = useState(null);
   const [pointed, setPointed] = useState(null);
@@ -277,7 +297,7 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
         if (gone) return v?.destroy();
         // Montada, pero ¿se ve? Un lienzo que falta o sin tamaño deja la pantalla en blanco sin ningún error
         const lienzo = host.current?.querySelector('canvas');
-        etapaPiso(!v ? 'la escena no se ha montado' : !lienzo ? 'lista, pero sin lienzo' : lienzo.clientWidth && lienzo.clientHeight ? 'lista' : `lista, pero el lienzo mide ${lienzo.clientWidth}×${lienzo.clientHeight}`);
+        etapaPiso(!v ? 'la escena no se ha montado' : !lienzo ? 'lista, pero sin lienzo' : lienzo.clientWidth && lienzo.clientHeight ? 'lista' : `lista, pero el lienzo mide ${lienzo.clientWidth}×${lienzo.clientHeight} · ${quienOcupa(host.current)}`);
         view = v;
         api.current = v;
         onApi(v);

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.242.1 · 2026-12-10 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.242.2 · 2026-12-10 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12161,3 +12161,8 @@ Francisco, 10-12-2026, con una captura: «me he intentado meter a la app, y, me 
 
 Pruebas: `e2e-community/v12421-piso-tarda.spec.js` a 360 y 390 (capturas en `qa-report/v12421/`): con el código de la escena
 colgado sale el aviso con su paso y «Reintentar» lo abre; con el piso a tiempo, ningún aviso y `?diag` dice «lista».
+
+**1.242.2.** Con la 1.242.1, el aviso del móvil de Francisco dijo «lista, pero el lienzo mide 385×0»: la escena se monta, pero
+algo la deja a 0 de alto. Ahora, en ese caso, el aviso dice también qué hay junto a la escena y cuánto mide cada cosa, la altura
+y el `display` de los de encima, la ventana, si el navegador entiende `:has` y el navegador (`quienOcupa` en `PisoLabPanel.jsx`).
+La prueba `v12421` lo comprueba aplastando la escena a propósito.

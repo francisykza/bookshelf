@@ -70,3 +70,22 @@ test('con tu piso abierto a tiempo no sale ningún aviso, y ?diag dice que está
   await expect(aviso(page)).toHaveCount(0);
   await expect(page.locator('div', { hasText: /^Tu piso: lista$/ })).toBeVisible();
 });
+
+// 1.242.2 · En el móvil de Francisco la escena se montaba con el lienzo a 0 de alto: el aviso dice qué ocupa el sitio
+test('con la escena aplastada, el aviso dice qué hay junto a ella, sus alturas y el navegador', async ({ page }, info) => {
+  test.setTimeout(60000);
+  const mock = seed();
+  await mock.attach(page, ANA);
+  await page.addInitScript(() => {
+    const s = document.createElement('style');
+    s.textContent = '.plab-stage { flex: 0 0 0px !important; height: 0 !important; }';
+    document.addEventListener('DOMContentLoaded', () => document.head.append(s));
+  });
+  await page.goto('/?inicio=habitacion');
+  await expect(aviso(page)).toBeVisible({ timeout: 25000 });
+  await expect(aviso(page)).toContainText('lista, pero el lienzo mide');
+  await expect(aviso(page)).toContainText('hijos: ');
+  await expect(aviso(page)).toContainText('plab-stage 0');
+  await expect(aviso(page)).toContainText('padres: ');
+  await page.screenshot({ path: join(dir(info), '03-escena-aplastada.png') });
+});
