@@ -24,9 +24,18 @@ const avisar = () => {
 export const vueltaRetratos = () => vuelta;
 let sinMigracion = false;
 let lote = null;
+// 1.237 (Francisco, 9-12-2026: «Los avatares y marcos no se ven para la otra persona correctamente»): lo sabido de los demás se
+// guardaba para toda la sesión, y en el móvil la app sigue abierta días; si alguien cambiaba de retrato o de marco (o lo
+// estrenaba), los demás seguían viendo el de antes. Ahora lo sabido caduca: se vuelve a preguntar al volver a la app, al abrir la
+// Comunidad o una visita, y si tiene más de 2 minutos. Mientras llega la respuesta, se sigue viendo lo de antes (sin parpadeos).
+const CADUCA_MS = 2 * 60 * 1000;
+const sabidoEn = new Map(); // userId → cuándo se supo
+const viejos = new Set(); // userIds que hay que volver a preguntar
 
 /** Vacía lo guardado (cambio de cuenta o un bloqueo nuevo). */
 export function clearRetratos() {
+  sabidoEn.clear();
+  viejos.clear();
   personajes.clear();
   bustos.clear();
   aspectos.clear();
@@ -51,6 +60,20 @@ export function refrescarRetrato(userId) {
   avisar();
 }
 
+/** Da por viejo lo sabido de todos: cada retrato a la vista vuelve a preguntarlo, enseñando lo de antes mientras tanto. */
+export function caducarRetratos() {
+  if (!personajes.size) return;
+  for (const id of personajes.keys()) viejos.add(id);
+  avisar();
+}
+let ocultaDesde = 0;
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') ocultaDesde = Date.now();
+    else if (ocultaDesde && Date.now() - ocultaDesde > 30000) caducarRetratos();
+  });
+}
+
 /** ¿Ya se sabe que el servidor no tiene la migración? (entonces, los retratos de antes) */
 export const retratosAntiguos = () => sinMigracion;
 
@@ -69,13 +92,18 @@ async function pedirLote() {
       const { data, error } = await sb.rpc('comunidad_personajes', { ids: trozo });
       fail(error);
       const recibidos = new Map((data ?? []).map((f) => [f.user_id, validateAvatar(f.personaje)]));
-      for (const id of trozo) personajes.set(id, recibidos.get(id) ?? null);
+      for (const id of trozo) {
+        personajes.set(id, recibidos.get(id) ?? null);
+        sabidoEn.set(id, Date.now());
+        viejos.delete(id);
+      }
       // Los de socio+, aparte: si falla, el busto de siempre
       if (!sinAspectos) {
         const a = await sb.rpc('socio_aspectos', { ids: trozo });
         if (a.error) sinAspectos = ['PGRST202', '42883'].includes(a.error.code);
         const suyos = new Map((a.error ? [] : (a.data ?? [])).map((f) => [f.user_id, limpiarAspecto(f)]));
-        for (const id of trozo) aspectos.set(id, suyos.get(id) ?? null);
+        // 1.237: si la pregunta falla un momento (sin red), se queda lo que ya se sabía en vez de quitarle el marco
+        if (!a.error || sinAspectos) for (const id of trozo) aspectos.set(id, suyos.get(id) ?? null);
       }
     }
   } catch (e) {
@@ -88,7 +116,8 @@ async function pedirLote() {
 /** El personaje de un lector (o null). Se juntan en una sola llamada los que se piden a la vez. */
 export function pedirPersonaje(userId) {
   if (!userId || sinMigracion) return Promise.resolve(null);
-  if (personajes.has(userId)) return Promise.resolve(personajes.get(userId));
+  const fresco = personajes.has(userId) && !viejos.has(userId) && Date.now() - (sabidoEn.get(userId) ?? 0) < CADUCA_MS;
+  if (fresco) return Promise.resolve(personajes.get(userId));
   return new Promise((resolve) => {
     if (!esperando.has(userId)) esperando.set(userId, []);
     esperando.get(userId).push(resolve);

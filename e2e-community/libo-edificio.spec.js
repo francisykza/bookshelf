@@ -211,7 +211,7 @@ test('con la comunidad activada, Libo enseña las hojas del cuaderno una vez', a
   const cuaderno = page.getByRole('dialog', { name: 'Comunidad' });
   await expect(cuaderno.locator('.social-hub__filtros')).toBeVisible({ timeout: 30000 });
   const pasos = await recorrer(page, info, 'comunidad', 'b2-comunidad');
-  expect(pasos).toEqual(['hola', 'amigos', 'lectores', 'salon', 'clubes', 'tuyo']);
+  expect(pasos).toEqual(['hola', 'amigos', 'lectores', 'salon', 'tuyo']);
   const gato = cuaderno.getByRole('button', { name: 'Libo, el gato guía' });
   await expect(gato).toBeVisible();
   // En la cabecera, sin pisar el título, tu avatar ni cerrar

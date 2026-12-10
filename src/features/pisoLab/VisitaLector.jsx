@@ -5,6 +5,7 @@ import { ChevronRight } from 'lucide-react';
 import { SceneBackButton } from '../../components/ui';
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { ReaderAvatar } from '../../components/avatars/ReaderAvatar';
+import { caducarRetratos } from '../social/retratos';
 import { PanelShell } from '../../components/panels/PanelShell';
 import { doorLabel, loadEdificio, loadInventario, loadPisoVisita, puedoRegalar, regalar } from '../edificio/service';
 import { todayKey } from '../edificio/dailyMissions';
@@ -22,6 +23,8 @@ const TEXTO_VOLVER = { salon: 'Volver al salón', lectores: 'Volver a lectores',
 const SOCIAL_AMIGO = { visitas: [], megusta: {}, mios: [], regalos: [] };
 
 export default function VisitaLector({ userId, from = null, onBack, onProfile }) {
+  // 1.237: al entrar de visita, su retrato y su marco se vuelven a preguntar (por si los ha cambiado)
+  useEffect(() => caducarRetratos(), [userId]);
   const community = useCommunity({ autoload: true });
   const [carga, setCarga] = useState({ estado: 'cargando', vecino: null });
   const [perdido, setPerdido] = useState(false);

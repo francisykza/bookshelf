@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.236.0 · 2026-12-08 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.237.0 · 2026-12-10 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -11900,3 +11900,49 @@ identidad»** (de la maqueta, solo la sección del avatar; el resto de la ficha,
 - **Pruebas**: `socio-aspecto.rls.test.js` (PGlite: sin + no se elige, se valida, lo ven los de la comunidad, al dejarlo no se ve
   y se guarda, comunidad apagada o bloqueo, permisos); e2e `v1236-libopremium-avatar.spec.js` a 360 y 390; v1231 a v1235, v1165 y
   v1167, sin cambios.
+
+## 237. Encargo del 9-12-2026, primera tanda: sin «Mi rincón» ni Clubes, el pasaporte que no encoge, Libo y don Celestino sin solaparse y los avatares de socio al día (1.237.0)
+
+Francisco, 9-12-2026 («Varias cosas para hacer cuando se resetee el uso»). Cuatro de las nueve; sin servidor ni migración.
+
+### 237.1 Fuera «Mi rincón» y los Clubes, por ahora
+
+- `src/features/social/ocultos.js`: `CLUBES_VISIBLES = false` y `RINCON_VISIBLE = false`. No se borra nada (ni datos ni código).
+- La Comunidad tiene tres pestañas (Amigos, Lectores, Salón); el menú de tu avatar, «Mi perfil y avatar» y «Lo que ven tus amigos»
+  (el botón se llama «Tu perfil»). Los clubes tampoco salen en la actividad de Lectores, ni en la guía de Libo («sus tres hojas»).
+  Un enlace antiguo a `tab: 'club'` o `'rincon'` abre Lectores.
+- **Para volver a mostrarlos**: poner a `true` la bandera de `ocultos.js` (vuelven la pestaña, la actividad, el paso de Libo y el
+  menú) y quitar el `test.skip` de la prueba del club en `e2e-community/entrega3.spec.js`.
+
+### 237.2 El pasaporte de socio ya no encoge
+
+«Cuando seleccionas un avatar y un marco la tarjeta del avatar se hace considerablemente más pequeña»: con marco, el retrato se
+metía en el hueco del marco (el 68 % del avatar). Ahora (`socio-aspecto-236.css`):
+- en el pasaporte y en el retrato grande de tu perfil, el retrato mide siempre lo mismo y el marco va del todo por fuera (23,5 % por
+  cada lado); el pasaporte reserva ese sitio (`.prem-pasaporte .reader-avatar`, 66 % y como mucho 76 px), así que la tarjeta no
+  cambia al elegir;
+- en las listas (Lectores, reseñas, Amigos), el retrato se queda al 88 % y el marco sobresale un 14,7 %, para no pisar los nombres.
+
+### 237.3 Libo y don Celestino, sin solaparse al llegar
+
+`CelestinoRincon.jsx`: mientras Libo habla (su bocadillo `.libo-bocadillo` o su guía `.libo-guia`), don Celestino espera; entra
+cuando Libo lleva callado 0,9 s. Si Libo se pone a hablar con don Celestino a la vista, este se va andando antes de tiempo. Los
+avisos de las misiones, igual (si ya está a la vista, cambia lo que dice al momento).
+
+### 237.4 Los avatares y marcos de socio, al día para los demás
+
+«Los avatares y marcos no se ven para la otra persona correctamente»: `retratos.js` guardaba el personaje y el aspecto de socio de
+los demás para toda la sesión, y en el móvil la app sigue abierta días; si alguien cambiaba (o estrenaba) su retrato o su marco, los
+demás seguían viendo el de antes. Ahora caduca: a los 2 minutos, al volver a la app tras más de 30 s fuera (`visibilitychange`), al
+abrir la Comunidad y al entrar de visita (`caducarRetratos()`). Mientras llega la respuesta se ve lo de antes, sin parpadeos; si la
+pregunta falla un momento, se queda lo que ya se sabía.
+
+### 237.5 Pruebas
+
+- E2e nuevas: `v1179-celestino` («al llegar, don Celestino espera a que Libo se calle y se va si Libo habla») y `v1236-libopremium-avatar`
+  («si otro cambia su avatar de socio, se ve el nuevo al volver a abrir la Comunidad»), a 360 y 390.
+- Actualizadas por las pestañas y el menú: `v162`, `v1165-comunidad`, `v1167-comunidad-amigos`, `ds-fase3`, `libo-edificio`,
+  `v1236-libopremium-avatar`; la del club de `entrega3`, saltada mientras estén ocultos.
+- Siguen fallando como antes (textos de la 1.94): `v162` «Visitar el rincón de Carla» y «Ver el rincón de Bruno».
+- En el simulador el pasaporte no encogía ni en Chromium ni en WebKit: el arreglo cambia el porqué (el retrato dentro del marco),
+  pero falta verlo en el iPhone.

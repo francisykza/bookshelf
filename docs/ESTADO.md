@@ -6,6 +6,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.237.0, hecha y sin commit (10-12-2026; esperando que Francisco vea las evidencias)**: del encargo del 9-12-2026, los puntos
+  1, 2, 3, 5 y 8 (SPEC §237; sin servidor ni migración): sin «Mi rincón» ni Clubes (`src/features/social/ocultos.js`), el pasaporte
+  de socio que ya no encoge (el marco por fuera), don Celestino espera a que Libo se calle, y los avatares y marcos de los demás se
+  vuelven a preguntar (`caducarRetratos`). Evidencias en `qa-report/v1237/`. Quedan los puntos 4, 6, 7 y 9.
 - **Siguiente: LiboPremium y LiboPremium+ (propuesta aprobada por partes, 8-12-2026; nada construido)**: todo en
 - **LiboPremium, bloques 4 y 5 publicados (1.235.0 y 1.236.0, 8-12-2026; migraciones aplicadas)**: el regalo de bienvenida y «Tu identidad de socio» de + (12 retratos, sus 8 marcos, el pasaporte de socio; lo ven los demás mientras tienes +). Quedan la serie de socio («El puente de los jinetes», en dibujo) y el resto de su maqueta de la ficha.
 - **Libo de socio publicado (1.234.0, 8-12-2026; sin migración)**: con LiboPremium, Libo va de chaqueta verde y corona en todas las salas; con +, de rey con capa y destellos (las dos hojas de poses, dibujadas por Francisco).
@@ -785,18 +789,18 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 - **Encargo del 9-12-2026, tras publicar la 1.236.0** (Francisco: «Varias cosas para hacer cuando se resetee el uso»; nada
   empezado). Por bloques con evidencias, como siempre:
-  1. **Quitar «Mi rincón»** (se abre desde el avatar propio en la Comunidad). Sin borrar datos.
-  2. **El pasaporte de socio encoge**: al elegir un avatar y un marco, la tarjeta del avatar se hace bastante más pequeña
+  1. ~~**Quitar «Mi rincón»**~~ **hecho en la 1.237.0** (se abre desde el avatar propio en la Comunidad). Sin borrar datos.
+  2. ~~**El pasaporte de socio encoge**~~ **hecho en la 1.237.0** (sin ver aún en el iPhone): al elegir un avatar y un marco, la tarjeta del avatar se hace bastante más pequeña
      (`AspectoSocio.jsx`, `.prem-pasaporte` en `premium.css`, el `ReaderAvatar` con `vista` y el marco de `socio-aspecto-236.css`).
-  3. **Quitar los Clubes por ahora** (la pestaña de la Comunidad). Sin borrar datos; apuntar cómo volver a mostrarlos.
+  3. ~~**Quitar los Clubes por ahora**~~ **hecho en la 1.237.0** (cómo volver, SPEC §237.1) (la pestaña de la Comunidad). Sin borrar datos; apuntar cómo volver a mostrarlos.
   4. **Personalizar tu perfil, más intuitivo** (hoy está en «Mi perfil y avatar», escondido tras tu avatar): proponerle cómo antes
      de construirlo.
-  5. **Al llegar, Libo y los encargos de don Celestino se solapan** (lo que dice Libo y el aviso de don Celestino): que no
+  5. ~~**Al llegar, Libo y los encargos de don Celestino se solapan**~~ **hecho en la 1.237.0** (lo que dice Libo y el aviso de don Celestino): que no
      coincidan en pantalla.
   6. **Una animación divertida al recibir los Libocoins de LiboPremium** (los del mes y los del día).
   7. **Paredes y suelos desde Decorar**, como se le sugirió (hoy se compran en el almacén y en Decorar solo se eligen). Francisco
      pasará además **una reestructuración de la opción de Decorar**: esperarla antes de rehacerlo.
-  8. **Los avatares y marcos de socio no se ven bien a la otra persona** (fallo): mirar `socio_aspectos`, la caché de `retratos.js`
+  8. ~~**Los avatares y marcos de socio no se ven bien a la otra persona**~~ **hecho en la 1.237.0** (la caché no caducaba; si sigue pasando en los móviles, mirar el servidor) (fallo): mirar `socio_aspectos`, la caché de `retratos.js`
      (`aspectos`, `sinAspectos`, `vueltaRetratos`) y cuándo se vuelve a preguntar; comprobar con dos cuentas en el simulador.
   9. **El armario** (Francisco, el mismo día): **no se abre bien** (fallo) y **está escondido en la vista isométrica antigua del
      piso**, que quiere **quitar salvo en Decorar**. Hay que **buscarle otro sitio al armario** (proponérselo antes) y, después,
@@ -1235,6 +1239,28 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 10-12-2026 · 1.237.0, encargo del 9-12-2026, primera tanda (Claude; sin commit, esperando su visto bueno)
+
+- Francisco: «continua por donde se quedo la otra cuenta». Del encargo del 9-12-2026 (su mensaje literal en «Pendiente»), los
+  puntos 1, 2, 3, 5 y 8, todo en cliente (SPEC §237):
+  - **«Mi rincón» y Clubes, ocultos** con `CLUBES_VISIBLES` / `RINCON_VISIBLE` en `src/features/social/ocultos.js` (SocialHub,
+    ReadersSection, la guía de Libo en `libo.js`); el botón de tu avatar se llama «Tu perfil». Sin borrar nada.
+  - **El pasaporte**: en el simulador no encogía (80 px en Chromium y WebKit antes y después de elegir); lo que sí pasaba es que,
+    con marco, el retrato se metía en el hueco (68 %). Ahora el marco va por fuera (`socio-aspecto-236.css`; en el pasaporte y tu
+    perfil, entero; en las listas, el retrato al 88 %) y el pasaporte reserva su sitio (`premium.css`).
+  - **Libo y don Celestino**: `CelestinoRincon.jsx` espera a que no haya `.libo-bocadillo` ni `.libo-guia` y se va si Libo habla.
+  - **Los avatares de socio a los demás**: `retratos.js` no volvía a preguntar en toda la sesión; ahora caduca (2 min, al volver a la
+    app, al abrir la Comunidad o una visita) y un fallo momentáneo no quita el marco.
+- Pruebas: vitest de libo, celestino y premium (85); e2e nuevas en `v1179-celestino` y `v1236-libopremium-avatar` (a 360 y 390, en
+  verde); actualizadas v162, v1165, v1167, ds-fase3, libo-edificio y v1236; el club de `entrega3`, con `test.skip`. Fallan como antes
+  las dos de v162 con textos de la 1.94 («Visitar el rincón de Carla», «Ver el rincón de Bruno»). Build y oxlint sin errores.
+  Simulado, no en móviles reales.
+- Evidencias en `qa-report/v1237/` (capturas y vídeos a 360 y 390). Sonda fuera de commits: `e2e-community/_probe-pasaporte.spec.js`.
+- Commit, cuando lo pida, con estas rutas: lo modificado de `git diff --name-only` y el nuevo `src/features/social/ocultos.js`.
+  Nunca `.claude/` ni `_probe-*`.
+- Quedan del encargo: 4 (personalizar el perfil: proponer antes), 6 (animación de los Libocoins de LiboPremium), 7 (paredes y suelos
+  en Decorar: esperar su reestructuración) y 9 (el armario: proponerle otro sitio antes).
 
 ### 8-12-2026 · 1.236.0, LiboPremium, fase 1, bloque 5: tu identidad de socio, retratos y marcos de LiboPremium+ (Claude; aprobada y publicada)
 

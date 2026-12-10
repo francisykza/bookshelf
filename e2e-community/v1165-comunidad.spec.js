@@ -76,7 +76,7 @@ test('la Comunidad al día: papel de píxel y el busto del personaje de cada lec
   }
   // Las pestañas (desde la 1.167, con Amigos la primera), sin desplazamiento; desde la 1.187, filtros del sistema en Lora
   const tabs = page.getByRole('tablist', { name: 'Secciones de la comunidad' });
-  await expect(tabs.getByRole('tab')).toHaveText(['Amigos', 'Lectores', 'Salón', 'Clubes']);
+  await expect(tabs.getByRole('tab')).toHaveText(['Amigos', 'Lectores', 'Salón']);
   expect(await tabs.getByRole('tab').first().evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Lora/);
   expect(await tabs.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
 
@@ -85,7 +85,7 @@ test('la Comunidad al día: papel de píxel y el busto del personaje de cada lec
   await expect(retrato('Bruno')).toHaveAttribute('data-retrato', 'personaje', { timeout: 10000 });
   await expect(retrato('Carla')).toHaveAttribute('data-retrato', 'personaje');
   await expect(retrato('Dani')).toHaveAttribute('data-retrato', 'libo');
-  await expect(page.getByRole('button', { name: 'Tu perfil y tu rincón' }).locator('.reader-avatar')).toHaveAttribute('data-retrato', 'personaje');
+  await expect(page.getByRole('button', { name: 'Tu perfil', exact: true }).locator('.reader-avatar')).toHaveAttribute('data-retrato', 'personaje');
   expect(await retrato('Bruno').locator('img').evaluate((img) => img.src.startsWith('data:image/png'))).toBe(true);
   await page.waitForTimeout(400);
   await shot(page, info, '1-lectores');
@@ -105,16 +105,13 @@ test('la Comunidad al día: papel de píxel y el busto del personaje de cada lec
   await page.goBack();
   await expect(tabs).toBeVisible();
 
-  // Salón y Clubes, en el mismo papel
+  // El salón, en el mismo papel (1.237: los Clubes, ocultos por ahora)
   await tabs.getByRole('tab', { name: 'Salón' }).click();
   await page.waitForTimeout(500);
   await shot(page, info, '4-salon');
-  await tabs.getByRole('tab', { name: 'Clubes' }).click();
-  await page.waitForTimeout(500);
-  await shot(page, info, '5-clubes');
 
   // Tu perfil: tu retrato es tu personaje (ya no se elige un avatar ilustrado)
-  await page.getByRole('button', { name: 'Tu perfil y tu rincón' }).click();
+  await page.getByRole('button', { name: 'Tu perfil', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Mi perfil y avatar' }).click();
   await expect(page.locator('.profile-hero .reader-avatar')).toHaveAttribute('data-retrato', 'personaje', { timeout: 10000 });
   await expect(page.getByRole('radiogroup', { name: 'Avatar' })).toHaveCount(0);
@@ -129,7 +126,7 @@ test('sin la migración de los personajes, los retratos de antes y el selector d
   const retrato = page.getByRole('button', { name: 'Ver el perfil de Bruno' }).first().locator('.reader-avatar');
   await expect(retrato).toHaveAttribute('data-retrato', 'antiguo', { timeout: 10000 });
   await expect(retrato.locator('img')).toHaveAttribute('src', /avatars|webp|png/);
-  await page.getByRole('button', { name: 'Tu perfil y tu rincón' }).click();
+  await page.getByRole('button', { name: 'Tu perfil', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Mi perfil y avatar' }).click();
   await expect(page.getByRole('radiogroup', { name: 'Avatar' })).toBeVisible({ timeout: 10000 });
   await shot(page, info, '7-sin-migracion');

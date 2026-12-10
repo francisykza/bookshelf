@@ -39,6 +39,12 @@ const apuntarAsomo = (dia) => {
   }
 };
 
+// 1.237 (Francisco, 9-12-2026: «Cuando llegas se solapa lo que te dice libo con las misiones de celestino»): Libo habla con su
+// bocadillo o con la guía; mientras tanto don Celestino espera, y si Libo se pone a hablar con él a la vista, se va antes.
+const LIBO_HABLA = '.libo-bocadillo, .libo-guia';
+export const liboHablando = () => typeof document !== 'undefined' && Boolean(document.querySelector(LIBO_HABLA));
+const CALLADO_MS = 900;
+
 // Lo último que se sabe de tus encargos de hoy (se desmonta al abrir una hoja y se vuelve a montar al cerrarla)
 let recordado = null;
 
@@ -75,6 +81,42 @@ export function CelestinoRincon({ onAbrir, cargar = loadArmario }) {
     ];
   }, []);
   useEffect(() => () => relojes.current.forEach(clearTimeout), []);
+  // Lo que espera a que Libo se calle (el último aviso manda) y se va si Libo empieza a hablar con él a la vista
+  const esperando = useRef(null);
+  const cuandoCalle = useCallback(
+    (v, ms) => {
+      clearInterval(esperando.current);
+      let callado = 0;
+      const mira = () => {
+        callado = liboHablando() ? 0 : callado + 300;
+        if (callado < CALLADO_MS) return;
+        clearInterval(esperando.current);
+        esperando.current = null;
+        asomarse(v, ms);
+      };
+      esperando.current = setInterval(mira, 300);
+    },
+    [asomarse],
+  );
+  useEffect(() => () => clearInterval(esperando.current), []);
+  useEffect(() => {
+    if (fase !== 'llega' && fase !== 'esta') return undefined;
+    const id = setInterval(() => {
+      if (!liboHablando()) return;
+      clearInterval(id);
+      relojes.current.forEach(clearTimeout);
+      faseActual.current = 'va';
+      setFase('va');
+      relojes.current = [
+        setTimeout(() => {
+          setVista(null);
+          faseActual.current = null;
+          setFase(null);
+        }, reducido() ? 160 : VA_MS),
+      ];
+    }, 300);
+    return () => clearInterval(id);
+  }, [fase]);
   // Las poses de la visita, ya cargadas: al pararse no se queda un instante en blanco
   useEffect(() => {
     for (const p of ['camina', 'saluda', 'celebra', 'salta']) new Image().src = poseCelestinoUrl(p);
@@ -105,12 +147,12 @@ export function CelestinoRincon({ onAbrir, cargar = loadArmario }) {
     if (!pendientes || (leerAsomo() ?? '') >= dia) return undefined;
     const t = setTimeout(() => {
       apuntarAsomo(dia);
-      asomarse({ tipo: 'saludo', pose: 'saluda', texto: saludoDelAsomo({ quedan, total: misiones.length }) }, ASOMO_MS);
+      cuandoCalle({ tipo: 'saludo', pose: 'saluda', texto: saludoDelAsomo({ quedan, total: misiones.length }) }, ASOMO_MS);
     }, 1200);
     return () => clearTimeout(t);
     // Solo al saberse por primera vez que hay pendientes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pendientes, dia, asomarse]);
+  }, [pendientes, dia, cuandoCalle]);
 
   // Los avisos de las misiones, desde aquí mientras estás en tu piso
   useEffect(() => {
@@ -122,14 +164,16 @@ export function CelestinoRincon({ onAbrir, cargar = loadArmario }) {
       }
       const a = textoDelAviso(evento);
       if (!a) return undefined;
-      asomarse({ tipo: 'aviso', pose: poseDelAviso(a), titulo: a.titulo, texto: a.texto }, AVISO_MS);
+      // Si ya está a la vista, cambia lo que dice al momento; si no, espera a que Libo se calle
+      if (faseActual.current === 'esta' || faseActual.current === 'llega') asomarse({ tipo: 'aviso', pose: poseDelAviso(a), titulo: a.titulo, texto: a.texto }, AVISO_MS);
+      else cuandoCalle({ tipo: 'aviso', pose: poseDelAviso(a), titulo: a.titulo, texto: a.texto }, AVISO_MS);
       return undefined;
     });
     return () => {
       soltar();
       dejar();
     };
-  }, [dia, asomarse]);
+  }, [dia, asomarse, cuandoCalle]);
 
   if (!armario || !vista || !fase) return null;
   // Andando, su pose «camina» (de vuelta, de espaldas: la misma, mirando a la izquierda); parado, la del momento

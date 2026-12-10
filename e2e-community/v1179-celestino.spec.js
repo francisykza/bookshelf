@@ -283,3 +283,29 @@ test('con movimiento reducido, la visita de don Celestino aparece y se va sin an
   expect(await visita.locator('.cel-rincon__el').evaluate((b) => getComputedStyle(b).animationName)).toBe('none');
   await expect(visita).toHaveCount(0, { timeout: 12000 });
 });
+
+// 1.237 (Francisco, 9-12-2026: «Cuando llegas se solapa lo que te dice libo con las misiones de celestino»): mientras Libo habla
+// (su bocadillo o su guía), don Celestino espera; y si Libo se pone a hablar con él a la vista, se va antes.
+test('al llegar, don Celestino espera a que Libo se calle y se va si Libo habla', async ({ page }, info) => {
+  test.setTimeout(120000);
+  await casa(page);
+  // Libo habla nada más entrar, antes de que llegue don Celestino
+  await page.locator('.libo-rincon__gato').click();
+  await expect(page.locator('.libo-bocadillo')).toBeVisible({ timeout: 10000 });
+  await page.waitForTimeout(3500);
+  await expect(page.locator('.cel-rincon')).toHaveCount(0);
+  await shot(page, info, '10-libo-habla-celestino-espera');
+  // Libo se calla: entonces llega él
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.libo-bocadillo')).toHaveCount(0);
+  await expect(page.locator('.cel-rincon')).toBeVisible({ timeout: 10000 });
+  await asomado(page);
+  await expect(page.locator('.libo-bocadillo')).toHaveCount(0);
+  await shot(page, info, '11-libo-callado-llega-celestino');
+  // Con él a la vista, Libo se pone a hablar: don Celestino se va
+  await page.locator('.libo-rincon__gato').click();
+  await expect(page.locator('.libo-bocadillo')).toBeVisible();
+  await expect(page.locator('.cel-rincon')).toHaveAttribute('data-fase', 'va', { timeout: 3000 });
+  await expect(page.locator('.cel-rincon')).toHaveCount(0, { timeout: 5000 });
+  await shot(page, info, '12-libo-habla-celestino-se-va');
+});

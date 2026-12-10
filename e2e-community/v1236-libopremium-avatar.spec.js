@@ -150,13 +150,13 @@ test('en la Comunidad: los demás ven tu avatar de socio y, desde tu perfil, se 
   await expect(retrato('Bruno')).toHaveAttribute('data-marco', 'sakura');
   await expect(retrato('Carla')).toHaveAttribute('data-retrato', 'personaje');
   await expect(retrato('Carla')).not.toHaveAttribute('data-marco', /.+/);
-  const tuyo = page.getByRole('button', { name: 'Tu perfil y tu rincón' }).locator('.reader-avatar');
+  const tuyo = page.getByRole('button', { name: 'Tu perfil', exact: true }).locator('.reader-avatar');
   await expect(tuyo).toHaveAttribute('data-gala', 'elfa');
   await expect(tuyo).toHaveAttribute('data-marco', 'grimorio');
   await shot(page, info, '06-lectores-con-marcos');
 
   // Tu perfil: «Tu identidad de socio»; cambias el marco y se ve al momento, también arriba
-  await page.getByRole('button', { name: 'Tu perfil y tu rincón' }).click();
+  await page.getByRole('button', { name: 'Tu perfil', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Mi perfil y avatar' }).click();
   const zona = page.locator('.prem-aspecto');
   await expect(zona).toBeVisible({ timeout: 10000 });
@@ -183,11 +183,59 @@ test('sin LiboPremium+, tu perfil no tiene «Tu identidad de socio» y se te ve 
   });
   await page.goto('/');
   await expect(page.getByRole('tablist', { name: 'Secciones de la comunidad' })).toBeVisible({ timeout: 20000 });
-  const tuyo = page.getByRole('button', { name: 'Tu perfil y tu rincón' }).locator('.reader-avatar');
+  const tuyo = page.getByRole('button', { name: 'Tu perfil', exact: true }).locator('.reader-avatar');
   await expect(tuyo).toHaveAttribute('data-retrato', 'personaje', { timeout: 10000 });
   await expect(tuyo).not.toHaveAttribute('data-marco', /.+/);
-  await page.getByRole('button', { name: 'Tu perfil y tu rincón' }).click();
+  await page.getByRole('button', { name: 'Tu perfil', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Mi perfil y avatar' }).click();
   await expect(page.getByText('Tu retrato es tu personaje')).toBeVisible({ timeout: 10000 });
   await expect(page.locator('.prem-aspecto')).toHaveCount(0);
+});
+
+// 1.237 (Francisco, 9-12-2026: «Los avatares y marcos no se ven para la otra persona correctamente»): lo sabido de los demás ya no
+// se guarda para toda la sesión. Si Bruno cambia de retrato y de marco, Ana lo ve al volver a abrir la Comunidad (y al volver a la
+// app tras un rato fuera), sin cerrar la app.
+test('si otro cambia su avatar de socio, se ve el nuevo al volver a abrir la Comunidad', async ({ page }, info) => {
+  test.setTimeout(120000);
+  const mock = semilla();
+  await mock.attach(page, ANA);
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('v1237-nav')) return;
+    sessionStorage.setItem('v1237-nav', '1');
+    history.replaceState({ bookshelf: { loc: { view: 'room', panel: { type: 'social', tab: 'lectores' } }, depth: 0, parent: null } }, '');
+  });
+  await page.goto('/');
+  const tabs = page.getByRole('tablist', { name: 'Secciones de la comunidad' });
+  await expect(tabs).toBeVisible({ timeout: 20000 });
+  await tabs.getByRole('tab', { name: 'Lectores' }).click();
+  const bruno = page.getByRole('button', { name: 'Ver el perfil de Bruno' }).first().locator('.reader-avatar');
+  await expect(bruno).toHaveAttribute('data-marco', 'sakura', { timeout: 10000 });
+  await expect(bruno).toHaveAttribute('data-gala', 'olmo');
+
+  // Bruno, en su móvil, se pone el zorro con el santuario kitsune
+  mock.db.socio_aspecto[BRUNO.id] = { retrato: 'zorro', marco: 'kitsune' };
+  // Ana cierra la Comunidad y la vuelve a abrir, sin salir de la app
+  await page.getByRole('button', { name: /Cerrar/ }).first().click();
+  await expect(tabs).toHaveCount(0);
+  await page.getByRole('button', { name: 'Menú de accesos' }).click({ timeout: 30000 });
+  await page.getByRole('button', { name: /^Amigos/ }).click();
+  await expect(tabs).toBeVisible({ timeout: 20000 });
+  await tabs.getByRole('tab', { name: 'Lectores' }).click();
+  await expect(bruno).toHaveAttribute('data-marco', 'kitsune', { timeout: 10000 });
+  await expect(bruno).toHaveAttribute('data-gala', 'zorro');
+  await shot(page, info, '09-bruno-cambia-y-se-ve');
+
+  // Y vuelve a cambiar mientras Ana está fuera de la app un rato: al volver, el nuevo
+  mock.db.socio_aspecto[BRUNO.id] = { retrato: 'druida', marco: 'bosque' };
+  await page.evaluate(() => {
+    const real = Date.now;
+    let estado = 'hidden';
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => estado });
+    document.dispatchEvent(new Event('visibilitychange'));
+    Date.now = () => real() + 60000;
+    estado = 'visible';
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(bruno).toHaveAttribute('data-marco', 'bosque', { timeout: 10000 });
+  await expect(bruno).toHaveAttribute('data-gala', 'druida');
 });

@@ -2,6 +2,7 @@
 // los ajustes de la biblioteca (`settings.libo`), así viajan con tu cuenta sin migración nueva.
 // Libo no es un chat ni una IA: todo lo que dice está escrito aquí, a mano.
 import { conOlmo } from '../../domain/suscripcion';
+import { CLUBES_VISIBLES, RINCON_VISIBLE } from '../social/ocultos';
 
 /** Cómo se porta Libo (se elige en «Tu cuenta»). */
 export const MODOS = Object.freeze({
@@ -312,7 +313,7 @@ export const COMUNIDAD = Object.freeze([
     id: 'hola',
     ancla: null,
     titulo: 'La comunidad',
-    texto: () => 'Aquí te encuentras con otros lectores de Libotown. Te enseño sus cuatro hojas.',
+    texto: () => `Aquí te encuentras con otros lectores de Libotown. Te enseño sus ${CLUBES_VISIBLES ? 'cuatro' : 'tres'} hojas.`,
   },
   {
     id: 'amigos',
@@ -342,9 +343,9 @@ export const COMUNIDAD = Object.freeze([
     id: 'tuyo',
     ancla: '.social-own__btn',
     titulo: 'Lo tuyo',
-    texto: () => 'En tu avatar están tu perfil lector, tu rincón y lo que ven tus amigos de tu lectura.',
+    texto: () => (RINCON_VISIBLE ? 'En tu avatar están tu perfil lector, tu rincón y lo que ven tus amigos de tu lectura.' : 'En tu avatar están tu perfil lector y lo que ven tus amigos de tu lectura.'),
   },
-]);
+].filter((p) => p.id !== 'clubes' || CLUBES_VISIBLES));
 
 /**
  * 1.154 · Capítulo 8, el telefonillo del portal (docs/qa/amigos-vecinos.md, bloque 4): la primera vez que lo abres. Solo la

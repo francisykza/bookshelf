@@ -126,7 +126,7 @@ test('Amigos es la primera de cuatro pestañas: lo que te ha llegado, lo que le�
   page.on('pageerror', (e) => errores.push(String(e)));
   await comunidad(page, mock);
   const tabs = page.getByRole('tablist', { name: 'Secciones de la comunidad' }).getByRole('tab');
-  await expect(tabs).toHaveText(['Amigos', 'Lectores', 'Salón', 'Clubes']);
+  await expect(tabs).toHaveText(['Amigos', 'Lectores', 'Salón']);
   await expect(tabs.first()).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('.social-hub__cabecera .lt-modal__titulo')).toHaveText('Comunidad');
   // Las cuatro caben a 360 px, sin desplazar, con 44 px para el dedo y el texto entero
@@ -242,7 +242,7 @@ test('lo que ven tus amigos, desde tu avatar: apagar «Qué leo ahora» lo borra
   const mock = seed();
   await comunidad(page, mock);
   await expect.poll(() => mock.db.amigos.lectura[ANA.id]?.leyendo?.length).toBe(1);
-  await page.getByRole('button', { name: 'Tu perfil y tu rincón' }).click();
+  await page.getByRole('button', { name: 'Tu perfil', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Lo que ven tus amigos' }).click();
   await expect(page.locator('.social-hub__cabecera .lt-modal__titulo')).toHaveText('Lo que ven tus amigos');
   const leo = page.getByRole('switch', { name: /Qué leo ahora/ });

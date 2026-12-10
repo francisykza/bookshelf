@@ -19,6 +19,7 @@ import { AddToPending } from './AddToPending';
 import { Destacados } from './Destacados';
 import { MeGusta } from './MeGusta';
 import { LECTOR_ANONIMO } from '../../../domain/legal';
+import { CLUBES_VISIBLES } from '../ocultos';
 
 /** Referencia pública de la obra de una opinión (título y autoría de la comunidad; la portada, la de tu ejemplar). */
 const workRef = (r, books) => {
@@ -380,7 +381,7 @@ export function ReadersSection({ community, onVisit = null, onOpenClub = null, o
             Cargando su actividad…
           </p>
         )}
-        {activity && activity.reviews.length === 0 && activity.clubs.length === 0 && <p className="social-note">Nada nuevo por aquí.</p>}
+        {activity && activity.reviews.length === 0 && (!CLUBES_VISIBLES || activity.clubs.length === 0) && <p className="social-note">Nada nuevo por aquí.</p>}
         <ul className="reader-rows">
           {activity?.reviews.map((r) => (
             <li key={r.id}>
@@ -388,7 +389,8 @@ export function ReadersSection({ community, onVisit = null, onOpenClub = null, o
             </li>
           ))}
           {/* Clubes: el tipo («Club de lectura») va aparte del nombre que puso su creador, sin tocarlo */}
-          {activity?.clubs.map((c) => (
+          {/* 1.237: con los clubes ocultos (ocultos.js), tampoco en la actividad */}
+          {(CLUBES_VISIBLES ? (activity?.clubs ?? []) : []).map((c) => (
             <li key={c.id} className="activity-club">
               <SectionIcon name="club" size={40} className="activity-club__icon" />
               <span className="activity-club__text">

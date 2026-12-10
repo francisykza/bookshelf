@@ -87,6 +87,8 @@ test('seguir desde una reseña, «Lectores que sigo» y rincón: solo lo elegido
 });
 
 test('club: crear, invitar, aceptar con el enlace, revocar y debate con spoilers plegados', async ({ browser }, info) => {
+  // 1.237: los clubes están ocultos por ahora (src/features/social/ocultos.js); con CLUBES_VISIBLES a true, vuelve a valer
+  test.skip(true, 'los clubes, ocultos desde la 1.237');
   const mock = createMockSupabase();
   members(mock.db, [
     [ANA, 'Ana lectora', 'gato-lector'],

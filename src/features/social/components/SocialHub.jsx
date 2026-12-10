@@ -13,12 +13,13 @@ import { ALIAS_MAX, aliasError } from '../../reviews/opinion';
 import { useCommunity } from '../hooks/useCommunity';
 import { fetchMyBlocks, unblockUser } from '../services/community';
 import { Libo } from '../../libo/LiboRincon';
-import { pedirPersonaje, retratosAntiguos } from '../retratos';
+import { caducarRetratos, pedirPersonaje, retratosAntiguos } from '../retratos';
 import { oirSuscripcion, planSocio } from '../../../domain/suscripcion';
 import { AspectoSocio } from '../../premium/AspectoSocio';
 import { ClubTab } from './ClubTab';
 import { CornerTab, ReadersTab, RoomTab } from './SocialTabs';
 import { AmigosAjustes, AmigosApp } from '../amigos/AmigosApp';
+import { CLUBES_VISIBLES, RINCON_VISIBLE } from '../ocultos';
 
 /** Mensaje para cada estado en el que la comunidad aún no se puede usar. */
 export function CommunityGate({ status, error, onRetry }) {
@@ -257,17 +258,18 @@ function AmigosTab({ onVisit, onSala, onGo }) {
 }
 const AmigosVen = ({ onGo }) => <AmigosAjustes onPerfil={() => onGo('perfil', true)} />;
 
+// 1.237: sin Clubes ni «Mi rincón» mientras estén ocultos (ocultos.js)
 const TABS = [
   { id: 'amigos', label: 'Amigos', title: 'Tus amigos', Panel: AmigosTab },
   { id: 'lectores', label: 'Lectores', title: 'Entre lectores', Panel: ReadersTab },
   { id: 'sala', label: 'Salón', title: 'Entre lectores', Panel: RoomTab },
   { id: 'club', label: 'Clubes', title: 'Entre lectores', Panel: ClubTab },
-];
+].filter((t) => t.id !== 'club' || CLUBES_VISIBLES);
 const OWN = [
   { id: 'perfil', label: 'Mi perfil y avatar', title: 'Tu perfil lector', Panel: ProfileTab },
   { id: 'rincon', label: 'Mi rincón', title: 'Comunidad', Panel: CornerTab },
   { id: 'amigos-ven', label: 'Lo que ven tus amigos', title: 'Lo que ven tus amigos', Panel: AmigosVen },
-];
+].filter((t) => t.id !== 'rincon' || RINCON_VISIBLE);
 
 /** Tu avatar en la cabecera: abre «Tu perfil lector» y «Mi rincón» (un menú pequeño; Escape lo cierra). */
 function OwnMenu({ onOpen }) {
@@ -295,7 +297,7 @@ function OwnMenu({ onOpen }) {
         className="social-own__btn"
         aria-expanded={open}
         aria-haspopup="menu"
-        aria-label="Tu perfil y tu rincón"
+        aria-label={RINCON_VISIBLE ? 'Tu perfil y tu rincón' : 'Tu perfil'}
         onClick={() => setOpen((v) => !v)}
         onKeyDown={(e) => {
           if (e.key === 'Escape' && open) {
@@ -342,6 +344,8 @@ function OwnMenu({ onOpen }) {
  * una, así Atrás vuelve a la pestaña de la que venías. Sin `onTab`, la pestaña vive solo aquí (compatibilidad).
  */
 export function SocialHub({ onClose, initialTab = 'lectores', timer = null, openClubId = null, onVisit = null, onTab = null, onOpenReader = null, onSala = null }) {
+  // 1.237: al abrir la Comunidad, los retratos y marcos de los demás se vuelven a preguntar (por si los han cambiado)
+  useEffect(() => caducarRetratos(), []);
   const valid = (id) => [...TABS, ...OWN].some((t) => t.id === id);
   const [localTab, setLocalTab] = useState(valid(initialTab) ? initialTab : 'lectores');
   const tab = onTab ? (valid(initialTab) ? initialTab : 'lectores') : localTab;

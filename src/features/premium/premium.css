@@ -720,10 +720,12 @@
   box-shadow: 0 3px 0 rgb(59 38 24 / 0.35), inset 0 0 0 2px var(--oro-claro);
 }
 .prem-pasaporte .reader-avatar {
-  width: 100%;
-  max-width: 112px;
+  /* 1.237: el retrato mide lo mismo con marco y sin él (el marco va por fuera, 23,5 % por cada lado): la tarjeta no cambia al elegir */
+  width: 66%;
+  max-width: 76px;
   height: auto;
   aspect-ratio: 1;
+  margin-block: 18px;
 }
 .prem-pasaporte figcaption {
   color: var(--arte-tinta);

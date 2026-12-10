@@ -252,9 +252,9 @@ test('comunidad: la cabecera verde, sin la franja oscura, y las pestañas como f
   if (!ANTES) {
     await expect(hub.locator('.social-hub__head')).toHaveCount(0);
     const cab = await cabecera(page, hub, 'Comunidad');
-    // Tu retrato sigue en la cabecera y abre tu perfil y tu rincón
-    await expect(cab.getByRole('button', { name: 'Tu perfil y tu rincón' })).toBeVisible();
-    await filaUnica(tabs, 4);
+    // Tu retrato sigue en la cabecera y abre tu perfil (1.237: sin «Mi rincón»)
+    await expect(cab.getByRole('button', { name: 'Tu perfil', exact: true })).toBeVisible();
+    await filaUnica(tabs, 3); // 1.237: sin Clubes (ocultos por ahora)
     await expect(tabs.getByRole('tab', { name: 'Lectores' })).toHaveAttribute('aria-selected', 'true');
     // «Visitar piso», el Button del sistema
     const visitar = hub.getByRole('button', { name: 'Visitar el piso de Bruno' }).first();

@@ -54,8 +54,10 @@
   pointer-events: none;
 }
 
-/* Los marcos (los 8 de fantasía y anime de Francisco, recortados por scripts/marcos-avatares-socio.mjs): el marco ocupa todo el
-   avatar, sin el cuadro de esquinas de píxel, y el retrato va dentro de su hueco (en los 8, más o menos el 18 % por cada lado) */
+/* Los marcos (los 8 de fantasía y anime de Francisco, recortados por scripts/marcos-avatares-socio.mjs). 1.237 (Francisco, 9-12-2026:
+   «la tarjeta del avatar se hace considerablemente más pequeña»): el retrato ya no se encoge para caber en el hueco del marco; se
+   queda casi del tamaño del avatar (88 %) y el marco sobresale un poco (su hueco es más o menos el 68 % del dibujo); en el pasaporte
+   y en tu perfil, donde hay sitio, el retrato se queda entero y el marco va del todo por fuera (23,5 % por cada lado) */
 .reader-avatar[data-marco] {
   position: relative;
   clip-path: none !important;
@@ -64,9 +66,9 @@
 }
 .reader-avatar[data-marco] img {
   position: absolute;
-  inset: 16%;
-  width: 68% !important;
-  height: 68% !important;
+  inset: 6%;
+  width: 88% !important;
+  height: 88% !important;
   background: #e8d9b8;
   transform: none !important;
 }
@@ -76,7 +78,7 @@
 .reader-avatar[data-marco]::after {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: -14.7%;
   box-shadow: none !important;
   background: none center / 100% 100% no-repeat;
   image-rendering: auto;
@@ -105,4 +107,19 @@
 }
 .reader-avatar[data-marco='caballero']::after {
   background-image: url('/assets/premium/marco-caballero.webp');
+}
+
+/* 1.237: en el pasaporte y en tu perfil, el retrato entero y el marco del todo por fuera; tu perfil deja sitio arriba y abajo */
+.prem-pasaporte .reader-avatar[data-marco] img,
+.profile-hero .reader-avatar[data-marco] img {
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+}
+.prem-pasaporte .reader-avatar[data-marco]::after,
+.profile-hero .reader-avatar[data-marco]::after {
+  inset: -23.5%;
+}
+.profile-hero .reader-avatar[data-marco] {
+  margin-block: 30px 36px;
 }
