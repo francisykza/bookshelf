@@ -657,7 +657,9 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
     if (laPieza) pieza({ pieza: laPieza, inventario: inv, socio: true });
     else if (inv) setInventarioNuevo(inv);
   };
-  const pieza = ({ pieza: mueble, inventario: inv, socio = false }) => {
+  // 1.244 · «de» + «el …» es «del …»
+  const deLa = (el) => (el.startsWith('el ') ? `del ${el.slice(3)}` : `de ${el}`);
+  const pieza = ({ pieza: mueble, inventario: inv, socio = false, serieSocio = false }) => {
     // 1.225 · La fase que tenías: si llegan varias de golpe, cada una espera en su caja (y van en la caja grande)
     const fase = faseDe(mueble);
     const tenia = faseDe(actualesMini.find((id) => serieDe(id) === serieDe(mueble)));
@@ -679,7 +681,14 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
       tipo: 'paquete',
       pose: 'sorpresa',
       partes: [
-        socio
+        // 1.244 · La serie de socio: una pieza al unirte a LiboPremium+ y otra cada mes
+        serieSocio
+          ? fase === 1
+            ? `¡Empieza tu serie de socio de LiboPremium+! Llega la primera pieza ${deLa(cola.el)}.${conExpositor} Cada mes, otra.`
+            : fase >= PIEZAS_MINIATURA
+              ? `¡La pieza de este mes de tu serie de socio! Es la última ${deLa(cola.el)}.`
+              : `¡La pieza de este mes de tu serie de socio! Ya llevas ${fase} de ${PIEZAS_MINIATURA} ${deLa(cola.el)}.`
+          : socio
           ? desde === 0
             ? `¡Tu regalo de LiboPremium+! Es ${cola.una}, con sus ${varias} piezas para montar.${conExpositor}`
             : `¡Tu regalo de LiboPremium+! Las ${varias} piezas que le faltaban a tu ${cola.nombre}.`
@@ -696,6 +705,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
       albaran: {
         // 1.235 · El regalo de LiboPremium+ no viene del taller de Olmo
         ...(socio ? { titulo: 'Regalo', de: 'LiboPremium+', sello: null } : null),
+        ...(serieSocio ? { titulo: 'Serie de socio', de: 'LiboPremium+', sello: null } : null),
         trae:
           varias > 1
             ? `Piezas ${desde + 1} a ${fase} de ${PIEZAS_MINIATURA} · de «${pasoDe(idMiniatura(desde + 1, cola.serie))}» a «${pasoDe(mueble)}»`

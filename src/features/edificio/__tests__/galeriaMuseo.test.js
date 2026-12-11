@@ -5,7 +5,7 @@ import { CATALOG } from '../catalog';
 import { FIJOS_GALERIA, SITIOS_GALERIA, esDePeana, fasesDeSeries, giroDe, girarEnPeana, girosPosibles, libreDeSitios, limpiarGiros, nombreDeSitio, sitiosDeGaleria, tapaSitio } from '../galeriaMuseo';
 import { empaquetar, leerPiso } from '../retirados';
 import { salaComoPiso } from '../salas';
-import { MINIATURAS } from '../miniatura';
+import { TODAS } from '../miniatura';
 import { SALAS, pasoDeSala } from '../salas';
 import { check, createRoom } from '../room';
 
@@ -14,7 +14,7 @@ const solapan = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.d 
 describe('los sitios de la galería', () => {
   it('uno por miniatura, dentro de la galería, sin pisarse ni tapar el paso ni el pasillo del arco', () => {
     const series = SITIOS_GALERIA.map((s) => s.serie).sort();
-    expect(series).toEqual([...MINIATURAS.map((c) => c.serie), 'maestro', 'bosque'].sort());
+    expect(series).toEqual([...TODAS.map((c) => c.serie), 'maestro', 'bosque'].sort());
     const { w, d } = SALAS.galeria;
     const paso = pasoDeSala('galeria');
     for (const [i, s] of SITIOS_GALERIA.entries()) {
@@ -56,7 +56,7 @@ describe('los sitios de la galería', () => {
 
   it('nada de suelo encima de un sitio; las especiales no se ponen sueltas', () => {
     const galeria = { ...createRoom(), sala: 'galeria', items: [] };
-    expect(check(galeria, { uid: 5, id: 'mesa-baja', x: 2, y: 5, rot: 0, tono: 0 }).ok).toBe(true);
+    expect(check(galeria, { uid: 5, id: 'mesa-baja', x: 5, y: 5, rot: 0, tono: 0 }).ok).toBe(true);
     expect(check(galeria, { uid: 5, id: 'mesa-baja', x: 2, y: 1, rot: 0, tono: 0 }).reason).toBe('peana');
     expect(check(galeria, { uid: 5, id: 'libo-bruma-miniatura', x: 2, y: 4, rot: 0, tono: 0 }).reason).toBe('su-peana');
     expect(check(galeria, { uid: 5, id: 'maestro-miniatura', x: 2, y: 4, rot: 0, tono: 0 }).reason).toBe('su-peana');
@@ -67,7 +67,7 @@ describe('los sitios de la galería', () => {
 
   it('lo que pisaba un sitio sale de la galería (vuelve a la balda); lo demás se queda igual', () => {
     const lista = [
-      { uid: 1, id: 'mesa-baja', x: 2, y: 5, rot: 0, tono: 0 },
+      { uid: 1, id: 'mesa-baja', x: 5, y: 5, rot: 0, tono: 0 },
       { uid: 2, id: 'mesa-baja', x: 2, y: 1, rot: 0, tono: 0 },
       { uid: 3, id: 'libo-bruma-miniatura', x: 2, y: 3, rot: 0, tono: 0 },
     ];

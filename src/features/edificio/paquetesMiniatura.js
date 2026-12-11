@@ -5,7 +5,7 @@
 // hasta qué pieza has abierto la caja de cada miniatura. Hasta abrirla, tu piso y tus vitrinas enseñan la fase de antes y la
 // nueva espera en su caja, junto a la puerta; al abrirla, se coloca. Lo que no llegó aquí (otro dispositivo, antes de la 1.172)
 // se da por abierto: nunca aparecen cajas viejas.
-import { esMiniatura, faseDe, idMiniatura, MINIATURAS, serieDe } from './miniatura';
+import { esMiniatura, faseDe, idMiniatura, TODAS, serieDe } from './miniatura';
 
 /** Lo que trae cada pieza, para su hoja de instrucciones (docs/qa/miniatura-libreria.md y miniaturas-cola.md §2). */
 export const PASOS = Object.freeze({
@@ -37,6 +37,8 @@ export const PASOS = Object.freeze({
   // 1.199 · Libo en la bruma, que llega sobre su peana con la primera pieza
   libo: ['La peana y sus anillos de luz', 'La ciudad de ceniza y el cráter', 'El remolino de bruma', 'Libo, con su capa y su libro', 'La luz del libro y el abanico de monedas', 'El estallido, la bruma y la ceniza'],
   // 1.216 · La botica del palacio, que llega en su vitrina de palacio con la primera pieza
+  // 1.244 · La serie de socio, «El puente de los jinetes», que llega en su expositor con la primera pieza
+  puente: ['El expositor, el acantilado y el abismo con niebla', 'La primera torre, su brasero y sus estandartes', 'El puente y el jinete de capa granate', 'La segunda torre y su tejado de pizarra', 'El dragón verde, enroscado y echando fuego', 'El dragón gris, la tormenta y la bandada'],
   botica: ['La vitrina, el patio y la terraza de mármol', 'El pabellón y la pared de cajoncitos', 'Las vigas pintadas y el tejado verde', 'Los tarros y el mostrador lacado', 'La mesa del patio, el ciruelo y el secadero', 'Libo de aprendiz, el mortero y los farolillos'],
 });
 /** El paso de la pieza `id` («Los mástiles y las velas»), o null. */
@@ -95,7 +97,7 @@ export function cajasPorAbrir(uid, actuales) {
   const antes = JSON.stringify(v);
   const cajas = cajasDe(v);
   const out = [];
-  for (const c of MINIATURAS) {
+  for (const c of TODAS) {
     const id = (actuales ?? []).find((x) => serieDe(x) === c.serie);
     if (!id) continue;
     const fase = faseDe(id);

@@ -24,6 +24,7 @@ import { cama } from './cama';
 import { sofa } from './sofa';
 import { SHAPES_VITRINAS } from './vitrinaMiniaturas';
 import { boticaEnVitrina } from './miniaturaBotica';
+import { puenteEnExpositor } from './miniaturaPuente';
 import { VARIANTES_LECTURA } from './variantesLectura.js';
 
 const WOOD = [150, 98, 60];
@@ -1085,6 +1086,9 @@ SHAPES['libo-bruma-miniatura'] = () => estatuaLibo(6);
 // 1.216 · La botica del palacio en su vitrina, una forma por fase
 for (const [k, nombre] of ['uno', 'dos', 'tres', 'cuatro', 'cinco'].entries()) SHAPES[`botica-palacio-miniatura-${nombre}`] = (T) => boticaEnVitrina(T, k + 1);
 SHAPES['botica-palacio-miniatura'] = (T) => boticaEnVitrina(T, 6);
+// 1.244 · El puente de los jinetes en su expositor, una forma por fase (la serie de socio)
+for (const [k, nombre] of ['uno', 'dos', 'tres', 'cuatro', 'cinco'].entries()) SHAPES[`puente-jinetes-miniatura-${nombre}`] = (T) => puenteEnExpositor(k + 1, T);
+SHAPES['puente-jinetes-miniatura'] = (T) => puenteEnExpositor(6, T);
 // 1.201 · La primera miniatura única, el premio de la segunda obra
 SHAPES['maestro-miniatura'] = () => estatuaMaestro();
 // 1.209 · La miniatura del calendario de visitas (la visita 28)

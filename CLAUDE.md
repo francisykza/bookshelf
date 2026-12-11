@@ -1154,6 +1154,11 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     gala más sus 8 avatares de fantasía) y **«Solo la identidad»**: la sección pasa a ser **«Tu identidad de socio»** con el
     **pasaporte de socio** (tu retrato a la izquierda, retrato y marco a la derecha) como en su maqueta; el resto de la ficha, igual por
     ahora. Se recortan de su material con un script, nunca se redibujan.
+    **La serie de socio, «El puente de los jinetes»** (Francisco, 11-12-2026: «Hazla más espectacular y escenografíca, y que los
+    dragones se vean más imponentes» y, al ver la segunda pasada, «Sí, pártela»): seis piezas que **solo llegan con LiboPremium+**,
+    **la primera al unirte y otra por cada mes de socio**; lo montado se queda al dejarlo y sigue al volver. No se monta con Plumas,
+    no se elige ni sale en el selector (`SOCIO`/`TODAS` en `miniatura.js`, no `MINIATURAS`) y no cuenta en el total de piezas de
+    la cola. Su sitio de la galería es (1, 5). Hecha en la 1.244.0 (SPEC §244; migración `20270212120000_socio_serie.sql`).
   - **Identidad de los muebles** (4-11-2026, aprobado por Francisco; por bloques con capturas). Motivo: nadie compraría en la
     Lonja un sofá que la tienda vende igual.
     - **Acabados**: algunas copias salen con un acabado propio (cambio de colores y efecto discreto sobre el mismo dibujo;

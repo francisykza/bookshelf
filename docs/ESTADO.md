@@ -6,6 +6,9 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.244.0, aprobada (11-12-2026, «Sí, apruébala»), con commit y sin publicar hasta aplicar la migración**: la serie de socio de LiboPremium+, «El puente de los jinetes»,
+  partida en seis piezas (SPEC §244; Francisco: «Sí, pártela»). Migración `20270212120000_socio_serie.sql` **sin aplicar** (la aplica
+  él). Evidencias en `qa-report/v1244/`. El commit `e2dc02e` (la prueba libo-avisos) sigue sin subir.
 - **1.242.0, aprobada y publicada (10-12-2026; Francisco: «Sí, apruébala»)**: paredes y suelos también se compran
   desde «Pintura» de Decorar (SPEC §242; eligió «A»; sin servidor ni migración: la compra del almacén), Decorar más cerca de
   la maqueta y las categorías nuevas (todas a la vista, cada una con su dibujo). Evidencias en `qa-report/v1242/`.
@@ -1278,6 +1281,41 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 11-12-2026 · 1.244.0, «El puente de los jinetes» partido en seis piezas, la serie de socio (Claude; aprobada, «Sí, apruébala»)
+
+- Francisco, al ver la segunda pasada: «Sí, pártela». Hecho como dice SPEC §244: `PUENTE` en `SOCIO` y `TODAS` (`miniatura.js`),
+  seis filas del catálogo, sus formas, los pasos de sus cajas, su sitio de la galería (1, 5), los textos de Libo y de la caja, y el
+  servicio del socio que recibe la pieza (`premiumService.js`; `estadoSocio(dia, uid)` desde `cloudSync.jsx`).
+- Migración `20270212120000_socio_serie.sql` (**sin aplicar**): tabla `socio_serie`, `socio_serie_pieza`, `socio_serie_al_dia`,
+  `socio_serie_entregar`, y redefinidas `piso_miniaturas_especiales`, `piso_miniatura_fase_id`, `piso_miniatura_una` (el total solo
+  suma las de Plumas), `socio_cobrar`, `socio_al_dia`, `socio_probar`, `piso_sala_paso_tapado` y `piso_valido`. Sin borrar datos.
+- Pruebas: PGlite `socio-serie` 6/6 y las de la galería, salas y miniaturas en verde (ajustadas). En la tanda de `src/features/
+  edificio`, dos fallos que ya estaban y no son de esta versión: `cafe-libreria` «el reparto (1.139)» (apuntado) y
+  `rpc-solo-lectura` (funciones del taller del café de la 1.228–1.229 marcadas stable con `piso_yo()`). e2e `v1244-puente` 4/4 a 360
+  y 390. Simulador: `mockSupabase.js` da las piezas de la serie (`db.socio_serie`, `db.sinSocioSerie`).
+- **Para probarlo en su cuenta** tras aplicar la migración: al pasar a LiboPremium+ (o al entrar, si ya lo tiene y no ha llegado la
+  de este mes) llega la primera; las demás, cada 30 días de socio. Ver más piezas antes de tiempo necesitaría un guion aparte.
+- Sin móviles reales. `e2e-community/_probe-puente.spec.js` es una sonda y no se sube.
+
+### 11-12-2026 · «El puente de los jinetes», en dibujo (Claude; sin commit, esperando su visto bueno)
+
+- Primera miniatura de la serie de socio de LiboPremium+ (`docs/qa/libopremium.md` §2.6), en dibujo:
+  `src/features/edificio/miniaturaPuente.js` (`puenteJinetes(fase)`, `FASES_PUENTE = 6`, `expositorPuente`, `puenteEnExpositor`),
+  **fuera del catálogo, de la cola y del servidor**. Dos acantilados esculpidos con su abismo de niebla, la torre A (izquierda) y la
+  B (derecha, más alta y con tejado en punta), el puente estrecho sin barandilla con el jinete de capa granate, el dragón verde musgo
+  enroscado en la torre B, el gris pizarra aterrizando con las alas abiertas sobre la A, estandartes lisos, antorchas y la tormenta
+  con dos relámpagos. Expositor: base de bronce con remaches y placa lisa, y dos lienzos de roca negra al fondo.
+- Láminas en `qa-report/puente-propuesta/dibujo/` (sonda temporal `e2e-community/_probe-puente.spec.js`, se borra al cerrar).
+  Unas 26 000 cajas, 0,7 s al esculpir.
+- **Segunda pasada** (Francisco: «Hazla más espectacular y escenográfica, y que los dragones se vean más imponentes»;
+  `qa-report/puente-propuesta/dibujo-2/`): el gris pizarra baja del cielo en el hueco del fondo, de cara, con las alas abiertas de
+  torre a torre, rugiendo y con las patas tendidas hacia el puente; el verde, más grueso, con las alas alzadas, ruge hacia arriba
+  y echa una columna de fuego al cielo; cabezas con mandíbula abierta, colmillos, dos pares de cuernos y gorguera. El fondo del
+  expositor es un cielo de tormenta pintado (montañas, una fortaleza lejana con ventanas, relámpagos y nubes) enmarcado en roca;
+  además, un rayo que cae en la aguja de la torre B, una cascada, braseros en lo alto de las torres y una bandada lejana. Unas
+  36 000 cajas, 1 s al esculpir.
+- Sin commit: el commit `e2dc02e` (la prueba libo-avisos) sigue sin subir.
 
 ### 10-12-2026 · 1.243.0, las invitaciones de un amigo en tu piso 3D (Claude; aprobada, «Sí, apruébala», y publicada el 11-12-2026)
 

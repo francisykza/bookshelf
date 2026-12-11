@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.243.0 · 2026-12-10 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.244.0 · 2026-12-11 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12208,3 +12208,40 @@ casino con su tarjeta y botones de 44 px sin desborde, «Luego» y su ficha en �
 la de la sala lleva a la sala de lectura y, al volver, no se anuncia otra vez. En verde también v1158, libo-atras-salas, v1117,
 v12421 y v199 (almacén). `libo-avisos` («Libo reúne los avisos», a 360) falla al cerrar «Lo de hoy» tocando en (30, 120): ya
 fallaba igual con la 1.242.0 (comprobado en una copia limpia), no es de esta versión.
+
+## 244. La serie de socio de LiboPremium+: «El puente de los jinetes» (1.244.0)
+
+Francisco, 11-12-2026, al ver la miniatura en dibujo: «Hazla más espectacular y escenografíca, y que los dragones se vean más
+imponentes» y, con la segunda pasada, «Sí, pártela». Es la serie de socio de `docs/qa/libopremium.md` §2.4 B y §2.6.
+
+- **El dibujo** (`src/features/edificio/miniaturaPuente.js`): dos acantilados esculpidos con su abismo de niebla y una cascada, dos
+  torres con braseros, estandartes lisos y antorchas, el puente estrecho sin barandilla con un jinete diminuto de capa granate, un
+  dragón verde musgo enroscado en la torre de la derecha echando fuego al cielo y otro gris pizarra bajando de cara entre las torres
+  con las alas abiertas, y una tormenta con relámpagos y una bandada. Su expositor: base de bronce y un cielo de tormenta pintado,
+  enmarcado en roca negra. De «Alas de sangre», solo el género y el ambiente.
+- **Seis piezas** (`puente-jinetes-miniatura-uno` … `-cinco` y `puente-jinetes-miniatura`), especiales, de suelo y de 2 × 2, en su
+  expositor desde la primera (`puenteEnExpositor(fase)`). Cada caja dice lo que trae (`PASOS.puente`).
+- **No se monta con Plumas ni se elige**: `PUENTE` va en `SOCIO` (`miniatura.js`), no en `MINIATURAS`, así que el selector, la
+  cola, las Plumas y el total de piezas de la cola no la ven; `TODAS` (las dos listas) es lo que miran las especiales, la galería,
+  las cajas y el nombre de cada serie.
+- **Cómo llega** (migración `20270212120000_socio_serie.sql`): con LiboPremium+, **una pieza por cada mes de socio, la primera al
+  unirte** (el mismo mes de los Libocoins de `socio_cobros`; `socio_cobrar` llama a `socio_serie_al_dia`). Dejarlo y volver dentro
+  del mismo mes no da otra; lo montado se queda al dejarlo y sigue al volver. La fase nueva cambia a la de antes en tu inventario y
+  en tu piso, como `piso_miniatura_una`, sin Plumas y sin contar en `piso_cuentas.miniatura`. `socio_al_dia` y `socio_probar`
+  devuelven `serie: { pieza, desde }` y el inventario una sola vez (`socio_serie_entregar`; si la dio `piso_hoy`, espera a la
+  siguiente de esas dos). Tabla `socio_serie` con RLS y sin permisos para nadie.
+- **En la app** (`premiumService.js`): la pieza va a su caja junto a tu puerta (`llegaPieza`) y tu piso la anuncia por el canal de
+  las misiones, como las de Olmo. Libo: «¡Empieza tu serie de socio de LiboPremium+!…» o «¡La pieza de este mes de tu serie de
+  socio! Ya llevas N de 6…», con un albarán «Serie de socio» de LiboPremium+. La caja dice «De LiboPremium+, tu serie de socio», con
+  la corona de + en vez de las Plumas, y «La siguiente pieza llega el mes que viene, con LiboPremium+.».
+- **En la galería**, su sitio fijo (1, 5), de 2 × 2, junto al arco y pasado el pasillo (`SITIOS_GALERIA` y `piso_sala_paso_tapado`);
+  lo que hubiera ahí vuelve a la balda, como con la botica. Se puede girar en su peana (`piso_valido` acepta `giros.puente`).
+- La ficha de LiboPremium: «El puente de los jinetes: una pieza al unirte y otra cada mes», y la nota del pie ya no dice «llega
+  pronto».
+
+Pruebas: PGlite `socio-serie.rls.test.js` (6: con LiboPremium no llega; al pasar a +, la primera una vez; dejarlo y volver el mismo
+mes no da otra; cada mes la siguiente y cambia la fase en tu piso; si la da `piso_hoy`, espera; no cuenta en el total de Plumas; al
+acabarla no llegan más y se queda; el sitio y el giro; sin permisos). Ajustadas a la serie nueva: `galeriaMuseo`, `salas`,
+`casa-crece`, `miniatura-botica` y `miniatura-libo` (la casilla libre de prueba (2, 5) pasa a (5, 5), y las especiales del servidor
+incluyen el puente). e2e `v1244-puente.spec.js` a 360 y 390, con vídeo y capturas en `qa-report/v1244/`.
+

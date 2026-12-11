@@ -235,7 +235,7 @@ export function CloudProvider({ children }) {
 
   // 1.232 · Al entrar, el plan de LiboPremium de la cuenta (los precios de lo premium y Olmo lo miran); al salir, ninguno
   useEffect(() => {
-    if (user?.id) estadoSocio();
+    if (user?.id) estadoSocio(undefined, user.id);
     else olvidarSocio();
   }, [user?.id]);
 

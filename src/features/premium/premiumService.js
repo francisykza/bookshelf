@@ -8,12 +8,29 @@
 // cuándo llega lo siguiente) queda en `mesSocio()` para la ficha.
 // 1.235 · El regalo de bienvenida (`socio_recoger`, `socio_volver_a_empezar`, migración 20270210120000_socio_bienvenida.sql): lo
 // recogido y las miniaturas de + que ya tienes acabadas quedan en `regaloSocio()` para la ficha.
+// 1.244 · La serie de socio (migración 20270212120000_socio_serie.sql): con LiboPremium+, una pieza de «El puente de los jinetes» al
+// unirte y otra cada mes. Llega en `serie` ({ pieza, desde }) de `socio_al_dia` y `socio_probar`; espera en su caja junto a tu
+// puerta (paquetesMiniatura.js) y tu piso la anuncia como las de Olmo (el canal de las misiones, misionesDia.js).
 import { fijarSuscripcion, planSocio } from '../../domain/suscripcion';
 import { clearRetratos } from '../social/retratos';
 import { inventario as inventarioDelServidor } from '../edificio/service';
 import { todayKey } from '../edificio/dailyMissions';
 import { asegurarGanado, publicarSaldo, retenerGanado } from '../edificio/saldo';
 import { client, fail } from '../social/services/community';
+import { esDeSocio, esMiniatura, faseDe, serieDe } from '../edificio/miniatura';
+import { llegaPieza } from '../edificio/paquetesMiniatura';
+import { publicarMision } from '../edificio/misionesDia';
+
+// La cuenta con la que se ha entrado (para dejar en su caja la pieza de la serie de socio, aunque no estés en tu piso)
+let cuenta = null;
+/** 1.244 · Ha llegado una pieza de la serie de socio: a su caja y, si tu piso está a la vista, su aviso. */
+function llegaDeSerie(serie, inventario) {
+  const pieza = serie?.pieza;
+  if (!esMiniatura(pieza) || !esDeSocio(serieDe(pieza))) return;
+  const desde = Number.isInteger(serie.desde) && serie.desde >= 0 && serie.desde < faseDe(pieza) ? serie.desde : faseDe(pieza) - 1;
+  if (cuenta) llegaPieza(cuenta, pieza, desde);
+  publicarMision({ mision: 'socio', dia: todayKey(), armario: { pieza, inventario: inventario ? inventarioDelServidor(inventario) : null, serieSocio: true } });
+}
 
 export async function soyProbadorSocio() {
   try {
@@ -123,6 +140,7 @@ function aplicar(data) {
   }
   if (Number.isInteger(data?.tickets)) publicarSaldo(data.tickets);
   if (porCelebrar && Number.isInteger(data?.tickets)) asegurarGanado(porCelebrar.mes + porCelebrar.dia);
+  if (e.plan === 'plus' && data?.serie) llegaDeSerie(data.serie, data.inventario);
   return { ...e, cobrado };
 }
 
@@ -130,7 +148,8 @@ function aplicar(data) {
  * Al entrar con cuenta: lo que sabe el servidor de ella ({ probador, plan, cobrado: { mes, dia } }) y, si es socia, sus Libocoins
  * de hoy. Sin la migración del bloque 3, solo el estado; sin la del 2, solo si prueba; sin red, nada.
  */
-export async function estadoSocio(dia = todayKey()) {
+export async function estadoSocio(dia = todayKey(), uid = null) {
+  if (uid) cuenta = uid;
   try {
     const sb = await client();
     const r = await sb.rpc('socio_al_dia', { dia });
@@ -182,6 +201,7 @@ export async function volverAEmpezar() {
 
 /** Al salir de la cuenta, nadie es socio. */
 export const olvidarSocio = () => {
+  cuenta = null;
   // Al cerrar sesión o cambiar de cuenta, ninguna fiesta pendiente de la otra cuenta
   if (porCelebrar || reclamada) acabarCelebracion();
   return aplicar(NINGUNO);

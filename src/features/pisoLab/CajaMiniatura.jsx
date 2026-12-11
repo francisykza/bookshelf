@@ -13,6 +13,9 @@ import { Button, FilterBar } from '../../components/ui';
 import { useAtras } from '../../hooks/useAtras';
 import { CATALOG, REVESTIMIENTOS } from '../edificio/catalog';
 import { COLA, PIEZAS_MINIATURA, colaDe, idMiniatura, plumasDe } from '../edificio/miniatura';
+
+/** 1.244 · De dónde viene el paquete de una pieza: del taller de Olmo (con Plumas) o, la serie de socio, de LiboPremium+. */
+const deDonde = (cola) => (cola.socio ? 'De LiboPremium+, tu serie de socio' : 'Del taller de Olmo');
 import { pasoDe } from '../edificio/paquetesMiniatura';
 import { renderThumb } from '../edificio/render';
 import { claseDeBulto } from './bultos';
@@ -198,11 +201,11 @@ function AbrirCaja({ apiRef, caja, quedan, destinoDe, primeraDeTodas, todas = fa
         : 'La tienes en tu balda de Decorar: ponla encima de una mesa o coloca una vitrina.';
   const manos = etapa === 'cinta' || etapa === 'solapas' || etapa === 'viruta' || etapa === 'sacar';
   return (
-    <section className="caja-mini__capa" role="dialog" aria-modal="true" aria-label="Un paquete del taller de Olmo" data-etapa={etapa} data-escape-local="open">
+    <section className="caja-mini__capa" role="dialog" aria-modal="true" aria-label={cola.socio ? 'Un paquete de tu serie de socio' : 'Un paquete del taller de Olmo'} data-etapa={etapa} data-escape-local="open">
       <header className="caja-mini__banda">
-        <img src="/assets/libo/plumas-48.webp" alt="" width={28} height={28} />
+        <img src={cola.socio ? '/assets/premium/corona-plus.webp' : '/assets/libo/plumas-48.webp'} alt="" width={28} height={28} />
         <div>
-          <p className="caja-mini__de">Del taller de Olmo · {quedan > 1 ? `${quedan} paquetes` : 'un paquete'}</p>
+          <p className="caja-mini__de">{deDonde(cola)} · {quedan > 1 ? `${quedan} paquetes` : 'un paquete'}</p>
           <p className="caja-mini__para">{cola.nombre.charAt(0).toUpperCase() + cola.nombre.slice(1)}</p>
         </div>
         <button type="button" className="caja-mini__x" onClick={onCerrar} aria-label="Cerrar (la caja te espera junto a la puerta)">
@@ -639,7 +642,7 @@ function VistaPieza({ caja, destino, onSeguir, onVerCerca }) {
           <div className="caja-mini__texto">
             <p className="caja-mini__num">{sitio ? 'Ya en su sitio' : peana ? 'Ya en su peana' : 'Ya en su balda'}</p>
             <h2>{nombre}</h2>
-            <p>{acabada ? `${cola.acabada.charAt(0).toUpperCase() + cola.acabada.slice(1)}, con sus seis piezas.` : `La siguiente pieza, con ${plumasDe(cola.serie)} Plumas.`}</p>
+            <p>{acabada ? `${cola.acabada.charAt(0).toUpperCase() + cola.acabada.slice(1)}, con sus seis piezas.` : cola.socio ? 'La siguiente pieza llega el mes que viene, con LiboPremium+.' : `La siguiente pieza, con ${plumasDe(cola.serie)} Plumas.`}</p>
             <span className="caja-mini__piezas" role="img" aria-label={`${caja.fase} de ${PIEZAS_MINIATURA} piezas`}>
               {Array.from({ length: PIEZAS_MINIATURA }, (_, i) => (
                 <i key={i} data-puesta={i < caja.fase ? 'si' : undefined} />
@@ -849,7 +852,7 @@ export function CajaMiniatura({ apiRef, listo, escena = 0, oculto = false, cajas
   return (
     <>
       {conCaja && (
-        <button ref={etiquetaRef} type="button" className="caja-mini__suelo" data-tipo={primera.tipo ?? 'miniatura'} data-varios={grupo ? grupo.length : undefined} aria-label={grupo ? `Abrir la caja con tus ${grupo.length} paquetes` : `${primera.tipo === 'pared' ? 'Abrir el regalo de tu hucha' : primera.tipo === 'obra' ? 'Abrir el regalo de tu obra' : primera.tipo === 'pedido' ? (primera.origen === 'socio' ? 'Abrir tu regalo de bienvenida de LiboPremium' : 'Abrir tu pedido del Almacén del Puerto') : primera.tipo === 'regalo' ? `Abrir el regalo de ${primera.alias}` : primera.tipo === 'premio' ? (primera.origen === 'calendario' ? 'Abrir el premio de tus visitas' : 'Abrir el premio de tu obra') : 'Abrir el paquete del taller de Olmo'}${quedan > 1 ? ` (tienes ${quedan})` : ''}`} onClick={abrirla}>
+        <button ref={etiquetaRef} type="button" className="caja-mini__suelo" data-tipo={primera.tipo ?? 'miniatura'} data-varios={grupo ? grupo.length : undefined} aria-label={grupo ? `Abrir la caja con tus ${grupo.length} paquetes` : `${primera.tipo === 'pared' ? 'Abrir el regalo de tu hucha' : primera.tipo === 'obra' ? 'Abrir el regalo de tu obra' : primera.tipo === 'pedido' ? (primera.origen === 'socio' ? 'Abrir tu regalo de bienvenida de LiboPremium' : 'Abrir tu pedido del Almacén del Puerto') : primera.tipo === 'regalo' ? `Abrir el regalo de ${primera.alias}` : primera.tipo === 'premio' ? (primera.origen === 'calendario' ? 'Abrir el premio de tus visitas' : 'Abrir el premio de tu obra') : colaDe(primera.id)?.socio ? 'Abrir el paquete de tu serie de socio' : 'Abrir el paquete del taller de Olmo'}${quedan > 1 ? ` (tienes ${quedan})` : ''}`} onClick={abrirla}>
           <span className="caja-mini__etiqueta" aria-hidden="true">
             {grupo ? `${quedan} paquetes` : primera.tipo === 'pedido' ? (primera.origen === 'socio' ? 'Tu regalo' : 'Tu pedido') : primera.tipo === 'regalo' || primera.tipo === 'pared' || primera.tipo === 'obra' ? 'Un regalo' : primera.tipo === 'premio' ? 'Tu premio' : 'Un paquete'}
           </span>

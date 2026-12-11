@@ -264,19 +264,49 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       }
       const cuenta = (db.piso_cuentas ??= {})[userId] ?? (db.piso_cuentas[userId] = { tickets: 0 });
       cuenta.tickets += mes + d;
+      // 1.244 · La serie de socio (20270212120000_socio_serie.sql): con +, una pieza del puente por cada mes de socio
+      if (db.socio_plan === 'plus' && !db.sinSocioSerie) {
+        const sr = (db.socio_serie ??= { mes: null, pieza: null, desde: null });
+        if (sr.mes !== k.mes_desde) {
+          sr.mes = k.mes_desde;
+          const mine = ((db.diarias ??= {})[userId] ??= { prendas: [], dias: {} });
+          mine.series ??= seriesDeCola(mine.piezas ?? 0);
+          const fase = mine.series.puente ?? 0;
+          if (fase < PIEZAS_MINIATURA) {
+            const inv = ((db.piso_inventario ??= {})[userId] ??= {});
+            const viejo = idMiniatura(fase, 'puente');
+            const nuevo = idMiniatura(fase + 1, 'puente');
+            if (viejo) inv[viejo] = 0;
+            inv[nuevo] = (inv[nuevo] ?? 0) + 1;
+            mine.series.puente = fase + 1;
+            const p = db.pisos.find((x) => x.user_id === userId);
+            if (p && viejo) p.layout = { ...p.layout, items: p.layout.items.map((i) => (i.id === viejo ? { ...i, id: nuevo } : i)) };
+            [sr.pieza, sr.desde] = [nuevo, sr.desde ?? fase];
+          }
+        }
+      }
       return { mes, dia: d };
+    };
+    // Lo llegado de la serie y aún no contado a la app, una sola vez
+    const entregarSerie = () => {
+      const sr = db.socio_serie;
+      if (!sr?.pieza) return {};
+      const out = { serie: { pieza: sr.pieza, desde: sr.desde } };
+      [sr.pieza, sr.desde] = [null, null];
+      const c = db.piso_cuentas?.[userId] ?? {};
+      return { ...out, inventario: { inicio_elegido: true, tickets: c.tickets ?? 0, sin_raro: 0, acabados: {}, reclamadas: [], copias: { ...(db.piso_inventario?.[userId] ?? {}) } } };
     };
     if (table === 'rpc/socio_mi_estado') return json(estadoSocioMock());
     if (table === 'rpc/socio_al_dia') {
       if (db.sinSocioMonedas) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
       const cobrado = cobrarSocio(req.postDataJSON?.()?.dia ?? null);
-      return json(estadoSocioMock({ cobrado }));
+      return json(estadoSocioMock({ cobrado, ...entregarSerie() }));
     }
     if (table === 'rpc/socio_probar') {
       if (db.socio_probador !== true) return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message: 'socio:probador' }) });
       db.socio_plan = req.postDataJSON?.()?.plan ?? null;
       const cobrado = cobrarSocio(null);
-      return json(estadoSocioMock({ cobrado }));
+      return json(estadoSocioMock({ cobrado, ...entregarSerie() }));
     }
     // 1.235 · Recoger el regalo de bienvenida y volver a empezar (como 20270210120000_socio_bienvenida.sql)
     if (table === 'rpc/socio_recoger') {

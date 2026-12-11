@@ -67,7 +67,7 @@ export const PLANES = Object.freeze({
     ventajas: [
       { img: `${ARTE}/cofre.webp`, sello: '+500/mes', titulo: '500 Libocoins al mes', nota: 'en vez de 200' },
       { img: `${ARTE}/dia.webp`, titulo: '+30 Libocoins cada día', nota: 'el doble' },
-      { img: `${ARTE}/pieza.webp`, titulo: 'La serie de socio', nota: 'una pieza al unirte y otra cada mes' },
+      { img: `${ARTE}/pieza.webp`, titulo: 'La serie de socio', nota: 'El puente de los jinetes: una pieza al unirte y otra cada mes' },
       { img: `${ARTE}/marco.webp`, titulo: 'Avatares y marcos exclusivos', nota: 'solo de aspecto' },
     ],
   },
@@ -245,7 +245,7 @@ export function LiboPremium({ onClose, plan: planInicial = 'premium', onRegalo =
           {error}
         </p>
       ) : (
-        <p className="prem-pie__nota">Prueba sin precios ni pagos. Ya van los Libocoins, Olmo, lo premium al 40 %, la mesa de socio, el regalo de bienvenida y los avatares de +; la serie de socio llega pronto.</p>
+        <p className="prem-pie__nota">Prueba sin precios ni pagos. Ya van los Libocoins, Olmo, lo premium al 40 %, la mesa de socio, el regalo de bienvenida, los avatares de + y la serie de socio.</p>
       )}
       {(regalo.mueble || regalo.miniatura) && (
         <button type="button" className="prem-empezar" disabled={ocupado} onClick={() => pedir(volverAEmpezar)}>

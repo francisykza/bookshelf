@@ -30,8 +30,19 @@ export const LIBO = { serie: 'libo', nombre: 'estatua de Libo', una: 'una estatu
 export const BOTICA = { serie: 'botica', nombre: 'botica del palacio', una: 'una botica del palacio', el: 'la botica del palacio', acabada: 'acabada', especial: true, expositor: 'su vitrina de palacio' };
 /** 1.195 · Todas las miniaturas que se pueden elegir, en el orden de siempre (el que sigue el servidor si no eliges). */
 export const MINIATURAS = [...COLA, BANOS, BRUMA, ARENA, LIBO, BOTICA];
+/**
+ * 1.244 · La serie de socio de LiboPremium+ (docs/qa/libopremium.md §2.4 y §2.6): «El puente de los jinetes», en su expositor de
+ * roca y bronce (miniaturaPuente.js). No se monta con Plumas ni se elige: la primera pieza llega al unirte a LiboPremium+ y otra cada
+ * mes, y lo montado se queda (socio_cobrar). Por eso no está en `MINIATURAS` (el selector, la cola y las Plumas), sino en `TODAS`.
+ */
+export const PUENTE = { serie: 'puente', nombre: 'puente de los jinetes', una: 'un puente de los jinetes', el: 'el puente de los jinetes', acabada: 'acabado', especial: true, socio: true, expositor: 'su expositor de roca y bronce' };
+export const SOCIO = [PUENTE];
+/** 1.244 · Todas las miniaturas que se pueden tener: las de Plumas y las de socio. */
+export const TODAS = [...MINIATURAS, ...SOCIO];
 /** 1.196 · Si una serie es de las especiales (traen su expositor y no van en vitrinas). */
-export const esEspecialSerie = (serie) => MINIATURAS.some((c) => c.serie === serie && c.especial);
+export const esEspecialSerie = (serie) => TODAS.some((c) => c.serie === serie && c.especial);
+/** 1.244 · Si una serie es de socio (sus piezas llegan con LiboPremium+, no con Plumas). */
+export const esDeSocio = (serie) => SOCIO.some((c) => c.serie === serie);
 /** Todas las piezas que hay (cuando las tengas, ya no llegan más). */
 export const PIEZAS_TOTALES = PIEZAS_MINIATURA * MINIATURAS.length;
 /** 1.195 · Lo que cuesta cada pieza de una miniatura, en Plumas (las mismas que `piso_miniatura_precio`). */
@@ -61,9 +72,9 @@ export const faseDe = (id) => POR_ID.get(id)?.miniatura ?? 0;
 export const serieDe = (id) => POR_ID.get(id)?.serie ?? null;
 export const esMiniatura = (id) => POR_ID.has(id);
 /** Lo que se sabe de la serie de un id (su nombre para Libo y su puesto en la cola), o null. Desde la 1.195, también la casa de baños. */
-export const colaDe = (id) => MINIATURAS.find((c) => c.serie === serieDe(id)) ?? null;
+export const colaDe = (id) => TODAS.find((c) => c.serie === serieDe(id)) ?? null;
 /** 1.195 · Lo que se sabe de una serie por su clave ('libreria'…'banos'), o null. */
-export const miniaturaDeSerie = (serie) => MINIATURAS.find((c) => c.serie === serie) ?? null;
+export const miniaturaDeSerie = (serie) => TODAS.find((c) => c.serie === serie) ?? null;
 /** 1.195 · Si la miniatura de un id va en vitrinas y expositores (todas menos la casa de baños, que trae su pabellón). */
 export const vaEnVitrina = (id) => COLA.some((c) => c.serie === serieDe(id));
 
@@ -81,7 +92,7 @@ export function miniaturasDe(inventario) {
 /** La fase más reciente de tu inventario (la de la serie más avanzada en la cola), o null. */
 export function miniaturaDe(inventario) {
   const ids = miniaturasDe(inventario);
-  return ids.sort((a, b) => MINIATURAS.indexOf(colaDe(b)) - MINIATURAS.indexOf(colaDe(a)))[0] ?? null;
+  return ids.sort((a, b) => TODAS.indexOf(colaDe(b)) - TODAS.indexOf(colaDe(a)))[0] ?? null;
 }
 
 /**

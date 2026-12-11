@@ -14,7 +14,7 @@ describe('las salas de la casa', () => {
   });
 
   it('valida cada sala con sus medidas y solo lo de suelo', () => {
-    const ok = validateRoom(base({ salas: { galeria: [{ uid: 2, id: 'mesa-baja', x: 1, y: 5, rot: 0, tono: 0 }], terraza: [] } }));
+    const ok = validateRoom(base({ salas: { galeria: [{ uid: 2, id: 'mesa-baja', x: 5, y: 5, rot: 0, tono: 0 }], terraza: [] } }));
     expect(ok.salas.galeria).toHaveLength(1);
     expect(ok.salas.terraza).toEqual([]);
     expect(salasDe(ok)).toEqual(['terraza', 'galeria']);
@@ -52,7 +52,7 @@ describe('las salas de la casa', () => {
 
   it('las copias cuentan en toda la casa', () => {
     const inv = { copias: { 'mesa-baja': 1, sillon: 1 } };
-    const casa = validateRoom(base({ salas: { galeria: [{ uid: 2, id: 'mesa-baja', x: 1, y: 5, rot: 0, tono: 0 }] } }));
+    const casa = validateRoom(base({ salas: { galeria: [{ uid: 2, id: 'mesa-baja', x: 5, y: 5, rot: 0, tono: 0 }] } }));
     expect(freeCopies(inv, casa, 'mesa-baja')).toBe(0);
     expect(freeCopies(inv, salaComoPiso(casa, 'terraza'), 'mesa-baja')).toBe(0);
     expect(missingCopy({ copias: { sillon: 1 } }, casa)).toBe('mesa-baja');

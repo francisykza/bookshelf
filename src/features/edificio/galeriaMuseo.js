@@ -10,7 +10,7 @@
 // Las mismas en el servidor (`piso_sala_paso_tapado`, 20270119120000_galeria_museo.sql). Funciones puras, sin dibujo: las usan las
 // reglas del piso (room.js), la escena 3D (salas3d.js, interior3d.js) y Decorar.
 import { CATALOG } from './catalog';
-import { MINIATURAS, PIEZAS_MINIATURA, esEspecialSerie, esMiniatura, faseDe, miniaturaActual, serieDe } from './miniatura';
+import { TODAS, PIEZAS_MINIATURA, esEspecialSerie, esMiniatura, faseDe, miniaturaActual, serieDe } from './miniatura';
 
 /** Las miniaturas únicas (premios de las reformas y del calendario): no tienen serie, son un solo mueble. */
 // 1.225 · El bosque bajo la lluvia (visita 28 del calendario), también con su peana en la galería
@@ -30,6 +30,8 @@ export const SITIOS_GALERIA = Object.freeze([
   Object.freeze({ serie: 'maestro', x: 10, y: 3, w: 2, d: 2, rot: 1, grande: true }),
   Object.freeze({ serie: 'bosque', x: 10, y: 0, w: 2, d: 2, rot: 1, grande: true }),
   Object.freeze({ serie: 'botica', x: 10, y: 8, w: 2, d: 2, rot: 1, grande: true }),
+  // 1.244 · La serie de socio, «El puente de los jinetes», junto al arco, pasado el pasillo
+  Object.freeze({ serie: 'puente', x: 1, y: 5, w: 2, d: 2, rot: 0, grande: true }),
   Object.freeze({ serie: 'libreria', x: 4, y: 0, w: 1, d: 1, rot: 0 }),
   Object.freeze({ serie: 'victoriana', x: 9, y: 0, w: 1, d: 1, rot: 0 }),
   Object.freeze({ serie: 'barco', x: 4, y: 9, w: 1, d: 1, rot: 2 }),
@@ -142,7 +144,7 @@ export const enGaleria = () => ajenas ?? [...(propias ?? miniaturaActual()), ...
 /** 1.206 · Las fases de una cuenta por lo que lleva de cada miniatura ({ libreria: 6, banos: 2… }, de piso_visita): todas. */
 export function fasesDeSeries(series) {
   if (!series || typeof series !== 'object') return [];
-  return MINIATURAS.flatMap((c) => {
+  return TODAS.flatMap((c) => {
     const fase = Math.min(PIEZAS_MINIATURA, Math.floor(Number(series[c.serie]) || 0));
     const id = fase >= 1 ? CATALOG.find((x) => x.serie === c.serie && x.miniatura === fase)?.id : null;
     return id ? [id] : [];

@@ -13,6 +13,7 @@ import { starterRoom } from "../demo";
 import {
   BOTICA,
   MINIATURAS,
+  TODAS,
   PIEZAS_TOTALES,
   PLUMAS_DE,
   esEspecialSerie,
@@ -127,7 +128,7 @@ describe("la botica del palacio en el catálogo", () => {
     );
     expect(orden[0].o).toEqual(series);
     expect(orden[0].e).toEqual(
-      MINIATURAS.filter((c) => c.especial).map((c) => c.serie),
+      TODAS.filter((c) => c.especial).map((c) => c.serie),
     );
     const { rows: ids } = await db.query(
       "select f, piso_miniatura_fase_id('botica', f) as id, piso_miniatura_precio('botica') as p from generate_series(1, 6) as f",

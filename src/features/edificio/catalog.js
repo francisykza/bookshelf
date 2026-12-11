@@ -99,6 +99,9 @@ const PEANA_PIEDRA = [40, 38, 48];
 const PEANA_LATON = [214, 170, 72];
 const PEANA_BRUMA = [120, 196, 255];
 const PEANA_MUSGO = [58, 74, 50];
+// 1.244 · El bronce del expositor de «El puente de los jinetes»
+const PUENTE_BRONCE = [168, 112, 56];
+const PUENTE_OSCURO = [118, 82, 52];
 
 export const CATALOG = [
   { id: 'sillon', nombre: 'Sillón', cat: 'asientos', capa: 'suelo', w: 2, d: 2, tonos: [SALVIA, TERRACOTA, MOSTAZA, AZUL, ROSA] },
@@ -270,6 +273,14 @@ export const CATALOG = [
   { id: 'botica-palacio-miniatura-cuatro', rareza: 'especial', serie: 'botica', miniatura: 4, nombre: 'Botica del palacio en su vitrina, 4 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.4], tonos: [LACA_ROJA, LACA_NEGRA, LACA_MADERA], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene en su vitrina de palacio' },
   { id: 'botica-palacio-miniatura-cinco', rareza: 'especial', serie: 'botica', miniatura: 5, nombre: 'Botica del palacio en su vitrina, 5 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.4], tonos: [LACA_ROJA, LACA_NEGRA, LACA_MADERA], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene en su vitrina de palacio' },
   { id: 'botica-palacio-miniatura', rareza: 'especial', serie: 'botica', miniatura: 6, nombre: 'Botica del palacio en su vitrina', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.4], tonos: [LACA_ROJA, LACA_NEGRA, LACA_MADERA], guino: 'Se elige en los encargos de Celestino y se monta con Plumas: 150 por pieza. Viene en su vitrina de palacio' },
+  // 1.244 · «El puente de los jinetes», la serie de socio de LiboPremium+ (miniaturaPuente.js; docs/qa/libopremium.md §2.6): no se
+  // monta con Plumas ni se elige; sus piezas llegan con LiboPremium+ (socio_cobrar en 20270212120000_socio_serie.sql)
+  { id: 'puente-jinetes-miniatura-uno', rareza: 'especial', serie: 'puente', miniatura: 1, nombre: 'El puente de los jinetes en su expositor, 1 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.6], tonos: [PUENTE_BRONCE, PUENTE_OSCURO, COBRE], guino: 'Serie de socio de LiboPremium+: la primera pieza al unirte y otra cada mes. Viene en su expositor de roca y bronce' },
+  { id: 'puente-jinetes-miniatura-dos', rareza: 'especial', serie: 'puente', miniatura: 2, nombre: 'El puente de los jinetes en su expositor, 2 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.6], tonos: [PUENTE_BRONCE, PUENTE_OSCURO, COBRE], guino: 'Serie de socio de LiboPremium+: la primera pieza al unirte y otra cada mes. Viene en su expositor de roca y bronce' },
+  { id: 'puente-jinetes-miniatura-tres', rareza: 'especial', serie: 'puente', miniatura: 3, nombre: 'El puente de los jinetes en su expositor, 3 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.6], tonos: [PUENTE_BRONCE, PUENTE_OSCURO, COBRE], guino: 'Serie de socio de LiboPremium+: la primera pieza al unirte y otra cada mes. Viene en su expositor de roca y bronce' },
+  { id: 'puente-jinetes-miniatura-cuatro', rareza: 'especial', serie: 'puente', miniatura: 4, nombre: 'El puente de los jinetes en su expositor, 4 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.6], tonos: [PUENTE_BRONCE, PUENTE_OSCURO, COBRE], guino: 'Serie de socio de LiboPremium+: la primera pieza al unirte y otra cada mes. Viene en su expositor de roca y bronce' },
+  { id: 'puente-jinetes-miniatura-cinco', rareza: 'especial', serie: 'puente', miniatura: 5, nombre: 'El puente de los jinetes en su expositor, 5 de 6', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.6], tonos: [PUENTE_BRONCE, PUENTE_OSCURO, COBRE], guino: 'Serie de socio de LiboPremium+: la primera pieza al unirte y otra cada mes. Viene en su expositor de roca y bronce' },
+  { id: 'puente-jinetes-miniatura', rareza: 'especial', serie: 'puente', miniatura: 6, nombre: 'El puente de los jinetes en su expositor', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.6], tonos: [PUENTE_BRONCE, PUENTE_OSCURO, COBRE], guino: 'Serie de socio de LiboPremium+: la primera pieza al unirte y otra cada mes. Viene en su expositor de roca y bronce' },
   // ── 1.201 · La primera miniatura única (miniaturaMaestro.js; Francisco, 4-12-2026): no se monta con Plumas ni se elige, se gana
   // con la segunda obra de tu piso (OBRAS en room.js; piso_obra en 20270116120000_maestro_y_alumno.sql). Entera, sobre su peana
   { id: 'maestro-miniatura', rareza: 'especial', nombre: 'El maestro y el alumno', cat: 'detalles', capa: 'suelo', w: 2, d: 2, luz: [1, 1, 1.5], tonos: [PEANA_PIEDRA], guino: 'Miniatura única: no se monta con Plumas, se gana con la segunda obra de tu piso. Don Celestino y Libo, sacando bíceps sobre su peana de piedra' },

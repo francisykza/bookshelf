@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { as, createDatabase, createUsers } from '../../social/__tests__/supabaseHarness';
 import { CATALOG, isEspecial } from '../catalog';
 import { starterRoom } from '../demo';
-import { LIBO, MINIATURAS, PIEZAS_TOTALES, PLUMAS_DE, esEspecialSerie, idMiniatura, montandoDe, vaEnVitrina } from '../miniatura';
+import { LIBO, MINIATURAS, TODAS, PIEZAS_TOTALES, PLUMAS_DE, esEspecialSerie, idMiniatura, montandoDe, vaEnVitrina } from '../miniatura';
 import { PASOS } from '../paquetesMiniatura';
 import { estatuaLibo } from '../miniaturaLibo';
 import { shapeOf } from '../furniture';
@@ -57,7 +57,7 @@ describe('Libo en la bruma en el catálogo', () => {
     const series = MINIATURAS.map((c) => c.serie);
     const { rows: orden } = await db.query('select piso_miniaturas_orden() as o, piso_miniaturas_especiales() as e');
     expect(orden[0].o).toEqual(series);
-    expect(orden[0].e).toEqual(MINIATURAS.filter((c) => c.especial).map((c) => c.serie));
+    expect(orden[0].e).toEqual(TODAS.filter((c) => c.especial).map((c) => c.serie));
     const { rows: ids } = await db.query("select f, piso_miniatura_fase_id('libo', f) as id, piso_miniatura_precio('libo') as p from generate_series(1, 6) as f");
     for (const r of ids) {
       expect(r.id).toBe(idMiniatura(r.f, 'libo'));
