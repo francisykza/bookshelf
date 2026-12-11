@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.246.1, aprobada («Si», 11-12-2026) y publicada**: arreglo de la 1.246.0, que en la app seguía enseñando los retratos de fantasía (mismo
+  nombre de archivo y `/assets/` con caché de un año); los nuevos, con nombre propio (SPEC §246.1).
 - **1.246.0, aprobada (11-12-2026, «Si») y publicada**: los 8 retratos de personaje de LiboPremium+ (SPEC §246; sin servidor ni migración),
   recortados de su hoja en los huecos de los 8 de fantasía. Evidencias en `qa-report/v1246/`.
 - **1.245.0, aprobada (11-12-2026, «Sí, apruébala») y publicada**: la ficha de LiboPremium+ en vista de socio, el resto de su maqueta
@@ -1288,6 +1290,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 11-12-2026 · 1.246.1, los retratos nuevos con nombre de archivo propio (Claude; aprobada, «Si», y publicada)
+
+- Francisco, tras publicar la 1.246.0: «Salen los antiguos en la app». Causa: los dibujos nuevos sobrescribían `retrato-bruja.webp`…
+  y `/assets/` va con `immutable` de un año. Renombrados a `retrato-socio-*.webp` (SPEC §246.1); e2e `v1246` y `v1236` a 360 y 390,
+  en verde.
 
 ### 11-12-2026 · 1.246.0, los 8 retratos de personaje de LiboPremium+ (Claude; aprobada, «Si», y publicada)
 

@@ -12,7 +12,8 @@ const ORIGEN = join('..', 'libotown-marca', 'avatares-socio-nuevos.png');
 const SALIDA = join('public', 'assets', 'premium');
 const LADO = 192;
 // En el orden de su hoja (de izquierda a derecha y de arriba abajo), con el id de siempre de cada hueco
-const IDS = ['bruja', 'elfa', 'dragoncito', 'zorro', 'caballera', 'inventor', 'hechicera', 'druida'];
+// 1.246.1: el archivo, con nombre propio (lo de /assets/ se guarda un año en el móvil: con el de antes salían los de fantasía)
+const IDS = ['detective', 'amiga-dragoncito', 'guerrero-luz', 'elfa-trenzas', 'viajera', 'samurai', 'elfa-lectora', 'aviador'];
 
 const { width: W, height: H } = await sharp(ORIGEN).metadata();
 const cw = W / 4;
@@ -94,6 +95,6 @@ for (const [i, id] of IDS.entries()) {
     .resize(lado, lado, { fit: 'contain', position: 'bottom', background: { r: 0, g: 0, b: 0, alpha: 0 } })
     .resize(LADO, LADO, { kernel: 'lanczos3' })
     .webp({ quality: 95, alphaQuality: 100 })
-    .toFile(join(SALIDA, `retrato-${id}.webp`));
-  console.log(`retrato-${id}`, `${bw}×${bh}`, `${manchas.length - quedan.length} puntitos fuera`);
+    .toFile(join(SALIDA, `retrato-socio-${id}.webp`));
+  console.log(`retrato-socio-${id}`, `${bw}×${bh}`, `${manchas.length - quedan.length} puntitos fuera`);
 }

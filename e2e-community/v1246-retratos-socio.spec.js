@@ -69,14 +69,14 @@ async function abrirFicha(page) {
 const bajarA = (page, loc) => loc.evaluate((el) => el.scrollIntoView({ block: 'start' }));
 
 const NUEVOS = [
-  ['La detective', 'bruja', 'Taller de alquimia'],
-  ['La amiga del dragoncito', 'elfa', 'Dragón dorado'],
-  ['El guerrero de la luz', 'dragoncito', 'Caballero de fantasía'],
-  ['La elfa de las trenzas', 'zorro', 'Bosque élfico'],
-  ['La viajera del desierto', 'caballera', 'Santuario kitsune'],
-  ['El samurái', 'inventor', 'Sakura'],
-  ['La elfa lectora', 'hechicera', 'Grimorio arcano'],
-  ['El aviador', 'druida', 'Noche estrellada'],
+  ['La detective', 'bruja', 'Taller de alquimia', 'detective'],
+  ['La amiga del dragoncito', 'elfa', 'Dragón dorado', 'amiga-dragoncito'],
+  ['El guerrero de la luz', 'dragoncito', 'Caballero de fantasía', 'guerrero-luz'],
+  ['La elfa de las trenzas', 'zorro', 'Bosque élfico', 'elfa-trenzas'],
+  ['La viajera del desierto', 'caballera', 'Santuario kitsune', 'viajera'],
+  ['El samurái', 'inventor', 'Sakura', 'samurai'],
+  ['La elfa lectora', 'hechicera', 'Grimorio arcano', 'elfa-lectora'],
+  ['El aviador', 'druida', 'Noche estrellada', 'aviador'],
 ];
 
 test('los 8 retratos nuevos: se eligen, se ven en el pasaporte con su marco y se guardan', async ({ page }, info) => {
@@ -98,11 +98,11 @@ test('los 8 retratos nuevos: se eligen, se ven en el pasaporte con su marco y se
   const retratos = zona.getByRole('radiogroup', { name: 'Retrato de socio' }).getByRole('radio');
   await expect(retratos).toHaveCount(13);
   // Cada hueco, con su dibujo nuevo cargado
-  for (const [nombre, id] of NUEVOS) {
+  for (const [nombre, , , archivo] of NUEVOS) {
     const r = zona.getByRole('radio', { name: nombre });
     await expect(r).toBeVisible();
     await expect.poll(() => r.locator('img').evaluate((img) => img.complete && img.naturalWidth)).toBe(192);
-    await expect(r.locator('img')).toHaveAttribute('src', `/assets/premium/retrato-${id}.webp`);
+    await expect(r.locator('img')).toHaveAttribute('src', `/assets/premium/retrato-socio-${archivo}.webp`);
   }
   await shot(page, info, '01-los-retratos-nuevos');
   const vista = zona.locator('.prem-pasaporte .reader-avatar');

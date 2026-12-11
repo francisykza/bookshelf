@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.246.0 · 2026-12-11 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.246.1 · 2026-12-11 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12293,4 +12293,11 @@ los 8 (1024 × 576, guardada fuera del repositorio en `libotown-marca/avatares-s
   Libo. Es el mismo busto en todas partes (Comunidad, visitas, telefonillo y la ficha); el personaje de la habitación no cambia.
 - Pruebas: e2e `v1246-retratos-socio` (los 8 con su dibujo cargado, se eligen, se ven en el pasaporte con su marco y se guardan) y
   `v1236` con los nombres nuevos, a 360 y 390.
+
+### 246.1 Los retratos nuevos, con nombre de archivo propio (1.246.1)
+
+Francisco, tras publicar la 1.246.0: «Salen los antiguos en la app». Los dibujos nuevos se habían guardado con el nombre de los
+de fantasía (`retrato-bruja.webp`…), y lo de `/assets/` se sirve con `Cache-Control: immutable` de un año: el móvil seguía con los
+de antes. Ahora son `retrato-socio-{detective,amiga-dragoncito,guerrero-luz,elfa-trenzas,viajera,samurai,elfa-lectora,aviador}.webp`
+(los ids de `aspecto.js` no cambian). **Regla**: un dibujo que cambia bajo `/assets/` lleva siempre un nombre de archivo nuevo.
 

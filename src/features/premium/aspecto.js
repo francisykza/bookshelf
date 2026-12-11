@@ -11,15 +11,16 @@ export const RETRATOS_SOCIO = Object.freeze([
   { id: 'olmo', nombre: 'Olmo, el librero', src: `${ARTE}/retrato-olmo.webp` },
   { id: 'celestino', nombre: 'Don Celestino de gala', src: `${ARTE}/retrato-celestino.webp` },
   // Sus 8 retratos de personaje (1.246, scripts/retratos-socio-nuevos.mjs), en los huecos de los de fantasía de la 1.236: el id es
-  // el de siempre (el servidor solo acepta esos), el dibujo y el nombre, los nuevos
-  { id: 'bruja', nombre: 'La detective', src: `${ARTE}/retrato-bruja.webp` },
-  { id: 'elfa', nombre: 'La amiga del dragoncito', src: `${ARTE}/retrato-elfa.webp` },
-  { id: 'dragoncito', nombre: 'El guerrero de la luz', src: `${ARTE}/retrato-dragoncito.webp` },
-  { id: 'zorro', nombre: 'La elfa de las trenzas', src: `${ARTE}/retrato-zorro.webp` },
-  { id: 'caballera', nombre: 'La viajera del desierto', src: `${ARTE}/retrato-caballera.webp` },
-  { id: 'inventor', nombre: 'El samurái', src: `${ARTE}/retrato-inventor.webp` },
-  { id: 'hechicera', nombre: 'La elfa lectora', src: `${ARTE}/retrato-hechicera.webp` },
-  { id: 'druida', nombre: 'El aviador', src: `${ARTE}/retrato-druida.webp` },
+  // el de siempre (el servidor solo acepta esos), el dibujo y el nombre, los nuevos; el archivo, con otro nombre (1.246.1: lo de
+  // /assets/ se guarda un año en el móvil, y con el nombre de antes seguían saliendo los de fantasía)
+  { id: 'bruja', nombre: 'La detective', src: `${ARTE}/retrato-socio-detective.webp` },
+  { id: 'elfa', nombre: 'La amiga del dragoncito', src: `${ARTE}/retrato-socio-amiga-dragoncito.webp` },
+  { id: 'dragoncito', nombre: 'El guerrero de la luz', src: `${ARTE}/retrato-socio-guerrero-luz.webp` },
+  { id: 'zorro', nombre: 'La elfa de las trenzas', src: `${ARTE}/retrato-socio-elfa-trenzas.webp` },
+  { id: 'caballera', nombre: 'La viajera del desierto', src: `${ARTE}/retrato-socio-viajera.webp` },
+  { id: 'inventor', nombre: 'El samurái', src: `${ARTE}/retrato-socio-samurai.webp` },
+  { id: 'hechicera', nombre: 'La elfa lectora', src: `${ARTE}/retrato-socio-elfa-lectora.webp` },
+  { id: 'druida', nombre: 'El aviador', src: `${ARTE}/retrato-socio-aviador.webp` },
 ]);
 // Sus 8 marcos de fantasía y anime (scripts/marcos-avatares-socio.mjs), con el nombre que les puso
 export const MARCOS_SOCIO = Object.freeze([
