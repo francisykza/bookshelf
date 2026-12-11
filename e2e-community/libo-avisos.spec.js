@@ -118,8 +118,12 @@ test('Libo reúne los avisos en tu piso, asoma una vez al día y cada botón lle
   await shot(page, info, 'b3-1-asoma');
   await expect.poll(async () => (await libo(page))?.dia ?? null).toMatchObject({ sugerencia: 'resena:circe', asomo: true });
 
-  // 2 · Se cierra tocando fuera; queda el corazón junto a Libo, quieto
-  await page.mouse.click(30, 120);
+  // 2 · Se cierra tocando fuera; queda el corazón junto a Libo, quieto. Fuera de verdad: desde el acabado artesanal (1.221) la
+  // tarjeta es más ancha y alta, y a 360 el punto fijo de antes, (30, 120), caía encima de su saludo (11-12-2026)
+  const caja = await page.locator('.libo-bocadillo').boundingBox();
+  const fuera = { x: caja.x + 12, y: caja.y + caja.height + 16 };
+  expect(await page.evaluate(({ x, y }) => !document.querySelector('.libo-bocadillo').contains(document.elementFromPoint(x, y)), fuera)).toBe(true);
+  await page.mouse.click(fuera.x, fuera.y);
   await expect(bocadillo(page)).toHaveCount(0);
   await expect(page.locator('.libo-rincon__nota')).toBeVisible();
   await shot(page, info, 'b3-2-corazon');

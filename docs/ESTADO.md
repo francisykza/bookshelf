@@ -1279,14 +1279,16 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 10-12-2026 · 1.243.0, las invitaciones de un amigo en tu piso 3D (Claude; commit sin publicar, esperando su aprobación)
+### 10-12-2026 · 1.243.0, las invitaciones de un amigo en tu piso 3D (Claude; aprobada, «Sí, apruébala», y publicada el 11-12-2026)
 
 - Hecho lo aprobado («Sí, constrúyela»; SPEC §243): Libo anuncia la invitación con su tarjeta (De, A, Cuándo), «Ir a…» y «Luego»;
   con «Luego», en «Lo de hoy»; lleva al casino, al almacén (unido a la sala del amigo) o a la sala de lectura. Sin migración.
 - Pruebas: `v1243-invitaciones-piso` a 360 y 390, con capturas y vídeo en `qa-report/v1243/`; v1158, libo-atras-salas, v1117,
   v12421 y v199 en verde.
-- **Sin arreglar, de antes**: `libo-avisos.spec.js` «Libo reúne los avisos» a 360 falla al cerrar «Lo de hoy» tocando (30, 120); ya
-  fallaba con la 1.242.0. Sin mirar si es la prueba o la app.
+- **Arreglado el 11-12-2026** («Sí, míralo»): `libo-avisos.spec.js` «Libo reúne los avisos» fallaba a 360 porque la prueba
+  tocaba (30, 120) para cerrar «Lo de hoy» y, desde el acabado artesanal (1.221), a 360 ese punto cae dentro de la tarjeta (va de
+  x 10 a 350 y de y 47 a 645). Era la prueba, no la app: ahora toca justo debajo de la tarjeta y comprueba que es fuera. Las 8 de
+  libo-avisos, en verde a 360 y 390. Con commit, sin subir (no cambia la app).
 
 ### 10-12-2026 · 1.242.4, sin franja arriba en tu piso (Claude; publicada; Francisco lo confirmó en su móvil: «Sí, ya se ve bien»)
 
