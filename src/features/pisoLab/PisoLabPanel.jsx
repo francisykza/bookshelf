@@ -1669,7 +1669,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
             {/* 1.239 · Tu perfil, encima de tu piso (Atrás o la «×» vuelven a él) */}
             {select === 'perfil' && home && real && editable && <TuPerfil onClose={onBack} />}
             {/* 1.231 · La ficha de LiboPremium y LiboPremium+, encima de tu piso (Atrás o la «×» vuelven a él) */}
-            {select === 'premium' && home && real && editable && probadorSocio && <LiboPremium onClose={onBack} onRegalo={regaloSocio} userId={real.userId} />}
+            {select === 'premium' && home && real && editable && probadorSocio && <LiboPremium onClose={onBack} onRegalo={regaloSocio} userId={real.userId} inventario={inventario} />}
             {/* y su aviso: la corona con destellos y monedas, mientras no tengas plan (1.232) */}
             {home && real && editable && probadorSocio && !select && !probando && <AvisoPremium onVer={() => onSelect('premium')} />}
             {probando && (

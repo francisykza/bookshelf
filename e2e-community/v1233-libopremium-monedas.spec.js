@@ -100,8 +100,9 @@ test('los Libocoins del mes y del día, el tique de «Lo de hoy» y la mesa de s
   await page.getByRole('button', { name: 'LiboPremium', exact: true }).click();
   await ficha(page).getByRole('tab', { name: 'LiboPremium+' }).click();
   await ficha(page).getByRole('button', { name: 'Cambiar a LiboPremium+' }).click();
-  await expect(ficha(page).locator('.prem-pie__mes')).toContainText('Este mes, 500 Libocoins ya en tu monedero');
-  await expect(ficha(page).locator('.prem-pie__mes')).toContainText('Cada día que entras, +30.');
+  // 1.245 · Con +, la vista de socio lo dice en sus ventajas (el cofre y el bono del día), no en el pie
+  await expect(ficha(page).locator('.prem-socio__ventaja[data-ventaja="cofre"]')).toContainText('500 Libocoins ya en tu monedero');
+  await expect(ficha(page).locator('.prem-socio__ventaja[data-ventaja="bono"]')).toContainText('+30 Libocoins cada día que entras');
   expect(saldo(mock)).toBe(545);
   await page.goto('/?inicio=habitacion');
   await ready3d(page);

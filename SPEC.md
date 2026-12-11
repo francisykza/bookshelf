@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.244.0 · 2026-12-11 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.245.0 · 2026-12-11 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12245,3 +12245,30 @@ acabarla no llegan más y se queda; el sitio y el giro; sin permisos). Ajustadas
 `casa-crece`, `miniatura-botica` y `miniatura-libo` (la casilla libre de prueba (2, 5) pasa a (5, 5), y las especiales del servidor
 incluyen el puente). e2e `v1244-puente.spec.js` a 360 y 390, con vídeo y capturas en `qa-report/v1244/`.
 
+
+## 245. La ficha de LiboPremium+, vista de socio: ventajas, identidad y Sala de socios (1.245.0)
+
+Francisco, 11-12-2026, «Sí, constrúyela»: el resto de su maqueta de la ficha de + (`libotown-marca/libopremium-plus-identidad.webp`,
+fuera de git), que en la 1.236 quedó aparcado («Solo la identidad»). Sin servidor ni migración.
+
+- **Solo para quien ya tiene LiboPremium+**, en su pestaña (`socio` en `LiboPremium.jsx`). Sin + (o en la pestaña LiboPremium) la
+  ficha de venta no cambia: el expositor, la cinta «Incluye todo…» y las cuatro ventajas.
+- **«Ventajas exclusivas desbloqueadas»**, en tres tarjetas con los dibujos recortados de su maqueta, sin redibujar
+  (`scripts/libopremium-sala-arte.mjs` → `public/assets/premium/socio-{cofre,coleccion,bono}.webp`): «Cofre de bienvenida» (lo de
+  este mes ya en tu monedero y la fecha de los siguientes), «Colección exclusiva» (lo premium al 40 % y tus aspectos de socio) y
+  «Bono diario de socio» (+30 cada día que entras).
+- **«Tu identidad de socio»**, la de la 1.236, sin cambios.
+- **«Sala de socios»**: una tabla de madera oscura con remaches de latón y una balda con lo que ser socio te ha dado de verdad (no
+  los adornos de la maqueta, que no son nada de la app): el mueble de bienvenida, la miniatura de bienvenida y el puente de los
+  jinetes en su fase («Llevas N de 6», del inventario). Lo que falta se dice («Aún por elegir» con «Elegirlo», que lleva a la
+  pestaña LiboPremium; «Elígela arriba»; «La primera pieza, de camino»). Mientras no eliges la miniatura, su carrusel sigue arriba.
+- **El pie**: «★ Estás probando LiboPremium+ ★», «Dejar de probarlo», «Prueba sin precios ni pagos. Si lo dejas, lo que ya has
+  recibido se queda.» y «Volver a empezar la prueba». Sin fecha de renovar ni «sin coste» (no hay pagos), sin «Explorar mis ventajas»
+  y sin la línea del mes (la dice el cofre).
+- **Arreglo de la 1.244**: si al entrar llegan a la vez los Libocoins de un mes nuevo de + y la pieza del puente, Libo anunciaba la
+  pieza primero y la fiesta del cofre (que espera a que Libo se calle) no salía hasta abrir la caja. Ahora el aviso de la pieza
+  espera a que acabe la fiesta (`anunciosEnEspera` en `premiumService.js`).
+
+Pruebas: e2e `v1245-sala-socios.spec.js` (2) a 360 y 390, con vídeo y capturas en `qa-report/v1245/`; ajustadas a la vista de socio
+`v1232`, `v1233`, `v1235` y `v1244`, y `v1238` comprueba el orden (primero la fiesta, luego Libo con la pieza). e2e de LiboPremium
+(1.231 a 1.245) a 360 y 390 en verde; vitest de premium (32); build.

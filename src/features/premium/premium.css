@@ -817,3 +817,202 @@
   font: 600 13px / 1.3 var(--font-ui-body);
   text-align: center;
 }
+
+/* 1.245 · La vista de socio de LiboPremium+ (el resto de la maqueta de Francisco): «Ventajas exclusivas desbloqueadas» en tres
+   tarjetas de pergamino con su dibujo dorado arriba, y «Sala de socios», una tabla de madera oscura con remaches y una balda con lo
+   que ya es tuyo. Mismos --arte-* que el resto de la ficha; nada por debajo de 12 px */
+.prem-socio {
+  display: grid;
+  gap: 10px;
+  scroll-margin-top: 12px;
+}
+/* El título en una línea, como en la maqueta: las rayas encogen antes que la letra */
+.prem-socio__titulo {
+  grid-template-columns: minmax(6px, 1fr) auto minmax(6px, 1fr);
+  gap: 6px;
+  font-size: 13px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.prem-sala {
+  scroll-margin-top: 12px;
+}
+.prem-socio__ventajas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.prem-socio__ventaja {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  padding: 5px 4px 8px;
+  border: 2px solid #dcc394;
+  background: linear-gradient(var(--arte-tarjeta), var(--arte-tarjeta-hondo));
+  box-shadow:
+    inset 0 0 0 2px rgb(255 255 255 / 0.55),
+    0 2px 0 #c9ad78;
+  text-align: center;
+}
+.prem-socio__ventaja img {
+  width: 100%;
+  aspect-ratio: 216 / 160;
+  object-fit: cover;
+  user-select: none;
+}
+.prem-socio__ventaja strong {
+  color: var(--arte-tinta);
+  font: 800 12px / 1.15 var(--font-ui-body);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.prem-socio__ventaja small {
+  color: var(--arte-texto-suave);
+  font: 600 12px / 1.25 var(--font-ui-body);
+}
+
+.prem-sala {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px 12px 10px;
+  border: 2px solid var(--arte-tinta);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 38px, rgb(0 0 0 / 0.14) 38px 40px),
+    radial-gradient(ellipse 70% 80% at 72% 40%, rgb(255 205 130 / 0.22), transparent 70%),
+    linear-gradient(var(--arte-tabla-claro), var(--arte-tabla));
+  box-shadow:
+    inset 0 0 0 3px var(--arte-laton-hondo),
+    inset 0 0 0 5px var(--arte-veta),
+    0 3px 0 var(--arte-tinta);
+  color: var(--arte-pergamino);
+}
+/* Los remaches de latón de las esquinas */
+.prem-sala::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 4px 4px, var(--arte-laton-claro) 0 2px, var(--arte-laton-hondo) 2.5px 3.5px, transparent 4px) top left / 8px 8px no-repeat,
+    radial-gradient(circle at 4px 4px, var(--arte-laton-claro) 0 2px, var(--arte-laton-hondo) 2.5px 3.5px, transparent 4px) top right / 8px 8px no-repeat,
+    radial-gradient(circle at 4px 4px, var(--arte-laton-claro) 0 2px, var(--arte-laton-hondo) 2.5px 3.5px, transparent 4px) bottom left / 8px 8px no-repeat,
+    radial-gradient(circle at 4px 4px, var(--arte-laton-claro) 0 2px, var(--arte-laton-hondo) 2.5px 3.5px, transparent 4px) bottom right / 8px 8px no-repeat;
+}
+.prem-sala__rotulo h3 {
+  margin: 0;
+  color: var(--arte-pergamino);
+  font: 800 17px / 1.2 var(--font-ui-body);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.prem-sala__rotulo p {
+  margin: 2px 0 0;
+  color: var(--arte-pergamino-hondo);
+  font: 600 13px / 1.3 var(--font-ui-body);
+}
+.prem-sala__rotulo p > span {
+  color: var(--arte-oro);
+}
+.prem-sala__balda {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0 4px 4px;
+  list-style: none;
+}
+/* La balda de madera sobre la que descansan, con sus dos escuadras */
+.prem-sala__balda::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 82px;
+  height: 10px;
+  border: 2px solid var(--arte-tinta);
+  background: linear-gradient(var(--arte-madera), var(--arte-madera-marco));
+  box-shadow: inset 0 2px 0 var(--arte-madera-claro), 0 3px 0 rgb(0 0 0 / 0.35);
+}
+.prem-sala__balda::after {
+  content: '';
+  position: absolute;
+  top: 94px;
+  left: 14%;
+  right: 14%;
+  height: 10px;
+  background:
+    linear-gradient(var(--arte-madera-marco), var(--arte-veta)) left / 8px 100% no-repeat,
+    linear-gradient(var(--arte-madera-marco), var(--arte-veta)) right / 8px 100% no-repeat;
+}
+.prem-sala__cosa {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  text-align: center;
+}
+.prem-sala__hueco {
+  display: grid;
+  place-items: end center;
+  width: 100%;
+  height: 84px;
+  margin-bottom: 20px;
+}
+.prem-sala__hueco img {
+  max-width: 100%;
+  max-height: 84px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 2px rgb(0 0 0 / 0.45));
+  user-select: none;
+}
+.prem-sala__vacio {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 4px;
+  border: 2px dashed var(--arte-laton);
+  color: var(--arte-laton-claro);
+  font: 800 20px / 1 var(--font-ui-body);
+  opacity: 0.8;
+}
+.prem-sala__cosa strong {
+  color: var(--arte-pergamino);
+  font: 700 12px / 1.2 var(--font-ui-body);
+}
+.prem-sala__cosa small {
+  color: var(--arte-oro);
+  font: 600 12px / 1.25 var(--font-ui-body);
+}
+.prem-sala__cosa[data-falta] small {
+  color: var(--arte-pergamino-hondo);
+}
+.prem-sala__elegir {
+  min-height: 44px;
+  margin-top: 2px;
+  padding: 0 12px;
+  border: 2px solid var(--arte-tinta);
+  background: linear-gradient(var(--arte-miel), var(--arte-miel-hondo));
+  box-shadow: 0 2px 0 var(--arte-tinta);
+  color: var(--arte-tinta);
+  font: 700 13px / 1 var(--font-ui-body);
+  cursor: pointer;
+}
+.prem-sala__elegir:active {
+  translate: 0 2px;
+  box-shadow: none;
+}
+.prem-sala__elegir:focus-visible {
+  outline: 3px solid var(--arte-oro);
+  outline-offset: 2px;
+}

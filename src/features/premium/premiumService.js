@@ -29,7 +29,19 @@ function llegaDeSerie(serie, inventario) {
   if (!esMiniatura(pieza) || !esDeSocio(serieDe(pieza))) return;
   const desde = Number.isInteger(serie.desde) && serie.desde >= 0 && serie.desde < faseDe(pieza) ? serie.desde : faseDe(pieza) - 1;
   if (cuenta) llegaPieza(cuenta, pieza, desde);
-  publicarMision({ mision: 'socio', dia: todayKey(), armario: { pieza, inventario: inventario ? inventarioDelServidor(inventario) : null, serieSocio: true } });
+  const anuncio = { mision: 'socio', dia: todayKey(), armario: { pieza, inventario: inventario ? inventarioDelServidor(inventario) : null, serieSocio: true } };
+  // 1.245 · Si a la vez llegan los Libocoins del mes, primero su fiesta y luego Libo con la pieza (su albarán espera a que la abras,
+  // y la fiesta espera a que Libo se calle: al revés, el cofre salía tarde)
+  if (porCelebrar) anunciosEnEspera.push(anuncio);
+  else publicarMision(anuncio);
+}
+// Los avisos de la serie que esperan a que acabe la fiesta de los Libocoins
+let anunciosEnEspera = [];
+function soltarAnuncios() {
+  if (porCelebrar || !anunciosEnEspera.length) return;
+  const van = anunciosEnEspera;
+  anunciosEnEspera = [];
+  van.forEach(publicarMision);
 }
 
 export async function soyProbadorSocio() {
@@ -74,7 +86,10 @@ let porCelebrar = null;
 let reclamada = false;
 let plazo = 0;
 const oyentesFiesta = new Set();
-const avisarFiesta = () => oyentesFiesta.forEach((f) => f());
+const avisarFiesta = () => {
+  oyentesFiesta.forEach((f) => f());
+  soltarAnuncios();
+};
 export const celebracionSocio = () => porCelebrar;
 export function oirCelebracionSocio(fn) {
   oyentesFiesta.add(fn);
@@ -202,6 +217,7 @@ export async function volverAEmpezar() {
 /** Al salir de la cuenta, nadie es socio. */
 export const olvidarSocio = () => {
   cuenta = null;
+  anunciosEnEspera = [];
   // Al cerrar sesión o cambiar de cuenta, ninguna fiesta pendiente de la otra cuenta
   if (porCelebrar || reclamada) acabarCelebracion();
   return aplicar(NINGUNO);

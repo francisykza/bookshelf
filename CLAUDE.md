@@ -1159,6 +1159,10 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     **la primera al unirte y otra por cada mes de socio**; lo montado se queda al dejarlo y sigue al volver. No se monta con Plumas,
     no se elige ni sale en el selector (`SOCIO`/`TODAS` en `miniatura.js`, no `MINIATURAS`) y no cuenta en el total de piezas de
     la cola. Su sitio de la galería es (1, 5). Hecha en la 1.244.0 (SPEC §244; migración `20270212120000_socio_serie.sql`).
+    **La ficha de +, vista de socio** (Francisco, 11-12-2026, «Sí, constrúyela», el resto de su maqueta): quien ya tiene + ve en su
+    pestaña tres ventajas desbloqueadas (dibujos recortados de su maqueta), «Tu identidad de socio» y la **«Sala de socios»**, una
+    balda con **lo que ser socio le ha dado de verdad** (mueble y miniatura de bienvenida y el puente con sus piezas), no los adornos
+    de la maqueta. Mientras no haya pagos, nada de fechas de renovar ni «sin coste». Sin + sigue la ficha de venta (SPEC §245).
   - **Identidad de los muebles** (4-11-2026, aprobado por Francisco; por bloques con capturas). Motivo: nadie compraría en la
     Lonja un sofá que la tienda vende igual.
     - **Acabados**: algunas copias salen con un acabado propio (cambio de colores y efecto discreto sobre el mismo dibujo;

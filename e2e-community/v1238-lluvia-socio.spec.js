@@ -78,6 +78,8 @@ test('el mes: cae el cofre, la corona, la fuente de monedas y «¡Tu mes de soci
   await page.waitForTimeout(500);
   await shot(page, info, '04-libo-las-suma');
   await expect(cifra(page)).toHaveText('560', { timeout: 6000 });
+  // 1.245 · Con +, la primera pieza del puente llegó a la vez: Libo la anuncia después de la fiesta, no antes
+  await expect(page.locator('.libo-bocadillo[data-anuncio="paquete"]')).toContainText('¡Empieza tu serie de socio de LiboPremium+!', { timeout: 15000 });
   // Al volver a entrar el mismo día, ya no hay fiesta
   await page.goto('/?inicio=habitacion');
   await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 30000 });

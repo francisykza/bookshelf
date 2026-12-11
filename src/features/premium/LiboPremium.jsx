@@ -17,6 +17,12 @@
 // mueble llega envuelto a tu puerta) y, con +, la miniatura («Elegir esta»: llega entera, pieza a pieza en sus cajas; la que ya
 // tienes acabada dice «Ya la tienes»). Una vez por cuenta; «Volver a empezar la prueba» deja elegir otra vez (lo recibido se queda).
 // 1.236 · Bloque 5 («Sí, el bloque 5»): con LiboPremium+, en su pestaña, «Tu avatar de socio» (retrato de gala y marco).
+// 1.245 · El resto de su maqueta de la ficha de + (Francisco, 11-12-2026, «Sí, constrúyela»): quien ya tiene LiboPremium+ ve, en su
+// pestaña, la vista de socio en lugar del escaparate de venta: «Ventajas exclusivas desbloqueadas» en tres (con los dibujos
+// recortados de su maqueta, scripts/libopremium-sala-arte.mjs), «Tu identidad de socio» y «Sala de socios», una balda con lo que
+// ser socio te ha dado de verdad (el mueble y la miniatura de bienvenida y el puente de los jinetes con sus piezas; no los adornos
+// de la maqueta, que no son nada de la app). El pie, sin fechas de renovar ni «sin coste» (no hay pagos) y sin «Explorar mis
+// ventajas». Si aún no has elegido la miniatura, su carrusel sigue arriba; el mueble se elige en la pestaña LiboPremium.
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Button, EsquinasLaton, FilterBar, ModalShell } from '../../components/ui';
 import { playUiSound } from '../../audio/uiSounds';
@@ -24,6 +30,7 @@ import { renderThumb } from '../edificio/render';
 import { poseOlmoUrl } from '../edificio/cafe/olmoPoses';
 import { dibujoMiniatura, nombreMiniatura } from '../celestino/miniaturasHoja';
 import { oirSuscripcion, planSocio } from '../../domain/suscripcion';
+import { PIEZAS_MINIATURA, faseDe, miniaturasDe, serieDe } from '../edificio/miniatura';
 import { dejarDeProbar, estadoSocio, mesSocio, oirMesSocio, probarPlan, recogerRegalo, regaloSocio, volverAEmpezar } from './premiumService';
 import { AspectoSocio } from './AspectoSocio';
 import './premium.css';
@@ -116,6 +123,77 @@ export function useProbadorSocio(activo, preguntar = estadoSocio) {
   return activo ? si : false;
 }
 
+// 1.245 · Las tres ventajas de quien ya es socio de +, como en su maqueta
+const VENTAJAS_SOCIO = Object.freeze([
+  { id: 'cofre', img: `${ARTE}/socio-cofre.webp`, titulo: 'Cofre de bienvenida' },
+  { id: 'coleccion', img: `${ARTE}/socio-coleccion.webp`, titulo: 'Colección exclusiva', nota: 'Lo premium al 40 % y tus aspectos de socio' },
+  { id: 'bono', img: `${ARTE}/socio-bono.webp`, titulo: 'Bono diario de socio', nota: '+30 Libocoins cada día que entras' },
+]);
+
+/** La fase del puente de los jinetes que tienes (0 si aún ninguna), según tu inventario. */
+const fasePuente = (inventario) => Math.max(0, ...miniaturasDe(inventario).filter((id) => serieDe(id) === 'puente').map(faseDe));
+
+/** 1.245 · «Ventajas exclusivas desbloqueadas»: las tres tarjetas de su maqueta. */
+function VentajasSocio({ mes }) {
+  const cofre = mes ? `${mes.pagado} Libocoins ya en tu monedero; +500 el ${fechaCorta(mes.siguiente)}` : '500 Libocoins cada mes';
+  return (
+    <section className="prem-socio" aria-labelledby="prem-socio-titulo">
+      <h3 id="prem-socio-titulo" className="prem-aspecto__titulo prem-socio__titulo">
+        Ventajas exclusivas desbloqueadas
+      </h3>
+      <ul className="prem-socio__ventajas">
+        {VENTAJAS_SOCIO.map((v) => (
+          <li key={v.id} className="prem-socio__ventaja" data-ventaja={v.id}>
+            <img src={v.img} alt="" draggable={false} />
+            <strong>{v.titulo}</strong>
+            <small>{v.id === 'cofre' ? cofre : v.nota}</small>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** 1.245 · «Sala de socios»: la balda con lo que ser socio te ha dado de verdad. */
+function SalaSocios({ regalo, inventario, onElegirMueble }) {
+  const fase = fasePuente(inventario);
+  const cosas = [
+    regalo.mueble
+      ? { id: 'mueble', dibujo: dibujoMueble(regalo.mueble), nombre: nombreMueble(regalo.mueble), nota: 'Tu regalo de bienvenida' }
+      : { id: 'mueble', nombre: 'Tu mueble de bienvenida', nota: 'Aún por elegir', elegir: true },
+    regalo.miniatura
+      ? { id: 'miniatura', dibujo: dibujoMiniatura(regalo.miniatura), nombre: nombreMiniatura(regalo.miniatura), nota: 'Tu miniatura de bienvenida' }
+      : { id: 'miniatura', nombre: 'Tu miniatura de bienvenida', nota: 'Elígela arriba' },
+    fase > 0
+      ? { id: 'puente', dibujo: dibujoMiniatura('puente', fase), nombre: nombreMiniatura('puente'), nota: `Llevas ${fase} de ${PIEZAS_MINIATURA}` }
+      : { id: 'puente', nombre: nombreMiniatura('puente'), nota: 'La primera pieza, de camino' },
+  ];
+  return (
+    <section className="prem-sala" aria-labelledby="prem-sala-titulo">
+      <div className="prem-sala__rotulo">
+        <h3 id="prem-sala-titulo">Sala de socios</h3>
+        <p>
+          <span aria-hidden="true">★</span> Lo que ya es tuyo, en tu piso
+        </p>
+      </div>
+      <ul className="prem-sala__balda">
+        {cosas.map((c) => (
+          <li key={c.id} className="prem-sala__cosa" data-cosa={c.id} data-falta={c.dibujo ? undefined : true}>
+            <span className="prem-sala__hueco">{c.dibujo ? <img src={c.dibujo} alt="" draggable={false} /> : <span className="prem-sala__vacio" aria-hidden="true">?</span>}</span>
+            <strong>{c.nombre}</strong>
+            <small>{c.nota}</small>
+            {c.elegir && (
+              <button type="button" className="prem-sala__elegir" onClick={onElegirMueble}>
+                Elegirlo
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** El carrusel del expositor: tres a la vista, el elegido en el centro con su luz; las flechas y un toque en los lados cambian. */
 function Carrusel({ items, elegido, onElegir, etiqueta, tipo }) {
   const n = items.length;
@@ -157,7 +235,7 @@ const DIARIO = Object.freeze({ premium: 15, plus: 30 });
 export const fechaCorta = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' }).replace('.', '');
 
 /** La ficha de los dos planes. `plan`: con cuál se abre ('premium' o 'plus'). */
-export function LiboPremium({ onClose, plan: planInicial = 'premium', onRegalo = null, userId = null, alias = '' }) {
+export function LiboPremium({ onClose, plan: planInicial = 'premium', onRegalo = null, userId = null, alias = '', inventario = null }) {
   const [plan, setPlan] = useState(planInicial === 'plus' ? 'plus' : 'premium');
   const [mueble, setMueble] = useState('estanteria');
   const [elegidoMueble, setElegidoMueble] = useState({ estanteria: 1, mesita: 1 });
@@ -219,14 +297,17 @@ export function LiboPremium({ onClose, plan: planInicial = 'premium', onRegalo =
       </Button>
     );
   const esEste = activo === plan;
+  // 1.245 · Quien ya tiene LiboPremium+ ve, en su pestaña, la vista de socio
+  const socio = plan === 'plus' && activo === 'plus';
   const pie = (
     <div className="prem-pie">
       {activo && (
         <p className="prem-pie__activo" role="status">
           <span aria-hidden="true">★</span> Estás probando {PLANES[activo].nombre}
+          {socio && <span aria-hidden="true"> ★</span>}
         </p>
       )}
-      {activo && mes && (
+      {activo && mes && !socio && (
         <p className="prem-pie__mes">
           Este mes, <b>{mes.pagado} Libocoins</b> ya en tu monedero; los siguientes, el {fechaCorta(mes.siguiente)}. Cada día que entras, <b>+{DIARIO[activo]}</b>.
         </p>
@@ -245,7 +326,7 @@ export function LiboPremium({ onClose, plan: planInicial = 'premium', onRegalo =
           {error}
         </p>
       ) : (
-        <p className="prem-pie__nota">Prueba sin precios ni pagos. Ya van los Libocoins, Olmo, lo premium al 40 %, la mesa de socio, el regalo de bienvenida, los avatares de + y la serie de socio.</p>
+        <p className="prem-pie__nota">{socio ? 'Prueba sin precios ni pagos. Si lo dejas, lo que ya has recibido se queda.' : 'Prueba sin precios ni pagos. Ya van los Libocoins, Olmo, lo premium al 40 %, la mesa de socio, el regalo de bienvenida, los avatares de + y la serie de socio.'}</p>
       )}
       {(regalo.mueble || regalo.miniatura) && (
         <button type="button" className="prem-empezar" disabled={ocupado} onClick={() => pedir(volverAEmpezar)}>
@@ -287,6 +368,7 @@ export function LiboPremium({ onClose, plan: planInicial = 'premium', onRegalo =
           { id: 'plus', etiqueta: 'LiboPremium+' },
         ]}
       />
+      {(!socio || !regalo.miniatura) && (
       <section className="prem-escaparate" aria-labelledby="prem-escaparate-titulo">
         {plan === 'premium' ? (
           <>
@@ -327,11 +409,14 @@ export function LiboPremium({ onClose, plan: planInicial = 'premium', onRegalo =
           </>
         )}
       </section>
-      {plan === 'plus' && (
+      )}
+      {plan === 'plus' && !socio && (
         <p className="prem-incluye">
           <span aria-hidden="true">✓</span> Incluye todo lo de LiboPremium, también el regalo de bienvenida
         </p>
       )}
+      {socio && <VentajasSocio mes={mes} />}
+      {!socio && (
       <ul className="prem-ventajas" aria-label={`Lo que trae ${p.nombre}`}>
         {p.ventajas.map((v) => (
           <li key={v.titulo} className="prem-ventaja">
@@ -342,8 +427,10 @@ export function LiboPremium({ onClose, plan: planInicial = 'premium', onRegalo =
           </li>
         ))}
       </ul>
+      )}
       {/* 1.236 · Con LiboPremium+, el retrato de gala y el marco, en la pestaña de + */}
-      {plan === 'plus' && activo === 'plus' && userId && <AspectoSocio userId={userId} alias={alias} />}
+      {socio && userId && <AspectoSocio userId={userId} alias={alias} />}
+      {socio && <SalaSocios regalo={regalo} inventario={inventario} onElegirMueble={() => cambiarPlan('premium')} />}
     </ModalShell>
   );
 }

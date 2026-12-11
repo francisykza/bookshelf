@@ -92,7 +92,7 @@ test('al pasarte a LiboPremium+, la primera pieza del puente llega en su caja y 
   await expect(nota).toBeVisible();
   await shot(page, info, '01-la-serie-en-la-ficha');
   await ficha(page).getByRole('button', { name: 'Cambiar a LiboPremium+' }).click();
-  await expect(ficha(page).locator('.prem-pie__activo')).toHaveText(/Estás probando LiboPremium\+$/);
+  await expect(ficha(page).locator('.prem-pie__activo')).toHaveText(/Estás probando LiboPremium\+( ★)?$/);
   expect(mock.db.piso_inventario[ANA.id]['puente-jinetes-miniatura-uno']).toBe(1);
   await ficha(page).getByRole('button', { name: 'Cerrar LiboPremium' }).click();
 

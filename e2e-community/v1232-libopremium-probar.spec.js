@@ -85,7 +85,7 @@ test('la corona invita a tocarla; desde la ficha se prueba LiboPremium, se cambi
   await ficha(page).getByRole('tab', { name: 'LiboPremium+' }).click();
   await expect(ficha(page).getByRole('button', { name: 'Cambiar a LiboPremium+' })).toBeVisible();
   await ficha(page).getByRole('button', { name: 'Cambiar a LiboPremium+' }).click();
-  await expect(ficha(page).locator('.prem-pie__activo')).toHaveText(/Estás probando LiboPremium\+$/);
+  await expect(ficha(page).locator('.prem-pie__activo')).toHaveText(/Estás probando LiboPremium\+( ★)?$/);
   expect(mock.db.socio_plan).toBe('plus');
   await shot(page, info, '04-probando-libopremium-plus');
 
@@ -98,7 +98,7 @@ test('la corona invita a tocarla; desde la ficha se prueba LiboPremium, se cambi
   await expect(corona(page)).toHaveCount(0);
   await page.getByRole('button', { name: 'Menú de accesos' }).click();
   await page.getByRole('button', { name: 'LiboPremium', exact: true }).click();
-  await expect(ficha(page).locator('.prem-pie__activo')).toHaveText(/Estás probando LiboPremium\+$/);
+  await expect(ficha(page).locator('.prem-pie__activo')).toHaveText(/Estás probando LiboPremium\+( ★)?$/);
 
   // Dejar de probarlo: vuelve la corona
   await ficha(page).getByRole('tab', { name: 'LiboPremium+' }).click();

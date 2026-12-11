@@ -6,10 +6,14 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.245.0, aprobada (11-12-2026, «Sí, apruébala») y publicada**: la ficha de LiboPremium+ en vista de socio, el resto de su maqueta
+  («Sí, constrúyela», 11-12-2026; SPEC §245; sin servidor ni migración): tres ventajas desbloqueadas, «Tu identidad de socio» y la
+  «Sala de socios» con lo que ya es tuyo; y el arreglo del orden fiesta del mes / pieza del puente de la 1.244. Evidencias en
+  `qa-report/v1245/`.
 - **1.244.0, aprobada (11-12-2026, «Sí, apruébala») y publicada**: la serie de socio de LiboPremium+, «El puente de los jinetes»,
   partida en seis piezas (SPEC §244; Francisco: «Sí, pártela»). Migración `20270212120000_socio_serie.sql` **aplicada** el 11-12-2026
   (SQL Editor: Claude la pegó con el SHA-256 `ee350e7b…31afc` comprobado y él pulsó «Run», «Success»; al anónimo, la tabla y las
-  funciones nuevas dan 42501). Evidencias en `qa-report/v1244/`. El commit `e2dc02e` (la prueba libo-avisos) sigue sin subir.
+  funciones nuevas dan 42501). Evidencias en `qa-report/v1244/`. Publicada el 11-12-2026 (main `468cd55`, con `e2dc02e`).
 - **1.242.0, aprobada y publicada (10-12-2026; Francisco: «Sí, apruébala»)**: paredes y suelos también se compran
   desde «Pintura» de Decorar (SPEC §242; eligió «A»; sin servidor ni migración: la compra del almacén), Decorar más cerca de
   la maqueta y las categorías nuevas (todas a la vista, cada una con su dibujo). Evidencias en `qa-report/v1242/`.
@@ -1282,6 +1286,24 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 11-12-2026 · 1.245.0, la ficha de LiboPremium+ en vista de socio (Claude; aprobada, «Sí, apruébala», y publicada)
+
+- Francisco: «Continúa con lo siguiente» (tras publicar la 1.244) y, a la propuesta, «Sí, constrúyela». Hecho como dice SPEC §245:
+  con + (en su pestaña), «Ventajas exclusivas desbloqueadas» en tres con los dibujos recortados de su maqueta
+  (`scripts/libopremium-sala-arte.mjs`), «Tu identidad de socio» y la «Sala de socios» (`SalaSocios` en `LiboPremium.jsx`: el
+  mueble y la miniatura de bienvenida y el puente con «Llevas N de 6», del inventario que le pasa `PisoLabPanel`); el pie sin fechas
+  de renovar, sin «Explorar mis ventajas» y sin la línea del mes. Sin + no cambia nada.
+- Arreglo de la 1.244 (publicada): al entrar el primer día de un mes de + llegaban a la vez la fiesta de los Libocoins y la pieza del
+  puente; Libo anunciaba la pieza primero y la fiesta (que espera a que Libo se calle) no salía hasta abrir la caja. Lo destapó
+  `v1238`; ahora el aviso de la pieza espera a la fiesta (`anunciosEnEspera` en `premiumService.js`).
+- Pruebas: e2e `v1245-sala-socios` (2) y las de LiboPremium 1.231 a 1.238 y 1.244 a 360 y 390, en verde (ajustadas `v1232`, `v1233`,
+  `v1235`, `v1244`; `v1238` comprueba el orden); vitest premium 32; oxlint sin errores nuevos; build. Sin verificar en móviles
+  reales. Versión 1.245.0 en `package.json`, `public/sw.js` y `src/diag.js`.
+- Francisco la aprobó («Sí, apruébala»); commit y publicada en `main` sin forzar (sin migración). Rutas del commit: `git add` de `src/features/premium/LiboPremium.jsx`, `premium.css`, `premiumService.js`,
+  `src/features/pisoLab/PisoLabPanel.jsx`, `scripts/libopremium-sala-arte.mjs`, `public/assets/premium/socio-*.webp`,
+  `e2e-community/v1245-sala-socios.spec.js`, `v1232`, `v1233`, `v1235`, `v1238`, `v1244`, `package.json`, `public/sw.js`,
+  `src/diag.js`, `SPEC.md`, `docs/ESTADO.md` y `CLAUDE.md`. Nunca `.claude/` ni `_probe-*`.
 
 ### 11-12-2026 · 1.244.0, «El puente de los jinetes» partido en seis piezas, la serie de socio (Claude; aprobada, «Sí, apruébala»)
 

@@ -91,7 +91,7 @@ test('el regalo de bienvenida: el mueble, la miniatura de + y volver a empezar l
   await ficha(page).getByRole('tab', { name: 'LiboPremium+' }).click();
   await expect(ficha(page).getByText('La miniatura llega con LiboPremium+.')).toBeVisible();
   await ficha(page).getByRole('button', { name: 'Cambiar a LiboPremium+' }).click();
-  await expect(ficha(page).locator('.prem-pie__activo')).toHaveText(/Estás probando LiboPremium\+$/);
+  await expect(ficha(page).locator('.prem-pie__activo')).toHaveText(/Estás probando LiboPremium\+( ★)?$/);
 
   // La librería ya la tiene acabada: «Ya la tienes», sin poder elegirla
   await ficha(page).getByRole('button', { name: 'Miniaturas anterior' }).click();
@@ -104,7 +104,8 @@ test('el regalo de bienvenida: el mueble, la miniatura de + y volver a empezar l
   await ficha(page).getByRole('button', { name: 'Miniaturas siguiente' }).click();
   await expect(ficha(page).locator('.prem-recoger')).toHaveText('Elegir esta');
   await ficha(page).locator('.prem-recoger').click();
-  await expect(ficha(page).locator('.prem-recogido')).toHaveText(/Ya elegiste: /);
+  // 1.245 · Con +, ya elegida, el carrusel se va y la enseña la Sala de socios
+  await expect(ficha(page).locator('.prem-sala [data-cosa="miniatura"]')).toContainText('La casa victoriana');
   expect(mock.db.socio_regalo.miniatura).toBe('victoriana');
   expect(mock.db.diarias[ANA.id].series.victoriana).toBe(6);
   expect(mock.db.diarias[ANA.id].plumas).toBe(40);
