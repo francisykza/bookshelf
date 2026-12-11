@@ -6,9 +6,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.244.0, aprobada (11-12-2026, «Sí, apruébala»), con commit y sin publicar hasta aplicar la migración**: la serie de socio de LiboPremium+, «El puente de los jinetes»,
-  partida en seis piezas (SPEC §244; Francisco: «Sí, pártela»). Migración `20270212120000_socio_serie.sql` **sin aplicar** (la aplica
-  él). Evidencias en `qa-report/v1244/`. El commit `e2dc02e` (la prueba libo-avisos) sigue sin subir.
+- **1.244.0, aprobada (11-12-2026, «Sí, apruébala») y publicada**: la serie de socio de LiboPremium+, «El puente de los jinetes»,
+  partida en seis piezas (SPEC §244; Francisco: «Sí, pártela»). Migración `20270212120000_socio_serie.sql` **aplicada** el 11-12-2026
+  (SQL Editor: Claude la pegó con el SHA-256 `ee350e7b…31afc` comprobado y él pulsó «Run», «Success»; al anónimo, la tabla y las
+  funciones nuevas dan 42501). Evidencias en `qa-report/v1244/`. El commit `e2dc02e` (la prueba libo-avisos) sigue sin subir.
 - **1.242.0, aprobada y publicada (10-12-2026; Francisco: «Sí, apruébala»)**: paredes y suelos también se compran
   desde «Pintura» de Decorar (SPEC §242; eligió «A»; sin servidor ni migración: la compra del almacén), Decorar más cerca de
   la maqueta y las categorías nuevas (todas a la vista, cada una con su dibujo). Evidencias en `qa-report/v1242/`.
@@ -1287,7 +1288,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 - Francisco, al ver la segunda pasada: «Sí, pártela». Hecho como dice SPEC §244: `PUENTE` en `SOCIO` y `TODAS` (`miniatura.js`),
   seis filas del catálogo, sus formas, los pasos de sus cajas, su sitio de la galería (1, 5), los textos de Libo y de la caja, y el
   servicio del socio que recibe la pieza (`premiumService.js`; `estadoSocio(dia, uid)` desde `cloudSync.jsx`).
-- Migración `20270212120000_socio_serie.sql` (**sin aplicar**): tabla `socio_serie`, `socio_serie_pieza`, `socio_serie_al_dia`,
+- Migración `20270212120000_socio_serie.sql` (**aplicada** el 11-12-2026, SHA-256 comprobado, «Success»; el anónimo, 42501): tabla `socio_serie`, `socio_serie_pieza`, `socio_serie_al_dia`,
   `socio_serie_entregar`, y redefinidas `piso_miniaturas_especiales`, `piso_miniatura_fase_id`, `piso_miniatura_una` (el total solo
   suma las de Plumas), `socio_cobrar`, `socio_al_dia`, `socio_probar`, `piso_sala_paso_tapado` y `piso_valido`. Sin borrar datos.
 - Pruebas: PGlite `socio-serie` 6/6 y las de la galería, salas y miniaturas en verde (ajustadas). En la tanda de `src/features/
