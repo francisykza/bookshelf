@@ -10,15 +10,16 @@ export const RETRATOS_SOCIO = Object.freeze([
   { id: 'libo-rey', nombre: 'Libo de rey', src: `${ARTE}/retrato-libo-rey.webp` },
   { id: 'olmo', nombre: 'Olmo, el librero', src: `${ARTE}/retrato-olmo.webp` },
   { id: 'celestino', nombre: 'Don Celestino de gala', src: `${ARTE}/retrato-celestino.webp` },
-  // Sus avatares de fantasía (scripts/marcos-avatares-socio.mjs)
-  { id: 'bruja', nombre: 'La bruja de las gafas', src: `${ARTE}/retrato-bruja.webp` },
-  { id: 'elfa', nombre: 'La elfa', src: `${ARTE}/retrato-elfa.webp` },
-  { id: 'dragoncito', nombre: 'El dragoncito', src: `${ARTE}/retrato-dragoncito.webp` },
-  { id: 'zorro', nombre: 'El zorro', src: `${ARTE}/retrato-zorro.webp` },
-  { id: 'caballera', nombre: 'La caballera', src: `${ARTE}/retrato-caballera.webp` },
-  { id: 'inventor', nombre: 'El inventor', src: `${ARTE}/retrato-inventor.webp` },
-  { id: 'hechicera', nombre: 'La hechicera', src: `${ARTE}/retrato-hechicera.webp` },
-  { id: 'druida', nombre: 'La druida', src: `${ARTE}/retrato-druida.webp` },
+  // Sus 8 retratos de personaje (1.246, scripts/retratos-socio-nuevos.mjs), en los huecos de los de fantasía de la 1.236: el id es
+  // el de siempre (el servidor solo acepta esos), el dibujo y el nombre, los nuevos
+  { id: 'bruja', nombre: 'La detective', src: `${ARTE}/retrato-bruja.webp` },
+  { id: 'elfa', nombre: 'La amiga del dragoncito', src: `${ARTE}/retrato-elfa.webp` },
+  { id: 'dragoncito', nombre: 'El guerrero de la luz', src: `${ARTE}/retrato-dragoncito.webp` },
+  { id: 'zorro', nombre: 'La elfa de las trenzas', src: `${ARTE}/retrato-zorro.webp` },
+  { id: 'caballera', nombre: 'La viajera del desierto', src: `${ARTE}/retrato-caballera.webp` },
+  { id: 'inventor', nombre: 'El samurái', src: `${ARTE}/retrato-inventor.webp` },
+  { id: 'hechicera', nombre: 'La elfa lectora', src: `${ARTE}/retrato-hechicera.webp` },
+  { id: 'druida', nombre: 'El aviador', src: `${ARTE}/retrato-druida.webp` },
 ]);
 // Sus 8 marcos de fantasía y anime (scripts/marcos-avatares-socio.mjs), con el nombre que les puso
 export const MARCOS_SOCIO = Object.freeze([

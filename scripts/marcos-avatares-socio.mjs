@@ -88,4 +88,5 @@ async function avatares() {
 }
 
 for (const [n, caja] of MARCOS) await marco(n, caja);
-await avatares();
+// 1.246: los retratos de estos huecos son ya los de scripts/retratos-socio-nuevos.mjs; los de fantasía solo con `--avatares-1236`
+if (process.argv.includes('--avatares-1236')) await avatares();

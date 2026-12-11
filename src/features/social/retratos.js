@@ -130,7 +130,17 @@ export async function bustoDe(personaje) {
   const clave = JSON.stringify(personaje);
   if (bustos.has(clave)) return bustos.get(clave);
   const { renderActorThumb } = await import('../edificio/render');
-  const url = renderActorThumb(personaje, { frame: 'busto', size: TAM }).toDataURL();
+  // 1.246 (Francisco, 11-12-2026: «el avatar de tu personaje mira para una dirección opuesta al resto»): el busto, en espejo, para
+  // que mire hacia el mismo lado que los retratos de socio y Libo
+  const dibujo = renderActorThumb(personaje, { frame: 'busto', size: TAM });
+  const espejo = document.createElement('canvas');
+  espejo.width = dibujo.width;
+  espejo.height = dibujo.height;
+  const ctx = espejo.getContext('2d');
+  ctx.translate(espejo.width, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(dibujo, 0, 0);
+  const url = espejo.toDataURL();
   bustos.set(clave, url);
   return url;
 }

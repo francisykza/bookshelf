@@ -110,10 +110,10 @@ test('en la ficha de LiboPremium+: elegir el retrato de gala y el marco, verlo a
 
   // Los cuatro retratos y los cuatro marcos, de cerca
   for (const [r, m, n] of [
-    ['La bruja de las gafas', 'Bosque élfico', '03-bruja-bosque'],
-    ['El dragoncito', 'Dragón dorado', '04-dragoncito-dragon'],
-    ['El zorro', 'Santuario kitsune', '05-zorro-kitsune'],
-    ['La hechicera', 'Grimorio arcano', '05b-hechicera-grimorio'],
+    ['La detective', 'Bosque élfico', '03-bruja-bosque'],
+    ['El guerrero de la luz', 'Dragón dorado', '04-dragoncito-dragon'],
+    ['La elfa de las trenzas', 'Santuario kitsune', '05-zorro-kitsune'],
+    ['La elfa lectora', 'Grimorio arcano', '05b-hechicera-grimorio'],
     ['Don Celestino de gala', 'Caballero de fantasía', '05c-celestino-caballero'],
   ]) {
     await zona.getByRole('radio', { name: r }).click();
@@ -160,7 +160,7 @@ test('en la Comunidad: los demás ven tu avatar de socio y, desde tu perfil, se 
   const hoja = page.getByRole('dialog', { name: /Tu perfil/ });
   await hoja.getByRole('tab', { name: 'De socio' }).click();
   const zona = hoja.locator('.perfil-estante');
-  await expect(zona.getByRole('radio', { name: 'La elfa' })).toHaveAttribute('aria-checked', 'true', { timeout: 10000 });
+  await expect(zona.getByRole('radio', { name: 'La amiga del dragoncito' })).toHaveAttribute('aria-checked', 'true', { timeout: 10000 });
   await zona.getByRole('radio', { name: 'Taller de alquimia' }).click();
   await hoja.getByRole('button', { name: 'Guardar' }).click();
   await expect(hoja.locator('.perfil-pie__nota')).toHaveText(/Guardado/);

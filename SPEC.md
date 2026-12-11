@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.245.0 · 2026-12-11 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.246.0 · 2026-12-11 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12272,3 +12272,25 @@ fuera de git), que en la 1.236 quedó aparcado («Solo la identidad»). Sin serv
 Pruebas: e2e `v1245-sala-socios.spec.js` (2) a 360 y 390, con vídeo y capturas en `qa-report/v1245/`; ajustadas a la vista de socio
 `v1232`, `v1233`, `v1235` y `v1244`, y `v1238` comprueba el orden (primero la fiesta, luego Libo con la pieza). e2e de LiboPremium
 (1.231 a 1.245) a 360 y 390 en verde; vitest de premium (32); build.
+
+## 246. Los 8 retratos de personaje de LiboPremium+ (1.246.0)
+
+Francisco, 11-12-2026, con una captura de «Tu identidad de socio»: «Mira así quiero que cambies los avatares», y después su hoja con
+los 8 (1024 × 576, guardada fuera del repositorio en `libotown-marca/avatares-socio-nuevos.png`).
+
+- **Sustituyen a los 8 avatares de fantasía de la 1.236**, en sus mismos huecos y con el mismo id interno (`bruja`, `elfa`,
+  `dragoncito`, `zorro`, `caballera`, `inventor`, `hechicera`, `druida`, en el orden de su hoja). El servidor solo acepta esos 12 ids
+  (`socio_elegir_aspecto` y el `check` de `socio_aspecto`), así que **no hace falta migración** y quien ya eligió uno ve ahora el
+  personaje nuevo de ese hueco. Los 4 de gala (Libo con corona, Libo de rey, Olmo y don Celestino) no cambian.
+- Nombres a la vista: la detective, la amiga del dragoncito, el guerrero de la luz, la elfa de las trenzas, la viajera del desierto,
+  el samurái, la elfa lectora y el aviador.
+- **Recortados de su hoja, nunca redibujados** (`scripts/retratos-socio-nuevos.mjs`): cada casilla de la rejilla 4 × 2; se quita el
+  polvo de puntitos sueltos de alrededor (manchas pequeñas fuera del busto) y se conserva lo que cae dentro (los destellos, el
+  dragoncito, la luz); centrado abajo en un cuadrado y a 192 × 192. `scripts/marcos-avatares-socio.mjs` ya no sobrescribe esos
+  retratos salvo con `--avatares-1236`.
+- **El busto de tu personaje, en espejo** (Francisco, al ver la primera versión: «el avatar de tu personaje mira para una dirección
+  opuesta al resto»): `bustoDe` (`social/retratos.js`) lo dibuja volteado, así mira hacia el mismo lado que los retratos de socio y
+  Libo. Es el mismo busto en todas partes (Comunidad, visitas, telefonillo y la ficha); el personaje de la habitación no cambia.
+- Pruebas: e2e `v1246-retratos-socio` (los 8 con su dibujo cargado, se eligen, se ven en el pasaporte con su marco y se guardan) y
+  `v1236` con los nombres nuevos, a 360 y 390.
+

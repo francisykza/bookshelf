@@ -1163,6 +1163,9 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
     pestaña tres ventajas desbloqueadas (dibujos recortados de su maqueta), «Tu identidad de socio» y la **«Sala de socios»**, una
     balda con **lo que ser socio le ha dado de verdad** (mueble y miniatura de bienvenida y el puente con sus piezas), no los adornos
     de la maqueta. Mientras no haya pagos, nada de fechas de renovar ni «sin coste». Sin + sigue la ficha de venta (SPEC §245).
+    **Los 8 retratos de personaje** (Francisco, 11-12-2026, «Mira así quiero que cambies los avatares», con su hoja): sustituyen a sus 8
+    avatares de fantasía de la 1.236, en los mismos huecos e ids (sin migración); los 4 de gala se quedan. Recortados de
+    `libotown-marca/avatares-socio-nuevos.png` con `scripts/retratos-socio-nuevos.mjs`, nunca redibujados (SPEC §246).
   - **Identidad de los muebles** (4-11-2026, aprobado por Francisco; por bloques con capturas). Motivo: nadie compraría en la
     Lonja un sofá que la tienda vende igual.
     - **Acabados**: algunas copias salen con un acabado propio (cambio de colores y efecto discreto sobre el mismo dibujo;

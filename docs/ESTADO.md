@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.246.0, aprobada (11-12-2026, «Si») y publicada**: los 8 retratos de personaje de LiboPremium+ (SPEC §246; sin servidor ni migración),
+  recortados de su hoja en los huecos de los 8 de fantasía. Evidencias en `qa-report/v1246/`.
 - **1.245.0, aprobada (11-12-2026, «Sí, apruébala») y publicada**: la ficha de LiboPremium+ en vista de socio, el resto de su maqueta
   («Sí, constrúyela», 11-12-2026; SPEC §245; sin servidor ni migración): tres ventajas desbloqueadas, «Tu identidad de socio» y la
   «Sala de socios» con lo que ya es tuyo; y el arreglo del orden fiesta del mes / pieza del puente de la 1.244. Evidencias en
@@ -1286,6 +1288,14 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 11-12-2026 · 1.246.0, los 8 retratos de personaje de LiboPremium+ (Claude; aprobada, «Si», y publicada)
+
+- Francisco, con una captura de la ficha: «Mira así quiero que cambies los avatares», y luego su hoja con los 8 (guardada en
+  `libotown-marca/avatares-socio-nuevos.png`). Recortados con `scripts/retratos-socio-nuevos.mjs` en los mismos archivos e ids de los
+  8 de fantasía (el servidor solo acepta esos ids: sin migración); nombres nuevos en `aspecto.js`. Los 4 de gala, igual.
+- Al verla: «el avatar de tu personaje mira para una dirección opuesta al resto»: el busto, en espejo (`bustoDe`), en toda la app.
+- Pruebas: e2e `v1246-retratos-socio` (nueva), `v1236` (nombres nuevos), `v1239` y `v1245`, a 360 y 390, en verde.
 
 ### 11-12-2026 · 1.245.0, la ficha de LiboPremium+ en vista de socio (Claude; aprobada, «Sí, apruébala», y publicada)
 
