@@ -469,14 +469,16 @@
 }
 .cf3-punto__mas {
   display: flex;
-  gap: 6px;
+  gap: 16px;
   align-items: center;
   justify-content: center;
   color: transparent;
 }
+/* El grano, más pequeño, separado y tumbado: de pie y pegado a la cifra se leía «+20» */
 .cf3-punto__mas .cf3-px {
-  width: 26px;
-  height: 32px;
+  width: 20px;
+  height: 25px;
+  transform: rotate(48deg);
 }
 .cf3-gesto__hecho {
   background: linear-gradient(#8be05a, #3f9a46);
@@ -498,8 +500,13 @@
     inset 0 0 0 2px var(--arte-tinta),
     inset 0 0 0 4px #fff3c4,
     0 3px 0 var(--arte-tinta);
-  padding: 6px 9px 7px 6px;
+  margin-left: -140px;
+  gap: 6px;
+  padding: 7px 14px 8px 10px;
   font-size: 15px;
+}
+.cf3-racha[data-buena='true'] i {
+  font-style: normal;
 }
 .cf3-racha[data-buena='true'] .cf3-px {
   width: 22px;

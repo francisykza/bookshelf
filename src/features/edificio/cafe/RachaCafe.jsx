@@ -9,7 +9,7 @@ export function RachaCafe({ racha }) {
     return (
       <p key="mano" className="cf3-racha" data-buena="true" role="status">
         <PixelArt icono={LLAMA} />
-        Buena mano <b>x1.5</b>
+        Buena mano <i aria-hidden="true">·</i> <b>x1.5</b>
         <span className="px-sr"> granos, mientras sigas con 3 estrellas</span>
       </p>
     );

@@ -827,7 +827,9 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
   «Buena mano · x1.5» tras tres clientes seguidos de 3 estrellas. Pidió ver **antes de tocar nada** los archivos, los tiempos y los
   umbrales: propuesta **aprobada** («Sí, adelante») y **publicada en la 1.247.0** (SPEC §247).
-  **Sigue «Mejoras del local»** (la segunda maqueta): segunda entrega; primero, propuesta con cifras que aprueba él.
+  **Sigue «Mejoras del local»** (fase 2): encargo con cifras recibido el 13-12-2026; propuesta enseñada, **sin aprobar ni empezar**, en
+  `docs/qa/cafe-mejoras.md` (lleva delante dos retoques de la fase 1).
+  **Ojo: la 1.247.0 tiene commit pero aún no está publicada ni su migración aplicada**: falta que Francisco entre en Supabase en el PC.
 - **Dos errores para corregir cuando el café esté listo** (Francisco, 13-12-2026):
   1. «las notificaciones de celestino se repiten aunque ya hayan salido una vez». Visto en el código, sin reproducir:
      `MisionesSync.jsx` solo recuerda lo contado en memoria (`contadas`); al volver a abrir la app vuelve a contar «leer», el servidor
