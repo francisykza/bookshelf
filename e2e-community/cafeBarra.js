@@ -9,9 +9,9 @@ export const quieto = async (page, ms = 600) => {
 
 /**
  * Hace un gesto de la barra con el ratón, como el dedo: sobre el objeto (donde está la pista). `capturas`: además, una foto a
- * medio gesto; `ayuda`: comprobar la «!» (niveles 1 y 2). Espera a que la barra pase al siguiente.
+ * medio gesto; `ayuda`: comprobar la «!» (niveles 1 y 2); `punto` (1.247): soltar en la Zona Dorada. Espera a que la barra pase al siguiente.
  */
-export async function hacerGesto(page, cafe, tipo, { foto = null, arte = 'hoja', ayuda = true } = {}) {
+export async function hacerGesto(page, cafe, tipo, { foto = null, arte = 'hoja', ayuda = true, punto = false } = {}) {
   const caja = cafe.locator('.cf3-franja--atender');
   const zona = cafe.locator('.cf3-gesto[data-activo="true"]');
   await expect(caja).toHaveAttribute('data-gesto', tipo);
@@ -28,6 +28,8 @@ export async function hacerGesto(page, cafe, tipo, { foto = null, arte = 'hoja',
   const c = { x: pista.x + pista.width / 2, y: Math.min(pista.y + pista.height / 2, franja.y - 140 * e) };
   const m = page.mouse;
   const a = async (x, y) => m.move(x, y, { steps: 3 });
+  // 1.247: con el dedo puesto, esperar a la Zona Dorada (la barra brilla) para soltar
+  const enZona = () => page.waitForFunction(() => document.querySelector('.cf3-medidor[data-zona="dentro"]'), null, { polling: 'raf', timeout: 6000 });
   const medio = async () => {
     if (foto) await foto(`gesto-${tipo}`);
   };
@@ -53,9 +55,12 @@ export async function hacerGesto(page, cafe, tipo, { foto = null, arte = 'hoja',
     await m.move(c.x - (tipo === 'vapor' ? 30 * e : 0), c.y - (tipo === 'palanca' ? 40 * e : 0));
     await m.down();
     await a(c.x + dx * e - (tipo === 'vapor' ? 30 * e : 0), c.y + dy * e - (tipo === 'palanca' ? 40 * e : 0));
-    await page.waitForTimeout(700);
-    await medio();
-    await page.waitForTimeout(1100);
+    if (punto) await enZona();
+    else {
+      await page.waitForTimeout(700);
+      await medio();
+      await page.waitForTimeout(1300);
+    }
     await m.up();
   } else if (tipo === 'cuchara') {
     await m.move(c.x - 40 * e, c.y);
@@ -77,7 +82,7 @@ export async function hacerGesto(page, cafe, tipo, { foto = null, arte = 'hoja',
   } else if (tipo === 'verter') {
     await m.move(c.x, c.y - 90 * e);
     await m.down();
-    for (let k = 1; k <= 12; k += 1) {
+    for (let k = 1; k <= (punto ? 8 : 12); k += 1) {
       await a(c.x + (arte === 'hoja' ? (k % 2 ? 16 : -16) * e : 0), c.y - 90 * e + k * 16 * e);
       if (k === 5) await medio();
     }
@@ -93,9 +98,9 @@ export async function hacerGesto(page, cafe, tipo, { foto = null, arte = 'hoja',
     }
     await m.up();
   } else if (tipo === 'molinillo' || tipo === 'batir') {
-    // Remover: círculos amplios en el cazo (tres vueltas); batir: vueltas pequeñas y seguidas (cinco)
+    // Remover: círculos amplios en el cazo (dos vueltas); batir: vueltas pequeñas y seguidas (tres)
     const r = (tipo === 'molinillo' ? 60 : 24) * e;
-    const vueltas = tipo === 'molinillo' ? 3.3 : 5.4;
+    const vueltas = tipo === 'molinillo' ? 2.3 : 3.4;
     await m.move(c.x + r, c.y);
     await m.down();
     const pasos = Math.round(vueltas * 18);
@@ -112,11 +117,11 @@ export async function hacerGesto(page, cafe, tipo, { foto = null, arte = 'hoja',
     await a(c.x - 60 * e, c.y);
     await page.waitForTimeout(700);
     await medio();
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(1300);
     await m.up();
   } else if (tipo === 'rascar') {
-    // Bloque 4b: tres trazos de arriba abajo por la vaina, levantando el dedo entre uno y otro
-    for (let k = 0; k < 3; k += 1) {
+    // Bloque 4b: dos trazos de arriba abajo por la vaina, levantando el dedo entre uno y otro
+    for (let k = 0; k < 2; k += 1) {
       await m.move(c.x, c.y - 50 * e);
       await m.down();
       for (let j = 1; j <= 8; j += 1) await m.move(c.x, c.y - 50 * e + j * 12 * e);
@@ -134,8 +139,8 @@ export async function hacerGesto(page, cafe, tipo, { foto = null, arte = 'hoja',
     }
     await m.up();
   } else if (tipo === 'mortero') {
-    // Bloque 6c: cuatro golpes secos, un toque cada uno
-    for (let k = 0; k < 4; k += 1) {
+    // Bloque 6c: tres golpes secos, un toque cada uno
+    for (let k = 0; k < 3; k += 1) {
       await m.move(c.x, c.y);
       await m.down();
       await page.waitForTimeout(90);

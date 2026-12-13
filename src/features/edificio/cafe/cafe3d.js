@@ -1525,6 +1525,18 @@ function barraKit(s, est = {}) {
     if (est.pilar && ahora(k)) manoPilar(s, punto, { g, ...op });
   };
 
+  // ── 1.247 (§247.6): el tablero, con sus tablas y su canto de latón, el tapete donde se sirve y unos granos caídos ──
+  [7.2, 7.37, 7.54, 7.71, 7.88].forEach((x, k) => {
+    pushBox(s, [x, 3.84, z, x + 0.16, 7.56, z + 0.002], [[176, 116, 70], [160, 102, 60], [184, 124, 76]][k % 3], o);
+    pushBox(s, [x, 4.3 + ((k * 0.83) % 2.6), z + 0.002, x + 0.16, 4.308 + ((k * 0.83) % 2.6), z + 0.0025], [96, 58, 36], o);
+  });
+  pushBox(s, [7.19, 3.84, z - 0.03, 7.2, 7.56, z - 0.006], BRASS, o);
+  pushBox(s, [7.225, 5.9, z + 0.002, 7.595, 6.28, z + 0.005], [226, 178, 92], o);
+  pushBox(s, [7.237, 5.912, z + 0.005, 7.583, 6.268, z + 0.006], [24, 92, 62], o);
+  pushBox(s, [7.25, 5.925, z + 0.006, 7.57, 6.255, z + 0.0065], [226, 178, 92], o);
+  pushBox(s, [7.256, 5.931, z + 0.0065, 7.564, 6.249, z + 0.007], [34, 116, 78], o);
+  for (const [gx, gy] of [[7.33, 5.63], [7.3, 5.5], [7.36, 5.38], [7.28, 5.72], [7.31, 6.36], [7.35, 6.44]]) pushBox(s, [gx, gy, z + 0.002, gx + 0.014, gy + 0.02, z + 0.012], [84, 46, 28], o);
+
   // ── La cafetera de palanca: cobre con aros de latón, cúpula, manómetro, el grupo hacia ti y la lanza de vapor ──
   pushBox(s, [7.6, 5.9, z, 7.93, 6.2, z + 0.06], [74, 50, 36], o);
   pushBox(s, [7.65, 5.94, z + 0.06, 7.89, 6.16, z + 0.44], COBRE, o);

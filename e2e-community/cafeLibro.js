@@ -21,7 +21,7 @@ const vale = (texto, extension) => extension === '*' || texto.includes(`· ${ext
  * Del paso de la librería a «Llevárselo». `genero`, `extension` y `forma`: los que se eligen (por defecto, los que pide);
  * `reducido`: con toques y botones; `foto(nombre)`: una captura en cada momento. Devuelve lo elegido.
  */
-export async function hacerLibro(page, cafe, { genero = null, extension = null, forma = null, reducido = false, foto = null } = {}) {
+export async function hacerLibro(page, cafe, { genero = null, extension = null, forma = null, reducido = false, foto = null, punto = false } = {}) {
   const caja = cafe.locator('.cf3-franja--atender');
   const pide = await pideLibro(cafe);
   const quiere = { genero: genero ?? pide.genero, extension: extension ?? pide.extension, forma: forma ?? pide.forma };
@@ -104,7 +104,7 @@ export async function hacerLibro(page, cafe, { genero = null, extension = null, 
       await foto?.(`gesto-${tipo}`);
       await cafe.getByRole('button', { name: GESTOS[tipo].atajo, exact: true }).click();
       await expect(caja).not.toHaveAttribute('data-gesto', tipo);
-    } else await gestoLibro(page, cafe, tipo, { foto });
+    } else await gestoLibro(page, cafe, tipo, { foto, punto });
   }
   // 5. A la bandeja, con la taza
   await expect(caja).toHaveAttribute('data-lib', 'listo', { timeout: 6000 });
@@ -115,7 +115,7 @@ export async function hacerLibro(page, cafe, { genero = null, extension = null, 
 }
 
 /** Un gesto del libro con el ratón, sobre su objeto (donde está la pista). Espera a que pase al siguiente. */
-export async function gestoLibro(page, cafe, tipo, { foto = null } = {}) {
+export async function gestoLibro(page, cafe, tipo, { foto = null, punto = false } = {}) {
   const caja = cafe.locator('.cf3-franja--atender');
   const zona = cafe.locator('.cf3-lib[data-activo="true"]');
   await expect(caja).toHaveAttribute('data-gesto', tipo);
@@ -172,9 +172,13 @@ export async function gestoLibro(page, cafe, tipo, { foto = null } = {}) {
     // Apretar y mantener hasta que quede marcado
     await m.move(c.x, c.y);
     await m.down();
-    await page.waitForTimeout(450);
-    await medio();
-    await page.waitForTimeout(1300);
+    // 1.247: con `punto`, se suelta en la Zona Dorada
+    if (punto) await page.waitForFunction(() => document.querySelector('.cf3-medidor[data-zona="dentro"]'), null, { polling: 'raf', timeout: 6000 });
+    else {
+      await page.waitForTimeout(450);
+      await medio();
+      await page.waitForTimeout(1500);
+    }
     await m.up();
   }
   await expect(caja).not.toHaveAttribute('data-gesto', tipo, { timeout: 5000 });

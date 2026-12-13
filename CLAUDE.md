@@ -685,6 +685,14 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
       cozy y cuidado posible asi como hiciste con la preparación del café pero hasta con más esmero». Cada paso del libro, su
       gesto, su objeto y su sonido, por encima del nivel de la barra. **Pilar y los libros, hechos juntos en la 1.130.0** (§130,
       migración `20261218120000_cafe_libreria.sql`; interpretaciones por confirmar en `cafe-libreria.md` §15.6).
+      **El ritmo del café** (Francisco, 13-12-2026, «Sí, adelante»; SPEC §247): cada paso, de 2 a 3 s; **la Zona Dorada** (soltar
+      dentro, a la primera, +2 granos, hasta 2 por cliente; fallar no pierde nada); los ✓ de la comanda, nunca con el cliente peculiar
+      (dirían sus acertijos); el cobro por pasos, que un toque salta; y **«Buena mano · x1.5»** en la base de la taza desde el tercer
+      cliente seguido de 3 estrellas. Es **su excepción a «sin rachas que se pierdan»**, solo aquí: se apaga, pero nunca quita granos.
+      **Con aspecto de videojuego** (Francisco, el mismo día: «quiero que tenga más aspecto de videojuego, y tenga más atractivo»;
+      SPEC §247.6): el medidor, grande y sobre el mostrador como en su maqueta (no una barrita dentro del cuadro); la comanda, las
+      etapas y las opciones, con iconos de píxel propios; y el cobro, una pantalla de victoria.
+      Siguen «Mejoras del local» (su segunda maqueta, con cifras que aprueba él antes).
       **Más cerca, más cozy y Pilar a mano** (Francisco, 14-11-2026, «me gustan como están pero querría que la camara esté un
       poco más cerca y que los sonidos sean más cozy»; «que cuando pilar prepara el café ella se haga más organico y no tan
       robotico»; 1.131, §131): la cámara del libro, más cerca (sección y tabla); los sonidos de la librería, de madera y notas

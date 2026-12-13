@@ -40,6 +40,7 @@ import { pedidosLibro } from './cafeLibreria';
 import { usePortadasBalda } from './usePortadasBalda';
 import { RankingCafes } from './RankingCafes';
 import { CuadernoPilar } from './CuadernoPilar';
+import { RachaCafe } from './RachaCafe';
 import { Atender } from './Atender';
 import { LibrosCafe } from './LibrosCafe';
 import { Tostadero } from './Tostadero';
@@ -57,6 +58,7 @@ import { crearSfxBarra } from './cafeSfx';
 import { portadaPixel } from './cafePortadas';
 import { sceneMusicOut, setMusicBlocked } from '../../../audio/audioController';
 import './cafe.css';
+import './cafeJuego.css';
 import { PantallaCarga } from '../../../ui/PantallaCarga';
 import { guardarCafeLibo } from '../../libo/sugerencias';
 import { apuntarNombreCafe } from '../../mapa/nombreCafe';
@@ -972,11 +974,11 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
   // 1.130: la receta, el ejemplar de la balda (o null, solo el café) y lo acertado del libro [género, extensión, forma]
   // 1.132: al influencer, con su reloj de arena (`entregarInfluencer`); al despedirle, si era el de la subida, el café sube
   // 1.143: a quien pide comida, tras la bebida, la pieza (`comida`, la receta que le llevas): sus granos se suman a lo ganado
-  const servir = async ({ receta, libro, ok, comida = null }) => {
+  const servir = async ({ receta, libro, ok, comida = null, alPunto = 0 }) => {
     const c = clienteAtendido;
     let r;
     try {
-      r = c.influencer ? await entregarInfluencer(diaJuego, c.influencer.nivel, receta, libro?.clave ?? null, ok) : await entregarCliente(diaJuego, c.n, receta, libro?.clave ?? null, ok);
+      r = c.influencer ? await entregarInfluencer(diaJuego, c.influencer.nivel, receta, libro?.clave ?? null, ok) : await entregarCliente(diaJuego, c.n, receta, libro?.clave ?? null, ok, alPunto);
     } catch (e) {
       // 1.207: si un intento anterior sí llegó (la red se cortó a la vuelta), el servidor ya lo tiene: el día, al día
       if (/cafe:servido/.test(String(e?.message ?? ''))) {
@@ -1348,6 +1350,8 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
             </span>
           </p>
           <div className="cf3-hud__der">
+            {/* 1.247: la racha de 3 estrellas de la jornada; al tercero seguido, «Buena mano». Se va con el último cliente */}
+            {!decorando && !enTaller && dia?.racha > 0 && (pendientes.length > 0 || clienteAtendido) && <RachaCafe racha={dia.racha} />}
             {/* 1.145.1: el horno, mientras hay algo dentro, en todo el café menos en el obrador y Decorar. Horneando, la lumbre
                 respira y sube un poco de vaho; con algo listo, la campanilla con su «!» y «¡Listo!» al lado. Se toca para ir al
                 horno; con otra cosa entre manos (un cliente, el taller…), Pilar te lo guarda para cuando acabes */}
@@ -1739,6 +1743,8 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
           soundOn={soundOn}
           ayudas={state.settings.ayudasCafe ?? 'auto'}
           nivel={local?.nivel ?? 1}
+          reputacion={reputacion}
+          conPropina={dia?.racha != null}
           carta={carta}
           nuevos={nuevos}
           onVisto={verNuevo}

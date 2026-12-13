@@ -1,7 +1,7 @@
 // Preparar en la barra (revisión del 12-11-2026): cada etapa con su objeto y su gesto; ninguno falla ni tiene tiempo
 // límite; lo hecho no se pierde al soltar; con movimiento reducido o teclado, de una vez.
 import { describe, expect, it } from 'vitest';
-import { ETAPAS, GESTOS, MANTENER_MS, crearGesto, gestosDe, nombreEtapa, vistaTaza, verAyuda } from '../cafe/cafeGestos';
+import { ETAPAS, GESTOS, MANTENER_MS, MEDIDAS, ZONAS, crearGesto, gestosDe, nombreEtapa, vistaTaza, verAyuda } from '../cafe/cafeGestos';
 
 const CAFE = { bebida: 'cafe', grano: 'intenso', leche: 'avena', toque: 'canela' };
 const TE = { bebida: 'te', grano: 'suave', leche: 'sin', toque: 'miel' };
@@ -48,10 +48,10 @@ describe('las etapas de la barra', () => {
 });
 
 describe('los gestos', () => {
-  it('la manivela: dos vueltas en cualquier sentido, con un clic cada octavo; una vuelta se queda a medias', () => {
+  it('la manivela: vuelta y media en cualquier sentido, con un clic cada octavo; una vuelta se queda a medias', () => {
     const una = girar(crearGesto('manivela', { centro: { x: 200, y: 300 } }), 1);
     expect(una.hecho).toBe(false);
-    expect(una.progreso).toBeCloseTo(0.5, 1);
+    expect(una.progreso).toBeCloseTo(0.67, 1);
     const g = crearGesto('manivela', { centro: { x: 200, y: 300 } });
     let clics = 0;
     let s = g.abajo(260, 300, 0);
@@ -61,7 +61,7 @@ describe('los gestos', () => {
       clics += s.eventos.filter((x) => x === 'clic').length;
     }
     expect(s.hecho).toBe(true);
-    expect(clics).toBe(16);
+    expect(clics).toBe(12);
     expect(s.pose.angulo).toBeLessThan(0);
     // Girar pegado al centro no cuenta (no se puede «hacer trampa» temblando)
     const g2 = crearGesto('manivela', { centro: { x: 200, y: 300 } });
@@ -83,7 +83,7 @@ describe('los gestos', () => {
     expect(g.mover(200, 395, 10).eventos).toContain('abajo');
     g.paso(10);
     let s = g.paso(10 + 100);
-    for (let t = 110; t <= 700; t += 50) s = g.paso(t);
+    for (let t = 110; t <= 800; t += 50) s = g.paso(t);
     expect(s.progreso).toBeGreaterThan(0.3);
     expect(s.hecho).toBe(false);
     const medio = s.progreso;
@@ -126,11 +126,11 @@ describe('los gestos', () => {
     }
   });
   it('el colador y la canela cuentan vaivenes amplios; los temblores no cuentan', () => {
-    const c = vaivenes(crearGesto('colador'), 'y', 5);
+    const c = vaivenes(crearGesto('colador'), 'y', 3);
     expect(c.hecho).toBe(true);
-    expect(c.pose.inmersiones).toBe(5);
+    expect(c.pose.inmersiones).toBe(3);
     expect(vaivenes(crearGesto('colador'), 'y', 5, 5).progreso).toBe(0);
-    const a = vaivenes(crearGesto('agitar'), 'x', 8);
+    const a = vaivenes(crearGesto('agitar'), 'x', 4);
     expect(a.hecho).toBe(true);
     expect(vaivenes(crearGesto('agitar'), 'x', 8, 6).progreso).toBe(0);
   });
@@ -168,6 +168,43 @@ describe('los gestos', () => {
   });
 });
 
+describe('la Zona Dorada (1.247)', () => {
+  /** Mantiene `tipo` hasta que el progreso llega a `hasta` (a 60 fps) y suelta. */
+  const mantener = (g, tipo, hasta, t0 = 0) => {
+    const [dx, dy] = { palanca: [0, 100], tetera: [0, -80], vapor: [70, 0], cazo: [-70, 0], sello: [0, 0] }[tipo];
+    g.abajo(200, 300, t0);
+    g.mover(200 + dx, 300 + dy, t0);
+    const eventos = [];
+    for (let t = t0; g.estado.progreso < hasta && !g.estado.hecho; t += 16) eventos.push(...g.paso(t).eventos);
+    return { eventos, s: g.arriba() };
+  };
+  it('soltar dentro, a la primera: hecho y al punto, con su aviso al entrar', () => {
+    for (const tipo of ['palanca', 'tetera', 'vapor', 'cazo', 'sello']) {
+      const { eventos, s } = mantener(crearGesto(tipo), tipo, (ZONAS[tipo][0] + ZONAS[tipo][1]) / 2);
+      expect(s, tipo).toMatchObject({ hecho: true, punto: true, progreso: 1 });
+      expect(s.eventos).toEqual(expect.arrayContaining(['punto', 'hecho']));
+      expect(eventos.filter((x) => x === 'zona')).toHaveLength(1);
+    }
+    expect(mantener(crearGesto('sello'), 'sello', 0.75).s.pose.sellado).toBe(true);
+  });
+  it('soltar antes no pierde nada, pero ya no da el punto; pasarse acaba como siempre', () => {
+    const g = crearGesto('vapor');
+    const a = mantener(g, 'vapor', 0.4).s;
+    expect(a).toMatchObject({ hecho: false, punto: false });
+    expect(a.progreso).toBeGreaterThanOrEqual(0.4);
+    expect(mantener(g, 'vapor', 0.8, 5000).s).toMatchObject({ hecho: true, punto: false });
+    expect(mantener(crearGesto('vapor'), 'vapor', 2).s).toMatchObject({ hecho: true, punto: false });
+  });
+  it('verter: soltar el trazo en la zona, con su dibujo; y de un toque, también al punto', () => {
+    const g = crearGesto('verter');
+    g.abajo(200, 200);
+    g.mover(200, 200 + MEDIDAS.verter * 0.84);
+    expect(g.arriba()).toMatchObject({ hecho: true, punto: true, pose: { vertido: 1, arte: 'corazon' } });
+    expect(crearGesto('verter').completar().punto).toBe(true);
+    expect(crearGesto('agitar').completar().punto).toBe(false);
+  });
+});
+
 describe('la taza en la barra', () => {
   it('se llena con lo extraído y la leche; el té coge color con el colador; canela y miel encima', () => {
     expect(vistaTaza(CAFE).lleno).toBe(0);
@@ -177,7 +214,7 @@ describe('la taza en la barra', () => {
     expect(v.arte).toBe('hoja');
     expect(v.canela).toBe(1);
     expect(v.crema).toBe(true);
-    const te = vistaTaza(TE, { cuchara: { t: 1 }, tetera: { lleno: 1 } }, { tipo: 'colador', pose: { inmersiones: 2 } });
+    const te = vistaTaza(TE, { cuchara: { t: 1 }, tetera: { lleno: 1 } }, { tipo: 'colador', pose: { inmersiones: 1 } });
     expect(te.hojas).toBe(true);
     expect(te.lleno).toBeCloseTo(0.85);
     expect(te.color).toBeLessThan(1);
@@ -208,18 +245,18 @@ describe('bloque 4a: el chocolate y la nata, con su gesto y su objeto', () => {
     expect(nombreEtapa('extraer', CHOCO)).toBe('Remover');
     expect(MANTENER_MS.cazo).toBeGreaterThan(0);
   });
-  it('el molinillo pide tres vueltas amplias; cerca del centro no cuenta', () => {
+  it('el molinillo pide dos vueltas amplias; cerca del centro no cuenta', () => {
     const g = crearGesto('molinillo', { centro: { x: 200, y: 300 } });
     expect(girar(g, 3, { r: 10 }).progreso).toBe(0);
     const g2 = crearGesto('molinillo', { centro: { x: 200, y: 300 } });
-    expect(girar(g2, 2, { r: 60 }).hecho).toBe(false);
+    expect(girar(g2, 1, { r: 60 }).hecho).toBe(false);
     const s = girar(g2, 1.1, { r: 60 });
     expect(s.hecho).toBe(true);
     expect(s.pose.espeso).toBe(1);
   });
-  it('las varillas: cinco vueltas pequeñas, y la nata sale montada', () => {
+  it('las varillas: tres vueltas pequeñas, y la nata sale montada', () => {
     const g = crearGesto('batir', { centro: { x: 200, y: 300 } });
-    const s = girar(g, 5.1, { r: 20 });
+    const s = girar(g, 3.1, { r: 20 });
     expect(s.hecho).toBe(true);
     expect(s.pose.montada).toBe(1);
     expect(vistaTaza(CHOCO, { batir: s.pose }).nata).toBe(1);
@@ -252,9 +289,9 @@ describe('bloque 4b: la vainilla y el café con hielo, con su gesto y su objeto'
     expect(GESTOS.coctelera.pista).not.toBe(GESTOS.agitar.pista);
     expect(GESTOS.rascar.pista).not.toBe(GESTOS.apisonar.pista);
   });
-  it('la coctelera pide diez vaivenes amplios; los de la canela no bastan', () => {
+  it('la coctelera pide cinco vaivenes amplios; los de la canela no bastan', () => {
     expect(vaivenes(crearGesto('coctelera'), 'x', 10, 20).progreso).toBe(0);
-    const s = vaivenes(crearGesto('coctelera'), 'x', 10, 60);
+    const s = vaivenes(crearGesto('coctelera'), 'x', 5, 60);
     expect(s.hecho).toBe(true);
     expect(s.pose.agitado).toBe(1);
     const taza = vistaTaza(FRIO, { palanca: { extraido: 1 }, coctelera: s.pose, verter: { vertido: 1, arte: 'corazon' } });
@@ -262,22 +299,25 @@ describe('bloque 4b: la vainilla y el café con hielo, con su gesto y su objeto'
     expect(taza.arte).toBeNull();
     expect(taza.crema).toBe(false);
   });
-  it('la vainilla: tres trazos de arriba abajo; uno largo sin subir cuenta solo una vez', () => {
+  it('la vainilla: dos trazos de arriba abajo; uno largo sin subir cuenta solo una vez', () => {
     const largo = crearGesto('rascar');
     largo.abajo(200, 100);
     let s = largo.mover(200, 400);
     expect(s.pose.raspados).toBe(1);
     expect(s.hecho).toBe(false);
     const g = crearGesto('rascar');
-    // Dos trazos en la misma pulsación (subiendo entre uno y otro) y el tercero en otra
+    // Dos trazos en la misma pulsación (subiendo entre uno y otro)
     g.abajo(200, 100);
     g.mover(200, 170);
     g.mover(200, 120);
-    s = g.mover(200, 190);
-    expect(s.pose.raspados).toBe(2);
-    g.arriba();
-    g.abajo(200, 100);
-    s = g.mover(200, 170);
+    expect(g.mover(200, 190)).toMatchObject({ hecho: true, pose: { raspados: 2 } });
+    // O cada uno en la suya
+    const g3 = crearGesto('rascar');
+    g3.abajo(200, 100);
+    g3.mover(200, 170);
+    g3.arriba();
+    g3.abajo(200, 100);
+    s = g3.mover(200, 170);
     expect(s.hecho).toBe(true);
     expect(vistaTaza(FRIO, { rascar: s.pose }).vainilla).toBe(1);
   });
@@ -322,9 +362,9 @@ describe('el chai (mortero) y el brûlée (soplete)', () => {
     expect([nombreEtapa('grano', CHAI), nombreEtapa('extraer', CHAI)]).toEqual(['Especias', 'Reposar']);
     for (const g of ['mortero', 'soplete']) expect(GESTOS[g]).toMatchObject({ orden: expect.any(String), ayuda: expect.any(String), atajo: expect.any(String) });
   });
-  it('el mortero: cada toque es un golpe; al cuarto, hecho', () => {
+  it('el mortero: cada toque es un golpe; al tercero, hecho', () => {
     const g = crearGesto('mortero');
-    for (let k = 1; k <= 3; k += 1) {
+    for (let k = 1; k <= 2; k += 1) {
       const s = g.abajo(100, 100, k * 100);
       expect(s.eventos).toContain('machaca');
       expect(s.pose).toEqual({ maza: 1, golpes: k });
@@ -332,7 +372,7 @@ describe('el chai (mortero) y el brûlée (soplete)', () => {
       expect(g.arriba().pose.maza).toBe(0);
     }
     const s = g.abajo(100, 100, 500);
-    expect(s).toMatchObject({ hecho: true, progreso: 1, pose: { golpes: 4 } });
+    expect(s).toMatchObject({ hecho: true, progreso: 1, pose: { golpes: 3 } });
     expect(s.eventos).toEqual(expect.arrayContaining(['machaca', 'hecho']));
   });
   it('el soplete: en zigzag sin soltar, se dora; soltando no se pierde nada', () => {
@@ -356,7 +396,7 @@ describe('el chai (mortero) y el brûlée (soplete)', () => {
     expect(s.pose.dorado).toBe(1);
   });
   it('de una vez, y la taza: especias, costra y dorado', () => {
-    expect(crearGesto('mortero').completar().pose).toEqual({ maza: 0, golpes: 4 });
+    expect(crearGesto('mortero').completar().pose).toEqual({ maza: 0, golpes: 3 });
     expect(crearGesto('soplete').completar().pose).toEqual({ x: 0, dorado: 1, llama: false });
     expect(vistaTaza(CHAI, {})).toMatchObject({ chai: true, hojas: false, especias: 0, brulee: 0, dorado: 0 });
     const hechos = { mortero: { maza: 0, golpes: 4 }, tetera: { alzada: 0, lleno: 1 }, soplete: { x: 0, dorado: 1, llama: false } };

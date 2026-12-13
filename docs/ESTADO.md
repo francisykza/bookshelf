@@ -6,6 +6,9 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.247.0, aprobada («Sí, publícala», 13-12-2026) y publicada**: el ritmo del café y su aspecto de videojuego (SPEC §247). Migración
+  `20270213120000_cafe_ritmo.sql` aplicada antes de publicar. Evidencias en `qa-report/v1247-ritmo/`.
+
 - **1.246.1, aprobada («Si», 11-12-2026) y publicada**: arreglo de la 1.246.0, que en la app seguía enseñando los retratos de fantasía (mismo
   nombre de archivo y `/assets/` con caché de un año); los nuevos, con nombre propio (SPEC §246.1).
 - **1.246.0, aprobada (11-12-2026, «Si») y publicada**: los 8 retratos de personaje de LiboPremium+ (SPEC §246; sin servidor ni migración),
@@ -820,6 +823,20 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
+- **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
+  2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
+  «Buena mano · x1.5» tras tres clientes seguidos de 3 estrellas. Pidió ver **antes de tocar nada** los archivos, los tiempos y los
+  umbrales: propuesta **aprobada** («Sí, adelante») y **publicada en la 1.247.0** (SPEC §247).
+  **Sigue «Mejoras del local»** (la segunda maqueta): segunda entrega; primero, propuesta con cifras que aprueba él.
+- **Dos errores para corregir cuando el café esté listo** (Francisco, 13-12-2026):
+  1. «las notificaciones de celestino se repiten aunque ya hayan salido una vez». Visto en el código, sin reproducir:
+     `MisionesSync.jsx` solo recuerda lo contado en memoria (`contadas`); al volver a abrir la app vuelve a contar «leer», el servidor
+     contesta y `publicarMision` enseña el aviso otra vez (incluso sobre la pantalla de carga). Falta recordar por cuenta, día y
+     misión lo ya anunciado, y no enseñarlo durante la carga.
+  2. «salen todavía los compañeros mascotas que ya no estan en la app». Sin localizar: candidatos, «Compañía» de `TuPerfil.jsx`, el piso
+     3D (`interior3d.js`), la fachada (`facadeView.js`), la sala de lectura y la caja del casino. Preguntarle dónde los ha visto (el mapache
+     y el conejo del casino son premios que aprobó). Solo se ocultan: sin borrar datos.
+
 - **Encargo del 9-12-2026, tras publicar la 1.236.0** (Francisco: «Varias cosas para hacer cuando se resetee el uso»; nada
   empezado). Por bloques con evidencias, como siempre:
   1. ~~**Quitar «Mi rincón»**~~ **hecho y publicado en la 1.237.0** (se abre desde el avatar propio en la Comunidad). Sin borrar datos.
@@ -1290,6 +1307,25 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 13-12-2026 · 1.247.0, el ritmo del café (Claude; aprobada, «Sí, publícala», y publicada)
+
+**Segunda vuelta, mismo día** (Francisco, al ver las evidencias: «quiero que tenga más aspecto de videojuego, y tenga más atractivo»):
+solo aspecto (SPEC §247.6): medidor grande sobre el mostrador, comanda con iconos, cartas, cobro de victoria, foco y tablero en 3D.
+Archivos nuevos: `cafeJuego.css`, `cafeIconosBarra.js`, `ListaComanda.jsx`. Sin cambios de cifras ni de servidor.
+
+- Hecho lo aprobado («Sí, adelante»): gestos más cortos, Zona Dorada con propina, ✓ en la comanda, cobro por pasos y «Buena mano · x1.5»
+  (SPEC §247). Migración `20270213120000_cafe_ritmo.sql` aplicada; sin ella el café serviría como antes.
+- Pruebas: `cafeGestos`, `cafe-pilar`, `cafe-ritmo.rls` y build en verde; e2e `v1247-cafe-ritmo` a 360 y 390. Ya fallaban sin este cambio:
+  `cafe-libreria.rls` (reparto), `rpc-solo-lectura` y, de antes, `v1126` «jornadas de prueba».
+- Tiempos medidos con el robot (lento, 3D por software): casi todos los pasos, de 1,5 a 3,2 s; la manivela 8 s, el cordel 6 s y verter y el hilo
+  4–4,5 s, porque el robot mueve el dedo a saltitos. Falta medirlos con un dedo de verdad.
+- Evidencias en `qa-report/v1247-ritmo/`.
+
+### 13-12-2026 · El ritmo del café, propuesta (Claude; sin código, sin commit)
+
+- Guardadas las dos maquetas en `docs/qa/cafe-ritmo/` y anotados en «Pendiente» el encargo y los dos errores (Celestino y mascotas).
+  Revisados los gestos, la comanda, el cobro y `cafe_entregar`. Esperando su visto bueno a tiempos, cifras y archivos.
 
 ### 11-12-2026 · 1.246.1, los retratos nuevos con nombre de archivo propio (Claude; aprobada, «Si», y publicada)
 

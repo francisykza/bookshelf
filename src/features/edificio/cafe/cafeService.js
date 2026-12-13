@@ -118,6 +118,8 @@ function normalizarDia(d) {
     tickets: entero(d.tickets ?? 0),
     // 1.130: la caja del reparto de la mañana ({ claves, granos, faltan }) o null
     reparto: repartoDe(d.reparto),
+    // 1.247: cuántos clientes seguidos de 3 estrellas llevas (null, sin la migración del ritmo)
+    racha: Number.isInteger(d.racha) ? Math.max(0, d.racha) : null,
     clientes: (Array.isArray(d.clientes) ? d.clientes : [])
       .map((c) => ({ ...cliente(c), excentrico: Boolean(c.excentrico), quien: c.excentrico ? entero(c.quien) % 6 : null }))
       // Hasta 10 clientes en el nivel 8 y, con la pizarra de la acera (1.142), 3 más: 13 (el excéntrico es el último)
@@ -238,10 +240,12 @@ export async function servirCliente(dia, cliente, receta, encaja, libro = null) 
  * ejemplar de la balda (null, solo el café) y lo acertado del libro [género, extensión, forma]. Si el servidor aún no tiene
  * la migración, se sirve como antes (`cafe_servir`: el libro encaja si aciertas el género).
  */
-export async function entregarCliente(dia, cliente, receta, libro = null, libroOk = null) {
+export async function entregarCliente(dia, cliente, receta, libro = null, libroOk = null, alPunto = 0) {
   const sb = await client();
   const ok = libro ? [0, 1, 2].map((k) => Boolean(libroOk?.[k])) : null;
-  const { data, error } = await sb.rpc('cafe_entregar', { dia, cliente, receta, libro: libro ?? null, libro_ok: ok });
+  // 1.247 (`20270213120000_cafe_ritmo.sql`): con los gestos al punto y la buena mano; sin la migración, como antes
+  const r = await sb.rpc('cafe_despachar', { dia, cliente, receta, libro: libro ?? null, libro_ok: ok, al_punto: alPunto });
+  const { data, error } = sinMigracion(r.error) ? await sb.rpc('cafe_entregar', { dia, cliente, receta, libro: libro ?? null, libro_ok: ok }) : r;
   if (sinMigracion(error)) return servirCliente(dia, cliente, receta, libro ? ok[0] : null, libro);
   fail(error);
   cumplirMision('cafe'); // 1.171: misión del día

@@ -65,23 +65,23 @@ export function gestosDe(etapa, receta = {}) {
 
 /** Lo que dice el cuadro para cada gesto: la orden, la ayuda y el botón de un toque (movimiento reducido). */
 export const GESTOS = {
-  manivela: { orden: 'Gira la manivela del molinillo', ayuda: 'Dos vueltas, hacia el lado que quieras.', atajo: 'Moler', pista: 'giro' },
+  manivela: { orden: 'Gira la manivela del molinillo', ayuda: 'Vuelta y media, hacia el lado que quieras.', atajo: 'Moler', pista: 'giro' },
   apisonar: { orden: 'Apisona el café', ayuda: 'Desliza el prensador hacia abajo, con firmeza.', atajo: 'Apisonar', pista: 'abajo' },
-  palanca: { orden: 'Baja la palanca y mantenla', ayuda: 'Mientras la tienes abajo, cae el café en la taza.', atajo: 'Extraer', pista: 'abajo-mantener' },
+  palanca: { orden: 'Baja la palanca y mantenla', ayuda: 'Mantenla abajo y suelta en la zona dorada.', atajo: 'Extraer', pista: 'abajo-mantener' },
   cuchara: { orden: 'Lleva una cucharada al colador', ayuda: 'Arrastra la cuchara del tarro hasta la taza.', atajo: 'Echar las hojas', pista: 'derecha' },
-  tetera: { orden: 'Levanta la tetera y vierte', ayuda: 'Desliza hacia arriba y mantén mientras se llena.', atajo: 'Verter el agua', pista: 'arriba-mantener' },
-  colador: { orden: 'Sube y baja el colador', ayuda: 'Unas cuantas veces, para que el té suelte su color.', atajo: 'Infusionar', pista: 'vaiven-vertical' },
-  vapor: { orden: 'Inclina la jarra bajo el vapor', ayuda: 'Desliza hacia un lado y mantén hasta que la leche se cree.', atajo: 'Cremar la leche', pista: 'lado-mantener' },
-  verter: { orden: 'Sirve la leche con pulso', ayuda: 'Un trazo hacia abajo. Recto, sale un corazón; ondulado, una hoja.', atajo: 'Servir la leche', pista: 'trazo' },
+  tetera: { orden: 'Levanta la tetera y vierte', ayuda: 'Desliza hacia arriba, mantén y suelta en la zona dorada.', atajo: 'Verter el agua', pista: 'arriba-mantener' },
+  colador: { orden: 'Sube y baja el colador', ayuda: 'Un par de veces, para que el té suelte su color.', atajo: 'Infusionar', pista: 'vaiven-vertical' },
+  vapor: { orden: 'Inclina la jarra bajo el vapor', ayuda: 'Desliza hacia un lado, mantén y suelta en la zona dorada.', atajo: 'Cremar la leche', pista: 'lado-mantener' },
+  verter: { orden: 'Sirve la leche con pulso', ayuda: 'Un trazo hacia abajo; suelta en la zona dorada. Recto, un corazón; ondulado, una hoja.', atajo: 'Servir la leche', pista: 'trazo' },
   agitar: { orden: 'Agita la canela sobre la taza', ayuda: 'Sacude de lado a lado.', atajo: 'Espolvorear', pista: 'vaiven' },
   hilo: { orden: 'Dibuja un hilo de miel', ayuda: 'Pasa el dedo por encima de la taza, como quieras.', atajo: 'Echar la miel', pista: 'dibujo' },
-  molinillo: { orden: 'Remueve el chocolate con el molinillo', ayuda: 'Círculos amplios dentro del cazo: tres vueltas y se espesa.', atajo: 'Remover', pista: 'remover' },
-  cazo: { orden: 'Inclina el cazo sobre la taza', ayuda: 'Desliza hacia la izquierda y mantén mientras cae el chocolate.', atajo: 'Servir el chocolate', pista: 'izquierda-mantener' },
+  molinillo: { orden: 'Remueve el chocolate con el molinillo', ayuda: 'Círculos amplios dentro del cazo: dos vueltas y se espesa.', atajo: 'Remover', pista: 'remover' },
+  cazo: { orden: 'Inclina el cazo sobre la taza', ayuda: 'Desliza hacia la izquierda, mantén y suelta en la zona dorada.', atajo: 'Servir el chocolate', pista: 'izquierda-mantener' },
   batir: { orden: 'Bate la nata girando las varillas', ayuda: 'Vueltas pequeñas y seguidas, hasta que haga picos.', atajo: 'Montar la nata', pista: 'batir' },
-  rascar: { orden: 'Rasca la vaina de vainilla', ayuda: 'Pasa el cuchillo a lo largo de la vaina, de arriba abajo: tres trazos.', atajo: 'Rascar la vaina', pista: 'rascar' },
+  rascar: { orden: 'Rasca la vaina de vainilla', ayuda: 'Pasa el cuchillo a lo largo de la vaina, de arriba abajo: dos trazos.', atajo: 'Rascar la vaina', pista: 'rascar' },
   coctelera: { orden: 'Agita la coctelera con hielo', ayuda: 'De lado a lado, con brío, hasta que el hielo cante.', atajo: 'Agitar', pista: 'coctelera' },
   // Bloque 6c (1.129): el chai y el brûlée
-  mortero: { orden: 'Machaca las especias en el mortero', ayuda: 'Cuatro golpes secos: toca el mortero cada vez.', atajo: 'Machacar', pista: 'golpes' },
+  mortero: { orden: 'Machaca las especias en el mortero', ayuda: 'Tres golpes secos: toca el mortero cada vez.', atajo: 'Machacar', pista: 'golpes' },
   soplete: { orden: 'Dora el azúcar con el soplete', ayuda: 'En zigzag, de lado a lado, sin soltar hasta que se dore.', atajo: 'Dorar el azúcar', pista: 'zigzag' },
   // 1.130: el libro, en la estantería y en su tabla
   sacar: { orden: 'Tira del lomo hacia ti', ayuda: 'Desliza hacia abajo y sale de la balda.', atajo: 'Sacarlo', pista: 'tirar-lomo' },
@@ -93,21 +93,31 @@ export const GESTOS = {
   bolsa: { orden: 'Abre una bolsa de papel', ayuda: 'Un toque en la bolsa: se abre de un soplido.', atajo: 'Abrir la bolsa', pista: 'toque' },
   meter: { orden: 'Mete el libro en la bolsa', ayuda: 'Desliza hacia abajo, despacio.', atajo: 'Meterlo', pista: 'meter' },
   pliegue: { orden: 'Dobla el borde de la bolsa', ayuda: 'Desliza hacia la derecha.', atajo: 'Doblar el borde', pista: 'derecha-recta' },
-  sello: { orden: 'Pon el sello del café', ayuda: 'Aprieta y mantén hasta que quede marcado.', atajo: 'Sellar', pista: 'mantener' },
+  sello: { orden: 'Pon el sello del café', ayuda: 'Aprieta, mantén y suelta en la zona dorada.', atajo: 'Sellar', pista: 'mantener' },
   // Bloque 6b (1.127): en el tostador del sótano, no en la barra
   tambor: { orden: 'Tira del asa de la trampilla y mantén', ayuda: 'Hacia ti (hacia abajo) y sin soltar, mientras caen los granos al enfriador.', atajo: 'Abrir la trampilla', pista: 'tirar' },
 };
 
 /** Tiempos de los gestos que se mantienen (lo mantenido se suma: soltar no pierde nada). */
-export const MANTENER_MS = { palanca: 1400, tetera: 1500, vapor: 1500, cazo: 1500, tambor: 1600, sello: 900 };
-/** Vueltas de la manivela, vaivenes y trazos (en píxeles a 390 px de ancho; se escalan con la pantalla). */
+export const MANTENER_MS = { palanca: 1600, tetera: 1600, vapor: 1600, cazo: 1600, tambor: 1600, sello: 1200 };
+/**
+ * 1.247 · La Zona Dorada (Francisco, 13-12-2026): el tramo del progreso en el que conviene soltar. Soltar dentro acaba el gesto
+ * ahí; si es a la primera (sin haberlo soltado antes a medias), además queda «al punto» (`punto`), con su propina. Soltar antes
+ * o pasarse no pierde nada: se sigue, o se acaba, como siempre.
+ */
+export const ZONAS = { palanca: [0.7, 0.9], tetera: [0.7, 0.9], vapor: [0.7, 0.9], cazo: [0.7, 0.9], verter: [0.75, 0.92], sello: [0.65, 0.9] };
+const enZona = (tipo, p) => Boolean(ZONAS[tipo]) && p >= ZONAS[tipo][0] && p <= ZONAS[tipo][1];
+/**
+ * Vueltas de la manivela, vaivenes y trazos (en píxeles a 390 px de ancho; se escalan con la pantalla). 1.247: los que se
+ * repetían, más cortos (cada paso, de 2 a 3 segundos).
+ */
 export const MEDIDAS = {
-  vueltas: 2,
+  vueltas: 1.5,
   radioMin: 18,
-  /** El molinillo remueve en círculos amplios (más radio, tres vueltas); las varillas, en vueltas pequeñas (cinco). */
-  vueltasMolinillo: 3,
+  /** El molinillo remueve en círculos amplios (más radio, dos vueltas); las varillas, en vueltas pequeñas (tres). */
+  vueltasMolinillo: 2,
   radioMolinillo: 34,
-  vueltasBatir: 5,
+  vueltasBatir: 3,
   radioBatir: 10,
   cazo: 70,
   apisonar: 70,
@@ -115,31 +125,31 @@ export const MEDIDAS = {
   cuchara: 140,
   tetera: 80,
   vaivenColador: 22,
-  vecesColador: 5,
+  vecesColador: 3,
   vapor: 70,
   verter: 150,
   ondaVerter: 10,
   ondasHoja: 3,
   vaivenAgitar: 20,
-  vecesAgitar: 8,
+  vecesAgitar: 4,
   /** La coctelera: vaivenes mucho más amplios que la canela, y más. */
   vaivenCoctelera: 46,
-  vecesCoctelera: 10,
-  /** La vainilla: tres trazos hacia abajo de este largo; se vuelve a armar subiendo esto o soltando. */
+  vecesCoctelera: 5,
+  /** La vainilla: dos trazos hacia abajo de este largo; se vuelve a armar subiendo esto o soltando. */
   rascar: 60,
   rearmeRascar: 24,
-  trazosRascar: 3,
-  hilo: 300,
+  trazosRascar: 2,
+  hilo: 200,
   /** El mortero: golpes (toques) para machacar las especias. */
-  golpesMortero: 4,
+  golpesMortero: 3,
   /** El soplete: pasadas de lado a lado sin soltar. */
   vaivenSoplete: 22,
-  vecesSoplete: 6,
+  vecesSoplete: 4,
   /** El asa de la trampilla del tambor: tanto hacia abajo para abrirla del todo. */
   tambor: 90,
   // 1.130, el libro: los recorridos (a 390 px de ancho), las solapas y las vueltas del cordel
   sacar: 70,
-  papel: 130,
+  papel: 100,
   doblar: 60,
   pliegues: 2,
   vueltasCordel: 1.5,
@@ -260,8 +270,15 @@ export function crearGesto(tipo, { escala = 1, centro = null, bajoDedo = null } 
   let yTrazo = 0;
   let yArriba = 0;
   let trazos = 0;
+  // 1.247: al punto (soltado en la Zona Dorada a la primera) y si ya se soltó a medias
+  let punto = false;
+  let aMedias = false;
 
-  const estado = (eventos = []) => ({ tipo, progreso, hecho, pose, pulsado, eventos });
+  const estado = (eventos = []) => ({ tipo, progreso, hecho, pose, pulsado, punto, eventos });
+  /** Al pasar a la Zona Dorada, un aviso (la barra brilla y suena una nota). */
+  const avisarZona = (antes, eventos) => {
+    if (!aMedias && !enZona(tipo, antes) && enZona(tipo, progreso)) eventos.push('zona');
+  };
   const acabar = (eventos) => {
     if (hecho) return;
     hecho = true;
@@ -392,7 +409,9 @@ export function crearGesto(tipo, { escala = 1, centro = null, bajoDedo = null } 
         pose = { ...pose, inclina: clamp(-dx / (M.cazo * e)) };
       } else if (tipo === 'verter') {
         if (vv.mover(x)) eventos.push('onda');
+        const antesV = progreso;
         progreso = Math.max(progreso, clamp(base + Math.max(0, dy) / (M.verter * e)));
+        avisarZona(antesV, eventos);
         pose = { vertido: progreso, x: clamp(dx / (50 * e), -1, 1), ondas: vv.veces, arte: null };
         if (progreso >= 1) {
           pose = { ...pose, arte: vv.veces >= M.ondasHoja ? 'hoja' : 'corazon' };
@@ -513,9 +532,11 @@ export function crearGesto(tipo, { escala = 1, centro = null, bajoDedo = null } 
       const eventos = [];
       const listo = tipo === 'sello' ? true : tipo === 'palanca' ? pose.bajada >= 0.85 : tipo === 'tambor' ? pose.abierta >= 0.85 : tipo === 'tetera' ? pose.alzada >= 0.6 : tipo === 'cazo' ? pose.inclina >= 0.6 : Math.abs(pose.inclina) >= 0.5;
       if (listo) {
+        const antes = progreso;
         progreso = clamp(progreso + dt / MANTENER_MS[tipo]);
         const k = { palanca: 'extraido', tetera: 'lleno', vapor: 'espuma', cazo: 'servido', tambor: 'caido', sello: 'presion' }[tipo];
         pose = { ...pose, [k]: progreso };
+        avisarZona(antes, eventos);
         if (progreso >= 1) {
           if (tipo === 'sello') {
             pose = { ...pose, sellado: true };
@@ -527,7 +548,20 @@ export function crearGesto(tipo, { escala = 1, centro = null, bajoDedo = null } 
       return estado(eventos);
     },
     arriba() {
+      const soltado = pulsado;
       pulsado = false;
+      const eventos = [];
+      // 1.247: soltar en la Zona Dorada acaba el gesto; a la primera, al punto
+      if (soltado && !hecho && enZona(tipo, progreso)) {
+        punto = !aMedias;
+        if (punto) eventos.push('punto');
+        if (tipo === 'sello') {
+          pose = { ...pose, presion: 1, sellado: true };
+          eventos.push('sello');
+        } else if (tipo === 'verter') pose = { ...pose, vertido: 1, arte: vv.veces >= M.ondasHoja ? 'hoja' : 'corazon' };
+        else pose = { ...pose, [{ palanca: 'extraido', tetera: 'lleno', vapor: 'espuma', cazo: 'servido' }[tipo]]: 1 };
+        acabar(eventos);
+      } else if (soltado && !hecho && progreso > 0) aMedias = true;
       // Lo que se mueve con el dedo vuelve a su sitio; lo hecho se queda
       if (tipo === 'apisonar') pose = { bajada: hecho ? 1 : 0 };
       else if (tipo === 'palanca') pose = { ...pose, bajada: 0 };
@@ -548,14 +582,19 @@ export function crearGesto(tipo, { escala = 1, centro = null, bajoDedo = null } 
       else if (tipo === 'pliegue' && !hecho) pose = { doblado: 0 };
       else if (tipo === 'doblar' && !hecho) pose = { pliegues: Math.floor(pose.pliegues) };
       else if (tipo === 'sello') pose = { ...pose, baja: 0 };
-      return estado();
+      return estado(eventos);
     },
     /** De una vez (movimiento reducido, teclado): el gesto acabado, con su resultado más sencillo. */
     completar() {
       const eventos = [];
       pulsado = false;
+      // De un toque también queda al punto: quien reduce el movimiento no cobra menos
+      if (!hecho && ZONAS[tipo]) {
+        punto = true;
+        eventos.push('punto');
+      }
       pose = {
-        manivela: { angulo: Math.PI * 4, molido: 1 },
+        manivela: { angulo: M.vueltas * 2 * Math.PI, molido: 1 },
         apisonar: { bajada: 1 },
         palanca: { bajada: 0, extraido: 1 },
         cuchara: { t: 1 },
@@ -565,9 +604,9 @@ export function crearGesto(tipo, { escala = 1, centro = null, bajoDedo = null } 
         verter: { vertido: 1, x: 0, ondas: 0, arte: 'corazon' },
         agitar: { x: 0, golpes: M.vecesAgitar },
         hilo: { puntos: pose.puntos?.length ? pose.puntos : ESPIRAL },
-        molinillo: { angulo: Math.PI * 6, espeso: 1 },
+        molinillo: { angulo: M.vueltasMolinillo * 2 * Math.PI, espeso: 1 },
         cazo: { inclina: 0, servido: 1 },
-        batir: { angulo: Math.PI * 10, montada: 1 },
+        batir: { angulo: M.vueltasBatir * 2 * Math.PI, montada: 1 },
         rascar: { t: 1, raspados: M.trazosRascar },
         coctelera: { x: 0, agitado: 1, golpes: M.vecesCoctelera },
         tambor: { abierta: 0, caido: 1 },

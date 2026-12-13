@@ -34,6 +34,11 @@ import { DOMINIO, comandaLibro, comandaLibroAcertijo, extensionDe, formaPorId, f
 import { BUCLE_PILAR, PILAR_MIRA_MS, duracionPilar, poseAuto, respiroPilar, sonidosEntre, tiempoPilar } from './cafePilar';
 import { despedidaInfluencer, saludoViral } from './cafeInfluencers';
 import { GRACIAS_COMIDA, comandaComida, fraseComida, laPieza, recetaObrador, sinPieza } from './cafeObrador';
+import { AlPunto, LluviaGranos, MedidorGesto } from './AlPunto';
+import { ICONO_LIBRO, iconoEtapa, iconoOpcion } from './cafeIconosBarra';
+import { ListaComanda } from './ListaComanda';
+import { CobroCafe } from './CobroCafe';
+import { PROPINA, propinaDe, tiemposCobro, vibrar } from './cafeRitmo';
 import { useLibreria } from './Libreria';
 import { useVitrina } from './Vitrina';
 import { Pista } from './Pista';
@@ -50,7 +55,11 @@ const reloj = () => performance.now();
 const rgb = (c) => `rgb(${c[0]} ${c[1]} ${c[2]})`;
 const VACIA = { bebida: null, grano: null, leche: null, toque: null };
 /** Cuánto se queda el objeto en su postura final antes de pasar al siguiente (un respiro; directo con movimiento reducido). */
-const RESPIRO_MS = 420;
+const RESPIRO_MS = 200;
+/** 1.247: qué etapa de la barra cierra cada parte de la receta (para los ✓ de la comanda). */
+const ETAPA_DE = Object.fromEntries(PARTES.map((p) => [p.id, ETAPAS.findIndex((e) => ELIGE[e] === p.id)]));
+// El destello se alterna entre «¡Al punto!» y «¡Perfecto!»
+let golpes = 0;
 /** Lo que se pregunta al elegir cada parte. */
 const PREGUNTA = {
   bebida: (r, carta = []) =>
@@ -110,16 +119,6 @@ function siguiente(receta, ei, gi) {
   return { ei: ETAPAS.length, gi: 0 };
 }
 
-function Estrellas({ n }) {
-  return (
-    <span className="cf3-estrellas" role="img" aria-label={`${n} de 3 estrellas`}>
-      {[1, 2, 3].map((k) => (
-        <span key={k} className="cf3-estrella" data-llena={k <= n ? 'true' : undefined} aria-hidden="true" />
-      ))}
-    </span>
-  );
-}
-
 const SIN_CARTA = [];
 const SIN_NUEVOS = new Set();
 /** La opción de la barra que abre cada cosa nueva de la carta (el café con hielo es la opción «frio»). */
@@ -156,7 +155,7 @@ function repasoLibro(libro, pedido, ok, forma) {
 /** 1.139: el libro es uno de tus leídos (no del catálogo del café): paga más al llevárselo y el repaso lo dice. */
 const esTuyo = (libro) => Boolean(libro) && (libro.tuyo ?? !String(libro.id ?? '').startsWith('cat:'));
 
-export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obrador = null, especialidad = null, escena, registrarToque, onServir, onEmpezar, onCerrar, soundOn = false, ayudas = 'auto', nivel = 1, carta = SIN_CARTA, tazas = 0, nuevos = SIN_NUEVOS, onVisto }) {
+export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obrador = null, especialidad = null, escena, registrarToque, onServir, onEmpezar, onCerrar, soundOn = false, ayudas = 'auto', nivel = 1, carta = SIN_CARTA, tazas = 0, nuevos = SIN_NUEVOS, onVisto, reputacion = 0, conPropina = true }) {
   const [paso, setPaso] = useState('pide');
   const [receta, setReceta] = useState(VACIA);
   const [ei, setEi] = useState(0);
@@ -176,6 +175,11 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
   const [sfx] = useState(() => crearSfxBarra());
   // Lo que dominabas al llegar el cliente (para el aviso de Pilar al despedirlo, aunque el café ya se haya actualizado)
   const [dominioAntes] = useState(dominio);
+  // 1.247: los gestos al punto de este cliente (de la taza y del libro), el último destello y el nivel y la reputación de antes
+  const puntos = useRef({ taza: new Set(), libro: new Set() });
+  const [golpe, setGolpe] = useState(null);
+  const apagarGolpe = useRef(0);
+  const [antesDe] = useState(() => ({ nivel, reputacion }));
   const rec = useRef(null);
   const raf = useRef(0);
   const respiro = useRef(0);
@@ -229,17 +233,20 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
   useEffect(() => {
     if (!dado) return undefined;
     const n = Math.max(1, Math.min(3, dado.estrellas ?? 1));
-    const pasos = reduced() ? 0 : 0.22;
+    // 1.247: los mismos momentos que se ven en CobroCafe.jsx
+    const cuando = tiemposCobro(n);
+    const ms = (v) => (reduced() ? 0 : v);
     const ids = [];
-    for (let k = 0; k < n; k += 1) ids.push(setTimeout(() => sfx.play('estrella', { k }), 120 + k * pasos * 1000));
-    ids.push(setTimeout(() => sfx.play('granos', { n: dado.granos ?? 3 }), 200 + n * pasos * 1000 + 150));
-    if (dado.dorada) ids.push(setTimeout(() => sfx.play('dorada'), 200 + n * pasos * 1000 + 700));
+    for (let k = 0; k < n; k += 1) ids.push(setTimeout(() => sfx.play('estrella', { k }), ms(cuando.estrella(k))));
+    ids.push(setTimeout(() => sfx.play('granos', { n: dado.granos ?? 3 }), ms(cuando.granos)));
+    if (dado.buena_mano > 0) ids.push(setTimeout(() => sfx.play('punto'), ms(cuando.granos + 450)));
+    if (dado.dorada) ids.push(setTimeout(() => sfx.play('dorada'), ms(cuando.granos + 550)));
     // Bloque 6b: el tueste de la casa, cobrado a quien lo pidió
-    if (dado.tueste) ids.push(setTimeout(() => sfx.play('tueste'), 200 + n * pasos * 1000 + 450));
+    if (dado.tueste) ids.push(setTimeout(() => sfx.play('tueste'), ms(cuando.granos + 300)));
     // 1.132: el vídeo del influencer se hace viral
-    if (dado.influencer?.viral) ids.push(setTimeout(() => sfx.play('viral'), 200 + n * pasos * 1000 + 700));
+    if (dado.influencer?.viral) ids.push(setTimeout(() => sfx.play('viral'), ms(cuando.granos + 550)));
     // 1.130: la bebida ya la dominas (el aviso de Pilar, con su brillo)
-    if (!cliente.raro && n >= 2 && haciaDominio(dominioAntes, receta.bebida) === DOMINIO - 1) ids.push(setTimeout(() => sfx.play('bordas'), 200 + n * pasos * 1000 + 950));
+    if (!cliente.raro && n >= 2 && haciaDominio(dominioAntes, receta.bebida) === DOMINIO - 1) ids.push(setTimeout(() => sfx.play('bordas'), ms(cuando.granos + 800)));
     return () => ids.forEach(clearTimeout);
     // Solo al llegar el resultado
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -248,6 +255,7 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
     () => () => {
       cancelAnimationFrame(raf.current);
       clearTimeout(respiro.current);
+      clearTimeout(apagarGolpe.current);
       sfx.apagar();
     },
     [sfx],
@@ -376,6 +384,8 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
     sfx.apagar();
     sfx.play('vaciar');
     rec.current = null;
+    puntos.current.taza.clear();
+    setGolpe(null);
     setG(null);
     setHechos({});
     setReceta(VACIA);
@@ -383,6 +393,19 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
     setGi(0);
   };
 
+  /** 1.247: un gesto soltado en la Zona Dorada: destello, nota y vibración; suma a la propina hasta su tope (al influencer, no). */
+  const alPunto = (de, tipo) => {
+    const p = puntos.current;
+    const antes = p.taza.size + p.libro.size;
+    p[de].add(tipo);
+    const suma = conPropina && !inf && antes < PROPINA.max && p.taza.size + p.libro.size > antes;
+    golpes += 1;
+    setGolpe({ id: golpes, granos: suma ? propinaDe(1) : 0 });
+    clearTimeout(apagarGolpe.current);
+    apagarGolpe.current = setTimeout(() => setGolpe(null), 1100);
+    sfx.play('punto');
+    vibrar();
+  };
   // ── El gesto: la zona sobre la escena recoge el dedo y el reconocedor dice el progreso y la postura ──
   const reconocedor = () => {
     if (rec.current?.clave !== clave) {
@@ -397,7 +420,8 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
   const aplicar = (s) => {
     setG({ ...s, clave });
     if (rec.current?.fin) return;
-    for (const ev of s.eventos) if (ev !== 'hecho' && ev !== 'toca') sfx.play(ev);
+    for (const ev of s.eventos) if (ev !== 'hecho' && ev !== 'toca' && ev !== 'punto') sfx.play(ev);
+    if (s.eventos.includes('punto')) alPunto('taza', gesto);
     const suena = SUENA_MIENTRAS[gesto];
     if (suena) sfx.bucle(gesto, s.pulsado && !s.hecho && suena(s), gesto === 'vapor' ? s.pose.espuma : 0);
     if (s.hecho && rec.current && !rec.current.fin) {
@@ -594,6 +618,7 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
     escena,
     sfx,
     ayuda: verAyuda(ayudas, nivel, false),
+    onPunto: (tipo) => alPunto('libro', tipo),
     onListo: entregarLibro,
     onSolo: () => entregarLibro(null),
   });
@@ -648,7 +673,7 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
     setPaso('sirviendo');
     setError('');
     try {
-      const res = await onServir({ receta: lista, libro: b, ok: b ? r.ok : null, comida: r?.comida ?? null });
+      const res = await onServir({ receta: lista, libro: b, ok: b ? r.ok : null, comida: r?.comida ?? null, alPunto: puntos.current.taza.size + (b ? puntos.current.libro.size : 0) });
       escena?.llevar(null);
       setDado(res);
       setPaso('gracias');
@@ -685,6 +710,31 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
   const acertijoLibro = { estanteria: 4, seccion: 5, tabla: 5, mirar: 5, forma: 6 }[libreria.fase] ?? -1;
   const acertijoAhora = enBarra && eligiendo ? PARTES.findIndex((p) => p.id === parte) : enLibreria ? acertijoLibro : -1;
   const lineaLibro = comandaLibro(pedido);
+  // 1.247: los ✓ de la comanda, en cuanto cada parte queda hecha y es lo que pidió. Al excéntrico, no: delatarían sus acertijos
+  const bien = raro
+    ? []
+    : enLibreria
+      ? libreria.bien
+      : enBarra || paso === 'yendo'
+        ? PARTES.filter((p, k) => (lista_ || paso === 'yendo' || ETAPA_DE[p.id] < ei) && receta[p.id] != null && receta[p.id] === cliente.pide[k]).map((p) => ({ id: p.id, texto: nombreOpcion(p.id, receta[p.id]) }))
+        : [];
+  // §247.6: la misma comanda, en renglones con su icono (en la librería, los del libro)
+  const parteAhora = enBarra && !lista_ ? (etapa === 'extraer' ? 'grano' : etapa) : null;
+  const hecha = new Set(bien.map((x) => x.id));
+  const cosas = raro
+    ? []
+    : enLibreria && lineaLibro
+      ? [
+          { id: 'genero', texto: nombreGenero(pedido.genero), icono: ICONO_LIBRO, ahora: ['estanteria', 'seccion'].includes(libreria.fase) },
+          { id: 'extension', texto: pedido.extension === 'corto' ? 'Corto' : 'Largo', icono: ICONO_LIBRO, ahora: ['tabla', 'mirar'].includes(libreria.fase) },
+          { id: 'forma', texto: formaPorId(pedido.forma)?.nombre ?? '', icono: iconoOpcion('forma', pedido.forma), ahora: ['forma', 'gesto'].includes(libreria.fase) },
+        ].map((c) => ({ ...c, hecho: hecha.has(c.id) }))
+      : enVitrina
+        ? []
+        : [
+            ...PARTES.map((p, k) => ({ id: p.id, texto: nombreOpcion(p.id, cliente.pide[k]), icono: iconoOpcion(p.id, cliente.pide[k], cliente.pide[0]), hecho: hecha.has(p.id), ahora: p.id === parteAhora })),
+            ...(lineaLibro ? [{ id: 'libro', texto: lineaLibro, icono: ICONO_LIBRO, hecho: libreria.fase === 'listo' }] : []),
+          ];
   const comanda = !(paso === 'pide' || enBarra || paso === 'yendo' || enLibreria || enVitrina) ? null : (
     <section
       className={`cf3-comanda${raro ? ' cf3-comanda--raro' : ''}${inf ? ' cf3-comanda--influencer' : ''}`}
@@ -722,13 +772,15 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
         </>
       ) : (
         <>
-          <p className="cf3-comanda__linea">{comandaClara(cliente.pide)}</p>
-          {lineaLibro && (
-            <p className="cf3-comanda__linea cf3-comanda__linea--libro" data-ahora={enLibreria ? 'true' : undefined}>
-              <span className="px-sr">Y un libro: </span>
-              {lineaLibro}
-            </p>
-          )}
+          <div className="px-sr">
+            <p className="cf3-comanda__linea">{comandaClara(cliente.pide)}</p>
+            {lineaLibro && (
+              <p className="cf3-comanda__linea cf3-comanda__linea--libro" data-ahora={enLibreria ? 'true' : undefined}>
+                Y un libro: {lineaLibro}
+              </p>
+            )}
+          </div>
+          {cosas.length > 0 && <ListaComanda cosas={cosas} />}
           {pideComida && (
             <p className="cf3-comanda__linea cf3-comanda__linea--comida" data-tipo={pedido.tipo} data-ahora={enVitrina ? 'true' : undefined}>
               <span className="px-sr">Y para acompañar: </span>
@@ -810,6 +862,9 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
           const valor = p && receta[p] != null && k <= ei ? nombreOpcion(p, receta[p]) : null;
           return (
             <li key={id} data-estado={est} aria-current={est === 'ahora' ? 'step' : undefined}>
+              <span className="cf3-etapas__icono" aria-hidden="true">
+                <PixelArt icono={iconoEtapa(id, receta)} />
+              </span>
               <span className="cf3-etapas__num" aria-hidden="true">
                 {est === 'hecha' ? '✓' : k + 1}
               </span>
@@ -858,6 +913,9 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
                     <span className="px-sr">, nuevo</span>
                   </span>
                 )}
+                <span className="cf3-opcion__icono" aria-hidden="true">
+                  <PixelArt icono={iconoOpcion(parte, o.id, receta.bebida)} />
+                </span>
                 {o.id === 'casa'
                   ? tazas > 0
                     ? `Tueste de la casa · ${tazas} ${tazas === 1 ? 'taza' : 'tazas'}`
@@ -877,11 +935,6 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
                     : o.nombre}
               </button>
             ))}
-          </div>
-        )}
-        {gesto && (
-          <div className="cf3-medidor" role="progressbar" aria-label={def.orden} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((actual?.progreso ?? 0) * 100)}>
-            <span className="cf3-medidor__lleno" style={{ width: `${Math.round((actual?.progreso ?? 0) * 100)}%` }} />
           </div>
         )}
       </>
@@ -1001,9 +1054,22 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
             : `«No era lo que pedí… pero gracias igualmente.${yComida}${resena}»`;
     // 1.130: con esta, la bebida ya la dominas (la 12.ª de 2 estrellas o más): Pilar lo dice al despedirlo
     const yaLaBordas = !raro && e >= 2 && haciaDominio(dominioAntes, lista[0]) === DOMINIO - 1;
+    // 1.247: de dónde sale cada grano (la base, solo si hay algo más que ella)
+    const extras = dado
+      ? [
+          dado.extra > 0 && { id: 'libro', texto: dado.llevado && esTuyo(libro) ? `${dado.extra} por tu libro` : `${dado.extra} por el libro` },
+          comio && dado.comida_granos > 0 && {
+            id: 'comida',
+            texto: dado.comida_excentrico ? `${dado.comida_granos} por ${laPieza(comio)}, el doble` : dado.comida_favorito ? `${dado.comida_granos} por su favorito` : `${dado.comida_granos} por ${laPieza(comio)}`,
+          },
+          dado.tueste && dado.bono_granos > 0 && { id: 'tueste', texto: `+${dado.bono_granos} y +${dado.bono_reputacion} por el tueste` },
+          dado.propina > 0 && { id: 'punto', texto: `${dado.propina} al punto` },
+          dado.buena_mano > 0 && { id: 'mano', texto: `${dado.buena_mano} por buena mano` },
+        ].filter(Boolean)
+      : [];
+    const lineas = extras.length && dado.base > 0 ? [{ id: 'base', texto: `${dado.base} por la taza` }, ...extras] : extras;
     extra = dado && (
-      <div className="cf3-resultado">
-        <Estrellas n={e} />
+      <CobroCafe dado={dado} estrellas={e} lineas={lineas} antes={antesDe}>
         {fueInf && (
           <div className="cf3-publica" style={{ '--cf3-tema': rgb(inf.tema) }} data-viral={fueInf.viral ? 'true' : undefined} data-a-tiempo={fueInf.a_tiempo ? 'true' : 'false'}>
             <p className="cf3-publica__titulo">
@@ -1059,18 +1125,7 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
             </li>
           )}
         </ul>
-        <p className="cf3-dado" aria-label={`Has ganado ${dado.granos} granos y ${dado.reputacion} de reputación`}>
-          <span className="cf3-dado__ficha">+{dado.granos} granos</span>
-          {dado.extra > 0 && <span className="cf3-dado__ficha cf3-dado__ficha--libro">{dado.llevado && esTuyo(libro) ? `${dado.extra} por tu libro` : `${dado.extra} por el libro`}</span>}
-          {comio && dado.comida_granos > 0 && (
-            <span className="cf3-dado__ficha cf3-dado__ficha--comida">
-              {dado.comida_excentrico ? `${dado.comida_granos} por ${laPieza(comio)}, el doble` : dado.comida_favorito ? `${dado.comida_granos} por su favorito` : `${dado.comida_granos} por ${laPieza(comio)}`}
-            </span>
-          )}
-          {dado.tueste && dado.bono_granos > 0 && <span className="cf3-dado__ficha cf3-dado__ficha--tueste">{`+${dado.bono_granos} y +${dado.bono_reputacion} por el tueste`}</span>}
-          <span className="cf3-dado__ficha cf3-dado__ficha--rep">+{dado.reputacion} reputación</span>
-        </p>
-      </div>
+      </CobroCafe>
     );
     // Con su propia clave: si no, React reutilizaría otro botón y un toque a destiempo despediría al cliente
     botones = (
@@ -1092,8 +1147,13 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
   // 1.132: el reloj de arena, a la vista desde la barra hasta que le sirves (en la librería, el camino y al servir también)
   const verArena = Boolean(inf && arena) && paso !== 'pide' && paso !== 'gracias' && paso !== 'ya-servido';
   const tema = raro ? rgb(raro.tema) : inf ? rgb(inf.tema) : null;
+  // §247.6: el medidor, fuera del cuadro: sobre el mostrador, entre el objeto y la franja
+  const medidor = enBarra && gesto ? <MedidorGesto gesto={gesto} progreso={actual?.progreso ?? 0} pilar={pilarAhora} /> : enLibreria ? libreria.medidor : null;
+  const granosCobro = paso === 'gracias' && !reduced() ? (dado?.granos ?? 0) : 0;
   return (
     <>
+      {(enBarra || enLibreria || enVitrina) && <span className="cf3-foco" data-capa={enBarra ? 'barra' : undefined} aria-hidden="true" />}
+      {granosCobro > 0 && <LluviaGranos granos={granosCobro} retraso={tiemposCobro(dado.estrellas).granos} />}
       {comanda}
       {verArena && <RelojArena desde={arena} />}
       {enBarra && (
@@ -1136,18 +1196,19 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
               {def.ayuda}
             </span>
           )}
-          {gesto && actual?.hecho && (
+          {gesto && actual?.hecho && !actual.punto && (
             <span className="cf3-gesto__hecho" aria-hidden="true">
               ¡Hecho!
             </span>
           )}
         </div>
       )}
+      {(enBarra || enLibreria) && <AlPunto golpe={golpe} />}
       {enLibreria && libreria.capa}
       {enVitrina && vitrina.capa}
       {lleva && <span className="px-sr">Llevas {comandaClara(lista).toLowerCase()}</span>}
       <div
-        className={`cf3-franja cf3-franja--atender${raro ? ' cf3-franja--raro' : ''}${inf ? ' cf3-franja--influencer' : ''}${enBarra || enLibreria || enVitrina ? ' cf3-franja--barra' : ''}${enLibreria ? ' cf3-franja--libreria' : ''}${enVitrina ? ' cf3-franja--vitrina' : ''}`}
+        className={`cf3-franja cf3-franja--atender cf3-franja--cliente${raro ? ' cf3-franja--raro' : ''}${inf ? ' cf3-franja--influencer' : ''}${enBarra || enLibreria || enVitrina ? ' cf3-franja--barra' : ''}${enLibreria ? ' cf3-franja--libreria' : ''}${enVitrina ? ' cf3-franja--vitrina' : ''}`}
         role="region"
         aria-label={`Atender a ${quien}`}
         data-paso={paso}
@@ -1171,6 +1232,7 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
         <span className="cf3-quien" aria-hidden="true">
           {raro ? `★ ${quien}` : quien}
         </span>
+        {medidor}
         <div className="cf3-caja">
           <span className={`cf3-retrato${raro ? ' cf3-retrato--raro' : ''}${inf ? ' cf3-retrato--influencer' : ''}`}>{retrato}</span>
           <p className="cf3-dice" aria-live="polite">

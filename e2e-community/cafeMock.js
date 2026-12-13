@@ -6,6 +6,7 @@ import { TAREAS, gradoDe } from '../src/features/edificio/cafe/cafeCuaderno';
 import { CAFE_MUEBLES, CAFE_NOMBRES, PLANO_INICIAL, asientosDe, cabe, cuenta, deCasa, maxCosas, medidas } from '../src/features/edificio/cafe/cafeCatalogo';
 import { BONO_TUESTE, TAZAS_MAX, TAZAS_SACO, TICKETS_NIVEL, cartaDe, desdeNivel, granosHito, nivelDe, novedades, sacoListo, ticketsDelDia, tuesteAbierto, umbralHito } from '../src/features/edificio/cafe/cafeNiveles';
 import { ARENA_MARGEN, ARENA_SEGUNDOS, INFLUENCERS, NIVELES_INFLUENCER, VIRALES } from '../src/features/edificio/cafe/cafeInfluencers';
+import { buenaMano, propinaDe } from '../src/features/edificio/cafe/cafeRitmo';
 import { SUPABASE } from './mockSupabase';
 import {
   BIENVENIDA,
@@ -287,6 +288,8 @@ export async function simularCafe(page, estado, { piso = () => ({ copias: {}, la
       if (!obr) return json(route, { code: 'PGRST202', message: 'Could not find the function' }, 404);
       return obradorDelCafe(route, rpc, body);
     }
+    // 1.247: la propina y la buena mano (con `clientes.ritmo`; sin él, como sin la migración)
+    if (clientes?.ritmo && rpc === 'cafe_despachar') return diaDelCafe(route, rpc, body);
     if (clientes && ['cafe_dia', 'cafe_habitual', 'cafe_servir', 'cafe_entregar'].includes(rpc)) return diaDelCafe(route, rpc, body);
     if (conInf && ['cafe_influencer_empezar', 'cafe_influencer_entregar'].includes(rpc)) return diaDelCafe(route, rpc, body);
     if (clientes && ['cafe_bienvenida', 'cafe_comprar_caja', 'cafe_colocar'].includes(rpc)) return libros(route, rpc, body);
@@ -449,7 +452,17 @@ export async function simularCafe(page, estado, { piso = () => ({ copias: {}, la
     for (let k = 2; k <= c.nivel; k += 1) if (!despedido(k)) return { nivel: k, servido: false, sube: false };
     return null;
   }
+  // 1.247: los clientes seguidos de 3 estrellas, desde el último atendido (el influencer, 300 y pico, ni suma ni corta)
+  const rachaDe = (d) => {
+    const orden = Object.entries(d.servidos)
+      .filter(([n]) => Number(n) < 300)
+      .map(([, s]) => s)
+      .sort((x, y) => (y.orden ?? 0) - (x.orden ?? 0));
+    const k = orden.findIndex((s) => s.estrellas < 3);
+    return k < 0 ? orden.length : k;
+  };
   const diaJson = (d) => ({
+    ...(clientes.ritmo ? { racha: rachaDe(d) } : {}),
     dia: d.dia,
     carta: d.carta,
     tickets: d.tickets,
@@ -556,7 +569,7 @@ export async function simularCafe(page, estado, { piso = () => ({ copias: {}, la
       (c.influencers[body.nivel] ??= {}).empezado = Date.now();
       return json(route, { nivel: body.nivel, segundos: ARENA_SEGUNDOS });
     }
-    if (rpc === 'cafe_servir' || rpc === 'cafe_entregar' || rpc === 'cafe_influencer_entregar') {
+    if (rpc === 'cafe_servir' || rpc === 'cafe_entregar' || rpc === 'cafe_despachar' || rpc === 'cafe_influencer_entregar') {
       const inf = rpc === 'cafe_influencer_entregar' ? c.influencers[body.nivel] : null;
       if (rpc === 'cafe_influencer_entregar' && !inf?.empezado) return falla(route, 'cafe:influencer');
       const entrega = rpc !== 'cafe_servir';
@@ -617,6 +630,13 @@ export async function simularCafe(page, estado, { piso = () => ({ copias: {}, la
       dado = { ...p, granos: p.granos + extra, llevado: lleva, extra, estrellas, aciertos, pide, frase: null, dorada: false, tueste, bono_granos: bono.granos, bono_reputacion: bono.reputacion };
       if (entrega) Object.assign(dado, { libro_aciertos: la, libro_ok: ok, en_balda: enLaBalda });
       if (entrega && !inf) dado.comida = comida;
+      if (rpc === 'cafe_despachar') {
+        const racha = rachaDe(d);
+        const propina = propinaDe(body.al_punto);
+        const mano = buenaMano(base.granos, racha);
+        Object.assign(dado, { base: base.granos, propina, buena_mano: mano, racha, granos: dado.granos + propina + mano });
+        c.granos = Math.min(100000, c.granos + propina + mano);
+      }
       if (inf) dado.influencer = { nivel: body.nivel, a_tiempo: aTiempo, viral, segundos, sube: Boolean(hoyInf.sube) };
       // La nota del habitual y la reseña dorada se ven en su bocadillo (la pizarra ya no está, 1.132)
       if (habitual) dado.frase = clientes.frases?.[n - 101] ?? 2;

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.246.1 · 2026-12-11 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.247.0 · 2026-12-13 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12301,3 +12301,60 @@ de fantasía (`retrato-bruja.webp`…), y lo de `/assets/` se sirve con `Cache-C
 de antes. Ahora son `retrato-socio-{detective,amiga-dragoncito,guerrero-luz,elfa-trenzas,viajera,samurai,elfa-lectora,aviador}.webp`
 (los ids de `aspecto.js` no cambian). **Regla**: un dibujo que cambia bajo `/assets/` lleva siempre un nombre de archivo nuevo.
 
+## 247. El ritmo del café: Zona Dorada, cobro por pasos y «Buena mano» (1.247.0)
+
+Francisco, 13-12-2026, «Mejora de Ritmo, Game Juice y Racha en La Última Página» (maqueta en `docs/qa/cafe-ritmo/maqueta-barra.webp`;
+cifras y tiempos aprobados el mismo día, «Sí, adelante»). La segunda maqueta, «Mejoras del local», va en otra entrega.
+
+### 247.1 Gestos más cortos
+
+Colador 5 → 3 · canela 8 → 4 · coctelera 10 → 5 · soplete 6 → 4 · batir 5 → 3 vueltas · molinillo 3 → 2 · moler 2 → 1,5 · mortero 4 → 3 ·
+vainilla 3 → 2 trazos · hilo de miel 300 → 200 px · papel 130 → 100 px. Respiro entre gestos, de 420 ms (380 en el libro) a 200.
+Todo en `MEDIDAS` (`cafeGestos.js`); Pilar y Olmo usan las mismas.
+
+### 247.2 La Zona Dorada
+
+- `ZONAS` (`cafeGestos.js`): vapor, palanca, tetera y cazo, barra de 1,6 s con la zona entre el 70 y el 90 %; verter, 75–92 % del trazo; el
+  sello del libro, 1,2 s y 65–90 %. El tambor del tostador no tiene.
+- **Soltar dentro acaba el gesto.** A la primera, además, queda «al punto»: destello, «¡Al punto!» o «¡Perfecto!», una nota y una
+  vibración de 15 ms donde el navegador deja (en el iPhone, no). Soltar antes o pasarse **no pierde nada**: se sigue o se acaba como siempre.
+- Propina: **+2 granos por acierto, como mucho 2 por cliente**. De un toque (movimiento reducido o teclado) cuenta igual. Lo que hace
+  Pilar u Olmo no da propina. «De nuevo» borra los aciertos de la taza. Con el influencer se ve el destello, sin propina.
+
+### 247.3 La comanda, el cobro y la racha
+
+- **✓ esmeralda** en la comanda (también plegada) por cada parte ya hecha y como la pidió. Al **cliente peculiar no se le ponen**: dirían la
+  respuesta de sus acertijos.
+- **El cobro** (`CobroCafe.jsx`): una estrella cada 150 ms, la reputación se llena y los granos se cuentan con su desglose. Un toque lo
+  enseña entero; con movimiento reducido, de una vez.
+- **«Buena mano · x1.5»** (`RachaCafe.jsx`): desde el **tercer cliente seguido de 3 estrellas**, él incluido, la **base de la taza** se paga a
+  x1,5 hacia arriba (no el libro, la propina ni el tueste). Se apaga con menos de 3 estrellas y con la jornada; **nunca quita granos**. Lo que
+  preparan Pilar u Olmo cuenta; el influencer ni suma ni corta. Antes de encenderse, tres estrellitas discretas.
+
+### 247.4 Servidor
+
+`20270213120000_cafe_ritmo.sql` (la aplica Francisco): `cafe_despachar` sirve con `cafe_entregar`, que no cambia, y en la misma operación suma
+la propina (con su tope) y la buena mano (la calcula con lo servido). Columnas `propina` y `buena_mano` en `cafe_servicios`; `racha` en el
+día. Los gestos se hacen en la app: el servidor no puede comprobar un acierto, solo limitarlo (+4 por cliente). **Sin la migración**, la
+app sirve con `cafe_entregar`: sin propina ni racha, y el destello no promete «+2» (`dia.racha` es `null`).
+
+### 247.5 Pruebas
+
+`cafeGestos`, `cafe-ritmo.rls` (PGlite) y e2e `v1247-cafe-ritmo` a 360 y 390.
+
+### 247.6 Aspecto de videojuego
+
+Francisco, 13-12-2026, al ver las evidencias: «quiero que tenga más aspecto de videojuego, y tenga más atractivo». Solo aspecto: ni
+cifras, ni gestos, ni servidor. Estilos en `cafeJuego.css` (detrás de `cafe.css`) con los tokens `--arte-*`, sobre la franja del
+cliente (`.cf3-franja--cliente`), el cuadro de Pilar, la comanda y el rótulo. El taller, el obrador y el tostadero conservan los suyos.
+
+- **El medidor** (`MedidorGesto`), fuera del cuadro: pieza grande de madera y latón sobre el mostrador, con cursor, la zona de oro
+  rotulada y «¡Suelta!» al entrar en ella. No recoge toques.
+- **La comanda** (`ListaComanda.jsx`), lista con un icono por cosa y su ✓; plegada, solo los iconos. La frase entera queda para los
+  lectores de pantalla; el excéntrico sigue con sus acertijos.
+- **Las etapas**, un camino de medallones; **las opciones**, cartas con su dibujo. Iconos propios de 12 × 12 en `cafeIconosBarra.js`.
+- **El acierto**, con rayos, chispas y el texto en grande; **el cobro**, con cinta («¡Perfecto!», «¡Muy rico!», «Servido»), tres
+  estrellas grandes, los dos premios en placas y los granos que vuelan al monedero (`LluviaGranos`).
+- **La escena**: un foco cálido mientras preparas y, en 3D (`barraKit`), el tablero de tablas con canto de latón, un tapete verde y
+  unos granos caídos.
+- Con movimiento reducido no hay rayos, lluvia ni animaciones.

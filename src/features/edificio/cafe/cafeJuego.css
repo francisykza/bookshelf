@@ -1,0 +1,803 @@
+/* ── 1.247 · La barra, con aspecto de videojuego (Francisco, 13-12-2026: «quiero que tenga más aspecto de videojuego, y tenga
+   más atractivo»; SPEC §247.6). Va detrás de cafe.css y solo toca la franja del cliente (`--cliente`), la comanda, el rótulo y
+   los efectos: el taller, el obrador y el tostadero siguen con los suyos. Madera de caoba, latón y oro (`--arte-*`). ── */
+
+/* El foco: la luz cae sobre lo que tienes entre manos y lo demás se apaga */
+.cf3-foco {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 62% 34% at 50% 46%, rgb(255 206 120 / 0.2), transparent 72%),
+    radial-gradient(ellipse 95% 62% at 50% 45%, transparent 48%, rgb(24 9 8 / 0.62));
+  pointer-events: none;
+}
+
+/* ── El rótulo: la insignia con brillo y la barra de experiencia, más gruesa ── */
+.cf3-placa {
+  background: linear-gradient(var(--arte-caoba), var(--arte-caoba-hondo));
+  box-shadow:
+    inset 0 0 0 2px var(--arte-tinta),
+    inset 0 0 0 4px var(--arte-laton),
+    inset 0 6px 0 -1px var(--arte-laton-claro),
+    inset 0 0 0 6px var(--arte-tinta);
+}
+.cf3-placa__insignia {
+  background: linear-gradient(135deg, #ffe9ad 0 22%, var(--arte-oro) 22% 46%, #fff3c4 46% 56%, #f0b23c 56%);
+  box-shadow:
+    inset 0 0 0 2px var(--arte-tinta),
+    inset 0 -5px 0 var(--arte-miel-hondo);
+}
+.cf3-placa__nombre {
+  color: #fff3da;
+  text-shadow: 0 2px 0 var(--arte-tinta);
+}
+.cf3-xp {
+  height: 12px;
+  background: var(--arte-tinta);
+  box-shadow: inset 0 0 0 1px var(--arte-laton-hondo);
+}
+.cf3-xp__lleno {
+  background: linear-gradient(#e2ffb0 0 2px, #93dc5a 2px 5px, #58a83a 5px);
+}
+
+/* ── El cuadro del cliente: marco de madera y latón con remaches ── */
+.cf3-franja:not(.cf3-franja--raro, .cf3-franja--influencer, .cf3-franja--taller, .cf3-franja--obrador, .cf3-franja--tostador, .cf3-franja--caja) .cf3-caja,
+.cf3-franja--cliente.cf3-franja--barra .cf3-caja {
+  background:
+    radial-gradient(circle at 11px 11px, var(--arte-laton-claro) 0 2px, var(--arte-tinta) 2px 3px, transparent 3px),
+    radial-gradient(circle at calc(100% - 11px) 11px, var(--arte-laton-claro) 0 2px, var(--arte-tinta) 2px 3px, transparent 3px),
+    radial-gradient(circle at 11px calc(100% - 11px), var(--arte-laton-claro) 0 2px, var(--arte-tinta) 2px 3px, transparent 3px),
+    radial-gradient(circle at calc(100% - 11px) calc(100% - 11px), var(--arte-laton-claro) 0 2px, var(--arte-tinta) 2px 3px, transparent 3px),
+    linear-gradient(#4a2c1c, #2c1811);
+  box-shadow:
+    inset 0 0 0 2px var(--arte-tinta),
+    inset 0 0 0 4px var(--arte-laton),
+    inset 0 6px 0 var(--arte-laton-claro),
+    inset 0 0 0 6px var(--arte-madera-marco),
+    inset 0 0 0 8px var(--arte-tinta);
+}
+.cf3-franja--cliente.cf3-franja--barra .cf3-caja {
+  padding: 13px 14px 12px;
+  gap: 5px;
+}
+.cf3-franja--cliente.cf3-franja--barra .cf3-dice {
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+}
+.cf3-franja--cliente.cf3-franja--barra .cf3-botones {
+  justify-content: center;
+}
+
+/* Las etapas: un camino de medallones con su icono; la de ahora, la grande */
+.cf3-franja--cliente .cf3-etapas:not(.cf3-etapas--libro) {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 0;
+  align-items: center;
+  margin: 1px 8px 18px;
+}
+.cf3-franja--cliente .cf3-etapas:not(.cf3-etapas--libro)::before {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  left: 10px;
+  height: 6px;
+  margin-top: -3px;
+  background: repeating-linear-gradient(90deg, var(--arte-laton) 0 6px, transparent 6px 10px);
+  box-shadow: 0 0 0 2px var(--arte-tinta);
+  content: '';
+}
+.cf3-franja--cliente .cf3-etapas:not(.cf3-etapas--libro) li {
+  --cf3-px: 3px;
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  min-width: 0;
+  height: 32px;
+  padding: 0;
+  background: #5a3a28;
+  box-shadow:
+    0 0 0 2px var(--arte-tinta),
+    inset 0 0 0 2px #7d5236;
+}
+.cf3-franja--cliente .cf3-etapas:not(.cf3-etapas--libro) li[data-estado='luego'] .cf3-etapas__icono {
+  opacity: 0.5;
+  filter: grayscale(0.7);
+}
+.cf3-franja--cliente .cf3-etapas:not(.cf3-etapas--libro) li[data-estado='hecha'] {
+  background: var(--arte-esmeralda-claro);
+  box-shadow:
+    0 0 0 2px var(--arte-tinta),
+    inset 0 0 0 2px #6fd19a;
+}
+.cf3-franja--cliente .cf3-etapas:not(.cf3-etapas--libro) li[data-estado='ahora'] {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(#fff0bd, var(--arte-oro) 45%, #f0a92c);
+  box-shadow:
+    0 0 0 2px var(--arte-tinta),
+    inset 0 0 0 2px #fffbe6,
+    0 0 0 5px rgb(255 210 76 / 0.35);
+  color: var(--arte-tinta);
+}
+.cf3-etapas__icono {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+.cf3-etapas li[data-estado='ahora'] .cf3-etapas__icono {
+  width: 36px;
+  height: 36px;
+}
+.cf3-franja--cliente .cf3-etapas:not(.cf3-etapas--libro) .cf3-etapas__num {
+  display: none;
+}
+.cf3-franja--cliente .cf3-etapas:not(.cf3-etapas--libro) li[data-estado='hecha'] .cf3-etapas__num {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  background: #8be05a;
+  box-shadow: inset 0 0 0 2px var(--arte-tinta);
+  color: var(--arte-tinta);
+  font-size: 12px;
+  line-height: 12px;
+}
+.cf3-franja--cliente .cf3-etapas:not(.cf3-etapas--libro) li[data-estado='ahora'] .cf3-etapas__nombre {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  overflow: visible;
+  color: var(--arte-oro);
+  font: 400 12px/12px var(--pp-title);
+  transform: translateX(-50%);
+}
+/* Las del libro: fichas de oro, sin medallón */
+.cf3-franja--cliente .cf3-etapas--libro li[data-estado='ahora'] {
+  background: linear-gradient(#ffe9ad, var(--arte-oro) 45%, #f0a92c);
+  color: var(--arte-tinta);
+}
+.cf3-franja--cliente .cf3-etapas--libro li[data-estado='hecha'] {
+  background: var(--arte-esmeralda-claro);
+  color: #eaffd8;
+}
+.cf3-franja--cliente .cf3-etapas--libro {
+  justify-content: center;
+}
+.cf3-franja--cliente .cf3-etapas--libro .cf3-etapas__nombre {
+  font-size: 12px;
+  line-height: 12px;
+}
+
+/* Las opciones: cartas con su dibujo, que se hunden al tocarlas */
+.cf3-franja--cliente .cf3-opciones:has(.cf3-opcion__icono) {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 8px;
+}
+.cf3-franja--cliente .cf3-opcion:has(.cf3-opcion__icono) {
+  --cf3-px: 3px;
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  min-height: 64px;
+  padding: 4px 4px 10px;
+  background: linear-gradient(#fff6e0, var(--arte-pergamino) 50%, var(--arte-pergamino-hondo));
+  box-shadow:
+    inset 0 0 0 2px var(--arte-tinta),
+    inset 0 0 0 4px var(--arte-laton),
+    inset 0 -8px 0 var(--arte-laton-hondo);
+  color: var(--arte-tinta);
+  font:
+    700 0.8rem/1.1 'Lora',
+    Georgia,
+    serif;
+}
+.cf3-opcion__icono {
+  display: block;
+  width: 36px;
+  height: 36px;
+}
+.cf3-franja--cliente .cf3-opcion:has(.cf3-opcion__icono):is(:hover, :focus-visible) {
+  background: linear-gradient(#fffdf4, #ffe9ad);
+}
+.cf3-franja--cliente .cf3-opcion:has(.cf3-opcion__icono):active:not(:disabled) {
+  padding: 8px 4px 6px;
+  box-shadow:
+    inset 0 0 0 2px var(--arte-tinta),
+    inset 0 0 0 4px var(--arte-oro);
+  transform: none;
+}
+.cf3-franja--cliente .cf3-opcion:disabled {
+  filter: grayscale(0.8);
+  opacity: 0.6;
+}
+
+/* ── El medidor: una pieza de salón recreativo sobre el mostrador, encima de la franja ── */
+.cf3-marco {
+  position: absolute;
+  right: 4px;
+  bottom: calc(100% + 12px);
+  left: 4px;
+  max-width: 440px;
+  margin-inline: auto;
+  padding: 12px 14px;
+  pointer-events: none;
+}
+.cf3-marco::before {
+  --c: 4px;
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 34px, rgb(43 26 18 / 0.28) 34px 36px), linear-gradient(var(--arte-madera) 0 5px, var(--arte-madera-marco) 5px calc(100% - 6px), var(--arte-caoba-hondo) calc(100% - 6px));
+  box-shadow:
+    inset 0 0 0 3px var(--arte-tinta),
+    inset 0 0 0 5px var(--arte-laton);
+  content: '';
+  clip-path: polygon(
+    0 calc(var(--c) * 2),
+    var(--c) calc(var(--c) * 2),
+    var(--c) var(--c),
+    calc(var(--c) * 2) var(--c),
+    calc(var(--c) * 2) 0,
+    calc(100% - var(--c) * 2) 0,
+    calc(100% - var(--c) * 2) var(--c),
+    calc(100% - var(--c)) var(--c),
+    calc(100% - var(--c)) calc(var(--c) * 2),
+    100% calc(var(--c) * 2),
+    100% calc(100% - var(--c) * 2),
+    calc(100% - var(--c)) calc(100% - var(--c) * 2),
+    calc(100% - var(--c)) calc(100% - var(--c)),
+    calc(100% - var(--c) * 2) calc(100% - var(--c)),
+    calc(100% - var(--c) * 2) 100%,
+    calc(var(--c) * 2) 100%,
+    calc(var(--c) * 2) calc(100% - var(--c)),
+    var(--c) calc(100% - var(--c)),
+    var(--c) calc(100% - var(--c) * 2),
+    0 calc(100% - var(--c) * 2)
+  );
+}
+.cf3-marco .cf3-medidor,
+.cf3-marco .cf3-medidor[data-zona] {
+  position: relative;
+  height: 26px;
+  margin: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), rgb(246 210 126 / 0.22) calc(10% - 2px) 10%), #2a1510;
+  box-shadow:
+    0 0 0 2px var(--arte-tinta),
+    inset 0 4px 0 rgb(0 0 0 / 0.35);
+}
+.cf3-marco .cf3-medidor__lleno,
+.cf3-marco .cf3-medidor[data-zona] .cf3-medidor__lleno {
+  inset: 0 auto 0 0;
+  max-width: 100%;
+  background: linear-gradient(#b8ffcf 0 4px, #3fc07a 4px 14px, #1f8a55 14px);
+}
+.cf3-marco .cf3-medidor__zona {
+  top: -3px;
+  bottom: -3px;
+  background: linear-gradient(#ffe9ad 0 5px, #f5bb3c 5px 18px, #d18a1e 18px);
+  box-shadow: 0 0 0 2px var(--arte-tinta);
+}
+.cf3-marco .cf3-medidor[data-zona='dentro'] .cf3-medidor__zona {
+  background: linear-gradient(#fffbe6 0 5px, #ffe06a 5px 18px, #ffc22e 18px);
+  box-shadow:
+    0 0 0 2px var(--arte-tinta),
+    0 0 0 5px #fff3c4,
+    0 0 26px 10px rgb(255 210 76 / 0.75);
+}
+/* La aguja: un cursor de punta, que sube desde abajo */
+.cf3-marco .cf3-medidor__aguja {
+  top: -2px;
+  bottom: -12px;
+  width: 16px;
+  margin-left: -8px;
+  background: linear-gradient(90deg, #fffdf4 0 8px, #e4cea8 8px);
+  box-shadow: none;
+  filter: drop-shadow(2px 0 0 var(--arte-tinta)) drop-shadow(-2px 0 0 var(--arte-tinta)) drop-shadow(0 2px 0 var(--arte-tinta));
+  clip-path: none;
+  -webkit-mask: linear-gradient(#000, #000) 50% 0 / 4px 100% no-repeat, linear-gradient(#000, #000) 50% calc(100% - 4px) / 8px 10px no-repeat, linear-gradient(#000, #000) 50% 100% / 14px 8px no-repeat;
+  mask: linear-gradient(#000, #000) 50% 0 / 4px 100% no-repeat, linear-gradient(#000, #000) 50% calc(100% - 4px) / 8px 10px no-repeat, linear-gradient(#000, #000) 50% 100% / 14px 8px no-repeat;
+}
+.cf3-marco__suelta {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  z-index: 3;
+  padding: 4px 8px 5px;
+  background: var(--arte-tinta);
+  box-shadow: inset 0 0 0 2px var(--arte-laton);
+  color: var(--arte-miel);
+  font: 400 13px/13px var(--pp-title);
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.cf3-marco[data-dentro='true'] .cf3-marco__suelta {
+  background: var(--arte-oro);
+  box-shadow:
+    inset 0 0 0 2px var(--arte-tinta),
+    inset 0 -4px 0 #f0a92c;
+  color: var(--arte-tinta);
+  font-size: 20px;
+  line-height: 18px;
+}
+
+/* ── La comanda, lista de misión ── */
+.cf3:has(.cf3-franja--cliente) .cf3-comanda {
+  top: calc(var(--hud-alto) + 72px);
+}
+.cf3-comanda:not(.cf3-comanda--raro, .cf3-comanda--influencer) .cf3-comanda__titulo {
+  color: #8a3a2a;
+}
+.cf3-comanda__lista {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cf3-comanda__lista li:is([data-parte='libro'], [data-parte='forma']) {
+  grid-column: 1 / -1;
+}
+.cf3-comanda__lista li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 7px;
+  align-items: center;
+  color: var(--arte-tinta);
+  font:
+    700 0.86rem/1.15 'Lora',
+    Georgia,
+    serif;
+}
+.cf3-comanda__icono {
+  position: relative;
+  display: block;
+  width: 26px;
+  height: 26px;
+  padding: 1px;
+  background: #e0c898;
+  box-shadow: inset 0 0 0 2px #a8835a;
+}
+.cf3-comanda__lista li[data-ahora='true'] .cf3-comanda__icono {
+  background: #ffe9ad;
+  box-shadow:
+    inset 0 0 0 2px var(--arte-miel-hondo),
+    0 0 0 2px var(--arte-oro);
+}
+.cf3-comanda__lista li[data-hecho='true'] .cf3-comanda__icono {
+  background: #bfe6a4;
+  box-shadow: inset 0 0 0 2px var(--arte-esmeralda-claro);
+}
+.cf3-comanda__lista li[data-hecho='true'] .cf3-comanda__cosa {
+  color: #135a39;
+}
+.cf3-comanda__ok {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  background: var(--arte-esmeralda-claro);
+  box-shadow: inset 0 0 0 1px var(--arte-tinta);
+  color: #fff;
+  font: 400 12px/12px var(--pp-title);
+}
+/* Plegada (a mitad de un gesto): solo los iconos, en fila */
+.cf3-comanda[data-plegada='true'] .cf3-comanda__lista {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  gap: 7px;
+  margin: 5px 4px 3px 0;
+}
+.cf3-comanda[data-plegada='true'] .cf3-comanda__lista li:nth-child(n) {
+  grid-column: auto;
+  grid-template-columns: 26px;
+}
+.cf3-comanda[data-plegada='true'] .cf3-comanda__cosa {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── El acierto: rayos, chispas y el texto en dos renglones ── */
+.cf3-punto__rayos {
+  position: absolute;
+  top: 51%;
+  left: 50%;
+  width: 420px;
+  height: 420px;
+  margin: -210px 0 0 -210px;
+  background: repeating-conic-gradient(rgb(255 224 130 / 0.6) 0 9deg, transparent 9deg 22.5deg);
+  -webkit-mask: radial-gradient(circle, #000 12%, transparent 66%);
+  mask: radial-gradient(circle, #000 12%, transparent 66%);
+}
+.cf3-punto__chispas {
+  position: absolute;
+  top: 51%;
+  left: 50%;
+}
+.cf3-punto__chispas i {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px;
+  background: var(--arte-oro);
+  clip-path: polygon(40% 0, 60% 0, 60% 40%, 100% 40%, 100% 60%, 60% 60%, 60% 100%, 40% 100%, 40% 60%, 0 60%, 0 40%, 40% 40%);
+}
+.cf3-punto__chispas i[data-t='1'] {
+  background: #fff6dc;
+  transform: scale(0.7);
+}
+.cf3-punto__chispas i[data-t='2'] {
+  background: #f08a2c;
+}
+.cf3-punto__chispas i[data-t='3'] {
+  width: 10px;
+  height: 10px;
+  background: #fff6dc;
+  clip-path: none;
+}
+.cf3-punto__texto {
+  top: 51%;
+  background: linear-gradient(#fffbe6 22%, var(--arte-oro) 48%, #f0a02c 74%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 44px;
+  line-height: 46px;
+  text-align: center;
+  text-shadow: none;
+  filter: drop-shadow(3px 0 0 var(--arte-tinta)) drop-shadow(-3px 0 0 var(--arte-tinta)) drop-shadow(0 3px 0 var(--arte-tinta)) drop-shadow(0 -3px 0 var(--arte-tinta)) drop-shadow(0 5px 0 #7a2c18);
+}
+.cf3-punto__mas {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  color: transparent;
+}
+.cf3-punto__mas .cf3-px {
+  width: 26px;
+  height: 32px;
+}
+.cf3-gesto__hecho {
+  background: linear-gradient(#8be05a, #3f9a46);
+  box-shadow:
+    inset 0 0 0 3px var(--arte-tinta),
+    inset 0 0 0 5px #d8ffb0,
+    inset 0 -8px 0 #2c7436;
+  padding: 10px 18px 13px;
+  color: #fff;
+  font-size: 24px;
+  line-height: 24px;
+  text-shadow: 0 3px 0 #1c4a22;
+}
+
+/* ── «Buena mano»: en llamas ── */
+.cf3-racha[data-buena='true'] {
+  background: linear-gradient(#ffe06a, #ff9c2e 60%, #e8592a);
+  box-shadow:
+    inset 0 0 0 2px var(--arte-tinta),
+    inset 0 0 0 4px #fff3c4,
+    0 3px 0 var(--arte-tinta);
+  padding: 6px 9px 7px 6px;
+  font-size: 15px;
+}
+.cf3-racha[data-buena='true'] .cf3-px {
+  width: 22px;
+  height: 22px;
+  margin: -6px 0 -2px;
+}
+.cf3-racha[data-buena='true'] b {
+  font-size: 20px;
+  line-height: 14px;
+}
+
+/* ── El cobro: la pantalla de victoria ── */
+.cf3-franja--cliente .cf3-resultado {
+  gap: 10px;
+  justify-items: stretch;
+}
+.cf3-cobro__titulo {
+  position: relative;
+  justify-self: center;
+  margin: 2px 0 0;
+  padding: 7px 26px 10px;
+  background: linear-gradient(#e2573c, #b23026 70%, #8a1f1c 70%);
+  color: #fff6dc;
+  font: 400 26px/26px var(--pp-title);
+  letter-spacing: 0.04em;
+  text-shadow: 0 3px 0 #5a1410;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%, 10px 50%);
+}
+.cf3-cobro__titulo[data-estrellas='2'] {
+  background: linear-gradient(#2f9a66, var(--arte-esmeralda-claro) 70%, var(--arte-esmeralda) 70%);
+  text-shadow: 0 3px 0 var(--arte-esmeralda-hondo);
+}
+.cf3-cobro__titulo[data-estrellas='1'] {
+  background: linear-gradient(#8a6a4c, #6e4429 70%, #4a2f1f 70%);
+  text-shadow: 0 3px 0 var(--arte-tinta);
+}
+.cf3-estrellas--cobro {
+  position: relative;
+  justify-content: center;
+  align-items: end;
+  gap: 12px;
+  height: 62px;
+}
+.cf3-estrellas--cobro::before {
+  position: absolute;
+  inset: -34px 0 -26px;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgb(255 210 76 / 0.3) 0 8deg, transparent 8deg 20deg);
+  -webkit-mask: radial-gradient(ellipse 46% 60% at 50% 50%, #000 20%, transparent);
+  mask: radial-gradient(ellipse 46% 60% at 50% 50%, #000 20%, transparent);
+  content: '';
+}
+.cf3-estrellas--cobro:not([data-estrellas='3'])::before {
+  opacity: 0.35;
+}
+.cf3-estrellas--cobro .cf3-estrella {
+  position: relative;
+  width: 46px;
+  height: 44px;
+  background: #1c0f0b;
+}
+.cf3-estrellas--cobro .cf3-estrella:nth-child(2) {
+  width: 62px;
+  height: 59px;
+}
+.cf3-estrellas--cobro .cf3-estrella[data-llena='true'] {
+  background: linear-gradient(115deg, #fffbe6 0 30%, #ffe06a 30% 52%, #ffc22e 52% 74%, #e0861e 74%);
+}
+.cf3-franja--cliente .cf3-dado {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 6px 8px;
+}
+.cf3-franja--cliente .cf3-dado__ficha--total,
+.cf3-franja--cliente .cf3-dado__ficha--rep {
+  --cf3-px: 3px;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 5px 6px 8px;
+  background: linear-gradient(#fff6e0, var(--arte-pergamino-hondo));
+  box-shadow:
+    inset 0 0 0 2px var(--arte-tinta),
+    inset 0 0 0 4px var(--arte-laton),
+    inset 0 -6px 0 var(--arte-laton-hondo);
+  color: var(--arte-tinta);
+  font: 400 15px/18px var(--pp-title);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.cf3-franja--cliente .cf3-dado__ficha .cf3-px {
+  flex: none;
+  width: 24px;
+  height: 26px;
+}
+@container cf3 (max-width: 375px) {
+  /* El cobro, más recogido: no puede tapar el plato del cliente (1.143) */
+  .cf3-franja--cliente .cf3-resultado {
+    gap: 6px;
+  }
+  .cf3-cobro__titulo {
+    margin-top: -4px;
+    padding: 5px 24px 8px;
+    font-size: 22px;
+    line-height: 22px;
+  }
+  .cf3-estrellas--cobro {
+    height: 46px;
+  }
+  .cf3-estrellas--cobro .cf3-estrella {
+    width: 36px;
+    height: 34px;
+  }
+  .cf3-estrellas--cobro .cf3-estrella:nth-child(2) {
+    width: 48px;
+    height: 46px;
+  }
+  .cf3-franja--cliente .cf3-dado__ficha--total,
+  .cf3-franja--cliente .cf3-dado__ficha--rep {
+    min-height: 38px;
+  }
+  .cf3-franja--cliente .cf3-dado__ficha--rep {
+    gap: 4px;
+    font-size: 14px;
+  }
+}
+/* En la cuadrícula: los dos premios arriba y el desglose, debajo */
+.cf3-franja--cliente .cf3-dado__ficha--total {
+  order: -2;
+}
+.cf3-franja--cliente .cf3-dado__ficha--rep {
+  order: -1;
+}
+.cf3-franja--cliente .cf3-dado__ficha--linea {
+  text-align: center;
+}
+/* Con un número impar de renglones, el último ocupa los dos huecos */
+.cf3-franja--cliente .cf3-dado__ficha--linea:nth-child(even):nth-last-child(2) {
+  grid-column: 1 / -1;
+}
+.cf3-franja--cliente .cf3-repu__barra {
+  height: 16px;
+  background: var(--arte-tinta);
+  box-shadow: inset 0 0 0 2px var(--arte-laton-hondo);
+}
+.cf3-franja--cliente .cf3-repu__lleno {
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  max-width: calc(100% - 6px);
+  background: linear-gradient(#e2ffb0 0 3px, #93dc5a 3px 7px, #58a83a 7px);
+}
+.cf3-franja--cliente .cf3-repaso {
+  justify-content: center;
+}
+
+/* Los granos del cobro, al monedero */
+.cf3-lluvia {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cf3-lluvia i {
+  position: absolute;
+  top: 74%;
+  width: 20px;
+  height: 25px;
+  opacity: 0;
+}
+
+/* ── Movimiento: solo si se quiere ── */
+@media (prefers-reduced-motion: no-preference) {
+  .cf3-punto__rayos {
+    animation: cf3-rayos 0.8s steps(12, end) both;
+  }
+  .cf3-punto__chispas i {
+    animation: cf3-chispa 0.75s steps(14, end) both;
+  }
+  .cf3-marco[data-dentro='true'] .cf3-marco__suelta {
+    animation: cf3-empuja 0.28s steps(4, end) infinite alternate;
+  }
+  .cf3-franja--cliente .cf3-etapas:not(.cf3-etapas--libro) li[data-estado='ahora'] .cf3-etapas__icono {
+    animation: cf3-bota 0.9s steps(6, end) infinite;
+  }
+  .cf3-franja--cliente .cf3-opcion:has(.cf3-opcion__icono) {
+    animation: cf3-carta 0.26s steps(6, end) both;
+  }
+  .cf3-franja--cliente .cf3-opcion:nth-child(2) {
+    animation-delay: 0.05s;
+  }
+  .cf3-franja--cliente .cf3-opcion:nth-child(n + 3) {
+    animation-delay: 0.1s;
+  }
+  .cf3-comanda__lista li[data-hecho='true'] .cf3-comanda__ok {
+    animation: cf3-brinca 0.3s steps(5, end) both;
+  }
+  .cf3-cobro__titulo {
+    animation: cf3-brinca 0.28s steps(6, end) both;
+  }
+  .cf3-estrellas--cobro .cf3-estrella[data-llena='true'] {
+    animation: cf3-estrella-cae 0.34s steps(7, end) both;
+  }
+  .cf3-lluvia i {
+    animation: cf3-grano-vuela 0.75s steps(18, end) both;
+  }
+  .cf3-racha[data-buena='true'] .cf3-px {
+    animation: cf3-bota 0.5s steps(3, end) infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf3-punto__rayos {
+    display: none;
+  }
+  .cf3-punto__chispas i {
+    translate: var(--x) var(--y);
+  }
+}
+@keyframes cf3-rayos {
+  from {
+    opacity: 1;
+    transform: scale(0.3);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1) rotate(8deg);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.1) rotate(16deg);
+  }
+}
+@keyframes cf3-chispa {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: var(--x) var(--y);
+  }
+}
+@keyframes cf3-empuja {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translate(-50%, -4px);
+  }
+}
+@keyframes cf3-bota {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes cf3-carta {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cf3-estrella-cae {
+  from {
+    opacity: 0;
+    transform: scale(2.6) rotate(-30deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.86);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes cf3-grano-vuela {
+  from {
+    top: 74%;
+    opacity: 1;
+  }
+  35% {
+    top: calc(52% - var(--k) * 4px);
+  }
+  95% {
+    opacity: 1;
+  }
+  to {
+    top: 34px;
+    left: calc(100% - 92px);
+    opacity: 0;
+  }
+}

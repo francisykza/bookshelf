@@ -1602,14 +1602,9 @@
   background: linear-gradient(#ffe08a 0 45%, #e7b765 45%);
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* 1.247: cada una salta al encenderse (CobroCafe.jsx las enciende de una en una) */
   .cf3-estrella[data-llena='true'] {
-    animation: cf3-late 0.5s steps(4, end) both;
-  }
-  .cf3-estrella[data-llena='true']:nth-child(2) {
-    animation-delay: 0.25s;
-  }
-  .cf3-estrella[data-llena='true']:nth-child(3) {
-    animation-delay: 0.5s;
+    animation: cf3-brinca 0.3s steps(5, end) both;
   }
 }
 .cf3-repaso {
@@ -1835,7 +1830,7 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   transform: translate(-50%, -50%) rotate(-4deg);
-  animation: cf3-hecho 0.42s steps(4, jump-end) both;
+  animation: cf3-hecho 0.18s steps(3, jump-end) both;
 }
 @keyframes cf3-hecho {
   from {
@@ -5205,4 +5200,214 @@ button.cf3-retrato--guia:focus-visible {
   background: #fbefc8;
   box-shadow: inset 0 0 0 1px #9a6a18;
   color: #7a5212;
+}
+
+/* ── 1.247 · El ritmo del café (SPEC §247): la Zona Dorada, los ✓ de la comanda, el cobro por pasos y «Buena mano» ── */
+@keyframes cf3-brinca {
+  from {
+    transform: scale(0.3);
+  }
+  60% {
+    transform: scale(1.3);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+/* La barra de los gestos que se sueltan: más alta, con su tramo de oro y una aguja */
+.cf3-medidor[data-zona],
+.cf3-franja--barra .cf3-medidor[data-zona] {
+  height: 20px;
+  margin-top: 2px;
+  background: var(--arte-caoba-hondo);
+  box-shadow:
+    inset 0 0 0 2px var(--arte-tinta),
+    inset 0 4px 0 rgb(43 26 18 / 0.35);
+}
+.cf3-medidor[data-zona] .cf3-medidor__lleno {
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  max-width: calc(100% - 4px);
+  background: linear-gradient(#2f9a66 0 4px, var(--arte-esmeralda-claro) 4px 12px, var(--arte-esmeralda) 12px);
+}
+.cf3-medidor__zona {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  z-index: 1;
+  background: linear-gradient(#f5cf82 0 4px, #e5a93b 4px 12px, #ce8c26 12px);
+  box-shadow:
+    -2px 0 0 var(--arte-tinta),
+    2px 0 0 var(--arte-tinta);
+}
+.cf3-medidor[data-zona='dentro'] .cf3-medidor__zona {
+  background: linear-gradient(#fff3c4 0 4px, #ffd24c 4px 12px, #f5b942 12px);
+}
+.cf3-medidor__aguja {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  z-index: 2;
+  width: 6px;
+  margin-left: -3px;
+  background: var(--arte-pergamino);
+  box-shadow: inset 0 0 0 2px var(--arte-tinta);
+}
+/* El destello: una luz cálida breve y el texto de píxel que sube */
+.cf3-punto {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.cf3-punto__luz {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 42%, rgb(255 210 76 / 0.55), rgb(229 169 59 / 0.18) 45%, transparent 72%);
+}
+.cf3-punto__texto {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  color: #ffd24c;
+  font: 400 30px/32px var(--pp-title);
+  white-space: nowrap;
+  text-shadow:
+    0 3px 0 var(--arte-tinta),
+    3px 0 0 var(--arte-tinta),
+    -3px 0 0 var(--arte-tinta),
+    0 -3px 0 var(--arte-tinta),
+    0 6px 0 var(--arte-tinta);
+  transform: translate(-50%, -50%);
+}
+.cf3-punto__mas {
+  color: var(--arte-pergamino);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cf3-punto__luz {
+    animation: cf3-luz 0.5s steps(6, end) both;
+  }
+  .cf3-punto__texto {
+    animation: cf3-flota 1s steps(14, end) both;
+  }
+  .cf3-comanda__bien li {
+    animation: cf3-brinca 0.3s steps(5, end) both;
+  }
+  .cf3-dado__ficha--linea,
+  .cf3-racha[data-buena='true'] {
+    animation: cf3-brinca 0.26s steps(5, end) both;
+  }
+  .cf3-repu__lleno {
+    transition: width 0.45s steps(12, end);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf3-punto__luz {
+    opacity: 0;
+  }
+}
+@keyframes cf3-luz {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes cf3-flota {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -30%) scale(0.6);
+  }
+  18% {
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+  28% {
+    transform: translate(-50%, -60%) scale(1);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -190%) scale(1);
+  }
+}
+/* Los ✓ de la comanda: lo que ya está como lo pidió; se ven también con la comanda plegada */
+.cf3-comanda__bien {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin: 5px 0 0;
+  padding: 0;
+  color: #135a39;
+  font: 400 14px/15px var(--pp-title);
+  list-style: none;
+}
+/* La reputación que se llena, en el cobro (a todo el ancho) */
+/* Las fichas heredaban `grid-area: extra` de la franja y creaban columnas de más: aquí, una fila debajo de otra */
+.cf3-franja--atender .cf3-resultado > .cf3-dado {
+  grid-area: auto;
+}
+.cf3-repu__barra {
+  position: relative;
+  display: block;
+  height: 10px;
+  background: var(--arte-caoba-hondo);
+  box-shadow: inset 0 0 0 2px var(--arte-tinta);
+}
+.cf3-repu__lleno {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  max-width: calc(100% - 4px);
+  background: linear-gradient(#b8ec8c 0 2px, #79b34e 2px);
+}
+.cf3-dado__ficha--total {
+  min-width: 88px;
+  text-align: center;
+}
+.cf3-dado__ficha--punto,
+.cf3-dado__ficha--mano {
+  background: #e5a93b;
+  box-shadow:
+    inset 0 0 0 2px var(--arte-tinta),
+    inset 0 0 0 3px #ffe2a2;
+  color: var(--arte-tinta);
+}
+/* La racha: tres estrellitas discretas y, al tercero seguido, la placa de ámbar */
+.cf3-racha {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  margin: 0;
+  pointer-events: none;
+}
+.cf3-racha__estrella {
+  width: 15px;
+  height: 14px;
+  background: rgb(43 26 18 / 0.7);
+  clip-path: polygon(50% 0, 62% 35%, 100% 37%, 70% 60%, 80% 100%, 50% 77%, 20% 100%, 30% 60%, 0 37%, 38% 35%);
+}
+.cf3-racha__estrella[data-llena='true'] {
+  background: #e5a93b;
+}
+.cf3-racha[data-buena='true'] {
+  /* No ocupa en la columna: a 360 px no le quita sitio al rótulo del café */
+  margin-left: -110px;
+  gap: 4px;
+  padding: 5px 8px 6px;
+  background: #e5a93b;
+  box-shadow:
+    inset 0 0 0 2px #2b1a12,
+    inset 0 0 0 3px #ffe2a2,
+    0 2px 0 #2b1a12;
+  color: #2b1a12;
+  font: 400 14px/14px var(--pp-title);
+  white-space: nowrap;
+}
+.cf3-racha b {
+  font-weight: 400;
 }

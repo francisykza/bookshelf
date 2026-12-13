@@ -18,13 +18,16 @@ import { FORMAS, aciertosLibro, estanteLibreria, extensionDe, formaPorId, grosor
 import { colorDe } from './cafeMuebles';
 import { portadaPorIsbn, portadaRecordada } from './cafePortadaIsbn';
 import { portadaPixel } from './cafePortadas';
+import { MedidorGesto } from './AlPunto';
+import { iconoOpcion } from './cafeIconosBarra';
+import { PixelArt } from './PixelArt';
 import { Pista } from './Pista';
 
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const reloj = () => performance.now();
 const rgb = (c) => `rgb(${c[0]} ${c[1]} ${c[2]})`;
 /** El respiro entre un gesto y el siguiente (directo con movimiento reducido). */
-const RESPIRO_MS = 380;
+const RESPIRO_MS = 200;
 /** Dónde va la pista de cada gesto (la marca de la escena; en el cordel, también el centro de la vuelta). */
 const MARCA_LIB = { papel: 'rollo', doblar: 'libro', cordel: 'libro', abrir: 'libro', marca: 'libro', bolsa: 'bolsas', meter: 'libroAlto', pliegue: 'bolsaBorde', sello: 'libro' };
 const SONIDO_FORMA = { regalar: 'kraft', aqui: 'marca', llevar: 'pliegue' };
@@ -58,7 +61,7 @@ function alQuedarQuieta(escena, fn) {
  * `balda`, los libros de la balda (`librosDeLaBalda`). Devuelve lo que Atender pone en la escena (`capa`) y en su cuadro
  * (`texto`, `extra`, `botones`), y si la comanda se pliega.
  */
-export function useLibreria({ activo, pedido, balda, escena, sfx, ayuda = false, onListo, onSolo }) {
+export function useLibreria({ activo, pedido, balda, escena, sfx, ayuda = false, onPunto, onListo, onSolo }) {
   const [fase, setFase] = useState('estanteria');
   const [genero, setGenero] = useState(null);
   const [foco, setFoco] = useState(null);
@@ -353,7 +356,9 @@ export function useLibreria({ activo, pedido, balda, escena, sfx, ayuda = false,
   const aplicar = (s) => {
     setG({ ...s, clave });
     if (rec.current?.fin) return;
-    for (const ev of s.eventos) if (ev !== 'hecho' && ev !== 'toca') sfx.play(ev);
+    for (const ev of s.eventos) if (ev !== 'hecho' && ev !== 'toca' && ev !== 'punto') sfx.play(ev);
+    // 1.247: el sello soltado en la Zona Dorada
+    if (s.eventos.includes('punto')) onPunto?.(gesto);
     if (s.hecho && rec.current && !rec.current.fin) {
       rec.current.fin = true;
       cancelAnimationFrame(raf.current);
@@ -556,7 +561,7 @@ export function useLibreria({ activo, pedido, balda, escena, sfx, ayuda = false,
           {def.ayuda}
         </span>
       )}
-      {gesto && actual?.hecho && (
+      {gesto && actual?.hecho && !actual.punto && (
         <span className="cf3-gesto__hecho" aria-hidden="true">
           ¡Hecho!
         </span>
@@ -680,6 +685,9 @@ export function useLibreria({ activo, pedido, balda, escena, sfx, ayuda = false,
       <div className="cf3-opciones" role="group" aria-label="Cómo se lo lleva">
         {FORMAS.map((f) => (
           <button key={f.id} type="button" className="cf3-opcion" data-forma={f.id} onClick={() => elegirForma(f.id)}>
+            <span className="cf3-opcion__icono" aria-hidden="true">
+              <PixelArt icono={iconoOpcion('forma', f.id)} />
+            </span>
             {f.nombre}
           </button>
         ))}
@@ -702,24 +710,19 @@ export function useLibreria({ activo, pedido, balda, escena, sfx, ayuda = false,
       </>
     );
     extra = (
-      <>
-        <ol className="cf3-etapas cf3-etapas--libro" aria-label={`Los pasos: ${formaPorId(forma).nombre.toLowerCase()}`}>
-          {gestos.map((id, k) => {
-            const est = k < gi ? 'hecha' : k === gi ? 'ahora' : 'luego';
-            return (
-              <li key={id} data-estado={est} aria-current={est === 'ahora' ? 'step' : undefined}>
-                <span className="cf3-etapas__num" aria-hidden="true">
-                  {est === 'hecha' ? '✓' : k + 1}
-                </span>
-                <span className="cf3-etapas__nombre">{GESTOS[id].atajo}</span>
-              </li>
-            );
-          })}
-        </ol>
-        <div className="cf3-medidor" role="progressbar" aria-label={def.orden} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((actual?.progreso ?? 0) * 100)}>
-          <span className="cf3-medidor__lleno" style={{ width: `${Math.round((actual?.progreso ?? 0) * 100)}%` }} />
-        </div>
-      </>
+      <ol className="cf3-etapas cf3-etapas--libro" aria-label={`Los pasos: ${formaPorId(forma).nombre.toLowerCase()}`}>
+        {gestos.map((id, k) => {
+          const est = k < gi ? 'hecha' : k === gi ? 'ahora' : 'luego';
+          return (
+            <li key={id} data-estado={est} aria-current={est === 'ahora' ? 'step' : undefined}>
+              <span className="cf3-etapas__num" aria-hidden="true">
+                {est === 'hecha' ? '✓' : k + 1}
+              </span>
+              <span className="cf3-etapas__nombre">{GESTOS[id].atajo}</span>
+            </li>
+          );
+        })}
+      </ol>
     );
     botones = (reduced() || sin3d) && (
       <button key={`atajo-${clave}`} type="button" className="cf3-btn cf3-btn--verde" onClick={completar}>
@@ -736,5 +739,14 @@ export function useLibreria({ activo, pedido, balda, escena, sfx, ayuda = false,
       ) : null;
   }
 
-  return { capa, texto, extra, botones, fase, gesto, plegada: Boolean(gesto), progreso: gesto ? Math.round((actual?.progreso ?? 0) * 100) : undefined };
+  // 1.247: lo que ya está como lo pidió, para los ✓ de la comanda: género y extensión al elegir «Este»; la forma, envuelto
+  const ok = elegido?.b && activo && !['estanteria', 'seccion', 'tabla', 'mirar'].includes(fase) ? aciertosLibro(elegido.b, pedido, forma) : [];
+  const bien = [
+    ok[0] && { id: 'genero', texto: nombreGenero(pedido.genero) },
+    ok[1] && { id: 'extension', texto: pedido.extension === 'corto' ? 'Corto' : 'Largo' },
+    ok[2] && (fase === 'cerrando' || fase === 'listo') && { id: 'forma', texto: formaPorId(pedido.forma)?.nombre ?? '' },
+  ].filter(Boolean);
+
+  const medidor = fase === 'gesto' && def ? <MedidorGesto gesto={gesto} progreso={actual?.progreso ?? 0} /> : null;
+  return { capa, texto, extra, medidor, botones, bien, fase, gesto, plegada: Boolean(gesto), progreso: gesto ? Math.round((actual?.progreso ?? 0) * 100) : undefined };
 }

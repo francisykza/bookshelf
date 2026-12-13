@@ -407,6 +407,16 @@ const SONIDOS = {
     tono(b, { f, tipo: 'sine', pico: 0.05, caida: 0.45 });
     tono(b, { f: f * 3, tipo: 'sine', pico: 0.01, caida: 0.15 });
   },
+  /** 1.247: la barra del gesto entra en la Zona Dorada: una nota suave de madera («ya puedes soltar»). */
+  zona: (b) => {
+    tono(b, { f: 659, tipo: 'sine', pico: 0.03, caida: 0.14 });
+  },
+  /** 1.247: al punto: dos notas cálidas hacia arriba y un brillo. */
+  punto: (b) => {
+    tono(b, { f: 784, tipo: 'triangle', pico: 0.05, caida: 0.22 });
+    tono(b, { f: 1175, tipo: 'triangle', pico: 0.05, caida: 0.4, d: 0.08 });
+    tono(b, { f: 2349, tipo: 'sine', pico: 0.014, caida: 0.5, d: 0.1 });
+  },
   /** Cobrar: los granos que caen en el tarro, uno a uno (con más granos, algún golpecito más). */
   granos: (b, { n = 3 } = {}) => {
     const golpes = Math.max(3, Math.min(9, Math.round(n / 2) + 2));
