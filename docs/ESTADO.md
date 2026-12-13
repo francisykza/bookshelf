@@ -6,8 +6,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.247.0, aprobada («Sí, publícala», 13-12-2026) y publicada**: el ritmo del café y su aspecto de videojuego (SPEC §247). Migración
-  `20270213120000_cafe_ritmo.sql` aplicada antes de publicar. Evidencias en `qa-report/v1247-ritmo/`.
+- **1.248.0, aprobada («Si», 13-12-2026), con commit y SIN publicar**: «Mejoras del local» (SPEC §248). Migración
+  `20270214120000_cafe_equipo.sql` sin aplicar (va después de la de 1.247). Evidencias en `qa-report/v1248-mejoras/`.
+- **1.247.0, aprobada («Sí, publícala», 13-12-2026), con commit y SIN publicar**: el ritmo del café y su aspecto de videojuego (SPEC §247). Migración
+  `20270213120000_cafe_ritmo.sql` **sin aplicar**: falta que Francisco entre en Supabase en el PC; después, subir solo sus commits. Evidencias en `qa-report/v1247-ritmo/`.
 
 - **1.246.1, aprobada («Si», 11-12-2026) y publicada**: arreglo de la 1.246.0, que en la app seguía enseñando los retratos de fantasía (mismo
   nombre de archivo y `/assets/` con caché de un año); los nuevos, con nombre propio (SPEC §246.1).
@@ -827,7 +829,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
   «Buena mano · x1.5» tras tres clientes seguidos de 3 estrellas. Pidió ver **antes de tocar nada** los archivos, los tiempos y los
   umbrales: propuesta **aprobada** («Sí, adelante») y **publicada en la 1.247.0** (SPEC §247).
-  **Sigue «Mejoras del local»** (fase 2): encargo con cifras recibido el 13-12-2026; propuesta enseñada, **sin aprobar ni empezar**, en
+  **Sigue «Mejoras del local»** (fase 2): encargo con cifras recibido el 13-12-2026; **aprobado y construido como 1.248.0, con commit y sin publicar**, en
   `docs/qa/cafe-mejoras.md` (lleva delante dos retoques de la fase 1).
   **Ojo: la 1.247.0 tiene commit pero aún no está publicada ni su migración aplicada**: falta que Francisco entre en Supabase en el PC.
 - **Dos errores para corregir cuando el café esté listo** (Francisco, 13-12-2026):
@@ -1310,14 +1312,21 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 13-12-2026 · 1.247.0, el ritmo del café (Claude; aprobada, «Sí, publícala», y publicada)
+### 13-12-2026 · 1.248.0, «Mejoras del local» (Claude; aprobada, «Si»; con commit, sin publicar)
+
+- Hecho lo aprobado («Sí, constrúyelo como lo propones»; SPEC §248) y, en un commit aparte para la 1.247.0, el mini-pulido (el grano del
+  «+2» separado y tumbado, y la placa de «Buena mano» con más aire).
+- Pruebas: Vitest del café (312 bien; falla solo `cafe-libreria.rls` «el reparto», de antes), build, y e2e v1248, v1247, v1126, v1130, v1142, v1143, v1145, v1150, v1207 y v1228 a 360 y 390: solo falla «jornadas de prueba» de v1126, de antes (dos fallos sueltos a 360 pasaron al repetirlos).
+- Sin probar: un móvil de verdad, con el dedo; y la migración en producción (solo en PGlite).
+
+### 13-12-2026 · 1.247.0, el ritmo del café (Claude; aprobada, «Sí, publícala»; con commit, sin publicar)
 
 **Segunda vuelta, mismo día** (Francisco, al ver las evidencias: «quiero que tenga más aspecto de videojuego, y tenga más atractivo»):
 solo aspecto (SPEC §247.6): medidor grande sobre el mostrador, comanda con iconos, cartas, cobro de victoria, foco y tablero en 3D.
 Archivos nuevos: `cafeJuego.css`, `cafeIconosBarra.js`, `ListaComanda.jsx`. Sin cambios de cifras ni de servidor.
 
 - Hecho lo aprobado («Sí, adelante»): gestos más cortos, Zona Dorada con propina, ✓ en la comanda, cobro por pasos y «Buena mano · x1.5»
-  (SPEC §247). Migración `20270213120000_cafe_ritmo.sql` aplicada; sin ella el café serviría como antes.
+  (SPEC §247). Migración `20270213120000_cafe_ritmo.sql` **sin aplicar**; sin ella el café serviría como antes.
 - Pruebas: `cafeGestos`, `cafe-pilar`, `cafe-ritmo.rls` y build en verde; e2e `v1247-cafe-ritmo` a 360 y 390. Ya fallaban sin este cambio:
   `cafe-libreria.rls` (reparto), `rpc-solo-lectura` y, de antes, `v1126` «jornadas de prueba».
 - Tiempos medidos con el robot (lento, 3D por software): casi todos los pasos, de 1,5 a 3,2 s; la manivela 8 s, el cordel 6 s y verter y el hilo

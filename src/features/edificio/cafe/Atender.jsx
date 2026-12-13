@@ -155,7 +155,7 @@ function repasoLibro(libro, pedido, ok, forma) {
 /** 1.139: el libro es uno de tus leídos (no del catálogo del café): paga más al llevárselo y el repaso lo dice. */
 const esTuyo = (libro) => Boolean(libro) && (libro.tuyo ?? !String(libro.id ?? '').startsWith('cat:'));
 
-export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obrador = null, especialidad = null, escena, registrarToque, onServir, onEmpezar, onCerrar, soundOn = false, ayudas = 'auto', nivel = 1, carta = SIN_CARTA, tazas = 0, nuevos = SIN_NUEVOS, onVisto, reputacion = 0, conPropina = true }) {
+export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obrador = null, especialidad = null, escena, registrarToque, onServir, onEmpezar, onCerrar, soundOn = false, ayudas = 'auto', nivel = 1, carta = SIN_CARTA, tazas = 0, nuevos = SIN_NUEVOS, onVisto, reputacion = 0, conPropina = true, equipo = null }) {
   const [paso, setPaso] = useState('pide');
   const [receta, setReceta] = useState(VACIA);
   const [ei, setEi] = useState(0);
@@ -413,7 +413,7 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
       const centro = pista ? { x: pista.cx, y: pista.cy } : null;
       // 1.139: la manivela se mide sobre la propia pieza 3D, con la cámara de cada momento (no con un centro guardado)
       const bajoDedo = gesto === 'manivela' && escena?.manivelaBajo ? (x, y) => escena.manivelaBajo(x, y) : null;
-      rec.current = { clave, g: crearGesto(gesto, { escala: Math.min(ancho, 600) / 390, centro, bajoDedo }) };
+      rec.current = { clave, g: crearGesto(gesto, { escala: Math.min(ancho, 600) / 390, centro, bajoDedo, equipo }) };
     }
     return rec.current.g;
   };
@@ -618,6 +618,7 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
     escena,
     sfx,
     ayuda: verAyuda(ayudas, nivel, false),
+    equipo,
     onPunto: (tipo) => alPunto('libro', tipo),
     onListo: entregarLibro,
     onSolo: () => entregarLibro(null),
@@ -1063,6 +1064,9 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
             texto: dado.comida_excentrico ? `${dado.comida_granos} por ${laPieza(comio)}, el doble` : dado.comida_favorito ? `${dado.comida_granos} por su favorito` : `${dado.comida_granos} por ${laPieza(comio)}`,
           },
           dado.tueste && dado.bono_granos > 0 && { id: 'tueste', texto: `+${dado.bono_granos} y +${dado.bono_reputacion} por el tueste` },
+          // 1.248: las mejoras del local
+          dado.molinillo > 0 && { id: 'molinillo', texto: `${dado.molinillo} del molinillo` },
+          dado.sello > 0 && { id: 'sello', texto: `${dado.sello} del sello` },
           dado.propina > 0 && { id: 'punto', texto: `${dado.propina} al punto` },
           dado.buena_mano > 0 && { id: 'mano', texto: `${dado.buena_mano} por buena mano` },
         ].filter(Boolean)
@@ -1148,7 +1152,7 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
   const verArena = Boolean(inf && arena) && paso !== 'pide' && paso !== 'gracias' && paso !== 'ya-servido';
   const tema = raro ? rgb(raro.tema) : inf ? rgb(inf.tema) : null;
   // §247.6: el medidor, fuera del cuadro: sobre el mostrador, entre el objeto y la franja
-  const medidor = enBarra && gesto ? <MedidorGesto gesto={gesto} progreso={actual?.progreso ?? 0} pilar={pilarAhora} /> : enLibreria ? libreria.medidor : null;
+  const medidor = enBarra && gesto ? <MedidorGesto gesto={gesto} progreso={actual?.progreso ?? 0} pilar={pilarAhora} equipo={equipo} /> : enLibreria ? libreria.medidor : null;
   const granosCobro = paso === 'gracias' && !reduced() ? (dado?.granos ?? 0) : 0;
   return (
     <>

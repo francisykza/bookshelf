@@ -69,6 +69,13 @@ const LOCAL = [
     'lee',
   ),
   P(
+    'mejoras',
+    '.cf3-mejoras-btn',
+    'Mejoras del local',
+    'La tetera, el espumador, el sello y el molinillo: con granos, cada pieza mejora para siempre. Una herramienta buena es media taza.',
+    'La tetera, el espumador, el sello y el molinillo: con granos, cada pieza mejora para siempre.',
+  ),
+  P(
     'horno',
     '.cf3-horno-btn',
     'El horno',

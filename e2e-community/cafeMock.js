@@ -2,6 +2,7 @@
 // reglas que el servidor (nombre de la lista, una sola inauguración, plano dentro de la cuadrícula y sin solapes, copias
 // del café y de casa contando el piso). Se engancha después de `mock.attach` (la última ruta manda). Sin `cafe`, el
 // servidor no tiene la migración (404 PGRST202), como antes de aplicarla.
+import { MEJORAS, equipoDe, granosMolinillo, granosSello } from '../src/features/edificio/cafe/cafeMejoras';
 import { TAREAS, gradoDe } from '../src/features/edificio/cafe/cafeCuaderno';
 import { CAFE_MUEBLES, CAFE_NOMBRES, PLANO_INICIAL, asientosDe, cabe, cuenta, deCasa, maxCosas, medidas } from '../src/features/edificio/cafe/cafeCatalogo';
 import { BONO_TUESTE, TAZAS_MAX, TAZAS_SACO, TICKETS_NIVEL, cartaDe, desdeNivel, granosHito, nivelDe, novedades, sacoListo, ticketsDelDia, tuesteAbierto, umbralHito } from '../src/features/edificio/cafe/cafeNiveles';
@@ -59,13 +60,16 @@ const falla = (route, message) => json(route, { code: 'P0001', message }, 400);
  * tuyo que se lleva el cliente paga 6. Aquí sin azar: el catálogo, en orden. Solo con `clientes.reparto` el día nuevo
  * trae reparto (las pruebas de antes no lo esperan).
  */
-export async function simularCafe(page, estado, { piso = () => ({ copias: {}, layout: { items: [] } }), clientes = null, taller = null, social = null, pilar = null, obrador = null } = {}) {
+export async function simularCafe(page, estado, { piso = () => ({ copias: {}, layout: { items: [] } }), clientes = null, taller = null, social = null, pilar = null, obrador = null, equipo = null } = {}) {
   const c = estado ? { inaugurado: false, nombre: null, nivel: 1, reputacion: 0, granos: 0, plano: { v: 1, items: [] }, inventario: {}, escaparate: [], tazas: 0, sacoDia: null, llamadas: [], espera: 0, influencers: {}, ...estado } : null;
   if (c) c.influencers = structuredClone(c.influencers);
   const conInf = Boolean(clientes?.influencer);
   // 1.142: el cuaderno de Pilar (`pilar`: { caja, hucha, pizarra, guardado }); sin `pilar`, sin la migración
   const pil = pilar ? { caja: 0, hucha: 0, pizarra: 0, guardado: 0, dado: { hucha: 0, colocados: 0, clientes: 0, pedidos: 0 }, ...pilar } : null;
   if (c && pil) c.pilar = pil;
+  // 1.248: las mejoras del local (`equipo`: los cuatro niveles; sin él, sin la migración)
+  const eq = equipo ? equipoDe(equipo) : null;
+  if (c && eq) c.equipo = eq;
   const HUCHA_DIA = [0, 8, 15, 25];
   const vista = () => ({
     nombre: c.nombre,
@@ -79,6 +83,7 @@ export async function simularCafe(page, estado, { piso = () => ({ copias: {}, la
     tostadero: { tazas: c.tazas, saco_dia: c.sacoDia },
     dominio: dominio(),
     ...(conInf ? { espera: c.espera, fotos: NIVELES_INFLUENCER.filter((n) => c.influencers[n]?.viral) } : {}),
+    ...(eq ? { equipo: { ...eq } } : {}),
     ...(pil ? { pilar: { caja: pil.caja, hucha: pil.hucha, pizarra: pil.pizarra, hucha_dia: HUCHA_DIA[pil.hucha], hucha_lista: pil.guardado, dado: pil.dado } } : {}),
   });
   // 1.130: las servidas de 2 estrellas o más por bebida (y lo de la carta con gesto), sobre lo que ya se traía
@@ -262,6 +267,16 @@ export async function simularCafe(page, estado, { piso = () => ({ copias: {}, la
       return json(route, tuyos.length);
     }
     if (clientes && rpc === 'cafe_entregar' && c.sinEntregar) return json(route, { code: 'PGRST202', message: 'no existe' }, 404);
+    if (rpc === 'cafe_equipo_mejorar') {
+      if (!eq) return json(route, { code: 'PGRST202', message: 'Could not find the function' }, 404);
+      const m = MEJORAS.find((x) => x.id === body.mejora);
+      const precio = m?.precios[body.nivel - 1];
+      if (!precio || body.nivel !== eq[m.id] + 1) return falla(route, 'cafe:equipo');
+      if (c.granos < precio) return falla(route, 'cafe:granos');
+      c.granos -= precio;
+      eq[m.id] += 1;
+      return json(route, { cafe: vista() });
+    }
     if (rpc === 'cafe_pilar_mejorar' || rpc === 'cafe_hucha') {
       if (!pil) return json(route, { code: 'PGRST202', message: 'Could not find the function' }, 404);
       if (!c.inaugurado) return falla(route, 'cafe:cerrado');
@@ -634,8 +649,11 @@ export async function simularCafe(page, estado, { piso = () => ({ copias: {}, la
         const racha = rachaDe(d);
         const propina = propinaDe(body.al_punto);
         const mano = buenaMano(base.granos, racha);
-        Object.assign(dado, { base: base.granos, propina, buena_mano: mano, racha, granos: dado.granos + propina + mano });
-        c.granos = Math.min(100000, c.granos + propina + mano);
+        const molinillo = granosMolinillo(eq);
+        const sello = lleva && !String(body.libro).startsWith('cat:') ? granosSello(eq) : 0;
+        const mas = propina + mano + molinillo + sello;
+        Object.assign(dado, { base: base.granos, propina, buena_mano: mano, racha, molinillo, sello, granos: dado.granos + mas });
+        c.granos = Math.min(100000, c.granos + mas);
       }
       if (inf) dado.influencer = { nivel: body.nivel, a_tiempo: aTiempo, viral, segundos, sube: Boolean(hoyInf.sube) };
       // La nota del habitual y la reseña dorada se ven en su bocadillo (la pizarra ya no está, 1.132)

@@ -61,7 +61,7 @@ function alQuedarQuieta(escena, fn) {
  * `balda`, los libros de la balda (`librosDeLaBalda`). Devuelve lo que Atender pone en la escena (`capa`) y en su cuadro
  * (`texto`, `extra`, `botones`), y si la comanda se pliega.
  */
-export function useLibreria({ activo, pedido, balda, escena, sfx, ayuda = false, onPunto, onListo, onSolo }) {
+export function useLibreria({ activo, pedido, balda, escena, sfx, ayuda = false, equipo = null, onPunto, onListo, onSolo }) {
   const [fase, setFase] = useState('estanteria');
   const [genero, setGenero] = useState(null);
   const [foco, setFoco] = useState(null);
@@ -349,7 +349,7 @@ export function useLibreria({ activo, pedido, balda, escena, sfx, ayuda = false,
     if (rec.current?.clave !== clave) {
       const ancho = zona.current?.getBoundingClientRect().width || 390;
       const centro = pista ? { x: pista.cx, y: pista.cy } : null;
-      rec.current = { clave, g: crearGesto(gesto, { escala: Math.min(ancho, 600) / 390, centro }) };
+      rec.current = { clave, g: crearGesto(gesto, { escala: Math.min(ancho, 600) / 390, centro, equipo }) };
     }
     return rec.current.g;
   };
@@ -747,6 +747,6 @@ export function useLibreria({ activo, pedido, balda, escena, sfx, ayuda = false,
     ok[2] && (fase === 'cerrando' || fase === 'listo') && { id: 'forma', texto: formaPorId(pedido.forma)?.nombre ?? '' },
   ].filter(Boolean);
 
-  const medidor = fase === 'gesto' && def ? <MedidorGesto gesto={gesto} progreso={actual?.progreso ?? 0} /> : null;
+  const medidor = fase === 'gesto' && def ? <MedidorGesto gesto={gesto} progreso={actual?.progreso ?? 0} equipo={equipo} /> : null;
   return { capa, texto, extra, medidor, botones, bien, fase, gesto, plegada: Boolean(gesto), progreso: gesto ? Math.round((actual?.progreso ?? 0) * 100) : undefined };
 }

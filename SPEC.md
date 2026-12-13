@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.247.0 · 2026-12-13 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.248.0 · 2026-12-13 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12358,3 +12358,30 @@ cliente (`.cf3-franja--cliente`), el cuadro de Pilar, la comanda y el rótulo. E
 - **La escena**: un foco cálido mientras preparas y, en 3D (`barraKit`), el tablero de tablas con canto de latón, un tapete verde y
   unos granos caídos.
 - Con movimiento reducido no hay rayos, lluvia ni animaciones.
+
+## 248. «Mejoras del local»: las cuatro piezas de la barra (1.248.0)
+
+Francisco, 13-12-2026, con su maqueta (`docs/qa/cafe-ritmo/maqueta-mejoras.webp`) y sus cifras; propuesta en `docs/qa/cafe-mejoras.md`,
+aprobada («Sí, constrúyelo como lo propones»). Tres niveles por pieza, para siempre, con granos (1.530 en total).
+
+| Pieza | Por nivel | Granos |
+|---|---|---|
+| `tetera_cobre` | infusionar y agitar (tetera, colador, agitar, coctelera) cuesta un 15 % menos | 60 / 120 / 220 |
+| `espumador_laton` | la Zona Dorada, un 20 % más ancha | 55 / 85 / 180 |
+| `sello_lacre` | +2 granos si el cliente se lleva uno de tus leídos (los `cat:`, no) | 70 / 130 / 240 |
+| `molinillo_artesanal` | +2 granos por taza; y la manivela, de vuelta y media a una | 60 / 110 / 200 |
+
+- **Gestos** (`ajusteDe` en `cafeMejoras.js`, `zonaDe` y la opción `equipo` de `crearGesto`): la tetera corre solo hasta la Zona Dorada;
+  dentro va al ritmo de siempre (si no, sería más difícil acertar). Los vaivenes, redondeados. La zona crece desde su centro, hasta 0,98.
+- **Pago**: el molinillo y el sello van aparte de la base, así que «Buena mano» no los multiplica; ni reputación ni estrellas. El cobro los
+  enseña en su renglón. El influencer no los cobra.
+- **Servidor** (`20270214120000_cafe_equipo.sql`, la aplica Francisco, después de la de 1.247): cuatro columnas en `cafe_locales` (0 a 3) y
+  `equipo` en `cafe_servicios`; `cafe_equipo_mejorar(mejora, nivel)`, con el nivel que se espera alcanzar (un doble toque no compra dos);
+  `cafe_json` lleva `equipo` y `cafe_despachar` paga los extras. **Sin la migración** no hay botón y todo sigue igual.
+- **La hoja** (`MejorasLocal.jsx`, `cafeMejoras.css`; clases `cf3-equipo` y `cf3-pieza`, que `cf3-mejora` es del obrador): se abre con la
+  tetera del carril, con un puntito ámbar cuando llega para alguna. **No sale con un cliente delante**: lo comprado vale desde el
+  siguiente. «Próximo desbloqueo» dice lo que abre de verdad cada nivel. Entera a 360 × 800 y 390 × 844; en pantallas más bajas, la lista se desplaza.
+- **En 3D** (`setEquipo` en `cafe3d.js`): cada pieza cambia con su nivel: la tetera, de hierro a cobre bruñido; la lanza, de latón; el molinillo,
+  con cantoneras y pomo rojo; el sello, con lacre rojo y coronita.
+- La guía del café gana el paso «Mejoras del local».
+- Pruebas: `cafeMejoras`, `cafe-mejoras.rls` (PGlite) y e2e `v1248-cafe-mejoras` a 360 y 390.

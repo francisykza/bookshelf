@@ -18,7 +18,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useLibrary } from '../../../state/useLibrary';
 import { catalogItem } from '../catalog';
 import { SinTresD } from '../SinTresD';
-import { CAFE_MUEBLES, CAFE_NOMBRES, asientosDe, cabe, deCasa, hueco, libresDeCasa, libresDelCafe, maxCosas, progresoNivel, uidNuevo } from './cafeCatalogo';
+import { CAFE_MUEBLES, CAFE_NOMBRES, asientosDe, cabe, cafeMueble, deCasa, hueco, libresDeCasa, libresDelCafe, maxCosas, progresoNivel, uidNuevo } from './cafeCatalogo';
 import { COPA, CUADERNO, GRANO, HORNO, LIBROS, SUBIR, TAZA, iconoDe } from './cafeIconos';
 import { PixelArt } from './PixelArt';
 import { anfitrion } from './cafePersonaje';
@@ -40,6 +40,9 @@ import { pedidosLibro } from './cafeLibreria';
 import { usePortadasBalda } from './usePortadasBalda';
 import { RankingCafes } from './RankingCafes';
 import { CuadernoPilar } from './CuadernoPilar';
+import { MejorasLocal } from './MejorasLocal';
+import { algunaMejora } from './cafeMejoras';
+import { ICONO_MEJORA } from './cafeIconosBarra';
 import { RachaCafe } from './RachaCafe';
 import { Atender } from './Atender';
 import { LibrosCafe } from './LibrosCafe';
@@ -112,6 +115,8 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
   const [panelRanking, setPanelRanking] = useState(false);
   // 1.142: el cuaderno de Pilar (las tareas que se le encargan)
   const [panelCuaderno, setPanelCuaderno] = useState(false);
+  // 1.248: las mejoras del local (las cuatro piezas de la barra)
+  const [panelMejoras, setPanelMejoras] = useState(false);
   const { state, actions } = useLibrary();
   const host = useRef(null);
   const api = useRef(null);
@@ -595,10 +600,14 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
     setPanelLibros(null);
     setEnTaller(true);
   }, [ready, abierto, taller]);
+  // Nunca con un cliente delante: lo que se compra vale desde el siguiente
+  const puedeMejorar = Boolean(abierto && local?.equipo && !decorando && !enTaller && !enObrador && !enCaja && !tostando && !clienteAtendido);
+  const verMejoras = panelMejoras && puedeMejorar;
   const capaAbierta = Boolean(
     (panelLibros && librosCafe) ||
       (panelRanking && onVisitar && !enTaller) ||
       (panelCuaderno && local?.pilar && !enTaller) ||
+      verMejoras ||
       (enTaller && taller) ||
       (enCaja && obradorHoy) ||
       (enObrador && obradorDia) ||
@@ -684,7 +693,7 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
   // En el nivel 3, una vez (en este dispositivo): Pilar huele algo detrás de la pared. Solo cuando no tiene otra cosa que
   // decir y tras un rato de calma: nunca pisa el reparto de la mañana, la hucha, el saco, la subida ni lo que estés haciendo
   const pilarCalla =
-    !aviso && hablando == null && !clienteAtendido && !logro && !decorando && !eligiendo && escaparate == null && !tostando && !enTaller && !enObrador && !enCaja && !panelLibros && !panelCuaderno && !panelRanking;
+    !aviso && hablando == null && !clienteAtendido && !logro && !decorando && !eligiendo && escaparate == null && !tostando && !enTaller && !enObrador && !enCaja && !panelLibros && !panelCuaderno && !panelRanking && !verMejoras;
   useEffect(() => {
     if ((!ready && !sin3d) || diasMostrador <= 0 || cajaVista.current || !pilarCalla) return undefined;
     // Sin la escena en 3D (no hay caja que abrir), Pilar lo cobra y lo cuenta
@@ -801,6 +810,10 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
   useEffect(() => {
     if (ready) api.current?.setAnfitrion(quien.id);
   }, [ready, quien.id]);
+  // 1.248: las piezas mejoradas se ven en la barra
+  useEffect(() => {
+    if (ready) api.current?.setEquipo(local?.equipo);
+  }, [ready, local?.equipo]);
   useEffect(() => {
     pick.current = (id) => {
       if (decorando || tostando || enTaller || enObrador || enCaja) return;
@@ -929,6 +942,7 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
 
   // Atender a un cliente: el cuadro de abajo pasa a ser su conversación (Atender.jsx)
   function atender(n) {
+    setPanelMejoras(false);
     setPanelRanking(false);
     setPanelCuaderno(false);
     setAviso('');
@@ -940,6 +954,7 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
     if (ready && !sin3d) api.current?.irACliente?.(n);
   }
   function abrirLibros(hoja, recien = []) {
+    setPanelMejoras(false);
     setPanelRanking(false);
     setPanelCuaderno(false);
     setAtendiendo(null);
@@ -1207,6 +1222,8 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
           : 'decorar'
         : panelLibros
           ? 'libros'
+          : verMejoras
+            ? null
           : panelRanking
             ? 'ranking'
             : panelCuaderno
@@ -1447,6 +1464,24 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
                 <PixelArt icono={CUADERNO} />
               </button>
             )}
+            {puedeMejorar && (
+              <button
+                type="button"
+                className="cf3-pizarra-btn cf3-equipo-btn"
+                aria-label={`Mejoras del local${algunaMejora(local.equipo, local.granos) ? ': te llega para una' : ''}`}
+                aria-expanded={verMejoras}
+                onClick={() => {
+                  sfx.play('papel');
+                  setPanelLibros(null);
+                  setPanelRanking(false);
+                  setPanelCuaderno(false);
+                  setPanelMejoras(true);
+                }}
+              >
+                <PixelArt icono={ICONO_MEJORA.tetera_cobre} />
+                {algunaMejora(local.equipo, local.granos) && <span className="cf3-equipo-btn__punto" aria-hidden="true" />}
+              </button>
+            )}
             {plantaEscena === 'bodega' && !decorando && (
               <button type="button" className="cf3-pizarra-btn cf3-subir-btn" aria-label="Subir al café" onClick={() => pick.current('subir')}>
                 <PixelArt icono={SUBIR} />
@@ -1658,6 +1693,16 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
           }}
           onCerrar={() => setPanelCuaderno(false)}
         />
+      ) : verMejoras ? (
+        <MejorasLocal
+          local={local}
+          prog={prog}
+          sube={aPuntoDeSubir}
+          nombreMueble={(id) => cafeMueble(id)?.nombre ?? id}
+          sfx={sfx}
+          onCambio={setLocal}
+          onCerrar={() => setPanelMejoras(false)}
+        />
       ) : enTaller && taller ? (
         <Taller
           escena={ready && !sin3d ? api.current : null}
@@ -1745,6 +1790,7 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
           nivel={local?.nivel ?? 1}
           reputacion={reputacion}
           conPropina={dia?.racha != null}
+          equipo={local?.equipo ?? null}
           carta={carta}
           nuevos={nuevos}
           onVisto={verNuevo}

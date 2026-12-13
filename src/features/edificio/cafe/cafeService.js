@@ -7,6 +7,7 @@ import { anfitrion } from './cafePersonaje';
 import { CAFE_MUEBLES, cabe, deCasa, medidas } from './cafeCatalogo';
 import { encargoAmigoDe, encargoDe } from './cafeTaller';
 import { pilarDe } from './cafeCuaderno';
+import { equipoDe } from './cafeMejoras';
 
 // 1.207: con la sesión caducada (el móvil dormido), se renueva y se repite la llamada una vez (sesionAlDia.js)
 const client = async () => conSesionAlDia(await clienteBase());
@@ -46,6 +47,8 @@ function normalizar(data) {
     fotos: (Array.isArray(data.fotos) ? data.fotos : []).filter((n) => Number.isInteger(n) && n >= 2 && n <= 8),
     // 1.142: el cuaderno de Pilar (null sin la migración)
     pilar: pilarDe(data.pilar),
+    // 1.248: las mejoras del local (null sin la migración)
+    equipo: equipoDe(data.equipo),
   };
 }
 
@@ -484,6 +487,15 @@ export async function colocarLibros(poner = [], quitar = []) {
   return conLibros(data);
 }
 
+// ── 1.248: las mejoras del local (`20270214120000_cafe_equipo.sql`) ──
+/** Comprar el nivel `nivel` (el siguiente al que tienes) de una pieza de la barra. Devuelve el café con los granos ya cobrados. */
+export async function mejorarEquipo(mejora, nivel) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('cafe_equipo_mejorar', { mejora, nivel });
+  fail(error);
+  return normalizar(data?.cafe);
+}
+
 // ── 1.142: el cuaderno de Pilar (`20261224120000_cafe_pilar.sql`) ──
 /** Encargar a Pilar el grado siguiente de una tarea ('caja', 'hucha' o 'pizarra'). Devuelve { cafe, libros }. */
 export async function mejorarPilar(mejora) {
@@ -661,6 +673,7 @@ export function errorCafe(e) {
   if (/cafe:vitrina/.test(m)) return 'La vitrina está llena: lo que no cabe espera en la bandeja.';
   if (/cafe:agotado/.test(m)) return 'Ya no queda de eso en la vitrina.';
   if (/cafe:comida/.test(m)) return 'Eso no es lo que pidió. Vuelve a entrar en el café.';
+  if (/cafe:equipo/.test(m)) return 'Esa pieza ya ha cambiado de nivel. Cierra y vuelve a abrir las mejoras.';
   if (/cafe:cuaderno_nivel/.test(m)) return 'Esa tarea se abre en un nivel más alto del café.';
   if (/cafe:cuaderno/.test(m)) return `Esa tarea ya la tiene ${anfitrion().nombre} en su mejor grado.`;
   if (/cafe:tueste/.test(m)) return 'No te queda tueste de la casa: baja al tostadero a por el saco.';

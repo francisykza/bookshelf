@@ -692,7 +692,9 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
       **Con aspecto de videojuego** (Francisco, el mismo día: «quiero que tenga más aspecto de videojuego, y tenga más atractivo»;
       SPEC §247.6): el medidor, grande y sobre el mostrador como en su maqueta (no una barrita dentro del cuadro); la comanda, las
       etapas y las opciones, con iconos de píxel propios; y el cobro, una pantalla de victoria.
-      Siguen «Mejoras del local» (su segunda maqueta, con cifras que aprueba él antes).
+      **«Mejoras del local»** (Francisco, el mismo día, «Sí, constrúyelo como lo propones»; SPEC §248): cuatro piezas de la barra (tetera,
+      espumador, sello y molinillo), tres niveles con granos y para siempre, que se ven en 3D. «Buena mano» no multiplica lo que suman;
+      nunca se compran con un cliente delante; «Próximo desbloqueo» dice solo lo que abre de verdad cada nivel.
       **Más cerca, más cozy y Pilar a mano** (Francisco, 14-11-2026, «me gustan como están pero querría que la camara esté un
       poco más cerca y que los sonidos sean más cozy»; «que cuando pilar prepara el café ella se haga más organico y no tan
       robotico»; 1.131, §131): la cámara del libro, más cerca (sección y tabla); los sonidos de la librería, de madera y notas

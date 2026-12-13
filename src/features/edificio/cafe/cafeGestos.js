@@ -30,6 +30,8 @@
 // (solo cuenta la receta); con movimiento reducido o con el teclado, cada gesto se hace de una vez (`completar`).
 // Aquí, solo cuentas (sin React ni Three): los reconocedores reciben puntos en píxeles y dan el progreso y la postura.
 
+import { ajusteDe } from './cafeMejoras';
+
 export const ETAPAS = ['bebida', 'grano', 'extraer', 'leche', 'toque'];
 
 /** El nombre corto de una etapa (en la fila de arriba del cuadro), según la bebida. */
@@ -65,7 +67,7 @@ export function gestosDe(etapa, receta = {}) {
 
 /** Lo que dice el cuadro para cada gesto: la orden, la ayuda y el botón de un toque (movimiento reducido). */
 export const GESTOS = {
-  manivela: { orden: 'Gira la manivela del molinillo', ayuda: 'Vuelta y media, hacia el lado que quieras.', atajo: 'Moler', pista: 'giro' },
+  manivela: { orden: 'Gira la manivela del molinillo', ayuda: 'Dale vueltas, hacia el lado que quieras.', atajo: 'Moler', pista: 'giro' },
   apisonar: { orden: 'Apisona el café', ayuda: 'Desliza el prensador hacia abajo, con firmeza.', atajo: 'Apisonar', pista: 'abajo' },
   palanca: { orden: 'Baja la palanca y mantenla', ayuda: 'Mantenla abajo y suelta en la zona dorada.', atajo: 'Extraer', pista: 'abajo-mantener' },
   cuchara: { orden: 'Lleva una cucharada al colador', ayuda: 'Arrastra la cuchara del tarro hasta la taza.', atajo: 'Echar las hojas', pista: 'derecha' },
@@ -106,7 +108,16 @@ export const MANTENER_MS = { palanca: 1600, tetera: 1600, vapor: 1600, cazo: 160
  * o pasarse no pierde nada: se sigue, o se acaba, como siempre.
  */
 export const ZONAS = { palanca: [0.7, 0.9], tetera: [0.7, 0.9], vapor: [0.7, 0.9], cazo: [0.7, 0.9], verter: [0.75, 0.92], sello: [0.65, 0.9] };
-const enZona = (tipo, p) => Boolean(ZONAS[tipo]) && p >= ZONAS[tipo][0] && p <= ZONAS[tipo][1];
+/** 1.248: la zona de un gesto, más ancha con el Espumador de Latón (crece desde su centro, sin llegar nunca al final). */
+export function zonaDe(tipo, equipo = null) {
+  const z = ZONAS[tipo];
+  if (!z) return null;
+  const { ancho } = ajusteDe(tipo, equipo);
+  if (ancho === 1) return z;
+  const centro = (z[0] + z[1]) / 2;
+  const medio = ((z[1] - z[0]) / 2) * ancho;
+  return [centro - medio, Math.min(0.98, centro + medio)];
+}
 /**
  * Vueltas de la manivela, vaivenes y trazos (en píxeles a 390 px de ancho; se escalan con la pantalla). 1.247: los que se
  * repetían, más cortos (cada paso, de 2 a 3 segundos).
@@ -247,9 +258,14 @@ function vaiven(amplitud) {
  * de alrededor de `centro` en la pantalla, y la pieza queda bajo el dedo. Lo usa la manivela: alrededor de un punto de la
  * pantalla, si el dedo tocaba antes de que la cámara llegase, se medía alrededor de un sitio equivocado y casi no avanzaba.
  */
-export function crearGesto(tipo, { escala = 1, centro = null, bajoDedo = null } = {}) {
+export function crearGesto(tipo, { escala = 1, centro = null, bajoDedo = null, equipo = null } = {}) {
   const e = Math.max(0.6, escala);
   const M = MEDIDAS;
+  // 1.248: con las mejoras del local, la zona más ancha y menos vueltas, vaivenes o espera (lo que se ve acaba igual de hecho)
+  const { menos } = ajusteDe(tipo, equipo);
+  const zona = zonaDe(tipo, equipo);
+  const enZona = (p) => Boolean(zona) && p >= zona[0] && p <= zona[1];
+  const veces = (n) => Math.max(1, Math.round(n * menos));
   let progreso = 0;
   let hecho = false;
   let pose = poseInicial(tipo);
@@ -264,7 +280,7 @@ export function crearGesto(tipo, { escala = 1, centro = null, bajoDedo = null } 
   let largo = 0;
   let tAntes = 0;
   const c = centro ?? { x: 0, y: 0 };
-  const vv = vaiven((tipo === 'colador' ? M.vaivenColador : tipo === 'verter' ? M.ondaVerter : tipo === 'coctelera' ? M.vaivenCoctelera : tipo === 'soplete' ? M.vaivenSoplete : M.vaivenAgitar) * e);
+  const vv = vaiven((tipo === 'colador' ? M.vaivenColador : tipo === 'verter' ? M.ondaVerter : tipo === 'coctelera' ? M.vaivenCoctelera : tipo === 'soplete' ? M.vaivenSoplete : M.vaivenAgitar) * e * menos);
   // La vainilla: dónde empezó el trazo, si está armado y lo más abajo que ha llegado
   let armado = true;
   let yTrazo = 0;
@@ -277,7 +293,7 @@ export function crearGesto(tipo, { escala = 1, centro = null, bajoDedo = null } 
   const estado = (eventos = []) => ({ tipo, progreso, hecho, pose, pulsado, punto, eventos });
   /** Al pasar a la Zona Dorada, un aviso (la barra brilla y suena una nota). */
   const avisarZona = (antes, eventos) => {
-    if (!aMedias && !enZona(tipo, antes) && enZona(tipo, progreso)) eventos.push('zona');
+    if (!aMedias && !enZona(antes) && enZona(progreso)) eventos.push('zona');
   };
   const acabar = (eventos) => {
     if (hecho) return;
@@ -352,7 +368,7 @@ export function crearGesto(tipo, { escala = 1, centro = null, bajoDedo = null } 
           const d = wrap(a - ang);
           ang = a;
           total += Math.abs(d);
-          progreso = clamp(total / (M[kV] * 2 * Math.PI));
+          progreso = clamp(total / (M[kV] * menos * 2 * Math.PI));
           pose = { angulo: pose.angulo + d, [kP]: progreso };
           // El sonido de cada uno: el clic de la manivela, el chocolate que se arrastra en el cazo, el batido de las varillas
           const paso = tipo === 'batir' ? Math.PI / 2 : Math.PI / 4;
@@ -399,10 +415,10 @@ export function crearGesto(tipo, { escala = 1, centro = null, bajoDedo = null } 
       } else if (tipo === 'colador') {
         if (vv.mover(y)) {
           eventos.push('plop');
-          progreso = clamp(vv.veces / M.vecesColador);
+          progreso = clamp(vv.veces / veces(M.vecesColador));
           if (progreso >= 1) acabar(eventos);
         }
-        pose = { altura: clamp(-dy / (60 * e), -1, 1), inmersiones: vv.veces };
+        pose = { altura: clamp(-dy / (60 * e), -1, 1), inmersiones: progreso * M.vecesColador };
       } else if (tipo === 'vapor') {
         pose = { ...pose, inclina: clamp(dx / (M.vapor * e), -1, 1) };
       } else if (tipo === 'cazo') {
@@ -420,10 +436,10 @@ export function crearGesto(tipo, { escala = 1, centro = null, bajoDedo = null } 
       } else if (tipo === 'agitar') {
         if (vv.mover(x)) {
           eventos.push('sacudida');
-          progreso = clamp(vv.veces / M.vecesAgitar);
+          progreso = clamp(vv.veces / veces(M.vecesAgitar));
           if (progreso >= 1) acabar(eventos);
         }
-        pose = { x: clamp(dx / (40 * e), -1, 1), golpes: vv.veces };
+        pose = { x: clamp(dx / (40 * e), -1, 1), golpes: progreso * M.vecesAgitar };
       } else if (tipo === 'rascar') {
         // Cada trazo de arriba abajo cuenta una vez; subir el dedo (o soltarlo) lo vuelve a armar
         if (armado) {
@@ -450,7 +466,7 @@ export function crearGesto(tipo, { escala = 1, centro = null, bajoDedo = null } 
       } else if (tipo === 'coctelera') {
         if (vv.mover(x)) {
           eventos.push('hielo');
-          progreso = clamp(vv.veces / M.vecesCoctelera);
+          progreso = clamp(vv.veces / veces(M.vecesCoctelera));
           if (progreso >= 1) acabar(eventos);
         }
         pose = { x: clamp(dx / (60 * e), -1, 1), agitado: progreso, golpes: vv.veces };
@@ -533,7 +549,10 @@ export function crearGesto(tipo, { escala = 1, centro = null, bajoDedo = null } 
       const listo = tipo === 'sello' ? true : tipo === 'palanca' ? pose.bajada >= 0.85 : tipo === 'tambor' ? pose.abierta >= 0.85 : tipo === 'tetera' ? pose.alzada >= 0.6 : tipo === 'cazo' ? pose.inclina >= 0.6 : Math.abs(pose.inclina) >= 0.5;
       if (listo) {
         const antes = progreso;
-        progreso = clamp(progreso + dt / MANTENER_MS[tipo]);
+        // 1.248: la Tetera de Cobre vierte más deprisa hasta la Zona Dorada; dentro, al ritmo de siempre (si no, duraría menos)
+        const falta = menos < 1 && zona ? Math.max(0, zona[0] - progreso) * MANTENER_MS[tipo] * menos : 0;
+        const deprisa = Math.min(dt, falta);
+        progreso = clamp(progreso + (deprisa / menos + (dt - deprisa)) / MANTENER_MS[tipo]);
         const k = { palanca: 'extraido', tetera: 'lleno', vapor: 'espuma', cazo: 'servido', tambor: 'caido', sello: 'presion' }[tipo];
         pose = { ...pose, [k]: progreso };
         avisarZona(antes, eventos);
@@ -552,7 +571,7 @@ export function crearGesto(tipo, { escala = 1, centro = null, bajoDedo = null } 
       pulsado = false;
       const eventos = [];
       // 1.247: soltar en la Zona Dorada acaba el gesto; a la primera, al punto
-      if (soltado && !hecho && enZona(tipo, progreso)) {
+      if (soltado && !hecho && enZona(progreso)) {
         punto = !aMedias;
         if (punto) eventos.push('punto');
         if (tipo === 'sello') {
@@ -589,7 +608,7 @@ export function crearGesto(tipo, { escala = 1, centro = null, bajoDedo = null } 
       const eventos = [];
       pulsado = false;
       // De un toque también queda al punto: quien reduce el movimiento no cobra menos
-      if (!hecho && ZONAS[tipo]) {
+      if (!hecho && zona) {
         punto = true;
         eventos.push('punto');
       }

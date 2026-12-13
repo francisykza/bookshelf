@@ -1475,6 +1475,10 @@ const MANGA_PILAR = [204, 158, 70];
  * de la manga (su chaleco no tiene mangas) y dos primarias oscuras que asoman. Lo fija `setAnfitrion`.
  */
 let manoOlmo = false;
+/** 1.248: los niveles de «Mejoras del local» (0 a 3), que se ven en la propia pieza. Los fija `setEquipo`. */
+const EQUIPO_0 = { tetera_cobre: 0, espumador_laton: 0, sello_lacre: 0, molinillo_artesanal: 0 };
+let equipo = EQUIPO_0;
+const LATON_L = [250, 214, 132];
 function manoPilar(s, [x, y, z], { xf = null, g = 0.86, hacia = [0.8, 0.22, 0.55], largo = 0.42, manga = 0.15 } = {}) {
   const PIEL = manoOlmo ? OLMO.colores.plumaC : PIEL_PILAR;
   const MANGA = manoOlmo ? OLMO.colores.pluma : MANGA_PILAR;
@@ -1557,8 +1561,23 @@ function barraKit(s, est = {}) {
   }
   // La lanza de vapor, a la izquierda, con su llave
   pushBox(s, [7.6, 5.86, z + 0.32, 7.65, 5.9, z + 0.35], ACERO, o);
-  pushBox(s, [VAPOR.x - 0.008, VAPOR.y - 0.008, z + 0.17, VAPOR.x + 0.008, VAPOR.y + 0.008, z + 0.35], ACERO, o);
-  pushBox(s, [7.6, 5.84, z + 0.36, 7.63, 5.87, z + 0.4], NOGAL, o);
+  // 1.248, el Espumador de Latón: la lanza, dorada y más gruesa; con el 2, sus anillos y la llave en cruz; con el 3, su farolito
+  {
+    const n = equipo.espumador_laton;
+    const a = n ? 0.011 : 0.008;
+    pushBox(s, [VAPOR.x - a, VAPOR.y - a, z + 0.17, VAPOR.x + a, VAPOR.y + a, z + 0.35], n ? BRASS : ACERO, o);
+    if (n) pushBox(s, [VAPOR.x - 0.016, VAPOR.y - 0.016, z + 0.165, VAPOR.x + 0.016, VAPOR.y + 0.016, z + 0.185], LATON_L, o);
+    if (n >= 2) {
+      for (const q of [0.23, 0.29]) pushBox(s, [VAPOR.x - 0.017, VAPOR.y - 0.017, z + q, VAPOR.x + 0.017, VAPOR.y + 0.017, z + q + 0.012], LATON_L, o);
+      pushBox(s, [7.585, 5.8, z + 0.372, 7.605, 5.91, z + 0.392], LATON_L, o);
+      pushBox(s, [7.585, 5.845, z + 0.335, 7.605, 5.865, z + 0.43], LATON_L, o);
+    }
+    if (n >= 3) {
+      pushBox(s, [VAPOR.x - 0.026, VAPOR.y - 0.026, z + 0.35, VAPOR.x + 0.026, VAPOR.y + 0.026, z + 0.4], LATON_L, o);
+      pushBox(s, [VAPOR.x - 0.028, VAPOR.y - 0.014, z + 0.362, VAPOR.x - 0.026, VAPOR.y + 0.014, z + 0.388], [255, 170, 90], { glow: true });
+    }
+    pushBox(s, [7.6, 5.84, z + 0.36, 7.63, 5.87, z + 0.4], n >= 2 ? BRASS : NOGAL, o);
+  }
   // La palanca: gira hacia ti desde lo alto del grupo
   const bajada = ahora('palanca') ? (pose.bajada ?? 0) : 0;
   const xfP = giro([7.64, 6.05, z + 0.42], 'y', -bajada * 1.75);
@@ -1578,6 +1597,22 @@ function barraKit(s, est = {}) {
   pushBox(s, [mx - 0.105, my - 0.06, z + 0.03, mx - 0.1, my + 0.06, z + 0.09], WOOD_L, o);
   pushBox(s, [mx - 0.115, my - 0.012, z + 0.05, mx - 0.105, my + 0.012, z + 0.07], BRASS, o);
   pushBox(s, [mx - 0.08, my - 0.08, z + 0.16, mx + 0.08, my + 0.08, z + 0.2], BRASS, o);
+  // 1.248, el Molinillo Artesanal: cantoneras de latón; con el 2, zócalo y faja; con el 3, chapa esmaltada y la tolva con su copa
+  {
+    const n = equipo.molinillo_artesanal;
+    if (n >= 1)
+      for (const [dx, dy] of [[-0.104, -0.104], [0.084, -0.104], [-0.104, 0.084], [0.084, 0.084]])
+        for (const dz of [0, 0.14]) pushBox(s, [mx + dx, my + dy, z + dz, mx + dx + 0.02, my + dy + 0.02, z + dz + 0.02], LATON_L, o);
+    if (n >= 2) {
+      pushBox(s, [mx - 0.115, my - 0.115, z, mx + 0.115, my + 0.115, z + 0.016], BRASS, o);
+      pushBox(s, [mx - 0.104, my - 0.104, z + 0.108, mx + 0.104, my + 0.104, z + 0.12], LATON_L, o);
+    }
+    if (n >= 3) {
+      pushBox(s, [mx - 0.108, my - 0.05, z + 0.122, mx - 0.102, my + 0.05, z + 0.152], [150, 32, 44], o);
+      pushBox(s, [mx - 0.11, my - 0.014, z + 0.129, mx - 0.107, my + 0.014, z + 0.145], LATON_L, o);
+      for (const [x0, y0, x1, y1] of [[-0.098, -0.098, 0.098, -0.08], [-0.098, 0.08, 0.098, 0.098], [-0.098, -0.08, -0.08, 0.08], [0.08, -0.08, 0.098, 0.08]]) pushBox(s, [mx + x0, my + y0, z + 0.19, mx + x1, my + y1, z + 0.222], LATON_L, o);
+    }
+  }
   const molido = p('manivela').molido ?? 0;
   if ((receta.grano && !te && elige !== 'grano') || molido > 0) {
     // El grano en la tolva (baja al moler) y el molido que asoma en el cajón
@@ -1594,7 +1629,7 @@ function barraKit(s, est = {}) {
   const xfM = giro([mx, my, z + 0.2], 'z', p('manivela').angulo ?? 0);
   pushBox(s, [mx - 0.012, my - 0.012, z + 0.2, mx + 0.012, my + 0.012, z + 0.27], ACERO_D, o);
   pushBox(s, [mx - 0.012, my - 0.012, z + 0.26, mx + 0.012, my + 0.13, z + 0.275], ACERO, { g, xf: xfM });
-  pushBox(s, [mx - 0.016, my + 0.11, z + 0.275, mx + 0.016, my + 0.14, z + 0.33], NOGAL, { g, xf: xfM });
+  pushBox(s, [mx - 0.016, my + 0.11, z + 0.275, mx + 0.016, my + 0.14, z + 0.33], equipo.molinillo_artesanal >= 2 ? [168, 40, 46] : NOGAL, { g, xf: xfM });
   mano('manivela', [mx, my + 0.125, z + 0.31], { xf: xfM });
 
   // ── Bloque 6b: el saco de arpillera del tostadero, más o menos lleno según las tazas que te quedan ──
@@ -1660,12 +1695,21 @@ function barraKit(s, est = {}) {
     const xfK = giro([TETERA.x, TETERA.y, z + 0.02], 'x', k * 0.7, desplaza(k * (7.56 - TETERA.x), k * (6.22 - TETERA.y), k * 0.2));
     const ok = { g, xf: xfK };
     const { x, y } = TETERA;
-    pushBox(s, [x - 0.1, y - 0.08, z + 0.02, x + 0.1, y + 0.08, z + 0.18], [52, 78, 76], ok);
-    pushBox(s, [x - 0.06, y - 0.04, z + 0.18, x + 0.06, y + 0.04, z + 0.21], [44, 64, 62], ok);
+    // 1.248, la Tetera de Cobre: de hierro a cobre, cada nivel más bruñida; con el 2, fajas de latón; con el 3, el brillo y su vaho
+    const nt = equipo.tetera_cobre;
+    const [PANZA, TAPA] = [[[52, 78, 76], [44, 64, 62]], [[158, 88, 56], [134, 72, 46]], [COBRE, [164, 92, 56]], [COBRE_L, COBRE]][nt];
+    pushBox(s, [x - 0.1, y - 0.08, z + 0.02, x + 0.1, y + 0.08, z + 0.18], PANZA, ok);
+    pushBox(s, [x - 0.06, y - 0.04, z + 0.18, x + 0.06, y + 0.04, z + 0.21], TAPA, ok);
+    if (nt >= 2) for (const q of [0.035, 0.155]) pushBox(s, [x - 0.103, y - 0.083, z + q, x + 0.103, y + 0.083, z + q + 0.012], BRASS, ok);
+    if (nt >= 3) {
+      pushBox(s, [x - 0.104, y - 0.055, z + 0.07, x - 0.1, y - 0.035, z + 0.14], [255, 226, 190], ok);
+      pushBox(s, [x - 0.026, y - 0.026, z + 0.232, x + 0.026, y + 0.026, z + 0.246], LATON_L, ok);
+      if (!alzada) for (const [dy, dz] of [[-0.16, 0.18], [-0.172, 0.22], [-0.155, 0.26]]) pushBox(s, [x - 0.008, y + dy, z + dz, x + 0.008, y + dy + 0.016, z + dz + 0.016], [236, 230, 220], ok);
+    }
     pushBox(s, [x - 0.02, y - 0.02, z + 0.21, x + 0.02, y + 0.02, z + 0.24], BRASS, ok);
     // El pico, hacia la taza
-    pushBox(s, [x - 0.02, y - 0.14, z + 0.07, x + 0.02, y - 0.08, z + 0.11], [52, 78, 76], ok);
-    pushBox(s, [x - 0.02, y - 0.17, z + 0.11, x + 0.02, y - 0.13, z + 0.14], [52, 78, 76], ok);
+    pushBox(s, [x - 0.02, y - 0.14, z + 0.07, x + 0.02, y - 0.08, z + 0.11], PANZA, ok);
+    pushBox(s, [x - 0.02, y - 0.17, z + 0.11, x + 0.02, y - 0.13, z + 0.14], nt >= 2 ? BRASS : PANZA, ok);
     pushBox(s, [x - 0.01, y - 0.06, z + 0.24, x + 0.01, y - 0.04, z + 0.32], BRASS, ok);
     pushBox(s, [x - 0.01, y + 0.04, z + 0.24, x + 0.01, y + 0.06, z + 0.32], BRASS, ok);
     pushBox(s, [x - 0.01, y - 0.06, z + 0.32, x + 0.01, y + 0.06, z + 0.34], BRASS, ok);
@@ -2362,10 +2406,18 @@ function utilesKit(s, ox, yc, { bolsas = 6, sello = null, rollo = 1 } = {}, o = 
 /** El sello del café: la goma de tinta, el taco y el pomo de madera. `presion`, cuánto se aplasta al apretar. */
 function selloKit(s, x, y, z, presion = 0, o = {}) {
   const ap = 0.006 * presion;
-  pushBox(s, [x - 0.032, y - 0.032, z, x + 0.032, y + 0.032, z + 0.012 - ap], TINTA, o);
+  // 1.248, el Sello de Lacre Real: lacre rojo y anillo de latón; con el 2, el pomo dorado; con el 3, su coronita
+  const ns = equipo.sello_lacre;
+  pushBox(s, [x - 0.032, y - 0.032, z, x + 0.032, y + 0.032, z + 0.012 - ap], ns ? [176, 28, 40] : TINTA, o);
+  if (ns) pushBox(s, [x - 0.034, y - 0.034, z + 0.028 - ap, x + 0.034, y + 0.034, z + 0.038 - ap], LATON_L, o);
+  if (ns >= 3) {
+    pushBox(s, [x - 0.023, y - 0.023, z + 0.1 - ap, x + 0.023, y + 0.023, z + 0.108 - ap], LATON_L, o);
+    for (const [dx, dy] of [[-0.023, -0.023], [0.011, -0.023], [-0.023, 0.011], [0.011, 0.011]]) pushBox(s, [x + dx, y + dy, z + 0.108 - ap, x + dx + 0.012, y + dy + 0.012, z + 0.124 - ap], LATON_L, o);
+    pushBox(s, [x - 0.007, y - 0.007, z + 0.108 - ap, x + 0.007, y + 0.007, z + 0.118 - ap], [200, 34, 48], o);
+  }
   pushBox(s, [x - 0.03, y - 0.03, z + 0.012 - ap, x + 0.03, y + 0.03, z + 0.036 - ap], WOOD, o);
-  pushBox(s, [x - 0.012, y - 0.012, z + 0.036 - ap, x + 0.012, y + 0.012, z + 0.08 - ap], WOOD_L, o);
-  pushBox(s, [x - 0.02, y - 0.02, z + 0.08 - ap, x + 0.02, y + 0.02, z + 0.1 - ap], WOOD_L, o);
+  pushBox(s, [x - 0.012, y - 0.012, z + 0.036 - ap, x + 0.012, y + 0.012, z + 0.08 - ap], ns >= 2 ? BRASS : WOOD_L, o);
+  pushBox(s, [x - 0.02, y - 0.02, z + 0.08 - ap, x + 0.02, y + 0.02, z + 0.1 - ap], ns >= 2 ? LATON_L : WOOD_L, o);
 }
 /**
  * El sello del ex libris del taller (1.133.2, Francisco: «el sello necesito que sea mas impactante»): la goma del tamaño de la
@@ -7140,6 +7192,12 @@ export function mountCafe(container, { onPick = () => {}, onFrame = () => {}, on
      * 1.150: quién atiende detrás de la barra, 'pilar' u 'olmo' (con la suscripción o en vista previa). Cambia la figura y las
      * manos que preparan, hornean y tuestan; lo demás es igual.
      */
+    /** 1.248: los niveles de las mejoras del local; la barra y la tabla del libro se vuelven a dibujar con ellos. */
+    setEquipo(e = null) {
+      equipo = { ...EQUIPO_0, ...e };
+      montarBarra();
+      montarLibreria();
+    },
     setAnfitrion(id = 'pilar') {
       const conOlmo = id === 'olmo';
       if (manoOlmo === conOlmo && olmo.raiz.visible === conOlmo) return;

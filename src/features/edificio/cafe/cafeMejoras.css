@@ -1,0 +1,433 @@
+/* 1.248 · «Mejoras del local» (MejorasLocal.jsx; SPEC §248), según la maqueta de Francisco. Con los tokens --arte-* y su burdeos. */
+.cf3-equipo {
+  --mej-burdeos: #6b1b2a;
+  --mej-burdeos-claro: #8a2a3a;
+  --mej-burdeos-hondo: #4a101c;
+  --mej-ambar: #e5a93b;
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-rows: auto minmax(0, auto);
+  gap: 10px;
+  align-content: center;
+  justify-items: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 10px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  background: rgb(43 26 18 / 0.82);
+  color: var(--arte-tinta);
+  font-family: var(--font-ui-body);
+  outline: none;
+}
+.cf3-equipo :where(p, h2, h3, ul) {
+  margin: 0;
+  padding: 0;
+}
+.cf3-equipo .cf3-px {
+  flex: none;
+  image-rendering: pixelated;
+}
+.cf3-equipo__granos {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-self: end;
+  width: max-content;
+  padding: 7px 14px 8px 10px;
+  border: 2px solid var(--arte-tinta);
+  background: linear-gradient(#fff6e0, var(--arte-pergamino) 60%, var(--arte-pergamino-hondo));
+  box-shadow:
+    inset 0 0 0 2px #fffaf0,
+    0 3px 0 var(--arte-tinta);
+  font: 400 18px/18px var(--font-ui-display);
+}
+.cf3-equipo__granos .cf3-px {
+  width: 18px;
+  height: 22px;
+  transform: rotate(40deg);
+}
+.cf3-equipo__tablero {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(100%, 460px);
+  min-height: 0;
+  border: 2px solid var(--arte-tinta);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 46px, rgb(43 26 18 / 0.28) 46px 48px),
+    repeating-linear-gradient(90deg, var(--arte-caoba) 0 48px, #62402a 48px 96px);
+  box-shadow:
+    inset 0 0 0 2px var(--arte-laton),
+    inset 0 0 0 4px var(--arte-caoba-hondo),
+    0 5px 0 var(--arte-tinta);
+}
+.cf3-equipo__cabeza {
+  position: relative;
+  margin: 6px 6px 0;
+  padding: 11px 50px 11px 14px;
+  border-bottom: 2px solid var(--arte-tinta);
+  background:
+    radial-gradient(circle at 7% 24%, var(--arte-oro) 0 1px, transparent 2px),
+    radial-gradient(circle at 82% 78%, var(--arte-oro) 0 1px, transparent 2px),
+    radial-gradient(circle at 90% 84%, var(--arte-laton-claro) 0 1px, transparent 2px),
+    linear-gradient(var(--mej-burdeos-claro), var(--mej-burdeos) 45%, var(--mej-burdeos-hondo));
+  box-shadow:
+    inset 0 0 0 2px var(--arte-laton-hondo),
+    0 2px 0 var(--arte-laton);
+  color: var(--arte-pergamino);
+}
+.cf3-equipo__cabeza h2 {
+  color: var(--arte-laton-claro);
+  font: 400 23px/25px var(--font-ui-display);
+  letter-spacing: 0;
+  text-shadow: 0 2px 0 var(--arte-tinta);
+  text-transform: uppercase;
+}
+.cf3-equipo__cabeza p {
+  margin-top: 3px;
+  font-size: 14px;
+  line-height: 18px;
+}
+.cf3-equipo__x {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  padding: 0;
+  border: 2px solid var(--arte-tinta);
+  background: linear-gradient(#fff6e0, var(--arte-pergamino-hondo));
+  box-shadow: 0 2px 0 var(--arte-tinta);
+  cursor: pointer;
+}
+.cf3-equipo__x svg {
+  width: 18px;
+  fill: var(--arte-tinta);
+}
+.cf3-equipo__cuerpo {
+  display: grid;
+  gap: 9px;
+  align-content: start;
+  min-height: 0;
+  padding: 11px 13px 9px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.cf3-equipo__repu,
+.cf3-pieza {
+  border: 2px solid var(--arte-tinta);
+  background: linear-gradient(#fbf1dc, var(--arte-pergamino) 70%, var(--arte-pergamino-hondo));
+  box-shadow:
+    inset 0 0 0 2px #fffaf0,
+    inset 0 0 0 3px var(--arte-laton),
+    0 3px 0 var(--arte-tinta);
+}
+.cf3-equipo__repu {
+  padding: 9px 12px 11px;
+}
+.cf3-equipo__xp {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 18px;
+}
+.cf3-equipo__barra {
+  display: block;
+  height: 12px;
+  margin: 5px 0 8px;
+  padding: 2px;
+  background: var(--arte-tinta);
+}
+.cf3-equipo__barra > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#ffd97e 40%, var(--mej-ambar) 40%, #c9851f);
+}
+.cf3-equipo__proximo {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 9px;
+  background: var(--arte-pergamino-hondo);
+  box-shadow: inset 0 0 0 1px #c9ab7c;
+  font-size: 14px;
+  line-height: 18px;
+}
+.cf3-equipo__proximo strong {
+  display: block;
+  color: var(--mej-burdeos);
+}
+.cf3-equipo__proximo .cf3-px {
+  width: 36px;
+  height: 36px;
+}
+.cf3-equipo__lista {
+  display: grid;
+  gap: 9px;
+  list-style: none;
+}
+.cf3-pieza {
+  position: relative;
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  gap: 5px 11px;
+  align-items: center;
+  padding: 9px 11px 11px 9px;
+}
+/* Los cuatro remaches de latón de la tarjeta */
+.cf3-pieza::before {
+  position: absolute;
+  inset: 1px;
+  background:
+    linear-gradient(var(--arte-laton), var(--arte-laton)) 0 0,
+    linear-gradient(var(--arte-laton), var(--arte-laton)) 100% 0,
+    linear-gradient(var(--arte-laton), var(--arte-laton)) 0 100%,
+    linear-gradient(var(--arte-laton), var(--arte-laton)) 100% 100%;
+  background-repeat: no-repeat;
+  background-size: 6px 6px;
+  content: '';
+  pointer-events: none;
+}
+.cf3-pieza__dibujo {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border: 2px solid var(--arte-tinta);
+  background: radial-gradient(circle at 50% 42%, #fff3cf, #e2c694 78%);
+  box-shadow: inset 0 0 0 2px var(--arte-pergamino-x);
+}
+.cf3-pieza__dibujo .cf3-px {
+  width: 52px;
+  height: 52px;
+}
+.cf3-pieza h3 {
+  color: var(--arte-tinta);
+  font: 700 17px/20px var(--font-ui-body);
+}
+.cf3-pieza__texto p {
+  color: #5a3d2a;
+  font-size: 14px;
+  line-height: 18px;
+}
+.cf3-pieza__pie {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+}
+.cf3-pieza__nivel {
+  display: grid;
+  gap: 2px;
+  color: #5a3d2a;
+  font-size: 13px;
+  line-height: 15px;
+  white-space: nowrap;
+}
+.cf3-pieza__nivel > span {
+  display: flex;
+  gap: 4px;
+}
+.cf3-pieza__nivel i {
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 50%;
+  background: #cdb489;
+}
+.cf3-pieza__nivel i[data-puesto] {
+  background: radial-gradient(circle at 35% 30%, #fff0b8 0 2px, var(--mej-ambar) 3px);
+}
+.cf3-pieza__btn,
+.cf3-equipo__volver {
+  border: 2px solid var(--arte-tinta);
+  background: linear-gradient(#ffd98a, var(--mej-ambar) 55%, #d08f26);
+  box-shadow:
+    inset 0 2px 0 #ffefc4,
+    0 3px 0 var(--arte-tinta);
+  color: var(--arte-tinta);
+  font-family: var(--font-ui-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.cf3-pieza__btn {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 10px 6px;
+  font-size: 17px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.cf3-pieza__btn .cf3-px {
+  width: 14px;
+  height: 18px;
+  transform: rotate(40deg);
+}
+.cf3-pieza__btn:active:not(:disabled),
+.cf3-equipo__volver:active,
+.cf3-equipo__x:active {
+  box-shadow: none;
+  transform: translateY(2px);
+}
+.cf3-pieza__btn:disabled {
+  background: #d9c6a0;
+  box-shadow: inset 0 0 0 1px #b99f72;
+  color: #6b4a33;
+  cursor: default;
+}
+.cf3-pieza__btn:disabled .cf3-px {
+  opacity: 0.6;
+}
+.cf3-pieza__comprado {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  padding: 4px 12px 6px;
+  border: 2px solid var(--arte-tinta);
+  background: linear-gradient(var(--arte-esmeralda-claro), var(--arte-esmeralda));
+  color: #fff3d4;
+  font: 400 17px/18px var(--font-ui-display);
+  text-transform: uppercase;
+}
+.cf3-equipo :is(button):focus-visible {
+  outline: 3px solid var(--arte-oro);
+  outline-offset: 2px;
+}
+.cf3-equipo__pie {
+  display: grid;
+  gap: 7px;
+  margin: 0 6px 6px;
+  padding: 8px 9px 11px;
+  border-top: 2px solid var(--arte-tinta);
+  background: rgb(63 38 23 / 0.75);
+  color: var(--arte-pergamino);
+  font-size: 13px;
+  line-height: 17px;
+  text-align: center;
+}
+.cf3-equipo__error {
+  color: #ffd0b8;
+}
+.cf3-equipo__volver {
+  min-height: 48px;
+  padding: 6px 12px 9px;
+  font-size: 21px;
+  line-height: 22px;
+}
+/* El botón del carril: el puntito ámbar, cuando llega para alguna */
+.cf3-equipo-btn__punto {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #2b1a12;
+  border-radius: 50%;
+  background: #e5a93b;
+  box-shadow: inset 2px 2px 0 #ffe2a2;
+}
+.cf3-pieza__destellos i {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  background: var(--arte-oro);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+  pointer-events: none;
+}
+/* En pantallas bajas, todo algo más junto para que quepan las cuatro */
+@media (max-height: 860px) {
+  .cf3-equipo {
+    gap: 7px;
+  }
+  .cf3-equipo__cuerpo,
+  .cf3-equipo__lista {
+    gap: 7px;
+  }
+  .cf3-equipo__cabeza {
+    padding-block: 7px;
+  }
+  .cf3-equipo__repu {
+    padding-block: 7px 8px;
+  }
+  .cf3-equipo__barra {
+    height: 10px;
+    margin-block: 3px 6px;
+  }
+  .cf3-equipo__proximo {
+    padding-block: 4px;
+  }
+  .cf3-equipo__proximo .cf3-px {
+    width: 30px;
+    height: 30px;
+  }
+  .cf3-equipo__pie {
+    gap: 5px;
+    padding-block: 7px 8px;
+  }
+  .cf3-equipo__volver {
+    min-height: 44px;
+  }
+  .cf3-pieza {
+    row-gap: 1px;
+    padding-block: 5px 7px;
+  }
+  .cf3-pieza__btn,
+  .cf3-pieza__comprado {
+    min-height: 40px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cf3-equipo__tablero {
+    animation: cf3-tablero 0.24s steps(6, end) both;
+  }
+  .cf3-pieza[data-recien] {
+    animation: cf3-pieza-salta 0.42s steps(9, end) both;
+  }
+  .cf3-pieza__nivel i[data-nuevo] {
+    animation: cf3-remache 0.4s steps(7, end) 0.12s both;
+  }
+  .cf3-pieza__destellos i {
+    animation: cf3-destello 0.6s steps(7, end) both;
+  }
+}
+@keyframes cf3-tablero {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+@keyframes cf3-pieza-salta {
+  0% {
+    filter: brightness(1.5);
+    transform: scale(0.97);
+  }
+  45% {
+    transform: scale(1.035);
+  }
+}
+@keyframes cf3-remache {
+  from {
+    transform: scale(2.6);
+  }
+}
+@keyframes cf3-destello {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.7) rotate(45deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(90deg);
+  }
+}

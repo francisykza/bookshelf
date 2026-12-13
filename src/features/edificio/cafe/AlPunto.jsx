@@ -3,11 +3,11 @@
 // (Atender.jsx) y el libro (Libreria.jsx). Ninguno recoge toques.
 import { PixelArt } from './PixelArt';
 import { GRANO } from './cafeIconos';
-import { GESTOS, ZONAS } from './cafeGestos';
+import { GESTOS, zonaDe } from './cafeGestos';
 
 /** El medidor del gesto: lo que llevas y, si el gesto la tiene, la zona donde conviene soltar (brilla mientras estás dentro). */
-export function MedidorGesto({ gesto, progreso = 0, pilar = false }) {
-  const zona = pilar ? null : ZONAS[gesto];
+export function MedidorGesto({ gesto, progreso = 0, pilar = false, equipo = null }) {
+  const zona = pilar ? null : zonaDe(gesto, equipo);
   const dentro = zona && progreso >= zona[0] && progreso <= zona[1];
   const pct = Math.round(progreso * 100);
   return (

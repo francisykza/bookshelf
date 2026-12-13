@@ -126,3 +126,23 @@ export const CORONA = {
   paleta: { k: K, y: '#f6c76b', Y: '#ffe2a2', o: '#ce8c26', r: '#c9302c', g: '#1f9a5f' },
   filas: ['.....kk.....', '....kYyk....', 'kk..kyyk..kk', 'kYkkYyyokkYk', 'kYyYyyyoyyok', 'kYyyyyyyyyok', 'kYyyyyyyyook', 'kYrryggyrrok', 'kYyyyyyyyook', 'kkkkkkkkkkkk', '.kYyyyyyook.', '.kkkkkkkkkk.'],
 };
+
+/** 1.248 · Las cuatro piezas de «Mejoras del local» (16 × 16). */
+export const ICONO_MEJORA = {
+  tetera_cobre: {
+    paleta: { k: K, c: '#b8623a', C: '#e2915c', L: '#ffc793', d: '#7c3a22', l: '#e5aa42', v: '#fff6dc', f: '#f07a2c', F: '#ffd24c', n: '#5a4036' },
+    filas: ['....kkkkkkk.....', '...klllllllk....', '..kl.......lk...', '..kl..kkk..lk...', '..k..klLlk..k...', '....kkkkkkk.....', 'kk.kCLCCCccdk...', 'kCkCLLCCCcccdk..', '.kCCLCCCCccccdk.', '.kcCLCCCCccccdk.', '..kCCCCCCccccdk.', '..kCCCCCcccccdk.', '...kcccccccddk..', '....kkkkkkkkk...', '..kknnfnFnfnnkk.', '..kkkkkkkkkkkkk.'],
+  },
+  espumador_laton: {
+    paleta: { k: K, y: '#e5aa42', Y: '#ffe2a2', o: '#b87a24', s: '#d5dbe0', S: '#8f9aa5', w: '#ffffff', n: '#7a4a2c' },
+    filas: ['kkkkkkk.........', 'kYYYYYyk..kk....', 'kyyyyyykkknnk...', 'kyooooyYYynnk...', 'kyyyyyykkknnk...', 'kkkkksSk..kk....', '....ksSk........', '....ksSk..w..w..', '.....ksSk..w..w.', '.....ksSkkkkkk..', '......kswwwwwkk.', '......kYwwwyykok', '.....kYYyyyyok.k', '.....kYyyyyyokok', '.....kyyyyyookk.', '......kkkkkkk...'],
+  },
+  sello_lacre: {
+    paleta: { k: K, n: '#8a5230', N: '#c98a52', d: '#5a3020', y: '#e5aa42', Y: '#ffe2a2', r: '#b3202c', R: '#f05a52', m: '#741420', o: '#b87a24' },
+    filas: ['..........kkkk..', '.........kNNndk.', '.........kNnndk.', '........kNnndk..', '.......kNnndk...', '......kNnndk....', '.....kyYyok.....', '....kYYyyyk.....', '...kyYyyyk......', '...kkyyykkkk....', '..kRRkkkrrrrkk..', '.kRRrmmmmrrrrrk.', '.kRrmrRRrmrrrmk.', '.krrrmmmmrrrmmk.', '..kkrrrrrrmmkk..', '....kkkkkkkk....'],
+  },
+  molinillo_artesanal: {
+    paleta: { k: K, y: '#e5aa42', Y: '#ffe2a2', o: '#b87a24', n: '#9a5c34', N: '#c98a52', d: '#6a3a22', s: '#c3cad0', r: '#c9302c', b: '#3a1e10' },
+    filas: ['..kkk...........', '.krrrk..........', '..kskkkkkkk.....', '..kssssssssk....', '...kkkkkkssk....', '...kbbbkbssbk...', '..kYYyyyyyyok...', '...kYyyyyyok....', '....kkyyykk.....', '..kkkkkkkkkkkk..', '..kNNnnnnnnndk..', '..kNkkkkkkkkdk..', '..kNkddYyddkdk..', '..kNkkkkkkkkdk..', '.kYYyyyyyyyyook.', '.kkkkkkkkkkkkkk.'],
+  },
+};

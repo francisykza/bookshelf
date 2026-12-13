@@ -634,6 +634,11 @@
     gap: 4px;
     font-size: 14px;
   }
+  .cf3-franja--cliente .cf3-dado__ficha--linea {
+    padding-inline: 2px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
 }
 /* En la cuadrícula: los dos premios arriba y el desglose, debajo */
 .cf3-franja--cliente .cf3-dado__ficha--total {
