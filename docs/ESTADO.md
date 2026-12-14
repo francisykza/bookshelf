@@ -6,13 +6,15 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.249.0, aprobada («Sí, apruébala», 14-12-2026), con commit y SIN publicar**: cierre de caja, lector que vuelve y barra con remates dorados (SPEC §249; propuesta aprobada, «Sí,
+- **Publicadas juntas el 14-12-2026 la 1.247.0, la 1.248.0 y la 1.249.0**, con sus tres migraciones **aplicadas** ese día (SQL Editor: Claude las
+  pegó con el SHA-256 comprobado y Francisco pulsó «Run», «Success» en las tres; al anónimo, las funciones nuevas dan 42501).
+- **1.249.0, aprobada («Sí, apruébala», 14-12-2026) y publicada**: cierre de caja, lector que vuelve y barra con remates dorados (SPEC §249; propuesta aprobada, «Sí,
   constrúyela»). Evidencias en `qa-report/v1249-cierre/`. Migración `20270215120000_cafe_cierre.sql`
-  (SHA-256 `a69fa473…676bc9`) sin aplicar: va la tercera, tras las de 1.247 y 1.248.
-- **1.248.0, aprobada («Si», 13-12-2026), con commit y SIN publicar**: «Mejoras del local» (SPEC §248). Migración
-  `20270214120000_cafe_equipo.sql` sin aplicar (va después de la de 1.247). Evidencias en `qa-report/v1248-mejoras/`.
-- **1.247.0, aprobada («Sí, publícala», 13-12-2026), con commit y SIN publicar**: el ritmo del café y su aspecto de videojuego (SPEC §247). Migración
-  `20270213120000_cafe_ritmo.sql` **sin aplicar**: falta que Francisco entre en Supabase en el PC; después, subir solo sus commits. Evidencias en `qa-report/v1247-ritmo/`.
+  (SHA-256 `a69fa473…676bc9`) aplicada.
+- **1.248.0, aprobada («Si», 13-12-2026) y publicada el 14-12-2026**: «Mejoras del local» (SPEC §248). Migración
+  `20270214120000_cafe_equipo.sql` aplicada. Evidencias en `qa-report/v1248-mejoras/`.
+- **1.247.0, aprobada («Sí, publícala», 13-12-2026) y publicada el 14-12-2026**: el ritmo del café y su aspecto de videojuego (SPEC §247). Migración
+  `20270213120000_cafe_ritmo.sql` **aplicada**. Evidencias en `qa-report/v1247-ritmo/`.
 
 - **1.246.1, aprobada («Si», 11-12-2026) y publicada**: arreglo de la 1.246.0, que en la app seguía enseñando los retratos de fantasía (mismo
   nombre de archivo y `/assets/` con caché de un año); los nuevos, con nombre propio (SPEC §246.1).
@@ -832,9 +834,9 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
   «Buena mano · x1.5» tras tres clientes seguidos de 3 estrellas. Pidió ver **antes de tocar nada** los archivos, los tiempos y los
   umbrales: propuesta **aprobada** («Sí, adelante») y **publicada en la 1.247.0** (SPEC §247).
-  **Sigue «Mejoras del local»** (fase 2): encargo con cifras recibido el 13-12-2026; **aprobado y construido como 1.248.0, con commit y sin publicar**, en
+  **Sigue «Mejoras del local»** (fase 2): encargo con cifras recibido el 13-12-2026; **hecho y publicado en la 1.248.0**, en
   `docs/qa/cafe-mejoras.md` (lleva delante dos retoques de la fase 1).
-  **Ojo: la 1.247.0 tiene commit pero aún no está publicada ni su migración aplicada**: falta que Francisco entre en Supabase en el PC.
+  **Sigue el cierre de caja** (fase 3): hecho y publicado en la 1.249.0 (SPEC §249).
 - **Dos errores para corregir cuando el café esté listo** (Francisco, 13-12-2026):
   1. «las notificaciones de celestino se repiten aunque ya hayan salido una vez». Visto en el código, sin reproducir:
      `MisionesSync.jsx` solo recuerda lo contado en memoria (`contadas`); al volver a abrir la app vuelve a contar «leer», el servidor
@@ -1318,21 +1320,21 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 13-12-2026 · 1.249.0, cierre de caja y lector que vuelve (Claude; aprobada el 14-12-2026, «Sí, apruébala»; con commit, sin publicar)
+### 13-12-2026 · 1.249.0, cierre de caja y lector que vuelve (Claude; aprobada, «Sí, apruébala», y publicada el 14-12-2026)
 
 - Hecho: SPEC §249. Nuevos `CierreTurno.jsx`, `cafeCierre.css`, `cafeMemoria.js`, `useCuenta.js` (salió de `MejorasLocal.jsx`) y la migración
   `20270215120000_cafe_cierre.sql`; adornos y destellos en `cafe3d.js`; opción `cierre`/`vuelven` en `cafeMock.js`.
 - Cambio sobre la propuesta: la lámpara del nivel 3 es de mesa, no colgada (colgada quedaba detrás de la comanda).
-- Sin verificar: en un teléfono de verdad, el sonido y las migraciones en producción.
+- Sin verificar: en un teléfono de verdad, el sonido y un turno entero con una cuenta real.
 
-### 13-12-2026 · 1.248.0, «Mejoras del local» (Claude; aprobada, «Si»; con commit, sin publicar)
+### 13-12-2026 · 1.248.0, «Mejoras del local» (Claude; aprobada, «Si», y publicada el 14-12-2026)
 
 - Hecho lo aprobado («Sí, constrúyelo como lo propones»; SPEC §248) y, en un commit aparte para la 1.247.0, el mini-pulido (el grano del
   «+2» separado y tumbado, y la placa de «Buena mano» con más aire).
 - Pruebas: Vitest del café (312 bien; falla solo `cafe-libreria.rls` «el reparto», de antes), build, y e2e v1248, v1247, v1126, v1130, v1142, v1143, v1145, v1150, v1207 y v1228 a 360 y 390: solo falla «jornadas de prueba» de v1126, de antes (dos fallos sueltos a 360 pasaron al repetirlos).
 - Sin probar: un móvil de verdad, con el dedo; y la migración en producción (solo en PGlite).
 
-### 13-12-2026 · 1.247.0, el ritmo del café (Claude; aprobada, «Sí, publícala»; con commit, sin publicar)
+### 13-12-2026 · 1.247.0, el ritmo del café (Claude; aprobada, «Sí, publícala», y publicada el 14-12-2026)
 
 **Segunda vuelta, mismo día** (Francisco, al ver las evidencias: «quiero que tenga más aspecto de videojuego, y tenga más atractivo»):
 solo aspecto (SPEC §247.6): medidor grande sobre el mostrador, comanda con iconos, cartas, cobro de victoria, foco y tablero en 3D.
