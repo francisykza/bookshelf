@@ -6,8 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.250.0, aprobada («Sí, apruébala», 14-12-2026)**: vivir con un amigo, pedido por quien se muda («Sí,
-  constrúyela» a la maqueta), y los arreglos de §250.1. Dos migraciones **sin aplicar**: `20270216120000_cafe_taller_volatil.sql`
+- **1.250.0, aprobada («Sí, apruébala», 14-12-2026) y publicada ese día**: vivir con un amigo, pedido por quien se muda («Sí,
+  constrúyela» a la maqueta), y los arreglos de §250.1. Dos migraciones **aplicadas** el 14-12-2026 (Francisco pulsó «Run», «Success»; al anónimo, 42501): `20270216120000_cafe_taller_volatil.sql`
   (SHA-256 `5aa89c87…b1d1e7`) y `20270217120000_vivir_con_un_amigo.sql` (`097a60c9…3f26c2`). Evidencias en `qa-report/v1250-mudanza/`.
 - **Publicadas juntas el 14-12-2026 la 1.247.0, la 1.248.0 y la 1.249.0**, con sus tres migraciones **aplicadas** ese día (SQL Editor: Claude las
   pegó con el SHA-256 comprobado y Francisco pulsó «Run», «Success» en las tres; al anónimo, las funciones nuevas dan 42501).
@@ -845,7 +845,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   **Aprobada la maqueta («Sí, constrúyela») y construida en la 1.250.0** (SPEC §250).
 - **Los tres fallos de abajo, arreglados en la 1.250.0** (14-12-2026), más uno nuevo: `adoptMyPiso` guardaba el
   piso de estreno encima del tuyo si esta versión no sabía leerlo (`myPisoIlegible.test.js`); ahora avisa y no escribe. Migración
-  `20270216120000_cafe_taller_volatil.sql` sin aplicar. De las mascotas se ocultan dragoncillo, zorro y cinta (`COMPANEROS_OCULTOS`);
+  `20270216120000_cafe_taller_volatil.sql` aplicada. De las mascotas se ocultan dragoncillo, zorro y cinta (`COMPANEROS_OCULTOS`);
   falta que Francisco confirme que eran esas (el dragoncillo es el regalo a su pareja).
 - **Dos errores para corregir cuando el café esté listo** (Francisco, 13-12-2026):
   1. «las notificaciones de celestino se repiten aunque ya hayan salido una vez». Visto en el código, sin reproducir:
@@ -1330,7 +1330,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 14-12-2026 · 1.250.0, vivir con un amigo (Claude; aprobada, «Sí, apruébala»)
+### 14-12-2026 · 1.250.0, vivir con un amigo (Claude; aprobada, «Sí, apruébala», y publicada el 14-12-2026)
 
 - Hecho: SPEC §250. Nuevos `vivirCon.js`, `MudanzaHandler.jsx`, `HojaMudanza.jsx`, `vivir-con.css` y la migración `20270217120000_vivir_con_un_amigo.sql`.
   Ojo: en Windows `vivirCon` y `VivirCon` son el mismo archivo para los `import`; por eso la hoja se llama `HojaMudanza`.
@@ -1338,7 +1338,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 - Pruebas: e2e `v1250`, `v1151`, `v1154`, `v1167`, `v1169`, `v1183` y `v1230` a 360 y 390 (63 bien, 5 saltadas); build. Vitest de edificio, social y Libo:
   fallan «el reparto» de `cafe-libreria.rls` (de antes) y «el tope de la semana» de `casino.rls` (la prueba no vale los lunes); `miniatura-libo`
   pasa suelta (tiempo). `edificioAmigos.rls` excluye ahora también la migración nueva, que necesita la de plantas.
-- Sin verificar: en un teléfono de verdad, con dos cuentas reales, ni las migraciones en producción (solo PGlite).
+- Sin verificar: en un teléfono de verdad, con dos cuentas reales, ni las funciones nuevas en producción con una sesión real.
 
 ### 14-12-2026 · Arreglos para la 1.250.0 y propuesta de mudanza (Claude; aprobada con la 1.250.0)
 
