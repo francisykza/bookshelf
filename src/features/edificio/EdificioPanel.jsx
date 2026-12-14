@@ -400,7 +400,7 @@ export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde
         <VisitaCafe key={cafeVisita.userId} visita={cafeVisita} soundOn={soundOn} />
       </Suspense>
     ) : (
-      <Cafe inventario={inventory} layoutPiso={me?.room ?? null} soundOn={soundOn} onVisitar={setCafeVisita} userId={community.userId} abrir={sala === 'taller' ? 'taller' : null} />
+      <Cafe inventario={inventory} layoutPiso={me?.room ?? null} soundOn={soundOn} onVisitar={setCafeVisita} userId={community.userId} abrir={sala === 'taller' ? 'taller' : null} salida={{ texto: directo ? (deLibo ? 'A tu piso' : 'Al ordenador') : 'Al edificio', ir: onClose }} />
     );
   } else if (pisoId && !open) {
     body = <p className="ed-note">Este piso ya no está en tu edificio.</p>;

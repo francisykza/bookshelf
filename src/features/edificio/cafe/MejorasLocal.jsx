@@ -9,32 +9,8 @@ import { GRANO } from './cafeIconos';
 import { CORONA, ICONO_MEJORA } from './cafeIconosBarra';
 import { PixelArt } from './PixelArt';
 import { errorCafe, mejorarEquipo } from './cafeService';
+import { useCuenta } from './useCuenta';
 import './cafeMejoras.css';
-
-const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const CUENTA_MS = 600;
-
-/** La cifra que baja (o sube) contando hasta `valor`. */
-function useCuenta(valor) {
-  const [n, setN] = useState(valor);
-  const desde = useRef(valor);
-  useEffect(() => {
-    const a = desde.current;
-    if (a === valor) return undefined;
-    let id = 0;
-    let t0 = null;
-    const paso = (now) => {
-      t0 ??= now;
-      const t = reduced() ? 1 : Math.min(1, (now - t0) / CUENTA_MS);
-      desde.current = Math.round(a + (valor - a) * t);
-      setN(desde.current);
-      if (t < 1) id = requestAnimationFrame(paso);
-    };
-    id = requestAnimationFrame(paso);
-    return () => cancelAnimationFrame(id);
-  }, [valor]);
-  return n;
-}
 
 // Los destellos de la tarjeta recién mejorada: dónde cae cada uno (en % de la tarjeta)
 const DESTELLOS = [[6, 12], [22, 84], [38, 6], [56, 90], [72, 10], [90, 78], [95, 20]];

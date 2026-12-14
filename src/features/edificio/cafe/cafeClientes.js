@@ -298,7 +298,9 @@ export function clientesDelDia(dia, pedidos) {
       excentrico: Boolean(ex),
       raro: ex,
       nombre: ex?.nombre ?? 'Cliente',
-      aspecto: ex?.avatar ?? aspectoDe(c.semilla),
+      // 1.249: un lector que vuelve es la misma persona que se llevó aquel libro
+      vuelve: ex ? null : (c.vuelve ?? null),
+      aspecto: ex?.avatar ?? aspectoDe(c.vuelve?.cara ?? c.semilla),
       pedido: pedidos?.[c.n] ?? SIN_PEDIDO,
       pide: recetaPide(c, dia.carta ?? []),
     };

@@ -1,0 +1,248 @@
+/* 1.249 · El cierre de caja (CierreTurno.jsx; SPEC §249): un ticket de pergamino, con su borde cortado, sobre un marco de caoba. Los
+   colores del encargo son los tokens --arte-* y el burdeos y el ámbar de «Mejoras del local». */
+.cf3-cierre {
+  --cie-burdeos: #6b1b2a;
+  --cie-burdeos-claro: #8a2a3a;
+  --cie-burdeos-hondo: #4a101c;
+  --cie-ambar: #e5a93b;
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  overflow-y: auto;
+  background: rgb(43 26 18 / 0.78);
+  color: var(--arte-tinta);
+  font-family: var(--font-ui-body);
+  outline: none;
+}
+.cf3-cierre :where(p, h2, dl, dt, dd) {
+  margin: 0;
+  padding: 0;
+}
+.cf3-cierre .cf3-px {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+.cf3-cierre__marco {
+  position: relative;
+  width: min(100%, 372px);
+  border: 2px solid var(--arte-tinta);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 46px, rgb(43 26 18 / 0.28) 46px 48px),
+    var(--arte-caoba);
+  box-shadow:
+    inset 0 0 0 2px var(--arte-laton),
+    inset 0 0 0 4px var(--arte-caoba-hondo),
+    0 5px 0 var(--arte-tinta);
+  animation: cf3-cierre-entra 260ms steps(5, end) both;
+}
+.cf3-cierre__cabeza {
+  position: relative;
+  margin: 6px 6px 0;
+  padding: 12px 56px 12px 16px;
+  border-bottom: 2px solid var(--arte-tinta);
+  background: linear-gradient(var(--cie-burdeos-claro), var(--cie-burdeos) 45%, var(--cie-burdeos-hondo));
+  box-shadow:
+    inset 0 0 0 2px var(--arte-laton-hondo),
+    0 2px 0 var(--arte-laton);
+  color: var(--arte-pergamino);
+}
+.cf3-cierre__cabeza h2 {
+  color: var(--arte-laton-claro);
+  font: 400 25px/27px var(--font-ui-display);
+  letter-spacing: 0;
+  text-shadow: 0 2px 0 var(--arte-tinta);
+  text-transform: uppercase;
+}
+.cf3-cierre__cabeza p {
+  margin-top: 3px;
+  font-size: 14px;
+  line-height: 18px;
+}
+.cf3-cierre__x {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  padding: 0;
+  border: 2px solid var(--arte-tinta);
+  background: linear-gradient(#fff6e0, var(--arte-pergamino-hondo));
+  box-shadow: 0 2px 0 var(--arte-tinta);
+  cursor: pointer;
+}
+.cf3-cierre__x svg {
+  width: 18px;
+  fill: var(--arte-tinta);
+}
+/* El ticket: el borde de abajo, cortado en dientes de píxel */
+.cf3-cierre__ticket {
+  margin: 14px 18px 6px;
+  padding: 10px 14px 22px;
+  background: var(--arte-pergamino);
+  clip-path: polygon(
+    0 0, 100% 0, 100% calc(100% - 8px),
+    95% calc(100% - 8px), 95% 100%, 85% 100%, 85% calc(100% - 8px), 75% calc(100% - 8px), 75% 100%, 65% 100%, 65% calc(100% - 8px),
+    55% calc(100% - 8px), 55% 100%, 45% 100%, 45% calc(100% - 8px), 35% calc(100% - 8px), 35% 100%, 25% 100%, 25% calc(100% - 8px),
+    15% calc(100% - 8px), 15% 100%, 5% 100%, 5% calc(100% - 8px), 0 calc(100% - 8px)
+  );
+}
+.cf3-cierre__renglon {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 2px dashed #cdb287;
+  animation: cf3-cierre-renglon 180ms steps(3, end) both;
+}
+.cf3-cierre__renglon dt {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 15px;
+  line-height: 19px;
+}
+.cf3-cierre__renglon dd {
+  flex: none;
+  font: 400 19px/20px var(--font-ui-display);
+  white-space: nowrap;
+}
+.cf3-cierre__bono {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px -4px 0 !important;
+  padding: 9px 10px 11px !important;
+  border: 2px solid var(--arte-tinta);
+  background: linear-gradient(#ffdf9c, var(--cie-ambar) 70%, #d08f26);
+  box-shadow: inset 0 2px 0 #fff1cd;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 19px;
+  animation: cf3-cierre-sella 260ms steps(4, end) both;
+}
+.cf3-cierre__bono strong,
+.cf3-cierre__caja strong {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  font: 400 19px/20px var(--font-ui-display);
+  white-space: nowrap;
+}
+.cf3-cierre__caja {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px !important;
+  font-size: 15px;
+  line-height: 19px;
+}
+.cf3-cierre__caja strong {
+  font-size: 25px;
+  line-height: 26px;
+}
+.cf3-cierre__sube {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  color: var(--arte-esmeralda);
+  font-size: 19px;
+  font-style: normal;
+  animation: cf3-cierre-sube 900ms steps(9, end) both;
+}
+.cf3-cierre__pie {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 10px;
+  padding: 8px 18px 20px;
+}
+.cf3-cierre__btn {
+  min-height: 48px;
+  padding: 6px 8px 9px;
+  border: 2px solid var(--arte-tinta);
+  background: linear-gradient(#ffd98a, var(--cie-ambar) 55%, #d08f26);
+  box-shadow:
+    inset 0 2px 0 #ffefc4,
+    0 3px 0 var(--arte-tinta);
+  color: var(--arte-tinta);
+  font: 400 18px/20px var(--font-ui-display);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.cf3-cierre__btn--verde {
+  background: linear-gradient(var(--arte-esmeralda-claro), var(--arte-esmeralda));
+  box-shadow:
+    inset 0 2px 0 #4f9b74,
+    0 3px 0 var(--arte-tinta);
+  color: #fff3d4;
+}
+.cf3-cierre__btn:active,
+.cf3-cierre__x:active {
+  box-shadow: none;
+  transform: translateY(2px);
+}
+.cf3-cierre button:focus-visible {
+  outline: 3px solid var(--arte-oro);
+  outline-offset: 2px;
+}
+@keyframes cf3-cierre-entra {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes cf3-cierre-renglon {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes cf3-cierre-sella {
+  from {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+@keyframes cf3-cierre-sube {
+  from {
+    opacity: 1;
+    transform: translateY(14px);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+/* En pantallas bajas, más recogido */
+@media (max-height: 620px) {
+  .cf3-cierre__renglon {
+    padding: 5px 0;
+  }
+  .cf3-cierre__ticket {
+    margin-top: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf3-cierre *,
+  .cf3-cierre__marco {
+    animation: none !important;
+  }
+  .cf3-cierre__sube {
+    display: none;
+  }
+}

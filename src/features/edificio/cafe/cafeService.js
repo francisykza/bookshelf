@@ -8,6 +8,7 @@ import { CAFE_MUEBLES, cabe, deCasa, medidas } from './cafeCatalogo';
 import { encargoAmigoDe, encargoDe } from './cafeTaller';
 import { pilarDe } from './cafeCuaderno';
 import { equipoDe } from './cafeMejoras';
+import { cierreDe, vuelveDe } from './cafeMemoria';
 
 // 1.207: con la sesión caducada (el móvil dormido), se renueva y se repite la llamada una vez (sesionAlDia.js)
 const client = async () => conSesionAlDia(await clienteBase());
@@ -123,8 +124,10 @@ function normalizarDia(d) {
     reparto: repartoDe(d.reparto),
     // 1.247: cuántos clientes seguidos de 3 estrellas llevas (null, sin la migración del ritmo)
     racha: Number.isInteger(d.racha) ? Math.max(0, d.racha) : null,
+    // 1.249: ¿ya está cerrada la caja del turno? (null, sin la migración del cierre)
+    cerrado: typeof d.cerrado === 'boolean' ? d.cerrado : null,
     clientes: (Array.isArray(d.clientes) ? d.clientes : [])
-      .map((c) => ({ ...cliente(c), excentrico: Boolean(c.excentrico), quien: c.excentrico ? entero(c.quien) % 6 : null }))
+      .map((c) => ({ ...cliente(c), excentrico: Boolean(c.excentrico), quien: c.excentrico ? entero(c.quien) % 6 : null, vuelve: vuelveDe(c.vuelve) }))
       // Hasta 10 clientes en el nivel 8 y, con la pizarra de la acera (1.142), 3 más: 13 (el excéntrico es el último)
       .filter((c) => c.n >= 1 && c.n <= 13),
     habituales: (Array.isArray(d.habituales) ? d.habituales : []).map((h) => ({ ...cliente(h), quien: entero(h.quien) })).filter((h) => h.n >= 101 && h.n <= 102 && h.quien >= 0 && h.quien < 12),
@@ -494,6 +497,17 @@ export async function mejorarEquipo(mejora, nivel) {
   const { data, error } = await sb.rpc('cafe_equipo_mejorar', { mejora, nivel });
   fail(error);
   return normalizar(data?.cafe);
+}
+
+/**
+ * 1.249 (`20270215120000_cafe_cierre.sql`): cerrar la caja con todos atendidos. La primera vez cobra el bono del turno; después,
+ * solo el resumen. Devuelve { cafe, dia, cierre }.
+ */
+export async function cerrarCaja(dia) {
+  const sb = await client();
+  const { data, error } = await sb.rpc('cafe_cierre', { dia });
+  fail(error);
+  return { ...conDia(data), cierre: cierreDe(data?.cierre) };
 }
 
 // ── 1.142: el cuaderno de Pilar (`20261224120000_cafe_pilar.sql`) ──

@@ -695,6 +695,9 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
       **«Mejoras del local»** (Francisco, el mismo día, «Sí, constrúyelo como lo propones»; SPEC §248): cuatro piezas de la barra (tetera,
       espumador, sello y molinillo), tres niveles con granos y para siempre, que se ven en 3D. «Buena mano» no multiplica lo que suman;
       nunca se compran con un cliente delante; «Próximo desbloqueo» dice solo lo que abre de verdad cada nivel.
+      **El cierre de caja y el lector que vuelve** (Francisco, el mismo día, «Sí, constrúyela»; SPEC §249): el ticket del turno con +15 granos una vez
+      por turno, y uno de cada cuatro clientes de libro vuelve por uno de tus leídos (+4 con 3★); lo decide y lo paga el servidor. Los adornos de
+      la barra llegan con el nivel del café y nunca tapan una herramienta.
       **Más cerca, más cozy y Pilar a mano** (Francisco, 14-11-2026, «me gustan como están pero querría que la camara esté un
       poco más cerca y que los sonidos sean más cozy»; «que cuando pilar prepara el café ella se haga más organico y no tan
       robotico»; 1.131, §131): la cámara del libro, más cerca (sección y tabla); los sonidos de la librería, de madera y notas

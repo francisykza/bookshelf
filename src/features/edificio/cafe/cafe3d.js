@@ -1479,6 +1479,55 @@ let manoOlmo = false;
 const EQUIPO_0 = { tetera_cobre: 0, espumador_laton: 0, sello_lacre: 0, molinillo_artesanal: 0 };
 let equipo = EQUIPO_0;
 const LATON_L = [250, 214, 132];
+/** 1.249: los remates del nivel 3, en el ámbar de Libotown (#E5A93B), con su cara a la luz. */
+const ORO = [229, 169, 59];
+const ORO_L = [255, 222, 128];
+/** 1.249: el nivel del café que se ve (lo fija `setLocal`), para los adornos de la barra. */
+let nivelBarra = 1;
+/**
+ * 1.249 · Los adornos de la barra, que llegan con los niveles del café y se quedan: un jarrito con flores (2), una lamparita cálida de
+ * mesa (3), el canto del mostrador en latón repujado (5) y la campanilla dorada (8). Detrás o en el filo: nunca tapan una
+ * herramienta ni se tocan.
+ */
+function adornosBarra(s, nivel) {
+  const z = BARRA_Z;
+  const o = { g: 0.86 };
+  if (nivel >= 2) {
+    const [x, y] = [7.87, 6.28];
+    pushBox(s, [x - 0.034, y - 0.034, z, x + 0.034, y + 0.034, z + 0.09], [222, 214, 196], o);
+    pushBox(s, [x - 0.036, y - 0.036, z + 0.034, x + 0.036, y + 0.036, z + 0.05], [64, 104, 140], o);
+    pushBox(s, [x - 0.024, y - 0.024, z + 0.09, x + 0.024, y + 0.024, z + 0.102], [222, 214, 196], o);
+    for (const [dx, dy, h, c] of [[-0.014, -0.02, 0.1, [226, 92, 84]], [0.012, 0.002, 0.14, [250, 206, 96]], [-0.012, 0.024, 0.08, [240, 232, 214]]]) {
+      pushBox(s, [x + dx - 0.004, y + dy - 0.004, z + 0.1, x + dx + 0.004, y + dy + 0.004, z + 0.1 + h], [74, 118, 62], o);
+      pushBox(s, [x + dx - 0.02, y + dy - 0.02, z + 0.1 + h, x + dx + 0.02, y + dy + 0.02, z + 0.126 + h], c, o);
+      pushBox(s, [x + dx - 0.008, y + dy - 0.008, z + 0.126 + h, x + dx + 0.008, y + dy + 0.008, z + 0.132 + h], [176, 104, 40], o);
+    }
+  }
+  if (nivel >= 3) {
+    const [x, y] = [7.93, 6.57];
+    pushBox(s, [x - 0.036, y - 0.036, z, x + 0.036, y + 0.036, z + 0.016], BRASS, o);
+    pushBox(s, [x - 0.007, y - 0.007, z + 0.016, x + 0.007, y + 0.007, z + 0.2], LATON_L, o);
+    // La pantalla, burdeos con su filete, y la luz que se le escapa por debajo
+    pushBox(s, [x - 0.05, y - 0.046, z + 0.17, x + 0.05, y + 0.046, z + 0.2], [255, 214, 136], { glow: true });
+    pushBox(s, [x - 0.056, y - 0.052, z + 0.196, x + 0.056, y + 0.052, z + 0.206], LATON_L, o);
+    pushBox(s, [x - 0.054, y - 0.05, z + 0.206, x + 0.054, y + 0.05, z + 0.236], [164, 44, 56], o);
+    pushBox(s, [x - 0.042, y - 0.038, z + 0.236, x + 0.042, y + 0.038, z + 0.262], [140, 34, 46], o);
+    pushBox(s, [x - 0.01, y - 0.01, z + 0.262, x + 0.01, y + 0.01, z + 0.278], LATON_L, o);
+  }
+  if (nivel >= 5) {
+    pushBox(s, [7.17, 3.84, z - 0.05, 7.2, 7.56, z + 0.006], BRASS, o);
+    pushBox(s, [7.166, 3.84, z - 0.004, 7.21, 7.56, z + 0.01], LATON_L, o);
+    for (let y = 3.96; y < 7.5; y += 0.2) pushBox(s, [7.16, y, z - 0.036, 7.17, y + 0.05, z - 0.016], LATON_L, o);
+  }
+  if (nivel >= 8) {
+    const [x, y] = [7.28, 6.4];
+    pushBox(s, [x - 0.042, y - 0.042, z + 0.002, x + 0.042, y + 0.042, z + 0.014], NOGAL, o);
+    pushBox(s, [x - 0.036, y - 0.036, z + 0.014, x + 0.036, y + 0.036, z + 0.034], ORO, o);
+    pushBox(s, [x - 0.026, y - 0.026, z + 0.034, x + 0.026, y + 0.026, z + 0.048], ORO, o);
+    pushBox(s, [x - 0.036, y - 0.012, z + 0.034, x - 0.026, y + 0.012, z + 0.042], ORO_L, o);
+    pushBox(s, [x - 0.008, y - 0.008, z + 0.048, x + 0.008, y + 0.008, z + 0.062], ORO_L, o);
+  }
+}
 function manoPilar(s, [x, y, z], { xf = null, g = 0.86, hacia = [0.8, 0.22, 0.55], largo = 0.42, manga = 0.15 } = {}) {
   const PIEL = manoOlmo ? OLMO.colores.plumaC : PIEL_PILAR;
   const MANGA = manoOlmo ? OLMO.colores.pluma : MANGA_PILAR;
@@ -1541,6 +1590,8 @@ function barraKit(s, est = {}) {
   pushBox(s, [7.256, 5.931, z + 0.0065, 7.564, 6.249, z + 0.007], [34, 116, 78], o);
   for (const [gx, gy] of [[7.33, 5.63], [7.3, 5.5], [7.36, 5.38], [7.28, 5.72], [7.31, 6.36], [7.35, 6.44]]) pushBox(s, [gx, gy, z + 0.002, gx + 0.014, gy + 0.02, z + 0.012], [84, 46, 28], o);
 
+  adornosBarra(s, nivelBarra);
+
   // ── La cafetera de palanca: cobre con aros de latón, cúpula, manómetro, el grupo hacia ti y la lanza de vapor ──
   pushBox(s, [7.6, 5.9, z, 7.93, 6.2, z + 0.06], [74, 50, 36], o);
   pushBox(s, [7.65, 5.94, z + 0.06, 7.89, 6.16, z + 0.44], COBRE, o);
@@ -1573,7 +1624,8 @@ function barraKit(s, est = {}) {
       pushBox(s, [7.585, 5.845, z + 0.335, 7.605, 5.865, z + 0.43], LATON_L, o);
     }
     if (n >= 3) {
-      pushBox(s, [VAPOR.x - 0.026, VAPOR.y - 0.026, z + 0.35, VAPOR.x + 0.026, VAPOR.y + 0.026, z + 0.4], LATON_L, o);
+      pushBox(s, [VAPOR.x - 0.026, VAPOR.y - 0.026, z + 0.35, VAPOR.x + 0.026, VAPOR.y + 0.026, z + 0.4], ORO, o);
+      for (const q of [0.35, 0.394]) pushBox(s, [VAPOR.x - 0.029, VAPOR.y - 0.029, z + q, VAPOR.x + 0.029, VAPOR.y + 0.029, z + q + 0.008], ORO_L, o);
       pushBox(s, [VAPOR.x - 0.028, VAPOR.y - 0.014, z + 0.362, VAPOR.x - 0.026, VAPOR.y + 0.014, z + 0.388], [255, 170, 90], { glow: true });
     }
     pushBox(s, [7.6, 5.84, z + 0.36, 7.63, 5.87, z + 0.4], n >= 2 ? BRASS : NOGAL, o);
@@ -1609,8 +1661,8 @@ function barraKit(s, est = {}) {
     }
     if (n >= 3) {
       pushBox(s, [mx - 0.108, my - 0.05, z + 0.122, mx - 0.102, my + 0.05, z + 0.152], [150, 32, 44], o);
-      pushBox(s, [mx - 0.11, my - 0.014, z + 0.129, mx - 0.107, my + 0.014, z + 0.145], LATON_L, o);
-      for (const [x0, y0, x1, y1] of [[-0.098, -0.098, 0.098, -0.08], [-0.098, 0.08, 0.098, 0.098], [-0.098, -0.08, -0.08, 0.08], [0.08, -0.08, 0.098, 0.08]]) pushBox(s, [mx + x0, my + y0, z + 0.19, mx + x1, my + y1, z + 0.222], LATON_L, o);
+      pushBox(s, [mx - 0.11, my - 0.014, z + 0.129, mx - 0.107, my + 0.014, z + 0.145], ORO, o);
+      for (const [x0, y0, x1, y1] of [[-0.098, -0.098, 0.098, -0.08], [-0.098, 0.08, 0.098, 0.098], [-0.098, -0.08, -0.08, 0.08], [0.08, -0.08, 0.098, 0.08]]) pushBox(s, [mx + x0, my + y0, z + 0.19, mx + x1, my + y1, z + 0.222], ORO, o);
     }
   }
   const molido = p('manivela').molido ?? 0;
@@ -1703,7 +1755,8 @@ function barraKit(s, est = {}) {
     if (nt >= 2) for (const q of [0.035, 0.155]) pushBox(s, [x - 0.103, y - 0.083, z + q, x + 0.103, y + 0.083, z + q + 0.012], BRASS, ok);
     if (nt >= 3) {
       pushBox(s, [x - 0.104, y - 0.055, z + 0.07, x - 0.1, y - 0.035, z + 0.14], [255, 226, 190], ok);
-      pushBox(s, [x - 0.026, y - 0.026, z + 0.232, x + 0.026, y + 0.026, z + 0.246], LATON_L, ok);
+      pushBox(s, [x - 0.026, y - 0.026, z + 0.232, x + 0.026, y + 0.026, z + 0.246], ORO_L, ok);
+      for (const q of [0.035, 0.155]) pushBox(s, [x - 0.105, y - 0.085, z + q + 0.003, x + 0.105, y + 0.085, z + q + 0.01], ORO, ok);
       if (!alzada) for (const [dy, dz] of [[-0.16, 0.18], [-0.172, 0.22], [-0.155, 0.26]]) pushBox(s, [x - 0.008, y + dy, z + dz, x + 0.008, y + dy + 0.016, z + dz + 0.016], [236, 230, 220], ok);
     }
     pushBox(s, [x - 0.02, y - 0.02, z + 0.21, x + 0.02, y + 0.02, z + 0.24], BRASS, ok);
@@ -2411,13 +2464,13 @@ function selloKit(s, x, y, z, presion = 0, o = {}) {
   pushBox(s, [x - 0.032, y - 0.032, z, x + 0.032, y + 0.032, z + 0.012 - ap], ns ? [176, 28, 40] : TINTA, o);
   if (ns) pushBox(s, [x - 0.034, y - 0.034, z + 0.028 - ap, x + 0.034, y + 0.034, z + 0.038 - ap], LATON_L, o);
   if (ns >= 3) {
-    pushBox(s, [x - 0.023, y - 0.023, z + 0.1 - ap, x + 0.023, y + 0.023, z + 0.108 - ap], LATON_L, o);
-    for (const [dx, dy] of [[-0.023, -0.023], [0.011, -0.023], [-0.023, 0.011], [0.011, 0.011]]) pushBox(s, [x + dx, y + dy, z + 0.108 - ap, x + dx + 0.012, y + dy + 0.012, z + 0.124 - ap], LATON_L, o);
+    pushBox(s, [x - 0.023, y - 0.023, z + 0.1 - ap, x + 0.023, y + 0.023, z + 0.108 - ap], ORO_L, o);
+    for (const [dx, dy] of [[-0.023, -0.023], [0.011, -0.023], [-0.023, 0.011], [0.011, 0.011]]) pushBox(s, [x + dx, y + dy, z + 0.108 - ap, x + dx + 0.012, y + dy + 0.012, z + 0.124 - ap], ORO_L, o);
     pushBox(s, [x - 0.007, y - 0.007, z + 0.108 - ap, x + 0.007, y + 0.007, z + 0.118 - ap], [200, 34, 48], o);
   }
   pushBox(s, [x - 0.03, y - 0.03, z + 0.012 - ap, x + 0.03, y + 0.03, z + 0.036 - ap], WOOD, o);
-  pushBox(s, [x - 0.012, y - 0.012, z + 0.036 - ap, x + 0.012, y + 0.012, z + 0.08 - ap], ns >= 2 ? BRASS : WOOD_L, o);
-  pushBox(s, [x - 0.02, y - 0.02, z + 0.08 - ap, x + 0.02, y + 0.02, z + 0.1 - ap], ns >= 2 ? LATON_L : WOOD_L, o);
+  pushBox(s, [x - 0.012, y - 0.012, z + 0.036 - ap, x + 0.012, y + 0.012, z + 0.08 - ap], ns >= 3 ? ORO : ns >= 2 ? BRASS : WOOD_L, o);
+  pushBox(s, [x - 0.02, y - 0.02, z + 0.08 - ap, x + 0.02, y + 0.02, z + 0.1 - ap], ns >= 3 ? ORO : ns >= 2 ? LATON_L : WOOD_L, o);
 }
 /**
  * El sello del ex libris del taller (1.133.2, Francisco: «el sello necesito que sea mas impactante»): la goma del tamaño de la
@@ -6414,6 +6467,7 @@ export function mountCafe(container, { onPick = () => {}, onFrame = () => {}, on
         : 'El bajo, vacío y en traspaso. Arrastra o usa las flechas para mirar; toca el suelo para andar y a Pilar, en el mostrador, para hablar con ella.',
     );
     montarClientes();
+    nivelBarra = n;
     montarBarra();
     despejar();
   }
@@ -6583,6 +6637,45 @@ export function mountCafe(container, { onPick = () => {}, onFrame = () => {}, on
     scene.add(m);
     return m;
   });
+  // 1.249: un destello pequeño en cada pieza al máximo, uno detrás de otro cada pocos segundos (con movimiento reducido, ninguno). Va
+  // fuera de la barra, que se vuelve a montar con cada gesto, y no sale en la pieza que se está moviendo
+  const DESTELLO = { cada: 5.2, dura: 0.5 };
+  const destelloMat = own(new MeshBasicMaterial({ color: new Color(255 / 255, 236 / 255, 170 / 255) }));
+  const destelloGeo = [own(new PlaneGeometry(0.052, 0.009)), own(new PlaneGeometry(0.009, 0.052)), own(new PlaneGeometry(0.02, 0.02))];
+  const destellos = [
+    { id: 'tetera_cobre', en: () => [TETERA.x - 0.1, TETERA.y - 0.06, BARRA_Z + 0.17], libre: () => !['tetera'].includes(barra.est?.gesto) },
+    { id: 'espumador_laton', en: () => [VAPOR.x - 0.03, VAPOR.y - 0.02, BARRA_Z + 0.4], libre: () => true },
+    { id: 'molinillo_artesanal', en: () => [MOLINILLO.x - 0.1, MOLINILLO.y + 0.08, BARRA_Z + 0.22], libre: () => true },
+    {
+      id: 'sello_lacre',
+      en: () => {
+        const { F, yc } = libMesa(lib.est);
+        return [F + TABLA_SALE * suaveT(lib.est.tabla ?? 0) - TABLA_SALE + 0.27 + 0.02, yc - 0.34, TABLA_Z + 0.12];
+      },
+      libre: () => lib.activa && (lib.est.tabla ?? 0) >= 1 && lib.est.gesto !== 'sello',
+    },
+  ].map((d) => {
+    const g = new Group();
+    for (const geo of destelloGeo) g.add(new Mesh(geo, destelloMat));
+    g.visible = false;
+    scene.add(g);
+    return { ...d, g };
+  });
+  const haciaCamara = new Vector3();
+  const moverDestellos = (t, quieto) => {
+    destellos.forEach((d, k) => {
+      const f = ((t + k * 1.3) % DESTELLO.cada) / DESTELLO.dura;
+      d.g.visible = !quieto && estado.inaugurado && equipo[d.id] >= 3 && f < 1 && planta === 'calle' && d.libre();
+      if (!d.g.visible) return;
+      const [x, y, z] = d.en();
+      d.g.position.set(x, z, y);
+      // Un dedo más cerca de quien mira, para que la propia pieza no lo tape, y siempre de cara
+      haciaCamara.copy(camera.position).sub(d.g.position).setLength(0.03);
+      d.g.position.add(haciaCamara);
+      d.g.quaternion.copy(camera.quaternion);
+      d.g.scale.setScalar(0.35 + 0.65 * Math.sin(Math.PI * f));
+    });
+  };
   function montarBarra() {
     for (const m of barraGrupo.children.slice()) {
       barraGrupo.remove(m);
@@ -6808,6 +6901,7 @@ export function mountCafe(container, { onPick = () => {}, onFrame = () => {}, on
     const quieto = reduced();
     if (!quieto || now - viveHasta > 1000) {
       pintaVivo((now - t0) / 1000);
+      moverDestellos((now - t0) / 1000, quieto);
       viveHasta = now;
     }
     composer.render();

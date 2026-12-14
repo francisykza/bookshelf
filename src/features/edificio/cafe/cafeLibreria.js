@@ -82,17 +82,21 @@ export const SIN_LIBRO = Object.freeze({ id: 'nada', genero: null, extension: nu
 export function pedidosLibro(dia, balda = []) {
   const posibles = pedidosPosiblesBalda(balda);
   const usados = new Set();
-  const elegir = (semilla) => {
+  const elegir = (semilla, suyos = []) => {
     if (!posibles.length) return SIN_LIBRO;
     const s = Math.abs(Math.floor(Number(semilla) || 0));
     const libres = posibles.filter((p) => !usados.has(p.genero));
-    const lista = libres.length ? libres : posibles;
+    const lista = suyos.length ? suyos : libres.length ? libres : posibles;
     const p = lista[s % lista.length];
     usados.add(p.genero);
     return { id: 'libro', genero: p.genero, extension: p.extension, forma: FORMAS[Math.floor(s / 7) % FORMAS.length].id };
   };
   const out = {};
-  for (const c of dia?.clientes ?? []) out[c.n] = elegir(c.semilla);
+  for (const c of dia?.clientes ?? []) {
+    // 1.249: quien vuelve por uno de tus libros busca otro de su género, si queda alguno en la balda que no sea el mismo
+    const suyos = c.vuelve ? pedidosPosiblesBalda(balda.filter((b) => b.genero === c.vuelve.genero && b.clave !== c.vuelve.clave)) : [];
+    out[c.n] = elegir(c.semilla, suyos);
+  }
   for (const h of dia?.habituales ?? []) out[h.n] = elegir(h.semilla);
   // 1.132: los virales piden como cualquiera; el influencer, con su extensión y su forma fijas
   for (const v of dia?.virales ?? []) out[v.n] = elegir(v.semilla);

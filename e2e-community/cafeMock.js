@@ -7,6 +7,7 @@ import { TAREAS, gradoDe } from '../src/features/edificio/cafe/cafeCuaderno';
 import { CAFE_MUEBLES, CAFE_NOMBRES, PLANO_INICIAL, asientosDe, cabe, cuenta, deCasa, maxCosas, medidas } from '../src/features/edificio/cafe/cafeCatalogo';
 import { BONO_TUESTE, TAZAS_MAX, TAZAS_SACO, TICKETS_NIVEL, cartaDe, desdeNivel, granosHito, nivelDe, novedades, sacoListo, ticketsDelDia, tuesteAbierto, umbralHito } from '../src/features/edificio/cafe/cafeNiveles';
 import { ARENA_MARGEN, ARENA_SEGUNDOS, INFLUENCERS, NIVELES_INFLUENCER, VIRALES } from '../src/features/edificio/cafe/cafeInfluencers';
+import { BONO_TURNO, FIEL } from '../src/features/edificio/cafe/cafeMemoria';
 import { buenaMano, propinaDe } from '../src/features/edificio/cafe/cafeRitmo';
 import { SUPABASE } from './mockSupabase';
 import {
@@ -304,6 +305,7 @@ export async function simularCafe(page, estado, { piso = () => ({ copias: {}, la
       return obradorDelCafe(route, rpc, body);
     }
     // 1.247: la propina y la buena mano (con `clientes.ritmo`; sin él, como sin la migración)
+    if (clientes?.cierre && rpc === 'cafe_cierre') return diaDelCafe(route, rpc, body);
     if (clientes?.ritmo && rpc === 'cafe_despachar') return diaDelCafe(route, rpc, body);
     if (clientes && ['cafe_dia', 'cafe_habitual', 'cafe_servir', 'cafe_entregar'].includes(rpc)) return diaDelCafe(route, rpc, body);
     if (conInf && ['cafe_influencer_empezar', 'cafe_influencer_entregar'].includes(rpc)) return diaDelCafe(route, rpc, body);
@@ -478,6 +480,8 @@ export async function simularCafe(page, estado, { piso = () => ({ copias: {}, la
   };
   const diaJson = (d) => ({
     ...(clientes.ritmo ? { racha: rachaDe(d) } : {}),
+    // 1.249: el cierre y los lectores que vuelven (`clientes.cierre`; `clientes.vuelven`: { [n]: { clave, titulo, genero, cara } })
+    ...(clientes.cierre ? { cerrado: Boolean(d.cerrado) } : {}),
     dia: d.dia,
     carta: d.carta,
     tickets: d.tickets,
@@ -490,6 +494,7 @@ export async function simularCafe(page, estado, { piso = () => ({ copias: {}, la
       estrellas: d.servidos[i + 1]?.estrellas ?? null,
       excentrico: i + 1 === d.clientes,
       quien: i + 1 === d.clientes ? semilla(i) % 6 : null,
+      ...(clientes.cierre ? { vuelve: i + 1 < d.clientes ? (clientes.vuelven?.[i + 1] ?? null) : null } : {}),
     })),
     habituales: Array.from({ length: d.habituales }, (_, i) => ({
       n: 101 + i,
@@ -576,6 +581,19 @@ export async function simularCafe(page, estado, { piso = () => ({ copias: {}, la
     }
     let dado = null;
     let progreso = null;
+    if (rpc === 'cafe_cierre') {
+      const orden = Object.entries(d.servidos).map(([n, s]) => ({ n: Number(n), ...s })).sort((x, y) => (x.orden ?? 0) - (y.orden ?? 0));
+      const inf = conInf ? influencerDe(d.dia) : null;
+      const nuevo_ = !d.cerrado;
+      if (nuevo_ && (orden.filter((s) => s.n < 300).length < d.clientes + d.habituales + (d.virales ?? 0) || (inf && !inf.servido))) return falla(route, 'cafe:pendientes');
+      if (nuevo_) c.granos += BONO_TURNO;
+      d.cerrado = true;
+      let va = 0;
+      let mejor = 0;
+      for (const s of orden) if (s.n < 300) mejor = Math.max(mejor, (va = s.estrellas === 3 ? va + 1 : 0));
+      const suma = (k) => orden.reduce((x, s) => x + (s[k] ?? 0), 0);
+      return json(route, { cafe: vista(), dia: diaJson(d), cierre: { clientes: orden.length, racha: mejor, granos: suma('granos'), reputacion: suma('reputacion'), bono: BONO_TURNO, nuevo: nuevo_ } });
+    }
     if (rpc === 'cafe_habitual') d.habituales = Math.min(MAX_HABITUALES, d.habituales + 1);
     // 1.132: ir a la barra con el influencer da la vuelta al reloj de arena (cada vez; volver a empezar no castiga)
     const hoyInf = conInf && rpc.startsWith('cafe_influencer_') ? influencerDe(d.dia) : null;
@@ -651,10 +669,12 @@ export async function simularCafe(page, estado, { piso = () => ({ copias: {}, la
         const mano = buenaMano(base.granos, racha);
         const molinillo = granosMolinillo(eq);
         const sello = lleva && !String(body.libro).startsWith('cat:') ? granosSello(eq) : 0;
-        const mas = propina + mano + molinillo + sello;
-        Object.assign(dado, { base: base.granos, propina, buena_mano: mano, racha, molinillo, sello, granos: dado.granos + mas });
+        const fidelidad = clientes.cierre && clientes.vuelven?.[n] && n < d.clientes && estrellas === 3 ? FIEL : 0;
+        const mas = propina + mano + molinillo + sello + fidelidad;
+        Object.assign(dado, { fidelidad, base: base.granos, propina, buena_mano: mano, racha, molinillo, sello, granos: dado.granos + mas });
         c.granos = Math.min(100000, c.granos + mas);
       }
+      Object.assign(d.servidos[n], { granos: dado.granos, reputacion: dado.reputacion });
       if (inf) dado.influencer = { nivel: body.nivel, a_tiempo: aTiempo, viral, segundos, sube: Boolean(hoyInf.sube) };
       // La nota del habitual y la reseña dorada se ven en su bocadillo (la pizarra ya no está, 1.132)
       if (habitual) dado.frase = clientes.frases?.[n - 101] ?? 2;

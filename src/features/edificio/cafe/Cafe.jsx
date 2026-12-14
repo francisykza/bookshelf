@@ -30,7 +30,7 @@ import { anclaVisible } from '../../libo/LiboRincon';
 import { haVisto, liboDe, presentadoAqui } from '../../libo/libo';
 import { fijarVistaPrevia } from '../../../domain/suscripcion';
 import { SITIOS } from './cafeLayout';
-import { bienvenidaLibros, cargarCafe, cargarRestaurados, misTitulos, cargarDia, cargarJornada, cargarObrador, cargarTaller, cobrarMostrador, comprarCafe, empezarInfluencer, entregarInfluencer, errorCafe, guardarCafe, entregarCliente, inaugurarCafe, llegaHabitual, nuevaJornada, ponerEscaparate, recogerHucha, restauradoVisto, servirComida } from './cafeService';
+import { bienvenidaLibros, cargarCafe, cargarRestaurados, cerrarCaja, misTitulos, cargarDia, cargarJornada, cargarObrador, cargarTaller, cobrarMostrador, comprarCafe, empezarInfluencer, entregarInfluencer, errorCafe, guardarCafe, entregarCliente, inaugurarCafe, llegaHabitual, nuevaJornada, ponerEscaparate, recogerHucha, restauradoVisto, servirComida } from './cafeService';
 import { enFrase } from './cafeInfluencers';
 import { cartaDe, hayLogro, sacoListo, tuesteAbierto, umbralHito } from './cafeNiveles';
 import { LogroCafe } from './LogroCafe';
@@ -41,6 +41,7 @@ import { usePortadasBalda } from './usePortadasBalda';
 import { RankingCafes } from './RankingCafes';
 import { CuadernoPilar } from './CuadernoPilar';
 import { MejorasLocal } from './MejorasLocal';
+import { CierreTurno } from './CierreTurno';
 import { algunaMejora } from './cafeMejoras';
 import { ICONO_MEJORA } from './cafeIconosBarra';
 import { RachaCafe } from './RachaCafe';
@@ -110,13 +111,15 @@ function librosDelCafe(books = []) {
 const PLANO_VACIO = { v: 1, items: [] };
 const nombreDe = (id) => CAFE_MUEBLES.find((m) => m.id === id)?.nombre ?? catalogItem(id)?.nombre ?? id;
 
-export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, onVisitar = null, userId = null, abrir = null }) {
+export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, onVisitar = null, userId = null, abrir = null, salida = null }) {
   // 1.141: el ranking de los cafés (tu edificio y a quien sigues), en la franja de abajo
   const [panelRanking, setPanelRanking] = useState(false);
   // 1.142: el cuaderno de Pilar (las tareas que se le encargan)
   const [panelCuaderno, setPanelCuaderno] = useState(false);
   // 1.248: las mejoras del local (las cuatro piezas de la barra)
   const [panelMejoras, setPanelMejoras] = useState(false);
+  // 1.249: el cierre de caja del turno (el resumen que da el servidor) o null
+  const [cierre, setCierre] = useState(null);
   const { state, actions } = useLibrary();
   const host = useRef(null);
   const api = useRef(null);
@@ -608,6 +611,7 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
       (panelRanking && onVisitar && !enTaller) ||
       (panelCuaderno && local?.pilar && !enTaller) ||
       verMejoras ||
+      cierre ||
       (enTaller && taller) ||
       (enCaja && obradorHoy) ||
       (enObrador && obradorDia) ||
@@ -693,7 +697,7 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
   // En el nivel 3, una vez (en este dispositivo): Pilar huele algo detrás de la pared. Solo cuando no tiene otra cosa que
   // decir y tras un rato de calma: nunca pisa el reparto de la mañana, la hucha, el saco, la subida ni lo que estés haciendo
   const pilarCalla =
-    !aviso && hablando == null && !clienteAtendido && !logro && !decorando && !eligiendo && escaparate == null && !tostando && !enTaller && !enObrador && !enCaja && !panelLibros && !panelCuaderno && !panelRanking && !verMejoras;
+    !aviso && hablando == null && !clienteAtendido && !logro && !decorando && !eligiendo && escaparate == null && !tostando && !enTaller && !enObrador && !enCaja && !panelLibros && !panelCuaderno && !panelRanking && !verMejoras && !cierre;
   useEffect(() => {
     if ((!ready && !sin3d) || diasMostrador <= 0 || cajaVista.current || !pilarCalla) return undefined;
     // Sin la escena en 3D (no hay caja que abrir), Pilar lo cobra y lo cuenta
@@ -1222,7 +1226,7 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
           : 'decorar'
         : panelLibros
           ? 'libros'
-          : verMejoras
+          : verMejoras || cierre
             ? null
           : panelRanking
             ? 'ranking'
@@ -1248,6 +1252,30 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
     },
     [actions, seVe],
   );
+  // 1.249 · El cierre de caja: sin nadie por atender (y sin un habitual en camino) y con todo tranquilo, el ticket del turno. El
+  // servidor paga el bono una vez por día; si se corta la red, se intenta al volver a entrar
+  const cierreHecho = useRef(null);
+  const turnoHecho = abierto && dia?.cerrado === false && clientesHoy.length > 0 && !pendientes.length;
+  const tranquilo = turnoHecho && (ready || sin3d) && !clienteAtendido && !logro && !vuelto && !guia && !decorando && !eligiendo && escaparate == null && !tostando && !enTaller && !enObrador && !enCaja && !panelLibros && !panelCuaderno && !panelRanking && !verMejoras;
+  useEffect(() => {
+    if (!tranquilo || cierreHecho.current === diaJuego) return undefined;
+    const t = setInterval(() => {
+      if (pidiendoHabitual.current || (!sin3d && !api.current?.settled?.())) return;
+      clearInterval(t);
+      cierreHecho.current = diaJuego;
+      cerrarCaja(diaJuego).then(
+        (r) => {
+          if (r.cafe) setLocal(r.cafe);
+          if (r.dia) setDia(r.dia);
+          setHablando(null);
+          setAviso('');
+          if (r.cierre) setCierre(r.cierre);
+        },
+        () => {},
+      );
+    }, 700);
+    return () => clearInterval(t);
+  }, [tranquilo, diaJuego, sin3d]);
   // Si cambias de sitio (entras a atender, abres un menú…), la guía de antes se cierra
   useEffect(() => {
     if (guia && guia.capitulo !== capGuia) setGuia(null);
@@ -1702,6 +1730,22 @@ export function Cafe({ inventario = null, layoutPiso = null, soundOn = false, on
           sfx={sfx}
           onCambio={setLocal}
           onCerrar={() => setPanelMejoras(false)}
+        />
+      ) : cierre ? (
+        <CierreTurno
+          cierre={cierre}
+          local={local}
+          sfx={sfx}
+          salida={salida}
+          onMejoras={
+            local?.equipo
+              ? () => {
+                  setCierre(null);
+                  setPanelMejoras(true);
+                }
+              : null
+          }
+          onCerrar={() => setCierre(null)}
         />
       ) : enTaller && taller ? (
         <Taller

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.248.0 · 2026-12-13 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.249.0 · 2026-12-13 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12385,3 +12385,20 @@ aprobada («Sí, constrúyelo como lo propones»). Tres niveles por pieza, para 
   con cantoneras y pomo rojo; el sello, con lacre rojo y coronita.
 - La guía del café gana el paso «Mejoras del local».
 - Pruebas: `cafeMejoras`, `cafe-mejoras.rls` (PGlite) y e2e `v1248-cafe-mejoras` a 360 y 390.
+
+## 249. El cierre de caja, el lector que vuelve y la barra que luce (1.249.0)
+
+Fase 3 del café (Francisco, 13-12-2026, «Sí, constrúyela»). No cambia recetas, minijuegos, clientes peculiares ni lo que pagaba cada cosa.
+- **Cierre de caja** (`CierreTurno.jsx`, `cafeCierre.css`): al despedir al último cliente del día, y después del cartel de nivel si lo hay, el
+  ticket del turno: clientes atendidos, mejor racha de 3 estrellas, granos (comida incluida) y reputación, y el bono de **15 granos, una vez
+  por turno**, que sube contando a «En tu caja». Botones «Ver mejoras» y «Al edificio» (o donde lleve volver). Lo calcula y lo paga el
+  servidor (`cafe_cierre(dia)`); si no se llegó a pedir, sale al volver ese mismo día. Un habitual que llegue después se atiende igual, sin otro bono.
+- **El lector que vuelve** (`cafeMemoria.js`): de los 8 últimos títulos distintos de tus leídos servidos con 3 estrellas, uno de cada cuatro
+  clientes normales que piden libro vuelve por uno: misma persona (`cafe_servicios.cara`), lo nombra al saludar y pide otro de su género
+  que no sea el mismo. Si no queda en la balda, no dice «algo parecido». Con 3 estrellas, **+4 granos, «Cliente habitual»** en el desglose.
+  Nunca es el peculiar, el influencer ni quien pide comida, y «Buena mano» no lo multiplica. Lo decide el servidor (`cafe_vuelve`), sin tabla nueva.
+- **La barra**: las piezas de nivel 3 llevan remates en `#E5A93B` y un destello de medio segundo cada cinco (ninguno con movimiento reducido). Con
+  los niveles del café llegan un jarrito con flores (2), una lamparita burdeos (3), el canto del mostrador en latón (5) y una campanilla (8);
+  son solo adornos: no tapan herramientas ni se tocan.
+- Migración `20270215120000_cafe_cierre.sql` (después de las de 1.247 y 1.248). Sin ella, la app sigue como en la 1.248: ni ticket ni lector que vuelve.
+- Pruebas: `cafeMemoria`, `cafe-cierre.rls` (PGlite) y e2e `v1249-cafe-cierre` a 360 y 390.

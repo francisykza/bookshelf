@@ -6,6 +6,9 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.249.0, aprobada («Sí, apruébala», 14-12-2026), con commit y SIN publicar**: cierre de caja, lector que vuelve y barra con remates dorados (SPEC §249; propuesta aprobada, «Sí,
+  constrúyela»). Evidencias en `qa-report/v1249-cierre/`. Migración `20270215120000_cafe_cierre.sql`
+  (SHA-256 `a69fa473…676bc9`) sin aplicar: va la tercera, tras las de 1.247 y 1.248.
 - **1.248.0, aprobada («Si», 13-12-2026), con commit y SIN publicar**: «Mejoras del local» (SPEC §248). Migración
   `20270214120000_cafe_equipo.sql` sin aplicar (va después de la de 1.247). Evidencias en `qa-report/v1248-mejoras/`.
 - **1.247.0, aprobada («Sí, publícala», 13-12-2026), con commit y SIN publicar**: el ritmo del café y su aspecto de videojuego (SPEC §247). Migración
@@ -840,6 +843,9 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   2. «salen todavía los compañeros mascotas que ya no estan en la app». Sin localizar: candidatos, «Compañía» de `TuPerfil.jsx`, el piso
      3D (`interior3d.js`), la fachada (`facadeView.js`), la sala de lectura y la caja del casino. Preguntarle dónde los ha visto (el mapache
      y el conejo del casino son premios que aprobó). Solo se ocultan: sin borrar datos.
+  3. (Claude, 13-12-2026, al pasar las pruebas) `cafe_libro_taller`, `cafe_por_restaurar`, `cafe_restaurados` y `cafe_taller_amigos` (1.229) son
+     `stable` y llaman a `piso_yo()`, que escribe: en una transacción de solo lectura, las dos primeras fallan en PGlite («cannot execute INSERT»),
+     y PostgREST las llama así. Falla `rpc-solo-lectura.rls`. Falta comprobarlo en producción; el arreglo es pasarlas a `volatile` con una migración.
 
 - **Encargo del 9-12-2026, tras publicar la 1.236.0** (Francisco: «Varias cosas para hacer cuando se resetee el uso»; nada
   empezado). Por bloques con evidencias, como siempre:
@@ -1311,6 +1317,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 13-12-2026 · 1.249.0, cierre de caja y lector que vuelve (Claude; aprobada el 14-12-2026, «Sí, apruébala»; con commit, sin publicar)
+
+- Hecho: SPEC §249. Nuevos `CierreTurno.jsx`, `cafeCierre.css`, `cafeMemoria.js`, `useCuenta.js` (salió de `MejorasLocal.jsx`) y la migración
+  `20270215120000_cafe_cierre.sql`; adornos y destellos en `cafe3d.js`; opción `cierre`/`vuelven` en `cafeMock.js`.
+- Cambio sobre la propuesta: la lámpara del nivel 3 es de mesa, no colgada (colgada quedaba detrás de la comanda).
+- Sin verificar: en un teléfono de verdad, el sonido y las migraciones en producción.
 
 ### 13-12-2026 · 1.248.0, «Mejoras del local» (Claude; aprobada, «Si»; con commit, sin publicar)
 

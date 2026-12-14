@@ -31,6 +31,7 @@ import { crearSfxBarra } from './cafeSfx';
 import { retratoDe } from './cafeIconos';
 import { errorCafe } from './cafeService';
 import { DOMINIO, comandaLibro, comandaLibroAcertijo, extensionDe, formaPorId, frasePedido, haciaDominio, pilarHaceEtapa, pilarPuede, preparaRecordado, recordarPrepara } from './cafeLibreria';
+import { saludoVuelve } from './cafeMemoria';
 import { BUCLE_PILAR, PILAR_MIRA_MS, duracionPilar, poseAuto, respiroPilar, sonidosEntre, tiempoPilar } from './cafePilar';
 import { despedidaInfluencer, saludoViral } from './cafeInfluencers';
 import { GRACIAS_COMIDA, comandaComida, fraseComida, laPieza, recetaObrador, sinPieza } from './cafeObrador';
@@ -198,6 +199,8 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
   const pideLibro = pedido?.id === 'libro';
   // 1.143: máximo dos cosas por cliente: quien pide comida (lo dice el servidor) no pide libro
   const pideComida = pedido?.id === 'comida';
+  // 1.249: el lector que vuelve por uno de tus leídos (quien pide comida, no)
+  const vuelve = pideComida ? null : (cliente.vuelve ?? null);
   const lista = [receta.bebida, receta.grano, receta.leche, receta.toque];
   const enBarra = paso === 'barra';
   const lleva = paso === 'yendo' || paso === 'libro' || paso === 'sirviendo';
@@ -752,7 +755,7 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
             REC
           </span>
         )}
-        {raro ? `★ ${quien}` : inf ? quien : cliente.habitual ? `${quien}: lo de siempre` : 'Comanda'}
+        {raro ? `★ ${quien}` : inf ? quien : cliente.habitual ? `${quien}: lo de siempre` : vuelve ? 'Habitual' : 'Comanda'}
       </h3>
       {raro ? (
         <>
@@ -807,6 +810,8 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
           ? `«${saludoViral(cliente.viral)}${yLibro}»`
           : cliente.habitual
             ? `«¡Hola otra vez! Lo de siempre, por favor.${yLibro}»`
+            : vuelve
+            ? `«${saludoVuelve(vuelve, pedido, cliente.semilla)}${yLibro}»`
             : `«¡Buenas! ¿Me pones esto? Lo tienes apuntado.${yLibro}»`;
     botones = (
       <>
@@ -1069,6 +1074,8 @@ export function Atender({ cliente, balda = SIN_BALDA, dominio = SIN_DOMINIO, obr
           dado.sello > 0 && { id: 'sello', texto: `${dado.sello} del sello` },
           dado.propina > 0 && { id: 'punto', texto: `${dado.propina} al punto` },
           dado.buena_mano > 0 && { id: 'mano', texto: `${dado.buena_mano} por buena mano` },
+          // 1.249: el lector que vuelve
+          dado.fidelidad > 0 && { id: 'fiel', texto: `+${dado.fidelidad} · Cliente habitual` },
         ].filter(Boolean)
       : [];
     const lineas = extras.length && dado.base > 0 ? [{ id: 'base', texto: `${dado.base} por la taza` }, ...extras] : extras;
