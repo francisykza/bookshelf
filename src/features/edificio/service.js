@@ -7,7 +7,7 @@ import { calendarioDe } from './calendario';
 import { PLANTAS, huertoDe } from './huerto';
 import { client, fail } from '../social/services/community';
 import { DEFAULT_AVATAR, PRENDAS, ROPA_CASINO, ROPA_CHISTERAS, ROPA_ESTIBA, ROPA_RULETA, ROPA_TIENDA, validateAvatar } from './actor';
-import { FIRMAS, catalogItem } from './catalog';
+import { FIRMAS, catalogItem, companeroVisible } from './catalog';
 import { rarezaOf } from './economy';
 import { normalizeInventory } from './inventory';
 import { CAMBIO, esMiniatura, miniaturaActual, miniaturaAlDia, miniaturasDe, MINIATURAS, montandoDe, PIEZAS_MINIATURA, PIEZAS_TOTALES, plumasDe, recordarMiniatura } from './miniatura';
@@ -193,7 +193,7 @@ export async function salaPersonajes(ids) {
     if (fallo) throw fail(fallo);
     filas = pisos;
   }
-  return Object.fromEntries((filas ?? []).map((f) => [f.user_id, { personaje: validateAvatar(f.personaje), companero: f.companero ?? null }]));
+  return Object.fromEntries((filas ?? []).map((f) => [f.user_id, { personaje: validateAvatar(f.personaje), companero: companeroVisible(f.companero) }]));
 }
 
 // ── La Lonja del Gran Hotel (1.84, supabase/migrations/20261114120000_hotel_lonja.sql) ──

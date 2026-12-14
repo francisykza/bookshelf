@@ -15,6 +15,7 @@ import { percentRead } from '../../../domain/books';
 import { useAtras } from '../../../hooks/useAtras';
 import { useLibrary } from '../../../state/useLibrary';
 import { mudarse } from '../../edificio/llave';
+import { abrirHoja, escucharMudanza } from '../../edificio/vivirCon';
 import { salaCitaInvitar } from '../../edificio/service';
 import { useCommunity } from '../hooks/useCommunity';
 import { FRASES, FRASES_IDS, activarAmigos, diaCorto, guardarJuntos, libroDe } from '../amigosLectura';
@@ -75,6 +76,9 @@ function useAmigos({ publicar = false } = {}) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [community.status, community.member, uid, cargar]);
+
+  // 1.250 · Tras pedir, contestar o hacer una mudanza, las fichas y lo que ha llegado se vuelven a pedir
+  useEffect(() => escucharMudanza(() => cargar()), [cargar]);
 
   const hacer = async (fn, ok) => {
     setOcupado(true);
@@ -288,6 +292,7 @@ function Juntos({ j, books, ocupado, hacer }) {
 
 function Ficha({ a, i, d, ocupado, hacer, setHoja, onVisitar, onSala }) {
   const tieneLlave = d.llavesDadas.includes(a.user_id);
+  const pedido = d.mudanza?.enviada?.para === a.user_id;
   const [mas, setMas] = useState(false);
   const masId = useId();
   const leyendo = a.leyendo?.[0];
@@ -301,6 +306,7 @@ function Ficha({ a, i, d, ocupado, hacer, setHoja, onVisitar, onSala }) {
         <div>
           <h4>{a.alias}</h4>
           {a.vecino ? <span className="am-sello">Vive en tu edificio</span> : tieneLlave ? <span className="am-sello am-sello--llave">Tiene tu llave</span> : null}
+          {pedido && !a.vecino ? <span className="am-sello am-sello--gris">Mudanza pedida</span> : null}
         </div>
       </div>
       <dl className="am-ficha__lectura">
@@ -333,6 +339,12 @@ function Ficha({ a, i, d, ocupado, hacer, setHoja, onVisitar, onSala }) {
             onClick={() => hacer(() => darLlaveAmigo(a.user_id), `Has invitado a ${a.alias} a tu edificio: le llega tu llave en sus avisos.`)}
           >
             Invitar a tu edificio
+          </button>
+        )}
+        {/* 1.250 · La mudanza la pide quien se muda; sin la migración, el botón no sale */}
+        {!a.vecino && d.mudanza && (
+          <button type="button" className="am-btn am-btn--llave" onClick={() => abrirHoja({ tipo: 'pedir', amigo: { user_id: a.user_id, alias: a.alias } })}>
+            {pedido ? 'Ver mi petición' : 'Vivir en su edificio'}
           </button>
         )}
         <button type="button" className="am-btn am-btn--papel am-ficha__mas" aria-expanded={mas} aria-controls={masId} onClick={() => setMas((v) => !v)}>
@@ -517,7 +529,8 @@ function Esperando({ d }) {
 // ── Lo que te ha llegado (el buzón de antes) ───────────────────────────────────────────────────────────────────────────
 function Llegado({ d, books, actions, ocupado, hacer, setHoja, setAviso }) {
   const propuestas = d.juntos.filter((j) => j.estado === 'invitada' && !j.propuse);
-  const vacio = !d.llaves.length && !propuestas.length && !d.recomendaciones.length;
+  const mudanzas = d.mudanza?.recibidas ?? [];
+  const vacio = !mudanzas.length && !d.llaves.length && !propuestas.length && !d.recomendaciones.length;
   const anadir = (l) => {
     actions.addBook({ title: l.titulo, author: l.autor || 'Autor desconocido', status: 'want' });
     setAviso(`«${l.titulo}» está en tu biblioteca, en Quiero leer.`);
@@ -529,6 +542,20 @@ function Llegado({ d, books, actions, ocupado, hacer, setHoja, setAviso }) {
         Te ha llegado
       </h3>
       <ul className="am-cartas">
+      {mudanzas.map((m) => (
+        <li key={m.id} className="am-carta am-carta--llave">
+          <Avatar p={{ ...m, user_id: m.de }} />
+          <div>
+            <p>
+              <b>{m.alias}</b> quiere vivir en tu edificio.
+            </p>
+            <p className="am-nota">Vendrá con su piso montado.</p>
+            <button type="button" className="am-btn am-btn--tinta" onClick={() => abrirHoja({ tipo: 'responder', peticion: m })}>
+              Contestar
+            </button>
+          </div>
+        </li>
+      ))}
       {d.llaves.map((k) => (
         <li key={k.codigo} className="am-carta am-carta--llave">
           <Avatar p={k} />
@@ -537,7 +564,7 @@ function Llegado({ d, books, actions, ocupado, hacer, setHoja, setAviso }) {
               <b>{k.alias}</b> te ha dado la llave de su edificio.
             </p>
             <p className="am-nota">Abre hasta el {diaCorto(k.caduca)}. Si te mudas, te llevas tu piso y tus muebles.</p>
-            <button type="button" className="am-btn am-btn--tinta" disabled={ocupado} onClick={() => setHoja({ tipo: 'mudarse', llave: k })}>
+            <button type="button" className="am-btn am-btn--tinta" disabled={ocupado} onClick={() => (d.mudanza && k.de ? abrirHoja({ tipo: 'pedir', amigo: { user_id: k.de, alias: k.alias } }) : setHoja({ tipo: 'mudarse', llave: k }))}>
               Mudarme
             </button>
           </div>

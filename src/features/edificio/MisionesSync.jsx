@@ -15,6 +15,26 @@ import { cobrarLectura, cobrarLibro, contarDiaria, loadArmario } from './service
 import { isInWeek, weekKey } from '../../domain/dates';
 
 const contadas = new Set();
+// 1.250 · Lo que el servidor ya tenía contado al empezar (uid:dia → promesa de sus ids): eso no se vuelve a contar ni lo anuncia
+// otra vez don Celestino (Francisco, 13-12-2026: «las notificaciones de celestino se repiten aunque ya hayan salido una vez»).
+// Vale también para lo que hiciste en otro dispositivo. Sin respuesta, se cuenta como siempre
+const yaHechas = new Map();
+function hechasAntes(uid, dia) {
+  const clave = `${uid}:${dia}`;
+  if (!yaHechas.has(clave)) {
+    yaHechas.set(
+      clave,
+      loadArmario(dia).then(
+        (a) => new Set(a?.hechas ?? []),
+        () => {
+          yaHechas.delete(clave);
+          return new Set();
+        },
+      ),
+    );
+  }
+  return yaHechas.get(clave);
+}
 let sinMigracion = false;
 // 1.209 · Lo que se gana leyendo (piso_cobrar_lectura / piso_cobrar_libro): una vez por sesión cada cosa; sin la migración, nada
 const cobradas = new Set();
@@ -36,16 +56,17 @@ export function MisionesSync() {
 
   // 1.217 · Tus tres de hoy pueden llevar el encargo que cambiaste: se pregunta al empezar (loadArmario las apunta)
   useEffect(() => {
-    if (activo) loadArmario(todayKey()).catch(() => {});
+    if (activo) hechasAntes(uid, todayKey());
   }, [activo, uid]);
   useEffect(() => {
     if (!activo) return undefined;
-    return conectarMisiones((id) => {
+    return conectarMisiones(async (id) => {
       const dia = todayKey();
       if (sinMigracion || !idsDeHoy(dia, missionsOf(dia).map((m) => m.id)).includes(id)) return;
       const clave = `${uid}:${dia}:${id}`;
       if (contadas.has(clave)) return;
       contadas.add(clave);
+      if ((await hechasAntes(uid, dia)).has(id)) return;
       contarDiaria(id, dia).then(
         (armario) => {
           // Lo que esta pestaña recuerda de tu piso, ya con la fase nueva de la miniatura (aunque no estés en él)

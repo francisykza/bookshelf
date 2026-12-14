@@ -111,6 +111,10 @@ B. **Sin sustituto todavía (no se borra sin hacer antes el 3D o sin que Francis
 4. *El mercadillo de la Lonja* (`Lonja.jsx`, `lonjaArt.js`): los puestos, el tablón «Se busca», «La estiba» y su pared de
    premios. Se entra desde el almacén 3D.
 
+## La mudanza, pedida por quien se muda (1.250)
+
+Sin códigos entre amigos: SPEC §250.
+
 ## 4. Por confirmar
 
 - Las cifras de la llave (un uso, 7 días, 3 vivas) y de «Leemos el mismo» se le enseñan con el bloque que las usa.

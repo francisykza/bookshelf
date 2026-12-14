@@ -45,6 +45,7 @@ import { CommunityProvider } from './features/social/hooks/useCommunity';
 import { GuardianCard } from './features/social/components/GuardianCard';
 import { InviteHandler } from './features/social/components/InviteHandler';
 import { LlaveHandler } from './features/edificio/LlaveHandler';
+import { MudanzaHandler } from './features/edificio/MudanzaHandler';
 import { AmigoHandler } from './features/social/amigos/AmigoHandler';
 import { AmigosSync } from './features/social/amigos/AmigosSync';
 import { MisionesSync } from './features/edificio/MisionesSync';
@@ -254,6 +255,12 @@ function Sanctuary() {
         <>
           <InviteHandler onJoined={(clubId) => openPanel({ type: 'social', tab: 'club', id: clubId })} />
           <LlaveHandler onIrAlEdificio={() => openPanel({ type: 'edificio' })} />
+          {/* 1.250 · Vivir con un amigo: las hojas y las que llegan solas, solo en tu piso o en la calle */}
+          <MudanzaHandler
+            lugar={cargando ? null : panel?.type === 'edificio' && !panel.id ? 'calle' : panel?.type === 'pisoLab' && !panel.select ? 'casa' : null}
+            onCalle={() => viaje.ir(LUGARES.find((l) => l.id === 'vecinos'))}
+            onPiso={() => viaje.ir(LUGARES.find((l) => l.id === 'piso'))}
+          />
           {/* 1.183 · El enlace de amigo (#amigo=): «Ana te invita a ser amigos» */}
           <AmigoHandler onAbrirAmigos={() => openPanel({ type: 'social', tab: 'amigos' })} />
         </>,

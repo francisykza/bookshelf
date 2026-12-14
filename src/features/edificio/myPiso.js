@@ -35,7 +35,11 @@ export function adoptMyPiso(userId, data) {
     const reparto = limpiarReparto(repartoLocal(userId), me.room);
     if (reparto) me.room = { ...me.room, expositores: reparto };
   }
-  else if (!me.room) {
+  else if (!me.room && me.layout) {
+    // 1.250 · Tu piso está guardado, pero esta versión de la app no sabe leerlo (la caché de una versión anterior, por ejemplo).
+    // Antes se trataba como «no tienes piso» y el de estreno se guardaba ENCIMA: tus muebles colocados se perdían. Nunca se escribe
+    throw Object.assign(new Error('No se ha podido abrir tu piso, pero sigue guardado con todos tus muebles. Cierra la app del todo y vuelve a abrirla para actualizarla.'), { code: 'piso-ilegible' });
+  } else if (!me.room) {
     me.room = pisoDeEstreno();
     saveMyPiso(userId, me.room, { mision: false }).catch(() => {});
   }

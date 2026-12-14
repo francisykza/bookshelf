@@ -763,6 +763,67 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       }
       return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
     }
+    // 1.250 · Vivir con un amigo, solo si la prueba lo pide (db.edificio_peticiones); si no, como sin la migración: null
+    if (['rpc/edificio_mis_peticiones', 'rpc/edificio_puertas', 'rpc/edificio_vivir_con', 'rpc/edificio_responder', 'rpc/edificio_peticion_quitar'].includes(table)) {
+      if (!db.edificio_peticiones) return json(null);
+      const body = req.postDataJSON?.() ?? {};
+      const fail = (message) => route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message }) });
+      const pets = db.edificio_peticiones;
+      const casa = (id) => db.edificio_vecinos.find((v) => v.user_id === id);
+      const alias = (id) => db.profiles.find((p) => p.user_id === id)?.alias ?? null;
+      const invita = (de, para) => (db.edificio_llaves ?? []).find((l) => l.de === de && l.para === para && !l.usada && !l.retirada);
+      const ver = (amigo) => {
+        const ed = casa(amigo)?.edificio;
+        if (!ed) return { motivo: 'sin_edificio' };
+        const mio = casa(userId)?.edificio;
+        if (mio === ed) return { motivo: 'ya_vives' };
+        const puertas = ['3A', '3B', '2A', '2B', '1A', '1B'].map((puerta) => {
+          const v = db.edificio_vecinos.find((x) => x.edificio === ed && x.puerta === puerta);
+          return { puerta, libre: !v, alias: v ? alias(v.user_id) : null };
+        });
+        return {
+          motivo: puertas.some((p) => p.libre) ? null : 'lleno',
+          invitado: Boolean(invita(amigo, userId)),
+          dejas: db.edificio_vecinos.filter((v) => v.edificio === mio && v.user_id !== userId).length,
+          pedida: pets.find((p) => p.de === userId && p.para === amigo && p.estado === 'pendiente')?.puerta ?? null,
+          puertas,
+        };
+      };
+      if (table === 'rpc/edificio_puertas') return json(ver(body.amigo));
+      if (table === 'rpc/edificio_vivir_con') {
+        const v = ver(body.amigo);
+        if (v.motivo) return fail('Ahora mismo no te puedes mudar a ese edificio.');
+        if (!v.puertas.some((p) => p.puerta === body.quiere && p.libre)) return fail('Esa puerta ya no está libre: elige otra.');
+        for (const p of pets) if (p.de === userId && p.estado === 'pendiente') p.estado = 'retirada';
+        const llave = invita(body.amigo, userId);
+        if (llave) {
+          llave.usada = true;
+          Object.assign(casa(userId), { edificio: casa(body.amigo).edificio, puerta: body.quiere });
+          return json({ mudado: true, puerta: body.quiere });
+        }
+        pets.push({ id: randomUUID(), de: userId, para: body.amigo, puerta: body.quiere, estado: 'pendiente', creada: new Date().toISOString(), vista: false });
+        return json({ mudado: false, puerta: body.quiere });
+      }
+      const p = pets.find((x) => x.id === body.peticion);
+      if (table === 'rpc/edificio_responder') {
+        if (!p || p.para !== userId || p.estado !== 'pendiente') return fail('Esta petición ya no está.');
+        p.estado = body.acepta ? 'aceptada' : 'rechazada';
+        if (body.acepta) Object.assign(casa(p.de), { edificio: casa(userId).edificio, puerta: p.puerta });
+        return json({ mudado: Boolean(body.acepta), puerta: p.puerta });
+      }
+      if (table === 'rpc/edificio_peticion_quitar') {
+        if (p?.de === userId) Object.assign(p, { vista: true, estado: p.estado === 'pendiente' ? 'retirada' : p.estado });
+        return json(null);
+      }
+      const con = (x, id) => ({ ...x, alias: alias(id), avatar_id: db.profiles.find((q) => q.user_id === id)?.avatar_id ?? null });
+      const enviada = pets.find((x) => x.de === userId && x.estado === 'pendiente');
+      const hecha = pets.find((x) => x.de === userId && x.estado === 'aceptada' && !x.vista);
+      return json({
+        recibidas: pets.filter((x) => x.para === userId && x.estado === 'pendiente').map((x) => con(x, x.de)),
+        enviada: enviada ? con(enviada, enviada.para) : null,
+        hecha: hecha ? con(hecha, hecha.para) : null,
+      });
+    }
     if (['rpc/edificio_dar_llave', 'rpc/edificio_mis_llaves', 'rpc/edificio_retirar_llave', 'rpc/edificio_ver_llave', 'rpc/edificio_mudarse', 'rpc/edificio_irse'].includes(table)) {
       if (!db.edificio_llaves) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'Could not find the function' }) });
       const body = req.postDataJSON?.() ?? {};

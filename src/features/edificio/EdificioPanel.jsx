@@ -5,11 +5,13 @@
 import { X } from 'lucide-react';
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { ReaderAvatar } from '../../components/avatars/ReaderAvatar';
+import { escucharMudanza } from './vivirCon';
 import { PanelShell } from '../../components/panels/PanelShell';
 import { dayKey } from '../../domain/dates';
 import { useCommunity } from '../social/hooks/useCommunity';
 import { correoLeido, lineaPorRestaurar, lineasCorreo, lineasRestaurados, marcarCorreo } from './correo';
 import { adoptMyPiso } from './myPiso';
+import { companeroVisible } from './catalog';
 import './edificio.css';
 import { mountCalleView } from './calleView';
 import { installPixelVars } from './pixelUi';
@@ -102,7 +104,7 @@ function Facade({ vecinos, plantas = 3, onOpenPiso, onOpenMiPiso = null, onTelef
       },
       telefonilloNuevo: !telefonilloVisto(),
       // Tu personaje (y el legendario que te sigue), que van andando hasta la tienda o la limusina (1.78)
-      walker: me ? { avatar: me.personaje ?? localAvatar(userId), companion: me.companero ?? null } : null,
+      walker: me ? { avatar: me.personaje ?? localAvatar(userId), companion: companeroVisible(me.companero) } : null,
       // 1.123: tu café visto desde la calle (la terraza y el escaparate, desde el nivel 5)
       cafe,
     });
@@ -127,6 +129,8 @@ export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde
   const [attempt, setAttempt] = useState(0);
   // 1.151: el telefonillo abierto, y lo que dice al mudarte (con la llave o al irte)
   const [telefonillo, setTelefonillo] = useState(false);
+  // 1.250: una mudanza (la tuya o la de un amigo) se ve al momento en la fachada
+  useEffect(() => escucharMudanza(() => setAttempt((n) => n + 1)), []);
   const [mudanza, setMudanza] = useState('');
   // Mis copias de cada mueble (1.66, §66); null: sin la migración del inventario, todo libre como antes
   const [inventory, setInventory] = useState(null);

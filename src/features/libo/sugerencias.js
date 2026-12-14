@@ -180,6 +180,17 @@ export function sugerenciasDeAmigos(amigos, books = [], hoy = dayKey()) {
   if (!amigos) return [];
   const lista = [];
   const alias = (x) => x?.alias || 'Un amigo';
+  // 1.250 · Un amigo te pide una puerta de tu edificio
+  for (const m of (amigos.mudanza?.recibidas ?? []).slice(0, 1)) {
+    lista.push({
+      id: `amigo-mudanza:${m.id}`,
+      partes: [`${alias(m)} quiere vivir en tu edificio, con su piso y todo. Puedes contestarle en Amigos.`],
+      acciones: [
+        { ir: 'amigos', boton: 'Abrir Amigos' },
+        { ir: 'callar', boton: 'Ahora no' },
+      ],
+    });
+  }
   for (const k of (amigos.llaves ?? []).slice(0, 1)) {
     lista.push({
       id: `amigo-llave:${k.codigo}`,

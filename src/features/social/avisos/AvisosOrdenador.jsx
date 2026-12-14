@@ -5,13 +5,15 @@
 // Cada aviso lleva a su sitio (`onIr(destino)`): el regalo, a tu piso, donde está envuelto; el post-it y el dibujo, a Recibidas de
 // tu tablón; lo de amigos (recomendaciones, propuestas para leer a la vez y llaves), a la Comunidad, en Amigos. Sin sonidos de
 // aviso, cuentas atrás ni prisas: lo que hay, hasta que lo abres, lo lees o lo respondes.
+import { useEffect, useRef } from 'react';
 import { ReaderAvatar } from '../../../components/avatars/ReaderAvatar';
 import { PortIcon } from '../../../ui/PortIcon';
 import { BOTONES, cuantosDe, fraseDe, horaDe } from './avisos';
+import { abrirHoja, escucharMudanza } from '../../edificio/vivirCon';
 import { olvidarAvisos, useAvisos } from './useAvisos';
 import './avisos.css';
 
-const ICONO = { regalo: 'regalo', postit: 'chincheta', dibujo: 'lapiz', recomendacion: 'libro', juntos: 'amigos', llave: 'llave', amigo: 'amigos', restaurado: 'libro', porRestaurar: 'libro' };
+const ICONO = { regalo: 'regalo', postit: 'chincheta', dibujo: 'lapiz', recomendacion: 'libro', juntos: 'amigos', llave: 'llave', amigo: 'amigos', restaurado: 'libro', porRestaurar: 'libro', mudanza: 'edificio' };
 const QUE = 'regalos, post-its, dibujos, recomendaciones, propuestas para leer a la vez, llaves y quien quiere ser tu amigo';
 
 function Cara({ a }) {
@@ -34,13 +36,28 @@ function Vacio({ estado }) {
   return <p className="pp-av-nota">Nada nuevo. Aquí te llegarán {QUE}.</p>;
 }
 
-const ir = (onIr, destino) => {
+// 1.250: contestada la mudanza, la lista vuelve a preguntar
+function useAlMudarse(refrescar) {
+  const ref = useRef(refrescar);
+  useEffect(() => {
+    ref.current = refrescar;
+  });
+  useEffect(() => escucharMudanza(() => ref.current()), []);
+}
+
+const ir = (onIr, a) => {
+  // 1.250: a quien quiere vivir contigo se le contesta aquí mismo
+  if (a.tipo === 'mudanza') {
+    abrirHoja({ tipo: 'responder', peticion: a.peticion });
+    return;
+  }
   olvidarAvisos();
-  onIr(destino);
+  onIr(a.destino);
 };
 
 export function AvisosTarjeta({ onOpen, onIr }) {
-  const { estado, avisos } = useAvisos();
+  const { estado, avisos, refrescar } = useAvisos();
+  useAlMudarse(refrescar);
   const primeros = avisos.slice(0, 3);
   return (
     <section className="pp-reading pp-av-card" aria-labelledby="pp-av-card-title">
@@ -53,7 +70,7 @@ export function AvisosTarjeta({ onOpen, onIr }) {
           <ul className="pp-av-lista pp-av-lista--corta">
             {primeros.map((a) => (
               <li key={a.id}>
-                <button type="button" className="pp-av-fila" data-name={`aviso:${a.destino}`} onClick={() => ir(onIr, a.destino)} aria-label={`${a.alias} ${fraseDe(a)} ${BOTONES[a.destino]}`}>
+                <button type="button" className="pp-av-fila" data-name={`aviso:${a.destino}`} onClick={() => ir(onIr, a)} aria-label={`${a.alias} ${fraseDe(a)} ${BOTONES[a.destino]}`}>
                   <Cara a={a} />
                   <span className="pp-av-texto">
                     <span>
@@ -78,7 +95,8 @@ export function AvisosTarjeta({ onOpen, onIr }) {
 }
 
 export function AvisosApp({ onIr }) {
-  const { estado, avisos, quitar } = useAvisos();
+  const { estado, avisos, quitar, refrescar } = useAvisos();
+  useAlMudarse(refrescar);
   return (
     <div className="pp-av-app">
       <header className="pp-av-app__head">
@@ -99,7 +117,7 @@ export function AvisosApp({ onIr }) {
                 </p>
                 {horaDe(a.t) && <small className="pp-av-hora">{horaDe(a.t)}</small>}
               </div>
-              <button type="button" className="pp-btn" onClick={() => ir(onIr, a.destino)} aria-label={`${BOTONES[a.destino]}: ${a.alias} ${fraseDe(a)}`}>
+              <button type="button" className="pp-btn" onClick={() => ir(onIr, a)} aria-label={`${BOTONES[a.destino]}: ${a.alias} ${fraseDe(a)}`}>
                 {BOTONES[a.destino]}
               </button>
               {/* 1.230 · Quitarlo de la lista (solo el aviso, en este aparato: lo que hay detrás sigue en su sitio) */}

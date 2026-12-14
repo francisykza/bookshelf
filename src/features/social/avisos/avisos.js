@@ -8,10 +8,10 @@
 /** Adónde lleva cada aviso: tu piso (el regalo envuelto), tu tablón (Recibidas) o la Comunidad (Amigos). */
 // 1.183 · «Quiere ser tu amigo» (quien te ha añadido y tú aún no; docs/qa/app-intuitiva.md §5), también a Amigos
 // 1.229 · «Te ha devuelto … restaurado»: el libro que mandaste al taller de un amigo, de vuelta en tu café (su carta y su franja dorada)
-export const DESTINOS = { regalo: 'piso', postit: 'tablon', dibujo: 'tablon', recomendacion: 'amigos', juntos: 'amigos', llave: 'amigos', amigo: 'amigos', restaurado: 'cafe', porRestaurar: 'taller' };
+export const DESTINOS = { regalo: 'piso', postit: 'tablon', dibujo: 'tablon', recomendacion: 'amigos', juntos: 'amigos', llave: 'amigos', amigo: 'amigos', restaurado: 'cafe', porRestaurar: 'taller', mudanza: 'mudanza' };
 
 /** El botón de cada aviso. */
-export const BOTONES = { piso: 'Abrirlo en tu piso', tablon: 'Verlo en tu tablón', amigos: 'Verlo en Amigos', cafe: 'Verlo en tu café', taller: 'Restaurarlo en tu taller' };
+export const BOTONES = { piso: 'Abrirlo en tu piso', tablon: 'Verlo en tu tablón', amigos: 'Verlo en Amigos', cafe: 'Verlo en tu café', taller: 'Restaurarlo en tu taller', mudanza: 'Contestar' };
 
 const quien = (x) => x?.alias || 'Alguien';
 const fecha = (v) => {
@@ -34,6 +34,8 @@ export function fraseDe(a) {
       return a.titulo ? `te propone leer «${a.titulo}» a la vez.` : 'te propone leer un libro a la vez.';
     case 'llave':
       return 'te ha dado la llave de su edificio.';
+    case 'mudanza':
+      return 'quiere vivir en tu edificio.';
     case 'amigo':
       return 'quiere ser tu amigo.';
     case 'porRestaurar':
@@ -77,6 +79,10 @@ export function avisosDe({ regalos = null, recibidas = null, amigos = null, ahor
     for (const p of amigos.solicitudes ?? []) {
       if (!p?.user_id || ahoraNo?.has(p.user_id)) continue;
       lista.push({ id: `amigo:${p.user_id}`, tipo: 'amigo', de: p.user_id, alias: quien(p), avatar_id: p.avatar_id ?? null, cuando: Infinity, t: fecha(p.desde) });
+    }
+    // 1.250 · Quien te pide una puerta: se contesta ahí mismo (la hoja de HojaMudanza.jsx), sin ir a ningún sitio
+    for (const m of amigos.mudanza?.recibidas ?? []) {
+      lista.push({ id: `mudanza:${m.id}`, tipo: 'mudanza', de: m.de ?? null, alias: quien(m), avatar_id: m.avatar_id ?? null, peticion: m, cuando: Infinity, t: fecha(m.creada) });
     }
     for (const k of amigos.llaves ?? []) {
       lista.push({ id: `llave:${k.codigo}`, tipo: 'llave', de: k.de ?? null, alias: quien(k), avatar_id: k.avatar_id ?? null, cuando: Infinity, t: fecha(k.creada) });

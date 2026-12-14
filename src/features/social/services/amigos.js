@@ -1,6 +1,7 @@
 // 1.153 · El servicio de la app «Amigos» (migración supabase/migrations/20270101120000_amigos.sql; reglas de verdad en
 // src/features/social/__tests__/amigos.rls.test.js). Sin la migración, `loadAmigos` lo dice con `code: 'unavailable'`.
 import { client, fail } from './community';
+import { misPeticiones } from '../../edificio/vivirCon';
 import { amigosActivo, avancesJuntos, firmaEnviada, firmaLectura, guardarFirma, juntosGuardados, lecturaParaAmigos } from '../amigosLectura';
 
 const rpc = async (nombre, args) => {
@@ -14,7 +15,8 @@ const lista = (x) => (Array.isArray(x) ? x : []);
 
 /** Todo lo de la app: tu código, tus ajustes, tus amigos, solicitudes, buzón, lecturas a la vez y llaves. */
 export async function loadAmigos() {
-  const d = await rpc('amigos_panel');
+  // 1.250 · `mudanza`: lo que te han pedido y lo que has pedido para vivir juntos; null sin su migración (o si no se ha podido)
+  const [d, mudanza] = await Promise.all([rpc('amigos_panel'), misPeticiones().catch(() => null)]);
   return {
     codigo: d?.codigo ?? null,
     ajustes: { leyendo: d?.ajustes?.leyendo !== false, terminados: d?.ajustes?.terminados !== false, juntos: d?.ajustes?.juntos !== false },
@@ -25,6 +27,7 @@ export async function loadAmigos() {
     juntos: lista(d?.juntos),
     llaves: lista(d?.llaves),
     llavesDadas: lista(d?.llaves_dadas),
+    mudanza,
   };
 }
 

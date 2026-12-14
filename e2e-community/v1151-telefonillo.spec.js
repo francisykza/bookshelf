@@ -58,7 +58,7 @@ async function alPortal(page) {
   return portal;
 }
 
-const telefonillo = (page) => page.getByRole('dialog', { name: /telefonillo|llave|Irme/i });
+const telefonillo = (page) => page.getByRole('dialog', { name: /telefonillo|llave|por mi cuenta/i });
 
 async function recorrido(page, info, { capturas = true } = {}) {
   const portal = await alPortal(page);
@@ -74,7 +74,7 @@ async function recorrido(page, info, { capturas = true } = {}) {
   await expect(tel.getByText('Por ahora vives sola o solo en tu edificio.', { exact: false })).toBeVisible();
   await expect(tel.getByRole('button', { name: 'Entrar en tu piso, 2.º B' })).toBeVisible();
   await expect(tel.getByRole('button', { name: /: libre$/ })).toHaveCount(5);
-  await expect(tel.getByRole('button', { name: 'Irme del edificio' })).toHaveCount(0);
+  await expect(tel.getByRole('button', { name: 'Volver a vivir por mi cuenta' })).toHaveCount(0);
   await page.waitForTimeout(300);
   if (capturas) await shot(page, info, '02-telefonillo-inicio');
 
@@ -115,10 +115,10 @@ async function recorrido(page, info, { capturas = true } = {}) {
   if (capturas) await shot(page, info, '06-telefonillo-vecinos');
 
   // Irse: a un edificio propio, con la misma puerta
-  await tel.getByRole('button', { name: 'Irme del edificio' }).click();
-  await expect(tel.getByRole('heading', { name: 'Irme del edificio' })).toBeVisible();
+  await tel.getByRole('button', { name: 'Volver a vivir por mi cuenta' }).click();
+  await expect(tel.getByRole('heading', { name: 'Volver a vivir por mi cuenta' })).toBeVisible();
   if (capturas) await shot(page, info, '07-telefonillo-irse');
-  await tel.getByRole('button', { name: 'Irme', exact: true }).click();
+  await tel.getByRole('button', { name: 'Sí, me mudo', exact: true }).click();
   await expect(page.locator('.ed-tel-hecho')).toContainText('Ya vives en tu propio edificio');
 }
 

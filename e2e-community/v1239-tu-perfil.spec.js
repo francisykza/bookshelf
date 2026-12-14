@@ -37,7 +37,7 @@ function semilla({ plan = 'plus' } = {}) {
   mock.db.misticos = true;
   mock.db.comunidadPersonajes = true;
   mock.db.pisos.push({ user_id: ANA.id, layout: starterRoom(), personaje: DEFAULT_AVATAR, companero: null });
-  const inv = { dragoncillo: 1 };
+  const inv = { dragoncillo: 1, 'mapache-crupier': 1 };
   for (const i of starterRoom().items) inv[i.id] = (inv[i.id] ?? 0) + 1;
   mock.db.piso_cuentas = { [ANA.id]: { inicio_elegido: true, tickets: 30, sin_raro: 0 } };
   mock.db.piso_inventario = { [ANA.id]: inv };
@@ -175,13 +175,15 @@ test('el escaparate: el personaje en el eje, girarlo, vestirse, la compañía y 
   await page.waitForTimeout(300);
   await shot(page, info, '05-pelo');
 
-  // Compañía: el dragoncillo, a un lado (el personaje no se mueve del eje)
+  // Compañía: el mapache, a un lado (el personaje no se mueve del eje)
   await hoja.getByRole('tab', { name: 'Compañía' }).click();
-  await hoja.locator('[data-pal="dragoncillo"]').click();
+  // 1.250 · El dragoncillo ya no sale (sigue en el inventario)
+  await expect(hoja.locator('[data-pal="dragoncillo"]')).toHaveCount(0);
+  await hoja.locator('[data-pal="mapache-crupier"]').click();
   await expect(hoja.locator('.perfil-escaparate__pal')).toBeVisible();
   expect(Math.abs(centroX(await caja('.perfil-escaparate__pj')) - eje)).toBeLessThanOrEqual(1);
   await page.waitForTimeout(300);
-  await shot(page, info, '06-con-el-dragoncillo');
+  await shot(page, info, '06-con-el-mapache');
 
   // De socio (LiboPremium+): un marco, que se ve en el emblema y en el retrato del escaparate
   await hoja.getByRole('tab', { name: 'De socio' }).click();
@@ -199,7 +201,7 @@ test('el escaparate: el personaje en el eje, girarlo, vestirse, la compañía y 
   await expect(hoja.locator('.perfil-pie__nota')).toHaveText('Guardado. Así te ven en la Comunidad, en Amigos y de visita.');
   expect(mock.db.pisos[0].personaje.jersey).not.toBe(DEFAULT_AVATAR.jersey);
   expect(mock.db.pisos[0].personaje.colorPelo).not.toBe(DEFAULT_AVATAR.colorPelo);
-  expect(mock.db.pisos[0].companero).toBe('dragoncillo');
+  expect(mock.db.pisos[0].companero).toBe('mapache-crupier');
   expect(mock.db.socio_aspecto[ANA.id]).toEqual({ retrato: null, marco: 'bosque' });
   await expect(hoja.getByRole('button', { name: 'Guardar' })).toBeDisabled();
   await page.waitForTimeout(300);

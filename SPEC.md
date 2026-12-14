@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.249.0 · 2026-12-13 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.250.0 · 2026-12-14 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12402,3 +12402,31 @@ Fase 3 del café (Francisco, 13-12-2026, «Sí, constrúyela»). No cambia recet
   son solo adornos: no tapan herramientas ni se tocan.
 - Migración `20270215120000_cafe_cierre.sql` (después de las de 1.247 y 1.248). Sin ella, la app sigue como en la 1.248: ni ticket ni lector que vuelve.
 - Pruebas: `cafeMemoria`, `cafe-cierre.rls` (PGlite) y e2e `v1249-cafe-cierre` a 360 y 390.
+
+## 250. Vivir con un amigo, con tu piso montado (1.250.0)
+
+Francisco, 14-12-2026: mudarse al edificio de un amigo tenía que ser «más intuitiva, sencilla y por supuesto no debería suponer que la
+persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanza-propuesta/`, aprobada («Sí, constrúyela»).
+
+- **Lo pide quien se muda.** En la ficha de cada amigo y al visitar su piso, «Vivir en su edificio» abre «Vivir con Bruno»: tus dos ventanas
+  (el dibujo de la fachada, `windowPictures`), «Tu piso viaja contigo» y las puertas; de entrada, la tuya de siempre si está libre. Si el
+  amigo ya te había invitado (su llave a tu nombre, también desde «Mudarme» en «Te ha llegado»), te mudas al momento.
+- **El amigo contesta de un toque**: «Bruno quiere vivir aquí», con «Ahora no» y «Sí, que venga». Le sale en Avisos, en Amigos, en una
+  sugerencia de Libo y, sola, al bajar a su calle (una vez por sesión).
+- **Al llegar**, «Ya vives con Bruno», con «Ver la calle» y «Entrar en mi piso»; sale sola la próxima vez que abres la app, solo en tu piso o
+  en la calle. En el telefonillo, «Irme del edificio» pasa a «Volver a vivir por mi cuenta».
+- **Tu piso no se toca**: es de tu cuenta (`pisos`), no del edificio. Aquí solo cambia tu fila de `edificio_vecinos`.
+- **Reglas** (servidor): solo entre amigos y con la comunidad; una petición viva por persona, 14 días; tras un no, 7 días para volver a pedir a la misma
+  persona; diez al día. Si la puerta se ocupa mientras tanto, otra libre. Con un bloqueo en el edificio, no. Mudarse por otro camino retira lo
+  pedido (disparador en `edificio_vecinos`).
+- Las llaves por código y enlace siguen igual, para quien aún no es tu amigo en la app.
+- Archivos: `vivirCon.js` (servicio y hoja abierta), `MudanzaHandler.jsx` (en el arranque), `HojaMudanza.jsx`, `vivir-con.css`. Migración
+  `20270217120000_vivir_con_un_amigo.sql` (la aplica Francisco). **Sin ella** no salen los botones y todo sigue como en la 1.249.
+
+### 250.1 Arreglos de la misma versión
+
+- **Un piso guardado que la app no sabe leer ya no se sustituye por el de estreno** (`adoptMyPiso`, código `piso-ilegible`): se avisa y no se escribe.
+- **Don Celestino no repite** un encargo ya contado al volver a abrir la app (`hechasAntes` en `MisionesSync.jsx`).
+- **Los compañeros retirados no salen** (`COMPANEROS_OCULTOS` en `catalog.js`: dragoncillo, zorro de bruma y cinta de tormenta). Sin borrar datos.
+- **Taller**: cuatro funciones del café pasan a `volatile` (`20270216120000_cafe_taller_volatil.sql`): escribían y estaban marcadas como de solo lectura.
+- Pruebas: `vivirCon.rls`, `myPisoIlegible`, `rpc-solo-lectura` y e2e `v1250-mudanza` y `v1250-arreglos` a 360 y 390.

@@ -2,15 +2,17 @@
 // en primera persona que la del edificio (`VisitaPiso`), con una barra para volver al origen y llegar a su perfil. Qué piso se
 // puede ver lo decide el servidor (`piso_visita`): si no se puede, se dice sin inventar nada.
 import { ChevronRight } from 'lucide-react';
-import { SceneBackButton } from '../../components/ui';
+import { Button, SceneBackButton } from '../../components/ui';
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { ReaderAvatar } from '../../components/avatars/ReaderAvatar';
 import { caducarRetratos } from '../social/retratos';
 import { PanelShell } from '../../components/panels/PanelShell';
 import { doorLabel, loadEdificio, loadInventario, loadPisoVisita, puedoRegalar, regalar } from '../edificio/service';
+import { abrirHoja, escucharMudanza, puertasDeAmigo } from '../edificio/vivirCon';
 import { todayKey } from '../edificio/dailyMissions';
 import { installPixelVars } from '../edificio/pixelUi';
 import '../edificio/edificio.css';
+import '../edificio/vivir-con.css';
 import { useCommunity } from '../social/hooks/useCommunity';
 import { PantallaCarga } from '../../ui/PantallaCarga';
 
@@ -62,6 +64,23 @@ export default function VisitaLector({ userId, from = null, onBack, onProfile })
       vivo = false;
     };
   }, [vecino?.user_id]);
+  // 1.250 · «Vivir en su edificio», solo si es tu amigo y te puedes mudar (lo dice el servidor; sin la migración, no sale)
+  const [puedeVivir, setPuedeVivir] = useState(false);
+  useEffect(() => {
+    if (!vecino?.user_id) return undefined;
+    let vivo = true;
+    const mirar = () =>
+      puertasDeAmigo(vecino.user_id).then(
+        (p) => vivo && setPuedeVivir(Boolean(p && !p.motivo)),
+        () => {},
+      );
+    mirar();
+    const dejar = escucharMudanza(mirar);
+    return () => {
+      vivo = false;
+      dejar();
+    };
+  }, [vecino?.user_id]);
   const regalo = paraRegalo
     ? {
         social: SOCIAL_AMIGO,
@@ -98,6 +117,11 @@ export default function VisitaLector({ userId, from = null, onBack, onProfile })
             </button>
           )}
         </header>
+        {puedeVivir && (
+          <Button variant="secondary" size="sm" className="mz-visita" onClick={() => abrirHoja({ tipo: 'pedir', amigo: { user_id: vecino.user_id, alias } })}>
+            Vivir en su edificio
+          </Button>
+        )}
         {estado === 'listo' && !perdido && (
           <Suspense fallback={<PantallaCarga mensaje={cargando} />}>
             <VisitaPiso key={vecino.user_id} vecino={vecino} edificio={null} onVolver={onBack} onSin3d={() => setPerdido(true)} regalo={regalo} />

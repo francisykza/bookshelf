@@ -19,7 +19,7 @@ const seguirse = async (a, b) => {
 
 beforeAll(async () => {
   // El bloque 1 tal cual (con seis puertas); crecer por plantas se prueba en edificioPlantas.rls.test.js
-  db = await createDatabase(Infinity, { sin: ['20261231120000_edificio_plantas.sql'] });
+  db = await createDatabase(Infinity, { sin: ['20261231120000_edificio_plantas.sql', '20270217120000_vivir_con_un_amigo.sql'] });
   const users = await createUsers(db, 8);
   [A, B, C, D, E, F, G, X] = users;
   for (const [i, u] of users.entries()) {

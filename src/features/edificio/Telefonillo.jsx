@@ -131,7 +131,7 @@ export function Telefonillo({ vecinos, plantas = 3, libres = 0, onClose, onLlama
       <section className="ed-tel__placa" role="dialog" aria-modal="true" aria-labelledby="ed-tel-t" data-vista={vista}>
         <div className="ed-tel__rejilla" aria-hidden="true" />
         <h2 id="ed-tel-t" ref={titulo} tabIndex={-1} className="ed-tel__titulo">
-          {vista === 'dar' ? 'La llave de tu edificio' : vista === 'usar' ? 'Tengo una llave' : vista === 'irse' ? 'Irme del edificio' : 'El telefonillo'}
+          {vista === 'dar' ? 'La llave de tu edificio' : vista === 'usar' ? 'Tengo una llave' : vista === 'irse' ? 'Volver a vivir por mi cuenta' : 'El telefonillo'}
         </h2>
 
         {vista === 'inicio' && (
@@ -170,7 +170,7 @@ export function Telefonillo({ vecinos, plantas = 3, libres = 0, onClose, onLlama
               </button>
               {!solo && (
                 <button type="button" className="ed-tel__accion ed-tel__accion--suave" onClick={() => ir('irse')}>
-                  Irme del edificio
+                  Volver a vivir por mi cuenta
                 </button>
               )}
             </div>
@@ -271,10 +271,10 @@ export function Telefonillo({ vecinos, plantas = 3, libres = 0, onClose, onLlama
 
         {vista === 'irse' && (
           <>
-            <p className="ed-tel__sub">Te vas a un edificio solo para ti, con tu piso, tus muebles y la misma puerta. Tus llaves sin usar dejan de abrir; para volver, te tendrán que dar otra.</p>
+            <p className="ed-tel__sub">Te vas a un edificio solo para ti y tu piso va contigo, tal como está. Las llaves que hayas dado dejan de abrir. Para volver, pídeselo a tu amigo desde Amigos.</p>
             <div className="ed-tel__acciones">
               <button type="button" className="ed-tel__accion ed-tel__accion--suave" onClick={irme} disabled={ocupado}>
-                {ocupado ? 'Mudándote…' : 'Irme'}
+                {ocupado ? 'Mudándote…' : 'Sí, me mudo'}
               </button>
               <button type="button" className="ed-tel__accion ed-tel__accion--llave" onClick={() => ir('inicio')}>
                 Me quedo

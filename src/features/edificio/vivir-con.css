@@ -1,0 +1,200 @@
+/* 1.250 · Las hojas de la mudanza (HojaMudanza.jsx): el acabado artesanal (--arte-*), desde abajo en el móvil para el pulgar. */
+.lt-modal-capa:has(> .mz-hoja) {
+  z-index: calc(1000 + var(--z-modal));
+  place-items: end center;
+}
+
+.lt-modal.mz-hoja {
+  width: min(460px, 100%);
+  margin: 0;
+  padding: 8px;
+  border-radius: 0;
+  background: var(--arte-caoba);
+  box-shadow:
+    inset 3px 3px 0 var(--arte-caoba-claro),
+    inset -3px -3px 0 var(--arte-caoba-hondo),
+    0 0 0 2px var(--arte-tinta),
+    0 3px 0 2px var(--arte-tinta);
+  color: var(--arte-tinta);
+}
+
+@media (min-width: 720px) {
+  .lt-modal-capa:has(> .mz-hoja) {
+    place-items: center;
+  }
+}
+
+.mz-hoja .lt-modal__cabecera {
+  gap: 8px;
+  min-height: 52px;
+  padding: 5px 6px 5px 12px;
+  border: 2px solid var(--arte-tinta);
+  background: linear-gradient(to bottom, var(--arte-esmeralda), var(--arte-esmeralda-hondo));
+}
+
+.mz-hoja .lt-modal__titulo {
+  color: var(--arte-oro);
+  font-size: clamp(16px, 4.9vw, 21px);
+  line-height: 1.15;
+  text-shadow: 0 2px 0 var(--arte-tinta);
+}
+
+.mz-hoja .lt-modal__cuerpo {
+  padding: 0;
+  border: 2px solid var(--arte-tinta);
+  border-top: 0;
+  background: linear-gradient(var(--arte-pergamino), var(--arte-pergamino-x));
+}
+
+.mz-cuerpo {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+
+.mz-cuerpo p {
+  margin: 0;
+}
+
+.mz-cuerpo [role='alert'] {
+  padding: 8px 10px;
+  border: 2px solid var(--arte-tinta);
+  background: var(--arte-tarjeta);
+  font-weight: 700;
+}
+
+.mz-fila {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.mz-fila > p {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mz-fila > :not(p) {
+  flex: none;
+}
+
+/* Tus dos ventanas sobre el mostaza de la fachada, con la barandilla del balcón */
+.mz-ventana {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--arte-tinta);
+  background: var(--arte-ambar);
+}
+
+.mz-ventana canvas {
+  display: block;
+  width: 120px;
+  height: 80px;
+  image-rendering: pixelated;
+}
+
+.mz-ventana::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 22px;
+  border-top: 3px solid var(--arte-tinta);
+  background: repeating-linear-gradient(to right, var(--arte-tinta) 0 2px, transparent 2px 8px);
+  content: '';
+}
+
+.mz-rotulo {
+  font-weight: 700;
+}
+
+.mz-puertas,
+.mz-dos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mz-puerta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  min-height: 46px;
+  padding: 4px 10px;
+  border: 2px solid var(--arte-tinta);
+  border-radius: 0;
+  background: var(--arte-tarjeta);
+  box-shadow: var(--arte-sombra-sm);
+  color: var(--arte-tinta);
+  font: 400 var(--text-body) / 1.2 var(--font-ui-body);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.mz-puerta b {
+  flex: none;
+}
+
+.mz-puerta span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mz-puerta:disabled {
+  border-color: var(--arte-borde-suave);
+  background: var(--arte-pergamino-hondo);
+  box-shadow: none;
+  color: var(--arte-texto-suave);
+  cursor: default;
+}
+
+.mz-puerta[aria-checked='true'] {
+  background: linear-gradient(var(--arte-miel), var(--arte-ambar));
+  font-weight: 700;
+}
+
+.mz-puerta:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.mz-cuerpo .lt-btn {
+  min-width: 0;
+  margin: 0;
+  border: 2px solid var(--arte-tinta);
+  border-radius: var(--arte-radio);
+  background: var(--arte-tarjeta);
+  box-shadow: var(--arte-sombra-md);
+  color: var(--arte-tinta);
+}
+
+.mz-cuerpo .lt-btn--ancho {
+  width: 100%;
+}
+
+.mz-cuerpo .lt-btn--primary,
+.mz-cuerpo .lt-btn--primary:hover:not(:disabled) {
+  background: linear-gradient(var(--arte-miel), var(--arte-ambar));
+  color: var(--arte-tinta);
+}
+
+.mz-cuerpo .lt-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.mz-cuerpo .mz-nota {
+  color: var(--arte-texto-suave);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+/* En la visita a un amigo: «Vivir en su edificio», debajo de «Volver» */
+.visita-lector .mz-visita {
+  position: absolute;
+  top: calc(var(--safe-top) + 56px);
+  left: var(--safe-left);
+  z-index: 5;
+}

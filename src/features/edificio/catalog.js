@@ -413,6 +413,13 @@ export const isEspecial = (c) => c?.rareza === 'especial';
 export const isMistico = (c) => c?.rareza === 'mistico' || c?.rareza === 'legendario';
 /** Los legendarios: te acompañan, no se colocan. */
 export const COMPANEROS = CATALOG.filter((c) => c.compania);
+/**
+ * 1.250 · Los compañeros de antes, dibujados planos, que ya no salen en tu piso (Francisco, 13-12-2026: «salen todavía los
+ * compañeros mascotas que ya no estan en la app»): tampoco en tu perfil, la calle ni la sala de lectura. Solo se ocultan: quien los
+ * tiene los conserva. Los del casino y el puerto (premios que se ganan hoy) se quedan.
+ */
+export const COMPANEROS_OCULTOS = new Set(['dragoncillo', 'zorro-bruma', 'cinta-tormenta']);
+export const companeroVisible = (id) => (id && !COMPANEROS_OCULTOS.has(id) ? id : null);
 
 // Piezas de un laboratorio: se encuentran por su id, pero no están en el catálogo que se vende ni en el del servidor
 const EXTRA = new Map();

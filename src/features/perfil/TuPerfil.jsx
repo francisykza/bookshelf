@@ -18,7 +18,7 @@ import { guardarAjustes, loadAmigos } from '../social/services/amigos';
 import { BlockedList } from '../social/components/BlockedList';
 import { MARCOS_SOCIO, RETRATOS_SOCIO, elegirAspecto, miAspecto } from '../premium/aspecto';
 import { COLORES_PELO, COMPLEMENTOS, JERSEYS, PANTALONES, PELOS, PIELES, isPrenda, prendaKey, prendaOrigen } from '../edificio/actor';
-import { COMPANEROS, catalogItem } from '../edificio/catalog';
+import { COMPANEROS, catalogItem, companeroVisible } from '../edificio/catalog';
 import { ownedCopies } from '../edificio/inventory';
 import { misticoThumb } from '../edificio/misticos';
 import { renderActorThumb } from '../edificio/render';
@@ -102,7 +102,7 @@ export function TuPerfil({ onClose, inicial = 'aspecto' }) {
     Promise.all([loadMiAspecto(), loadArmario(todayKey()).catch(() => null), loadInventario().catch(() => null), miAspecto(), loadAmigos().catch(() => null)]).then(
       ([yo, armario, inv, aspecto, amigos]) => {
         if (!vivo) return;
-        const companeros = yo.tienePiso ? COMPANEROS.filter((c) => ownedCopies(inv, c.id) > 0).map((c) => c.id) : [];
+        const companeros = yo.tienePiso ? COMPANEROS.filter((c) => companeroVisible(c.id) && ownedCopies(inv, c.id) > 0).map((c) => c.id) : [];
         const companero = companeros.includes(yo.companero) ? yo.companero : null;
         const b = { uid: yo.uid, personaje: yo.personaje, companero, tienePiso: yo.tienePiso, companeros, prendas: armario?.prendas ?? null, socio: aspecto, ajustes: amigos?.ajustes ?? null };
         setBase(b);

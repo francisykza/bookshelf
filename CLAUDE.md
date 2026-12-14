@@ -821,6 +821,9 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
       o código, desde el telefonillo o el ordenador) y el otro decide mudarse, con su piso y sus muebles. Nadie entra sin llave.
     - **Los edificios ya mezclados**: se queda quien tenga allí a algún amigo (os seguís los dos); quien no tenga ninguno se muda
       a un edificio propio con su piso y sus muebles intactos (nada se borra). Si luego os hacéis amigos, vuelve con una llave.
+    - **La mudanza la pide quien se muda** (Francisco, 14-12-2026, «Sí, constrúyela»; 1.250, SPEC §250): «Vivir en su edificio» desde la
+      ficha del amigo o su piso, eligiendo puerta; el amigo acepta de un toque. **Mudarse nunca toca los muebles ni el piso**, y nunca se
+      escribe un piso de estreno encima de uno guardado que no se sabe leer. Las llaves quedan para quien aún no es amigo en la app.
     - **El edificio crece por plantas**: al llenarse gana una planta (2 puertas más), hasta 5 plantas (10 vecinos); la fachada se
       dibuja más alta.
     - **Lo que ven tus amigos de tu lectura, lo eliges tú**: por defecto, qué lees ahora y los libros que terminas (nunca notas,
