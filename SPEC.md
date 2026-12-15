@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.252.0 · 2026-12-15 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.253.0 · 2026-12-15 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12442,3 +12442,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Tu cuenta permite crear, descargar, importar y restaurar copias. Historial en IndexedDB libotown-copias separado por cuenta y otro sin sesión. Sin borrado automático. No sincroniza el historial ni incluye archivos EPUB o el piso. La clave antigua bookshelf:backup queda intacta, sin atribuirla a ninguna cuenta.
 - Comparación por id de ejemplar, cuenta primero y dispositivo después. Altas, título, posición, estado, reseña, citas y valoración. Se elige una biblioteca completa, sin combinar campos. Se vuelve a consultar la fecha remota y se respeta la condición de escritura. Si cambia, se actualiza la comparación.
 - Antes de resolver el conflicto o restaurar, se guarda y verifica la versión a sustituir. Si falla, se detiene la operación. La restauración pide confirmación y, con sesión, sigue la sincronización normal.
+
+## 253. Carga del edificio, el café y el hotel (1.253.0)
+
+- El piso incluye los estilos compartidos del edificio. En casa, sin otro panel seleccionado y con el piso disponible, se espera 2,5 s para preparar el portal. Si la página está oculta, sin red o el navegador informa de ahorro de datos, 2G o 3G, se omite esa precarga. Sin sesión se carga cuando se pide.
+- El café y el Gran Hotel pasan a módulos independientes, con la pantalla de Libotown mientras llegan. La primera entrada puede requerir red y algo más de espera.
+- Comparación local de dist a 360 × 800 sin sesión, Edge aislado con service worker bloqueado, solo recursos locales únicos 5,5 segundos tras abrir /. De 79 a 71 archivos (5 162 945 a 3 515 295 bytes sin comprimir). JS y CSS comprimidos localmente con gzip, 1 265 180 a 799 491 bytes. No mide tiempo de arranque, tráfico de producción ni FPS.

@@ -128,12 +128,6 @@ function Sanctuary() {
     if (pilot || p?.type !== 'pisoLab' || p.id === HOME_PISO) return;
     nav.replace({ view: location.view, panel: { ...p, id: HOME_PISO } });
   }, [pilot, location.panel, location.view, nav]);
-  // El edificio, a mano antes de tocar la puerta: sin esto, mientras llega se vería la habitación de antes debajo
-  useEffect(() => {
-    if (!home) return undefined;
-    const id = setTimeout(() => import('./features/edificio/EdificioPanel').catch(() => {}), 2500);
-    return () => clearTimeout(id);
-  }, [home]);
   const hadPanel = useRef(false);
   // Tipo del último panel abierto: al cerrar un libro suena su cubierta (más suave que el resto)
   const lastPanel = useRef(null);

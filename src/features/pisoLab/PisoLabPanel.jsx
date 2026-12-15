@@ -33,6 +33,7 @@ import { ESTANTERIA, LIBRO_PLUMA, PINCEL, SALA_CUARTO, SALA_GALERIA, SALA_TERRAZ
 
 /** 1.206 · El dibujo de cada sitio en la plaquita de los atajos. */
 const ICONO_SALA = { cuarto: SALA_CUARTO, terraza: SALA_TERRAZA, galeria: SALA_GALERIA };
+import '../edificio/edificio.css';
 import './pisoLab.css';
 import './decorar-madera.css';
 import { useAtras } from '../../hooks/useAtras';
@@ -1729,6 +1730,16 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
  */
 function HomePiso({ onOpenLibrary, onEdificio, onOpenAccount, onOpenProfile, onLibo, ...rest }) {
   const mine = useMyPiso();
+  // 1.253 · El portal puede esperar a tener piso. Sin sesión o con ahorro de datos, solo se pide al entrar.
+  useEffect(() => {
+    if (mine.state !== 'ready' || rest.select) return undefined;
+    const id = setTimeout(() => {
+      const red = navigator.connection;
+      if (document.hidden || !navigator.onLine || red?.saveData || ['slow-2g', '2g', '3g'].includes(red?.effectiveType)) return;
+      import('../edificio/EdificioPanel').catch(() => {});
+    }, 2500);
+    return () => clearTimeout(id);
+  }, [mine.state, rest.select]);
   const raiz = useRef(null);
   useEffect(() => installPixelVars(), []);
   // 1.242.1 · Si tu piso no termina de abrirse, un aviso con dónde se ha quedado (AvisoPisoTarda.jsx); con algo abierto encima

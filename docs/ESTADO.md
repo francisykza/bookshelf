@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.253.0 local, sin commit y esperando aprobación** (SPEC §253). Sigue publicada la 1.252.0.
+
 - **1.252.0 aprobada y publicada el 15-12-2026.** Copias e historial local y comparación entre dispositivos (SPEC §252). Sin migraciones.
 
 - **1.251.0 aprobada y publicada el 15-12-2026.** Protección de la biblioteca local (SPEC §251). Sin migraciones.
@@ -837,7 +839,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Siguiente encargo de Francisco, optimización de la 1.253.0.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Revisar la 1.253.0 con Francisco, evidencias en qa-report/v1253-arranque/.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1335,6 +1337,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 15-12-2026 · 1.253.0 · Carga inicial (ChatGPT, esperando aprobación, sin commit)
+
+- Pedido «Sí, publicar la 1.252.0 y continuar con la 1.253.0». Publicada la anterior. La nueva reduce lo que se solicita por adelantado (SPEC §253).
+- Hecho en src/App.jsx, src/features/pisoLab/PisoLabPanel.jsx y src/features/edificio/EdificioPanel.jsx. Versión en package.json, public/sw.js, src/diag.js y SPEC.md.
+- Pruebas de e2e-community/v1253-arranque.spec.js, 6 bien a 360 y 390 en Edge con Supabase simulado. 69 unitarias, oxlint sin errores, compilación correcta con aviso de tamaño. Medición en SPEC §253. Sin comprobar en móvil físico, PWA sin conexión ni producción.
+- Sigue revisar qa-report/v1253-arranque/ y esperar aprobación. Sin migraciones. Sin commit los archivos citados y docs/ESTADO.md. No incluir sondas ni .claude/.
 
 ### 15-12-2026 · 1.252.0 · Copias y conflictos entre dispositivos (ChatGPT, aprobada y publicada)
 

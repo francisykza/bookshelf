@@ -17,11 +17,9 @@ import { mountCalleView } from './calleView';
 import { installPixelVars } from './pixelUi';
 import { todayKey } from './dailyMissions';
 import { almacenAmigos, salaCitas, doorLabel, escucharMesas, firmar, loadCasino, loadEdificio, loadInventario, loadSocial, localAvatar, regalar } from './service';
-import { UNIRSE_KEY } from './hotel/Almacen';
+import { UNIRSE_KEY } from './invitaciones';
 import { VecinoMesa } from './VecinoMesa';
-import { GranHotel } from './hotel/GranHotel';
 import { mesasQueEsperan } from './hotel/veintiuna';
-import { Cafe } from './cafe/Cafe';
 import { cargarFachada, cargarPorRestaurar, cargarRestaurados } from './cafe/cafeService';
 import { PantallaCarga } from '../../ui/PantallaCarga';
 import { SinTresD } from './SinTresD';
@@ -33,6 +31,8 @@ import { Button, SceneBackButton } from '../../components/ui';
 import { BotonMapa } from '../mapa/BotonMapa';
 import { dondeEstoy } from '../mapa/lugares';
 // La visita en primera persona trae Three.js: solo se descarga si se entra
+const GranHotel = lazy(() => import('./hotel/GranHotel').then(m => ({ default: m.GranHotel })));
+const Cafe = lazy(() => import('./cafe/Cafe').then(m => ({ default: m.Cafe })));
 const VisitaPiso = lazy(() => import('../pisoLab/VisitaPiso'));
 const VisitaCafe = lazy(() => import('./cafe/VisitaCafe'));
 
@@ -553,7 +553,7 @@ export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde
           </button>
         </div>
       )}
-      {body}
+      <Suspense fallback={<PantallaCarga mensaje={mensajeLlegada(pisoId, sala)} />}>{body}</Suspense>
       {libo && <Libo key={libo.lugar} variante="esquina" {...libo} />}
     </PanelShell>
   );
