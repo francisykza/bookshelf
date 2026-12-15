@@ -1,0 +1,122 @@
+/* SPEC §256. El tema activo prevalece sobre la hora local de la bienvenida. */
+.barrio-entrada {
+  --vista: url('/assets/library/mar-254/barrio-dia.webp');
+  --cielo: #0781dc;
+  --luces: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--cielo);
+}
+:root:not([data-ui-theme='dia']) .barrio-entrada[data-luz='noche'],
+:root[data-ui-theme='noche'] .barrio-entrada {
+  --vista: url('/assets/library/ficha-255/barrio.webp');
+  --cielo: #121445;
+  --luces: block;
+}
+.barrio-vista {
+  position: absolute;
+  inset: min(18%, max(48px, calc(env(safe-area-inset-top) + 44px))) 0 0;
+  background:
+    linear-gradient(var(--cielo), transparent 9%),
+    var(--vista) center/100% 100% no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Solo se mueve el velero, con un trocito de mar vecino tras la vela. */
+  .barrio-vista::before,
+  .barrio-velero {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--vista) center/100% 100% no-repeat;
+  }
+  .barrio-vista::before {
+    clip-path: polygon(55% 65%, 58.7% 65%, 58.7% 72%, 55% 72%);
+    transform: translateX(3.2%);
+    mask-image: radial-gradient(ellipse 2.2% 5% at 56.7% 68.3%, black 74%, transparent);
+  }
+  .barrio-velero {
+    clip-path: polygon(58.1% 69%, 59.9% 65%, 60.9% 68.6%, 61.6% 69.1%, 61% 70.5%, 58.6% 70.5%);
+    transform-origin: 59.8% 69.7%;
+    animation: oleaje-barrio 5s ease-in-out infinite;
+  }
+  .barrio-ventanas {
+    content: '';
+    display: var(--luces);
+    position: absolute;
+    width: 3%;
+    height: 4%;
+    top: 43.7%;
+    left: 25%;
+    background: radial-gradient(#fffde1, #ffd06a80 65%, transparent);
+    box-shadow: 0 0 8px #ffc753;
+    animation: luz-barrio 6s ease-in-out infinite alternate;
+  }
+  .barrio-ventanas:nth-child(2) {
+    left: 83%;
+    top: 40%;
+    animation-delay: -4s;
+  }
+  .barrio-ventanas:nth-child(3) {
+    left: 90.6%;
+    top: 50%;
+    animation-delay: -8s;
+  }
+  .barrio-reflejo {
+    position: absolute;
+    left: 45%;
+    top: 67%;
+    width: 10%;
+    height: 10%;
+    background: repeating-linear-gradient(175deg, transparent 0 3px, #ffecad 4px, transparent 5px);
+    mask-image: radial-gradient(ellipse, black, transparent 72%);
+    animation: brillo-barrio 3.8s ease-in-out infinite alternate;
+  }
+  .mar-ventana .libo-rincon__gato img {
+    animation:
+      saludo-barrio 1s ease-out,
+      libo-respira 4.2s ease-in-out 1s infinite;
+  }
+  @keyframes saludo-barrio {
+    0%,
+    100% {
+      transform: none;
+    }
+    38% {
+      transform: translateY(-5px) rotate(-8deg);
+    }
+    70% {
+      transform: rotate(5deg);
+    }
+  }
+  @keyframes oleaje-barrio {
+    0%,
+    100% {
+      transform: translateX(-0.6%) rotate(-3deg);
+    }
+    50% {
+      transform: translate(0.6%, -0.4%) rotate(4deg);
+    }
+  }
+  @keyframes luz-barrio {
+    from {
+      opacity: 0.08;
+    }
+    to {
+      opacity: 0.95;
+    }
+  }
+  @keyframes brillo-barrio {
+    from {
+      opacity: 0.1;
+      transform: scaleX(0.65);
+    }
+    to {
+      opacity: 0.85;
+      transform: translateY(4%) scaleX(1.35);
+    }
+  }
+}

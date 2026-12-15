@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.255.0 · 2026-12-15 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.256.0 · 2026-12-15 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12461,3 +12461,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - En la ilustración del barrio al anochecer se ven el edificio de viviendas y el café-librería a la izquierda y el Gran Hotel del Puerto a la derecha. Un único WebP sirve de fondo tanto en la ficha como al pie del diario. La cubierta real o especial se representa por separado. Entrada de la cubierta, reducción al registrar y transición del progreso con respeto a la preferencia de movimiento reducido.
 - Al registrar desde la ficha se puede elegir la fecha hasta hoy e indicar opcionalmente los minutos enteros de lectura (1 a 1440). Se guardan en la propia sesión como minutes, excepto en correcciones. Aparecen en Historial y se deshacen con la sesión. No se crean pomodoros ni se alteran las sesiones anteriores.
 - El diario agrupa Reseña, Notas e Historial. Añadir nota abre el editor encima de la lista. Se conservan borradores al cambiar de pestaña. Mi recorrido pasa a Historial. Sin migración de Supabase.
+
+## 256. El barrio en la bienvenida (1.256.0)
+
+- En la bienvenida sin sesión, el edificio y el Gran Hotel del Puerto enmarcan el mar. Se carga solo la vista correspondiente. Se reutiliza el paisaje nocturno de la ficha y se añade barrio-dia.webp.
+- Si hay un tema explícito de día o noche, prevalece. Sin él se usa timeOfDayByClock del dispositivo, día de 07:00 a 17:59 y paisaje de anochecer desde las 18:00 hasta las 06:59. Se actualiza al cambiar de tramo horario y al volver a la página.
+- El velero se mece, el mar refleja la luz y algunas ventanas brillan de noche. Libo saluda al entrar y conserva su respuesta al toque. Con movimiento reducido se omiten las animaciones nuevas.

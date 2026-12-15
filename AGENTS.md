@@ -33,7 +33,7 @@ Los tres documentos son enormes: léelos por partes (unas 200 líneas cada vez) 
   fuerces un push ni reescribas historia. Sin `Co-Authored-By` ni firmas de IA.
 - `git add` **con rutas explícitas**, nunca `git add .` ni `-A`. Nunca subas `.claude/`, `_probe-*` ni `.env*`. Nada de `git stash`,
   `git reset --hard`, `git clean` ni `git checkout -- …` sobre cambios de otra cuenta.
-- **Cada entrega se enseña con evidencias**: vídeo del recorrido y capturas a 360 y 390 en `qa-report/vNNNN-tema/`, con las pruebas
+- **Cada entrega se enseña con evidencias**: vídeo solo si Francisco lo pide expresamente y capturas a 360 y 390 en `qa-report/vNNNN-tema/`, con las pruebas
   pasadas, los fallos y lo que no se ha verificado. Si no puedes adjuntarlas en el chat, da la ruta completa de cada archivo. Nunca
   digas que algo está probado en un iPhone o un móvil real si no lo está.
 - **Un cambio visual grande o de economía se propone antes** (maqueta o cifras) y se espera su visto bueno.

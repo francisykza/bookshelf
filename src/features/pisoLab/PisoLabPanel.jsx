@@ -80,7 +80,7 @@ import { HuertoEscena } from './HuertoEscena';
 import { LEYENDO, vistaDe } from '../edificio/calendario';
 import { PERFECTA } from '../edificio/huerto';
 import { todayKey } from '../edificio/dailyMissions';
-import { weekKey } from '../../domain/dates';
+import { timeOfDayByClock, weekKey } from '../../domain/dates';
 import { llenadoDe } from './huchaForma';
 import { EncargosCelestino } from '../celestino/EncargosCelestino';
 import { CelestinoRincon } from '../celestino/CelestinoRincon';
@@ -1724,6 +1724,43 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
   );
 }
 
+// Antes de entrar al piso no siempre hay un tema explícito. Recalcular solo al cambiar la luz o volver a la app.
+function BarrioEntrada() {
+  const [dia, setDia] = useState(() => timeOfDayByClock() === 'morning');
+  useEffect(() => {
+    let timer;
+    function actualizar() {
+      clearTimeout(timer);
+      if (document.hidden) return;
+      const ahora = new Date();
+      const deDia = timeOfDayByClock(ahora) === 'morning';
+      setDia(deDia);
+      const cambio = new Date(ahora);
+      cambio.setHours(deDia ? 18 : ahora.getHours() < 7 ? 7 : 31, 0, 0, 0);
+      timer = setTimeout(actualizar, cambio - ahora);
+    }
+    actualizar();
+    document.addEventListener('visibilitychange', actualizar);
+    window.addEventListener('pageshow', actualizar);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', actualizar);
+      window.removeEventListener('pageshow', actualizar);
+    };
+  }, []);
+  return (
+    <div className="barrio-entrada" data-luz={dia ? 'dia' : 'noche'} aria-hidden="true">
+      <div className="barrio-vista">
+        <span className="barrio-ventanas" />
+        <span className="barrio-ventanas" />
+        <span className="barrio-ventanas" />
+        <span className="barrio-reflejo" />
+        <span className="barrio-velero" />
+      </div>
+    </div>
+  );
+}
+
 /**
  * La habitación de inicio: tu piso del edificio (1.88). Hasta que se sabe quién eres y llega tu piso, solo un aviso; sin
  * cuenta o sin la comunidad, lo que falta y los caminos de siempre. Nunca un piso de prueba.
@@ -1771,6 +1808,7 @@ function HomePiso({ onAlta, onTraer, onOpenLibrary, onEdificio, onOpenAccount, o
     return (
       <div ref={raiz} className="mar-entrada" data-estado={mine.state}>
         <div className="mar-ventana">
+          <BarrioEntrada />
           <SceneBackButton enEsquina={false} onClick={onEdificio}>Al edificio</SceneBackButton>
           <Libo listo={false} lugar={mine.state} variante="arriba" raiz={raiz} onAjustes={onOpenAccount} />
         </div>

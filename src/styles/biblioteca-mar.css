@@ -9,7 +9,7 @@
 }
 .mar-ventana {
   position:relative; flex:1 0 clamp(146px,calc(100dvh - 474px),38dvh);
-  background:#885529 url('/assets/library/mar-254/puerto.webp') center / cover;
+  background:#885529; isolation:isolate;
   border:3px ridge #e4ad46; border-radius:16px 16px 0 0;
   padding:max(env(safe-area-inset-top),8px) 8px 0;
 }

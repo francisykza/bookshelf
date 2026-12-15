@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.256.0 aprobada para publicación.** Bienvenida de día y al anochecer (SPEC §256). En producción sigue la 1.255.0.
+
 - **1.255.0 aprobada y publicada el 15-12-2026.** Ficha y diario del barrio (SPEC §255). Sin migraciones.
 
 - **1.254.0 aprobada y publicada el 15-12-2026.** Biblioteca junto al mar y seis cubiertas especiales (SPEC §254). Sin migraciones.
@@ -843,7 +845,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Verificar el despliegue de la 1.256.0 en libotown.es.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1341,6 +1343,22 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 15-12-2026 · Aprobación de la 1.256.0 (ChatGPT)
+
+- Francisco pidió «Sí, publica la 1.256.0 y sigamos con la 1.257.0». Entrega de SPEC §256 con las pruebas y límites de la entrada siguiente. Sin migraciones. Sigue publicar y comprobar el despliegue.
+
+### 15-12-2026 · Bienvenida del barrio 1.256.0 (ChatGPT, local, sin commit)
+
+- Francisco aprobó la propuesta («Si, vale») y pidió no generar vídeos salvo petición expresa para ahorrar uso. Preferencia anotada en CLAUDE.md y AGENTS.md.
+- SPEC §256. BarrioEntrada en PisoLabPanel, estilos barrio-entrada y biblioteca-mar, index.css, barrio-dia.webp, versión en los cuatro archivos y prueba v1256-barrio. Sin migraciones.
+- Pasaron 14 recorridos en Edge con Supabase simulado a 360 y 390 (v1254-mar y v1256-barrio). Verificados el cambio de hora sin recarga, prioridad del tema, movimiento reducido, petición de un único paisaje inicial, acceso a Libo y biblioteca. Vitest 58 correctas, oxlint sin errores y build correcto con aviso de tamaño. Capturas en qa-report/v1256-barrio/. Sin grabación. Sin verificar en móvil físico ni Safari.
+- Sigue revisar y esperar aprobación para publicar. La 1.256.0 y el registro de la propuesta quedan sin commit. Producción 1.255.0.
+
+### 15-12-2026 · Bienvenida del barrio 1.256.0 (ChatGPT, propuesta local sin commit)
+
+- Francisco pidió continuar con las mejoras. Propuesta de día y anochecer para la bienvenida a partir del barrio aprobado en §255. Maquetas en qa-report/v1256-propuesta/. Solo cambia este registro y el pendiente en git.
+- Dos pruebas locales de presentación en Edge a 360 y 390 con estilos temporales. Sin cambios de aplicación, SPEC ni Supabase. Falta decidir si vincular la escena al tema de la app. Esperar aprobación antes de programar.
 
 ### 15-12-2026 · 1.255.0 (ChatGPT, aprobada y publicada)
 
