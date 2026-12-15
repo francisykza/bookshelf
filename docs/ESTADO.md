@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.254.0 aprobada para publicación.** Biblioteca junto al mar y seis cubiertas especiales (SPEC §254). En producción sigue la 1.253.0.
+- **1.254.0 aprobada y publicada el 15-12-2026.** Biblioteca junto al mar y seis cubiertas especiales (SPEC §254). Sin migraciones.
 
 - **1.253.0 aprobada y publicada el 15-12-2026.** Carga bajo demanda del portal, el café y el hotel (SPEC §253). Sin migraciones.
 
@@ -841,7 +841,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Comprobar el despliegue de la 1.254.0 en libotown.es.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1339,6 +1339,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 15-12-2026 · 1.254.0 (ChatGPT, aprobada y publicada)
+
+- Francisco aprobó publicar («Si, sigamos»). Commit 528b0b1 en ambas ramas, SPEC §254. Sin migraciones.
+- Verificados v1.254.0 en https://libotown.es/sw.js, inicio HTTP 200, redirección 308 del dominio anterior y SHA-256 de los nueve WebP de mar-254 idénticos a los locales. Pruebas y evidencias en las entradas siguientes y qa-report/v1254-mar/.
+- Sigue validar en móvil físico y con sesión real. Solo quedan locales las sondas y .claude/.
 
 ### 15-12-2026 · Aprobación de la 1.254.0 (ChatGPT)
 
