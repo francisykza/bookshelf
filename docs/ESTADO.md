@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.258.0 local sin commit, pendiente de aprobación.** Alta de libros (SPEC §258). En producción sigue la 1.257.0.
+
 - **1.257.0 aprobada y publicada el 15-12-2026.** Luz compartida en ficha y diario (SPEC §257). Sin migraciones.
 
 - **1.256.0 aprobada y publicada el 15-12-2026.** Bienvenida de día y al anochecer (SPEC §256). Sin migraciones.
@@ -847,7 +849,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Segunda propuesta integrada. Esperar aprobación para publicar la 1.258.0.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1345,6 +1347,33 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 15-12-2026 · 1.258.0 segunda propuesta integrada (ChatGPT, sin commit, esperando aprobación)
+
+- Francisco pidió «Sí, me gusta más así, vamos a construir la 1.258.0 con esta segunda propuesta y las animaciones que comentas.»
+- Hecho. SPEC §258, AddBookCard.jsx y alta-luz.css. Escritorio en resultados y ediciones, cubiertas más grandes y barrio en la confirmación y el alta manual. Animaciones de selección y presentación con movimiento reducido. Pruebas ampliadas en e2e-community/v1258-alta.spec.js.
+- Pruebas. 12 recorridos de Playwright en Edge a 360 × 800 y 390 × 844, 54 pruebas de Vitest y compilación correctos. Capturas en qa-report/v1258-alta/, sin vídeos. Sin fallos en esta ronda. Avisos de set-state-in-effect previo en AddBookCard y de bloques de más de 500 kB en la compilación.
+- Sin verificar en móvil físico, Safari o sesión real. Catálogo simulado en el flujo de error, reintento y guardado.
+- Sigue revisar capturas y esperar autorización para publicar. Toda la 1.258.0 y sus notas siguen sin commit. Sin migraciones. Conservar las sondas y .claude/ locales.
+
+### 15-12-2026 · Segunda propuesta de resultados y confirmación 1.258.0 (ChatGPT, sin commit)
+
+- Francisco comentó «la estetica de resultados y confirmación me parece muy vacía». Maqueta nocturna aislada en qa-report/v1258-detalle/ con escritorio en resultados, cubiertas más grandes y Gran Hotel en la confirmación. Sin modificar la aplicación.
+- Dos pruebas del recorrido de catálogo simulado pasaron en Edge a 360 y 390, sin vídeo. Pendientes modo diurno de esta propuesta, móvil físico y Safari.
+- Sigue esperar aprobación del diseño antes de integrarlo en la 1.258.0 local sin commit. Sin migraciones ni publicación.
+
+### 15-12-2026 · 1.258.0 (ChatGPT, sin commit, esperando aprobación)
+
+- Pedido de Francisco. «Sí, me gusta, vamos a construir la 1.258.0 así».
+- Hecho. Alta con luz compartida, ilustración nocturna y resplandor con movimiento reducido en AddBookCard.jsx, alta-luz.css, index.css y public/assets/library/alta-258/. Versión en package.json, diag.js y sw.js. SPEC §258 y e2e-community/v1258-alta.spec.js.
+- Pruebas. Build correcto, 54 pruebas de Vitest y 12 de Playwright en Edge a 360 × 800 y 390 × 844 con sesión simulada cuando corresponde. Capturas en qa-report/v1258-alta/, sin vídeos. Al principio la prueba de desconexión recibió resultados reales. Tras aislar las solicitudes HTTPS y bloquear el service worker en la prueba, pasaron error, reintento, edición y guardado. Oxlint mantiene un aviso previo de set-state-in-effect en AddBookCard.jsx.
+- Sin verificar en móvil físico, Safari o sesión real. Catálogo simulado en el flujo de reintento. De Goodreads se verificó la apertura del importador.
+- Sigue revisar capturas y esperar aprobación de Francisco para publicar. Sin migraciones. Quedan sin commit esta entrega y el apunte de la propuesta anterior. Conservar las sondas y .claude/ locales.
+
+### 15-12-2026 · Añadir un libro de noche 1.258.0 (ChatGPT, propuesta local sin commit)
+
+- Francisco pidió continuar con la 1.258.0. Propuesta de ChatGPT para extender la luz a Añadir un libro. Ilustración nocturna generada con la búsqueda diurna y el barrio de referencia. Maquetas en qa-report/v1258-propuesta/.
+- Dos pruebas de presentación en Edge a 360 y 390 con estilos temporales. Buscar, Añadir a mano e Importar de Goodreads visibles. Sin vídeos ni cambios en la app, SPEC o Supabase. Solo queda docs/ESTADO.md modificado en git. Sigue esperar aprobación antes de programar.
 
 ### 15-12-2026 · 1.257.0 (ChatGPT, aprobada y publicada)
 

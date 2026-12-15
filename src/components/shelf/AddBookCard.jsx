@@ -6,6 +6,7 @@ import { BookOpen, ChevronRight, ChevronLeft, Loader2, PenLine, RotateCcw, Searc
 import { useEffect, useRef, useState } from 'react';
 import { EDITIONS, SELECTABLE_EDITION_IDS, STATUS } from '../../domain/books';
 import { LANG_NAMES, editionFromFormat, langCode, languageName, ownedMatch, userLanguage, yearOf } from '../../domain/bookSearch';
+import { useLuzBarrio } from '../book/useLuzBarrio';
 import { EdgePicker } from '../book/EditionPicker';
 import { fetchDetails, fetchEditions, searchBooks } from '../../services/bookApi';
 import { useLibrary } from '../../state/useLibrary';
@@ -21,6 +22,7 @@ function editionLine(e) {
 
 export function AddBookCard({ onClose, onAdded, onImport }) {
   const { state, actions } = useLibrary();
+  const luz = useLuzBarrio();
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState({ loading: false, error: null, source: null, results: [], isbn: null, done: '' });
   const [attempt, setAttempt] = useState(0);
@@ -32,6 +34,7 @@ export function AddBookCard({ onClose, onAdded, onImport }) {
   const lang = userLanguage();
 
   const inicio = !chosen && !manual && !work && !query.trim();
+  const catalogo = !chosen && !manual && (work || status.results.length > 0);
   const inmediata = useRef(false);
   const buscar = () => {
     if (query.trim().length < 2) {
@@ -84,11 +87,21 @@ export function AddBookCard({ onClose, onAdded, onImport }) {
 
   return (
     <PanelShell onClose={onClose} label="Añadir un libro" variant="card">
-      <div className="index-card mar-ficha" data-146="" data-mar={inicio || undefined}>
-        <div className="index-card__head">
-          {/* 1.189 · Se titula como se llama en todas partes (docs/qa/app-intuitiva.md §7); antes, «Ficha de biblioteca» */}
-          <h2>Añadir un libro</h2>
-          {inicio ? <><div className="mar-filete" aria-hidden="true">✦</div><img className="mar-busqueda" src="/assets/library/mar-254/busqueda.webp" alt="" /></> : <p>{manual ? 'Añadir a mano' : chosen ? 'Confirma tu ejemplar' : 'Busca por título, autor o ISBN.'}</p>}
+      <div className="index-card mar-ficha" data-146="" data-luz={luz} data-mar={inicio || undefined}>
+        <div className={`index-card__head ${catalogo ? 'alta-catalogo' : chosen || manual ? 'alta-ejemplar' : ''}`}>
+          <h2>{chosen ? 'Tu ejemplar' : manual ? 'Añadir a mano' : work ? 'Ediciones' : catalogo ? 'Resultados' : 'Añadir un libro'}</h2>
+          {inicio ? (
+            <>
+              <div className="mar-filete" aria-hidden="true">✦</div>
+              {luz === 'noche' ? (
+                <span className="alta-lampara">
+                  <img className="mar-busqueda" src="/assets/library/alta-258/noche.webp" width="840" height="473" alt="" />
+                </span>
+              ) : (
+                <img className="mar-busqueda" src="/assets/library/mar-254/busqueda.webp" alt="" />
+              )}
+            </>
+          ) : !catalogo && !manual && !chosen && <p>Busca por título, autor o ISBN.</p>}
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Cerrar">
             <X aria-hidden="true" />
           </button>
@@ -344,6 +357,7 @@ function ConfirmBook({ initial, manual, books, onBack, onSave }) {
           {owned && <b className="result__tag result__tag--owned">{owned === 'isbn' ? 'Esta edición ya está en tu biblioteca' : 'Ya tienes un libro con este título'}</b>}
         </div>
       </div>
+      <h3 className="alta-datos">Datos del ejemplar</h3>
       <div className="confirm-book__grid">
         <label className="confirm-book__wide">
           <span>Título</span>

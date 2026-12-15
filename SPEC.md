@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.257.0 · 2026-12-15 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.258.0 · 2026-12-15 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12473,3 +12473,10 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - La bienvenida, el mirador de la ficha y el pie del diario reutilizan los dos paisajes y las animaciones del barrio. El tema elegido en el piso tiene prioridad. Cuando no hay tema explícito se usa la hora local de la bienvenida de §256. Un reloj compartido actualiza las vistas al cambiar de tramo o volver a la página.
 - La ficha conserva sus pestañas y formularios montados al cambiar de luz. De noche se oscurecen el papel, los campos y las pestañas. El diario muestra una luna en lugar del azahar. Se mantienen los detalles dorados y se respeta el movimiento reducido.
 - Sin imágenes nuevas, campos persistentes ni cambios de Supabase.
+
+## 258. Añadir un libro de día y de noche (1.258.0)
+
+- El alta sigue la luz compartida de §257 desde la bienvenida y la biblioteca. Cambiar de luz conserva la búsqueda, la edición y el formulario en curso.
+- De día se mantiene la ilustración de §254. Al abrir la búsqueda inicial de noche se carga una mesa con lupa, libros y el Gran Hotel del Puerto iluminado al fondo (WebP de 840 × 473, 114 KiB). La lámpara tiene un resplandor suave que queda fijo con movimiento reducido.
+- La paleta nocturna acompaña los resultados, los avisos de error, la elección de edición, el alta manual y la confirmación. Se mantienen los proveedores, el acceso a Goodreads y el guardado existente. Sin cambios de datos ni de Supabase.
+- Resultados y Ediciones conservan el escritorio en la cabecera. La confirmación y el alta manual presentan la cubierta sobre el barrio de día o de noche. Las cubiertas se elevan al interactuar. Las ediciones aparecen en 230 ms y la cubierta elegida en 340 ms. Con movimiento reducido se omiten las transiciones nuevas y las animaciones.
