@@ -12,6 +12,7 @@ export function esTrozoPerdido(error) {
 
 /** Recarga una sola vez cada 30 s (si el trozo sigue sin llegar, no entra en bucle). true si recarga. */
 export function recargarUnaVez(ahora = Date.now(), almacen = globalThis.sessionStorage, recargar = () => location.reload()) {
+  if (globalThis.document?.documentElement?.dataset?.bibliotecaPendiente) return false;
   try {
     const antes = almacen?.getItem(CLAVE);
     if (antes !== null && antes !== undefined && ahora - Number(antes) < PLAZO_MS) return false;

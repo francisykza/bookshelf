@@ -1,0 +1,70 @@
+.rescate-fondo {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: safe center;
+  overflow: auto;
+  background: #351c0e;
+  padding: max(20px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom));
+}
+.rescate {
+  box-sizing: border-box;
+  width: min(100%, 410px);
+  padding: 18px;
+  border: 3px double #74401f;
+  border-radius: 12px;
+  box-shadow: 0 6px 26px #33170460;
+  background: #fff3d9;
+  color: #381e10;
+  font: 16px/1.4 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.rescate h1 { font: bold 25px/1.15 Georgia, serif; }
+.rescate p { margin: 8px 0 12px; }
+.rescate button, .rescate label {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 9px;
+  min-height: 44px;
+  border: 1px solid #865630;
+  border-radius: 6px;
+  font: bold 15px/1.25 system-ui, sans-serif;
+  background: #f9dfa6;
+  color: #381e10;
+  cursor: pointer;
+}
+.rescate button:first-of-type { background: #205542; color: white; }
+.rescate label { position: relative; text-align: center; }
+.rescate label:focus-within { outline: 3px solid #205542; }
+.rescate input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.rescate-mini {
+  position: fixed;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483646;
+  width: min(94vw, 345px);
+  padding: 10px;
+  min-height: 44px;
+  border-radius: 12px;
+  color: #381e10;
+  background: #f9dfa6;
+  border: 2px solid #74401f;
+  font: bold 14px/1.3 system-ui, sans-serif;
+}
+.rescate-aviso .rescate-reducir { background: transparent; color: #503219; border: 0; text-decoration: underline; margin: 0; }
+.rescate-aviso {
+  position: fixed;
+  z-index: 2147483646;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(96vw, 430px);
+  max-height: 65dvh;
+  overflow: auto;
+  padding: 12px;
+  font-size: 14px;
+}
+.rescate-aviso > div { display: flex; gap: 6px; }
+.rescate-aviso button { font-size: 14px; }

@@ -1,6 +1,8 @@
 // Estado de la biblioteca (SPEC §5.1): reducer puro + persistencia en localStorage + acciones.
 import { cleanNote } from '../domain/monthSummary';
-import { createContext, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { AvisoGuardado, Rescate } from './Rescate';
+import { useState, useCallback, createContext, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
 import { logPersist, serializeState, warmSerialization } from './serialize';
 import { SAMPLE_EDITIONS, sampleBook, sampleBooks, sampleReadingLog } from '../data/sampleBooks';
 import { sinEjemplos } from '../domain/ejemplos';
@@ -66,18 +68,26 @@ function store(text) {
   }
 }
 
-/** Lo leído al arrancar, para no reescribirlo si las migraciones no han cambiado nada. */
-let loadedText = null;
+// No montar la biblioteca ni la nube hasta poder leer los datos del dispositivo.
+function leerBiblioteca(texto, copia = false) {
+  const datos = JSON.parse(texto);
+  if (!Array.isArray(datos?.books) || datos.books.some(libro => !libro || typeof libro !== 'object' || Array.isArray(libro))) throw new Error('Biblioteca ilegible');
+  const objeto = valor => valor && typeof valor === 'object' && !Array.isArray(valor);
+  if (datos.books.some(libro => typeof libro.title !== 'string') ||
+      (datos.progress != null && !objeto(datos.progress)) || (datos.settings != null && !objeto(datos.settings)) ||
+      (datos.progress?.readingLog != null && !Array.isArray(datos.progress.readingLog))) throw new Error('Biblioteca incompleta');
+  if (copia && (!datos.progress || !datos.settings || !Number.isInteger(datos.version))) throw new Error('Copia incompleta');
+  return hydrate(datos);
+}
 
 function load() {
-  // Para el medidor del piloto: lo único que crece con la biblioteca en el arranque
   performance.mark('piso-lab:biblioteca-inicio');
+  let original;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    loadedText = raw;
-    return raw ? hydrate(JSON.parse(raw)) : initialState();
+    original = localStorage.getItem(STORAGE_KEY);
+    return { original, biblioteca: original === null ? initialState() : leerBiblioteca(original) };
   } catch {
-    return initialState();
+    return { original };
   } finally {
     performance.mark('piso-lab:biblioteca-fin');
   }
@@ -403,64 +413,91 @@ function reducerBase(state, action) {
 const LibraryContext = createContext(null);
 
 export function LibraryProvider({ children }) {
-  const [state, dispatch] = useReducer(reducer, undefined, load);
+  const [inicio] = useState(load);
+  const rescate = useRef(null);
+  if (!inicio.biblioteca) {
+    const restaurar = (texto, confirmar) => {
+      const datos = leerBiblioteca(texto, true);
+      if (!confirmar) return datos;
+      const nueva = serializeState(datos);
+      if (localStorage.getItem(STORAGE_KEY) !== inicio.original) throw new Error('El original ha cambiado');
+      const clave = rescate.current ??= 'bookshelf:rescate:' + Date.now();
+      if (localStorage.getItem(clave) === null) localStorage.setItem(clave, inicio.original);
+      if (localStorage.getItem(clave) !== inicio.original) throw new Error('No se pudo conservar el original');
+      // Al entrar de nuevo, comparar con la cuenta antes de subir la versión restaurada.
+      localStorage.removeItem('bookshelf:sync');
+      store(nueva);
+    };
+    return <Rescate original={inicio.original} restaurar={restaurar} />;
+  }
+  return <BibliotecaLocal inicio={inicio}>{children}</BibliotecaLocal>;
+}
 
+function BibliotecaLocal({ inicio, children }) {
+  const [state, dispatch] = useReducer(reducer, inicio.biblioteca);
+  const [fallo, avisar] = useState(false);
   const latest = useRef(state);
-  const loaded = useRef(state);
-  /** El último estado que se sabe escrito: solo se marca si la escritura ha funcionado. */
   const written = useRef(null);
   const savedUnbox = useRef(state.progress.figures?.unbox?.id ?? null);
+  const guardar = useCallback(() => {
+    const actual = latest.current;
+    if (written.current === actual) return true;
+    try {
+      const texto = serializeState(actual);
+      if (actual !== inicio.biblioteca || texto !== inicio.original) store(texto);
+      written.current = actual;
+      delete document.documentElement.dataset.bibliotecaPendiente;
+      avisar(false);
+      return true;
+    } catch {
+      document.documentElement.dataset.bibliotecaPendiente = '1';
+      avisar(true);
+      return false;
+    }
+  }, [inicio]);
+
   useEffect(() => {
     latest.current = state;
-    const write = () => {
-      if (written.current === latest.current) return;
-      try {
-        const current = latest.current;
-        store(serializeState(current));
-        written.current = current;
-        loadedText = null;
-      } catch {
-        // Almacenamiento lleno o bloqueado: la sesión sigue funcionando en memoria.
-      }
-    };
-    // Lo recién cargado no corre prisa: se prepara a trozos y solo se escribe si las migraciones cambiaron algo
-    if (state === loaded.current) {
-      return warmSerialization(state, () => {
-        try {
-          const text = serializeState(state);
-          if (text !== loadedText) store(text);
-          written.current = state;
-        } catch {
-          // Sin almacenamiento: se reintenta con el próximo cambio.
-        }
-        loadedText = null;
-      });
-    }
-    // Una caja recién abierta se guarda al momento: recargar justo después no pierde el premio (SPEC §13.6)
+    if (state === inicio.biblioteca) return warmSerialization(state, guardar);
     const unboxId = state.progress.figures?.unbox?.id ?? null;
     if (unboxId !== savedUnbox.current) {
       savedUnbox.current = unboxId;
-      write();
+      guardar();
       return undefined;
     }
-    const id = setTimeout(write, 250);
+    const id = setTimeout(guardar, 250);
     return () => clearTimeout(id);
-  }, [state]);
+  }, [state, inicio, guardar]);
 
-  // Al ocultar o cerrar la página se vuelca lo pendiente
   useEffect(() => {
-    const flush = () => {
-      if (written.current === latest.current) return;
-      try {
-        store(serializeState(latest.current));
-        written.current = latest.current;
-      } catch {
-        // Sin almacenamiento: nada que volcar.
+    const ocultar = () => {
+      if (document.visibilityState === 'hidden') guardar();
+    };
+    window.addEventListener('pagehide', guardar);
+    document.addEventListener('visibilitychange', ocultar);
+    return () => {
+      window.removeEventListener('pagehide', guardar);
+      document.removeEventListener('visibilitychange', ocultar);
+    };
+  }, [guardar]);
+
+  useEffect(() => {
+    if (!fallo) return undefined;
+    const id = setInterval(guardar, 15000);
+    const cerrar = (evento) => {
+      if (!guardar()) {
+        evento.preventDefault();
+        evento.returnValue = true;
       }
     };
-    window.addEventListener('pagehide', flush);
-    return () => window.removeEventListener('pagehide', flush);
-  }, []);
+    window.addEventListener('beforeunload', cerrar);
+    window.addEventListener('focus', guardar);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener('beforeunload', cerrar);
+      window.removeEventListener('focus', guardar);
+    };
+  }, [fallo, guardar]);
 
   const actions = useMemo(
     () => ({
@@ -479,16 +516,7 @@ export function LibraryProvider({ children }) {
       editSession: (sessionId, text) => dispatch({ type: 'editSession', sessionId, text }),
       removeSession: (sessionId) => dispatch({ type: 'removeSession', sessionId }),
       // Escritura inmediata tras guardar una lectura: devuelve false si el almacenamiento falla (SPEC §14.6)
-      persistNow: () => {
-        try {
-          const current = latest.current;
-          store(serializeState(current));
-          written.current = current;
-          return true;
-        } catch {
-          return false;
-        }
-      },
+      persistNow: guardar,
       removeBook: (id) => dispatch({ type: 'removeBook', id }),
       quitarEjemplos: () => dispatch({ type: 'quitarEjemplos' }),
       moveBook: (id, status, beforeId) => dispatch({ type: 'moveBook', id, status, beforeId }),
@@ -517,11 +545,11 @@ export function LibraryProvider({ children }) {
       reset: () => dispatch({ type: 'reset' }),
       replaceState: (state) => dispatch({ type: 'replace', state }),
     }),
-    [],
+    [guardar],
   );
 
   const value = useMemo(() => ({ state, actions }), [state, actions]);
-  return <LibraryContext.Provider value={value}>{children}</LibraryContext.Provider>;
+  return <LibraryContext.Provider value={value}>{children}{fallo && createPortal(<AvisoGuardado estado={state} reintentar={guardar} />, document.body)}</LibraryContext.Provider>;
 }
 
 export function useLibrary() {

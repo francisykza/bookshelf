@@ -1,10 +1,12 @@
 # Estado del proyecto y bitácora de sesiones
 
-Documento compartido entre las cuentas que trabajan en BookShelf. **Al empezar**, leerlo entero. **Al terminar**
+Documento compartido entre las cuentas que trabajan en BookShelf (dos de Claude y una de ChatGPT). **Al empezar**, leerlo entero. **Al terminar**
 cada sesión (o cada bloque), actualizar «Estado actual» si cambia y añadir una entrada arriba del todo en la
 bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo ni deshacer decisiones.
 
 ## Estado actual
+
+- **1.251.0 local, sin commit y pendiente de aprobación.** Protección de la biblioteca local (SPEC §251). En producción sigue la 1.250.0.
 
 - **1.250.0, aprobada («Sí, apruébala», 14-12-2026) y publicada ese día**: vivir con un amigo, pedido por quien se muda («Sí,
   constrúyela» a la maqueta), y los arreglos de §250.1. Dos migraciones **aplicadas** el 14-12-2026 (Francisco pulsó «Run», «Success»; al anónimo, 42501): `20270216120000_cafe_taller_volatil.sql`
@@ -833,6 +835,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
+- Revisar con Francisco la 1.251.0 en qa-report/v1251-rescate/. Sin migraciones. La resolución de conflictos entre dispositivos queda para otra entrega.
+
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
   «Buena mano · x1.5» tras tres clientes seguidos de 3 estrellas. Pidió ver **antes de tocar nada** los archivos, los tiempos y los
@@ -1329,6 +1333,22 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 15-12-2026 · 1.251.0 · Guardado y recuperación local (ChatGPT, esperando aprobación, sin commit)
+
+- Pedido de Francisco «Proteger el guardado y la recuperación de bibliotecas (1.251)».
+- Hecho según SPEC §251 en src/state/useLibrary.jsx, Rescate.jsx y rescate.css, src/ui/recarga.js y versionNueva.js. Versión en package.json, public/sw.js, src/diag.js y SPEC.md.
+- Pruebas en e2e-community/v1251-rescate.spec.js (6 bien, Edge con Playwright a 360 y 390, aislado y sin cuenta) y src/ui/__tests__/versionNueva.test.js (24 bien en total con redDeSeguridad y src/state). Compilación correcta con aviso de tamaño y oxlint sin errores, con avisos de recarga en desarrollo. Evidencias en qa-report/v1251-rescate/. Sin comprobar en móvil físico, con dos cuentas reales ni en producción.
+- Sigue revisar y esperar aprobación antes de commit o publicación. Sin migraciones. Quedan sin commit los archivos anteriores, docs/ESTADO.md y el traspaso previo de Claude (CLAUDE.md, AGENTS.md y su entrada de bitácora). No incluir .claude/ ni sondas.
+
+### 15-12-2026 · ChatGPT entra en los turnos (Claude; solo documentos, sin commit)
+
+- Pedido: «igual que tenemos el ecosistema para trabajar con las dos cuentas de claude, quiero hacer lo mismo para trabajar con una
+  cuenta de chatgpt».
+- Hecho: `AGENTS.md` (lo lee Codex al abrir esta carpeta), otro corto en la carpeta de proyectos, fuera de git, que lleva hasta aquí, y el
+  apartado 0 de `CLAUDE.md`, para tres cuentas. Sin cambios en la app.
+- Sin verificar: no se ha probado con una sesión real de Codex; este ordenador no lo tiene en la terminal.
+- Sigue: que Francisco abra esta carpeta en Codex y pruebe el primer mensaje. Sin commit: `AGENTS.md`, `CLAUDE.md` y `docs/ESTADO.md`.
 
 ### 14-12-2026 · 1.250.0, vivir con un amigo (Claude; aprobada, «Sí, apruébala», y publicada el 14-12-2026)
 

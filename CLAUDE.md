@@ -1,8 +1,10 @@
 # BookShelf · guía para trabajar en el proyecto
 
-Este archivo lo lee Claude Code al empezar cada sesión en esta carpeta. Lo comparten **dos cuentas de Claude** que
-trabajan por turnos en este mismo ordenador y en esta misma carpeta, sin ver la conversación de la otra. Todo lo que
-una cuenta sepa, decida o deje a medias solo llega a la otra a través de este archivo, `docs/ESTADO.md` y git.
+Este archivo lo lee Claude Code al empezar cada sesión en esta carpeta. Lo comparten **dos cuentas de Claude y una de
+ChatGPT** (Codex; Francisco, 15-12-2026) que trabajan por turnos en este mismo ordenador y en esta misma carpeta, sin ver la
+conversación de las otras. Todo lo que una cuenta sepa, decida o deje a medias solo llega a las demás a través de este archivo,
+`docs/ESTADO.md` y git. Donde diga «la otra cuenta», es cualquiera de las otras dos. ChatGPT entra por `AGENTS.md`, que le manda
+leer este: las reglas se escriben **solo aquí**; `AGENTS.md` se toca si cambia la forma de trabajar o de publicar.
 La especificación completa está en `SPEC.md` (una sección por versión; la cabecera dice la versión vigente).
 
 ## 0. Traspaso entre cuentas (obligatorio, sin que Francisco tenga que pedirlo)
@@ -14,7 +16,7 @@ La especificación completa está en `SPEC.md` (una sección por versión; la ca
 3. Si Francisco empieza con un encargo, hacerlo; si hay algo a medias de la otra cuenta que le afecte, decírselo.
 
 **En cada commit** (cuando Francisco lo pida):
-1. Añadir en `docs/ESTADO.md` una entrada arriba de la bitácora con el formato de ese documento (fecha, cuenta,
+1. Añadir en `docs/ESTADO.md` una entrada arriba de la bitácora con el formato de ese documento (fecha, cuenta: «Claude» o «ChatGPT»,
    versión, qué se hizo, qué queda a medias o sin verificar, decisiones nuevas de Francisco) y actualizar «Estado
    actual» y «Pendiente».
 2. Incluir `docs/ESTADO.md` (y `CLAUDE.md` si cambió) **en ese mismo commit**. El hash no hace falta escribirlo:

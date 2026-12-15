@@ -114,3 +114,17 @@ describe('versionNueva', () => {
     expect(escribiendo(doc(null))).toBe(false);
   });
 });
+
+it('aplaza la recarga hasta que la biblioteca se haya guardado', () => {
+  const m = montar();
+  m.doc.documentElement = { dataset: { bibliotecaPendiente: '1' } };
+  m.fuera();
+  m.sw.emitir('controllerchange');
+  m.vuelve();
+  expect(m.recargar).not.toHaveBeenCalled();
+  delete m.doc.documentElement.dataset.bibliotecaPendiente;
+  m.fuera();
+  m.vuelve();
+  expect(m.recargar).toHaveBeenCalledTimes(1);
+  m.soltar();
+});

@@ -36,7 +36,7 @@ export function vigilarVersion(sw, reg, { doc = document, recargar = () => locat
       if (reg.waiting) reg.waiting.postMessage('activar-version');
       return;
     }
-    if (nueva && !escribiendo(doc)) {
+    if (nueva && !doc.documentElement?.dataset?.bibliotecaPendiente && !escribiendo(doc)) {
       nueva = false;
       recargar();
       return;

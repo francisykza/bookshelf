@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.250.0 · 2026-12-14 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.251.0 · 2026-12-15 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12430,3 +12430,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - **Los compañeros retirados no salen** (`COMPANEROS_OCULTOS` en `catalog.js`: dragoncillo, zorro de bruma y cinta de tormenta). Sin borrar datos.
 - **Taller**: cuatro funciones del café pasan a `volatile` (`20270216120000_cafe_taller_volatil.sql`): escribían y estaban marcadas como de solo lectura.
 - Pruebas: `vivirCon.rls`, `myPisoIlegible`, `rpc-solo-lectura` y e2e `v1250-mudanza` y `v1250-arreglos` a 360 y 390.
+
+## 251. Proteger el guardado y recuperar una biblioteca local (1.251.0)
+
+- Ante un fallo de escritura se avisa también sobre la ficha del libro. Se puede minimizar el aviso, descargar el estado actual en JSON y reintentar. Nuevo intento cada 15 s, al recuperar el foco y al ocultar la página. Se aplazan las recargas automáticas de versión y de módulos mientras persiste el fallo. El navegador decide si muestra la advertencia al salir.
+- Si no se puede leer el almacenamiento, se ofrece reintentar. Si la biblioteca existe pero no se puede interpretar, no se monta la aplicación ni la sincronización. Se puede descargar el original y elegir una copia JSON de Libotown. Tras validar y confirmar, se conserva y comprueba el original en una clave local independiente (bookshelf:rescate: más la fecha en milisegundos). Sin espacio para conservarlo no se sustituye. Se reinicia la referencia de sincronización para comparar con la cuenta al volver.
+- No incluye los archivos EPUB externos al estado de la biblioteca ni recuperación automática desde Supabase. Sin migraciones. Pruebas en e2e-community/v1251-rescate.spec.js y src/ui/__tests__/versionNueva.test.js.
