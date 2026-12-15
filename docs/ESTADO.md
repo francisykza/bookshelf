@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.252.0 local, sin commit y esperando aprobación** (SPEC §252). En producción sigue la 1.251.0.
+- **1.252.0 aprobada y publicada el 15-12-2026.** Copias e historial local y comparación entre dispositivos (SPEC §252). Sin migraciones.
 
 - **1.251.0 aprobada y publicada el 15-12-2026.** Protección de la biblioteca local (SPEC §251). Sin migraciones.
 
@@ -837,7 +837,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Revisar la 1.252.0 con Francisco. Falta validar en móviles físicos y con dos dispositivos reales.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Siguiente encargo de Francisco, optimización de la 1.253.0.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1336,12 +1336,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 15-12-2026 · 1.252.0 · Copias y conflictos entre dispositivos (ChatGPT, esperando aprobación, sin commit)
+### 15-12-2026 · 1.252.0 · Copias y conflictos entre dispositivos (ChatGPT, aprobada y publicada)
 
 - Pedido «continuemos con la 1.252.0 y las copias de seguridad y conflictos entre dispositivos».
 - Hecho según SPEC §252 en src/state/copias.js, cloudSync.jsx y useLibrary.jsx, src/components/panels/AccountPanel.jsx y src/styles/account.css. Versión en package.json, public/sw.js, src/diag.js y SPEC.md.
 - Pruebas en src/state/__tests__/copias.test.js y e2e-community/v1252-copias.spec.js. Pasaron 28 unitarias de estado, versión y recuperación, y 14 de interfaz de 1.251 y 1.252 con Edge, Playwright a 360 y 390 y Supabase simulado. Compilación correcta con aviso de tamaño. Oxlint con avisos de React. Sin verificar con móviles físicos ni dos clientes reales en producción.
-- Sigue revisar qa-report/v1252-copias/ y esperar aprobación. Sin migraciones. Sin commit los archivos citados y docs/ESTADO.md. No incluir sondas ni .claude/.
+- Aprobada por Francisco («Sí, publicar la 1.252.0 y continuar con la 1.253.0»). Commit 8f3344a en ambas ramas. Comprobados v1.252.0 en libotown.es/sw.js y 308 del dominio anterior. Sin migraciones. Evidencias en qa-report/v1252-copias/.
 
 ### 15-12-2026 · 1.251.0 · Guardado y recuperación local (ChatGPT, aprobada y publicada)
 
