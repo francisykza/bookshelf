@@ -80,7 +80,8 @@ import { HuertoEscena } from './HuertoEscena';
 import { LEYENDO, vistaDe } from '../edificio/calendario';
 import { PERFECTA } from '../edificio/huerto';
 import { todayKey } from '../edificio/dailyMissions';
-import { timeOfDayByClock, weekKey } from '../../domain/dates';
+import { BarrioEntrada } from '../../components/book/VistaBarrio';
+import { weekKey } from '../../domain/dates';
 import { llenadoDe } from './huchaForma';
 import { EncargosCelestino } from '../celestino/EncargosCelestino';
 import { CelestinoRincon } from '../celestino/CelestinoRincon';
@@ -1720,43 +1721,6 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
           {listing && <PisoLibrary books={books} settings={settings} placed={shelfBooks?.placed ?? new Set()} memory={libraryMemory} notice={notice} onBack={onBack} onOpen={(book) => onOpenBook(book, TOP_ROW)} onToggle={exhibit} onAdd={onAddBook} onImport={() => onSelect('abrir:import')} />}
         </>
       )}
-    </div>
-  );
-}
-
-// Antes de entrar al piso no siempre hay un tema explícito. Recalcular solo al cambiar la luz o volver a la app.
-function BarrioEntrada() {
-  const [dia, setDia] = useState(() => timeOfDayByClock() === 'morning');
-  useEffect(() => {
-    let timer;
-    function actualizar() {
-      clearTimeout(timer);
-      if (document.hidden) return;
-      const ahora = new Date();
-      const deDia = timeOfDayByClock(ahora) === 'morning';
-      setDia(deDia);
-      const cambio = new Date(ahora);
-      cambio.setHours(deDia ? 18 : ahora.getHours() < 7 ? 7 : 31, 0, 0, 0);
-      timer = setTimeout(actualizar, cambio - ahora);
-    }
-    actualizar();
-    document.addEventListener('visibilitychange', actualizar);
-    window.addEventListener('pageshow', actualizar);
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener('visibilitychange', actualizar);
-      window.removeEventListener('pageshow', actualizar);
-    };
-  }, []);
-  return (
-    <div className="barrio-entrada" data-luz={dia ? 'dia' : 'noche'} aria-hidden="true">
-      <div className="barrio-vista">
-        <span className="barrio-ventanas" />
-        <span className="barrio-ventanas" />
-        <span className="barrio-ventanas" />
-        <span className="barrio-reflejo" />
-        <span className="barrio-velero" />
-      </div>
     </div>
   );
 }

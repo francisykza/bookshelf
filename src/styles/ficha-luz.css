@@ -1,0 +1,189 @@
+/* SPEC §257. El paisaje se comparte con la bienvenida, detrás de la cubierta y al pie del diario. */
+.ficha-mar .barrio-vista {
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--vista) center / 100% 100% no-repeat;
+}
+.panel .book-sheet.ficha-mar .diary-sections {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+.book-sheet.ficha-mar[data-luz='noche'] {
+  color-scheme: dark;
+  --ink: #fff1cf;
+  --muted: #e5d3b9;
+  --paper: #302a34;
+  --field: #403642;
+  --edge: #bf9d6d;
+  --line: #ac8b61;
+  --sage: #4b684d;
+  --accent: #a9d8a4;
+  --aviso: #ffb29c;
+  background: linear-gradient(120deg, var(--paper), #231e28);
+  color: var(--ink);
+  &
+    :is(
+      .mar-obra h2,
+      .mar-obra p,
+      .mar-corazon,
+      .mar-registro,
+      .sheet-details summary,
+      .sheet-title,
+      .sheet-private,
+      .diary-sections button,
+      .journal-day__date,
+      .journal-entry,
+      .journal-entry p,
+      .journal-entry .icon-btn,
+      .quote__tag,
+      .quote__page,
+      .sheet-main,
+      .mar-campo,
+      .rating-input__adjust,
+      .sheet-feature,
+      .sheet-synopsis,
+      .my-review-page__title,
+      .my-review-page__hint,
+      .my-review-page__lead,
+      .review-state,
+      .diary-sheet__name,
+      .sheet-field span,
+      .tracking__unit span,
+      .edition-note,
+      .sheet-progress__line,
+      .sheet-progress__label,
+      .sheet-progress__left,
+      .reading-form__field label,
+      .reading-form__suffix,
+      .reading-form__summary,
+      .annotation-form__legend,
+      .annotation-form__status,
+      .sheet-progress__of,
+      .diary-sheet__label,
+      .sheet-log__note,
+      .sheet-progress,
+      .sheet-progress__title,
+      .reading-form,
+      .annotation-form__title,
+      .reading-form__help,
+      .rating-input__value,
+      .link-btn,
+      .reading-switch__label,
+      .social-note
+    ) {
+    color: var(--ink) !important;
+  }
+  &
+    :is(
+      .diary-sections,
+      .diary-sections button,
+      .quote-filter,
+      .quote-filter button,
+      .annotation-card,
+      .annotation-card__body,
+      .diary-sheet,
+      .annotation-form,
+      .reading-form__preview,
+      .journal__empty,
+      .journal-entry--session,
+      .mar-menu,
+      .options-menu__list,
+      .reading-switch,
+      .log-toast,
+      .sheet-details__body,
+      .sheet-progress
+    ) {
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+    box-shadow: none !important;
+  }
+  &
+    :is(
+      .sheet-page input:not([type='checkbox'], [type='range'], [type='radio']),
+      textarea,
+      select,
+      .mar-expuesto,
+      .mar-portada,
+      .mar-menu button,
+      .options-menu__list button,
+      .tracking__unit button,
+      .reading-form__modes button,
+      .reading-form__step,
+      .reading-form__chip,
+      .reading-form__actions .link-btn,
+      .reading-switch__book,
+      .lt-chip,
+      .sheet-page .sheet-btn:not(.sheet-btn--primary),
+      .round-btn
+    ) {
+    background: var(--field) !important;
+    color: var(--ink) !important;
+    border-color: var(--edge) !important;
+    box-shadow: none !important;
+  }
+  & :is(input, textarea)::placeholder {
+    color: #dac8ba;
+    opacity: 1;
+  }
+  & .book-sheet__bar.lt-modal__filtros,
+  & .lt-modal__cerrar,
+  & .lt-modal__accion {
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+  }
+  & .lt-modal__filtros .lt-chip[aria-selected='true'],
+  & .sheet-page .tracking__unit button[aria-checked='true'],
+  & .sheet-page .reading-form .reading-form__modes button[aria-checked='true'],
+  & .quote-filter button[aria-checked='true'] {
+    background: var(--sage) !important;
+    color: var(--ink) !important;
+  }
+  & .mar-avance select option {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  & :is(.mar-avance select, .reading-form) {
+    background: transparent !important;
+    color: var(--ink) !important;
+  }
+  & :is(.reading-form__error, .link-btn--danger, .options-menu__danger) {
+    color: var(--aviso) !important;
+  }
+  & :is(.diary-sections button[aria-selected='true'], .rating-input__star .rstar__fill) {
+    color: #ffd574 !important;
+  }
+  & :is(.journal-entry.quote, .journal-entry--session) {
+    background: #403442 !important;
+    border-bottom-color: #af855a;
+  }
+  & .diary-head:after,
+  & .reading-form:after {
+    display: none;
+  }
+  & .diary-head:before {
+    content: '☾';
+    color: #ffcf74;
+    font: 42px Georgia;
+    position: absolute;
+    right: 6px;
+    top: -3px;
+  }
+  & .diary-head {
+    padding-right: 44px;
+  }
+  & .mar-barra {
+    background: #514552;
+  }
+  & .mar-barra span {
+    background: #8cbe89;
+  }
+  & .mar-corazon[aria-pressed='true'] svg {
+    fill: #ef877b;
+    color: #ffbdb2;
+  }
+  & :focus-visible {
+    outline: 2px solid #ffc960;
+    outline-offset: 2px;
+  }
+}

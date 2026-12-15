@@ -15,6 +15,8 @@ import { chosenIds, roomLimit, toggleExhibit } from '../../features/pisoLab/room
 import { ReadingEntryForm } from '../panels/ReadingEntryForm';
 import { LogUndoToast, UNDO_MS } from '../panels/ReadingLogSheet';
 import { PixelChevron, PixelControl } from '../../ui/PixelIcon';
+import { VistaBarrio } from './VistaBarrio';
+import { useLuzBarrio } from './useLuzBarrio';
 import { RatingInput } from './Rating';
 import { Journal, useConfirmedSave } from './Annotations';
 import { WaxSeal } from '../primitives';
@@ -323,6 +325,7 @@ const DIARY_ENTRY = { right: 'review', review: 'review', notes: 'notes', history
 export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpenProfile, onOpenReader, onComplete, timer, soundOn, onToggleSound, mainPlace = null }) {
   const { state, actions } = useLibrary();
   const book = state.books.find((b) => b.id === bookId);
+  const luz = useLuzBarrio();
   const [page, setPage] = useState(() => (DIARY_ENTRY[initialPage] ? 'right' : TABS.some((t) => t.id === initialPage) ? initialPage : 'left'));
   const [section, setSection] = useState(() => DIARY_ENTRY[initialPage] ?? 'review');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -559,7 +562,7 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
   const registering = logging && book.status !== 'read';
   return (
     <PanelShell onClose={onClose} label={`${book.title}, de ${book.author}`} variant="sheet">
-      <div className={`book-sheet lt-modal--hoja ficha-mar${mainPlace ? ' lit-ficha' : ''}`} data-page={page} data-edition={visualEdition(book)}>
+      <div className={`book-sheet lt-modal--hoja ficha-mar${mainPlace ? ' lit-ficha' : ''}`} data-luz={luz} data-page={page} data-edition={visualEdition(book)}>
         {mainPlace ? <>
           <ModalCabecera
             className="book-sheet__cabecera"
@@ -637,6 +640,7 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
           <section className="sheet-page sheet-page--ficha" aria-label="Ficha del libro" hidden={page !== 'left'} data-registro={registering || undefined}>
             <header className="mar-cab">
               <div className="mar-mirador">
+                {!registering && <VistaBarrio />}
                 <span className="mar-ejemplar"><Cover book={book} eager /></span>
               </div>
               <div className="mar-obra">
@@ -778,6 +782,7 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
               <Recorrido book={book} log={state.progress.readingLog} />
               <Journal book={book} log={state.progress.readingLog} meanings={settings.quoteMeanings} mode="history" pageSize={5} />
             </div>
+            <div className="mar-pie-diario"><VistaBarrio /></div>
           </section>
 
           {page === 'readers' && (

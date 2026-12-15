@@ -83,7 +83,7 @@
 }
 .mar-mirador {
   height: clamp(174px, 32dvh, 345px);
-  background: url('/assets/library/ficha-255/barrio.webp') center/100% 100%;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -324,16 +324,16 @@
 .ficha-mar .sheet-sprig {
   display: none;
 }
-.ficha-mar .sheet-page--journal {
+.ficha-mar .sheet-page.sheet-page--journal:not([hidden]) {
+  gap: 8px;
   padding-bottom: 0;
 }
-.ficha-mar .sheet-page--journal:after {
-  content: '';
+.ficha-mar .mar-pie-diario {
+  position: relative;
   display: block;
   flex: none;
-  aspect-ratio: 1.5;
+  aspect-ratio: 1.75;
   margin: auto -16px 0;
-  background: url('/assets/library/ficha-255/barrio.webp') center/cover;
   mask-image: linear-gradient(transparent, #000 9%);
 }
 .ficha-mar .diary-sections button {

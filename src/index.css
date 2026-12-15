@@ -59,6 +59,7 @@
 @import './styles/biblioteca-mar.css';
 @import './styles/barrio-entrada.css';
 @import './styles/ficha-mar.css';
+@import './styles/ficha-luz.css';
 
 /* Sistema "Mediterranean Cozy": papel crema, roble miel, terracota, azul bahía y verde hiedra */
 @theme {

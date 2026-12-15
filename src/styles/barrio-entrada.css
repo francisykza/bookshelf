@@ -1,8 +1,10 @@
 /* SPEC §256. El tema activo prevalece sobre la hora local de la bienvenida. */
-.barrio-entrada {
+:is(.barrio-entrada, .ficha-mar) {
   --vista: url('/assets/library/mar-254/barrio-dia.webp');
   --cielo: #0781dc;
   --luces: none;
+}
+.barrio-entrada {
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -11,8 +13,7 @@
   pointer-events: none;
   background: var(--cielo);
 }
-:root:not([data-ui-theme='dia']) .barrio-entrada[data-luz='noche'],
-:root[data-ui-theme='noche'] .barrio-entrada {
+:is(.barrio-entrada, .ficha-mar)[data-luz='noche'] {
   --vista: url('/assets/library/ficha-255/barrio.webp');
   --cielo: #121445;
   --luces: block;

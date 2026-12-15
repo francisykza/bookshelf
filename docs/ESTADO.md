@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.257.0 aprobada para publicación.** Luz compartida en ficha y diario (SPEC §257). En producción sigue la 1.256.0.
+
 - **1.256.0 aprobada y publicada el 15-12-2026.** Bienvenida de día y al anochecer (SPEC §256). Sin migraciones.
 
 - **1.255.0 aprobada y publicada el 15-12-2026.** Ficha y diario del barrio (SPEC §255). Sin migraciones.
@@ -845,7 +847,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Verificar el despliegue de la 1.257.0 en libotown.es.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1343,6 +1345,21 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 15-12-2026 · Aprobación de la 1.257.0 (ChatGPT)
+
+- Francisco pidió «Sí, publica la 1.257.0 y sigamos con la 1.258.0». Entrega de SPEC §257 con las pruebas y límites de la entrada siguiente. Sin migraciones. Sigue publicar y comprobar el despliegue.
+
+### 15-12-2026 · Luz de la ficha y el diario 1.257.0 (ChatGPT, local, sin commit)
+
+- Francisco aprobó la maqueta («Sí, me gusta, vamos a construir la 1.257.0 así»). Implementada SPEC §257 con VistaBarrio y useLuzBarrio compartidos en PisoLabPanel y BookDetailModal. Estilos en barrio-entrada, ficha-mar, ficha-luz e index.css. Versionados package.json, sw.js, diag.js y SPEC.md. Sin migraciones ni recursos gráficos nuevos.
+- En la primera revisión se veía recortado el paisaje y faltaba contraste en etiquetas. Corregidos ambos y añadidas comprobaciones a v1257-luz. Pasaron 14 recorridos en Edge con Supabase simulado a 360 y 390 (v1255-ficha, v1256-barrio y v1257-luz), incluidos el cambio de hora con borrador, Ver de noche desde el piso y registrar y deshacer. Vitest 86 correctas, oxlint sin errores y build correcto con aviso de tamaño. Capturas en qa-report/v1257-luz/, sin vídeos. Sin verificar en móvil físico, Safari o sesión real.
+- Sigue revisar y esperar el visto bueno para commit, push y despliegue. Toda la 1.257.0 y el registro de la propuesta quedan sin commit. Producción 1.256.0.
+
+### 15-12-2026 · Luz en ficha y diario 1.257.0 (ChatGPT, propuesta local sin commit)
+
+- Francisco pidió continuar con la 1.257.0. Propuesta de ChatGPT para extender los dos paisajes a ficha y diario, con papel oscuro en modo noche. Capturas en qa-report/v1257-propuesta/.
+- Dos pruebas de presentación en Edge a 360 y 390 con estilos temporales y datos ficticios. Ajustado contraste de pestañas y filtros en la maqueta. Sin vídeos ni cambios en la app, SPEC o Supabase. Solo queda docs/ESTADO.md modificado en git. Sigue esperar aprobación antes de programar.
 
 ### 15-12-2026 · 1.256.0 (ChatGPT, aprobada y publicada)
 

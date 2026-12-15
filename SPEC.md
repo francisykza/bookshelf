@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.256.0 · 2026-12-15 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.257.0 · 2026-12-15 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12467,3 +12467,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - En la bienvenida sin sesión, el edificio y el Gran Hotel del Puerto enmarcan el mar. Se carga solo la vista correspondiente. Se reutiliza el paisaje nocturno de la ficha y se añade barrio-dia.webp.
 - Si hay un tema explícito de día o noche, prevalece. Sin él se usa timeOfDayByClock del dispositivo, día de 07:00 a 17:59 y paisaje de anochecer desde las 18:00 hasta las 06:59. Se actualiza al cambiar de tramo horario y al volver a la página.
 - El velero se mece, el mar refleja la luz y algunas ventanas brillan de noche. Libo saluda al entrar y conserva su respuesta al toque. Con movimiento reducido se omiten las animaciones nuevas.
+
+## 257. Luz compartida en la ficha y el diario (1.257.0)
+
+- La bienvenida, el mirador de la ficha y el pie del diario reutilizan los dos paisajes y las animaciones del barrio. El tema elegido en el piso tiene prioridad. Cuando no hay tema explícito se usa la hora local de la bienvenida de §256. Un reloj compartido actualiza las vistas al cambiar de tramo o volver a la página.
+- La ficha conserva sus pestañas y formularios montados al cambiar de luz. De noche se oscurecen el papel, los campos y las pestañas. El diario muestra una luna en lugar del azahar. Se mantienen los detalles dorados y se respeta el movimiento reducido.
+- Sin imágenes nuevas, campos persistentes ni cambios de Supabase.
