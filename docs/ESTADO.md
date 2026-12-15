@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.251.0 local, sin commit y pendiente de aprobación.** Protección de la biblioteca local (SPEC §251). En producción sigue la 1.250.0.
+- **1.251.0 aprobada y publicada el 15-12-2026.** Protección de la biblioteca local (SPEC §251). Sin migraciones.
 
 - **1.250.0, aprobada («Sí, apruébala», 14-12-2026) y publicada ese día**: vivir con un amigo, pedido por quien se muda («Sí,
   constrúyela» a la maqueta), y los arreglos de §250.1. Dos migraciones **aplicadas** el 14-12-2026 (Francisco pulsó «Run», «Success»; al anónimo, 42501): `20270216120000_cafe_taller_volatil.sql`
@@ -835,7 +835,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Revisar con Francisco la 1.251.0 en qa-report/v1251-rescate/. Sin migraciones. La resolución de conflictos entre dispositivos queda para otra entrega.
+- 1.251.0 publicada. Queda comprobar en móviles físicos y estudiar los conflictos entre dispositivos en otra entrega.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1334,12 +1334,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 15-12-2026 · 1.251.0 · Guardado y recuperación local (ChatGPT, esperando aprobación, sin commit)
+### 15-12-2026 · 1.251.0 · Guardado y recuperación local (ChatGPT, aprobada y publicada)
 
 - Pedido de Francisco «Proteger el guardado y la recuperación de bibliotecas (1.251)».
 - Hecho según SPEC §251 en src/state/useLibrary.jsx, Rescate.jsx y rescate.css, src/ui/recarga.js y versionNueva.js. Versión en package.json, public/sw.js, src/diag.js y SPEC.md.
 - Pruebas en e2e-community/v1251-rescate.spec.js (6 bien, Edge con Playwright a 360 y 390, aislado y sin cuenta) y src/ui/__tests__/versionNueva.test.js (24 bien en total con redDeSeguridad y src/state). Compilación correcta con aviso de tamaño y oxlint sin errores, con avisos de recarga en desarrollo. Evidencias en qa-report/v1251-rescate/. Sin comprobar en móvil físico, con dos cuentas reales ni en producción.
-- Sigue revisar y esperar aprobación antes de commit o publicación. Sin migraciones. Quedan sin commit los archivos anteriores, docs/ESTADO.md y el traspaso previo de Claude (CLAUDE.md, AGENTS.md y su entrada de bitácora). No incluir .claude/ ni sondas.
+- Francisco aprobó la entrega («me parece bien»). Publicado 3cb52ac en ambas ramas, incluido el traspaso de Claude. Verificado v1.251.0 en https://libotown.es/sw.js y 308 del dominio anterior. Sin migraciones. Solo quedan locales .claude/ y las sondas. Sigue la verificación en móvil real.
 
 ### 15-12-2026 · ChatGPT entra en los turnos (Claude; solo documentos, sin commit)
 
