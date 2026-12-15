@@ -8,13 +8,12 @@ import { useCoverColor } from '../../hooks/useCoverColor';
 import { calculateBookPhysics } from '../../utils/vibeEngine';
 import { EDGE_NAMES, EDITIONS, QUOTE_COLORS, audioHours, formatPercent, hash, percentRead, progress, ratingText, spineColor, spineHeight, spineWidth, sprayedEdge, visualEdition } from '../../domain/books';
 
-/** Portada tipográfica para libros sin imagen (o con la imagen rota). */
+/** Cubiertas del puerto, solo como presentación. La URL real permanece disponible para la búsqueda semanal. */
 export function GeneratedCover({ book }) {
+  const tela = hash(String(book.isbn || book.title || book.id || '')) % 6;
   return (
-    <div className="gen-cover" style={{ '--spine': spineColor(book) }}>
-      <span className="gen-cover__frame" />
+    <div className="gen-cover mar-tela" style={{ '--spine': spineColor(book), backgroundImage: 'url(/assets/library/mar-254/tela-' + tela + '.webp)' }}>
       <span className="gen-cover__title">{book.title}</span>
-      <span className="gen-cover__ornament">❦</span>
       <span className="gen-cover__author">{book.author}</span>
     </div>
   );

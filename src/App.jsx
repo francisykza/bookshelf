@@ -370,6 +370,8 @@ function Sanctuary() {
       {panel?.type === 'pisoLab' && (pilot || panel.id === HOME_PISO) && (
         <Suspense fallback={<PantallaCarga mensaje={panel.id === HOME_PISO ? 'Abriendo tu piso…' : 'Abriendo el portal…'} />}>
           <PisoLabPanel
+            onAlta={() => openPanel({ type: 'add' })}
+            onTraer={() => openPanel({ type: 'import' })}
             pisoId={panel.id ?? null}
             select={panel.select ?? null}
             onOpen={(id) => openPanel({ type: 'pisoLab', id })}
@@ -494,7 +496,7 @@ function Sanctuary() {
         const toBook = (book) => switchPanel({ type: 'pisoLab', id: panel.id, select: `ficha:2:${book.id}` });
         return (
           <Suspense fallback={null}>
-            {tool === 'add' && <AddBookCard onClose={close} onAdded={close} />}
+            {tool === 'add' && <AddBookCard onClose={close} onImport={() => openPanel({ type: 'pisoLab', id: panel.id, select: 'abrir:import' })} />}
             {tool === 'import' && <GoodreadsImportPanel onClose={close} />}
             {tool === 'librarian' && <LibrarianPanel onClose={close} onOpenBook={toBook} />}
             {tool === 'atlas' && <SagaMapModal onClose={close} onOpenBook={toBook} />}
@@ -572,7 +574,7 @@ function Sanctuary() {
         </Suspense>
       )}
       {panel?.type === 'librarian' && <LibrarianPanel onClose={close} onOpenBook={(book) => switchPanel({ type: 'book', id: book.id })} />}
-      {panel?.type === 'add' && <AddBookCard onClose={close} onAdded={() => nav.replace({ view: 'shelf', panel: null })} />}
+      {panel?.type === 'add' && <AddBookCard onClose={close} onImport={() => openPanel({ type: 'import' })} onAdded={location.view === 'shelf' ? close : () => nav.replace({ view: 'shelf', panel: null })} />}
       {/* 1.190 · Libo te lo señala, encima de la pantalla a la que te ha llevado («¿Cómo hago…?») */}
       <SenalLibo />
     </main>

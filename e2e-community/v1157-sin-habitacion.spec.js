@@ -45,7 +45,7 @@ test('sin cuenta, desde la web: la pantalla de entrada y Mi biblioteca, y Atrás
   page.on('pageerror', (e) => errors.push(String(e)));
   await sinSesion(page);
   await page.goto('/');
-  await expect(page.getByText(/inicia sesión en «Tu cuenta» para entrar/)).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('heading', { name: /Tu biblioteca.*junto al mar/ })).toBeVisible({ timeout: 15000 });
   await expect(page.getByRole('button', { name: 'Abrir «Tu cuenta»' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Abrir Mi biblioteca' })).toBeVisible();
   await sinHabitacion(page);

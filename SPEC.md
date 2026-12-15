@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.253.0 · 2026-12-15 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.254.0 · 2026-12-15 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12448,3 +12448,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - El piso incluye los estilos compartidos del edificio. En casa, sin otro panel seleccionado y con el piso disponible, se espera 2,5 s para preparar el portal. Si la página está oculta, sin red o el navegador informa de ahorro de datos, 2G o 3G, se omite esa precarga. Sin sesión se carga cuando se pide.
 - El café y el Gran Hotel pasan a módulos independientes, con la pantalla de Libotown mientras llegan. La primera entrada puede requerir red y algo más de espera.
 - Comparación local de dist a 360 × 800 sin sesión, Edge aislado con service worker bloqueado, solo recursos locales únicos 5,5 segundos tras abrir /. De 79 a 71 archivos (5 162 945 a 3 515 295 bytes sin comprimir). JS y CSS comprimidos localmente con gzip, 1 265 180 a 799 491 bytes. No mide tiempo de arranque, tráfico de producción ni FPS.
+
+## 254. Tu biblioteca junto al mar (1.254.0)
+
+- Sin sesión, la bienvenida ilustrada permite añadir el primer libro, explorar los ejemplos, importar o entrar en la cuenta. Con libros propios se ofrece volver a la biblioteca. Libo queda disponible al tocarlo.
+- La biblioteca ofrece búsqueda, filtros y una acción visible para añadir. La del piso conserva la lista, la ordenación, la exposición y la carga por filas. El alta permite buscar por título, autor o ISBN, añadir a mano o abrir la importación de Goodreads.
+- En las vistas que usan GeneratedCover, seis fondos WebP de tela y motivos dorados se combinan con el título y el autor. La selección es estable según ISBN, título o identificador. Se muestran si falta la imagen, falla o tarda en llegar. La portada original tiene prioridad cuando carga. La cubierta especial solo se dibuja en pantalla y no cambia los datos guardados ni las texturas 3D.

@@ -282,9 +282,9 @@ export function PisoLibrary({ books, settings, placed, memory, notice, onBack, o
   else for (let i = first; i < last; i += 1) rows.push(<Row key={found[i].id} book={found[i]} index={i} total={found.length} placed={placed.has(found[i].id)} chosen={chosen.has(found[i].id)} onOpen={open} onToggle={visit ? null : toggle} />);
 
   return (
-    <section ref={root} className="plab-library bs-literary" aria-labelledby="plab-library-title">
+    <section ref={root} className="plab-library bs-literary" data-mar={!visit || undefined} aria-labelledby="plab-library-title">
       {/* Design System, Fase 3: la cabecera verde del sistema; la «×» vuelve a la habitación */}
-      <ModalCabecera className="plab-library__cabecera" titulo={visit?.title ?? 'Biblioteca'} tituloId="plab-library-title" tituloRef={heading} onCerrar={onBack} etiquetaCerrar={visit?.backLabel ?? 'Volver'} />
+      <ModalCabecera className="plab-library__cabecera" titulo={visit?.title ?? 'Mi biblioteca'} tituloId="plab-library-title" tituloRef={heading} onCerrar={onBack} etiquetaCerrar={visit?.backLabel ?? 'Volver'} />
       <header className="plab-library__head">
         <div className="plab-library__buscar">
         <form
@@ -303,8 +303,8 @@ export function PisoLibrary({ books, settings, placed, memory, notice, onBack, o
           )}
         </form>
         {onAdd && (
-          <button type="button" className="lit-boton lit-boton--verde" onClick={onAdd} aria-label="Añadir libro">
-            <Pixeles name="add" />
+          <button type="button" className="mar-btn mar-verde" onClick={onAdd} aria-label="Añadir libro">
+            <Pixeles name="add" /> Añadir libro
           </button>
         )}
         </div>

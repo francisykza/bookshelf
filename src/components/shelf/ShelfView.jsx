@@ -720,7 +720,7 @@ export function ShelfView({ phase = 'room', onTransitionEnd, onBack, onOpenBook,
   };
 
   // En «Todos» la balda de abandonados solo aparece si tiene libros (con la búsqueda, si alguno coincide)
-  const visibleRows = filter === 'all' ? ROWS.filter((r) => r.id !== 'abandoned' || found.abandoned.length) : ROWS.filter((r) => r.id === filter);
+  const visibleRows = searched.trim() ? ROWS.filter(r => (filter === 'all' || r.id === filter) && found[r.id].length) : filter === 'all' ? ROWS.filter((r) => r.id !== 'abandoned' || found.abandoned.length) : ROWS.filter((r) => r.id === filter);
   const shownCount = visibleRows.reduce((n, r) => n + found[r.id].length, 0);
   // Ningún estado vacío mientras la cuenta trae la biblioteca de la nube
   const empty = libraryEmptyState({ total: books.length, shown: shownCount, status: filter, query: searched, loading: cloudStatus === 'loading' && books.length === 0 });
@@ -767,7 +767,7 @@ export function ShelfView({ phase = 'room', onTransitionEnd, onBack, onOpenBook,
             onPlate={() => setFilter((f) => (f === row.id ? 'all' : row.id))}
             onOpenBook={onOpenBook}
             onEdition={onEdition}
-            // 1.47: sin hueco de «Añadir libro» en la estantería (está en las herramientas de la cabecera)
+            // 1.254: «Añadir libro» siempre está en la cabecera
             onAdd={null}
             pickedId={pick}
             onMove={actions.moveBook}
@@ -779,9 +779,9 @@ export function ShelfView({ phase = 'room', onTransitionEnd, onBack, onOpenBook,
           />
         </div>
       )),
-    // visibleRows sale de filter y found
+    // visibleRows depende también de si hay una búsqueda activa
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [live, filter, found, rowEmpty, mode, rowH, cols, onOpenBook, onEdition, pick, actions.moveBook, pins, view, jump],
+    [live, filter, found, searched, rowEmpty, mode, rowH, cols, onOpenBook, onEdition, pick, actions.moveBook, pins, view, jump],
   );
   useEffect(() => {
     // Con las figuras ocultas nadie usa este emparejado, que recorre todos los libros en cada cambio; al volver se recalcula.
@@ -807,8 +807,9 @@ export function ShelfView({ phase = 'room', onTransitionEnd, onBack, onOpenBook,
             <div className="lib-head__bar">
               {/* Design System, Fase 3: el volver de las escenas */}
               <SceneBackButton ref={backRef} enEsquina={false} className="lib-volver" onClick={onBack}>
-                A tu piso
+                <span className="mar-atras">A tu piso</span>
               </SceneBackButton>
+              <strong className="mar-titulo">Mi biblioteca</strong>
               <button
                 ref={toolsBtn}
                 type="button"
@@ -835,7 +836,7 @@ export function ShelfView({ phase = 'room', onTransitionEnd, onBack, onOpenBook,
                 enterKeyHint="search"
                 autoComplete="off"
                 aria-label="Buscar en mi biblioteca"
-                placeholder="Buscar título o autor…"
+                placeholder="Buscar en mi biblioteca"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -845,6 +846,9 @@ export function ShelfView({ phase = 'room', onTransitionEnd, onBack, onOpenBook,
                 </button>
               )}
             </div>
+            <button type="button" className="mar-btn mar-verde mar-alta" onClick={onAddBook}>
+              <Plus aria-hidden="true" /> Añadir libro
+            </button>
           </div>
           {/* Herramientas: nacen de la cabecera y empujan las baldas (no tapan portadas). Cerradas por defecto */}
           {toolsOpen && (
@@ -860,10 +864,6 @@ export function ShelfView({ phase = 'room', onTransitionEnd, onBack, onOpenBook,
                 toolsBtn.current?.focus();
               }}
             >
-              <button type="button" className="lib-btn lib-strip__add craft craft--terra" onClick={onAddBook}>
-                <Plus aria-hidden="true" />
-                <span>Añadir libro</span>
-              </button>
               <div className="lib-toggle" role="radiogroup" aria-label="Vista de la librería">
                 <button type="button" role="radio" aria-checked={mode === 'cover'} onClick={() => actions.setSettings({ viewMode: 'cover' })}>
                   <BookOpen aria-hidden="true" />
@@ -929,7 +929,7 @@ export function ShelfView({ phase = 'room', onTransitionEnd, onBack, onOpenBook,
           )}
           {shelves}
           {/* Recuerdos al final: los libros aparecen antes */}
-          {live && memory}
+          {live && !searched.trim() && memory}
         </div>
       </div>
     </div>

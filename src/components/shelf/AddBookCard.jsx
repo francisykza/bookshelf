@@ -2,7 +2,7 @@
 // Google no responde, sin API key. Tres pasos: buscar (título, autor o ISBN), elegir la edición si el resultado es
 // una obra con varias, y confirmar. Cada edición conserva solo sus datos; lo que falta se completa a mano. Siempre
 // queda el alta manual. Las búsquedas viejas se cancelan y sus respuestas no pisan a las nuevas.
-import { ChevronLeft, Loader2, PenLine, RotateCcw, Search, X } from 'lucide-react';
+import { BookOpen, ChevronRight, ChevronLeft, Loader2, PenLine, RotateCcw, Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { EDITIONS, SELECTABLE_EDITION_IDS, STATUS } from '../../domain/books';
 import { LANG_NAMES, editionFromFormat, langCode, languageName, ownedMatch, userLanguage, yearOf } from '../../domain/bookSearch';
@@ -19,7 +19,7 @@ function editionLine(e) {
   return [e.publisher, yearOf(e.editionDate), languageName(e.language), e.pageCount ? `${e.pageCount} págs.` : ''].filter(Boolean).join(' · ');
 }
 
-export function AddBookCard({ onClose, onAdded }) {
+export function AddBookCard({ onClose, onAdded, onImport }) {
   const { state, actions } = useLibrary();
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState({ loading: false, error: null, source: null, results: [], isbn: null, done: '' });
@@ -31,7 +31,21 @@ export function AddBookCard({ onClose, onAdded }) {
   const inputRef = useRef(null);
   const lang = userLanguage();
 
-  useEffect(() => inputRef.current?.focus(), []);
+  const inicio = !chosen && !manual && !work && !query.trim();
+  const inmediata = useRef(false);
+  const buscar = () => {
+    if (query.trim().length < 2) {
+      inputRef.current.focus();
+      inputRef.current.setCustomValidity('Escribe al menos dos caracteres.');
+      inputRef.current.reportValidity();
+    } else {
+      inputRef.current.blur();
+      if (!status.loading) {
+        inmediata.current = true;
+        setAttempt(n => n + 1);
+      }
+    }
+  };
 
   useEffect(() => {
     const q = query.trim();
@@ -49,7 +63,8 @@ export function AddBookCard({ onClose, onAdded }) {
       } catch (error) {
         if (error.name !== 'AbortError' && !controller.signal.aborted) setStatus({ loading: false, error: error.message, source: null, results: [], isbn: null, done: q });
       }
-    }, 400);
+    }, inmediata.current ? 0 : 400);
+    inmediata.current = false;
     return () => {
       clearTimeout(id);
       controller.abort();
@@ -69,11 +84,11 @@ export function AddBookCard({ onClose, onAdded }) {
 
   return (
     <PanelShell onClose={onClose} label="Añadir un libro" variant="card">
-      <div className="index-card" data-146="">
+      <div className="index-card mar-ficha" data-146="" data-mar={inicio || undefined}>
         <div className="index-card__head">
           {/* 1.189 · Se titula como se llama en todas partes (docs/qa/app-intuitiva.md §7); antes, «Ficha de biblioteca» */}
           <h2>Añadir un libro</h2>
-          <p>Busca por título, autor o ISBN.</p>
+          {inicio ? <><div className="mar-filete" aria-hidden="true">✦</div><img className="mar-busqueda" src="/assets/library/mar-254/busqueda.webp" alt="" /></> : <p>{manual ? 'Añadir a mano' : chosen ? 'Confirma tu ejemplar' : 'Busca por título, autor o ISBN.'}</p>}
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Cerrar">
             <X aria-hidden="true" />
           </button>
@@ -87,14 +102,15 @@ export function AddBookCard({ onClose, onAdded }) {
             onBack={() => (work && chosen ? setChosen(null) : back())}
             onSave={(book) => {
               actions.addBook(book);
-              onAdded?.(book);
-              onClose();
+              if (onAdded) onAdded(book);
+              else onClose();
             }}
           />
         ) : work ? (
           <EditionStep work={work} lang={lang} books={state.books} onBack={() => setWork(null)} onPick={setChosen} />
         ) : (
           <>
+            {inicio && <strong className="mar-rotulo">Título, autor o ISBN</strong>}
             <label className="index-card__search">
               <Search aria-hidden="true" />
               <input
@@ -102,12 +118,14 @@ export function AddBookCard({ onClose, onAdded }) {
                 type="search"
                 enterKeyHint="search"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Título, autor o ISBN"
+                onKeyDown={e => { if (e.key === 'Enter') buscar(); }}
+                onChange={(e) => { e.target.setCustomValidity(''); setQuery(e.target.value); }}
+                placeholder={inicio ? "Busca tu libro" : "Título, autor o ISBN"}
                 aria-label="Buscar libros por título, autor o ISBN"
               />
               {status.loading && <Loader2 className="spin" aria-hidden="true" />}
             </label>
+            {!status.results.length && !status.error && <button type="button" className="mar-btn mar-verde" onClick={buscar} disabled={status.loading}>Buscar</button>}
             <p className="index-card__status" role="status" aria-live="polite">
               {status.loading ? 'Buscando…' : status.done && !status.error ? `${status.results.length} ${status.results.length === 1 ? 'resultado' : 'resultados'}${status.isbn ? ' · búsqueda por ISBN' : ''}` : ''}
             </p>
@@ -151,9 +169,13 @@ export function AddBookCard({ onClose, onAdded }) {
               <p className="index-card__hint">No hay resultados para «{status.done}». Prueba con otro título, el autor o el ISBN, o añádelo a mano.</p>
             )}
             {status.source && <p className="index-card__source">Datos de {SOURCE[status.source]}</p>}
-            <button type="button" className="link-btn" onClick={() => setManual(true)}>
-              <PenLine aria-hidden="true" /> Añadir a mano
+            {inicio && <div className="mar-filete">También puedes</div>}
+            <button type="button" className="mar-btn mar-opcion" onClick={() => setManual(true)}>
+              <PenLine aria-hidden="true" /> Añadir a mano <ChevronRight aria-hidden="true" />
             </button>
+            {inicio && onImport && <button type="button" className="mar-btn mar-opcion" onClick={onImport}>
+              <BookOpen aria-hidden="true" /> Importar de Goodreads <ChevronRight aria-hidden="true" />
+            </button>}
           </>
         )}
       </div>

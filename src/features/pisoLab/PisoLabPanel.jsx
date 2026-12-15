@@ -1728,8 +1728,9 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
  * La habitación de inicio: tu piso del edificio (1.88). Hasta que se sabe quién eres y llega tu piso, solo un aviso; sin
  * cuenta o sin la comunidad, lo que falta y los caminos de siempre. Nunca un piso de prueba.
  */
-function HomePiso({ onOpenLibrary, onEdificio, onOpenAccount, onOpenProfile, onLibo, ...rest }) {
+function HomePiso({ onAlta, onTraer, onOpenLibrary, onEdificio, onOpenAccount, onOpenProfile, onLibo, ...rest }) {
   const mine = useMyPiso();
+  const { state } = useLibrary();
   // 1.253 · El portal puede esperar a tener piso. Sin sesión o con ahorro de datos, solo se pide al entrar.
   useEffect(() => {
     if (mine.state !== 'ready' || rest.select) return undefined;
@@ -1764,8 +1765,32 @@ function HomePiso({ onOpenLibrary, onEdificio, onOpenAccount, onOpenProfile, onL
         {tarda}
       </>
     );
+  if (mine.state === 'signed-out') {
+    const propios = state.books.some(libro => libro.source !== 'sample');
+    const ejemplos = !propios && state.books.length > 0;
+    return (
+      <div ref={raiz} className="mar-entrada" data-estado={mine.state}>
+        <div className="mar-ventana">
+          <SceneBackButton enEsquina={false} onClick={onEdificio}>Al edificio</SceneBackButton>
+          <Libo listo={false} lugar={mine.state} variante="arriba" raiz={raiz} onAjustes={onOpenAccount} />
+        </div>
+        <section className="mar-carta">
+          <img className="mar-sello" alt="" src="/assets/library/mar-254/sello.webp" />
+          <h1>Tu biblioteca<br />junto al mar</h1>
+          <p>{propios ? 'Tus libros están en este dispositivo.' : ejemplos ? 'Empieza con un libro o explora los de ejemplo.' : 'Añade tu primer libro o importa tu biblioteca.'}</p>
+          {propios && <button className="mar-btn mar-verde" onClick={onOpenLibrary}>Abrir Mi biblioteca</button>}
+          <button className={propios ? 'mar-btn' : 'mar-btn mar-verde'} onClick={onAlta}>＋ {propios ? 'Añadir libro' : 'Añadir mi primer libro'}</button>
+          {!propios && <button className="mar-btn" onClick={onOpenLibrary} aria-label={ejemplos ? 'Ver libros de ejemplo · Abrir Mi biblioteca' : 'Abrir Mi biblioteca'}>{ejemplos ? 'Ver libros de ejemplo' : 'Abrir Mi biblioteca'}</button>}
+          <button className="mar-btn" onClick={onTraer}>Importar biblioteca</button>
+          <div className="mar-cuenta">
+            <span>¿Ya tienes cuenta?</span>
+            <button className="mar-btn mar-verde" onClick={onOpenAccount} aria-label="Iniciar sesión · Abrir «Tu cuenta»">Iniciar sesión</button>
+          </div>
+        </section>
+      </div>
+    );
+  }
   const text = {
-    'signed-out': 'Tu habitación es tu piso del edificio del puerto: inicia sesión en «Tu cuenta» para entrar.',
     'no-member': 'Tu habitación es tu piso del edificio del puerto, que es para quien tiene la comunidad activada: tus vecinos verán tu piso y tu alias.',
     unavailable: mine.error || 'Tu piso no está disponible ahora mismo.',
     error: mine.error || 'No se ha podido abrir tu piso.',
@@ -1780,11 +1805,6 @@ function HomePiso({ onOpenLibrary, onEdificio, onOpenAccount, onOpenProfile, onL
       </div>
       <div className="plab-fallback plab-gate" role="alert">
         <p>{text}</p>
-        {mine.state === 'signed-out' && onOpenAccount && (
-          <button type="button" className="px-btn px-btn--sage" onClick={onOpenAccount}>
-            Abrir «Tu cuenta»
-          </button>
-        )}
         {mine.state === 'no-member' && onOpenProfile && (
           <button type="button" className="px-btn px-btn--sage" onClick={onOpenProfile}>
             Activar la comunidad en mi perfil
@@ -1946,7 +1966,7 @@ function anuncioDePaquete(p) {
   };
 }
 
-export function PisoLabPanel({ pisoId, select, onOpen, onSelect, onBack, onClose, onExit, onOpenBook, onRegister, onOpenLibrary, onAddBook, home = false, onEdificio, onOpenAccount, onOpenProfile, onLibo = null }) {
+export function PisoLabPanel({ onAlta, onTraer, pisoId, select, onOpen, onSelect, onBack, onClose, onExit, onOpenBook, onRegister, onOpenLibrary, onAddBook, home = false, onEdificio, onOpenAccount, onOpenProfile, onLibo = null }) {
   const isHome = pisoId === HOME_PISO;
   const piso = isHome ? null : pisoById(pisoId);
   const { state } = useLibrary();
@@ -1966,7 +1986,7 @@ export function PisoLabPanel({ pisoId, select, onOpen, onSelect, onBack, onClose
     // Con el registro encima, Escape es suyo; en la habitación de inicio, Escape no la cierra (es la pantalla de inicio)
     <PanelShell onClose={/^registro/.test(select ?? '') || /^(ficha:|ordenador|tablon|abrir:)/.test(select ?? '') || (home && !select) ? () => {} : select === 'toda' ? onBack : onClose} label={piso || isHome ? 'Interior del piso' : 'El edificio del puerto · piloto'} variant="edificio">
       {isHome ? (
-        <HomePiso select={select} onSelect={onSelect} onBack={onBack} onExit={onExit} onOpenBook={onOpenBook} onRegister={onRegister} onOpenLibrary={onOpenLibrary} onAddBook={onAddBook} home={home} onEdificio={onEdificio} onOpenAccount={onOpenAccount} onOpenProfile={onOpenProfile} onLibo={onLibo} />
+        <HomePiso onAlta={onAlta} onTraer={onTraer} select={select} onSelect={onSelect} onBack={onBack} onExit={onExit} onOpenBook={onOpenBook} onRegister={onRegister} onOpenLibrary={onOpenLibrary} onAddBook={onAddBook} home={home} onEdificio={onEdificio} onOpenAccount={onOpenAccount} onOpenProfile={onOpenProfile} onLibo={onLibo} />
       ) : piso ? (
         <PisoView key={piso.id} piso={piso} select={select} onSelect={onSelect} onBack={onBack} onExit={onExit} onOpenBook={onOpenBook} onRegister={onRegister} onOpenLibrary={onOpenLibrary} onAddBook={onAddBook} home={home} onEdificio={onEdificio} />
       ) : (

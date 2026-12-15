@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.254.0 aprobada para publicación.** Biblioteca junto al mar y seis cubiertas especiales (SPEC §254). En producción sigue la 1.253.0.
+
 - **1.253.0 aprobada y publicada el 15-12-2026.** Carga bajo demanda del portal, el café y el hotel (SPEC §253). Sin migraciones.
 
 - **1.252.0 aprobada y publicada el 15-12-2026.** Copias e historial local y comparación entre dispositivos (SPEC §252). Sin migraciones.
@@ -839,7 +841,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Preparar las propuestas visuales de la 1.254.0 para la entrada y el alta de libros. Esperar su visto bueno antes de programar.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Comprobar el despliegue de la 1.254.0 en libotown.es.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1337,6 +1339,23 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 15-12-2026 · Aprobación de la 1.254.0 (ChatGPT)
+
+- Francisco respondió «Si, sigamos» a la publicación en GitHub y Vercel. Se incluye la entrega de SPEC §254 con las pruebas y límites de la entrada siguiente. Sin migraciones. Sigue publicar y comprobar la versión pública.
+
+### 15-12-2026 · Biblioteca junto al mar 1.254.0 (ChatGPT, local, sin commit)
+
+- Pedido de Francisco «vamos a construirla así, incluyendo las cubiertas especiales para los libros que no tengan portada». Aprobó la maqueta de la entrada anterior.
+- Hecho según SPEC §254 en App, PisoLabPanel, PisoLibrary, ShelfView, AddBookCard, BookItem, index.css, biblioteca-mar.css y public/assets/library/mar-254/. Ilustraciones de la maqueta y seis cubiertas generadas. Versión en los cuatro archivos. Sin migraciones.
+- Pruebas en Edge con Supabase simulado a 360 × 800 y 390 × 844, un trabajador. Playwright v1254-mar, v1251-rescate y v1157-sin-habitacion, 20 correctas y 4 omitidas por la configuración de v1157 a 360. Actualizado el texto esperado de bienvenida. Falló inicialmente una expectativa a 390 porque los ejemplos cargaron todas sus portadas. Se separó el caso con imágenes controladas ausentes, fallidas y tardías y pasó la repetición. Vitest 68 correctas, oxlint sin errores con avisos, build correcto con aviso de tamaño, git diff --check correcto. Capturas y vídeos en qa-report/v1254-mar/.
+- Sin verificar en móvil físico ni con sesión real. Sigue pendiente el visto bueno para commit, push y publicación. Producción 1.253.0.
+
+### 15-12-2026 · Propuesta visual de la 1.254.0 (ChatGPT, esperando aprobación, sin commit)
+
+- Pedido de Francisco «preparar las propuestas visuales de la 1.254.0». Maqueta generada a partir de las capturas de entrada y biblioteca en qa-report/v1254-propuesta/biblioteca.png.
+- Propuesta para la primera visita sin cuenta, acceso visible a Añadir libro y alta por búsqueda, a mano o desde Goodreads. Portadas ilustrativas. Mantener las portadas reales, todos los filtros, el acceso a la cuenta y la visita de Libo al piso.
+- Sin cambios en la app, SPEC ni versión. Sin pruebas de interfaz de la 1.254 ni migraciones. Esperar aprobación antes de programar. Sin commit solo esta actualización de docs/ESTADO.md. La maqueta está fuera de git.
 
 ### 15-12-2026 · 1.253.0 · Carga inicial (ChatGPT, aprobada y publicada)
 
