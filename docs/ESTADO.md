@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.257.0 aprobada para publicación.** Luz compartida en ficha y diario (SPEC §257). En producción sigue la 1.256.0.
+- **1.257.0 aprobada y publicada el 15-12-2026.** Luz compartida en ficha y diario (SPEC §257). Sin migraciones.
 
 - **1.256.0 aprobada y publicada el 15-12-2026.** Bienvenida de día y al anochecer (SPEC §256). Sin migraciones.
 
@@ -847,7 +847,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Verificar el despliegue de la 1.257.0 en libotown.es.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1345,6 +1345,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 15-12-2026 · 1.257.0 (ChatGPT, aprobada y publicada)
+
+- Francisco pidió publicar y continuar. Entrega 493c2e9 en ambas ramas, SPEC §257. Verificados v1.257.0 en https://libotown.es/sw.js, HTTP 200 en inicio, redirección 308 del dominio anterior, estilos del diario en el CSS público y SHA-256 de los dos paisajes iguales a los locales. Sin migraciones.
+- Sigue validar en móvil real y Safari y proponer la 1.258.0. Solo quedan locales las sondas y .claude/.
 
 ### 15-12-2026 · Aprobación de la 1.257.0 (ChatGPT)
 
