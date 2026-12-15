@@ -451,3 +451,8 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.copias-lista { margin: 10px 0; overflow-wrap: anywhere; }
+.copias-lista summary { padding: 12px 0; cursor: pointer; font-weight: bold; }
+.copias-lista .account-version { margin-bottom: 10px; }
+.account-conflict { overflow-wrap: anywhere; }

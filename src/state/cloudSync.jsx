@@ -2,7 +2,7 @@
 // app funciona sin conexión; esto sube cada cambio a Supabase unos segundos después, baja lo que otro
 // dispositivo haya guardado al volver a la app y, si hay dos versiones distintas, pregunta cuál quedarse.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { activeOwnedCount } from '../domain/figures';
+import { comparar, proteger, resumen } from './copias';
 import { serializeState } from './serialize';
 import { cloudEnabled, fetchLibrary, fetchLibraryStamp, getClient, saveLibrary, signOut as cloudSignOut } from '../services/cloud';
 import { DEVICE_SETTINGS, hydrate, useLibrary } from './useLibrary';
@@ -14,7 +14,6 @@ import { estadoSocio, olvidarSocio } from '../features/premium/premiumService';
 const syncAllowed = () => cloudEnabled && !demoLibraryActive();
 
 const META_KEY = 'bookshelf:sync';
-const BACKUP_KEY = 'bookshelf:backup';
 const PUSH_DELAY = 3000;
 const EMPTY_META = { userId: null, syncedAt: null, dirty: false, at: null };
 
@@ -34,14 +33,6 @@ function writeMeta(meta) {
   }
 }
 
-function backup(data, from) {
-  try {
-    localStorage.setItem(BACKUP_KEY, JSON.stringify({ from, savedAt: new Date().toISOString(), data }));
-  } catch {
-    // Si no cabe la copia de seguridad, la elección sigue adelante.
-  }
-}
-
 /** Lo que se sincroniza: todo menos los ajustes propios del dispositivo. */
 function snapshot(state) {
   const settings = { ...state.settings };
@@ -57,13 +48,7 @@ function baseSnapshot(snapRef, initialRef) {
 
 /** Resumen para elegir entre dos versiones. */
 function summarize(data, updatedAt) {
-  const books = Array.isArray(data?.books) ? data.books : [];
-  return {
-    books: books.length,
-    read: books.filter((b) => b.status === 'read').length,
-    figures: activeOwnedCount(data?.progress?.figures),
-    updatedAt,
-  };
+  return { ...resumen(data), updatedAt };
 }
 
 const errorText = (error) => {
@@ -82,7 +67,12 @@ export function CloudProvider({ children }) {
   const [syncEnabled] = useState(syncAllowed);
   const [status, setStatus] = useState(syncEnabled ? 'loading' : 'off');
   const [error, setError] = useState('');
-  const [conflict, setConflict] = useState(null);
+  const [pendiente, setConflict] = useState(null);
+  const conflict = pendiente && pendiente.owner === user?.id ? pendiente : null;
+  const cuentaRef = useRef(user?.id);
+  useEffect(() => {
+    cuentaRef.current = user?.id;
+  }, [user?.id]);
   const [lastSync, setLastSync] = useState(() => readMeta().at);
 
   const stateRef = useRef(state);
@@ -117,7 +107,7 @@ export function CloudProvider({ children }) {
   const applyRemote = useCallback(
     (u, remote) => {
       const next = hydrate(remote.data);
-      actions.replaceState(next);
+      stateRef.current = actions.reemplazarGuardado(next);
       markSynced(u.id, remote.updated_at, snapshot(next));
     },
     [actions, markSynced],
@@ -126,15 +116,19 @@ export function CloudProvider({ children }) {
   /** Sube lo de este dispositivo; si otro se adelantó, pregunta en vez de pisarlo. */
   const upload = useCallback(
     async (u, expected) => {
+      if (cuentaRef.current !== u.id) return;
       const current = stateRef.current;
       const snap = snapshot(current);
       const syncedAt = await saveLibrary(u.id, current, expected);
+      if (cuentaRef.current !== u.id) return;
       if (syncedAt) {
         markSynced(u.id, syncedAt, snap);
         return;
       }
       const remote = await fetchLibrary(u.id);
-      setConflict({ remote, reason: 'both' });
+      if (cuentaRef.current !== u.id) return;
+      if (!remote) throw new Error('La cuenta ha cambiado. Vuelve a sincronizar.');
+      setConflict({ remote, owner: u.id, reason: 'both' });
       setStatus('conflict');
     },
     [markSynced],
@@ -151,11 +145,12 @@ export function CloudProvider({ children }) {
         return undefined;
       }
       const remote = await fetchLibrary(u.id);
+      if (cuentaRef.current !== u.id) return;
       const meta = metaRef.current;
       if (meta.userId !== u.id) {
         // Primera vez de este dispositivo con esta cuenta
         if (!remote) return upload(u, null);
-        setConflict({ remote, reason: 'first' });
+        setConflict({ remote, owner: u.id, reason: 'first' });
         setStatus('conflict');
         return undefined;
       }
@@ -163,7 +158,7 @@ export function CloudProvider({ children }) {
       if (remote.updated_at !== meta.syncedAt) {
         // También es un cambio local el que se hizo MIENTRAS se descargaba (aún sin marcar): nunca se pisa en silencio
         if (meta.dirty || snapshot(stateRef.current) !== baseSnapshot(snapRef, initialRef)) {
-          setConflict({ remote, reason: 'both' });
+          setConflict({ remote, owner: u.id, reason: 'both' });
           setStatus('conflict');
           return undefined;
         }
@@ -179,7 +174,7 @@ export function CloudProvider({ children }) {
 
   const sync = useCallback(
     async (u) => {
-      if (!u || conflict) return;
+      if (!u || conflict || cuentaRef.current !== u.id) return;
       if (busyRef.current) {
         againRef.current = true;
         return;
@@ -223,6 +218,7 @@ export function CloudProvider({ children }) {
       if (!data.session) setStatus('signed-out');
       sub = sb.auth.onAuthStateChange((_event, session) => {
         const next = session?.user ?? null;
+        if (next?.id !== cuentaRef.current) setConflict(null);
         setUser((prev) => (prev?.id === next?.id ? prev : next));
         if (!next) setStatus('signed-out');
       }).data.subscription;
@@ -277,31 +273,81 @@ export function CloudProvider({ children }) {
     navigator.storage?.persist?.().catch(() => {});
   }, []);
 
-  /** Elección ante dos versiones: 'cloud' (la de la cuenta) o 'device' (la de este dispositivo). */
+  // Solo aplicar la decisión sobre las dos versiones que el lector acaba de comparar.
   const resolve = useCallback(
     async (choice) => {
-      if (!user || !conflict) return;
+      if (!user || !conflict || busyRef.current || conflict.owner !== user.id) return;
       const { remote } = conflict;
+      const local = stateRef.current;
+      const vigente = () => cuentaRef.current === user.id;
+      const revisar = async () => {
+        const nueva = await fetchLibrary(user.id);
+        if (!vigente()) return;
+        if (!nueva) throw new Error('La copia de la cuenta ya no está disponible. Vuelve a entrar para comprobarlo.');
+        setConflict({ remote: nueva, reason: 'both', owner: user.id });
+        throw new Error('La cuenta ha cambiado. Revisa las versiones antes de elegir de nuevo.');
+      };
+      busyRef.current = true;
       setStatus('syncing');
       setError('');
       try {
-        if (choice === 'cloud') {
-          backup(stateRef.current, 'device');
+        if (!remote || await fetchLibraryStamp(user.id) !== remote.updated_at) {
+          await revisar();
+          return;
+        }
+        if (!vigente()) return;
+        const nube = choice === 'cloud';
+        const datos = nube ? local : remote.data;
+        await proteger(user.id, nube ? 'Dispositivo' : 'Cuenta', datos);
+        if (!vigente()) return;
+        if (local !== stateRef.current) throw new Error('Tu biblioteca local ha cambiado. Vuelve a comparar las versiones.');
+        if (nube) {
+          if (await fetchLibraryStamp(user.id) !== remote.updated_at) {
+            await revisar();
+            return;
+          }
+          if (!vigente()) return;
+          if (local !== stateRef.current) throw new Error('Tu biblioteca local ha cambiado. Vuelve a comparar las versiones.');
           applyRemote(user, remote);
         } else {
-          if (remote) backup(remote.data, 'cloud');
-          const syncedAt = await saveLibrary(user.id, stateRef.current, remote?.updated_at ?? null);
-          if (!syncedAt) throw new Error('Otro dispositivo acaba de guardar. Vuelve a intentarlo.');
-          markSynced(user.id, syncedAt, snapshot(stateRef.current));
+          const snap = snapshot(local);
+          const syncedAt = await saveLibrary(user.id, local, remote.updated_at);
+          if (!vigente()) return;
+          if (!syncedAt) {
+            await revisar();
+            return;
+          }
+          markSynced(user.id, syncedAt, snap);
         }
         setConflict(null);
       } catch (err) {
-        setError(errorText(err));
-        setStatus('conflict');
+        if (vigente()) {
+          setError(errorText(err));
+          setStatus('conflict');
+        }
+      } finally {
+        busyRef.current = false;
       }
     },
     [user, conflict, applyRemote, markSynced],
   );
+
+  const restaurar = useCallback(async (datos) => {
+    if (busyRef.current || conflict || status === 'loading') throw new Error('Espera a que termine la sincronización o resuelve las dos versiones.');
+    const local = stateRef.current;
+    const cuenta = user?.id;
+    busyRef.current = true;
+    try {
+      await proteger(cuenta ?? 'local', 'Antes de restaurar', local);
+      if (cuenta !== cuentaRef.current || local !== stateRef.current) throw new Error('La biblioteca ha cambiado. Revisa la copia y vuelve a intentarlo.');
+      const siguiente = actions.reemplazarGuardado(datos);
+      stateRef.current = siguiente;
+      if (cuenta) saveMeta({ dirty: true });
+    } finally {
+      busyRef.current = false;
+      againRef.current = false;
+    }
+  }, [actions, conflict, status, user, saveMeta]);
 
   const signOut = useCallback(async () => {
     await cloudSignOut();
@@ -321,13 +367,15 @@ export function CloudProvider({ children }) {
       conflict: conflict && {
         reason: conflict.reason,
         cloud: summarize(conflict.remote?.data, conflict.remote?.updated_at),
-        device: summarize(state, lastSync),
+        device: summarize(state, null),
+        diferencias: comparar(conflict.remote.data, state),
       },
       syncNow: () => sync(user),
       resolve,
+      restaurar,
       signOut,
     }),
-    [syncEnabled, user, status, error, lastSync, conflict, state, sync, resolve, signOut],
+    [syncEnabled, user, status, error, lastSync, conflict, state, sync, resolve, restaurar, signOut],
   );
 
   return <CloudContext.Provider value={value}>{children}</CloudContext.Provider>;

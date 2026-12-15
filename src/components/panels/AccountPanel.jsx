@@ -5,8 +5,9 @@ import { CloudCheck, CloudOff, Download, KeyRound, LogOut, RefreshCw, Trash2, Up
 import { useEffect, useRef, useState } from 'react';
 import { deleteAccount, signIn, signUp } from '../../services/cloud';
 import { EDAD_MINIMA, LEGAL, PALABRA_BORRAR } from '../../domain/legal';
+import { cantidades, listarCopias, proteger, textoCopia } from '../../state/copias';
 import { useCloud } from '../../state/cloudSync';
-import { hydrate, useLibrary } from '../../state/useLibrary';
+import { leerBiblioteca, useLibrary } from '../../state/useLibrary';
 import { MODOS, cambiarModo, liboDe } from '../../features/libo/libo';
 import { poseUrl } from '../../features/libo/poses';
 import { PanelShell } from './PanelShell';
@@ -33,10 +34,10 @@ function Version({ title, s, onPick, label }) {
     <div className="account-version">
       <h4>{title}</h4>
       <p>
-        {s.books} libros · {s.read} leídos · {s.figures} figuras
+        {cantidades(s)}
       </p>
-      <p className="account-version__when">Actualizada: {when(s.updatedAt)}</p>
-      <button type="button" className="account-btn" onClick={onPick}>
+      {s.updatedAt && <p className="account-version__when">Guardada el {when(s.updatedAt)}</p>}
+      <button type="button" className="account-btn" disabled={!onPick} onClick={onPick}>
         {label}
       </button>
     </div>
@@ -136,50 +137,107 @@ function SignIn() {
 }
 
 function Backups() {
-  const { state, actions } = useLibrary();
+  const { state } = useLibrary();
+  const cloud = useCloud();
+  const cuenta = cloud.user?.id ?? 'local';
   const fileRef = useRef(null);
   const [msg, setMsg] = useState('');
+  const [ocupado, trabajar] = useState(false);
+  const [historial, mostrar] = useState([]);
+  const [seleccion, elegir] = useState(null);
+  const [revision, refrescar] = useState(0);
+  const bloqueo = ocupado || Boolean(cloud.conflict) || ['loading', 'syncing'].includes(cloud.status);
 
-  const exportCopy = () => {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `libotown-copia-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setMsg('Copia descargada.');
-  };
+  useEffect(() => {
+    let activo = true;
+    listarCopias(cuenta).then(fichas => {
+      if (activo) mostrar(fichas);
+    }).catch(() => {
+      if (activo) setMsg('No se puede consultar el historial en este navegador.');
+    });
+    return () => { activo = false; };
+  }, [cuenta, revision, cloud.status]);
 
-  const importCopy = async (file) => {
-    if (!file) return;
+  function descargar(texto) {
+    const url = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = 'libotown-copia-' + Date.now() + '.json';
+    enlace.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+
+  async function tarea(fn) {
+    trabajar(true);
+    setMsg('');
     try {
-      const data = JSON.parse(await file.text());
-      if (!Array.isArray(data?.books)) throw new Error();
-      const next = hydrate(data);
-      if (!window.confirm(`¿Sustituir lo de este dispositivo por la copia (${next.books.length} libros)? Lo actual se perderá si no lo has exportado.`)) return;
-      actions.replaceState(next);
-      setMsg('Copia importada.');
-    } catch {
-      setMsg('Ese archivo no es una copia de Libotown.');
+      await fn();
+      refrescar(n => n + 1);
+    } catch (error) {
+      setMsg(error.message);
     } finally {
-      fileRef.current.value = '';
+      trabajar(false);
     }
-  };
+  }
+
+  const preparar = (origen, nombre, exportar = false, historialLocal = false) => tarea(async () => {
+    elegir(null);
+    try {
+      const texto = await origen;
+      const biblioteca = leerBiblioteca(texto, !historialLocal);
+      if (exportar) descargar(JSON.stringify(biblioteca));
+      else elegir({ biblioteca, nombre });
+    } catch {
+      throw new Error('No se pudo leer la copia de Libotown. Tu biblioteca sigue igual.');
+    }
+  });
 
   return (
     <section className="account-section">
-      <h3>Copias en archivo</h3>
+      <h3>Copias de seguridad</h3>
+      <p className="account-hint">Se conservan en este navegador. Exporta una copia para guardarla fuera del dispositivo. Los archivos EPUB se guardan aparte.</p>
       <div className="account-row">
-        <button type="button" className="account-btn" onClick={exportCopy}>
+        <button type="button" className="account-btn" disabled={ocupado} onClick={() => tarea(async () => {
+          await proteger(cuenta, 'Manual', state);
+          setMsg('Copia guardada y verificada en este dispositivo.');
+        })}>Crear copia</button>
+        <button type="button" className="account-btn" onClick={() => descargar(JSON.stringify(state))}>
           <Download aria-hidden="true" /> Exportar copia
         </button>
-        <button type="button" className="account-btn" onClick={() => fileRef.current?.click()}>
+        <button type="button" className="account-btn" disabled={bloqueo} onClick={() => fileRef.current?.click()}>
           <Upload aria-hidden="true" /> Importar copia
         </button>
-        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => importCopy(e.target.files?.[0])} />
+        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={e => {
+          const archivo = e.target.files[0];
+          if (archivo) preparar(archivo.text(), archivo.name);
+          e.target.value = '';
+        }} />
       </div>
       {msg && <p className="account-hint" role="status">{msg}</p>}
+      {seleccion && <div className="account-conflict">
+        <h4>Restaurar biblioteca</h4>
+        <p>{seleccion.nombre} · {seleccion.biblioteca.books.length === 1 ? '1 libro' : seleccion.biblioteca.books.length + ' libros'}</p>
+        <p>Guardaremos antes una copia de tu biblioteca actual. {cloud.user ? 'La versión restaurada se sincronizará con tu cuenta.' : 'La versión restaurada quedará en este dispositivo.'}</p>
+        <div className="account-row">
+          <button type="button" className="account-btn" disabled={ocupado} onClick={()=>elegir(null)}>Cancelar</button>
+          <button type="button" className="account-btn account-btn--primary" disabled={bloqueo} onClick={()=>tarea(async ()=>{
+            await cloud.restaurar(seleccion.biblioteca);
+            elegir(null);
+            setMsg('Biblioteca restaurada. La versión anterior está en el historial.');
+          })}>Confirmar restauración</button>
+        </div>
+      </div>}
+      {historial.length > 0 && !seleccion && <details className="copias-lista">
+        <summary>Historial de copias ({historial.length})</summary>
+        {historial.map(f => <div key={f.id} className="account-version">
+          <strong>{f.origen} · {when(f.fecha)}</strong>
+          <p>{cantidades(f)}</p>
+          <div className="account-row">
+            <button type="button" className="account-btn" disabled={ocupado} onClick={()=>preparar(textoCopia(cuenta,f.id),f.origen,true,true)}>Descargar</button>
+            <button type="button" className="account-btn" disabled={bloqueo} onClick={()=>preparar(textoCopia(cuenta,f.id),f.origen+' · '+when(f.fecha),false,true)}>Restaurar</button>
+          </div>
+        </div>)}
+      </details>}
     </section>
   );
 }
@@ -374,7 +432,7 @@ export function AccountPanel({ onClose, onOpenProfile, foco = null }) {
               {cloud.status === 'synced' ? <CloudCheck aria-hidden="true" /> : cloud.status === 'offline' || cloud.status === 'signed-out' ? <CloudOff aria-hidden="true" /> : <RefreshCw aria-hidden="true" />}
               {STATUS_TEXT[cloud.status] ?? ''}
             </p>
-            {cloud.error && <p className="account-error" role="alert">{cloud.error}</p>}
+            {cloud.error && !cloud.conflict && <p className="account-error" role="alert">{cloud.error}</p>}
             {borrada && !cloud.user && (
               <p className="account-hint" role="status">
                 Tu cuenta se ha borrado. Lo de este dispositivo sigue aquí: puedes seguir usando Libotown sin cuenta.
@@ -395,18 +453,24 @@ export function AccountPanel({ onClose, onOpenProfile, foco = null }) {
                         ? 'Tu cuenta ya tiene datos guardados y este dispositivo tiene los suyos. ¿Con cuáles te quedas?'
                         : 'Otro dispositivo guardó cambios mientras este también cambiaba. ¿Con cuáles te quedas?'}
                     </p>
+                    <details className="copias-lista">
+                      <summary>Comparar libros ({cloud.conflict.diferencias.length})</summary>
+                      <p>Primero tu cuenta y después este dispositivo. Se comparan títulos, progreso, estado, citas, reseñas y valoración.</p>
+                      {cloud.conflict.diferencias.map((d,i)=><p key={i}><strong>{d.titulo}</strong><br />{d.detalle}</p>)}
+                    </details>
                     <div className="account-versions">
-                      <Version title="En tu cuenta" s={cloud.conflict.cloud} label="Usar estos" onPick={() => cloud.resolve('cloud')} />
-                      <Version title="En este dispositivo" s={cloud.conflict.device} label="Subir estos" onPick={() => cloud.resolve('device')} />
+                      <Version title="En tu cuenta" s={cloud.conflict.cloud} label="Usar estos" onPick={cloud.status === 'syncing' ? null : () => cloud.resolve('cloud')} />
+                      <Version title="En este dispositivo" s={cloud.conflict.device} label="Subir estos" onPick={cloud.status === 'syncing' ? null : () => cloud.resolve('device')} />
                     </div>
-                    <p className="account-hint">La versión que descartes se guarda aparte en este dispositivo, por si acaso.</p>
+                    {cloud.error && <p className="account-error" role="alert">{cloud.error}</p>}
+                    <p className="account-hint">Antes de sustituir una versión, guardaremos una copia en el historial de este dispositivo.</p>
                   </div>
                 )}
                 <div className="account-row">
                   <button type="button" className="account-btn" onClick={cloud.syncNow} disabled={cloud.status === 'syncing' || Boolean(cloud.conflict)}>
                     <RefreshCw aria-hidden="true" /> Sincronizar ahora
                   </button>
-                  <button type="button" className="account-btn" onClick={cloud.signOut}>
+                  <button type="button" className="account-btn" disabled={cloud.status === 'syncing'} onClick={cloud.signOut}>
                     <LogOut aria-hidden="true" /> Cerrar sesión
                   </button>
                 </div>
@@ -433,7 +497,7 @@ export function AccountPanel({ onClose, onOpenProfile, foco = null }) {
             </button>
           </section>
         )}
-        <Backups />
+        <Backups key={cloud.user?.id ?? 'local'} />
         <UiSound />
         <LiboAjustes foco={foco === 'libo'} />
         <Legal />

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.251.0 · 2026-12-15 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.252.0 · 2026-12-15 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12436,3 +12436,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Ante un fallo de escritura se avisa también sobre la ficha del libro. Se puede minimizar el aviso, descargar el estado actual en JSON y reintentar. Nuevo intento cada 15 s, al recuperar el foco y al ocultar la página. Se aplazan las recargas automáticas de versión y de módulos mientras persiste el fallo. El navegador decide si muestra la advertencia al salir.
 - Si no se puede leer el almacenamiento, se ofrece reintentar. Si la biblioteca existe pero no se puede interpretar, no se monta la aplicación ni la sincronización. Se puede descargar el original y elegir una copia JSON de Libotown. Tras validar y confirmar, se conserva y comprueba el original en una clave local independiente (bookshelf:rescate: más la fecha en milisegundos). Sin espacio para conservarlo no se sustituye. Se reinicia la referencia de sincronización para comparar con la cuenta al volver.
 - No incluye los archivos EPUB externos al estado de la biblioteca ni recuperación automática desde Supabase. Sin migraciones. Pruebas en e2e-community/v1251-rescate.spec.js y src/ui/__tests__/versionNueva.test.js.
+
+## 252. Copias de seguridad y conflictos entre dispositivos (1.252.0)
+
+- Tu cuenta permite crear, descargar, importar y restaurar copias. Historial en IndexedDB libotown-copias separado por cuenta y otro sin sesión. Sin borrado automático. No sincroniza el historial ni incluye archivos EPUB o el piso. La clave antigua bookshelf:backup queda intacta, sin atribuirla a ninguna cuenta.
+- Comparación por id de ejemplar, cuenta primero y dispositivo después. Altas, título, posición, estado, reseña, citas y valoración. Se elige una biblioteca completa, sin combinar campos. Se vuelve a consultar la fecha remota y se respeta la condición de escritura. Si cambia, se actualiza la comparación.
+- Antes de resolver el conflicto o restaurar, se guarda y verifica la versión a sustituir. Si falla, se detiene la operación. La restauración pide confirmación y, con sesión, sigue la sincronización normal.

@@ -69,7 +69,7 @@ function store(text) {
 }
 
 // No montar la biblioteca ni la nube hasta poder leer los datos del dispositivo.
-function leerBiblioteca(texto, copia = false) {
+export function leerBiblioteca(texto, copia = false) {
   const datos = JSON.parse(texto);
   if (!Array.isArray(datos?.books) || datos.books.some(libro => !libro || typeof libro !== 'object' || Array.isArray(libro))) throw new Error('Biblioteca ilegible');
   const objeto = valor => valor && typeof valor === 'object' && !Array.isArray(valor);
@@ -543,6 +543,18 @@ function BibliotecaLocal({ inicio, children }) {
       claimTreasure: (treasure) => dispatch({ type: 'companionTreasure', treasure }),
       saveCard: () => dispatch({ type: 'companionSaveCard' }),
       reset: () => dispatch({ type: 'reset' }),
+      // Persistir antes de avanzar la fecha de sincronización para no perder la versión local si no cabe.
+      reemplazarGuardado: (datos) => {
+        const siguiente = reducer(latest.current, { type: 'replace', state: datos });
+        try {
+          store(serializeState(siguiente));
+        } catch {
+          throw new Error('No hay espacio o permiso para guardar la biblioteca. Se mantiene la versión local.');
+        }
+        latest.current = siguiente;
+        dispatch({ type: 'replace', state: siguiente });
+        return siguiente;
+      },
       replaceState: (state) => dispatch({ type: 'replace', state }),
     }),
     [guardar],
