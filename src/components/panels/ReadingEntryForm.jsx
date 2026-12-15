@@ -27,7 +27,7 @@ const modoInicial = (b, log) => (apuntarEn() === 'percent' && trackUnit(b) === '
 
 const fmtDate = (key) => parseDay(key).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
 
-export function ReadingEntryForm({ date, bookId: fixedId, source = 'form', onDone, onCancel, keepOpen = false, onComplete, onOpenLibrary, onDirtyChange, onBusyChange }) {
+export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fixedId, source = 'form', onDone, onCancel, keepOpen = false, onComplete, onOpenLibrary, onDirtyChange, onBusyChange }) {
   const { state, actions } = useLibrary();
   const uid = useId();
   const log = state.progress.readingLog;
@@ -37,6 +37,10 @@ export function ReadingEntryForm({ date, bookId: fixedId, source = 'form', onDon
   const labels = choiceLabels(choices);
   // Sin lecturas activas no se elige nada en silencio
   const [bookId, setBookId] = useState(() => fixedId ?? choices[0]?.id ?? '');
+  const [chosenDate, setChosenDate] = useState('');
+  const date = ficha && chosenDate ? chosenDate : initialDate;
+  const [minutes, setMinutes] = useState('');
+  const invalidMinutes = minutes !== '' && (!Number.isInteger(Number(minutes)) || Number(minutes) < 1 || Number(minutes) > 1440);
   const [savedAt, setSavedAt] = useState(0);
   const book = state.books.find((b) => b.id === (fixedId ?? bookId));
   const missing = Boolean(bookId) && !book;
@@ -80,6 +84,7 @@ export function ReadingEntryForm({ date, bookId: fixedId, source = 'form', onDon
   const fieldId = `${uid}-value`;
   const errorId = `${uid}-error`;
   const error = draft?.error ?? (touched && !text.trim() ? 'Escribe un número.' : '');
+  const invalidTime = invalidMinutes && !draft?.correction;
   const preview = draft?.entry ? true : null;
   const unknownAdvance = draft?.entry && draft.entry.kind === 'read' && !(draft.entry.delta > 0);
 
@@ -108,7 +113,7 @@ export function ReadingEntryForm({ date, bookId: fixedId, source = 'form', onDon
   const submit = (event) => {
     event.preventDefault();
     setTouched(true);
-    if (lock.current || !draft?.entry) return;
+    if (lock.current || !draft?.entry || invalidTime || (ficha && date > initialDate)) return;
     if (draft.correction && !confirmCorrection) {
       setConfirmCorrection(true);
       return;
@@ -122,7 +127,8 @@ export function ReadingEntryForm({ date, bookId: fixedId, source = 'form', onDon
     const before = book;
     const figuresBefore = state.progress.figures;
     const completes = completesReading(before, draft.position);
-    actions.logReading(draft.entry, draft.position);
+    const saved = ficha && minutes && !draft.correction ? { ...draft.entry, minutes: Number(minutes) } : draft.entry;
+    actions.logReading(saved, draft.position);
     // Progreso, sesión y estado se guardan juntos en una sola escritura; si falla, se deshace en memoria (no
     // se muestra como terminada) y el formulario conserva sus datos para reintentar con el mismo id
     setTimeout(() => {
@@ -136,7 +142,7 @@ export function ReadingEntryForm({ date, bookId: fixedId, source = 'form', onDon
         return;
       }
       // Éxito confirmado: ahora sí el sello y «Guardado» (una sola vez por guardado)
-      const saved = draft.entry;
+
       playUiSound('save-success');
       // Lo escrito y lo que cambia en pantalla van en tareas distintas, para no bloquear de una vez; el cerrojo sigue puesto
       setTimeout(() => {
@@ -244,6 +250,9 @@ export function ReadingEntryForm({ date, bookId: fixedId, source = 'form', onDon
   return (
     <form className="reading-form" onSubmit={submit} noValidate>
       {picker}
+      {ficha && <label className="mar-campo">Fecha
+        <input type="date" value={date} max={initialDate} disabled={saving} onChange={e=>{setChosenDate(e.target.value); setConfirmCorrection(false);}} />
+      </label>}
       {room && <p className="log-sheet__rule">Registrar avance</p>}
       {modes.length > 1 && (
         <div className="reading-form__modes" role="radiogroup" aria-label="Cómo quieres registrarlo">
@@ -360,6 +369,11 @@ export function ReadingEntryForm({ date, bookId: fixedId, source = 'form', onDon
           )}
         </div>
       )}
+      {ficha && !draft?.correction && <label className="mar-campo">Tiempo de lectura
+        <input type="number" placeholder="Minutos (opcional)" min="1" max="1440" step="1" inputMode="numeric" disabled={saving} value={minutes} onChange={e=>setMinutes(e.target.value)} />
+      </label>}
+      {invalidTime && <p role="alert">Escribe entre 1 y 1440 minutos enteros.</p>}
+      {ficha && date>initialDate && <p role="alert">Elige hoy o una fecha anterior.</p>}
       {unknownAdvance && (
         <label className="reading-form__check">
           <input type="checkbox" checked={declared} onChange={(e) => setDeclared(e.target.checked)} />
@@ -373,7 +387,7 @@ export function ReadingEntryForm({ date, bookId: fixedId, source = 'form', onDon
         </p>
       )}
       <div className="reading-form__actions">
-        <button type="submit" className="stamp-btn reading-form__save" disabled={saving || !!draft?.error}>
+        <button type="submit" className="stamp-btn reading-form__save" disabled={saving || !!draft?.error || invalidTime || (ficha && date > initialDate)}>
           {room && !saving && <PixelControl name="check" />}
           {saving ? 'Guardando…' : confirmCorrection ? 'Guardar corrección' : 'Guardar lectura'}
         </button>

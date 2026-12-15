@@ -89,7 +89,7 @@ const guardado = (page) =>
   });
 /** Controles visibles por debajo de 44 px y textos por debajo de 14 px dentro de la ficha. */
 const medir = (page) =>
-  page.locator('.lit-ficha__cuerpo').evaluate((raiz) => {
+  page.locator('.ficha-mar .book-sheet__scroll').evaluate((raiz) => {
     const visible = (n) => n.getClientRects().length > 0;
     const chicos = [...raiz.querySelectorAll('button, select, summary, textarea, input:not([type="range"], [type="checkbox"], [type="file"])')].filter(visible).filter((n) => n.getBoundingClientRect().height < 43.5 || n.getBoundingClientRect().width < 43.5);
     const letra = [...raiz.querySelectorAll('p, span, small, label, li, button, summary, input, textarea, select, dd, dt')].filter(visible).filter((n) => n.childNodes.length && [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())).filter((n) => parseFloat(getComputedStyle(n).fontSize) < 14);
@@ -113,14 +113,15 @@ for (const tema of ['dia', 'noche']) {
     await f.getByRole('button', { name: 'Cancelar' }).click();
     await page.waitForTimeout(200);
     await foto(page, `${tema}-lectura`);
-    for (const s of await f.locator('[role="tabpanel"]:not([hidden]) details > summary').all()) {
+    for (const s of await f.locator('.sheet-page--ficha > details > summary').all()) {
       await s.click();
       await page.waitForTimeout(80);
     }
     await page.waitForTimeout(250);
     await foto(page, `${tema}-lectura-herramientas`);
     const lectura = await medir(page);
-    await pestana(page, 'Notas y citas').click();
+    await pestana(page, 'Diario').click();
+    await pestana(page, 'Notas').click();
     await page.waitForTimeout(250);
     await foto(page, `${tema}-notas`);
     const notas = await medir(page);
@@ -133,7 +134,8 @@ for (const tema of ['dia', 'noche']) {
     await page.waitForTimeout(400);
     await page.locator('.lit-libro[data-book="vacio"]').click();
     await expect(page.locator('.lit-ficha')).toBeVisible({ timeout: 8000 });
-    await pestana(page, 'Notas y citas').click();
+    await pestana(page, 'Diario').click();
+    await pestana(page, 'Notas').click();
     await page.waitForTimeout(250);
     await foto(page, `${tema}-notas-vacio`);
     await page.locator('.journal__empty button').click();

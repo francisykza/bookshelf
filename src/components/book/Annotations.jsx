@@ -370,7 +370,7 @@ export function Journal({ book, log, meanings, onShow, mode = 'notes', pageSize 
   const filtered = days.map((d) => ({ ...d, items: d.items.filter(showItem) })).filter((d) => d.items.length);
   const visibleDays = history ? filtered.slice(0, shownDays) : filtered;
   const empty = days.length === 0;
-  const formOpen = !history && (!empty || writing);
+  const formOpen = !history && writing;
 
   const add = (quote, done) => {
     const id = newId('q');
@@ -379,6 +379,7 @@ export function Journal({ book, log, meanings, onShow, mode = 'notes', pageSize 
       id,
       () => {
         done();
+        setWriting(false);
         setFreshId(id);
         playUiSound('noteSave');
       },
@@ -387,6 +388,8 @@ export function Journal({ book, log, meanings, onShow, mode = 'notes', pageSize 
 
   return (
     <div className="journal">
+      {!history && !empty && !writing && <button type="button" className="sheet-btn sheet-btn--primary" onClick={()=>setWriting(true)}>+ Añadir nota</button>}
+      {formOpen && <AnnotationForm book={book} meanings={meanings} draftable autoFocus={writing} status={adding.status} onRetry={adding.retry} onSubmit={add} />}
       {!history && book.quotes.length > 0 && (
         <div className="quote-filter" role="radiogroup" aria-label="Filtrar anotaciones por categoría">
           <button type="button" role="radio" aria-checked={filter === 'all'} onClick={() => setFilter('all')}>
@@ -414,7 +417,7 @@ export function Journal({ book, log, meanings, onShow, mode = 'notes', pageSize 
           {!writing && (
             <button type="button" className="sheet-btn sheet-btn--primary" onClick={() => setWriting(true)}>
               <Pencil aria-hidden="true" />
-              Escribir mi primera anotación
+              Añadir nota
             </button>
           )}
         </div>
@@ -430,7 +433,7 @@ export function Journal({ book, log, meanings, onShow, mode = 'notes', pageSize 
                       <li key={item.id} className="journal-entry journal-entry--session">
                         <BookOpen aria-hidden="true" className="journal-entry__icon" />
                         <span className="journal-entry__kind">Lectura</span>
-                        <p>{entryText(item.entry)}</p>
+                        <p>{entryText(item.entry)}{item.entry.minutes > 0 && ` · ${item.entry.minutes} min`}</p>
                       </li>
                     );
                   }
@@ -493,7 +496,7 @@ export function Journal({ book, log, meanings, onShow, mode = 'notes', pageSize 
         </button>
       )}
 
-      {formOpen && <AnnotationForm book={book} meanings={meanings} draftable autoFocus={empty && writing} status={adding.status} onRetry={adding.retry} onSubmit={add} />}
+
     </div>
   );
 }

@@ -25,7 +25,7 @@ import { PanelShell } from '../panels/PanelShell';
 import { FilterBar, ModalCabecera, ToastNotification } from '../ui';
 
 const ReviewExport = lazy(() => import('../../features/reviews/ReviewExport').then((m) => ({ default: m.ReviewExport })));
-import { Cover, PhysicalBook, useCoverStatus } from '../shelf/BookItem';
+import { Cover, useCoverStatus } from '../shelf/BookItem';
 import { ICONO_LUPA, PortadaHoja } from '../../features/portadas/PortadaHoja';
 import { useCuentaOpcional } from '../../state/cloudSync';
 import { EdgePicker } from './EditionPicker';
@@ -275,15 +275,8 @@ function EditionDetails({ book, pagesPerHour, onUpdate, onTracking, onSpeed, tit
   );
 }
 
-// Las tres pestañas de la ficha del piso. Las rutas antiguas (`left`, `right`, `notes`, `history`, `readers`…) caen en la suya
-const LIT_TABS = [
-  { id: 'lectura', label: 'Mi lectura', tone: 'sage' },
-  { id: 'notas', label: 'Notas y citas', tone: 'blue' },
-  { id: 'resena', label: 'Reseña', tone: 'terracotta' },
-];
 /** 1.223 · De dónde salió la portada, si no es la de siempre (la de su edición no lleva etiqueta). */
 const ETIQUETA_PORTADA = { foto: 'Tu foto', otra: 'Otra edición' };
-const LIT_ENTRY = { notes: 'notas', right: 'resena', review: 'resena', readers: 'resena' };
 const longDate = (day) => new Date(`${day}T12:00:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 
 /** «Mi recorrido»: solo hechos que constan en el registro y en el libro. */
@@ -332,14 +325,12 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
   const book = state.books.find((b) => b.id === bookId);
   const [page, setPage] = useState(() => (DIARY_ENTRY[initialPage] ? 'right' : TABS.some((t) => t.id === initialPage) ? initialPage : 'left'));
   const [section, setSection] = useState(() => DIARY_ENTRY[initialPage] ?? 'review');
-  const [litTab, setLitTab] = useState(() => LIT_ENTRY[initialPage] ?? 'lectura');
   const [menuOpen, setMenuOpen] = useState(false);
   // 1.223 · Buscar portada / foto de la portada
   const [portadaAbierta, setPortadaAbierta] = useState(false);
   const [portadaGuardada, setPortadaGuardada] = useState(false);
   const estadoPortada = useCoverStatus(book?.cover || '');
   const cuenta = useCuentaOpcional();
-  const [readersOpen, setReadersOpen] = useState(initialPage === 'readers');
   const [exhibitNote, setExhibitNote] = useState('');
   const editionRef = useRef(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -354,7 +345,6 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
     const id = setTimeout(() => setUndo((u) => (u === undo ? null : u)), Math.max(0, undo.at + UNDO_MS - Date.now()));
     return () => clearTimeout(id);
   }, [undo]);
-  const [othersOpen, setOthersOpen] = useState(false);
   const scrollRef = useRef(null);
   const uid = useId();
 
@@ -398,6 +388,7 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
   const readingNow = state.books.filter((b) => b.status === 'reading');
   const update = (patch) => actions.updateBook(book.id, patch);
   const goTo = (id) => {
+    setMenuOpen(false);
     if (id !== page) playUiSound('diaryTab');
     setPage(id);
     scrollRef.current?.scrollTo({ top: 0 });
@@ -448,11 +439,13 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
                 <button
                   ref={logButton}
                   type="button"
-                  className="sheet-btn sheet-btn--primary craft craft--terra"
+                  className="sheet-btn sheet-btn--primary"
                   aria-expanded={logging}
                   onClick={() => {
                     setUndone(false);
-                    setLogging((v) => !v);
+                    setLogging(true);
+                    requestAnimationFrame(()=>scrollRef.current?.querySelector(".mar-registro")?.focus({preventScroll:true}));
+                    scrollRef.current?.scrollTo({top:0});
                   }}
                 >
                   {mainPlace ? <PixelControl name="plus" /> : <Plus aria-hidden="true" />}
@@ -461,14 +454,16 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
               )}
               {logging && book.status !== 'read' && (
                 <ReadingEntryForm
+                  ficha
                   date={dayKey()}
                   bookId={book.id}
-                  onCancel={() => setLogging(false)}
+                  onCancel={() => {setLogging(false); requestAnimationFrame(()=>logButton.current?.focus());}}
                   onDone={(entry, meta) => {
                     // Si termina el libro, su reseña sustituye a la ficha (onComplete): aquí no se cierra nada
                     if (meta.completes) return;
                     const d = describeEntry(entry);
                     setLogging(false);
+                    scrollRef.current?.scrollTo({top:0});
                     setUndone(false);
                     setUndo({ entry, before: meta.before, figuresBefore: meta.figuresBefore, text: d.advance ?? d.position ?? 'guardada', at: Date.now() });
                     // El botón que tenía el foco se ha ido con el formulario: vuelve a «Registrar lectura»
@@ -543,36 +538,31 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
     </nav>
   );
 
-  // La ficha del piso: portada, progreso y acciones arriba, y tres pestañas de colores. Los datos y operaciones son los de siempre
-  if (mainPlace) {
-    const pct = percentRead(book);
-    const sinPortada = estadoPortada === 'none' || estadoPortada === 'failed';
-    const tituloLargo = book.title.length > 60;
-    const abrirEdicion = () => {
-      // Los datos de la edición viven en «Mi lectura»: desde otra pestaña hay que volver a ella
-      setLitTab('lectura');
-      if (editionRef.current) editionRef.current.open = true;
-      requestAnimationFrame(() => editionRef.current?.scrollIntoView({ block: 'nearest' }));
-    };
-    const unit = trackUnit(book);
-    const limit = roomLimit(window.location.search);
-    const exhibited = chosenIds(settings).includes(book.id);
-    const toggleExhibited = () => {
-      const patch = toggleExhibit(settings, book.id, limit);
-      if (patch) actions.setSettings(patch);
-      setExhibitNote(patch ? '' : `Ya hay ${limit - 1} elegidos: retira alguno para exponer otro`);
-    };
-    const goLit = (id) => {
-      if (id !== litTab) playUiSound('diaryTab');
-      setLitTab(id);
-      scrollRef.current?.scrollTo({ top: 0 });
-    };
-    return (
-      <PanelShell onClose={onClose} label={`${book.title}, de ${book.author}`} variant="sheet">
-        <div className="lit-ficha bs-literary" data-edition={visualEdition(book)}>
-          {/* Design System, Fase 3: la cabecera verde con el título del libro, «Más acciones» y la «×» (vuelve a tu piso) */}
+  const pct = percentRead(book);
+  const sinPortada = estadoPortada === 'none' || estadoPortada === 'failed';
+
+  const abrirEdicion = () => {
+    // Los datos de la edición viven en «Ficha»: desde otra pestaña hay que volver a ella
+    goTo('left');
+    if (editionRef.current) editionRef.current.open = true;
+    requestAnimationFrame(() => editionRef.current?.scrollIntoView({ block: 'nearest' }));
+  };
+  const unit = trackUnit(book);
+  const limit = roomLimit(window.location.search);
+  const exhibited = chosenIds(settings).includes(book.id);
+  const toggleExhibited = () => {
+    const patch = toggleExhibit(settings, book.id, limit);
+    if (patch) actions.setSettings(patch);
+    setExhibitNote(patch ? '' : `Ya hay ${limit - 1} elegidos: retira alguno para exponer otro`);
+  };
+
+  const registering = logging && book.status !== 'read';
+  return (
+    <PanelShell onClose={onClose} label={`${book.title}, de ${book.author}`} variant="sheet">
+      <div className={`book-sheet lt-modal--hoja ficha-mar${mainPlace ? ' lit-ficha' : ''}`} data-page={page} data-edition={visualEdition(book)}>
+        {mainPlace ? <>
           <ModalCabecera
-            className="lit-ficha__cabecera"
+            className="book-sheet__cabecera"
             titulo={book.title}
             claseTitulo="lt-modal__titulo--libro"
             onCerrar={onClose}
@@ -584,7 +574,7 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
             }
           />
           {menuOpen && (
-            <div className="lit-menu">
+            <div className="mar-menu">
               <button
                 type="button"
                 className="lit-boton"
@@ -629,185 +619,8 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
               )}
             </div>
           )}
-          <div ref={scrollRef} className="lit-ficha__cuerpo">
-            <header className="lit-cab" data-largo={tituloLargo || undefined}>
-              <span className="lit-cab__portada" style={{ background: 'var(--field)' }}>
-                <Cover book={book} eager />
-                {sinPortada ? (
-                  <button type="button" className="por-boton" onClick={() => setPortadaAbierta(true)}>
-                    {ICONO_LUPA}
-                    <span>Buscar portada</span>
-                  </button>
-                ) : estadoPortada === 'loaded' && ETIQUETA_PORTADA[book.coverOrigen] ? (
-                  <span className="por-etiqueta">{ETIQUETA_PORTADA[book.coverOrigen]}</span>
-                ) : null}
-              </span>
-              <div>
-                {!tituloLargo && <h2>{book.title}</h2>}
-                <p>
-                  {book.author}
-                  {book.publishedDate && <span> · {book.publishedDate.slice(0, 4)}</span>}
-                </p>
-                <label>
-                  <select value={book.status} aria-label="Estado de lectura" onChange={(e) => update({ status: e.target.value })}>
-                    {Object.entries(STATUS).map(([k, v]) => (
-                      <option key={k} value={k}>
-                        {v}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <button type="button" className="lit-cab__edicion" onClick={abrirEdicion}>
-                  Tu edición
-                </button>
-              </div>
-              {tituloLargo && <h2>{book.title}</h2>}
-              <img className="lit-cab__marca" src="/assets/puerto/acabado/bookmark.svg" alt="" />
-            </header>
-            <div className="lit-adorno" aria-hidden="true">
-              <img src="/assets/puerto/acabado/laurel.svg" alt="" />
-            </div>
-            <div className="lit-progreso">
-              <p className="lit-progreso__linea">
-                <span>{unit === 'pages' && book.pageCount ? `${book.currentPage.toLocaleString('es-ES')} de ${book.pageCount.toLocaleString('es-ES')} páginas` : 'Progreso en porcentaje'}</span>
-                <span>{formatPercent(pct)}</span>
-              </p>
-              <span className="lit-progreso__barra" style={{ '--p': `${pct}%` }} aria-hidden="true" />
-            </div>
-            {logBlock}
-            {book.status === 'reading' ? (
-              <button type="button" className="lit-expuesto" aria-pressed={isMain} onClick={() => actions.setSettings({ currentBookId: book.id })}>
-                <img src="/assets/puerto/acabado/book.svg" alt="" />
-                <span>{isMain ? mainPlace.on : mainPlace.off}</span>
-                <ChevronRight aria-hidden="true" width="18" height="18" />
-              </button>
-            ) : (
-              <button type="button" className="lit-expuesto" aria-pressed={exhibited} onClick={toggleExhibited}>
-                <img src="/assets/puerto/acabado/book.svg" alt="" />
-                <span>{exhibited ? 'Expuesto en tu habitación · retirar' : 'Exponer en tu habitación'}</span>
-                <ChevronRight aria-hidden="true" width="18" height="18" />
-              </button>
-            )}
-            {exhibitNote && (
-              <p className="sheet-log__note" role="status">
-                {exhibitNote}
-              </p>
-            )}
-            <FilterBar
-              className="lit-secciones"
-              rol="pestanas"
-              reparto
-              etiqueta="Secciones de la ficha"
-              opciones={LIT_TABS.map((t) => ({ id: t.id, etiqueta: t.label, props: { id: `${uid}-lit-${t.id}`, 'aria-controls': `${uid}-litp-${t.id}` } }))}
-              valor={litTab}
-              onCambiar={goLit}
-            />
-            {/* Las tres siguen montadas: un borrador de reseña o de nota no se pierde al cambiar de pestaña */}
-            <div role="tabpanel" id={`${uid}-litp-lectura`} aria-labelledby={`${uid}-lit-lectura`} hidden={litTab !== 'lectura'} className="diary-panel">
-              <Recorrido book={book} log={state.progress.readingLog} />
-              <Journal book={book} log={state.progress.readingLog} meanings={settings.quoteMeanings} mode="history" pageSize={5} />
-              {othersBlock}
-              {/* Herramientas secundarias, plegadas: lo importante de esta pestaña es el recorrido */}
-              <div className="lit-herramientas" role="group" aria-label="Herramientas del libro">
-                <details>
-                  <summary>
-                    <img src="/assets/puerto/acabado/bookmark.svg" alt="" />
-                    <span>Ajustar posición</span>
-                    <PixelChevron next />
-                  </summary>
-                  {progressBlock}
-                </details>
-                {/* Si se llega directamente al lector del EPUB, el apartado ya está abierto */}
-                <details open={initialPage === 'epub' || undefined}>
-                  <summary>
-                    <img src="/assets/puerto/acabado/archivo.svg" alt="" />
-                    <span>Archivo EPUB</span>
-                    {book.epub && <small>Vinculado</small>}
-                    <PixelChevron next />
-                  </summary>
-                  {epubBlock}
-                </details>
-                <details>
-                  <summary>
-                    <img src="/assets/puerto/acabado/book.svg" alt="" />
-                    <span>Sobre el libro</span>
-                    <PixelChevron next />
-                  </summary>
-                  <div>
-                    <p className="sheet-synopsis">{book.synopsis || 'Sin sinopsis todavía.'}</p>
-                    {!!book.categories.length && (
-                      <ul className="chips">
-                        {book.categories.slice(0, 3).map((c) => (
-                          <li key={c}>{c}</li>
-                        ))}
-                      </ul>
-                    )}
-                    <ExLibris owner={settings.owner} onRename={(owner) => actions.setSettings({ owner })} />
-                  </div>
-                </details>
-                <EditionDetails title="Datos de la edición" icon={<img src="/assets/puerto/acabado/libros.svg" alt="" />} detailsRef={editionRef} book={book} pagesPerHour={settings.pagesPerHour} onUpdate={update} onTracking={(u) => actions.setTracking(book.id, u)} onSpeed={(pagesPerHour) => actions.setSettings({ pagesPerHour })} />
-              </div>
-            </div>
-            <div role="tabpanel" id={`${uid}-litp-notas`} aria-labelledby={`${uid}-lit-notas`} hidden={litTab !== 'notas'} className="diary-panel">
-              <Journal book={book} log={state.progress.readingLog} meanings={settings.quoteMeanings} onShow={setShownQuote} mode="notes" />
-            </div>
-            <div role="tabpanel" id={`${uid}-litp-resena`} aria-labelledby={`${uid}-lit-resena`} hidden={litTab !== 'resena'} className="diary-panel">
-              <MyReview book={book} owner={settings.owner} onUpdate={update} onOpenProfile={onOpenProfile} onBack={() => goLit('lectura')} />
-              <button type="button" className="fav-btn" aria-pressed={book.favorite} onClick={() => update({ favorite: !book.favorite })} title={book.favorite ? 'Quitar de favoritos' : 'Marcar como favorito'}>
-                <Heart aria-hidden="true" />
-                <span>Favorito</span>
-              </button>
-              <details open={readersOpen} onToggle={(e) => setReadersOpen(e.currentTarget.open)}>
-                <summary>
-                  <span>Voces de lectores</span>
-                  <PixelChevron next />
-                </summary>
-                {readersOpen && (
-                  <Suspense fallback={<p className="social-note">Abriendo…</p>}>
-                    <ReadersPanel book={book} onUpdate={update} onOpenReader={onOpenReader} />
-                  </Suspense>
-                )}
-              </details>
-            </div>
-          </div>
-        </div>
-        {shownQuote && (
-          <QuoteViewer
-            quote={shownQuote}
-            book={book}
-            pinned={settings.pinnedQuote?.text === shownQuote.text}
-            onPin={() =>
-              actions.setSettings({
-                pinnedQuote: settings.pinnedQuote?.text === shownQuote.text ? null : { text: shownQuote.text, author: book.author, work: book.title },
-              })
-            }
-            onClose={() => setShownQuote(null)}
-          />
-        )}
-        {portadaAbierta && (
-          <PortadaHoja
-            book={book}
-            userId={cuenta?.id ?? null}
-            onCerrar={() => setPortadaAbierta(false)}
-            onGuardar={(patch) => {
-              update({ ...patch, coverBuscadaEn: new Date().toISOString() });
-              setPortadaAbierta(false);
-              setPortadaGuardada(true);
-            }}
-          />
-        )}
-        <ToastNotification className="por-aviso" abierto={portadaGuardada} onCerrar={() => setPortadaGuardada(false)}>
-          Portada guardada
-        </ToastNotification>
-      </PanelShell>
-    );
-  }
 
-  return (
-    <PanelShell onClose={onClose} label={`${book.title}, de ${book.author}`} variant="sheet">
-      {/* Design System, Fase 3: sin el cuaderno de anillas; la cabecera verde con el título y las páginas como filtros */}
-      <div className="book-sheet lt-modal--hoja" data-page={page} data-edition={visualEdition(book)}>
-        <ModalCabecera className="book-sheet__cabecera" titulo={book.title} claseTitulo="lt-modal__titulo--libro" onCerrar={onClose} />
+        </> : <ModalCabecera className="book-sheet__cabecera" titulo={book.title} claseTitulo="lt-modal__titulo--libro" onCerrar={onClose} />}
         <div className="lt-modal__filtros book-sheet__bar">
           <FilterBar
             rol="pestanas"
@@ -819,135 +632,73 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
           />
         </div>
 
+
         <div ref={scrollRef} className="book-sheet__scroll">
-          <section className="sheet-page sheet-page--ficha" aria-label="Ficha del libro" hidden={page !== 'left'}>
-            <ExLibris owner={settings.owner} onRename={(owner) => actions.setSettings({ owner })} />
-            <header className="sheet-head">
-              <span className="sheet-head__cover" aria-hidden="true">
-                <PhysicalBook book={book} variant="sheet" />
-              </span>
-              <div className="sheet-head__text">
+          <section className="sheet-page sheet-page--ficha" aria-label="Ficha del libro" hidden={page !== 'left'} data-registro={registering || undefined}>
+            <header className="mar-cab">
+              <div className="mar-mirador">
+                <span className="mar-ejemplar"><Cover book={book} eager /></span>
+              </div>
+              <div className="mar-obra">
                 <h2>{book.title}</h2>
-                <p>
-                  {book.author}
-                  {book.publishedDate && <span> · {book.publishedDate.slice(0, 4)}</span>}
-                </p>
-                {!!book.categories.length && (
-                  <ul className="chips">
-                    {book.categories.slice(0, 3).map((c) => (
-                      <li key={c}>{c}</li>
-                    ))}
-                  </ul>
-                )}
+                <p>{book.author}{book.publishedDate && ' · ' + book.publishedDate.slice(0,4)}</p>
+                {!registering && <button type="button" className="mar-corazon" aria-pressed={book.favorite}
+                  onClick={() => update({favorite: !book.favorite})} aria-label={book.favorite ? 'Quitar de favoritos' : 'Marcar como favorito'}>
+                  <Heart aria-hidden="true" />
+                </button>}
               </div>
             </header>
-
-            <div className="sheet-status" role="radiogroup" aria-label="Balda">
-              {Object.entries(STATUS).map(([k, v]) => (
-                <button key={k} type="button" role="radio" aria-checked={book.status === k} className="paper-chip craft craft--choice" onClick={() => update({ status: k })}>
-                  {v}
-                </button>
-              ))}
+            <div className="mar-avance">
+              <select aria-label="Estado de lectura" value={book.status} onChange={e=>update({status:e.target.value})}>
+                {Object.entries(STATUS).map(([k,v])=><option key={k} value={k}>{v}</option>)}
+              </select>
+              <strong>{formatPercent(pct)}</strong>
+              <div className="mar-barra" role="progressbar" aria-label="Progreso de lectura" aria-valuenow={Math.round(pct)}><span style={{width: pct+'%'}} /></div>
+              {unit==='pages' && book.pageCount>0 && <span>Página {book.currentPage} de {book.pageCount}</span>}
             </div>
-            {book.status === 'reading' && (
-              <button type="button" className="link-btn sheet-main" aria-pressed={isMain} onClick={() => actions.setSettings({ currentBookId: book.id })}>
-                <BookMarked aria-hidden="true" />
-                {isMain ? (mainPlace?.on ?? 'Es el libro abierto sobre tu cama') : (mainPlace?.off ?? 'Dejarlo abierto sobre la cama')}
-              </button>
-            )}
-            {/* Otras lecturas abiertas: una línea con «Ver», que despliega el selector de siempre (toca otro para
-                abrirlo en la cama); sin otras lecturas, no se pinta */}
-            {book.status === 'reading' && readingNow.length > 1 && onSwitch && (
-              <div className="reading-others">
-                <span className="reading-others__label">Otras lecturas abiertas</span>
-                <button type="button" className="reading-others__toggle" aria-expanded={othersOpen} aria-controls="reading-switch" onClick={() => setOthersOpen((v) => !v)}>
-                  {othersOpen ? 'Ocultar' : 'Ver'}
-                  <ChevronRight aria-hidden="true" />
-                </button>
-              </div>
-            )}
-            {book.status === 'reading' && readingNow.length > 1 && onSwitch && othersOpen && (
-              <nav id="reading-switch" className="reading-switch" aria-label="Libros que estás leyendo">
-                <span className="reading-switch__label">Leyendo ahora</span>
-                {readingNow.map((b) => (
-                  <button
-                    key={b.id}
-                    type="button"
-                    className="reading-switch__book"
-                    aria-current={b.id === book.id ? 'true' : undefined}
-                    onClick={() => {
-                      if (b.id === book.id) return;
-                      actions.setSettings({ currentBookId: b.id });
-                      onSwitch(b.id);
-                    }}
-                    title={`${b.title} · ${formatPercent(percentRead(b))}`}
-                  >
-                    <span className="reading-switch__cover">
-                      <Cover book={b} />
-                    </span>
-                    <span className="reading-switch__text">
-                      <b>{b.title}</b>
-                      <em>{formatPercent(percentRead(b))}</em>
-                    </span>
-                  </button>
-                ))}
-              </nav>
-            )}
-
-            <ProgressBlock
-              book={book}
-              onPage={(p) => {
-                actions.setPage(book.id, p);
-                if (p > book.currentPage) pageRustle(0.6);
-              }}
-            />
-
-            {/* 1.56 (SPEC §54.3): «Leer aquí», el EPUB vinculado a este ejemplar (solo en este dispositivo), bajo el
-                progreso; `tab: 'epub'` llega con la intención de leer */}
-            <EpubSection
-              book={book}
-              autoRead={initialPage === 'epub'}
-              onOpenBook={(id) => onSwitch?.(id, 'epub')}
-              onComplete={onComplete}
-              timer={timer}
-              soundOn={soundOn}
-              onToggleSound={onToggleSound}
-            />
-
-            {/* El mismo formulario de registro del calendario; si termina el libro, abre la reseña de terminar. Al guardar
-                se cierra y deja «Deshacer», como el registro de la habitación */}
+            {registering && <h3 className="mar-registro" tabIndex={-1}>Registrar lectura</h3>}
             {logBlock}
-
-            <div className="sheet-rating">
-              <RatingInput value={book.rating} onChange={(rating) => update({ rating })} />
-              <button
-                type="button"
-                className="fav-btn"
-                aria-pressed={book.favorite}
-                onClick={() => update({ favorite: !book.favorite })}
-                title={book.favorite ? 'Quitar de favoritos' : 'Marcar como favorito'}
-              >
-                <Heart aria-hidden="true" />
-                <span>Favorito</span>
-              </button>
+            <div className="mar-opinion">
+              <span id={uid+'-nota'}>Mi valoración</span>
+              <RatingInput labelledBy={uid+'-nota'} value={book.rating} onChange={rating=>update({rating})}/>
             </div>
+            <EditionDetails title="Detalles de la edición" detailsRef={editionRef} book={book} pagesPerHour={settings.pagesPerHour} onUpdate={update} onTracking={(u) => actions.setTracking(book.id, u)} onSpeed={(pagesPerHour) => actions.setSettings({ pagesPerHour })} />
+            {mainPlace ? <>
+            {book.status === 'reading' ? (
+              <button type="button" className="mar-expuesto" aria-pressed={isMain} onClick={() => actions.setSettings({ currentBookId: book.id })}>
+                <img src="/assets/puerto/acabado/book.svg" alt="" />
+                <span>{isMain ? mainPlace.on : mainPlace.off}</span>
+                <ChevronRight aria-hidden="true" width="18" height="18" />
+              </button>
+            ) : (
+              <button type="button" className="mar-expuesto" aria-pressed={exhibited} onClick={toggleExhibited}>
+                <img src="/assets/puerto/acabado/book.svg" alt="" />
+                <span>{exhibited ? 'Expuesto en tu habitación · retirar' : 'Exponer en tu habitación'}</span>
+                <ChevronRight aria-hidden="true" width="18" height="18" />
+              </button>
+            )}
+            {exhibitNote && (
+              <p className="sheet-log__note" role="status">
+                {exhibitNote}
+              </p>
+            )}
 
-            <EditionDetails
-              book={book}
-              pagesPerHour={settings.pagesPerHour}
-              onUpdate={update}
-              onTracking={(unit) => actions.setTracking(book.id, unit)}
-              onSpeed={(pagesPerHour) => actions.setSettings({ pagesPerHour })}
-            />
-
+              <button type="button" className="mar-portada" onClick={()=>setPortadaAbierta(true)}>
+                {ICONO_LUPA} {sinPortada ? 'Buscar portada' : 'Cambiar portada'} <span className="mar-origen">{ETIQUETA_PORTADA[book.coverOrigen]}</span>
+              </button>
+            </> : book.status === 'reading' && <button type="button" className="link-btn sheet-main" aria-pressed={isMain} onClick={() => actions.setSettings({currentBookId:book.id})}>
+              <BookMarked aria-hidden="true" />{isMain ? 'Es el libro abierto sobre tu cama' : 'Dejarlo abierto sobre la cama'}
+            </button>}
+            <details className="sheet-details"><summary>Ajustar posición <ChevronDown aria-hidden="true" /></summary>{progressBlock}</details>
+            <details className="sheet-details" open={initialPage==='epub' || undefined}><summary>Archivo EPUB {book.epub && '· Vinculado'} <ChevronDown aria-hidden="true" /></summary>{epubBlock}</details>
             <details className="sheet-details">
-              <summary>
-                Sinopsis
-                <ChevronDown aria-hidden="true" />
-              </summary>
-              <p className="sheet-details__body sheet-synopsis">{book.synopsis || 'Sin sinopsis todavía. Puedes escribir tus primeras impresiones en el diario.'}</p>
+              <summary>Sinopsis <ChevronDown aria-hidden="true" /></summary>
+              <p className="sheet-details__body sheet-synopsis">{book.synopsis || 'Sin sinopsis todavía.'}</p>
+              <ul className="chips">{book.categories.slice(0,3).map(c=><li key={c}>{c}</li>)}</ul>
+              <ExLibris owner={settings.owner} onRename={owner=>actions.setSettings({owner})}/>
             </details>
-
+            {othersBlock}
+            {!mainPlace && (
             <div className="page__foot">
               {/* Rincón 01: el libro de frente en la estantería de la habitación (una preferencia: el id del ejemplar) */}
               <button
@@ -981,8 +732,9 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
                 </button>
               )}
             </div>
-          </section>
 
+            )}
+          </section>
           <section className="sheet-page sheet-page--journal" aria-label="Mi diario" hidden={page !== 'right'}>
             <header className="diary-head">
               <h3 className="sheet-title">Mi diario</h3>
@@ -1023,7 +775,8 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
               <Journal book={book} log={state.progress.readingLog} meanings={settings.quoteMeanings} onShow={setShownQuote} mode="notes" />
             </div>
             <div className="diary-panel" role="tabpanel" id={`${uid}-panel-history`} aria-labelledby={`${uid}-tab-history`} hidden={section !== 'history'}>
-              <Journal book={book} log={state.progress.readingLog} meanings={settings.quoteMeanings} mode="history" />
+              <Recorrido book={book} log={state.progress.readingLog} />
+              <Journal book={book} log={state.progress.readingLog} meanings={settings.quoteMeanings} mode="history" pageSize={5} />
             </div>
           </section>
 
@@ -1050,6 +803,21 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
           onClose={() => setShownQuote(null)}
         />
       )}
+        {portadaAbierta && (
+          <PortadaHoja
+            book={book}
+            userId={cuenta?.id ?? null}
+            onCerrar={() => setPortadaAbierta(false)}
+            onGuardar={(patch) => {
+              update({ ...patch, coverBuscadaEn: new Date().toISOString() });
+              setPortadaAbierta(false);
+              setPortadaGuardada(true);
+            }}
+          />
+        )}
+        <ToastNotification className="por-aviso" abierto={portadaGuardada} onCerrar={() => setPortadaGuardada(false)}>
+          Portada guardada
+        </ToastNotification>
     </PanelShell>
   );
 }

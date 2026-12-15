@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.254.0 · 2026-12-15 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.255.0 · 2026-12-15 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12454,3 +12454,10 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Sin sesión, la bienvenida ilustrada permite añadir el primer libro, explorar los ejemplos, importar o entrar en la cuenta. Con libros propios se ofrece volver a la biblioteca. Libo queda disponible al tocarlo.
 - La biblioteca ofrece búsqueda, filtros y una acción visible para añadir. La del piso conserva la lista, la ordenación, la exposición y la carga por filas. El alta permite buscar por título, autor o ISBN, añadir a mano o abrir la importación de Goodreads.
 - En las vistas que usan GeneratedCover, seis fondos WebP de tela y motivos dorados se combinan con el título y el autor. La selección es estable según ISBN, título o identificador. Se muestran si falta la imagen, falla o tarda en llegar. La portada original tiene prioridad cuando carga. La cubierta especial solo se dibuja en pantalla y no cambia los datos guardados ni las texturas 3D.
+
+## 255. La ficha y el diario en el barrio de Libotown (1.255.0)
+
+- El piso y la biblioteca local comparten Ficha, Diario y Lectores. La cabecera mantiene el título y el cierre. En el piso siguen «Más acciones», la gestión de portadas y la selección del libro de la mesa o de exposición. La ficha ofrece estado, progreso, favorito, valoración, detalles de la edición, ajuste de posición, EPUB y sinopsis.
+- En la ilustración del barrio al anochecer se ven el edificio de viviendas y el café-librería a la izquierda y el Gran Hotel del Puerto a la derecha. Un único WebP sirve de fondo tanto en la ficha como al pie del diario. La cubierta real o especial se representa por separado. Entrada de la cubierta, reducción al registrar y transición del progreso con respeto a la preferencia de movimiento reducido.
+- Al registrar desde la ficha se puede elegir la fecha hasta hoy e indicar opcionalmente los minutos enteros de lectura (1 a 1440). Se guardan en la propia sesión como minutes, excepto en correcciones. Aparecen en Historial y se deshacen con la sesión. No se crean pomodoros ni se alteran las sesiones anteriores.
+- El diario agrupa Reseña, Notas e Historial. Añadir nota abre el editor encima de la lista. Se conservan borradores al cambiar de pestaña. Mi recorrido pasa a Historial. Sin migración de Supabase.

@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.255.0 aprobada para publicación.** Ficha y diario del barrio (SPEC §255). Publicada la 1.254.0.
+
 - **1.254.0 aprobada y publicada el 15-12-2026.** Biblioteca junto al mar y seis cubiertas especiales (SPEC §254). Sin migraciones.
 
 - **1.253.0 aprobada y publicada el 15-12-2026.** Carga bajo demanda del portal, el café y el hotel (SPEC §253). Sin migraciones.
@@ -841,7 +843,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Verificar el despliegue de la 1.255.0 en libotown.es.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1339,6 +1341,23 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 15-12-2026 · Aprobación de la 1.255.0 (ChatGPT)
+
+- Francisco pidió «Sí, publica la 1.255.0 y sigamos con las siguientes mejoras». Se entrega SPEC §255 con las pruebas y límites documentados en la entrada siguiente. Sin migraciones. Sigue publicar y verificar el despliegue.
+
+### 15-12-2026 · Ficha y diario del barrio 1.255.0 (ChatGPT, local, sin commit)
+
+- Francisco aprobó la maqueta («si») y pidió que el paisaje reflejara el edificio y el rascacielos. Eligió «Usar el nuevo barrio al anochecer en ambos». Arte generado tomando como referencia las capturas de la fachada, el hotel y el plano del barrio.
+- SPEC §255. BookDetailModal, Annotations, ReadingEntryForm, estilos de ficha-mar, index.css, public/assets/library/ficha-255/ y los cuatro archivos de versión. Actualizados los recorridos afectados y añadido v1255-ficha. Evidencias locales en qa-report/v1255-ficha/ (Piso y Biblioteca a 360 y 390, PNG y WebM, barrio.png).
+- Vitest 94 correctas, oxlint sin errores, build correcto con aviso de tamaño. Edge con Supabase simulado en 360 × 800 y 390 × 844. Tras las correcciones pasaron 17 casos distintos en varias tandas (4 v1255, 4 ficha-acabado, 1 fase3, 6 v1223-portadas y 2 ds-fase3). Tres casos antiguos se omiten a 360 por configuración. Se corrigieron colisiones de estilos, miniatura y desbordamiento de Cancelar, selectores anteriores, título de la biblioteca y expectativa de recarga sobre una ficha abierta. Sin comprobar en teléfono físico, Safari o sesión real. No se ejecutó el recorrido completo de grabación de acabado-v4.
+- Sigue revisar y esperar el visto bueno para commit, push y despliegue. Toda la 1.255.0 y el registro de la propuesta quedan sin commit. Sin migraciones. Producción 1.254.0.
+
+### 15-12-2026 · Maqueta de la ficha 1.255.0 (ChatGPT, sin commit, pendiente de aprobación)
+
+- Francisco pidió «sigamos con la maqueta visual de la ficha del libro para la 1.255.0». Propuesta en qa-report/v1255-propuesta/ficha.png con la cubierta de El limonero, registro de lectura y notas del diario.
+- Revisada visualmente. Imagen estática con datos ficticios. Sin cambios en la aplicación, SPEC, versión ni Supabase. Sin pruebas de ejecución. Solo esta anotación y el pendiente en docs/ESTADO.md sin commit, imagen local fuera de git.
+- Sigue esperar aprobación antes de programar. Sigue publicada la 1.254.0.
 
 ### 15-12-2026 · 1.254.0 (ChatGPT, aprobada y publicada)
 

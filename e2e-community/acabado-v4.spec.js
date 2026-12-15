@@ -115,7 +115,7 @@ for (const noche of [false, true]) {
     await expect(s.page.locator('.lit-ficha')).toBeVisible({ timeout: 8000 });
     await s.page.waitForTimeout(1000);
     await s.page.screenshot({ path: join(DIR, `app-detail-${m}.png`) });
-    await s.page.locator('.lit-ficha__cuerpo').evaluate((n) => n.scrollTo(0, n.scrollHeight));
+    await s.page.locator('.ficha-mar .book-sheet__scroll').evaluate((n) => n.scrollTo(0, n.scrollHeight));
     await s.page.waitForTimeout(300);
     await s.page.screenshot({ path: join(DIR, `app-detail-final-${m}.png`) });
     await s.context.close();
@@ -159,13 +159,13 @@ test('vídeo 1: biblioteca, ficha, pestañas y regreso', async ({ browser }, inf
   await page.locator('.lit-libro[data-book="circe"]').click();
   await expect(page.locator('.lit-ficha')).toBeVisible({ timeout: 8000 });
   await page.waitForTimeout(3500);
-  for (const t of ['Notas y citas', 'Reseña', 'Mi lectura']) {
+  for (const t of ['Diario', 'Notas', 'Reseña', 'Ficha']) {
     await tab(page, t).click();
     await page.waitForTimeout(2400);
   }
-  await page.locator('.lit-ficha__cuerpo').evaluate((n) => n.scrollTo({ top: n.scrollHeight, behavior: 'smooth' }));
+  await page.locator('.ficha-mar .book-sheet__scroll').evaluate((n) => n.scrollTo({ top: n.scrollHeight, behavior: 'smooth' }));
   await page.waitForTimeout(2600);
-  await page.locator('.lit-ficha__cuerpo').evaluate((n) => n.scrollTo({ top: 0, behavior: 'smooth' }));
+  await page.locator('.ficha-mar .book-sheet__scroll').evaluate((n) => n.scrollTo({ top: 0, behavior: 'smooth' }));
   await page.waitForTimeout(1500);
   await page.locator('.lit-ficha').getByRole('button', { name: 'Registrar lectura' }).click();
   await page.waitForTimeout(1800);

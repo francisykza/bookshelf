@@ -63,8 +63,14 @@ async function cabecera(page, raiz, titulo, cerrar = 'Cerrar') {
   const cab = raiz.locator('.lt-modal__cabecera').first();
   await expect(cab).toBeVisible();
   if (titulo) await expect(cab.locator('.lt-modal__titulo')).toHaveText(titulo);
-  expect(await cab.evaluate((n) => getComputedStyle(n).backgroundColor)).toBe(await token(page, '--accent-forest'));
-  expect(await cab.locator('.lt-modal__titulo').evaluate((n) => getComputedStyle(n).fontFamily)).toMatch(/PuertoPixel/);
+  const fuente = await cab.locator('.lt-modal__titulo').evaluate((n) => getComputedStyle(n).fontFamily);
+  if (await raiz.evaluate((n) => n.classList.contains('ficha-mar'))) {
+    expect(await cab.evaluate((n) => getComputedStyle(n).backgroundImage)).toContain('rgb(49, 90, 48)');
+    expect(fuente).toMatch(/Georgia/);
+  } else {
+    expect(await cab.evaluate((n) => getComputedStyle(n).backgroundColor)).toBe(await token(page, '--accent-forest'));
+    expect(fuente).toMatch(/PuertoPixel/);
+  }
   const x = cab.getByRole('button', { name: cerrar, exact: true });
   await expect(x).toHaveClass(/lt-modal__cerrar/);
   const caja = await x.boundingBox();
@@ -177,7 +183,7 @@ test('la estantería, la ficha y el ordenador de tu piso', async ({ page }, info
   await expect(estanteria).toBeVisible({ timeout: 15000 });
   await page.waitForTimeout(1200);
   if (!ANTES) {
-    await cabecera(page, estanteria, 'Biblioteca', 'Volver');
+    await cabecera(page, estanteria, 'Mi biblioteca', 'Volver');
     const filtros = estanteria.getByRole('group', { name: 'Filtrar' });
     await filaUnica(filtros, 5, false);
     await filtros.getByRole('button', { name: 'Leídos' }).click();
@@ -191,20 +197,20 @@ test('la estantería, la ficha y el ordenador de tu piso', async ({ page }, info
   await page.waitForTimeout(1200);
   if (!ANTES) {
     const titulo = (await ficha.locator('.lt-modal__titulo').textContent()).trim();
-    await expect(ficha.locator('.lit-cab').getByText(titulo, { exact: true })).toBeVisible();
+    await expect(ficha.locator('.mar-obra').getByText(titulo, { exact: true })).toBeVisible();
     const cab = await cabecera(page, ficha, titulo, 'Volver');
     // «Más acciones», el botón cuadrado de la cabecera
     const mas = cab.getByRole('button', { name: 'Más acciones' });
     await expect(mas).toHaveClass(/lt-modal__accion/);
     await mas.click();
-    await expect(ficha.locator('.lit-menu')).toBeVisible();
+    await expect(ficha.locator('.mar-menu')).toBeVisible();
     await mas.click();
-    await expect(ficha.locator('.lit-menu')).toHaveCount(0);
-    const secciones = ficha.getByRole('tablist', { name: 'Secciones de la ficha' });
+    await expect(ficha.locator('.mar-menu')).toHaveCount(0);
+    const secciones = ficha.getByRole('tablist', { name: 'Páginas del libro' });
     await filaUnica(secciones, 3);
-    await secciones.getByRole('tab', { name: 'Reseña' }).click();
-    await expect(secciones.getByRole('tab', { name: 'Reseña' })).toHaveAttribute('aria-selected', 'true');
-    await secciones.getByRole('tab', { name: 'Mi lectura' }).click();
+    await secciones.getByRole('tab', { name: 'Diario' }).click();
+    await expect(secciones.getByRole('tab', { name: 'Diario' })).toHaveAttribute('aria-selected', 'true');
+    await secciones.getByRole('tab', { name: 'Ficha' }).click();
   }
   await shot(page, info, '3b-ficha-piso');
   // El Atrás del móvil cierra solo lo último abierto: la ficha, y la estantería sigue

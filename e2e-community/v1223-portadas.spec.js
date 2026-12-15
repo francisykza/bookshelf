@@ -87,7 +87,7 @@ test('buscar portada: aparecen la de su edición y las de otras, y eliges una', 
   await preparar(page, { libros: [libro('l1', 'Las horas de la marea')] });
   await alPiso(page);
   await aLaFicha(page);
-  const boton = page.locator('.lit-cab__portada .por-boton');
+  const boton = page.locator('.mar-portada');
   await expect(boton).toHaveText('Buscar portada');
   await foto(page, info, '1-ficha-sin-portada');
   await boton.click();
@@ -105,14 +105,14 @@ test('buscar portada: aparecen la de su edición y las de otras, y eliges una', 
   await ops.nth(1).click();
   await hoja.getByRole('button', { name: 'Usar esta portada' }).click();
   await expect(hoja).toHaveCount(0);
-  await expect(page.locator('.lit-cab__portada img')).toHaveAttribute('src', /id=B/);
-  await expect(page.locator('.lit-cab__portada .por-etiqueta')).toHaveText('Otra edición');
+  await expect(page.locator('.mar-ejemplar img')).toHaveAttribute('src', /id=B/);
+  await expect(page.locator('.mar-portada .mar-origen')).toHaveText('Otra edición');
   await expect(page.getByText('Portada guardada')).toBeVisible();
   await foto(page, info, '3-elegida');
   await expect.poll(() => guardado(page)).toMatchObject({ cover: expect.stringContaining('id=B'), coverOrigen: 'otra', coverRuta: null });
   // Con portada, desde «Más acciones» se puede cambiar
   await page.getByRole('button', { name: 'Más acciones' }).click();
-  await expect(page.locator('.lit-menu').getByRole('button', { name: 'Cambiar portada' })).toBeVisible();
+  await expect(page.locator('.mar-menu').getByRole('button', { name: 'Cambiar portada' })).toBeVisible();
   expect(errores).toEqual([]);
 });
 
@@ -123,7 +123,7 @@ test('sin portada en ningún sitio: foto, encuadre y a tu carpeta; al cambiarla,
   const { mock } = await preparar(page, { libros: [libro('l1', 'Las horas de la marea')], hay: false });
   await alPiso(page);
   await aLaFicha(page);
-  await page.locator('.lit-cab__portada .por-boton').click();
+  await page.locator('.mar-portada').click();
   const hoja = page.getByRole('dialog', { name: 'Portada' });
   await expect(hoja).toContainText('Todavía no hay portada de Las horas de la marea ni en Google Books ni en Open Library');
   await expect(hoja).toContainText('la seguiremos buscando sola una vez a la semana');
@@ -144,8 +144,8 @@ test('sin portada en ningún sitio: foto, encuadre y a tu carpeta; al cambiarla,
   await foto(page, info, '5-encuadre');
   await recorte.getByRole('button', { name: 'Usar esta foto' }).click();
   await expect(recorte).toHaveCount(0, { timeout: 10000 });
-  await expect(page.locator('.lit-cab__portada .por-etiqueta')).toHaveText('Tu foto');
-  await expect(page.locator('.lit-cab__portada img')).toHaveAttribute('src', /\/storage\/v1\/object\/public\/portadas\/11111111-1111-4111-8111-111111111111\/l1-/);
+  await expect(page.locator('.mar-portada .mar-origen')).toHaveText('Tu foto');
+  await expect(page.locator('.mar-ejemplar img')).toHaveAttribute('src', /\/storage\/v1\/object\/public\/portadas\/11111111-1111-4111-8111-111111111111\/l1-/);
   const fotos = Object.entries(mock.db.storage);
   expect(fotos).toHaveLength(1);
   expect(fotos[0][1].tipo).toBe('image/webp');
@@ -157,7 +157,7 @@ test('sin portada en ningún sitio: foto, encuadre y a tu carpeta; al cambiarla,
   await foto(page, info, '6-con-foto');
   // Otra foto: la vieja se borra del almacén
   await page.getByRole('button', { name: 'Más acciones' }).click();
-  await page.locator('.lit-menu').getByRole('button', { name: 'Cambiar portada' }).click();
+  await page.locator('.mar-menu').getByRole('button', { name: 'Cambiar portada' }).click();
   await page.getByRole('dialog', { name: 'Portada' }).locator('input[data-portada-galeria]').setInputFiles(FOTO);
   // Girar cuatro veces la deja como estaba, y el marco sigue siendo 2:3
   for (let i = 0; i < 4; i += 1) await page.getByRole('dialog', { name: 'Encuadra la portada' }).getByRole('button', { name: 'Girar la foto' }).click();
@@ -207,7 +207,7 @@ test('vídeo: de «Buscar portada» a la foto en la estantería', async ({ brows
     await alPiso(page);
     await aLaFicha(page);
     await page.waitForTimeout(900);
-    await page.locator('.lit-cab__portada .por-boton').click();
+    await page.locator('.mar-portada').click();
     const hoja = page.getByRole('dialog', { name: 'Portada' });
     await page.waitForTimeout(1800);
     if (hay) {

@@ -236,10 +236,13 @@ test('ficha: pestañas, cambios que se quedan, menú y portada ausente', async (
   await page.locator('.lit-libro[data-book="f"]').click();
   const f = page.locator('.lit-ficha');
   await expect(f).toBeVisible({ timeout: 8000 });
-  expect(await sinDesborde(f.locator('.lit-ficha__cuerpo'))).toBe(true);
+  expect(await sinDesborde(f.locator('.book-sheet__scroll'))).toBe(true);
+  await tab(page, 'Diario').click();
+  await tab(page, 'Historial').click();
   await expect(f.getByText('Mi recorrido')).toBeVisible();
+  await tab(page, 'Ficha').click();
   await page.screenshot({ path: join(DIR, `${info.project.name}-ficha-lectura.png`) });
-  for (const t of ['Notas y citas', 'Reseña', 'Mi lectura']) {
+  for (const t of ['Diario', 'Notas', 'Reseña', 'Ficha']) {
     await tab(page, t).click();
     await expect(tab(page, t)).toHaveAttribute('aria-selected', 'true');
     await page.screenshot({ path: join(DIR, `${info.project.name}-ficha-${t.split(' ')[0]}.png`) });
@@ -253,7 +256,7 @@ test('ficha: pestañas, cambios que se quedan, menú y portada ausente', async (
   await expect(page.getByText('¿Sacarlo de tu librería?')).toBeVisible();
   await page.getByRole('button', { name: 'Cancelar' }).click();
   await f.getByRole('button', { name: 'Más acciones' }).click();
-  await f.locator('details', { hasText: 'Sobre el libro' }).locator('summary').click();
+  await f.locator('details', { hasText: 'Sinopsis' }).locator('summary').click();
   await expect(f.getByText('Sin sinopsis todavía.')).toBeVisible();
   // Al recargar, la ficha vuelve abierta, encima del piso y con el cambio guardado
   await entrar(page);
