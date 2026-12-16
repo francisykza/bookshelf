@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.260.0 · 2026-12-16 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.261.0 · 2026-12-16 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12492,3 +12492,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - El registro de lectura usa la luz de §257 y dos ilustraciones del edificio, el café y el Gran Hotel sobre las páginas de un libro. El selector mantiene la cubierta, la autoría y la posición anterior. Cada lectura conserva su borrador al cambiar de libro o iluminación.
 - La barra interpola el avance durante 350 ms y la cubierta entra en 320 ms al cambiar de libro. Solo tras confirmar el guardado aparece un destello de 680 ms o, al terminar el libro, el sello «Leído» de 1150 ms. No interceptan pulsaciones ni retrasan la reseña o Deshacer. Movimiento reducido desactiva los cuatro efectos.
 - Se conserva el formulario y su tratamiento de errores. Sin datos persistentes nuevos ni cambios en Supabase.
+
+## 261. Una historia terminada (1.261.0)
+
+- La reseña privada al terminar un libro sigue la luz del barrio (§257). Dos ilustraciones exclusivas muestran un barco de papel entre la casa y el Gran Hotel. El texto y la puntuación se mantienen al cambiar la luz. Se conserva el ajuste en cuartos de estrella y el botón «Ahora no» deja el libro terminado sin guardar el borrador.
+- La cubierta entra en 430 ms. Las estrellas se iluminan al puntuarlas. Tras confirmar el guardado local, un trazo de tinta dorada acompaña la vuelta a la pantalla de origen sin interceptar pulsaciones. No se muestra al omitir la reseña ni ante un fallo de guardado. Con movimiento reducido se omiten los tres efectos.
+- Se conserva el formulario privado de ReviewSheet con los mismos campos de la ficha. Sin cambios en Supabase ni en las recompensas.

@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.261.0 local sin commit, pendiente de aprobación.** Reseña privada (SPEC §261). Sigue publicada la 1.260.0.
+
 - **1.260.0 aprobada y publicada el 16-12-2026.** Mi lectura (SPEC §260). Sin migraciones.
 
 - **1.259.0 aprobada y publicada el 16-12-2026.** Mi biblioteca con luz y animaciones (SPEC §259). Sin migraciones.
@@ -853,7 +855,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Preparar propuesta de la 1.261.0.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Revisar las capturas y esperar aprobación para publicar la 1.261.0.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1351,6 +1353,19 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 16-12-2026 · 1.261.0 (ChatGPT, sin commit, esperando aprobación)
+
+- Francisco pidió «Sí, me gusta, vamos a construir la 1.261.0 así, incluyendo las tres animaciones que comentas y una ilustración exclusiva para este momento.»
+- Hecho. SPEC §261, App.jsx, PanelShell, ReviewSheet, resena-luz.css, index.css, v1261-resena.spec.js y dos WebP en public/assets/library/resena-261/. Barrio y barco de papel generados a partir de la referencia de §255. Versión en package.json, diag.js y sw.js.
+- Pruebas. 152 de Vitest y 14 de Playwright en Edge a 360 × 800 y 390 × 844 con sesión simulada (6 de reseña y 8 de Mi lectura). Guardado de texto y 4,25 estrellas, cambio de luz, omitir, fallo de espacio y reintento, movimiento reducido. Sin fallos, Oxlint limpio en archivos revisados, compilación correcta con aviso de bloques mayores de 500 kB. Capturas en qa-report/v1261-resena/, sin vídeos.
+- Sin verificar en móvil físico, Safari o sesión real. Sigue revisar capturas y esperar autorización de publicación. Quedan sin commit la 1.261.0 y la nota de su propuesta. Sin migraciones. Conservar las sondas y .claude/.
+
+### 16-12-2026 · 1.261.0 Reseña privada (ChatGPT, propuesta local sin commit)
+
+- Francisco pidió continuar con la 1.261.0. Propuesta de ChatGPT para la reseña al terminar un libro, con la cubierta sobre el barrio de día y de noche, estrellas y papel pautado. Se reutilizan las ilustraciones existentes.
+- Maqueta aislada en qa-report/v1261-propuesta/. Dos pruebas en Edge a 360 y 390 con sesión y libro ficticios. Tras terminar la lectura se comprobó el guardado local de cuatro estrellas y el texto de prueba. Luz forzada para la comparación. Sin vídeos. Pendientes móvil físico, Safari y sesión real.
+- Sigue esperar aprobación del diseño antes de integrarlo. Sin cambios de aplicación ni migraciones. Quedan locales esta nota, las sondas y .claude/.
 
 ### 16-12-2026 · 1.260.0 (ChatGPT, aprobada y publicada)
 

@@ -1,0 +1,291 @@
+.panel--review .review-sheet[data-luz] {
+  --tinta: #46281b;
+  --papel: #fff2da;
+  --campo: #fff9e9;
+  --oro: #94602d;
+  --paisaje: url('/assets/library/resena-261/dia.webp');
+  &[data-luz='noche'] {
+    --tinta: #fff0d3;
+    --papel: #2b2230;
+    --campo: #3b303e;
+    --oro: #edc188;
+    --paisaje: url('/assets/library/resena-261/noche.webp');
+  }
+  max-height: calc(min(100dvh, var(--vv-h, 100dvh)) - 28px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--papel);
+  color: var(--tinta);
+  border: 2px solid #c2955e;
+  box-shadow: inset 0 0 0 3px #ab743939;
+  & .review-sheet__head {
+    background: var(--paisaje) center top / 100% auto no-repeat;
+    padding: clamp(100px, 32vw, 145px) 16px 13px;
+    gap: 15px;
+    align-items: end;
+    border-bottom: 1px solid #be925a88;
+  }
+  & .review-sheet__cover {
+    width: 80px;
+    transform: rotate(-5deg);
+    box-shadow: 3px 4px 7px #24132699;
+    border: 1px solid #c2955e;
+  }
+  & .review-sheet__head > div {
+    background: var(--papel);
+    border-radius: 8px;
+    padding: 10px 12px;
+    border: 1px solid #c2955e;
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  & .review-sheet__kicker {
+    color: var(--oro);
+    font: italic 15px Georgia;
+    margin-bottom: 4px;
+  }
+  & .review-sheet__title {
+    font: bold 20px/1.1 Georgia;
+    color: var(--tinta);
+  }
+  & .review-sheet__author {
+    font: 15px Georgia;
+    color: var(--tinta);
+    margin-top: 5px;
+  }
+  & .review-sheet__label {
+    font: bold 17px Georgia;
+  }
+  & .review-sheet__note,
+  & .rating-input__value,
+  & .rating-input__adjust {
+    color: var(--oro);
+  }
+  & .review-sheet__field:first-child {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1px solid #c2955e77;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+  }
+  & .review-sheet__field:first-child .review-sheet__label:before,
+  & .review-sheet__field:first-child .review-sheet__label:after {
+    content: '✦';
+    color: var(--oro);
+    margin: 0 10px;
+    font-size: 13px;
+  }
+  & .rstar__base {
+    stroke: var(--oro);
+  }
+  & .rstar__fill svg {
+    fill: #e2a543;
+  }
+  & .review-sheet__text {
+    color: var(--tinta);
+    font: 17px/27px Georgia;
+    padding: 9px 12px;
+    border-radius: 7px;
+    border: 1px solid #b68b58;
+    background:
+      repeating-linear-gradient(transparent 0 26px, #b68b583b 26px 27px) 0 7px,
+      var(--campo);
+    height: 157px;
+    resize: vertical;
+  }
+  & .review-sheet__actions {
+    position: sticky;
+    bottom: 0;
+    background: var(--papel);
+    z-index: 1;
+    border-color: #c2955e77;
+    justify-content: space-between;
+  }
+  & .stamp-btn {
+    font: bold 17px Georgia;
+    background: linear-gradient(#456d35, #1e4123);
+    border: 2px solid #c2955e;
+    border-radius: 7px;
+    color: #fff4db;
+    min-height: 44px;
+    flex: 1;
+  }
+  & .link-btn {
+    color: var(--tinta);
+  }
+
+  & .rating-input__stars {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0;
+    position: relative;
+  }
+  & .rating-input__value {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 5px);
+    margin: 0;
+    font: 14px Georgia;
+    min-width: 0;
+  }
+  & .review-sheet__body {
+    flex: none;
+    overflow: visible;
+  }
+  & .rating-input {
+    width: 100%;
+  }
+  & .rating-input__value[data-empty] {
+    display: none;
+  }
+  & .rating-input__adjust,
+  & .rating-input__step {
+    color: var(--tinta);
+    background: var(--campo);
+    border: 1px solid var(--oro);
+    border-radius: 8px;
+  }
+  & .rating-input__star {
+    min-width: 44px;
+    width: 44px;
+  }
+  & .review-sheet__text {
+    background-position: 0 10px;
+  }
+  & .review-sheet__note {
+    font: italic 14px Georgia;
+  }
+  & .review-sheet__text::placeholder {
+    color: var(--tinta);
+    opacity: 0.8;
+  }
+  & .rating-input__clear {
+    font-size: 14px;
+  }
+
+  & .review-sheet__text:focus-visible,
+  & button:focus-visible {
+    outline: 2px solid var(--oro);
+    outline-offset: 2px;
+  }
+  & .review-sheet__text {
+    scroll-margin-bottom: 90px;
+  }
+  & .reading-form__error {
+    color: var(--tinta);
+  }
+  @media (max-width: 370px) {
+    & .review-sheet__body {
+      padding-inline: 12px;
+    }
+    & .review-sheet__label {
+      font-size: 15px;
+    }
+    & .rating-input__value {
+      font-size: 13px;
+    }
+  }
+  @media (max-width: 340px) {
+    & .review-sheet__field:first-child .review-sheet__label::before,
+    & .review-sheet__field:first-child .review-sheet__label::after {
+      margin: 0 4px;
+    }
+    & .review-sheet__actions {
+      padding-inline: 10px;
+    }
+    & .stamp-btn {
+      font-size: 15px;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .review-sheet[data-luz] .review-sheet__cover {
+    animation: resena-cubierta 430ms ease-out;
+  }
+  @keyframes resena-cubierta {
+    from {
+      opacity: 0;
+      transform: translateY(12px) rotate(-12deg) scale(0.93);
+    }
+  }
+  .review-sheet[data-luz] .rstar__fill:not([data-fill='0']) {
+    animation: resena-estrella 370ms ease-out;
+  }
+  .review-sheet[data-luz] .rstar__fill {
+    transition: width 150ms ease-out;
+  }
+  @keyframes resena-estrella {
+    0% {
+      filter: brightness(0.85);
+    }
+    45% {
+      filter: brightness(1.65) drop-shadow(0 0 3px #ffc542);
+    }
+  }
+  .resena-tinta {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483646;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    animation: resena-tinta 850ms ease-out both;
+  }
+  .resena-tinta::before,
+  .resena-tinta::after {
+    content: '';
+    position: absolute;
+  }
+  .resena-tinta::before {
+    width: min(48vw, 198px);
+    height: 45px;
+    border-bottom: 4px solid #ffcf64;
+    border-radius: 50%;
+    box-shadow: 0 5px 9px -5px #bf6d12;
+    transform: rotate(-12deg);
+    animation: resena-trazo 480ms ease-out both;
+  }
+  .resena-tinta::after {
+    content: '✦';
+    color: #ffdc76;
+    text-shadow:
+      0 0 6px #9a5410,
+      16px -16px 3px #ffe394,
+      -26px 8px 4px #ffcd5c;
+    font-size: 32px;
+    animation: resena-pluma 480ms ease-out both;
+  }
+  @keyframes resena-trazo {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 -10% -30% 0);
+    }
+  }
+  @keyframes resena-pluma {
+    from {
+      transform: translate(-80px, 15px) scale(0.6);
+    }
+    50% {
+      transform: translate(0, 22px);
+    }
+    to {
+      transform: translate(80px, -13px);
+    }
+  }
+  @keyframes resena-tinta {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    20%,
+    65% {
+      opacity: 1;
+    }
+  }
+}

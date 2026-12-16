@@ -6,12 +6,14 @@ import { useId, useState } from 'react';
 import { playUiSound } from '../../audio/uiSounds';
 import { normalizeRating } from '../../domain/books';
 import { useLibrary } from '../../state/useLibrary';
+import { useLuzBarrio } from '../book/useLuzBarrio';
 import { RatingInput } from '../book/Rating';
 import { Cover } from '../shelf/BookItem';
 import { PanelShell } from './PanelShell';
 
-export function ReviewSheet({ bookId, onClose }) {
+export function ReviewSheet({ bookId, onClose, onSaved }) {
   const { state, actions } = useLibrary();
+  const luz = useLuzBarrio();
   const uid = useId();
   const book = state.books.find((b) => b.id === bookId);
   // Borrador local cargado de lo que ya hubiera: abrir no duplica ni borra la reseña existente
@@ -29,13 +31,14 @@ export function ReviewSheet({ bookId, onClose }) {
         return;
       }
       playUiSound('save');
+      onSaved?.(book.id);
       onClose();
     }, 0);
   };
 
   return (
     <PanelShell onClose={onClose} label={`Reseña de ${book.title}`} variant="review">
-      <form className="review-sheet paper-sheet" onSubmit={save} noValidate>
+      <form data-luz={luz} className="review-sheet paper-sheet" onSubmit={save} noValidate>
         <header className="review-sheet__head">
           <span className="review-sheet__cover" aria-hidden="true">
             <Cover book={book} />

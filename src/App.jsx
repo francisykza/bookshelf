@@ -347,7 +347,7 @@ function Sanctuary() {
         />
       )}
       {efectoLectura && !reducedMotion && createPortal(
-        <div key={efectoLectura.id} className="lectura-efecto" data-fin={efectoLectura.fin || undefined} aria-hidden="true" />,
+        <div key={efectoLectura.id} className={efectoLectura.tinta ? 'resena-tinta' : 'lectura-efecto'} data-fin={efectoLectura.fin || undefined} aria-hidden="true" />,
         modalRoot(),
       )}
       {!panel && <LogUndoToast item={undoLog} onUndo={undoLastLog} />}
@@ -355,7 +355,9 @@ function Sanctuary() {
       <AvisoDireccion lugar={panel?.type === 'pisoLab' && panel.id === HOME_PISO && !panel.select ? 'piso' : null} />
       {/* Piloto: al volver a la habitación tras registrar, el mismo aviso, por encima del panel del piso */}
       {panel?.type === 'pisoLab' && panel.id && (!panel.select || panel.select.startsWith('ordenador')) && createPortal(<LogUndoToast item={undoLog} onUndo={undoLastLog} />, modalRoot())}
-      {panel?.type === 'review' &&<ReviewSheet key={panel.id} bookId={panel.id} onClose={() => switchPanel(panel.tab === 'piso' ? { type: 'pisoLab', id: panel.select } : panel.tab === 'book' ? { type: 'book', id: panel.id } : { type: 'laptop', tab: 'calendar', select: panel.select })} />}
+      {panel?.type === 'review' && <ReviewSheet key={panel.id} bookId={panel.id}
+        onSaved={(id) => { if (!reducedMotion) setEfectoLectura({ id, tinta: true }); }}
+        onClose={() => switchPanel(panel.tab === 'piso' ? { type: 'pisoLab', id: panel.select } : panel.tab === 'book' ? { type: 'book', id: panel.id } : { type: 'laptop', tab: 'calendar', select: panel.select })} />}
       {panel?.type === 'vault' && (
         <FiguresVaultModal
           onClose={close}
