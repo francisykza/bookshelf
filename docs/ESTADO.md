@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.262.0 local sin commit, pendiente de aprobación.** Mis reseñas (SPEC §262). Sigue publicada la 1.261.0.
+
 - **1.261.0 aprobada y publicada el 16-12-2026.** Reseña privada (SPEC §261). Sin migraciones.
 
 - **1.260.0 aprobada y publicada el 16-12-2026.** Mi lectura (SPEC §260). Sin migraciones.
@@ -855,7 +857,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Preparar propuesta de la 1.262.0.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Revisar las capturas y esperar aprobación para publicar la 1.262.0.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1353,6 +1355,19 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 16-12-2026 · 1.262.0 (ChatGPT, sin commit, esperando aprobación)
+
+- Francisco pidió «Sí, me gusta, vamos a construir la 1.262.0 así, incluyendo las tres animaciones que comentas.»
+- Hecho. SPEC §262, DiaryApp.jsx, resenas.js, album-resenas.css, index.css, resenas.test.js y v1262-album.spec.js. Álbum con búsqueda local, resaltado, vuelta a la ficha y tres animaciones. Versión en package.json, diag.js y sw.js.
+- Pruebas. 156 de Vitest y 7 de Playwright en Edge con sesión simulada (4 del álbum a 360 × 800 y 390 × 844 y 3 del Diario a 390). Incluyen una lista de 30 libros, búsqueda al final del texto, regreso a la misma altura, movimiento reducido y estados vacíos. Sin fallos, Oxlint limpio en archivos revisados y compilación correcta con aviso de bloques mayores de 500 kB. Capturas en qa-report/v1262-album/, sin vídeos.
+- Sin verificar en móvil físico, Safari o sesión real. Sigue revisar capturas y esperar autorización de publicación. Quedan sin commit la 1.262.0 y la nota de su propuesta. Sin migraciones. Conservar las sondas y .claude/.
+
+### 16-12-2026 · 1.262.0 Mis reseñas (ChatGPT, propuesta local sin commit)
+
+- Francisco pidió continuar con la 1.262.0. Propuesta de ChatGPT para Mi diario → Reseñas del ordenador. Álbum privado con búsqueda por título, autor y texto, coincidencias sin tildes y fragmento resaltado. Reutiliza el barco de §261.
+- Maqueta aislada en qa-report/v1262-propuesta/. Pruebas en Edge a 360 y 390 con tres libros ficticios y sesión simulada. Búsqueda por título, autor y texto, cero resultados, resaltado de «café» y apertura de la ficha en Reseña. Luz forzada para la comparación. Sin vídeos. Pendientes móvil físico, Safari y sesión real.
+- Sigue esperar aprobación del diseño antes de integrarlo. Sin cambios de aplicación ni migraciones. Quedan locales esta nota, las sondas y .claude/.
 
 ### 16-12-2026 · 1.261.0 (ChatGPT, aprobada y publicada)
 

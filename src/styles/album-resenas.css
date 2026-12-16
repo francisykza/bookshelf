@@ -1,0 +1,154 @@
+.pcd-cuaderno[data-luz] {
+  --papel: #fff2dc;
+  --fondo: #f4dfbb;
+  --tinta: #40251b;
+  --oro: #845424;
+  --vista: url('/assets/library/resena-261/dia.webp');
+  &[data-luz='noche'] {
+    --papel: #382c3a;
+    --fondo: #241c29;
+    --tinta: #fff0d6;
+    --oro: #ecc48a;
+    --vista: url('/assets/library/resena-261/noche.webp');
+  }
+  background: var(--fondo);
+  color: var(--tinta);
+  padding: 10px;
+  & .diary__view {
+    background: transparent;
+    padding: 0;
+    gap: 4px;
+  }
+  & .resenas-cabecera {
+    background:
+      linear-gradient(90deg, #181023de, #231b2a66 55%, transparent),
+      var(--vista) center 8% / cover;
+    color: #ffefcf;
+    padding: 20px 12px;
+    border: 1px solid #b78a54;
+    border-radius: 8px;
+    display: grid;
+    gap: 6px;
+    font: italic 14px Georgia;
+    text-shadow: 0 2px 3px #20121e;
+  }
+  & .resenas-cabecera strong {
+    font: bold 23px Georgia;
+  }
+  & .resenas-buscar {
+    margin: 5px 0 0;
+    background: var(--papel);
+    color: var(--tinta);
+    border: 1px solid #b78b55;
+    min-height: 44px;
+    font: 16px Georgia;
+    border-radius: 7px;
+    padding: 8px 10px;
+    width: 100%;
+  }
+  & .resenas-buscar::placeholder {
+    color: var(--tinta);
+    opacity: 0.85;
+  }
+  & .resenas-cuenta {
+    font: bold 14px Georgia;
+    color: var(--oro);
+    margin: 5px 0 6px;
+    text-align: center;
+  }
+  & .pcd-lista {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    border: 0;
+  }
+  & .pcd-lista > li {
+    border: 0;
+  }
+  & .pcd-entrada {
+    padding: 13px 10px 13px 13px;
+    gap: 14px;
+    background: var(--papel);
+    color: var(--tinta);
+    border-radius: 8px;
+    border: 1px solid #ae8250;
+    box-shadow: 0 2px 4px #22111c24;
+  }
+  & .pcd-entrada__tapa {
+    width: 63px;
+    transform: rotate(-4deg);
+    box-shadow: 2px 3px 6px #170e1b77;
+    border-radius: 3px;
+  }
+  & .pcd-entrada__texto {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+    gap: 4px;
+  }
+  & .pcd-entrada__texto b {
+    font: bold 18px/1.1 Georgia;
+    color: var(--tinta);
+  }
+  & .pcd-entrada__texto small {
+    color: var(--oro);
+    font: 13px Georgia;
+  }
+  & .pcd-entrada__fragmento {
+    font: italic 15px/1.35 Georgia;
+    color: var(--tinta);
+    border-top: 1px solid #bf955980;
+    padding-top: 5px;
+    -webkit-line-clamp: 3;
+  }
+  & mark {
+    background: #ffdf92;
+    color: #3e2018;
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+
+  & .resenas-cuenta::before,
+  & .resenas-cuenta::after {
+    content: '✦';
+    margin-inline: 8px;
+  }
+  & .resenas-limpiar {
+    justify-self: center;
+    min-height: 44px;
+    background: var(--papel);
+    color: var(--tinta);
+    border: 1px solid var(--oro);
+    border-radius: 7px;
+    padding: 8px 14px;
+  }
+  & :is(.resenas-buscar, .pcd-entrada, .resenas-limpiar):focus-visible {
+    outline: 2px solid var(--oro);
+    outline-offset: 2px;
+  }
+  &[data-luz='noche'] .resenas-buscar {
+    color-scheme: dark;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pcd-cuaderno[data-luz] .pcd-lista > li:nth-child(-n + 6) {
+    animation: resena-aparece 250ms ease-out calc(var(--turno) * 45ms) both;
+  }
+  .pcd-cuaderno[data-luz] .pcd-entrada__tapa {
+    transition: transform 180ms ease-out;
+  }
+  .pcd-cuaderno[data-luz] .pcd-entrada:is(:active, :focus-visible) .pcd-entrada__tapa {
+    transform: translateY(-4px) rotate(0deg);
+  }
+  @media (hover: hover) {
+    .pcd-cuaderno[data-luz] .pcd-entrada:hover .pcd-entrada__tapa {
+      transform: translateY(-4px) rotate(0deg);
+    }
+  }
+  @keyframes resena-aparece {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}

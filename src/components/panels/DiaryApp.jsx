@@ -3,7 +3,9 @@
 // mismo `ReadingEntryForm` que el calendario y la ficha; el Calendario es el `CalendarApp` de siempre; las Notas
 // son las mismas anotaciones del diario de cada libro (crear, editar, filtrar y borrar con confirmación).
 import { BookOpen, ChevronRight, Pencil, Plus, Search, Sun } from 'lucide-react';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLuzBarrio } from '../book/useLuzBarrio';
+import { buscarResenas, indiceResenas } from '../../domain/resenas';
 import { playUiSound } from '../../audio/uiSounds';
 import { STATUS, formatPercent, newId, percentRead, spineColor } from '../../domain/books';
 import { dayKey, parseDay } from '../../domain/dates';
@@ -543,32 +545,56 @@ function ListaNotas({ filtros, setFiltros, onNueva, onEditar, onOpenLibrary }) {
   );
 }
 
-function ListaResenas({ onAbrir, onOpenLibrary }) {
+function Coincidencia({ parte }) {
+  return <>{parte.antes}{parte.marca && <mark>{parte.marca}</mark>}{parte.despues}</>;
+}
+
+function ListaResenas({ onAbrir, onOpenLibrary, consulta, alBuscar }) {
   const { state } = useLibrary();
-  const conResena = state.books.filter((b) => b.review?.trim()).sort((a, b) => (b.finishedAt ?? '').localeCompare(a.finishedAt ?? ''));
-  if (!conResena.length) return <VacioCuaderno icono="bookmark" titulo="Aún no hay reseñas" texto="Las reseñas que escribas en la ficha de cada libro aparecerán aquí." accion="Ir a mi biblioteca" onAccion={onOpenLibrary} />;
+  const indice = useMemo(() => indiceResenas(state.books), [state.books]);
+  const termino = useDeferredValue(consulta);
+  const resultados = useMemo(() => buscarResenas(indice, termino), [indice, termino]);
+  const lista = useRef(null);
+  const anterior = useRef(termino);
+  useLayoutEffect(() => {
+    if (anterior.current === termino) return;
+    anterior.current = termino;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const efecto = lista.current?.animate?.([{opacity:0.65, translate:'0 3px'}, {opacity:1, translate:'0 0'}], {duration:170, easing:'ease-out'});
+    return () => efecto?.cancel();
+  }, [termino]);
+
+  if (!indice.length) return <VacioCuaderno icono="bookmark" titulo="Aún no hay reseñas" texto="Las reseñas que escribas en la ficha de cada libro aparecerán aquí." accion="Ir a mi biblioteca" onAccion={onOpenLibrary} />;
   return (
-    <ul className="pcd-lista">
-      {conResena.map((book) => (
-        <li key={book.id}>
-          <button type="button" className="pcd-entrada" onClick={() => onAbrir(book.id, 'review')}>
-            <Miniatura book={book} />
-            <span className="pcd-entrada__texto">
-              <b>{book.title}</b>
-              <small>{validIso(book.finishedAt) ? `Terminado el ${shortDate(book.finishedAt)}` : 'Sin fecha de fin'}</small>
-              {book.rating > 0 && <RatingStars value={book.rating} />}
-              <span className="pcd-entrada__fragmento">{book.review}</span>
-            </span>
-          </button>
-        </li>
-      ))}
-    </ul>
+    <>
+      <header className="resenas-cabecera"><strong>Mis reseñas</strong>Solo para ti</header>
+      <input className="resenas-buscar" type="search" aria-label="Buscar reseñas por título, autor o una frase" placeholder="Título, autor o una frase…" value={consulta} onChange={(e) => alBuscar(e.target.value)} />
+      <p className="resenas-cuenta" role="status">{resultados.length ? `${resultados.length} ${resultados.length === 1 ? 'reseña' : 'reseñas'}` : 'No se encontraron reseñas'}</p>
+      {!resultados.length && <button type="button" className="resenas-limpiar" onClick={()=>alBuscar('')}>Quitar búsqueda</button>}
+      <ul className="pcd-lista" ref={lista}>
+        {resultados.map(({ libro, titulo, autor, resena }, i) => (
+          <li key={libro.id} style={{'--turno': Math.min(i, 5)}}>
+            <button type="button" className="pcd-entrada" onClick={() => onAbrir(libro.id, 'review')}>
+              <Miniatura book={libro} />
+              <span className="pcd-entrada__texto">
+                <b><Coincidencia parte={titulo} /></b>
+                <small>{libro.author && <><Coincidencia parte={autor} /> · </>}{validIso(libro.finishedAt) ? <time dateTime={libro.finishedAt}>{shortDate(libro.finishedAt)}</time> : 'Sin fecha de fin'}</small>
+                {libro.rating > 0 && <RatingStars value={libro.rating} />}
+                <span className="pcd-entrada__fragmento"><Coincidencia parte={resena} /></span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
 export function DiaryNotebook({ initialView, onComplete, onOpenLibrary, onOpenBook }) {
   const { state } = useLibrary();
   const raiz = useRef(null);
+  const luz = useLuzBarrio();
+  const [consulta, setConsulta] = useState(() => alVolver?.consulta ?? '');
   const [view, setView] = useState(() => alVolver?.view ?? (CUADERNO.some((v) => v.id === initialView) ? initialView : 'today'));
   const [filtros, setFiltros] = useState(() => alVolver?.filtros ?? { query: '', bookId: 'all', color: 'all' });
   // null: el listado; { nueva: true } o { bookId, quoteId }: el editor
@@ -597,7 +623,7 @@ export function DiaryNotebook({ initialView, onComplete, onOpenLibrary, onOpenBo
   };
   const abrirFicha = (id, pagina) => {
     // Desde el editor se vuelve al listado, a la altura que tenía
-    alVolver = { view, filtros, top: editor ? alturaLista.current : (cuerpo()?.scrollTop ?? 0) };
+    alVolver = { view, filtros, consulta, top: editor ? alturaLista.current : (cuerpo()?.scrollTop ?? 0) };
     onOpenBook(id, pagina);
   };
   const ir = (id) => {
@@ -609,7 +635,7 @@ export function DiaryNotebook({ initialView, onComplete, onOpenLibrary, onOpenBo
   const libroInicial = (filtros.bookId !== 'all' && filtros.bookId) || (state.books.some((b) => b.id === state.settings.currentBookId && b.status === 'reading') ? state.settings.currentBookId : (state.books.find((b) => b.status === 'reading')?.id ?? state.books[0]?.id));
 
   return (
-    <div ref={raiz} className="pc-diary pcd-cuaderno bs-literary" data-view={view}>
+    <div ref={raiz} className="pc-diary pcd-cuaderno bs-literary" data-view={view} data-luz={view === 'reviews' ? luz : undefined}>
       {editor ? (
         <EditorNota edicion={editor.nueva ? null : editor} libroInicial={libroInicial} onVolver={() => setEditor(null)} onAbrirFicha={abrirFicha} />
       ) : (
@@ -624,7 +650,7 @@ export function DiaryNotebook({ initialView, onComplete, onOpenLibrary, onOpenBo
           <div className="diary__view" role="tabpanel" id={`diary-view-${view}`} aria-labelledby={`diary-tab-${view}`}>
             {view === 'today' && <TodayView onComplete={onComplete} onOpenBook={abrirFicha} />}
             {view === 'notes' && <ListaNotas filtros={filtros} setFiltros={setFiltros} onNueva={() => abrirEditor({ nueva: true })} onEditar={abrirEditor} onOpenLibrary={onOpenLibrary} />}
-            {view === 'reviews' && <ListaResenas onAbrir={abrirFicha} onOpenLibrary={onOpenLibrary} />}
+            {view === 'reviews' && <ListaResenas consulta={consulta} alBuscar={setConsulta} onAbrir={abrirFicha} onOpenLibrary={onOpenLibrary} />}
           </div>
         </>
       )}

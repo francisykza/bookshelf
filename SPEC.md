@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.261.0 · 2026-12-16 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.262.0 · 2026-12-16 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12498,3 +12498,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - La reseña privada al terminar un libro sigue la luz del barrio (§257). Dos ilustraciones exclusivas muestran un barco de papel entre la casa y el Gran Hotel. El texto y la puntuación se mantienen al cambiar la luz. Se conserva el ajuste en cuartos de estrella y el botón «Ahora no» deja el libro terminado sin guardar el borrador.
 - La cubierta entra en 430 ms. Las estrellas se iluminan al puntuarlas. Tras confirmar el guardado local, un trazo de tinta dorada acompaña la vuelta a la pantalla de origen sin interceptar pulsaciones. No se muestra al omitir la reseña ni ante un fallo de guardado. Con movimiento reducido se omiten los tres efectos.
 - Se conserva el formulario privado de ReviewSheet con los mismos campos de la ficha. Sin cambios en Supabase ni en las recompensas.
+
+## 262. Mis reseñas en el Diario (1.262.0)
+
+- Mi diario → Reseñas reúne las reseñas privadas existentes, ordenadas por fecha de finalización. Reutiliza el barco de §261 y la luz de §257. Cada tarjeta abre la pestaña Reseña del libro. Al volver se recuperan búsqueda y posición, con filtros independientes de Notas y citas.
+- Búsqueda local por título, autor o una frase de la reseña, sin distinguir mayúsculas, tildes o espacios repetidos. Se destaca la primera coincidencia en cada campo. En textos largos se acerca el fragmento a las palabras encontradas. Un botón permite quitar la búsqueda si no hay resultados.
+- Entrada escalonada de las seis primeras tarjetas, elevación de la cubierta al seleccionar y transición al filtrar. Se omiten con movimiento reducido. Sin imágenes nuevas, campos persistentes ni cambios de Supabase.
