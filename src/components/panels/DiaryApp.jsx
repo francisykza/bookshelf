@@ -5,6 +5,8 @@
 import { BookOpen, ChevronRight, Pencil, Plus, Search, Sun } from 'lucide-react';
 import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLuzBarrio } from '../book/useLuzBarrio';
+import { normalize } from '../../domain/bookPicker';
+import { campo, fragmento } from '../../domain/fragmentos';
 import { buscarResenas, indiceResenas } from '../../domain/resenas';
 import { playUiSound } from '../../audio/uiSounds';
 import { STATUS, formatPercent, newId, percentRead, spineColor } from '../../domain/books';
@@ -343,7 +345,7 @@ function Miniatura({ book }) {
   );
 }
 
-function EditorNota({ edicion, libroInicial, onVolver, onAbrirFicha }) {
+function EditorNota({ onCreada, edicion, libroInicial, onVolver, onAbrirFicha }) {
   const { state, actions } = useLibrary();
   const meanings = state.settings.quoteMeanings;
   // Primero las lecturas en curso: es donde suele querer escribirse
@@ -363,7 +365,7 @@ function EditorNota({ edicion, libroInicial, onVolver, onAbrirFicha }) {
       () => {
         done();
         playUiSound('noteSave');
-        onVolver();
+        onCreada(id);
       },
     );
   };
@@ -443,19 +445,22 @@ function EditorNota({ edicion, libroInicial, onVolver, onAbrirFicha }) {
   );
 }
 
-function ListaNotas({ filtros, setFiltros, onNueva, onEditar, onOpenLibrary }) {
+function ListaNotas({ nuevaId, filtros, setFiltros, onNueva, onEditar, onOpenLibrary }) {
   const { state } = useLibrary();
   const meanings = state.settings.quoteMeanings;
   const { query, bookId, color } = filtros;
-  const withNotes = state.books.filter((b) => b.quotes.length);
-  const all = withNotes.flatMap((b) => b.quotes.map((q) => ({ book: b, quote: q })));
+  const withNotes = useMemo(() => state.books.filter((b) => b.quotes.length), [state.books]);
+  const all = useMemo(() => withNotes.flatMap((book) => {
+    const titulo = campo(book.title);
+    return book.quotes.map((quote) => ({ book, quote, titulo, texto: campo(quote.text) }));
+  }), [withNotes]);
   // Un libro filtrado puede haberse quedado sin notas: entonces el filtro no aplica
   const libro = withNotes.some((b) => b.id === bookId) ? bookId : 'all';
-  const needle = query.trim().toLocaleLowerCase('es');
+  const needle = normalize(query);
   const shown = all
     .filter((n) => libro === 'all' || n.book.id === libro)
     .filter((n) => color === 'all' || (meaningOf(meanings, n.quote.color).id ?? 'unknown') === color)
-    .filter((n) => !needle || n.quote.text.toLocaleLowerCase('es').includes(needle) || n.book.title.toLocaleLowerCase('es').includes(needle))
+    .filter((n) => !needle || n.texto.clave.includes(needle) || n.titulo.clave.includes(needle))
     .sort((a, b) => (b.quote.createdAt ?? '').localeCompare(a.quote.createdAt ?? ''));
   const counts = all.reduce((acc, n) => {
     const id = meaningOf(meanings, n.quote.color).id ?? 'unknown';
@@ -473,6 +478,7 @@ function ListaNotas({ filtros, setFiltros, onNueva, onEditar, onOpenLibrary }) {
   }
   return (
     <div className="pcd-notes">
+      <header className="resenas-cabecera"><strong>Notas<br />y citas</strong></header>
       <button type="button" className="sheet-btn sheet-btn--primary pcd-nueva" onClick={onNueva}>
         <PixelControl name="plus" />
         Nueva nota
@@ -504,7 +510,7 @@ function ListaNotas({ filtros, setFiltros, onNueva, onEditar, onOpenLibrary }) {
               return (
                 <button key={id} type="button" role="radio" aria-checked={color === id} style={{ '--marker': m.hex }} onClick={() => cambiar({ color: id })}>
                   <span className="quote-filter__dot" aria-hidden="true" />
-                  {m.label} · {counts[id]}
+                  {id === 'unknown' || meanings?.[id]?.label?.trim() ? m.label : m.label.replace(/^\S+\s/u, '')} · {counts[id]}
                 </button>
               );
             })}
@@ -514,22 +520,22 @@ function ListaNotas({ filtros, setFiltros, onNueva, onEditar, onOpenLibrary }) {
         {shown.length === all.length ? `${all.length} ${all.length === 1 ? 'nota' : 'notas'}` : `${shown.length} de ${all.length} notas`}
       </p>
       {shown.length ? (
-        <ul className="pcd-lista">
-          {shown.map(({ book, quote }) => {
+        <ul className="pcd-lista" data-filtrado={color !== 'all' || undefined}>
+          {shown.map(({ book, quote, titulo, texto }, i) => {
             const m = meaningOf(meanings, quote.color);
             return (
-              <li key={quote.id}>
+              <li key={quote.id} data-nueva={quote.id === nuevaId || undefined} style={{ '--turno': Math.min(i, 5) }}>
                 <button type="button" className="pcd-entrada" onClick={() => onEditar({ bookId: book.id, quoteId: quote.id })}>
                   <Miniatura book={book} />
                   <span className="pcd-entrada__texto">
-                    <b>{book.title}</b>
+                    <b><Coincidencia key={needle} parte={fragmento(titulo, needle)} /></b>
                     <small>
                       {validIso(quote.createdAt) ? shortDate(quote.createdAt) : 'Sin fecha'}
                       {quote.page ? ` · pág. ${quote.page}` : ''}
                     </small>
-                    <span className="pcd-entrada__fragmento">{quote.text}</span>
+                    <span className="pcd-entrada__fragmento"><Coincidencia key={needle} parte={fragmento(texto, needle, true)} /></span>
                     <small className="pcd-entrada__marca">
-                      <i style={{ background: m.hex }} aria-hidden="true" />
+                      <i key={color} style={{ background: m.hex }} aria-hidden="true" />
                       {m.label}
                     </small>
                   </span>
@@ -599,6 +605,7 @@ export function DiaryNotebook({ initialView, onComplete, onOpenLibrary, onOpenBo
   const [filtros, setFiltros] = useState(() => alVolver?.filtros ?? { query: '', bookId: 'all', color: 'all' });
   // null: el listado; { nueva: true } o { bookId, quoteId }: el editor
   const [editor, setEditor] = useState(null);
+  const [nuevaId, setNuevaId] = useState(null);
   const alturaLista = useRef(0);
   const cuerpo = () => raiz.current?.closest('.pc-win__body');
 
@@ -619,6 +626,7 @@ export function DiaryNotebook({ initialView, onComplete, onOpenLibrary, onOpenBo
 
   const abrirEditor = (destino) => {
     alturaLista.current = cuerpo()?.scrollTop ?? 0;
+    setNuevaId(null);
     setEditor(destino);
   };
   const abrirFicha = (id, pagina) => {
@@ -627,6 +635,7 @@ export function DiaryNotebook({ initialView, onComplete, onOpenLibrary, onOpenBo
     onOpenBook(id, pagina);
   };
   const ir = (id) => {
+    setNuevaId(null);
     if (id !== view) playUiSound('diaryTab');
     setView(id);
     const body = cuerpo();
@@ -635,9 +644,9 @@ export function DiaryNotebook({ initialView, onComplete, onOpenLibrary, onOpenBo
   const libroInicial = (filtros.bookId !== 'all' && filtros.bookId) || (state.books.some((b) => b.id === state.settings.currentBookId && b.status === 'reading') ? state.settings.currentBookId : (state.books.find((b) => b.status === 'reading')?.id ?? state.books[0]?.id));
 
   return (
-    <div ref={raiz} className="pc-diary pcd-cuaderno bs-literary" data-view={view} data-luz={view === 'reviews' ? luz : undefined}>
+    <div ref={raiz} className="pc-diary pcd-cuaderno bs-literary" data-view={view} data-luz={view === 'reviews' || (view === 'notes' && !editor) ? luz : undefined}>
       {editor ? (
-        <EditorNota edicion={editor.nueva ? null : editor} libroInicial={libroInicial} onVolver={() => setEditor(null)} onAbrirFicha={abrirFicha} />
+        <EditorNota onCreada={(id) => { setNuevaId(id); setEditor(null); }} edicion={editor.nueva ? null : editor} libroInicial={libroInicial} onVolver={() => setEditor(null)} onAbrirFicha={abrirFicha} />
       ) : (
         <>
           <div className="lit-tabs" role="tablist" aria-label="Mi diario">
@@ -649,7 +658,7 @@ export function DiaryNotebook({ initialView, onComplete, onOpenLibrary, onOpenBo
           </div>
           <div className="diary__view" role="tabpanel" id={`diary-view-${view}`} aria-labelledby={`diary-tab-${view}`}>
             {view === 'today' && <TodayView onComplete={onComplete} onOpenBook={abrirFicha} />}
-            {view === 'notes' && <ListaNotas filtros={filtros} setFiltros={setFiltros} onNueva={() => abrirEditor({ nueva: true })} onEditar={abrirEditor} onOpenLibrary={onOpenLibrary} />}
+            {view === 'notes' && <ListaNotas nuevaId={nuevaId} filtros={filtros} setFiltros={(patch) => { setNuevaId(null); setFiltros(patch); }} onNueva={() => abrirEditor({ nueva: true })} onEditar={abrirEditor} onOpenLibrary={onOpenLibrary} />}
             {view === 'reviews' && <ListaResenas consulta={consulta} alBuscar={setConsulta} onAbrir={abrirFicha} onOpenLibrary={onOpenLibrary} />}
           </div>
         </>

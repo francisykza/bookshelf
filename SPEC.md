@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.262.0 · 2026-12-16 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.263.0 · 2026-12-16 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12504,3 +12504,10 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Mi diario → Reseñas reúne las reseñas privadas existentes, ordenadas por fecha de finalización. Reutiliza el barco de §261 y la luz de §257. Cada tarjeta abre la pestaña Reseña del libro. Al volver se recuperan búsqueda y posición, con filtros independientes de Notas y citas.
 - Búsqueda local por título, autor o una frase de la reseña, sin distinguir mayúsculas, tildes o espacios repetidos. Se destaca la primera coincidencia en cada campo. En textos largos se acerca el fragmento a las palabras encontradas. Un botón permite quitar la búsqueda si no hay resultados.
 - Entrada escalonada de las seis primeras tarjetas, elevación de la cubierta al seleccionar y transición al filtrar. Se omiten con movimiento reducido. Sin imágenes nuevas, campos persistentes ni cambios de Supabase.
+
+## 263. Notas y citas en el Diario (1.263.0)
+
+- Mi diario → Notas y citas estrena una ilustración propia en dos versiones según la luz de §257. En primer plano, un cuaderno abierto con cuatro cintas de colores frente al barrio. Cada anotación muestra cubierta, título, fecha, página si existe, fragmento y marcapáginas con el significado de su categoría.
+- Filtros por libro y categoría con las etiquetas personalizadas del lector. Búsqueda local por título y texto que comparte con §262 el resaltado y la selección del fragmento. Admite mayúsculas, tildes y espacios repetidos. Al volver del editor se conservan los filtros y la posición.
+- Las seis primeras notas aparecen en secuencia, la cinta se despliega al filtrar por categoría, el resaltado se dibuja bajo la coincidencia y la nota recién guardada entra como una hoja si coincide con los filtros. Se omiten los cuatro efectos con movimiento reducido.
+- Se mantienen las anotaciones de cada libro, el editor y la confirmación de guardado. Sin cambios de datos ni migraciones.

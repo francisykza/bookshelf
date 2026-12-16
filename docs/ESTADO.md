@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.263.0 local sin commit, pendiente de aprobación.** Notas y citas (SPEC §263). Sigue publicada la 1.262.0.
+
 - **1.262.0 aprobada y publicada el 16-12-2026.** Mis reseñas (SPEC §262). Sin migraciones.
 
 - **1.261.0 aprobada y publicada el 16-12-2026.** Reseña privada (SPEC §261). Sin migraciones.
@@ -857,7 +859,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Preparar propuesta de la 1.263.0.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Revisar las capturas y esperar aprobación para publicar la 1.263.0.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1355,6 +1357,19 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 16-12-2026 · 1.263.0 (ChatGPT, sin commit, esperando aprobación)
+
+- Francisco pidió «Sí, me gusta, vamos a construir la 1.263.0 así, incluyendo las cuatro animaciones que comentas y una ilustración exclusiva para Notas y citas.»
+- Hecho. SPEC §263, DiaryApp.jsx, notas-luz.css, index.css, public/assets/library/notas-263/ (dos WebP originales), fragmentos.js compartido con resenas.js, versión en package.json, diag.js y sw.js, prueba v1263-notas.spec.js.
+- Pruebas. Corregidos un fallo inicial de la variable libro y un desfase de 8 px al volver al listado. Se cambió la entrada a escala y opacidad. Pasan 169 pruebas de Vitest y 7 de Playwright en Edge con datos locales (Notas a 360×800 y 390×844, diario y reseñas a 390). Oxlint y compilación correctos, aviso de bloques de más de 500 kB. Capturas en qa-report/v1263-notas/, sin vídeos. Sin verificar en móvil físico, Safari o sesión real.
+- Sigue revisar las capturas y esperar autorización de publicación. Quedan sin commit la 1.263.0 y la entrada de la propuesta. Sin migraciones. Conservar las sondas y .claude/.
+
+### 16-12-2026 · 1.263.0 Notas y citas (ChatGPT, propuesta local sin commit)
+
+- Francisco pidió continuar con la 1.263.0. Propuesta de ChatGPT para Mi diario → Notas y citas. Cabecera con el libro desplegable de §260, cubiertas, marcapáginas por categoría y filtros compactos. Se propone buscar sin tildes y resaltar coincidencias como en §262, conservando las categorías personalizadas.
+- Maqueta aislada en qa-report/v1263-propuesta/. Dos pruebas en Edge a 360 y 390 con libros ficticios y sesión simulada. Filtro por categoría, búsqueda «atlas», apertura del editor y vuelta con filtros. La luz y el resaltado se simularon para la comparación. Sin vídeos. Pendientes móvil físico, Safari y sesión real.
+- Sigue esperar aprobación del diseño antes de integrarlo. Sin cambios de aplicación ni migraciones. Quedan locales esta nota, las sondas y .claude/.
 
 ### 16-12-2026 · 1.262.0 (ChatGPT, aprobada y publicada)
 

@@ -1,0 +1,173 @@
+.pcd-cuaderno[data-luz][data-view='notes'] {
+  --vista: url('/assets/library/notas-263/dia.webp');
+  &[data-luz='noche'] {
+    --vista: url('/assets/library/notas-263/noche.webp');
+  }
+  & .pcd-notes {
+    gap: 9px;
+  }
+  & .resenas-cabecera {
+    background:
+      linear-gradient(90deg, #122432a1, transparent 58%),
+      var(--vista) center / cover;
+    padding-left: 4%;
+    padding-block: 0;
+    aspect-ratio: 4;
+    width: 100%;
+    align-content: center;
+  }
+  & .resenas-cabecera strong {
+    font: bold 19px/1.05 Georgia;
+    max-width: 31%;
+  }
+  & .pcd-nueva {
+    font: bold 17px Georgia;
+    background: linear-gradient(#456d35, #1e4123);
+    border: 2px solid #c2955e;
+    border-radius: 6px;
+    min-height: 44px;
+    color: #fff4db;
+    box-shadow: none;
+  }
+  & .pcd-search input,
+  & .pcd-picker select,
+  & .quote-filter button {
+    background: var(--papel) !important;
+    color: var(--tinta) !important;
+    border: 1px solid #b78a54 !important;
+    border-radius: 7px;
+    box-shadow: none;
+    min-height: 44px;
+    font: 15px Georgia;
+  }
+  & .pcd-search svg,
+  & .pcd-search input::placeholder {
+    color: var(--tinta);
+    opacity: 1;
+  }
+  & .quote-filter button[aria-checked='true'] {
+    background: #426043 !important;
+    color: #fff2dc !important;
+  }
+  & .pcd-note {
+    text-align: center;
+    color: var(--oro);
+    font: bold 14px Georgia;
+    margin: 0;
+  }
+  & .pcd-note:before,
+  & .pcd-note:after {
+    content: '✦';
+    margin-inline: 8px;
+  }
+  & .pcd-entrada {
+    position: relative;
+    padding: 14px 12px;
+    gap: 13px;
+  }
+  & .pcd-entrada__texto b {
+    padding-right: 17px;
+  }
+  & .pcd-entrada__tapa {
+    width: 53px;
+  }
+  & .pcd-entrada__marca {
+    font: bold 12px Georgia;
+    color: var(--oro);
+  }
+  & .pcd-entrada__marca i {
+    position: absolute;
+    top: -1px;
+    right: 13px;
+    height: 29px;
+    width: 15px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 77%, 0 100%);
+    border: 0;
+  }
+  & .pcd-entrada__fragmento {
+    font: italic 16px/1.25 Georgia;
+  }
+  & .pcd-entrada__marca:before {
+    content: '◆';
+    font-size: 9px;
+  }
+  & .pcd-notes__filters {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 6px;
+  }
+  & .pcd-search svg {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  & .pcd-notes__filters .quote-filter {
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  & .pcd-notes__filters .quote-filter button {
+    border-radius: 7px;
+    padding: 5px 6px !important;
+    font: bold 13px Georgia !important;
+    min-height: 40px !important;
+    flex: 1 0 auto;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  & .pcd-notes__filters .quote-filter button[aria-checked='true'] {
+    box-shadow: inset 0 0 0 1px #e2bc73;
+  }
+  & mark {
+    background: #ffdf92;
+    color: #3e2018;
+    border-radius: 3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pcd-cuaderno[data-luz][data-view='notes'] {
+    /* La animación no debe alargar el listado cuando se recupera la posición de lectura. */
+    & .pcd-lista > li:nth-child(-n + 6) {
+      animation-name: nota-aparece;
+    }
+    & .pcd-lista > li[data-nueva] {
+      animation: nota-hoja 420ms ease-out both;
+      transform-origin: top left;
+    }
+    & [data-filtrado] .pcd-entrada__marca i {
+      transform-origin: top;
+      animation: nota-cinta 330ms ease-out;
+    }
+    & mark {
+      background: linear-gradient(#ffdf92 0 0) left bottom / 100% 100% no-repeat;
+      animation: nota-subrayado 240ms ease-out;
+    }
+  }
+}
+@keyframes nota-aparece {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+@keyframes nota-hoja {
+  from {
+    opacity: 0;
+    transform: translateY(-9px) rotate(-2deg) perspective(500px) rotateX(-15deg);
+  }
+}
+@keyframes nota-cinta {
+  from {
+    transform: scaleY(0.65);
+  }
+  65% {
+    transform: scaleY(1.13);
+  }
+}
+@keyframes nota-subrayado {
+  from {
+    background-size: 0% 100%;
+    color: var(--tinta);
+  }
+}
