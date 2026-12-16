@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { playUiSound } from '../../audio/uiSounds';
 import { dayKey, parseDay } from '../../domain/dates';
-import { dayDatum, isActive, summarize } from '../../domain/reading';
+import { useLuzBarrio } from '../book/useLuzBarrio';
+import { estacionDelMes, lecturasDelDia } from '../../domain/calendario';
 import { monthCells } from '../../domain/roomSurfaces';
 import { monthCovers } from '../../domain/monthSummary';
 import { MonthBooks } from '../../features/monthBooks/MonthBooks';
@@ -43,10 +44,17 @@ export function PortCalendar({ selectDay = null, onRegister, onSubview }) {
   });
   const [selected, setSelected] = useState(selectDay ?? today);
   const cells = useMemo(() => fullCells(month), [month]);
-  const monthDays = cells.filter((c) => c.date).map((c) => c.date);
-  const entries = monthDays.flatMap((d) => (days[d] ?? []).flatMap((g) => g.entries));
-  const summary = summarize(entries, state.books);
-  const readDays = monthDays.filter((d) => (days[d] ?? []).some((g) => g.entries.some(isActive))).length;
+  const luz = useLuzBarrio();
+  const estacion = estacionDelMes(month.getMonth());
+  const [giro, setGiro] = useState(0);
+  const datos = useMemo(
+    () => Object.fromEntries(cells.filter((c) => c.date).map(({ date }) => [date, lecturasDelDia(days[date] ?? [])])),
+    [cells, days],
+  );
+  const activos = Object.values(datos).filter((d) => d.sesiones);
+  const sesiones = activos.reduce((n, d) => n + d.sesiones, 0);
+  const paginas = activos.reduce((n, d) => n + d.paginas, 0);
+  const readDays = activos.length;
   const groups = selected ? (days[selected] ?? []) : [];
   const pomo = selected ? pomos[selected] : null;
   // «Tu mes en libros» se abre encima y deja el calendario montado: al volver, el mismo mes y la misma altura
@@ -85,6 +93,7 @@ export function PortCalendar({ selectDay = null, onRegister, onSubview }) {
   const shift = (n) => {
     playUiSound('ui-press');
     const next = new Date(month.getFullYear(), month.getMonth() + n, 1);
+    setGiro(n);
     setMonth(next);
     const inMonth = today.slice(0, 7) === dayKey(next).slice(0, 7);
     setSelected(inMonth ? today : null);
@@ -92,88 +101,124 @@ export function PortCalendar({ selectDay = null, onRegister, onSubview }) {
 
   return (
     <>
-    <div className="port-cal" ref={raiz} style={resumen ? { display: 'none' } : undefined}>
-      <i className="pp-cal-ring" aria-hidden="true" />
-      <i className="pp-cal-ring" aria-hidden="true" />
-      <div className="port-cal__head">
-        <button type="button" className="pp-btn pp-btn--icon" onClick={() => shift(-1)} aria-label="Mes anterior">
-          <PixelChevron />
-        </button>
-        <h3 aria-live="polite">{cap(month.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }))}</h3>
-        <button type="button" className="pp-btn pp-btn--icon" onClick={() => shift(1)} aria-label="Mes siguiente">
-          <PixelChevron next />
-        </button>
-      </div>
-      <div className="port-cal__week" aria-hidden="true">
-        {WEEK.map(([short, name]) => (
-          <span key={name}>{short}</span>
-        ))}
-      </div>
-      <div className="port-cal__grid" role="group" aria-label="Días del mes">
-        {cells.map((cell, i) => {
-          if (!cell.date)
-            return <span key={`o${i}`} className="port-cal__other" aria-hidden="true" />;
-          const g = days[cell.date] ?? [];
-          const read = g.some((x) => x.entries.some(isActive));
-          const datum = dayDatum(g);
-          const name = `${longDay(cell.date)}${cell.date === today ? ', hoy' : ''}: ${read ? `con lectura${datum.label ? `, ${datum.label}` : ''}` : 'sin lectura'}`;
-          return (
-            <button
-              key={cell.date}
-              type="button"
-              className="port-cal__day"
-              data-today={cell.date === today || undefined}
-              data-read={read || undefined}
-              aria-pressed={selected === cell.date}
-              aria-label={name}
-              onClick={() => {
-                playUiSound('ui-press');
-                setSelected(cell.date);
-              }}
-            >
-              <span>{parseDay(cell.date).getDate()}</span>
-              {read && (datum.text ? <small className="port-cal__pag" aria-hidden="true">{datum.kind === 'pages' ? `${datum.text} p.` : datum.text}</small> : <i aria-hidden="true" />)}
-            </button>
-          );
-        })}
-      </div>
-      <p className="port-cal__summary">
-        <b>{summary.pages.toLocaleString('es-ES')}</b> páginas · <b>{readDays}</b> {readDays === 1 ? 'día' : 'días'} leyendo
-      </p>
-      <button type="button" className="pp-btn port-cal__mes" onClick={abrirResumen}>
-        Tu mes en libros
-      </button>
-      <section className="port-cal__list" aria-live="polite" aria-label={selected ? `Lecturas del ${longDay(selected)}` : 'Lecturas'}>
-        {selected ? (
-          <>
-            <h3>{fullDay(selected)}</h3>
-            {pomo && (
-              <p className="port-cal__cozy">
-                {pomo.count} {pomo.count === 1 ? 'sesión' : 'sesiones'} con temporizador · {pomo.minutes} min
-              </p>
-            )}
-            {groups.length > 0 ? (
-              <ul className="cal-pop__list">
-                {groups.map((g) => (
-                  <BookGroup key={g.book.id} group={g} />
+      <div
+        className="port-cal"
+        ref={raiz}
+        data-luz={luz}
+        data-resumen={resumen || undefined}
+        data-estacion={estacion}
+        data-giro={giro || undefined}
+        style={{ display: resumen ? 'none' : undefined, '--vista': 'url("/assets/library/calendario-266/' + estacion + '-' + luz + '.webp")' }}
+      >
+        <div className="port-cal__head">
+          <button type="button" className="pp-btn pp-btn--icon" onClick={() => shift(-1)} aria-label="Mes anterior">
+            <PixelChevron />
+          </button>
+          <h3 aria-live="polite">{cap(month.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }))}</h3>
+          <button type="button" className="pp-btn pp-btn--icon" onClick={() => shift(1)} aria-label="Mes siguiente">
+            <PixelChevron next />
+          </button>
+        </div>
+        <div className="cal-clave" aria-hidden="true">
+          <span>
+            <span className="cal-cinta">#</span> sesiones
+          </span>
+          <span>p. páginas</span>
+          <span>% avance</span>
+        </div>
+        <div className="port-cal__week" aria-hidden="true">
+          {WEEK.map(([short, name]) => (
+            <span key={name}>{short}</span>
+          ))}
+        </div>
+        <div key={dayKey(month)} className="port-cal__grid" role="group" aria-label="Días del mes">
+          {cells.map((cell, i) => {
+            if (!cell.date) return <span key={`o${i}`} className="port-cal__other" aria-hidden="true" />;
+            const dato = datos[cell.date];
+            const read = dato.sesiones > 0;
+            const name = longDay(cell.date) + (cell.date === today ? ', hoy' : '') + (read ? ', con lectura, ' + dato.detalle : ', sin lectura');
+            return (
+              <button
+                key={cell.date}
+                type="button"
+                className="port-cal__day"
+                data-today={cell.date === today || undefined}
+                data-read={read || undefined}
+                aria-pressed={selected === cell.date}
+                aria-label={name}
+                onClick={() => {
+                  playUiSound('ui-press');
+                  setSelected(cell.date);
+                }}
+              >
+                <span className="cal-numero">
+                  {parseDay(cell.date).getDate()}
+                  {read && (
+                    <span className="cal-cinta" aria-hidden="true">
+                      {dato.sesiones}
+                    </span>
+                  )}
+                </span>
+                {dato.paginas > 0 && (
+                  <small className="port-cal__pag" aria-hidden="true">
+                    {dato.paginas} p.
+                  </small>
+                )}
+                {dato.porcentajes.map((p) => (
+                  <small className="port-cal__pag" key={p.id} aria-hidden="true">
+                    {p.texto}
+                  </small>
                 ))}
-              </ul>
-            ) : (
-              <p className="port-cal__empty">{selected > today ? 'Este día aún no ha llegado.' : 'Aún no hay lecturas este día'}</p>
-            )}
-            {selected <= today && (
-              <button type="button" className="pp-btn pp-btn--primary" onClick={() => onRegister(selected)}>
-                <PixelControl name="check" />
-                {groups.length ? 'Registrar otra lectura' : 'Registrar lectura'}
               </button>
-            )}
-          </>
-        ) : (
-          <p className="port-cal__empty">Elige un día para ver sus lecturas.</p>
-        )}
-      </section>
-    </div>
-    {resumen && <MonthBooks initialMonth={dayKey(month).slice(0, 7)} onBack={() => window.history.back()} />}
+            );
+          })}
+        </div>
+        <p className="port-cal__summary">
+          <span>
+            <b>{sesiones}</b> {sesiones === 1 ? 'sesión' : 'sesiones'}
+          </span>
+          <span>
+            <b>{paginas.toLocaleString('es-ES')}</b> {paginas === 1 ? 'página' : 'páginas'}
+          </span>
+          <span>
+            <b>{readDays}</b> {readDays === 1 ? 'día' : 'días'} leyendo
+          </span>
+        </p>
+        <button type="button" className="pp-btn port-cal__mes" onClick={abrirResumen}>
+          Tu mes en libros
+        </button>
+        <section className="port-cal__list" aria-live="polite" aria-label={selected ? `Lecturas del ${longDay(selected)}` : 'Lecturas'}>
+          {selected ? (
+            <>
+              <h3>{fullDay(selected)}</h3>
+              {datos[selected]?.sesiones > 0 && <p className="cal-detalle">{datos[selected].detalle}</p>}
+              {pomo && (
+                <p className="port-cal__cozy">
+                  {pomo.count} {pomo.count === 1 ? 'sesión' : 'sesiones'} con temporizador · {pomo.minutes} min
+                </p>
+              )}
+              {groups.length > 0 ? (
+                <ul key={selected} className="cal-pop__list">
+                  {groups.map((g) => (
+                    <BookGroup key={g.book.id} group={g} />
+                  ))}
+                </ul>
+              ) : (
+                <p className="port-cal__empty">{selected > today ? 'Este día aún no ha llegado.' : 'Aún no hay lecturas este día'}</p>
+              )}
+              {selected <= today && (
+                <button type="button" className="pp-btn pp-btn--primary" onClick={() => onRegister(selected)}>
+                  <PixelControl name="check" />
+                  {groups.length ? 'Registrar otra lectura' : 'Registrar lectura'}
+                </button>
+              )}
+            </>
+          ) : (
+            <p className="port-cal__empty">Elige un día para ver sus lecturas.</p>
+          )}
+        </section>
+      </div>
+      {resumen && <MonthBooks initialMonth={dayKey(month).slice(0, 7)} onBack={() => window.history.back()} />}
     </>
   );
 }

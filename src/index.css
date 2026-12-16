@@ -68,6 +68,7 @@
 @import './styles/notas-luz.css';
 @import './styles/editor-notas.css';
 @import './styles/hoy-diario.css';
+@import './styles/calendario.css';
 
 /* Sistema "Mediterranean Cozy": papel crema, roble miel, terracota, azul bahía y verde hiedra */
 @theme {
