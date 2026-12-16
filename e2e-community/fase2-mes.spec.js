@@ -1,6 +1,6 @@
 // Fase 2 · «Tu mes en libros» con datos de prueba (biblioteca sintética en un perfil propio, nunca una cuenta real).
 import { expect, test } from '@playwright/test';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createMockSupabase } from './mockSupabase';
 
@@ -105,7 +105,7 @@ test('cifras, relectura, histórico, favorito, vuelta al calendario y PNG', asyn
   await page.waitForTimeout(300);
   const mesCal = await page.locator('.port-cal__head h3').textContent();
   await irAlMes(page, 0);
-  expect(await cifras(page)).toEqual(['14', '62', '2']);
+  expect(await cifras(page)).toEqual(['14', '3', '62', '2']);
   await expect(page.locator('.mb__lecturas')).toHaveText('2 lecturas');
   await expect(page.locator('.mb__libro')).toHaveCount(13);
   await page.getByRole('tab', { name: 'Recuerdo', exact: true }).click();
@@ -175,7 +175,7 @@ test('mes sin nada, sin fecha, porcentaje sin total y favorito que ya no vale', 
   const log = [{ ...sesion('z', `${PASADO}-05`, 0, 'pc'), unit: 'percent', mode: 'percent', from: 10, to: 20, delta: 10, total: null, active: true }];
   const { context, page } = await abrir(browser, base(books, log, { [PASADO]: { favorite: 'p-0' } }));
   await irAlMes(page, 1);
-  expect(await cifras(page)).toEqual(['0', '0', '1']);
+  expect(await cifras(page)).toEqual(['0', '1', '0', '1']);
   await expect(page.getByText('Solo incluye los avances convertibles')).toBeVisible();
   await expect(page.getByText('Hay libros leídos sin fecha')).toBeVisible();
   await page.locator('.mb__mes').getByRole('button', { name: 'Mes anterior' }).click();

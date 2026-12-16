@@ -120,7 +120,8 @@ export function monthSummary({ books = [], log = [], notes = {} }, month, today 
   finished.sort((a, b) => a.last.localeCompare(b.last) || a.book.title.localeCompare(b.book.title, 'es'));
   const entries = log.filter((e) => typeof e.date === 'string' && realDay(e.date) && e.date.slice(0, 7) === month && byId.has(e.bookId));
   const { pages, converted, unknown } = pagesOf(entries, byId);
-  const days = new Set(entries.filter(isActive).map((e) => e.date)).size;
+  const active = entries.filter(isActive);
+  const days = new Set(active.map((e) => e.date)).size;
   const note = notes?.[month] ?? {};
   const chosen = noteFavorites(note);
   const podium = chosen.map((id) => finished.find((f) => f.book.id === id)).filter(Boolean);
@@ -134,6 +135,7 @@ export function monthSummary({ books = [], log = [], notes = {} }, month, today 
     converted,
     unknown,
     days,
+    sessions: active.length,
     podium,
     rest: finished.filter((f) => !inPodium.has(f.book.id)),
     favorite: podium[0]?.book ?? null,

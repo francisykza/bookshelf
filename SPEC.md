@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.266.0 · 2026-12-16 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.267.0 · 2026-12-16 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12529,3 +12529,10 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - El calendario del ordenador utiliza ocho ilustraciones WebP originales del café, el Gran Hotel y el barco de papel. La estación cambia con el mes consultado (marzo a mayo primavera, junio a agosto verano, septiembre a noviembre otoño y diciembre a febrero invierno). La luz procede de §257.
 - Cada día con actividad lleva una cinta con el número de sesiones activas, aunque sean del mismo libro. Las correcciones quedan fuera. Debajo se muestran las páginas y los avances porcentuales por libro, sin sumar porcentajes entre títulos. Si falta el punto de partida, la flecha señala la posición alcanzada. Los nombres accesibles y el detalle diario incluyen el desglose. El resumen mensual distingue sesiones, páginas y días de lectura.
 - El mes cambia con un paso de hoja, la fecha elegida se ilumina y la cubierta entra al mostrar el detalle. Las tres animaciones respetan la preferencia de movimiento reducido. Se conservan Tu mes en libros, el registro y las acciones por sesión. Sin cambios de almacenamiento ni migraciones.
+
+## 267. Tu mes en libros (1.267.0)
+
+- El resumen mensual del calendario incorpora las ocho cabeceras estacionales de §266 según el mes consultado y la luz del barrio. Los controles de mes mantienen el foco durante el cambio de escena.
+- Primero se muestran libros terminados (incluidas las relecturas), sesiones activas, páginas y días de lectura. Se cuenta cada registro activo de un libro existente en ese mes, sin contar correcciones ni duplicar los días. Se mantiene el cálculo de páginas de Tu mes en libros y los avisos sobre porcentajes.
+- El podio presenta los favoritos en el orden elegido y debajo se muestra el recuerdo personal si existe. El resto de libros conserva sus baldas. La tarjeta PNG mantiene el formato anterior.
+- Transición de la cabecera al cambiar de mes, subida de los libros desde el último puesto hasta el primero y destello dorado del ganador al terminar. Las tres animaciones se omiten con movimiento reducido. No se añaden datos persistentes ni migraciones.

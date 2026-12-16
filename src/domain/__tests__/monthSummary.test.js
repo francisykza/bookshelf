@@ -163,3 +163,18 @@ describe('ranking mensual', () => {
     expect(noteFavorites({ favorites: ['a', 'a', 'b', 'c', 'd'] })).toEqual(['a', 'b', 'c']);
   });
 });
+
+it('cuenta sesiones activas por separado y agrupa los días como el calendario', () => {
+  const fecha = '2026-10-12';
+  const log = [
+    sesion('1','a',fecha),
+    sesion('2','a',fecha),
+    sesion('3','b',fecha,{unit:'percent',pages:0,total:null}),
+    sesion('4','a','2026-10-13',{kind:'correction'}),
+    sesion('5','a',fecha,{active:false,pages:0}),
+    sesion('6','a','2026-09-20'),
+    sesion('7','eliminado',fecha),
+  ];
+  expect(resumen({books:[libro('a'),libro('b')],log})).toMatchObject({sessions:3,days:1});
+  expect(resumen({})).toMatchObject({sessions:0,days:0});
+});

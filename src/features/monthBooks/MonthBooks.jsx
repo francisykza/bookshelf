@@ -1,6 +1,8 @@
 // «Tu mes en libros», dentro del calendario del ordenador. Enseña solo tus datos, calculados por `monthSummary`; lo único que guarda es tu ranking
 // y tu recuerdo. Tres pestañas: Resumen (podio, cifras y el resto de libros), Favoritos (el editor del podio) y Recuerdo.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLuzBarrio } from '../../components/book/useLuzBarrio';
+import { estacionDelMes } from '../../domain/calendario';
 import { Pencil, Share } from 'lucide-react';
 import { Cover, warmCovers } from '../../components/shelf/BookItem';
 import { useConfirmedSave } from '../../components/book/Annotations';
@@ -12,6 +14,7 @@ import { useLibrary } from '../../state/useLibrary';
 import { PixelChevron, PixelControl } from '../../ui/PixelIcon';
 import { MonthExport } from './MonthExport';
 import './month-books.css';
+import './mes-luz.css';
 
 const POR_BALDA = 4;
 const PEANAS = ['first', 'second', 'third'];
@@ -53,7 +56,7 @@ function Podio({ podium }) {
       </header>
       <ol className="mb-podio" data-n={podium.length}>
         {podium.map(({ book, count }, i) => (
-          <li key={book.id} data-puesto={i + 1} aria-label={`Puesto ${i + 1}: ${book.title}, de ${book.author}${count > 1 ? `, ${count} lecturas` : ''}`}>
+          <li key={book.id} data-puesto={i + 1} style={{ '--turno': podium.length - 1 - i }} aria-label={`Puesto ${i + 1}: ${book.title}, de ${book.author}${count > 1 ? `, ${count} lecturas` : ''}`}>
             <span className="mb-podio__libro">
               {i === 0 && <img className="mb-podio__destello" src="/assets/puerto/acabado/destello.svg" alt="" />}
               {i === 0 && <img className="mb-podio__estrella" src="/assets/puerto/acabado/star.svg" alt="" />}
@@ -96,15 +99,19 @@ function Cifras({ summary }) {
       <dl className="mb__cifras">
         <div className="mb__cifra--mayor">
           <dd>{summary.finishedCount.toLocaleString('es-ES')}</dd>
-          <dt>libros</dt>
+          <dt>{summary.finishedCount === 1 ? 'libro' : 'libros'}</dt>
+        </div>
+        <div>
+          <dd>{summary.sessions.toLocaleString('es-ES')}</dd>
+          <dt>{summary.sessions === 1 ? 'sesión' : 'sesiones'}</dt>
         </div>
         <div>
           <dd>{summary.pages.toLocaleString('es-ES')}</dd>
-          <dt>páginas</dt>
+          <dt>{summary.pages === 1 ? 'página' : 'páginas'}</dt>
         </div>
         <div>
           <dd>{summary.days.toLocaleString('es-ES')}</dd>
-          <dt>días leyendo</dt>
+          <dt>{summary.days === 1 ? 'día' : 'días'}</dt>
         </div>
       </dl>
       {summary.unknown > 0 && <p className="mb__nota">Solo incluye los avances convertibles a páginas: {summary.unknown === 1 ? 'hay un avance' : `hay ${summary.unknown} avances`} sin total de páginas conocido.</p>}
@@ -203,13 +210,13 @@ function Favoritos({ summary, onCambiar, guardado, onReintentar }) {
 
 function Recuerdo({ valor, onGuardar, guardado, onReintentar }) {
   const [texto, setTexto] = useState(valor);
-  const ultimo = useRef(valor);
+  const [ultimo, setUltimo] = useState(valor);
   const guardar = () => {
-    if (texto === ultimo.current) return;
-    ultimo.current = texto;
+    if (texto === ultimo) return;
+    setUltimo(texto);
     onGuardar(texto);
   };
-  const sinGuardar = texto !== ultimo.current;
+  const sinGuardar = texto !== ultimo;
   return (
     <section className="mb__recuerdo mb-cuaderno">
       <header className="mb-cuaderno__cabecera">
@@ -248,6 +255,9 @@ export function MonthBooks({ initialMonth, onBack }) {
   const { state, actions } = useLibrary();
   const cloud = useCloud();
   const [month, setMonth] = useState(initialMonth);
+  const luz = useLuzBarrio();
+  const estacion = estacionDelMes(Number(month.slice(5)) - 1);
+  const [anterior, setAnterior] = useState(null);
   const [pestana, setPestana] = useState('resumen');
   const [intento, setIntento] = useState(0);
   const [exportando, setExportando] = useState(false);
@@ -294,6 +304,7 @@ export function MonthBooks({ initialMonth, onBack }) {
     destino.current = siguiente;
     await warmCovers(monthCovers(datos, siguiente), ESPERA_MES);
     if (destino.current !== siguiente) return;
+    setAnterior(estacion);
     setMonth(siguiente);
     guardaFavoritos.setStatus('idle');
     guardaRecuerdo.setStatus('idle');
@@ -309,8 +320,9 @@ export function MonthBooks({ initialMonth, onBack }) {
   const hayLibros = summary?.finished.length > 0;
 
   return (
-    <div className="mb bs-literary" ref={raiz} data-escape-local="open">
-      <div className="mb__mes">
+    <div className="mb bs-literary" ref={raiz} data-escape-local="open" data-luz={luz} data-estacion={estacion}>
+      <div className="mb__mes" style={{ backgroundImage: anterior ? 'url(/assets/library/calendario-266/' + anterior + '-' + luz + '.webp)' : undefined }}>
+        <span key={month} className="mb__vista" aria-hidden="true" style={{ backgroundImage: 'url(/assets/library/calendario-266/' + estacion + '-' + luz + '.webp)' }} />
         <button type="button" className="pp-btn pp-btn--icon" onClick={() => cambiar(-1)} aria-label="Mes anterior">
           <PixelChevron />
         </button>
@@ -345,7 +357,9 @@ export function MonthBooks({ initialMonth, onBack }) {
           </div>
 
           <div className="mb__panel" role="tabpanel" id="mb-panel-resumen" aria-labelledby="mb-tab-resumen" hidden={pestana !== 'resumen'}>
-            {summary.podium.length > 0 && <Podio podium={summary.podium} />}
+            <Cifras summary={summary} />
+            {summary.podium.length > 0 && <Podio key={month} podium={summary.podium} />}
+            {summary.quote.trim() && <p className="mb__frase">{summary.quote}</p>}
             {summary.favoriteLost && summary.podium.length === 0 && <p className="mb__nota">El libro que habías elegido ya no consta como terminado este mes.</p>}
             {hayLibros && (
               <button type="button" className="pp-btn mb__elegir" onClick={() => ir('favoritos')}>
@@ -353,12 +367,7 @@ export function MonthBooks({ initialMonth, onBack }) {
                 {summary.podium.length ? 'Cambiar mis favoritos' : 'Elegir mis favoritos'}
               </button>
             )}
-            {hayLibros && <p className="mb__notita">(Mi selección y orden personal)</p>}
             {!hayLibros && <p className="mb__estado">{summary.hasActivity ? 'Este mes has seguido avanzando' : 'Este mes no hay lecturas registradas. Cuando las haya, aparecerán aquí.'}</p>}
-            <div className="lit-adorno" aria-hidden="true">
-              <img src="/assets/puerto/acabado/book.svg" alt="" />
-            </div>
-            <Cifras summary={summary} />
             {summary.rest.length > 0 && (
               <>
                 <h4 className="mb__titulo">
@@ -367,7 +376,6 @@ export function MonthBooks({ initialMonth, onBack }) {
                 <Resto libros={summary.rest} />
               </>
             )}
-            {summary.quote.trim() && <p className="mb__frase">{summary.quote}</p>}
             {summary.undated.length > 0 && (
               <details className="mb__sinfecha">
                 <summary>Hay libros leídos sin fecha</summary>
