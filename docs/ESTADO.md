@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.264.0 local sin commit, pendiente de aprobación.** Editor de Notas y citas (SPEC §264). Sigue publicada la 1.263.0.
+- **1.264.0 aprobada y publicada el 16-12-2026.** Editor de Notas y citas (SPEC §264). Sin migraciones.
 
 - **1.263.0 aprobada y publicada el 16-12-2026.** Notas y citas (SPEC §263). Sin migraciones.
 
@@ -861,7 +861,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Revisar las capturas y esperar aprobación para publicar la 1.264.0.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Validar 1.264.0 en móvil físico, Safari y sesión real.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1359,6 +1359,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 16-12-2026 · 1.264.0 (ChatGPT, aprobada y publicada)
+
+- Francisco pidió «Sí, publica la 1.264.0 y sigamos con la 1.265.0.»
+- Publicado c5b29f8 en 1.90-escritorio-puerto y main. SPEC §264. Sin migraciones. Verificado en https://libotown.es/sw.js tras el despliegue de Vercel, versión 1.264.0. El JavaScript de portada incluye 1.264.0 y el CSS incluye editor-sello, ambos con respuesta 200.
+- Build correcto, 169 pruebas de Vitest y 6 de navegador antes de publicar. Pendientes móvil físico, Safari y sesión real. Siguen fuera de git las sondas y .claude/.
+- Sigue preparar la propuesta de la 1.265.0.
 
 ### 16-12-2026 · 1.264.0 (ChatGPT, sin commit, esperando aprobación)
 
