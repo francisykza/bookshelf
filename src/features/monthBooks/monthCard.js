@@ -1,17 +1,32 @@
 // Las tarjetas de «Tu mes en libros»: 1080 × 1920, dibujadas en un lienzo con la misma instantánea que enseña la pantalla, sin capturar nada del
 // DOM y con las mismas piezas que el resumen (peanas, balda, estrella y rama). La primera lleva el podio, las cifras, hasta 6 libros más y el
 // recuerdo; las siguientes, hasta 9 libros y su numeración. Pedir las imágenes va aparte, con un límite por cada una: ninguna bloquea la tarjeta.
-import { spineColor } from '../../domain/books';
+import { estacionDelMes } from '../../domain/calendario';
+import { hash, spineColor } from '../../domain/books';
 import { cardPlan } from '../../domain/monthSummary';
 import { portadaLegible } from '../../utils/portadaLegible';
 
 const W = 1080;
 const H = 1920;
 const P = 48;
-const PIE = 96;
+const PIE = 240;
 const TEXTO = 'Georgia, Lora, serif';
 const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-const C = { fondo: '#f8edd4', papel: '#fbf1da', tinta: '#38291e', suave: '#6b5844', linea: '#ad8d60', marco: '#9a7c4b', madera: '#8c5a34', luz: '#dbb375', sombra: '#4b3021', burdeos: '#6f2a2e', marfil: '#fff4d7', numeral: '#ffdf9d', numeralSombra: '#4f2d21' };
+const C = {
+  fondo: '#f8edd4',
+  papel: '#fbf1da',
+  tinta: '#38291e',
+  suave: '#6b5844',
+  linea: '#ad8d60',
+  marco: '#9a7c4b',
+  madera: '#8c5a34',
+  luz: '#dbb375',
+  sombra: '#4b3021',
+  burdeos: '#6f2a2e',
+  marfil: '#fff4d7',
+  numeral: '#ffdf9d',
+  numeralSombra: '#4f2d21',
+};
 const PLANK = 24;
 const GAP = 18;
 const COL_GAP = 16;
@@ -47,7 +62,11 @@ function cargarUna(url, ms, signal) {
     image.referrerPolicy = 'no-referrer';
     image.onload = () => {
       if (image.naturalWidth < 10) return fin(null);
-      if (image.decode) return image.decode().then(() => fin(image), () => fin(image));
+      if (image.decode)
+        return image.decode().then(
+          () => fin(image),
+          () => fin(image),
+        );
       return fin(image);
     };
     image.onerror = () => fin(null);
@@ -69,7 +88,19 @@ export async function cargarPortadas(libros, memo, { ms = 6000, signal } = {}) {
   return memo;
 }
 
-const PIEZAS = ['podium-first', 'podium-second', 'podium-third', 'shelf', 'star', 'laurel', 'rama', 'rama-oro', 'destello', 'libros', 'book', 'calendario', 'bookmark'];
+const PIEZAS = ['podium-first', 'podium-second', 'podium-third', 'shelf', 'star', 'rama', 'rama-oro', 'destello'];
+const telaDe = (book) => hash(String(book.isbn || book.title || book.id || '')) % 6;
+
+export async function recursosPostal(mes, luz, libros, imagenes, ms, signal) {
+  const estacion = estacionDelMes(Number(mes.slice(5)) - 1);
+  const telas = new Set(libros.filter((b) => !imagenes.get(b.id)).map(telaDe));
+  const [piezas, paisaje, fondos] = await Promise.all([
+    cargarPiezas(ms),
+    cargarUna('/assets/library/calendario-266/' + estacion + '-' + luz + '.webp', ms, signal),
+    Promise.all([...telas].map(async (id) => [id, await cargarUna('/assets/library/mar-254/tela-' + id + '.webp', ms, signal)])),
+  ]);
+  return new Map([...piezas, ...fondos, ['paisaje', paisaje]]);
+}
 let piezasListas = null;
 /** Las piezas de madera de la pantalla, las mismas en la tarjeta. Si alguna falla, se dibuja una versión sencilla en su lugar. */
 export async function cargarPiezas(ms = 3000) {
@@ -132,7 +163,29 @@ function escribir(ctx, texto, x, y, { font, color, align, ancho = W }) {
   return pintar(ctx, lineas(ctx, texto, ancho, 1).filas, x, y, 0, { color, align });
 }
 
-function cubierta(ctx, book, x, y, w, h) {
+function cubierta(ctx, book, x, y, w, h, tela) {
+  if (tela) {
+    ctx.drawImage(tela, x, y, w, h);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = C.marfil;
+    ctx.shadowColor = '#180e0b';
+    ctx.shadowBlur = 5;
+    const fuente = (n) => 'bold ' + n + 'px ' + TEXTO;
+    const titulo = ajustar(ctx, book.title, w * 0.82, 3, fuente, Math.round(w * 0.115), Math.max(10, Math.floor(w * 0.075)));
+    ctx.font = fuente(titulo.size);
+    titulo.filas.forEach((l, i) => ctx.fillText(l, x + w / 2, y + h * 0.085 + i * titulo.size * 1.06, w * 0.82));
+    if (book.author) {
+      ctx.font = fuente(Math.round(w * 0.077));
+      ctx.fillText(book.author.toLocaleUpperCase('es'), x + w / 2, y + h * 0.84, w * 0.82);
+    }
+    ctx.restore();
+    return;
+  }
   ctx.fillStyle = spineColor(book);
   ctx.fillRect(x, y, w, h);
   ctx.strokeStyle = 'rgba(255, 244, 215, 0.55)';
@@ -165,9 +218,9 @@ function imagenEntera(ctx, imagen, x, y, w, h) {
   ctx.restore();
 }
 
-function portada(ctx, item, imagen, x, y, w, h) {
+function portada(ctx, item, imagen, piezas, x, y, w, h) {
   if (imagen) imagenEntera(ctx, imagen, x, y, w, h);
-  else cubierta(ctx, item.book, x, y, w, h);
+  else cubierta(ctx, item.book, x, y, w, h, piezas.get(telaDe(item.book)));
   if (item.count > 1) {
     const t = `${item.count} lecturas`;
     ctx.font = `600 ${Math.max(22, Math.round(w / 8))}px ${SANS}`;
@@ -178,7 +231,7 @@ function portada(ctx, item, imagen, x, y, w, h) {
     ctx.fillStyle = C.marfil;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(t, x + 10, y + h - bh / 2);
+    ctx.fillText(t, x + 10, y + h - bh / 2, bw - 20);
   }
 }
 
@@ -235,8 +288,8 @@ function baldas(ctx, items, imagenes, piezas, y0, e) {
     const paso = e.w + COL_GAP;
     const ocupado = fila.length * e.w + (fila.length - 1) * (paso - e.w);
     const inicio = (W - ocupado) / 2;
-    fila.forEach((item, i) => portada(ctx, item, imagenes.get(item.book.id), inicio + i * paso, y, e.w, e.h));
-    tabla(ctx, piezas, P - 16, y + e.h, W - 2 * P + 32, PLANK);
+    fila.forEach((item, i) => portada(ctx, item, imagenes.get(item.book.id), piezas, inicio + i * paso, y, e.w, e.h));
+    tabla(ctx, piezas, P, y + e.h, W - 2 * P, PLANK);
   }
 }
 
@@ -284,7 +337,7 @@ function podio(ctx, entradas, imagenes, piezas, y0, ancho) {
     }
     // La portada, delante: su base pisa la cara superior de la peana
     const apoyo = (ancho * 6) / 112;
-    portada(ctx, item, imagenes.get(item.book.id), x + (ancho - tapaW) / 2, arriba + apoyo - tapaH, tapaW, tapaH);
+    portada(ctx, item, imagenes.get(item.book.id), piezas, x + (ancho - tapaW) / 2, arriba + apoyo - tapaH, tapaW, tapaH);
     const numero = String(p.puesto + 1);
     ctx.font = `700 ${Math.round(ancho * NUMERO[p.tipo])}px Lora, Georgia, serif`;
     ctx.textAlign = 'center';
@@ -306,7 +359,8 @@ function podio(ctx, entradas, imagenes, piezas, y0, ancho) {
     if (p.puesto === 0 && piezas.get('star')) {
       const e = Math.round(ancho * 0.16);
       const dw = e * 3;
-      if (piezas.get('destello')) ctx.drawImage(piezas.get('destello'), x + (ancho - dw) / 2, arriba + apoyo - tapaH - e - 8 + (e - dw * 0.32) / 2, dw, dw * 0.32);
+      if (piezas.get('destello'))
+        ctx.drawImage(piezas.get('destello'), x + (ancho - dw) / 2, arriba + apoyo - tapaH - e - 8 + (e - dw * 0.32) / 2, dw, dw * 0.32);
       ctx.drawImage(piezas.get('star'), x + (ancho - e) / 2, arriba + apoyo - tapaH - e - 8, e, e);
     }
   });
@@ -318,94 +372,134 @@ function podio(ctx, entradas, imagenes, piezas, y0, ancho) {
   ctx.fillRect(inicio - 12, base + BASE - 3, total + 24, 3);
 }
 
-function fondo(ctx) {
-  ctx.fillStyle = C.fondo;
+const DIA = { tinta: '#47291e', oro: '#98522e', linea: '#bd8a4c', papel: '#fff1d2', centro: '#fff9ea', borde: '#f2d5a5', titulo: '#742d31' };
+const NOCHE = { tinta: '#ffebca', oro: '#ecc680', linea: '#c6a062', papel: '#332938', centro: '#473447', borde: '#211d30', titulo: '#ffdb96' };
+
+function postal(ctx, color, paisaje, etiqueta, mes, n, total) {
+  const fondo = ctx.createRadialGradient(540, 950, 0, 540, 950, 1130);
+  fondo.addColorStop(0, color.centro);
+  fondo.addColorStop(1, color.borde);
+  ctx.fillStyle = fondo;
   ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = C.marco;
-  ctx.lineWidth = 5;
-  ctx.strokeRect(18, 18, W - 36, H - 36);
-  ctx.lineWidth = 2;
-  ctx.strokeRect(28, 28, W - 56, H - 56);
-}
-
-function adorno(ctx, piezas, y) {
-  const w = 56;
-  const h = 25;
-  ctx.fillStyle = C.linea;
-  ctx.fillRect(P + 40, y + h / 2, W / 2 - w / 2 - P - 56, 2);
-  ctx.fillRect(W / 2 + w / 2 + 16, y + h / 2, W / 2 - w / 2 - P - 56, 2);
-  const pieza = piezas.get('laurel');
-  if (pieza) ctx.drawImage(pieza, (W - w) / 2, y, w, h);
-}
-
-function cabecera(ctx, piezas, etiqueta, enCurso, n, total) {
-  if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
-  escribir(ctx, 'TU MES EN LIBROS', W / 2, 54, { font: `700 36px ${TEXTO}`, align: 'center', ancho: W - 2 * P - 200 });
-  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-  escribir(ctx, `${etiqueta}${enCurso ? ' · en curso' : ''}`, W / 2, 102, { font: `700 48px ${TEXTO}`, align: 'center', ancho: W - 2 * P - 200 });
-  if (total > 1) escribir(ctx, `${n}/${total}`, W - P, 62, { font: `700 34px ${SANS}`, color: C.suave, align: 'right', ancho: 130 });
-  adorno(ctx, piezas, 166);
-  return 204;
-}
-
-function marca(ctx) {
-  escribir(ctx, 'Libotown', W / 2, H - 80, { font: `700 28px ${TEXTO}`, color: C.suave, align: 'center' });
-}
-
-/** Tres cifras iguales: acompañan al podio, no compiten con él. */
-const ALTO_CIFRAS = 142;
-function cifras(ctx, s, y, piezas) {
-  const ancho = W - 2 * P;
-  const col = ancho / 3;
-  ctx.fillStyle = C.linea;
-  ctx.fillRect(P, y, ancho, 2);
-  ctx.fillRect(P, y + ALTO_CIFRAS - 2, ancho, 2);
-  ctx.fillRect(P + col, y + 18, 2, ALTO_CIFRAS - 36);
-  ctx.fillRect(P + 2 * col, y + 18, 2, ALTO_CIFRAS - 36);
-  [
-    [s.finishedCount, 'libros', 'libros'],
-    [s.pages, 'páginas', 'book'],
-    [s.days, 'días leyendo', 'calendario'],
-  ].forEach(([valor, label, icono], i) => {
-    const cx = P + col * i + col / 2;
-    const texto = valor.toLocaleString('es-ES');
-    let t = 58;
-    ctx.font = `700 ${t}px ${TEXTO}`;
-    while (t > 28 && ctx.measureText(texto).width > col - 30) {
-      t -= 4;
-      ctx.font = `700 ${t}px ${TEXTO}`;
+  ctx.strokeStyle = color.linea;
+  ctx.lineWidth = 3;
+  for (const i of [24, 36]) ctx.strokeRect(i, i, W - 2 * i, H - 2 * i);
+  ctx.fillStyle = '#324159';
+  ctx.fillRect(45, 45, 990, 396);
+  if (paisaje) ctx.drawImage(paisaje, 45, 45, 990, 396);
+  const sombra = ctx.createLinearGradient(0, 175, 0, 441);
+  sombra.addColorStop(0, '#1c102500');
+  sombra.addColorStop(1, '#1c1025c4');
+  ctx.fillStyle = sombra;
+  ctx.fillRect(45, 175, 990, 266);
+  ctx.save();
+  ctx.shadowBlur = 10;
+  ctx.shadowColor = '#180d12';
+  ctx.shadowOffsetY = 5;
+  ctx.font = 'bold 86px ' + TEXTO;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = C.marfil;
+  ctx.fillText(etiqueta, 540, 335, 936);
+  ctx.restore();
+  ctx.fillStyle = color.linea;
+  ctx.fillRect(45, 438, 990, 5);
+  ctx.fillStyle = C.burdeos;
+  ctx.beginPath();
+  ctx.moveTo(237, 411);
+  ctx.lineTo(843, 411);
+  ctx.lineTo(818, 450);
+  ctx.lineTo(843, 489);
+  ctx.lineTo(237, 489);
+  ctx.lineTo(262, 450);
+  ctx.closePath();
+  ctx.fill();
+  ctx.save();
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = C.marfil;
+  ctx.font = 'bold 33px ' + TEXTO;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '5px';
+  ctx.fillText('MI MES EN LIBROS', 540, 451, 525);
+  ctx.restore();
+  const [year, num] = mes.split('-');
+  ctx.fillStyle = color.linea;
+  ctx.fillRect(72, 1698, 936, 3);
+  escribir(ctx, 'Libotown', 74, 1730, { font: 'bold 64px ' + TEXTO, color: color.titulo });
+  escribir(ctx, 'POSTALES DEL BARRIO', 75, 1810, { font: '30px ' + TEXTO, color: color.oro });
+  if (total > 1) escribir(ctx, n + ' / ' + total, 550, 1773, { font: 'bold 32px ' + TEXTO, color: color.oro, align: 'center', ancho: 144 });
+  ctx.strokeStyle = color.oro;
+  for (let i = 0; i < 3; i++) {
+    const y = 1763 + i * 19;
+    ctx.beginPath();
+    ctx.moveTo(626, y);
+    for (let j = 0; j < 5; j++) {
+      const x = 626 + j * 54;
+      ctx.quadraticCurveTo(x + 27, y + (j % 2 ? 17 : -17), x + 54, y);
     }
-    ctx.fillStyle = C.tinta;
+    ctx.stroke();
+  }
+  ctx.save();
+  ctx.translate(902, 1772);
+  ctx.rotate(-0.22);
+  ctx.fillStyle = color.papel;
+  for (const r of [92, 84]) {
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.fillStyle = color.oro;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 25px ' + TEXTO;
+  ctx.fillText('N.º', 0, -43);
+  ctx.font = 'bold 56px ' + TEXTO;
+  ctx.fillText(num, 0, 1);
+  ctx.font = 'bold 28px ' + TEXTO;
+  ctx.fillText(year, 0, 47);
+  ctx.restore();
+}
+
+const ALTO_CIFRAS = 148;
+function cifras(ctx, s, y, color) {
+  const col = 234;
+  ctx.fillStyle = color.linea;
+  ctx.fillRect(72, y + ALTO_CIFRAS - 2, 936, 2);
+  [
+    [s.finishedCount, 'libro'],
+    [s.sessions, 'sesión'],
+    [s.pages, 'página'],
+    [s.days, 'día'],
+  ].forEach(([valor, nombre], i) => {
+    const x = 72 + col * i;
+    if (i) {
+      ctx.fillStyle = color.linea;
+      ctx.fillRect(x, y + 3, 2, 109);
+    }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const icon = piezas.get(icono);
-    const ancho2 = ctx.measureText(texto).width;
-    ctx.fillText(texto, cx + (icon ? 27 : 0), y + 56);
-    if (icon) ctx.drawImage(icon, cx - ancho2 / 2 - 27, y + 37, 44, 38);
-    escribir(ctx, label, cx, y + 94, { font: `500 27px ${SANS}`, color: C.suave, align: 'center', ancho: col - 18 });
+    ctx.fillStyle = color.tinta;
+    ctx.font = 'bold 76px ' + TEXTO;
+    ctx.fillText(valor.toLocaleString('es-ES'), x + col / 2, y + 39, col - 12);
+    ctx.fillStyle = color.oro;
+    ctx.font = '41px ' + TEXTO;
+    ctx.fillText(valor === 1 ? nombre : nombre === 'sesión' ? 'sesiones' : nombre + 's', x + col / 2, y + 96, col - 8);
   });
 }
 
-const FRASE = { ancho: W - 2 * P - 56, maximo: 5, fuente: (s) => `italic ${s}px ${TEXTO}` };
-const medirFrase = (ctx, texto) => {
-  const r = ajustar(ctx, texto, FRASE.ancho, FRASE.maximo, FRASE.fuente, 36, 26);
-  const linea = Math.round(r.size * 1.36);
-  return { ...r, linea, alto: r.filas.length * linea + 36 };
-};
-function frase(ctx, medida, y) {
-  ctx.fillStyle = C.linea;
-  ctx.fillRect(P, y, W - 2 * P, 2);
-  ctx.fillRect(P, y + medida.alto - 2, W - 2 * P, 2);
-  ctx.font = FRASE.fuente(medida.size);
-  pintar(ctx, medida.filas, W / 2, y + 18, medida.linea, { align: 'center' });
+const FRASE = { ancho: 804, fuente: (s) => 'italic ' + s + 'px ' + TEXTO };
+function medirFrase(ctx, texto) {
+  const r = ajustar(ctx, '«' + texto + '»', FRASE.ancho, 5, FRASE.fuente, 52, 28);
+  const linea = Math.round(r.size * 1.24);
+  return { ...r, linea, alto: r.filas.length * linea };
 }
 
-const SUBTITULO = { 1: 'Una historia que se queda conmigo', 2: 'Dos historias que se quedan conmigo', 3: 'Tres historias que se quedan conmigo' };
-const ALTO_TITULO = 118;
+const ALTO_TITULO = 82;
 const ALTO_RESTO = 66;
 
 /** Devuelve un lienzo por tarjeta, con lo que haya en `imagenes` (id → imagen o null) y `piezas`. */
-export function dibujarMes({ summary, etiqueta, imagenes, piezas = new Map(), conFavoritos = true, conFrase = true }) {
+export function dibujarMes({ summary, etiqueta, imagenes, piezas = new Map(), conFavoritos = true, conFrase = true, luz = 'dia' }) {
   const enPodio = conFavoritos ? summary.podium : [];
   const resto = conFavoritos ? summary.rest : summary.finished;
   const texto = conFrase ? summary.quote.trim() : '';
@@ -415,9 +509,9 @@ export function dibujarMes({ summary, etiqueta, imagenes, piezas = new Map(), co
     lienzo.width = W;
     lienzo.height = H;
     const ctx = lienzo.getContext('2d');
-    fondo(ctx);
-    const y0 = cabecera(ctx, piezas, etiqueta, summary.current, k + 1, paginas.length);
-    marca(ctx);
+    const color = luz === 'noche' ? NOCHE : DIA;
+    postal(ctx, color, piezas.get('paisaje'), etiqueta, summary.month, k + 1, paginas.length);
+    const y0 = 510;
     if (k > 0) {
       const sitio = H - PIE - y0;
       const e = encaje(items.length, sitio);
@@ -436,16 +530,27 @@ export function dibujarMes({ summary, etiqueta, imagenes, piezas = new Map(), co
     let e = null;
     if (hayPodio) {
       const reservaResto = items.length ? Math.min(400, (sitio - margen) * 0.38) : 0;
-      ancho = Math.min(enPodio.length === 1 ? 400 : 330, (sitio - margen - reservaResto - BASE) / (altoPodio(1) - BASE));
+      ancho = Math.min(enPodio.length === 1 ? 335 : 270, (sitio - margen - reservaResto - BASE) / (altoPodio(1) - BASE));
       if (items.length) e = encaje(items.length, sitio - margen - altoPodio(ancho));
     } else if (items.length) e = encaje(items.length, sitio - margen);
     const central = (hayPodio ? altoPodio(ancho) : 0) + (e?.alto ?? (sinLibros ? Math.min(460, sitio * 0.6) : 0));
     const salto = Math.max(12, (sitio - central) / (bloques + 1));
     let y = y0 + salto * 0.5;
+    cifras(ctx, summary, y, color);
+    y += ALTO_CIFRAS;
+    if (summary.unknown) {
+      escribir(ctx, 'Solo incluye los avances convertibles a páginas', W / 2, y + 10, {
+        font: `28px ${SANS}`,
+        color: color.oro,
+        align: 'center',
+        ancho: W - 2 * P,
+      });
+      y += nota;
+    }
+    y += salto;
     if (hayPodio) {
-      escribir(ctx, 'Mis favoritos del mes', W / 2, y, { font: `700 56px ${TEXTO}`, align: 'center', ancho: W - 2 * P });
-      ramas(ctx, piezas, 'Mis favoritos del mes', y, 56);
-      escribir(ctx, SUBTITULO[enPodio.length], W / 2, y + 68, { font: `italic 32px ${TEXTO}`, color: C.suave, align: 'center', ancho: W - 2 * P });
+      escribir(ctx, 'Mis favoritos', W / 2, y, { font: `700 56px ${TEXTO}`, color: color.titulo, align: 'center', ancho: W - 2 * P });
+      ramas(ctx, piezas, 'Mis favoritos', y, 56);
       y += ALTO_TITULO;
       podio(ctx, enPodio, imagenes, piezas, y, ancho);
       y += altoPodio(ancho) + salto;
@@ -458,30 +563,27 @@ export function dibujarMes({ summary, etiqueta, imagenes, piezas = new Map(), co
       const r = ajustar(ctx, summary.hasActivity ? 'Este mes has seguido avanzando' : 'Un mes tranquilo', W - 2 * P - 80, 3, fuente, 72, 40);
       ctx.font = fuente(r.size);
       const linea = Math.round(r.size * 1.22);
-      pintar(ctx, r.filas, W / 2, y + (alto - r.filas.length * linea) / 2, linea, { color: C.burdeos, align: 'center' });
+      pintar(ctx, r.filas, W / 2, y + (alto - r.filas.length * linea) / 2, linea, { color: color.titulo, align: 'center' });
       y += alto + salto;
     }
-    cifras(ctx, summary, y, piezas);
-    y += ALTO_CIFRAS;
-    if (summary.unknown) {
-      escribir(ctx, 'Solo incluye los avances convertibles a páginas', W / 2, y + 10, { font: `28px ${SANS}`, color: C.suave, align: 'center', ancho: W - 2 * P });
-      y += nota;
-    }
-    y += salto;
     if (e) {
-      escribir(ctx, hayPodio ? 'También me acompañaron' : 'Libros terminados', W / 2, y, { font: `700 40px ${TEXTO}`, align: 'center', ancho: W - 2 * P });
+      escribir(ctx, hayPodio ? 'También me acompañaron' : 'Libros terminados', W / 2, y, {
+        font: `700 40px ${TEXTO}`,
+        color: color.titulo,
+        align: 'center',
+        ancho: W - 2 * P,
+      });
       ramas(ctx, piezas, hayPodio ? 'También me acompañaron' : 'Libros terminados', y, 40);
       y += ALTO_RESTO;
       baldas(ctx, items, imagenes, piezas, y, e);
       y += e.alto + salto;
     }
     if (medida) {
-      frase(ctx, medida, y);
-      if (piezas.get('bookmark')) {
-        ctx.font = FRASE.fuente(medida.size);
-        const mitad = Math.max(...medida.filas.map((l) => ctx.measureText(l).width)) / 2;
-        ctx.drawImage(piezas.get('bookmark'), Math.max(P + 10, W / 2 - mitad - 44), y + (medida.alto - 52) / 2, 28, 52);
-      }
+      ctx.font = FRASE.fuente(medida.size);
+      ctx.fillStyle = color.tinta;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      medida.filas.forEach((l, i) => ctx.fillText(l, W / 2, y + i * medida.linea, FRASE.ancho));
     }
     return lienzo;
   });

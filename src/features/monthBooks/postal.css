@@ -1,0 +1,149 @@
+.mb-export.rx {
+  align-items: safe center;
+}
+.mb-export .rx__hoja {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  background: #fff0d6;
+  border: 2px solid #b2874e;
+  color: #482718;
+  gap: 9px;
+}
+.mb-export[data-luz='noche'] .rx__hoja {
+  background: #332938;
+  color: #ffedcf;
+}
+.mb-export .rx__cabecera h3 {
+  font: bold 20px Georgia;
+  color: inherit;
+}
+.mb-export :is(.rx__nota, .rx__marcas, .rx__marcas label, .rx__vista p, .rx__cabecera button, .link-btn) {
+  color: inherit;
+}
+.mb-export .postal-luz {
+  display: flex;
+  gap: 6px;
+}
+.mb-export .postal-luz button {
+  flex: 1;
+  min-height: 44px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid #b58b51;
+  border-radius: 6px;
+  font: bold 16px Georgia;
+  cursor: pointer;
+}
+.mb-export .postal-luz button[aria-pressed='true'] {
+  background: #365738;
+  color: #fff4db;
+  box-shadow: inset 0 0 0 2px #dfbc78;
+}
+.mb-export .rx__vista {
+  min-width: 0;
+  min-height: min(51dvh, 460px);
+  align-items: center;
+}
+.mb-export .postal-papel {
+  position: relative;
+  flex: none;
+  aspect-ratio: 9/16;
+  height: min(51dvh, 460px);
+  scroll-snap-align: center;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.mb-export .postal-papel:only-child {
+  margin-inline: auto;
+}
+.mb-export .postal-papel img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mb-export .postal-papel {
+    animation: postal-revelar 470ms ease-out both;
+  }
+  .mb-export .postal-papel[data-cambio] {
+    animation: postal-luz 350ms ease-out both;
+  }
+  .mb-export .postal-papel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--postal) center/100% 100%;
+    clip-path: circle(6% at 83.52% 92.29%);
+    transform-origin: 83.52% 92.29%;
+    animation: postal-sello 390ms 410ms ease-out both;
+  }
+  .mb-export .postal-papel img {
+    animation: postal-reserva 730ms step-end;
+  }
+}
+@keyframes postal-revelar {
+  from {
+    transform: translateY(25%);
+    opacity: 0;
+    clip-path: inset(0 0 75%);
+  }
+  to {
+    transform: none;
+    opacity: 1;
+    clip-path: inset(0);
+  }
+}
+@keyframes postal-luz {
+  from {
+    opacity: 0.15;
+    filter: brightness(1.3);
+  }
+}
+@keyframes postal-sello {
+  from {
+    opacity: 0;
+    transform: scale(1.4) rotate(14deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes postal-reserva {
+  from {
+    mask-image: radial-gradient(circle at 83.52% 92.29%, transparent 0 5.2%, black 5.4%);
+  }
+}
+
+.mb-export .rx__cabecera button.icon-btn {
+  color: #482718;
+  background: #fff2db;
+  border: 1px solid #ba8a50;
+}
+.mb-export .rx__acciones button.sheet-btn:not(.sheet-btn--primary) {
+  border: 1px solid #b98d52;
+  background: #ffedc9;
+  color: #45261a;
+  border-radius: 4px;
+}
+.mb-export .rx__acciones .sheet-btn {
+  padding-inline: 6px;
+  min-width: 118px;
+  font-size: 15px;
+}
+.mb-export .rx__marcas input {
+  accent-color: #416139;
+}
+.mb-export .postal-papel {
+  background: #fff1d2;
+}
+.mb-export[data-luz='noche'] .postal-papel {
+  background: #332938;
+}

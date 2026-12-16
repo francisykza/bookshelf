@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.267.0 · 2026-12-16 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.268.0 · 2026-12-16 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12536,3 +12536,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Primero se muestran libros terminados (incluidas las relecturas), sesiones activas, páginas y días de lectura. Se cuenta cada registro activo de un libro existente en ese mes, sin contar correcciones ni duplicar los días. Se mantiene el cálculo de páginas de Tu mes en libros y los avisos sobre porcentajes.
 - El podio presenta los favoritos en el orden elegido y debajo se muestra el recuerdo personal si existe. El resto de libros conserva sus baldas. La tarjeta PNG mantiene el formato anterior.
 - Transición de la cabecera al cambiar de mes, subida de los libros desde el último puesto hasta el primero y destello dorado del ganador al terminar. Las tres animaciones se omiten con movimiento reducido. No se añaden datos persistentes ni migraciones.
+
+## 268. Postales del barrio (1.268.0)
+
+- En Calendario → Tu mes en libros → Guardar o compartir resumen, la postal toma al abrirse la luz del barrio. Día y Noche permiten cambiar la imagen sin modificar el tema de la aplicación. La ilustración depende del mes consultado y reutiliza las ocho escenas de §266.
+- PNG vertical de 1080 × 1920 con doble marco, cinta, las cuatro cifras de §267, cubiertas ilustradas de §254 para títulos sin portada, podio, recuerdo y matasellos numerado por mes y año. Si se oculta el podio, sus títulos siguen en las baldas sin clasificación. Se puede omitir el recuerdo. Los meses largos mantienen las imágenes numeradas.
+- Revelado, transición de luz y estampado solo en la vista previa, con movimiento reducido respetado. La descarga y el envío usan los mismos PNG preparados. Sin cambios de almacenamiento ni migraciones.

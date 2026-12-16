@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.268.0 local sin commit, pendiente de aprobación.** Postales del barrio (SPEC §268). Sigue publicada la 1.267.0.
+
 - **1.267.0 aprobada y publicada el 16-12-2026.** Tu mes en libros (SPEC §267). Sin migraciones.
 
 - **1.266.0 aprobada y publicada el 16-12-2026.** Calendario del barrio (SPEC §266). Sin migraciones.
@@ -867,7 +869,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Validar 1.264.0 en móvil físico, Safari y sesión real. Validar 1.265.0 en móvil físico, Safari y sesión real. Validar 1.266.0 en móvil físico, Safari y sesión real. Validar 1.267.0 en móvil físico, Safari y sesión real.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Validar 1.264.0 en móvil físico, Safari y sesión real. Validar 1.265.0 en móvil físico, Safari y sesión real. Validar 1.266.0 en móvil físico, Safari y sesión real. Validar 1.267.0 en móvil físico, Safari y sesión real. Revisar las capturas y esperar aprobación para publicar la 1.268.0.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1365,6 +1367,19 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 16-12-2026 · 1.268.0 (ChatGPT, sin commit, esperando aprobación)
+
+- Francisco pidió «Sí, me gusta, vamos a construir la 1.268.0 así, incluyendo las tres animaciones que comentas y la elección entre postal diurna y nocturna.»
+- Hecho. SPEC §268, monthCard.js, MonthExport.jsx, postal.css, versión en package.json, diag.js y sw.js y prueba v1268-postal.spec.js. Se reutilizan las ilustraciones de §266 y las cubiertas de §254.
+- Pruebas. Pasan 175 de Vitest y 10 de Playwright en Edge con datos ficticios (360×800, 390×844 y teclado a 320). PNG y vista previa idénticos por SHA-256, opciones de privacidad, animaciones, movimiento reducido y varias imágenes. Ajustados el contraste de los botones nocturnos y el espacio bajo el podio. Oxlint y build correctos, aviso de bloques mayores de 500 kB. Capturas y PNG en qa-report/v1268-postal/, sin vídeos. Sin verificar en móvil físico, Safari, sesión real ni envío nativo.
+- Sigue revisar las capturas y esperar autorización de publicación. Quedan sin commit la 1.268.0 y la entrada de la propuesta. Sin migraciones. Conservar sondas y .claude/.
+
+### 16-12-2026 · 1.268.0 Postal mensual (ChatGPT, propuesta local sin commit)
+
+- Francisco pidió continuar con la 1.268.0. Propuesta de ChatGPT para la postal PNG de Tu mes en libros con cabecera estacional, cuatro cifras, podio, recuerdo opcional y matasellos numerado por mes. Se propone elegir día o noche en la vista previa y conservar la exportación en varias imágenes y las opciones de privacidad.
+- Maqueta temporal en qa-report/v1268-propuesta/ con datos ficticios. Dos pruebas de presentación en Edge a 360×800 y 390×844, sin vídeos. Se ha separado el recuerdo de la balda. Solo se ha maquetado el caso de tres favoritos en diciembre, sin modificar ni probar aún el generador de la nueva postal.
+- Sigue esperar aprobación antes de implementar. Solo cambia la bitácora, sin cambios de aplicación, SPEC ni migraciones. Sigue pública la 1.267.0. Ambas ramas verificadas en fd66f7b.
 
 ### 16-12-2026 · 1.267.0 (ChatGPT, aprobada y publicada)
 
