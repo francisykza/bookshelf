@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.261.0 local sin commit, pendiente de aprobación.** Reseña privada (SPEC §261). Sigue publicada la 1.260.0.
+- **1.261.0 aprobada y publicada el 16-12-2026.** Reseña privada (SPEC §261). Sin migraciones.
 
 - **1.260.0 aprobada y publicada el 16-12-2026.** Mi lectura (SPEC §260). Sin migraciones.
 
@@ -855,7 +855,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Revisar las capturas y esperar aprobación para publicar la 1.261.0.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Preparar propuesta de la 1.262.0.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1353,6 +1353,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 16-12-2026 · 1.261.0 (ChatGPT, aprobada y publicada)
+
+- Francisco pidió «Sí, publica la 1.261.0 y sigamos con la 1.262.0.»
+- Publicado 561a045 en 1.90-escritorio-puerto y main. SPEC §261. Sin migraciones. Verificado en https://libotown.es/sw.js tras el despliegue de Vercel, versión 1.261.0. Las dos ilustraciones de resena-261 responden 200 y coinciden por SHA-256 con los WebP locales.
+- Build correcto, 152 pruebas de Vitest y 14 de navegador antes de publicar. Pendientes móvil físico, Safari y sesión real. Siguen fuera de git las sondas y .claude/.
+- Sigue preparar la propuesta de la 1.262.0.
 
 ### 16-12-2026 · 1.261.0 (ChatGPT, sin commit, esperando aprobación)
 
