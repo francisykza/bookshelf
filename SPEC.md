@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.258.0 · 2026-12-15 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.259.0 · 2026-12-16 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12480,3 +12480,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - De día se mantiene la ilustración de §254. Al abrir la búsqueda inicial de noche se carga una mesa con lupa, libros y el Gran Hotel del Puerto iluminado al fondo (WebP de 840 × 473, 114 KiB). La lámpara tiene un resplandor suave que queda fijo con movimiento reducido.
 - La paleta nocturna acompaña los resultados, los avisos de error, la elección de edición, el alta manual y la confirmación. Se mantienen los proveedores, el acceso a Goodreads y el guardado existente. Sin cambios de datos ni de Supabase.
 - Resultados y Ediciones conservan el escritorio en la cabecera. La confirmación y el alta manual presentan la cubierta sobre el barrio de día o de noche. Las cubiertas se elevan al interactuar. Las ediciones aparecen en 230 ms y la cubierta elegida en 340 ms. Con movimiento reducido se omiten las transiciones nuevas y las animaciones.
+
+## 259. Mi biblioteca con la luz del barrio (1.259.0)
+
+- La biblioteca de la bienvenida y la propia del piso usan el reloj compartido de §257 y respetan la luz elegida. Reutilizan las dos vistas del barrio. Por la noche cambian la cabecera, los controles y la iluminación de la madera. Las cubiertas conservan sus colores. Las visitas mantienen su diseño.
+- Al colocar un ejemplar desde el alta, la biblioteca lo busca por su identificador y lleva la balda a la vista, incluso cuando la fila todavía no está montada. La entrada de 480 ms ocurre una sola vez. Si la búsqueda o el filtro lo ocultan, se conserva la selección y se descarta la animación.
+- Las cubiertas se elevan 4 px al señalar, pulsar o enfocar. Con movimiento reducido se omiten la elevación y la animación de entrada. Sin recursos gráficos nuevos, campos persistentes ni cambios de Supabase.

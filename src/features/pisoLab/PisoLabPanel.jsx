@@ -550,7 +550,7 @@ function EssentialsBar({ room, onPick, onReset }) {
   );
 }
 
-function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenBook, onRegister, onOpenLibrary, onAddBook, home = false, onEdificio, onLibo = null }) {
+function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit, onOpenBook, onRegister, onOpenLibrary, onAddBook, home = false, onEdificio, onLibo = null }) {
   const { state, actions } = useLibrary();
   const { books, settings } = state;
   // `real`: tu piso del edificio (useMyPiso), tal como está guardado. Sin él, un piso del piloto (solo con ?piloto=piso)
@@ -1718,7 +1718,7 @@ function PisoView({ piso, real = null, select, onSelect, onBack, onExit, onOpenB
           {home && real && editable && hojaEmpezar && hayEjemplos && (
             <HojaEmpezar cuantos={cuantosEjemplos(books)} muestra={muestraEjemplos} onAnadir={() => empezarConLosMios(onAddBook)} onTraer={() => empezarConLosMios(() => onSelect('abrir:import'))} onCerrar={cerrarHoja} />
           )}
-          {listing && <PisoLibrary books={books} settings={settings} placed={shelfBooks?.placed ?? new Set()} memory={libraryMemory} notice={notice} onBack={onBack} onOpen={(book) => onOpenBook(book, TOP_ROW)} onToggle={exhibit} onAdd={onAddBook} onImport={() => onSelect('abrir:import')} />}
+          {listing && <PisoLibrary llegada={llegada} books={books} settings={settings} placed={shelfBooks?.placed ?? new Set()} memory={libraryMemory} notice={notice} onBack={onBack} onOpen={(book) => onOpenBook(book, TOP_ROW)} onToggle={exhibit} onAdd={onAddBook} onImport={() => onSelect('abrir:import')} />}
         </>
       )}
     </div>
@@ -1968,7 +1968,7 @@ function anuncioDePaquete(p) {
   };
 }
 
-export function PisoLabPanel({ onAlta, onTraer, pisoId, select, onOpen, onSelect, onBack, onClose, onExit, onOpenBook, onRegister, onOpenLibrary, onAddBook, home = false, onEdificio, onOpenAccount, onOpenProfile, onLibo = null }) {
+export function PisoLabPanel({ llegada, onAlta, onTraer, pisoId, select, onOpen, onSelect, onBack, onClose, onExit, onOpenBook, onRegister, onOpenLibrary, onAddBook, home = false, onEdificio, onOpenAccount, onOpenProfile, onLibo = null }) {
   const isHome = pisoId === HOME_PISO;
   const piso = isHome ? null : pisoById(pisoId);
   const { state } = useLibrary();
@@ -1988,9 +1988,9 @@ export function PisoLabPanel({ onAlta, onTraer, pisoId, select, onOpen, onSelect
     // Con el registro encima, Escape es suyo; en la habitación de inicio, Escape no la cierra (es la pantalla de inicio)
     <PanelShell onClose={/^registro/.test(select ?? '') || /^(ficha:|ordenador|tablon|abrir:)/.test(select ?? '') || (home && !select) ? () => {} : select === 'toda' ? onBack : onClose} label={piso || isHome ? 'Interior del piso' : 'El edificio del puerto · piloto'} variant="edificio">
       {isHome ? (
-        <HomePiso onAlta={onAlta} onTraer={onTraer} select={select} onSelect={onSelect} onBack={onBack} onExit={onExit} onOpenBook={onOpenBook} onRegister={onRegister} onOpenLibrary={onOpenLibrary} onAddBook={onAddBook} home={home} onEdificio={onEdificio} onOpenAccount={onOpenAccount} onOpenProfile={onOpenProfile} onLibo={onLibo} />
+        <HomePiso llegada={llegada} onAlta={onAlta} onTraer={onTraer} select={select} onSelect={onSelect} onBack={onBack} onExit={onExit} onOpenBook={onOpenBook} onRegister={onRegister} onOpenLibrary={onOpenLibrary} onAddBook={onAddBook} home={home} onEdificio={onEdificio} onOpenAccount={onOpenAccount} onOpenProfile={onOpenProfile} onLibo={onLibo} />
       ) : piso ? (
-        <PisoView key={piso.id} piso={piso} select={select} onSelect={onSelect} onBack={onBack} onExit={onExit} onOpenBook={onOpenBook} onRegister={onRegister} onOpenLibrary={onOpenLibrary} onAddBook={onAddBook} home={home} onEdificio={onEdificio} />
+        <PisoView llegada={llegada} key={piso.id} piso={piso} select={select} onSelect={onSelect} onBack={onBack} onExit={onExit} onOpenBook={onOpenBook} onRegister={onRegister} onOpenLibrary={onOpenLibrary} onAddBook={onAddBook} home={home} onEdificio={onEdificio} />
       ) : (
         <>
           <div className="ed-bar plab-bar">

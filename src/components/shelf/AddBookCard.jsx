@@ -4,7 +4,7 @@
 // queda el alta manual. Las búsquedas viejas se cancelan y sus respuestas no pisan a las nuevas.
 import { BookOpen, ChevronRight, ChevronLeft, Loader2, PenLine, RotateCcw, Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { EDITIONS, SELECTABLE_EDITION_IDS, STATUS } from '../../domain/books';
+import { EDITIONS, newId, SELECTABLE_EDITION_IDS, STATUS } from '../../domain/books';
 import { LANG_NAMES, editionFromFormat, langCode, languageName, ownedMatch, userLanguage, yearOf } from '../../domain/bookSearch';
 import { useLuzBarrio } from '../book/useLuzBarrio';
 import { EdgePicker } from '../book/EditionPicker';
@@ -114,8 +114,9 @@ export function AddBookCard({ onClose, onAdded, onImport }) {
             books={state.books}
             onBack={() => (work && chosen ? setChosen(null) : back())}
             onSave={(book) => {
-              actions.addBook(book);
-              if (onAdded) onAdded(book);
+              const ejemplar = { ...book, id: newId() };
+              actions.addBook(ejemplar);
+              if (onAdded) onAdded(ejemplar);
               else onClose();
             }}
           />

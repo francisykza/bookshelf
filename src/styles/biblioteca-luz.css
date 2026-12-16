@@ -1,0 +1,165 @@
+.library[data-open='true'][data-luz] {
+  & .lib-head--147 .lib-head__strip {
+    background:
+      linear-gradient(90deg, #2c172455, #20112766, #20112733),
+      url(/assets/library/mar-254/barrio-dia.webp) center 46% / cover;
+    padding-top: max(6px, env(safe-area-inset-top));
+  }
+  & .lib-head__bar {
+    min-height: 62px;
+    align-items: center;
+  }
+  & .mar-titulo {
+    color: #fff3d4;
+    text-shadow:
+      0 2px 3px #22111b,
+      0 0 12px #231525;
+    font-size: 25px;
+  }
+  & .lib-filtros {
+    background: #492a21;
+    border-top: 2px solid #ca9358;
+  }
+  & .lt-chip {
+    border-radius: 8px;
+    box-shadow: none;
+  }
+  & .shelf-row__title:before {
+    content: '✦';
+    color: #ffdc91;
+    margin-right: 6px;
+  }
+}
+.library[data-open='true'][data-luz='noche'] {
+  & .lib-head--147 .lib-head__strip {
+    background:
+      linear-gradient(180deg, #100c2222, #170d1688),
+      url(/assets/library/ficha-255/barrio.webp) center 43% / cover;
+  }
+  & .lib-head__bar button,
+  & .shelf-search,
+  & .lib-filtros .lt-chip:not(.lt-chip--activo) {
+    background: #2c2230ed;
+    color: #fff0d6;
+    border: 1px solid #c39561;
+    box-shadow: none;
+  }
+  & .shelf-search {
+    border-radius: 8px;
+    padding-inline: 12px;
+  }
+  & .shelf-search:focus-within {
+    outline: 2px solid #ffd585;
+  }
+  & .shelf-search :is(svg, input, button),
+  & .shelf-search input::placeholder {
+    color: #ffedcf;
+    opacity: 1;
+  }
+  & .lib-filtros {
+    background: #251d2b;
+  }
+  & .lib-filtros .lt-chip--activo {
+    background: #ffdf9e;
+    color: #3b2013;
+  }
+  & .lib-shelf:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 0%, #ffbc5930, transparent 58%), linear-gradient(90deg, #140f20bb, #2a122566, #140f20bb);
+    box-shadow: inset 0 6px 12px #160c17;
+  }
+  & .lib-shelf__books {
+    position: relative;
+  }
+}
+.plab-library.bs-literary[data-mar][data-luz] .plab-library__head {
+  background-image: url('/assets/library/mar-254/barrio-dia.webp');
+  background-size: cover;
+  background-position: center 42%;
+}
+.plab-library.bs-literary[data-mar][data-luz='noche'] {
+  & .plab-library__list {
+    background: #271f2b;
+  }
+  & .plab-row__open,
+  & .plab-row__text > *,
+  & .plab-library__clear,
+  & .lit-opciones label {
+    color: #ffedcf;
+  }
+  & .plab-row__text > small {
+    color: #e2c29d;
+  }
+  & .plab-library__cabecera {
+    background: #302333;
+    color: #ffe9bb;
+  }
+  & .plab-library__head {
+    background:
+      linear-gradient(180deg, #100c2222, #170d1688),
+      url('/assets/library/ficha-255/barrio.webp') center 43% / cover;
+  }
+  & .plab-library__search input,
+  & .lt-chip,
+  & .lit-barra,
+  & .lit-opciones {
+    background: #2c2230f5;
+    color: #ffedcf;
+    border-color: #bf9465;
+  }
+  & .plab-library__search input::placeholder,
+  & .plab-library__count {
+    color: #ffedcf;
+  }
+  & .lt-chip--activo {
+    background: #ffdf9e;
+    color: #3b2013;
+  }
+  & .lit-fila::before {
+    content: '';
+    position: absolute;
+    inset: 5px 13px 24px;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 0%, #ffbc5925, transparent 58%), linear-gradient(90deg, #140f20bb, #2a122566, #140f20bb);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .library .book-slot > [data-book-id],
+  .plab-library[data-mar] .lit-libro {
+    transition: translate 160ms ease-out;
+    &:is(:focus-visible, :active) {
+      translate: 0 -4px;
+    }
+    @media (hover: hover) {
+      &:hover {
+        translate: 0 -4px;
+      }
+    }
+  }
+  :is(.library, .plab-library[data-mar]) [data-llegada='true'] {
+    animation: libro-llegada 480ms ease-out;
+  }
+  @keyframes libro-llegada {
+    from {
+      translate: 0 -16px;
+      rotate: -4deg;
+      opacity: 0.4;
+    }
+    65% {
+      translate: 0 1px;
+      rotate: 1deg;
+      opacity: 1;
+    }
+    82% {
+      translate: 0 -2px;
+      rotate: 0deg;
+    }
+    to {
+      translate: 0 0;
+      rotate: 0deg;
+    }
+  }
+}

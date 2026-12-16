@@ -15,6 +15,8 @@ import { EMPTY_TEXT, filterLibrary, libraryEmptyState } from '../../domain/libra
 import { PRESET_SAGAS } from '../../domain/sagas';
 import { SCENE_H, SCENE_SRC, SCENE_W } from '../../scene/sceneMap';
 import { useCloud } from '../../state/cloudSync';
+import { useLlegadaLibro } from './useLlegadaLibro';
+import { useLuzBarrio } from '../book/useLuzBarrio';
 import { useLibrary } from '../../state/useLibrary';
 import { MiniFigurePin } from '../figures/MiniFigurePin';
 import { figureForBook, useFigureCatalog } from '../figures/figureCatalog';
@@ -572,8 +574,9 @@ function useColumns() {
 
 const NO_BOOKS = [];
 
-export function ShelfView({ phase = 'room', onTransitionEnd, onBack, onOpenBook, onAddBook, onOpenVault, onAskLibrarian, onImport }) {
+export function ShelfView({ llegada, phase = 'room', onTransitionEnd, onBack, onOpenBook, onAddBook, onOpenVault, onAskLibrarian, onImport }) {
   // Interactiva solo cuando ya ha entrado; visible (opaca o entrando/saliendo) en cualquier fase salvo «room»
+  const luz = useLuzBarrio();
   const open = phase === 'shelf';
   const showing = phase === 'enteringShelf' || phase === 'shelf';
   // Con la biblioteca cerrada (habitación) no se monta ni un libro ni se pide ninguna portada
@@ -721,6 +724,11 @@ export function ShelfView({ phase = 'room', onTransitionEnd, onBack, onOpenBook,
 
   // En «Todos» la balda de abandonados solo aparece si tiene libros (con la búsqueda, si alguno coincide)
   const visibleRows = searched.trim() ? ROWS.filter(r => (filter === 'all' || r.id === filter) && found[r.id].length) : filter === 'all' ? ROWS.filter((r) => r.id !== 'abandoned' || found.abandoned.length) : ROWS.filter((r) => r.id === filter);
+  useLlegadaLibro(llegada, shelvesRef, (id) => {
+    if (!visibleRows.some((row) => found[row.id].some((book) => book.id === id))) return false;
+    setJump({ id });
+    return true;
+  });
   const shownCount = visibleRows.reduce((n, r) => n + found[r.id].length, 0);
   // Ningún estado vacío mientras la cuenta trae la biblioteca de la nube
   const empty = libraryEmptyState({ total: books.length, shown: shownCount, status: filter, query: searched, loading: cloudStatus === 'loading' && books.length === 0 });
@@ -797,7 +805,7 @@ export function ShelfView({ phase = 'room', onTransitionEnd, onBack, onOpenBook,
   const memory = <MemoryBoard books={grouped.read} onOpenBook={onOpenBook} pinned={settings.pinnedQuote} onUnpin={() => actions.setSettings({ pinnedQuote: null })} />;
 
   return (
-    <div className="library" data-mode={mode} data-open={showing} data-phase={phase} aria-hidden={!open} inert={!open ? true : undefined} onTransitionEnd={onTransitionEnd}>
+    <div className="library" data-luz={luz} data-mode={mode} data-open={showing} data-phase={phase} aria-hidden={!open} inert={!open ? true : undefined} onTransitionEnd={onTransitionEnd}>
       <div className="library__case">
         <header className="lib-head lib-head--147">
           {/* Encabezado semántico de la pantalla (el título grande ya no se pinta: los libros suben) */}
@@ -823,7 +831,7 @@ export function ShelfView({ phase = 'room', onTransitionEnd, onBack, onOpenBook,
                 <SlidersHorizontal aria-hidden="true" />
               </button>
             </div>
-            <div className="shelf-search craft craft--paper" role="search">
+            <div className={luz === 'noche' ? 'shelf-search' : 'shelf-search craft craft--paper'} role="search">
               <label className="shelf-search__label" htmlFor="shelf-search-input">
                 <Search aria-hidden="true" />
                 <span className="sr-only-focus">Buscar en mi biblioteca</span>

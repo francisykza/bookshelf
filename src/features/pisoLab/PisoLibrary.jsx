@@ -3,6 +3,8 @@
 // portada solo se pide si su fila sigue montada un momento: pasar de largo no descarga nada.
 import { Filter, LayoutGrid, List, X } from 'lucide-react';
 import { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLlegadaLibro } from '../../components/shelf/useLlegadaLibro';
+import { useLuzBarrio } from '../../components/book/useLuzBarrio';
 import { Cover, coverLoaded } from '../../components/shelf/BookItem';
 import { FilterBar, ModalCabecera } from '../../components/ui';
 import { STATUS } from '../../domain/books';
@@ -135,7 +137,8 @@ const Row = memo(function Row({ book, index, total, placed, chosen, onOpen, onTo
 });
 
 /** `visit`: la biblioteca de otra persona, solo para mirar ({ title, backLabel, searchLabel, empty, after }); sin estados, exponer ni añadir. */
-export function PisoLibrary({ books, settings, placed, memory, notice, onBack, onOpen, onToggle, onAdd, onImport = null, visit = null }) {
+export function PisoLibrary({ llegada, books, settings, placed, memory, notice, onBack, onOpen, onToggle, onAdd, onImport = null, visit = null }) {
+  const luz = useLuzBarrio();
   const [query, setQuery] = useState(memory.query);
   const [status, setStatus] = useState(memory.status === 'chosen' ? 'all' : memory.status);
   const [count, setCount] = useState(memory.count);
@@ -184,6 +187,16 @@ export function PisoLibrary({ books, settings, placed, memory, notice, onBack, o
   const lastRow = Math.min(totalRows, Math.ceil((view.top + view.height) / rowH) + OVERSCAN);
   const first = firstRow * cols;
   const last = Math.min(shown, lastRow * cols);
+
+  useLlegadaLibro(visit ? null : llegada, list, (id) => {
+    const indice = found.findIndex((libro) => libro.id === id);
+    if (indice < 0) return false;
+    const top = Math.floor(indice / cols) * rowH;
+    setCount((actual) => Math.max(actual, indice + cols));
+    setView((previa) => ({ ...previa, top }));
+    requestAnimationFrame(() => list.current?.scrollTo({ top, behavior: 'instant' }));
+    return true;
+  });
 
   // El siguiente bloque llega antes de tocar fondo
   useEffect(() => {
@@ -282,7 +295,7 @@ export function PisoLibrary({ books, settings, placed, memory, notice, onBack, o
   else for (let i = first; i < last; i += 1) rows.push(<Row key={found[i].id} book={found[i]} index={i} total={found.length} placed={placed.has(found[i].id)} chosen={chosen.has(found[i].id)} onOpen={open} onToggle={visit ? null : toggle} />);
 
   return (
-    <section ref={root} className="plab-library bs-literary" data-mar={!visit || undefined} aria-labelledby="plab-library-title">
+    <section ref={root} className="plab-library bs-literary" data-mar={!visit || undefined} data-luz={visit ? undefined : luz} aria-labelledby="plab-library-title">
       {/* Design System, Fase 3: la cabecera verde del sistema; la «×» vuelve a la habitación */}
       <ModalCabecera className="plab-library__cabecera" titulo={visit?.title ?? 'Mi biblioteca'} tituloId="plab-library-title" tituloRef={heading} onCerrar={onBack} etiquetaCerrar={visit?.backLabel ?? 'Volver'} />
       <header className="plab-library__head">

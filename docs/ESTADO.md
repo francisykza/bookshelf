@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.259.0 local sin commit, pendiente de aprobación.** Mi biblioteca con luz y animaciones (SPEC §259). Sigue publicada la 1.258.0.
+
 - **1.258.0 aprobada y publicada el 15-12-2026.** Alta de libros (SPEC §258). Sin migraciones.
 
 - **1.257.0 aprobada y publicada el 15-12-2026.** Luz compartida en ficha y diario (SPEC §257). Sin migraciones.
@@ -849,7 +851,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Preparar propuesta de la 1.259.0.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Revisar las capturas y esperar aprobación para publicar la 1.259.0.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1347,6 +1349,20 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 16-12-2026 · 1.259.0 (ChatGPT, sin commit, esperando aprobación)
+
+- Francisco pidió «Sí, me gusta, vamos a construir la 1.259.0 así, incluyendo las animaciones que comentas.»
+- Hecho. SPEC §259, App.jsx, AddBookCard, ShelfView, PisoLabPanel, PisoLibrary, useLlegadaLibro, biblioteca-luz.css, index.css y v1259-biblioteca.spec.js. Luz del barrio, elevación y llegada del ejemplar. Versión en package.json, diag.js y sw.js.
+- Pruebas. 116 de Vitest y 12 de Playwright en Edge a 360 × 800 y 390 × 844, incluidas 155 obras, filtros, búsqueda y movimiento reducido. Build correcto. Capturas en qa-report/v1259-biblioteca/, sin vídeo. La revisión visual detectó bajo contraste en buscador y lista de noche. Corregido y comprobado. Resuelto el aviso de mutación de la referencia. Persisten cuatro avisos anteriores de React y el de bloques superiores a 500 kB.
+- Sin verificar en móvil físico, Safari o sesión real. Catálogo y sesión simulados en las pruebas que los usan.
+- Sigue revisar capturas y esperar autorización de Francisco para publicar. Toda la 1.259.0 y la nota de propuesta anterior quedan sin commit. Sin migraciones. Conservar las sondas y .claude/.
+
+### 15-12-2026 · 1.259.0 Mi biblioteca (ChatGPT, propuesta local sin commit)
+
+- Francisco pidió seguir con la 1.259.0. Propuesta de ChatGPT para extender la luz del barrio a la biblioteca, con cabecera, filtros y baldas en las dos luces. Se reutilizan las ilustraciones existentes.
+- Maqueta aislada en qa-report/v1259-propuesta/. Dos pruebas con Edge a 360 y 390, libros ficticios, filtro Pendientes y búsqueda. Sin fallos, sin vídeos. Luz forzada para la comparación. Sin probar móvil físico, Safari ni sesión real.
+- Sigue esperar aprobación del diseño antes de integrar la luz compartida. Sin cambios de aplicación ni migraciones. Quedan locales esta nota, las sondas y .claude/.
 
 ### 15-12-2026 · 1.258.0 (ChatGPT, aprobada y publicada)
 
