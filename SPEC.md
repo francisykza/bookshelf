@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.263.0 · 2026-12-16 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.264.0 · 2026-12-16 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12511,3 +12511,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Filtros por libro y categoría con las etiquetas personalizadas del lector. Búsqueda local por título y texto que comparte con §262 el resaltado y la selección del fragmento. Admite mayúsculas, tildes y espacios repetidos. Al volver del editor se conservan los filtros y la posición.
 - Las seis primeras notas aparecen en secuencia, la cinta se despliega al filtrar por categoría, el resaltado se dibuja bajo la coincidencia y la nota recién guardada entra como una hoja si coincide con los filtros. Se omiten los cuatro efectos con movimiento reducido.
 - Se mantienen las anotaciones de cada libro, el editor y la confirmación de guardado. Sin cambios de datos ni migraciones.
+
+## 264. Editor de Notas y citas (1.264.0)
+
+- En Mi diario → Notas y citas, Nueva nota y Editar nota comparten la ilustración diurna y nocturna de §263. Papel pautado, página de referencia y cuatro cintas con la categoría seleccionada y su significado. Se conserva el selector de libro al crear y la cubierta al editar.
+- La hoja se despliega al abrir el formulario. La cinta elegida se alarga con una marca de selección. El sello «Nota guardada» aparece durante 1,8 segundos al volver al listado solo tras confirmar el guardado local, también al reintentar. Los tres efectos respetan la preferencia de movimiento reducido y el sello no bloquea la interacción.
+- Se conserva el formulario compartido con sus borradores de sesión por libro y significados personalizados. Sin cambios en el almacenamiento, la ficha del libro ni Supabase.

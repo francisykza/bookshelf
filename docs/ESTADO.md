@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.264.0 local sin commit, pendiente de aprobación.** Editor de Notas y citas (SPEC §264). Sigue publicada la 1.263.0.
+
 - **1.263.0 aprobada y publicada el 16-12-2026.** Notas y citas (SPEC §263). Sin migraciones.
 
 - **1.262.0 aprobada y publicada el 16-12-2026.** Mis reseñas (SPEC §262). Sin migraciones.
@@ -859,7 +861,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Revisar las capturas y esperar aprobación para publicar la 1.264.0.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1357,6 +1359,19 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 16-12-2026 · 1.264.0 (ChatGPT, sin commit, esperando aprobación)
+
+- Francisco pidió «Sí, me gusta, vamos a construir la 1.264.0 así, incluyendo las tres animaciones que comentas.»
+- Hecho. SPEC §264, DiaryApp.jsx, editor-notas.css, index.css, versión en package.json, diag.js y sw.js y prueba v1264-editor.spec.js. Se reutilizan las ilustraciones de §263. Sello al volver al listado tras confirmar el guardado local.
+- Pruebas. 169 de Vitest y 6 de Playwright en Edge con datos ficticios (editor a 360×800 y 390×844, listado y diario a 390). Fallo de escritura simulado y reintento correcto, borrador, categorías, tres animaciones y movimiento reducido. Corregido el contraste de Borrar de noche. Oxlint y build correctos, aviso de bloques mayores de 500 kB. Capturas en qa-report/v1264-editor/, sin vídeos. Sin verificar en móvil físico, Safari o sesión real.
+- Sigue revisar las capturas y esperar autorización de publicación. Quedan sin commit la 1.264.0 y la entrada de la propuesta. Sin migraciones. Conservar sondas y .claude/.
+
+### 16-12-2026 · 1.264.0 Editor de notas (ChatGPT, propuesta local sin commit)
+
+- Francisco pidió continuar con la 1.264.0. Propuesta de ChatGPT para crear y editar notas en Mi diario. Papel pautado y cuatro cintas de categoría bajo la cabecera de §263. Se proponen entrada de la hoja, despliegue de cinta y sello tras confirmar el guardado.
+- Maqueta temporal en qa-report/v1264-propuesta/ con datos ficticios. Dos pruebas de presentación en Edge a 360×800 y 390×844, sin vídeos. Sin verificar teclado físico o virtual en móvil, Safari, guardado ni sesión real en la propuesta.
+- Sigue esperar aprobación del diseño antes de implementar. Solo cambia esta bitácora, sin cambios de aplicación, SPEC ni migraciones. Sigue pública la 1.263.0.
 
 ### 16-12-2026 · 1.263.0 (ChatGPT, aprobada y publicada)
 

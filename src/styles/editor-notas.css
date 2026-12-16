@@ -1,0 +1,205 @@
+.pcd-cuaderno[data-luz][data-view='notes'] .pcd-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  & .link-btn {
+    font: bold 14px Georgia !important;
+    color: var(--oro) !important;
+    min-height: 36px;
+  }
+  & .pcd-editor__volver {
+    justify-self: start;
+    min-height: 32px;
+  }
+  & .resenas-cabecera strong {
+    max-width: 45%;
+    font-size: 21px;
+  }
+  & .pcd-entrada {
+    padding: 9px 13px;
+  }
+  & .pcd-entrada__tapa {
+    width: 42px;
+  }
+  & .pcd-picker span {
+    font: bold 13px Georgia;
+    color: var(--oro);
+  }
+  & .annotation-form {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+    background: var(--papel);
+    border-radius: 8px;
+    border: 1px solid #b98a53;
+    box-shadow: 0 3px 0 #ac7a4680;
+    margin: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  & .annotation-form__title {
+    display: none;
+  }
+  & .annotation-form textarea {
+    border: 0 !important;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0 6px 0 16px !important;
+    background:
+      linear-gradient(90deg, transparent 9px, #cb795a9e 9px 10px, transparent 10px),
+      repeating-linear-gradient(transparent 0 27px, #b68f6585 27px 28px) local !important;
+    font: italic 18px/28px Georgia !important;
+    color: var(--tinta) !important;
+    height: 141px;
+    resize: none;
+  }
+  & .annotation-form__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-top: 1px solid #bc9069;
+    padding-top: 5px;
+  }
+  & .annotation-form__page {
+    color: var(--oro);
+    font: bold 14px Georgia;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  & .annotation-form__page input {
+    background: var(--fondo);
+    color: var(--tinta);
+    border: 1px solid #b78a54;
+    width: 56px;
+    min-height: 42px;
+    text-align: center;
+    font: bold 16px Georgia;
+  }
+  & .marker-picker {
+    display: flex;
+    gap: 5px;
+  }
+  & .marker-picker__swatch {
+    background: var(--marker) !important;
+    border: 0 !important;
+    width: clamp(29px, 9vw, 40px);
+    height: 44px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 77%, 0 100%);
+    border-radius: 2px;
+    box-shadow: none;
+    transform: none;
+    padding: 0 0 8px;
+    color: var(--marker-ink);
+  }
+  & .marker-picker__swatch[aria-checked='true'] {
+    height: 52px;
+    transform: translateY(4px);
+  }
+  & .annotation-form__legend {
+    font: bold 15px Georgia;
+    color: var(--tinta);
+    justify-content: center;
+    overflow-wrap: anywhere;
+    margin: 0;
+  }
+  & .annotation-form__actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+  }
+  & .annotation-form__actions button[type='submit'] {
+    grid-column: 1/-1;
+    grid-row: 1;
+    font: bold 17px Georgia;
+    background: linear-gradient(#456d35, #1e4123);
+    border: 2px solid #c2955e;
+    border-radius: 6px;
+    min-height: 46px;
+    color: #fff4db;
+    box-shadow: none;
+    width: 100%;
+  }
+  & .pcd-editor__comentario,
+  & .pcd-editor__origen {
+    color: var(--oro);
+    overflow-wrap: anywhere;
+  }
+  & .link-btn--danger {
+    color: #a5362b !important;
+  }
+}
+.pcd-cuaderno[data-luz='noche'][data-view='notes'] .pcd-editor .link-btn--danger {
+  color: #ffada2 !important;
+}
+.pcd-cuaderno[data-luz] .pcd-editor .marker-picker__swatch:focus-visible {
+  outline: 2px solid var(--marker-ink);
+  outline-offset: -4px;
+}
+.pcd-cuaderno[data-luz] .pcd-editor .annotation-form textarea::placeholder {
+  color: var(--oro);
+  opacity: 1;
+}
+.pcd-cuaderno[data-luz] .pcd-editor .annotation-form__status {
+  color: var(--tinta);
+  flex-wrap: wrap;
+}
+.pcd-cuaderno[data-luz] .pcd-editor .annotation-form button:disabled {
+  opacity: 0.62;
+}
+.pcd-cuaderno[data-luz][data-view='notes'] .diary__view > * {
+  grid-area: 1/1;
+}
+.pcd-cuaderno[data-luz] .nota-sello {
+  position: sticky;
+  top: 10px;
+  place-self: start end;
+  z-index: 3;
+  pointer-events: none;
+  margin: 12px;
+  padding: 7px 12px;
+  background: #24482f;
+  color: #fff4d8;
+  border: 3px double #f1c679;
+  font: bold 15px Georgia;
+  box-shadow: 0 2px 6px #21132b59;
+  border-radius: 6px;
+  transform: rotate(-4deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pcd-cuaderno[data-luz] .pcd-editor .annotation-form {
+    transform-origin: top;
+    animation: editor-hoja 290ms ease-out;
+  }
+  .pcd-cuaderno[data-luz] .pcd-editor .marker-picker__swatch[aria-checked='true'] {
+    animation: editor-cinta 250ms ease-out;
+    transform-origin: top;
+  }
+  .pcd-cuaderno[data-luz] .nota-sello {
+    animation: editor-sello 310ms ease-out;
+  }
+}
+@keyframes editor-hoja {
+  from {
+    opacity: 0;
+    transform: perspective(650px) rotateX(-13deg) scaleY(0.95);
+  }
+}
+@keyframes editor-cinta {
+  from {
+    transform: scaleY(0.8);
+  }
+  70% {
+    transform: scaleY(1.05) translateY(4px);
+  }
+}
+@keyframes editor-sello {
+  from {
+    opacity: 0;
+    transform: scale(1.18) rotate(-12deg);
+  }
+  68% {
+    transform: scale(0.94) rotate(-4deg);
+  }
+}

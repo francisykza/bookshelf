@@ -66,6 +66,7 @@
 @import './styles/resena-luz.css';
 @import './styles/album-resenas.css';
 @import './styles/notas-luz.css';
+@import './styles/editor-notas.css';
 
 /* Sistema "Mediterranean Cozy": papel crema, roble miel, terracota, azul bahía y verde hiedra */
 @theme {

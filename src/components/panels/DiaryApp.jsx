@@ -3,7 +3,7 @@
 // mismo `ReadingEntryForm` que el calendario y la ficha; el Calendario es el `CalendarApp` de siempre; las Notas
 // son las mismas anotaciones del diario de cada libro (crear, editar, filtrar y borrar con confirmación).
 import { BookOpen, ChevronRight, Pencil, Plus, Search, Sun } from 'lucide-react';
-import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLuzBarrio } from '../book/useLuzBarrio';
 import { normalize } from '../../domain/bookPicker';
 import { campo, fragmento } from '../../domain/fragmentos';
@@ -345,7 +345,7 @@ function Miniatura({ book }) {
   );
 }
 
-function EditorNota({ onCreada, edicion, libroInicial, onVolver, onAbrirFicha }) {
+function EditorNota({ onGuardada, edicion, libroInicial, onVolver, onAbrirFicha }) {
   const { state, actions } = useLibrary();
   const meanings = state.settings.quoteMeanings;
   // Primero las lecturas en curso: es donde suele querer escribirse
@@ -365,7 +365,7 @@ function EditorNota({ onCreada, edicion, libroInicial, onVolver, onAbrirFicha })
       () => {
         done();
         playUiSound('noteSave');
-        onCreada(id);
+        onGuardada(id);
       },
     );
   };
@@ -375,7 +375,7 @@ function EditorNota({ onCreada, edicion, libroInicial, onVolver, onAbrirFicha })
       { id: quote.id, ...patch },
       () => {
         playUiSound('noteSave');
-        onVolver();
+        onGuardada(null);
       },
     );
   return (
@@ -384,6 +384,7 @@ function EditorNota({ onCreada, edicion, libroInicial, onVolver, onAbrirFicha })
         <PixelControl name="back" />
         Volver al listado
       </button>
+      <header className="resenas-cabecera"><strong>{edicion ? 'Editar' : 'Nueva'}<br />nota</strong></header>
       {edicion ? (
         <div className="pcd-entrada pcd-entrada--cabecera">
           <Miniatura book={book} />
@@ -606,6 +607,17 @@ export function DiaryNotebook({ initialView, onComplete, onOpenLibrary, onOpenBo
   // null: el listado; { nueva: true } o { bookId, quoteId }: el editor
   const [editor, setEditor] = useState(null);
   const [nuevaId, setNuevaId] = useState(null);
+  const [mostrarSello, setMostrarSello] = useState(false);
+  useEffect(() => {
+    if (!mostrarSello) return;
+    const reloj = setTimeout(() => setMostrarSello(false), 1800);
+    return () => clearTimeout(reloj);
+  }, [mostrarSello]);
+  const notaGuardada = (idNueva) => {
+    setNuevaId(idNueva);
+    setEditor(null);
+    setMostrarSello(true);
+  };
   const alturaLista = useRef(0);
   const cuerpo = () => raiz.current?.closest('.pc-win__body');
 
@@ -626,6 +638,7 @@ export function DiaryNotebook({ initialView, onComplete, onOpenLibrary, onOpenBo
 
   const abrirEditor = (destino) => {
     alturaLista.current = cuerpo()?.scrollTop ?? 0;
+    setMostrarSello(false);
     setNuevaId(null);
     setEditor(destino);
   };
@@ -635,6 +648,7 @@ export function DiaryNotebook({ initialView, onComplete, onOpenLibrary, onOpenBo
     onOpenBook(id, pagina);
   };
   const ir = (id) => {
+    setMostrarSello(false);
     setNuevaId(null);
     if (id !== view) playUiSound('diaryTab');
     setView(id);
@@ -644,9 +658,9 @@ export function DiaryNotebook({ initialView, onComplete, onOpenLibrary, onOpenBo
   const libroInicial = (filtros.bookId !== 'all' && filtros.bookId) || (state.books.some((b) => b.id === state.settings.currentBookId && b.status === 'reading') ? state.settings.currentBookId : (state.books.find((b) => b.status === 'reading')?.id ?? state.books[0]?.id));
 
   return (
-    <div ref={raiz} className="pc-diary pcd-cuaderno bs-literary" data-view={view} data-luz={view === 'reviews' || (view === 'notes' && !editor) ? luz : undefined}>
+    <div ref={raiz} className="pc-diary pcd-cuaderno bs-literary" data-view={view} data-luz={view === 'reviews' || view === 'notes' ? luz : undefined}>
       {editor ? (
-        <EditorNota onCreada={(id) => { setNuevaId(id); setEditor(null); }} edicion={editor.nueva ? null : editor} libroInicial={libroInicial} onVolver={() => setEditor(null)} onAbrirFicha={abrirFicha} />
+        <EditorNota onGuardada={notaGuardada} edicion={editor.nueva ? null : editor} libroInicial={libroInicial} onVolver={() => setEditor(null)} onAbrirFicha={abrirFicha} />
       ) : (
         <>
           <div className="lit-tabs" role="tablist" aria-label="Mi diario">
@@ -659,6 +673,7 @@ export function DiaryNotebook({ initialView, onComplete, onOpenLibrary, onOpenBo
           <div className="diary__view" role="tabpanel" id={`diary-view-${view}`} aria-labelledby={`diary-tab-${view}`}>
             {view === 'today' && <TodayView onComplete={onComplete} onOpenBook={abrirFicha} />}
             {view === 'notes' && <ListaNotas nuevaId={nuevaId} filtros={filtros} setFiltros={(patch) => { setNuevaId(null); setFiltros(patch); }} onNueva={() => abrirEditor({ nueva: true })} onEditar={abrirEditor} onOpenLibrary={onOpenLibrary} />}
+            {mostrarSello && <span className="nota-sello" role="status">✓ Nota guardada</span>}
             {view === 'reviews' && <ListaResenas consulta={consulta} alBuscar={setConsulta} onAbrir={abrirFicha} onOpenLibrary={onOpenLibrary} />}
           </div>
         </>
