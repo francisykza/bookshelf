@@ -13,7 +13,7 @@ import { STATUS, formatPercent, newId, percentRead, spineColor } from '../../dom
 import { dayKey, parseDay } from '../../domain/dates';
 import { latestEntries, weekOf } from '../../domain/diary';
 import { COLOR_IDS, meaningOf } from '../../domain/quoteMeanings';
-import { activeDays, entryText } from '../../domain/reading';
+import { isActive, activeDays, entryText } from '../../domain/reading';
 import { useLibrary } from '../../state/useLibrary';
 import { AnnotationForm, AnnotationItem, useConfirmedSave } from '../book/Annotations';
 import { RatingStars } from '../book/Rating';
@@ -33,7 +33,7 @@ const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const shortDate = (iso) => new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
 const validIso = (iso) => Boolean(iso) && !Number.isNaN(new Date(iso).getTime());
 
-function TodayView({ onComplete, onOpenBook }) {
+function TodayView({ cuaderno = false, onComplete, onOpenBook }) {
   const { state, actions } = useLibrary();
   const today = dayKey();
   const reading = state.books.filter((b) => b.status === 'reading');
@@ -48,6 +48,59 @@ function TodayView({ onComplete, onOpenBook }) {
   const latest = latestEntries(state.books, state.progress.readingLog);
   const lastNote = book ? ([...book.quotes].filter((q) => validIso(q.createdAt)).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null) : null;
   const date = parseDay(today);
+  const [cambio, setCambio] = useState(false);
+  const [sello, setSello] = useState(null);
+  const confirmarLectura = (registro) => {
+    // Se usa la semana previa al envío. Una corrección no cuenta como lectura.
+    if (!days.has(registro.date) && isActive(registro)) setSello(registro.date);
+    setLogging(false);
+  };
+  const semana = (
+    <section className="pcd-section" aria-labelledby="diary-week-title">
+      <h4 id="diary-week-title">Mi semana lectora{cuaderno && <span>{readDays} de 7 días</span>}</h4>
+      <ol className="pcd-week" aria-label={`${readDays} de 7 días con lectura registrada esta semana`}>
+        {week.map((d, i) => (
+          <li key={d} data-sello={sello === d || undefined} data-read={days.has(d) || undefined} data-today={d === today || undefined} data-future={d > today || undefined}>
+            <span className="pcd-week__day" aria-hidden="true">
+              {WEEK[i]}
+              <small>{parseDay(d).getDate()}</small>
+            </span>
+            <i aria-hidden="true" />
+            <span className="sr-only-focus">
+              {WEEK_NAMES[i]}: {days.has(d) ? 'con lectura' : d > today ? 'aún no ha llegado' : 'sin lectura'}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+  const registrar = (
+    <button type="button" className="pc-btn pc-btn--primary pcd-book__log" aria-expanded={logging} onClick={() => setLogging((v) => !v)}>
+      <Plus aria-hidden="true" />
+      Registrar lectura
+    </button>
+  );
+  const selector = reading.length > 1 && (
+    <label className="pcd-picker">
+      <span>{cuaderno ? 'Cambiar ▾' : 'Lectura'}</span>
+      <select
+        aria-label={cuaderno ? 'Cambiar lectura' : 'Lectura'}
+        value={book.id}
+        onChange={(e) => {
+          setChosen(e.target.value);
+          setCambio(true);
+          adding.setStatus('idle');
+          setLogging(false);
+        }}
+      >
+        {reading.map((b) => (
+          <option key={b.id} value={b.id}>
+            {b.title}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
 
   return (
     <div className="pcd-today">
@@ -60,60 +113,44 @@ function TodayView({ onComplete, onOpenBook }) {
       </header>
 
       <section className="pcd-section" aria-labelledby="diary-reading-title">
-        <h4 id="diary-reading-title">La lectura de hoy</h4>
+        <div className={cuaderno ? 'hoy-titulo' : undefined}>
+          <h4 id="diary-reading-title">La lectura de hoy</h4>
+          {selector}
+        </div>
         {!book ? (
           <p className="pcd-empty">No tienes ninguna lectura abierta. Elige un libro de Pendientes en tu biblioteca.</p>
         ) : (
           <>
-            {reading.length > 1 && (
-              <label className="pcd-picker">
-                <span>Lectura</span>
-                <select
-                  value={book.id}
-                  onChange={(e) => {
-                    setChosen(e.target.value);
-                    setLogging(false);
-                  }}
-                >
-                  {reading.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.title}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
             <div className="pcd-book">
-              <button type="button" className="pcd-book__cover" onClick={() => onOpenBook(book.id, 'left')} aria-label={`Abrir la ficha de ${book.title}`}>
-                <Cover book={book} />
+              <button type="button" className="pcd-book__cover" data-cambio={cambio || undefined} onClick={() => onOpenBook(book.id, 'left')} aria-label={`Abrir la ficha de ${book.title}`}>
+                {cuaderno ? <Miniatura key={book.id} book={book} /> : <Cover book={book} />}
               </button>
               <div className="pcd-book__text">
                 <b>{book.title}</b>
                 <span>{book.author}</span>
-                <span className="pcd-chip">{book.status === 'reading' ? 'Leyendo' : STATUS[book.status]}</span>
+                {!cuaderno && <span className="pcd-chip">{book.status === 'reading' ? 'Leyendo' : STATUS[book.status]}</span>}
                 <p className="pcd-book__pos">{book.trackBy === 'pages' && book.pageCount ? `Página ${book.currentPage} de ${book.pageCount}` : `${formatPercent(percentRead(book))} leído`}</p>
                 <span className="pcd-book__progress">
-                  <span className="pcd-bar" style={{ '--p': `${percentRead(book)}%` }} aria-hidden="true" />
+                  <span key={book.id} className="pcd-bar" style={{ '--p': `${percentRead(book)}%` }} aria-hidden="true" />
                   <span className="pcd-book__pct">{formatPercent(percentRead(book))}</span>
                 </span>
-                <button type="button" className="pc-btn pc-btn--primary pcd-book__log" aria-expanded={logging} onClick={() => setLogging((v) => !v)}>
-                  <Plus aria-hidden="true" />
-                  Registrar lectura
-                </button>
+                {!cuaderno && registrar}
               </div>
             </div>
-            {logging && <ReadingEntryForm key={book.id} date={today} bookId={book.id} keepOpen onCancel={() => setLogging(false)} onComplete={(id) => onComplete?.(id, today)} />}
+            {cuaderno && registrar}
+            {logging && <ReadingEntryForm key={book.id} date={today} bookId={book.id} keepOpen onDone={cuaderno ? confirmarLectura : undefined} onCancel={() => setLogging(false)} onComplete={(id) => onComplete?.(id, today)} />}
           </>
         )}
       </section>
 
+      {cuaderno && semana}
       {book && (
         <section className="pcd-section" aria-labelledby="diary-take-title">
-          <h4 id="diary-take-title">Lo que me llevo de estas páginas</h4>
+          <h4 id="diary-take-title">{cuaderno ? 'Mi última nota' : 'Lo que me llevo de estas páginas'}</h4>
           {/* La última nota real de este libro, a mano; «Escribir una nota» abre el formulario (no suma páginas) */}
           {!writing && (
             <div className="pcd-reflection">
-              {lastNote ? <p className="pcd-reflection__text">{lastNote.text}</p> : <p className="pcd-reflection__empty">Aún no has escrito nada de este libro.</p>}
+              {lastNote ? <p className="pcd-reflection__text" style={{ '--marca': meaningOf(state.settings.quoteMeanings, lastNote.color).hex }}>{lastNote.text}</p> : <p className="pcd-reflection__empty">Aún no has escrito nada de este libro.</p>}
               <button type="button" className="pcd-reflection__write" onClick={() => setWriting(true)}>
                 <Pencil aria-hidden="true" />
                 Escribir una nota
@@ -121,51 +158,41 @@ function TodayView({ onComplete, onOpenBook }) {
             </div>
           )}
           {writing && (
-            <AnnotationForm
-              key={book.id}
-              book={book}
-              meanings={state.settings.quoteMeanings}
-              title="Nueva nota"
-              autoFocus
-              onCancel={() => setWriting(false)}
-              submitLabel="Guardar nota"
-              placeholder="Una idea, una frase, lo que te ha removido…"
-              draftable
-              status={adding.status}
-              onRetry={adding.retry}
-              onSubmit={(quote, done) => {
-                const id = newId('q');
-                adding.save(
-                  () => actions.addQuote(book.id, { id, ...quote }),
-                  id,
-                  () => {
-                    done();
-                    playUiSound('noteSave');
-                  },
-                );
-              }}
-            />
+            <div className={cuaderno ? 'pcd-editor' : undefined}>
+              <AnnotationForm
+                key={book.id}
+                book={book}
+                meanings={state.settings.quoteMeanings}
+                title="Nueva nota"
+                autoFocus
+                onCancel={() => setWriting(false)}
+                submitLabel="Guardar nota"
+                placeholder="Una idea, una frase, lo que te ha removido…"
+                draftable
+                status={adding.status}
+                onRetry={adding.retry}
+                onSubmit={(quote, done) => {
+                  const id = newId('q');
+                  adding.save(
+                    () => actions.addQuote(book.id, { id, ...quote }),
+                    id,
+                    () => {
+                      done();
+                      if (cuaderno) {
+                        adding.setStatus('idle');
+                        setWriting(false);
+                      }
+                      playUiSound('noteSave');
+                    },
+                  );
+                }}
+              />
+            </div>
           )}
         </section>
       )}
 
-      <section className="pcd-section" aria-labelledby="diary-week-title">
-        <h4 id="diary-week-title">Mi semana lectora</h4>
-        <ol className="pcd-week" aria-label={`${readDays} de 7 días con lectura registrada esta semana`}>
-          {week.map((d, i) => (
-            <li key={d} data-read={days.has(d) || undefined} data-today={d === today || undefined} data-future={d > today || undefined}>
-              <span className="pcd-week__day" aria-hidden="true">
-                {WEEK[i]}
-                <small>{parseDay(d).getDate()}</small>
-              </span>
-              <i aria-hidden="true" />
-              <span className="sr-only-focus">
-                {WEEK_NAMES[i]}: {days.has(d) ? 'con lectura' : d > today ? 'aún no ha llegado' : 'sin lectura'}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </section>
+      {!cuaderno && semana}
 
       <section className="pcd-section" aria-labelledby="diary-latest-title">
         <h4 id="diary-latest-title">Últimas anotaciones</h4>
@@ -658,7 +685,7 @@ export function DiaryNotebook({ initialView, onComplete, onOpenLibrary, onOpenBo
   const libroInicial = (filtros.bookId !== 'all' && filtros.bookId) || (state.books.some((b) => b.id === state.settings.currentBookId && b.status === 'reading') ? state.settings.currentBookId : (state.books.find((b) => b.status === 'reading')?.id ?? state.books[0]?.id));
 
   return (
-    <div ref={raiz} className="pc-diary pcd-cuaderno bs-literary" data-view={view} data-luz={view === 'reviews' || view === 'notes' ? luz : undefined}>
+    <div ref={raiz} className="pc-diary pcd-cuaderno bs-literary" data-view={view} data-luz={luz}>
       {editor ? (
         <EditorNota onGuardada={notaGuardada} edicion={editor.nueva ? null : editor} libroInicial={libroInicial} onVolver={() => setEditor(null)} onAbrirFicha={abrirFicha} />
       ) : (
@@ -671,7 +698,7 @@ export function DiaryNotebook({ initialView, onComplete, onOpenLibrary, onOpenBo
             ))}
           </div>
           <div className="diary__view" role="tabpanel" id={`diary-view-${view}`} aria-labelledby={`diary-tab-${view}`}>
-            {view === 'today' && <TodayView onComplete={onComplete} onOpenBook={abrirFicha} />}
+            {view === 'today' && <TodayView cuaderno onComplete={onComplete} onOpenBook={abrirFicha} />}
             {view === 'notes' && <ListaNotas nuevaId={nuevaId} filtros={filtros} setFiltros={(patch) => { setNuevaId(null); setFiltros(patch); }} onNueva={() => abrirEditor({ nueva: true })} onEditar={abrirEditor} onOpenLibrary={onOpenLibrary} />}
             {mostrarSello && <span className="nota-sello" role="status">✓ Nota guardada</span>}
             {view === 'reviews' && <ListaResenas consulta={consulta} alBuscar={setConsulta} onAbrir={abrirFicha} onOpenLibrary={onOpenLibrary} />}

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.264.0 · 2026-12-16 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.265.0 · 2026-12-16 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12517,3 +12517,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - En Mi diario → Notas y citas, Nueva nota y Editar nota comparten la ilustración diurna y nocturna de §263. Papel pautado, página de referencia y cuatro cintas con la categoría seleccionada y su significado. Se conserva el selector de libro al crear y la cubierta al editar.
 - La hoja se despliega al abrir el formulario. La cinta elegida se alarga con una marca de selección. El sello «Nota guardada» aparece durante 1,8 segundos al volver al listado solo tras confirmar el guardado local, también al reintentar. Los tres efectos respetan la preferencia de movimiento reducido y el sello no bloquea la interacción.
 - Se conserva el formulario compartido con sus borradores de sesión por libro y significados personalizados. Sin cambios en el almacenamiento, la ficha del libro ni Supabase.
+
+## 265. Hoy en Mi diario (1.265.0)
+
+- En el cuaderno del ordenador, Hoy comparte la luz del barrio y las ilustraciones de §260. La fecha encabeza la lectura en curso, con cubierta, título, autor, posición y progreso. Cambiar aparece solo con varias lecturas abiertas. Registrar lectura abre el formulario existente y lo cierra al confirmar el guardado.
+- Mi semana lectora cuenta días activos de lunes a domingo, distingue el día actual y precede a la última nota del libro elegido. El margen de la nota toma el color de su categoría. Escribir una nota reutiliza el papel pautado y las cintas de §264 y muestra el texto tras guardar. Se conservan las anotaciones recientes.
+- La cubierta gira al cambiar de libro y la barra se desplaza al variar el progreso. El sello se anima al confirmar la primera lectura activa de una fecha de la semana, sin repetirlo en registros sucesivos ni en correcciones. Las tres animaciones respetan la preferencia de movimiento reducido. Sin cambios de almacenamiento ni migraciones.

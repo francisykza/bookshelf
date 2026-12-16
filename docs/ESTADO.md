@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.265.0 local sin commit, pendiente de aprobación.** Hoy en Mi diario (SPEC §265). Sigue publicada la 1.264.0.
+
 - **1.264.0 aprobada y publicada el 16-12-2026.** Editor de Notas y citas (SPEC §264). Sin migraciones.
 
 - **1.263.0 aprobada y publicada el 16-12-2026.** Notas y citas (SPEC §263). Sin migraciones.
@@ -861,7 +863,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Validar 1.264.0 en móvil físico, Safari y sesión real.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Validar 1.264.0 en móvil físico, Safari y sesión real. Revisar las capturas y esperar aprobación para publicar la 1.265.0.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1359,6 +1361,19 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 16-12-2026 · 1.265.0 (ChatGPT, sin commit, esperando aprobación)
+
+- Francisco pidió «Sí, me gusta, vamos a construir la 1.265.0 así, incluyendo las tres animaciones que comentas.»
+- Hecho. SPEC §265, DiaryApp.jsx, hoy-diario.css, editor-notas.css, index.css, versión en package.json, diag.js y sw.js y prueba v1265-hoy.spec.js. Se reutilizan las ilustraciones de §260. Formularios de Hoy plegados tras guardar.
+- Pruebas. Pasan 169 de Vitest y 7 de Playwright en Edge con datos ficticios (Hoy a 360×800 y 390×844, diario, listado y editor a 390). Fallo de escritura simulado con reversión y reintento, dos avances con un solo sello, cambio de libro, nota y movimiento reducido. Oxlint y build correctos, aviso de bloques mayores de 500 kB. Capturas en qa-report/v1265-hoy/, sin vídeos. Sin verificar en móvil físico, Safari o sesión real.
+- Sigue revisar las capturas y esperar autorización de publicación. Quedan sin commit la 1.265.0 y la entrada de la propuesta. Sin migraciones. Conservar sondas y .claude/.
+
+### 16-12-2026 · 1.265.0 Hoy en Mi diario (ChatGPT, propuesta local sin commit)
+
+- Francisco pidió continuar con la 1.265.0. Propuesta de ChatGPT para Hoy en el ordenador. Fecha con la ilustración de §260, lectura y botón Cambiar, semana antes de la última nota, anotaciones recientes debajo. Animaciones propuestas de cambio de cubierta, avance de barra y marca del día leído.
+- Maqueta temporal en qa-report/v1265-propuesta/ con datos ficticios. Dos pruebas de presentación en Edge a 360×800 y 390×844, sin vídeos. Corregidos el solapamiento del selector y la miniatura vacía en la maqueta. No se verificaron flujos funcionales nuevos, móvil físico, Safari ni sesión real.
+- Sigue esperar aprobación antes de implementar. Solo cambia la bitácora, sin cambios de aplicación, SPEC ni migraciones. Sigue pública la 1.264.0. Se verificaron ambas ramas en 871118c tras reintentar el envío del registro a main.
 
 ### 16-12-2026 · 1.264.0 (ChatGPT, aprobada y publicada)
 

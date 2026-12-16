@@ -1,4 +1,4 @@
-.pcd-cuaderno[data-luz][data-view='notes'] .pcd-editor {
+.pcd-cuaderno[data-luz]:is([data-view='notes'], [data-view='today']) .pcd-editor {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
