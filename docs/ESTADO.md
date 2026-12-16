@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.260.0 local sin commit, pendiente de aprobación.** Mi lectura (SPEC §260). Sigue publicada la 1.259.0.
+
 - **1.259.0 aprobada y publicada el 16-12-2026.** Mi biblioteca con luz y animaciones (SPEC §259). Sin migraciones.
 
 - **1.258.0 aprobada y publicada el 15-12-2026.** Alta de libros (SPEC §258). Sin migraciones.
@@ -851,7 +853,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Preparar propuesta de la 1.260.0.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Revisar las capturas y esperar aprobación para publicar la 1.260.0.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1349,6 +1351,19 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 16-12-2026 · 1.260.0 (ChatGPT, sin commit, esperando aprobación)
+
+- Francisco pidió «Sí, me gusta, vamos a construir la 1.260.0 así, incluyendo las cuatro animaciones que comentas. Lo unico que cambiaria es la ilutración que se ven muy genericas».
+- Hecho. SPEC §260, App.jsx, PanelShell, ReadingLogSheet, cuaderno-luz.css, index.css, v1260-lectura.spec.js y dos WebP en public/assets/library/lectura-260/. Se generó el barrio como libro desplegable tomando la ilustración del barrio de §255 como referencia. Versión en package.json, diag.js y sw.js.
+- Pruebas. 148 de Vitest y 8 de Playwright en Edge a 360 × 800 y 390 × 844 con sesión simulada. Borradores, cambio de libro y luz, tres modos, Deshacer, fin de lectura, fallo por espacio y reintento. La regla global de 0,001 ms falló en dos comprobaciones iniciales. Se anuló la transición con movimiento reducido y pasó la repetición. Build correcto. Avisos previos de Date.now en LogUndoToast y bloques superiores a 500 kB. Capturas en qa-report/v1260-lectura/, sin vídeos.
+- Sin verificar en móvil físico, Safari o sesión real. Sigue revisar capturas y esperar autorización de publicación. Quedan sin commit la 1.260.0 y la nota de su propuesta. Sin migraciones. Conservar las sondas y .claude/.
+
+### 16-12-2026 · 1.260.0 Mi lectura (ChatGPT, propuesta local sin commit)
+
+- Francisco pidió seguir con la 1.260.0. Propuesta de ChatGPT para el registro de lectura en el cuaderno, con cabecera ilustrada de día y de noche, cubierta y posición actual junto a la vista previa del avance.
+- Maqueta aislada en qa-report/v1260-propuesta/. Dos pruebas en Edge con sesión simulada a 360 y 390. En el libro ficticio, +25 desde la página 95 de 240 da 50 %. Sin fallos, sin vídeo. No se guardó el registro. Luz forzada para la comparación. Sin probar móvil físico, Safari ni sesión real.
+- Sigue esperar aprobación del diseño antes de integrarlo. Sin cambios de aplicación ni migraciones. Quedan locales esta nota, las sondas y .claude/.
 
 ### 16-12-2026 · 1.259.0 (ChatGPT, aprobada y publicada)
 

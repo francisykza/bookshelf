@@ -172,6 +172,13 @@ function Sanctuary() {
   const [askPages, setAskPages] = useState(false);
   // Último registro hecho desde el libro de la cama: «Deshacer» lo revierte entero (registro, posición y sellos)
   const [undoLog, setUndoLog] = useState(null);
+  // Solo tras persistir. La animación acompaña al cambio de vista sin retrasar Deshacer ni la reseña.
+  const [efectoLectura, setEfectoLectura] = useState(null);
+  useEffect(() => {
+    if (!efectoLectura) return;
+    const fin = setTimeout(() => setEfectoLectura(null), 1300);
+    return () => clearTimeout(fin);
+  }, [efectoLectura]);
   // 1.59 (SPEC §59.7): la caducidad cuenta desde el registro (`at`), no desde que el aviso se monta: abrir y cerrar un
   // panel (que lo oculta) ya no lo hace reaparecer ni reinicia sus 8 s
   useEffect(() => {
@@ -328,6 +335,7 @@ function Sanctuary() {
           onClose={close}
           onSaved={(entry, meta) => {
             playUiSound('pageLeaves');
+            if (!reducedMotion) setEfectoLectura({ id: entry.id, fin: meta.completes });
             // Si termina el libro, su reseña sustituye a esta vista (onComplete): no se cierra aquí
             if (meta.completes) return;
             const d = describeEntry(entry);
@@ -337,6 +345,10 @@ function Sanctuary() {
           // Si el registro termina el libro, su reseña sustituye a la vista de registro (como en la ficha)
           onComplete={(id) => switchPanel(panel.type === 'pisoLab' ? { type: 'review', id, tab: 'piso', select: panel.id } : { type: 'review', id, tab: 'book' })}
         />
+      )}
+      {efectoLectura && !reducedMotion && createPortal(
+        <div key={efectoLectura.id} className="lectura-efecto" data-fin={efectoLectura.fin || undefined} aria-hidden="true" />,
+        modalRoot(),
       )}
       {!panel && <LogUndoToast item={undoLog} onUndo={undoLastLog} />}
       {/* 1.136 (SPEC §136.6): en la dirección de antes, el aviso de la mudanza a libotown.es, solo en tu piso */}

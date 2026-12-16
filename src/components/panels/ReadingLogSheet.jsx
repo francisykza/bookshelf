@@ -9,6 +9,7 @@
 // abierta, así que cambiar de libro no arrastra ni pierde lo escrito; el guardado usa siempre el libro de su
 // formulario. Elegir aquí no cambia el libro de la cama ni el estado de ninguno.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLuzBarrio } from '../book/useLuzBarrio';
 import { playUiSound } from '../../audio/uiSounds';
 import { progressLabel, shelfSort } from '../../domain/books';
 import { PortIcon } from '../../ui/PortIcon';
@@ -46,6 +47,8 @@ function BookOption({ book, selected, onPick }) {
 
 export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onComplete }) {
   const { state } = useLibrary();
+  const luz = useLuzBarrio();
+  const [cambio, setCambio] = useState(false);
   const today = dayKey();
   const [date, setDate] = useState(() => (initialDate && initialDate <= today ? initialDate : today));
   // Libro elegido en el formulario (no el de la cama: cambiarlo aquí no toca nada fuera)
@@ -126,6 +129,7 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
   };
   const pick = (id) => {
     if (busy) return;
+    if (id !== selectedId) setCambio(true);
     setSelectedId(id);
     setVisited((v) => (v.includes(id) ? v : [...v, id]));
     setOpen(false);
@@ -150,7 +154,7 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
   const shownOthers = others.filter(matches);
 
   return (
-    <PanelShell onClose={requestClose} label={book ? `Registrar lectura de ${book.title}` : 'Registrar lectura'} variant="log">
+    <PanelShell onClose={requestClose} label={book ? `Registrar lectura de ${book.title}` : 'Registrar lectura'} variant="log" luz={luz}>
       <span className="log-binding" aria-hidden="true">
         <i />
         <i />
@@ -159,7 +163,7 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
         <button type="button" className="log-sheet__close" onClick={requestClose} aria-label="Cerrar" disabled={busy}>
           <PortIcon name="cerrar" />
         </button>
-        <h2 className="log-sheet__heading">Mi lectura</h2>
+        <h2 className="log-sheet__heading"><span>Mi lectura</span></h2>
 
         {/* Selector de lectura: una tarjeta de papel con portada, título, progreso y flecha */}
         <div className="log-book">
@@ -179,8 +183,8 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
           >
             {book ? (
               <>
-                <span className="log-pick__cover">
-                  <Cover key={book.id} book={book} steady />
+                <span key={book.id} className="log-pick__cover" data-cambio={cambio || undefined}>
+                  <Cover book={book} steady />
                 </span>
                 <span className="log-pick__text" id="log-pick-value">
                   <b>{book.title}</b>

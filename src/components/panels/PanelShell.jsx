@@ -33,7 +33,7 @@ function useVisualViewportVars(veilRef, enabled) {
   }, [veilRef, enabled]);
 }
 
-export function PanelShell({ onClose, label, variant, children }) {
+export function PanelShell({ onClose, label, variant, luz, children }) {
   const ref = useRef(null);
   const veilRef = useRef(null);
   // 1.62 (§62.4): también la comunidad, para que el redactor del club quede por encima del teclado
@@ -96,7 +96,7 @@ export function PanelShell({ onClose, label, variant, children }) {
         if (event.target === event.currentTarget) closeRef.current();
       }}
     >
-      <div ref={ref} className={`panel panel--${variant}`} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>
+      <div ref={ref} data-luz={luz} className={`panel panel--${variant}`} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>
         {children}
       </div>
     </div>,

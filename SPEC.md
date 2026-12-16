@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.259.0 · 2026-12-16 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.260.0 · 2026-12-16 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12486,3 +12486,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - La biblioteca de la bienvenida y la propia del piso usan el reloj compartido de §257 y respetan la luz elegida. Reutilizan las dos vistas del barrio. Por la noche cambian la cabecera, los controles y la iluminación de la madera. Las cubiertas conservan sus colores. Las visitas mantienen su diseño.
 - Al colocar un ejemplar desde el alta, la biblioteca lo busca por su identificador y lleva la balda a la vista, incluso cuando la fila todavía no está montada. La entrada de 480 ms ocurre una sola vez. Si la búsqueda o el filtro lo ocultan, se conserva la selección y se descarta la animación.
 - Las cubiertas se elevan 4 px al señalar, pulsar o enfocar. Con movimiento reducido se omiten la elevación y la animación de entrada. Sin recursos gráficos nuevos, campos persistentes ni cambios de Supabase.
+
+## 260. Mi lectura en un libro desplegable (1.260.0)
+
+- El registro de lectura usa la luz de §257 y dos ilustraciones del edificio, el café y el Gran Hotel sobre las páginas de un libro. El selector mantiene la cubierta, la autoría y la posición anterior. Cada lectura conserva su borrador al cambiar de libro o iluminación.
+- La barra interpola el avance durante 350 ms y la cubierta entra en 320 ms al cambiar de libro. Solo tras confirmar el guardado aparece un destello de 680 ms o, al terminar el libro, el sello «Leído» de 1150 ms. No interceptan pulsaciones ni retrasan la reseña o Deshacer. Movimiento reducido desactiva los cuatro efectos.
+- Se conserva el formulario y su tratamiento de errores. Sin datos persistentes nuevos ni cambios en Supabase.

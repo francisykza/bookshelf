@@ -62,6 +62,7 @@
 @import './styles/ficha-luz.css';
 @import './styles/alta-luz.css';
 @import './styles/biblioteca-luz.css';
+@import './styles/cuaderno-luz.css';
 
 /* Sistema "Mediterranean Cozy": papel crema, roble miel, terracota, azul bahía y verde hiedra */
 @theme {
