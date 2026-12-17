@@ -41,6 +41,8 @@ import { PisoLibrary, emptyLibraryMemory } from './PisoLibrary';
 import { roomLimit, toggleExhibit } from './roomSelection';
 import { TOP_ROW, copyData, fitSlots, sceneKey, shelfRows } from './shelfLayout';
 import { canEdit, doorLabel, loadRoom, pendientes, pisoById, portalFlats, repairNews, resetRoom, saveRoom, ventanasDe } from './labStore';
+import { useCorreo } from '../correo/useCorreo';
+import { Correo } from '../correo/Correo';
 import { PisoMenu } from './PisoMenu';
 import { demoLibraryActive } from './sampleLibrary';
 import { HOME_PISO } from './inicio';
@@ -571,6 +573,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
   const avisosConInvitaciones = useMemo(() => (invitaciones.length ? [...invitaciones.map(avisoDeInvitacion), ...avisosLibo] : avisosLibo), [invitaciones, avisosLibo]);
   // 1.158 · Lo de hoy: lo que Libo pregunta al servidor al abrir su tarjeta, y las misiones, en tu piso del edificio
   const uidLibo = real?.userId ?? null;
+  const correo = useCorreo(home && editable ? uidLibo : null);
   const cargarHoy = useCallback(() => cargarHoyLibo(uidLibo), [uidLibo]);
   // 1.231 · LiboPremium, fase 1: solo las cuentas de `socio_probadores` ven el aviso, el Menú y la ficha (sin precios ni pagos)
   const probadorSocio = useProbadorSocio(Boolean(home && real && editable));
@@ -1450,7 +1453,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
             hora={hora}
             reading={reading}
             balda={balda}
-            covered={listing || overlay}
+            covered={listing || overlay || correo.abierto}
             leaning={/^registro/.test(select ?? '') || /^(?:ordenador|tablon|abrir:)/.test(select ?? '')}
             yawMemory={yawMemory}
             listing={listing}
@@ -1568,6 +1571,9 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
               }}
             />
           )}
+          {correo.disponible && (
+            <Correo correo={correo} apiRef={apiRef} escena={boardReady} oculto={Boolean(select || listing || vitrina || liboHabla || mirando)} />
+          )}
           <div className="plab-controls" inert={listing} data-primary={reading || editable ? undefined : 'no'} style={{ '--tools': (view !== 'balda' || (editable && shelfBooks) ? 1 : 0) + (editable ? 1 : 0) + 1 }}>
             {(news.added.length > 0 || news.moved > 0 || news.stored > 0) && (
               <p className="plab-note plab-repair" role="status">
@@ -1616,7 +1622,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
               {view === 'balda' && editable && shelfBooks && <Tool icon="busqueda" name={`Buscar en toda la biblioteca, ${books.length} libros`} short="Buscar" onClick={() => onSelect('toda')} />}
               {editable && <Tool icon="pincel" icono={PINCEL} name="Decorar" short="Decorar" onClick={() => onSelect('decorar')} />}
               <PisoMenu
-                off={overlay}
+                off={overlay || correo.abierto}
                 title={editable ? 'Tu rincón' : `Piso de ${piso.nombre}`}
                 perfil={editable && home && real ? { nombre: 'Tu perfil: aspecto, nombre y privacidad', contenido: <PlacaPerfil userId={real.userId} />, run: () => onSelect('perfil') } : null}
                 main={
@@ -1647,6 +1653,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
                 more={
                   editable && home && real
                     ? [
+                        ...(correo.disponible ? [{ title: 'Correo', items: [{ name: correo.pendiente ? 'Correo del barrio · Sin leer' : 'Correo del barrio', img: '/assets/correo/lua.webp', run: correo.abrir }] }] : []),
                         { title: 'Don Celestino', items: [{ name: 'Encargos de don Celestino', img: poseCelestinoUrl('saluda'), run: () => onSelect('encargos') }] },
                         // 1.231 · LiboPremium, solo para quien lo prueba
                         ...(probadorSocio ? [{ title: 'LiboPremium', items: [{ name: 'LiboPremium', img: '/assets/premium/corona.webp', run: () => onSelect('premium') }] }] : []),

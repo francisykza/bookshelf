@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.269.0 · 2026-12-17 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.270.0 · 2026-12-17 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12548,3 +12548,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Calendario → Tu año en libros abre el álbum de doce sellos con las ocho vistas estacionales de §266. La cabecera refleja la estación elegida y la luz del barrio. Se puede cambiar de año y elegir meses hasta el actual.
 - Cada sello muestra finalizaciones y páginas. El detalle añade sesiones y días y permite abrir §267 y volver al sello. Los totales suman los meses con los mismos criterios de fechas, relecturas, porcentajes y redondeos que las postales. Se indican estimaciones y avances sin equivalencia. Sin nueva persistencia.
 - Paso de página, aparición escalonada y elevación del sello seleccionado respetan el movimiento reducido. Escape vuelve un nivel.
+
+## 270. Correo del barrio (1.270.0)
+
+- En tu piso de inicio, Lúa espera quieta con un único signo de exclamación en el alféizar visible. La posición se proyecta al dibujar la cámara. Si la ventana queda fuera de vista o ya has leído la carta, sigue disponible desde Menú → Correo del barrio.
+- Cada mes se ofrece la carta de Libo del mes anterior completo, incluso sin lecturas. El sobre no marca la carta como leída hasta tocar el lacre o Abrir la carta. Se recuerda el mes leído en localStorage por cuenta en ese navegador. Sin sincronizar ese aviso, sin migración ni notificaciones externas.
+- Entrada, destellos, rotura del lacre, despliegue y despedida en la carta, respetando movimiento reducido. La ilustración se mueve en conjunto. Las cifras de §267 y la postal de §268 usan la misma instantánea.

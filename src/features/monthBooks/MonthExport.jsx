@@ -17,7 +17,7 @@ const aBlob = (lienzo) =>
     lienzo.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('blob'))), 'image/png');
   });
 
-export function MonthExport({ summary, etiqueta, onClose }) {
+export function MonthExport({ summary, etiqueta, onClose, destino }) {
   // La instantánea que se abrió: si llega una sincronización mientras se prepara, ni se reinicia ni cambian las cifras
   const [foto] = useState(summary);
   const luzBarrio = useLuzBarrio();
@@ -265,6 +265,6 @@ export function MonthExport({ summary, etiqueta, onClose }) {
         )}
       </div>
     </div>,
-    document.querySelector('.panel--port-computer') ?? document.body,
+    destino ?? document.querySelector('.panel--port-computer') ?? document.body,
   );
 }

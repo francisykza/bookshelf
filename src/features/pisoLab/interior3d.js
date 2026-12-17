@@ -1764,6 +1764,35 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   // El marco y el alféizar de cada ventana, con su madera y su luz dibujada; bajo el alféizar, su sombra sobre la pared
   const sillShadow = own('materials', new MeshBasicMaterial({ map: own('textures', sillShadowTexture()), transparent: true, alphaTest: 0.1, depthWrite: false }));
   const sillShadowGeo = own('geometries', new PlaneGeometry(1.96, 0.3));
+  // Solo mientras hay una carta pendiente. Aprovecha los dibujos de la cámara, sin otro bucle.
+  let colocarLua = null;
+  const alfeizares = ventanas.map((v) =>
+    v.pared === 'fondo' ? new Vector3(v.a + 0.65, 1.42, 0.32) : new Vector3(0.32, 1.42, v.a + 1.35),
+  );
+  let ultimaVentana = null;
+  function alfeizarVisible() {
+    if (zoom || zoomRow !== null || arriba || covered) return null;
+    const rect = canvas.getBoundingClientRect();
+    for (const pie of alfeizares) {
+      const q = pie.clone().project(camera);
+      const x = ((1 + q.x) * rect.width) / 2;
+      const y = ((1 - q.y) * rect.height) / 2;
+      if (q.z >= 1 || q.z < -1 || x < 30 || x > rect.width - 34 || y < 130 || y > rect.height - 155) continue;
+      // Con la cámara quieta no se repite la prueba de oclusión en cada dibujo de la escena.
+      if (ultimaVentana?.pie === pie && ultimaVentana.x === x && ultimaVentana.y === y && ultimaVentana.z === q.z) {
+        if (ultimaVentana.tapada) continue;
+        return { x: rect.left + x, y: rect.top + y };
+      }
+      const centro = pie.clone();
+      centro.y += 0.25;
+      const rayo = new Raycaster(camera.position, centro.clone().sub(camera.position).normalize(), 0, camera.position.distanceTo(centro));
+      const tapada = rayo.intersectObjects(meshes.filter((m) => m.visible && m.material?.visible !== false), false).length > 0;
+      ultimaVentana = { pie, x, y, z: q.z, tapada };
+      if (tapada) continue;
+      return { x: rect.left + x, y: rect.top + y };
+    }
+    return null;
+  }
   const frameKits = new Map();
   for (const v of ventanas) {
     const cat = catalogItem('ventana');
@@ -2301,6 +2330,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       camera.updateProjectionMatrix();
     }
     renderer.render(scene, camera);
+    colocarLua?.(alfeizarVisible());
     syncBoardSharp();
     renderMs += performance.now() - t0;
     if (renders === 0) performance.mark('piso-lab:primer-dibujo');
@@ -3537,6 +3567,14 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       return { visible: mapache.raiz.visible, x: p.x, y: p.z, front: q.z < 1 && Math.abs(q.x) < 0.95 && Math.abs(q.y) < 0.95, steps: mapache.steps, running: Boolean(mapacheTimer) };
     },
     yawRange: () => [...yawRange],
+    seguirVentana(colocar) {
+      ultimaVentana = null;
+      colocarLua = colocar;
+      invalidate();
+      return () => {
+        if (colocarLua === colocar) colocarLua = null;
+      };
+    },
     /** Dónde poner una indicación junto al libro (o, sin libro, sobre la mesa), en px del contenedor. */
     bookAnchor() {
       const table = readingTable(room) ?? room.items.find((i) => TABLES.has(i.id));

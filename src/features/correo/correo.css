@@ -1,0 +1,327 @@
+.plab-room .lua-aviso {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 46px;
+  height: 46px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  z-index: 5;
+  filter: drop-shadow(0 1px 1px #311b19);
+}
+.lua-aviso[hidden] {
+  display: none;
+}
+.lua-aviso img {
+  display: block;
+  width: 46px;
+  height: 46px;
+}
+.lua-aviso b {
+  position: absolute;
+  right: -4px;
+  top: -7px;
+  box-sizing: border-box;
+  background: #ab251f;
+  color: #fff4c4;
+  border: 1.6px solid #ffdc84;
+  border-radius: 50%;
+  font: 900 14px/15px Arial;
+  width: 19px;
+  height: 19px;
+}
+.lua-carga {
+  position: fixed;
+  top: 40%;
+  left: 10%;
+  z-index: 50;
+}
+.lua-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: none;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #100922;
+  color: #fff4d7;
+}
+.lua-dialog::backdrop {
+  background: #100922;
+}
+.lua-dialog .lua-carta {
+  font: 16px Georgia;
+  text-align: center;
+  position: relative;
+  max-width: 430px;
+  min-height: 100svh;
+  margin: auto;
+  background: linear-gradient(#2c124c, #180d30);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  small {
+    font: bold 10px Arial;
+    letter-spacing: 2px;
+    color: #ffdb91;
+    text-transform: uppercase;
+  }
+  header {
+    padding: max(21px, env(safe-area-inset-top)) 0 15px;
+    z-index: 1;
+    background: transparent;
+  }
+  h1 {
+    color: inherit;
+    font-size: clamp(23px, 7vw, 31px);
+    margin: 7px 0 0;
+    font-weight: normal;
+  }
+  figure {
+    margin: 0;
+    position: relative;
+    line-height: 0;
+  }
+  img {
+    display: block;
+    height: auto;
+    width: 100%;
+    mask-image: linear-gradient(transparent, #000 9%, #000 89%, transparent);
+  }
+  figure div {
+    position: absolute;
+    top: 6%;
+    width: 100%;
+    font-size: 17px;
+    font-style: italic;
+    line-height: 1.2;
+    color: #ffdfaa;
+  }
+  button {
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
+  }
+  .lua-lacre {
+    position: absolute;
+    left: 25%;
+    width: 50%;
+    top: 48%;
+    height: 21%;
+    border-radius: 20px;
+  }
+  footer {
+    padding: 0 15px 20px;
+    position: relative;
+    margin-top: -9px;
+  }
+  .action {
+    display: block;
+    background: linear-gradient(#ffe8b0, #efb962);
+    color: #3a1830;
+    padding: 14px 22px;
+    box-shadow:
+      inset 0 0 0 2px #f7d686,
+      inset 0 0 0 3px #99512d,
+      0 5px 16px #1007196b;
+    border-radius: 30px;
+    font: bold 16px Georgia;
+    min-width: 210px;
+    margin: 0 auto 13px;
+  }
+  footer span {
+    font: 13px Arial;
+    color: #ecd9fb;
+  }
+  article {
+    position: relative;
+    margin: -88% 5% 10px;
+    background: linear-gradient(105deg, #efd2a1, #fff5db 22%, #fff3d4 72%, #eed0a1);
+    border: 1px solid #deb178;
+    outline: 1px solid #bf8953;
+    outline-offset: -7px;
+    box-shadow: 0 7px 24px #100521a8;
+    color: #482437;
+    padding: 25px 22px 18px;
+    border-radius: 5px;
+  }
+  article small {
+    color: #874022;
+    letter-spacing: 1.5px;
+  }
+  h2 {
+    color: inherit;
+    font-size: clamp(19px, 5.6vw, 23px);
+    margin: 9px 0 14px;
+  }
+  p {
+    text-align: left;
+    line-height: 1.35;
+    margin: 10px 0;
+  }
+  section {
+    display: flex;
+    padding: 12px 0;
+    border-block: 1px solid #c79960;
+    margin: 13px 0;
+    color: #6b2e31;
+  }
+  section div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    flex: 1;
+    font: 12px Arial;
+  }
+  section div + div {
+    border-left: 1px solid #c79960;
+  }
+  b {
+    display: block;
+    font: bold clamp(16px, 5.5vw, 22px) Georgia;
+  }
+  em {
+    display: block;
+    text-align: right;
+    font-size: 19px;
+    color: #85402d;
+  }
+  article .action {
+    background: linear-gradient(#7a3441, #52182a);
+    color: #fff3c9;
+    margin: 21px auto 0;
+  }
+
+  &[data-abierta='true'] figure {
+    margin-top: -15%;
+  }
+  .lua-volver {
+    padding: 12px 18px max(22px, env(safe-area-inset-bottom));
+    color: #ffdb91;
+  }
+  .lua-cerrar {
+    position: absolute;
+    top: max(5px, env(safe-area-inset-top));
+    right: 4px;
+    width: 44px;
+    height: 44px;
+    font-size: 26px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-abierta='false'] figure {
+      animation: lua-llegada 0.55s ease-out;
+    }
+    &[data-abierta='false'] figure::after {
+      content: '✦';
+      position: absolute;
+      left: 76%;
+      top: 20%;
+      color: #fff3be;
+      font-size: 22px;
+      animation: lua-estrella 2.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .lua-lacre::after {
+      content: '';
+      position: absolute;
+      inset: 23% 33%;
+      border-radius: 50%;
+      box-shadow: 0 0 14px 5px #ffd668;
+      animation: lua-estrella 2s infinite;
+    }
+    &[data-abierta='true'] figure {
+      animation: lua-sobre 0.44s ease both;
+    }
+    &[data-abierta='true'] figure::before {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      inset: 54.5% 46% 36% 48%;
+      background: #fff3c2;
+      clip-path: polygon(52% 0, 25% 44%, 58% 47%, 32% 100%, 79% 40%, 45% 37%, 65% 0);
+      animation: lua-grieta 0.39s both;
+    }
+    &[data-abierta='true'] figure::after {
+      content: '';
+      position: absolute;
+      left: 43%;
+      top: 54%;
+      width: 16%;
+      height: 11%;
+      border-radius: 50%;
+      animation: lua-sello 0.36s ease-out both;
+    }
+    article,
+    .lua-volver {
+      animation: lua-papel 0.52s 0.24s backwards;
+      transform-origin: top;
+    }
+    &[data-salida='true'] {
+      animation: lua-salida 0.28s ease-in both;
+    }
+  }
+}
+@keyframes lua-llegada {
+  from {
+    opacity: 0;
+    transform: translateY(-46px);
+  }
+}
+@keyframes lua-estrella {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes lua-grieta {
+  0% { opacity: 0; transform: scaleY(0); }
+  45%, 75% { opacity: 1; transform: scaleY(1); }
+  100% { opacity: 0; }
+}
+@keyframes lua-sello {
+  0% {
+    box-shadow: 0 0 0 1px #ffe299;
+  }
+  40% {
+    background: #fff5cb;
+    box-shadow: 0 0 18px 8px #ffe299;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+@keyframes lua-sobre {
+  from {
+    transform: translateY(10%);
+  }
+}
+@keyframes lua-papel {
+  from {
+    clip-path: inset(0 0 100%);
+    transform: perspective(700px) rotateX(-54deg);
+  }
+  to {
+    clip-path: inset(-10%);
+    transform: none;
+  }
+}
+@keyframes lua-salida {
+  to {
+    opacity: 0;
+    transform: translateY(-36px);
+  }
+}

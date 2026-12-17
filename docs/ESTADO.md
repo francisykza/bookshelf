@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.270.0 local sin commit.** Correo del barrio (SPEC §270). Sigue publicada la 1.269.0.
+
 - **1.269.0 aprobada y publicada el 17-12-2026.** Tu año en libros (SPEC §269). Sin migraciones.
 
 - **1.268.0 aprobada y publicada el 16-12-2026.** Postales del barrio (SPEC §268). Sin migraciones.
@@ -871,7 +873,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Validar 1.264.0 en móvil físico, Safari y sesión real. Validar 1.265.0 en móvil físico, Safari y sesión real. Validar 1.266.0 en móvil físico, Safari y sesión real. Validar 1.267.0 en móvil físico, Safari y sesión real. Validar 1.268.0 en móvil físico, Safari, sesión real y compartir nativo. Validar 1.269.0 en móvil físico, Safari y sesión real. Preparar la maqueta de Correo del barrio.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Validar 1.264.0 en móvil físico, Safari y sesión real. Validar 1.265.0 en móvil físico, Safari y sesión real. Validar 1.266.0 en móvil físico, Safari y sesión real. Validar 1.267.0 en móvil físico, Safari y sesión real. Validar 1.268.0 en móvil físico, Safari, sesión real y compartir nativo. Validar 1.269.0 en móvil físico, Safari y sesión real. Esperar autorización para publicar 1.270.0.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1369,6 +1371,25 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 17-12-2026 · 1.270.0 (ChatGPT, local sin commit)
+
+- Francisco pidió «Sí, me gusta, vamos a construir la 1.270.0 así, con Lúa descansando en la ventana y las animaciones especiales al abrir la carta.»
+- Hecho §270 en src/features/correo/, PisoLabPanel, interior3d, MonthExport, public/assets/correo/, archivos de versión y v1270-correo.spec.js. Se incluyen las entradas de las dos propuestas. El aviso de leído se conserva por cuenta en este navegador. La carta corresponde al último mes completo. Sin migraciones.
+- Pasan 160 pruebas de Vitest en 17 archivos y 4 casos Edge de correo y postal a 360 y 390 con Supabase simulado. Repetidos ambos casos de correo tras corregir dos avisos y añadir la grieta de luz. Giro, cierre sin abrir, lectura, recarga, menú, movimiento reducido, enero tras diciembre, mes vacío, Escape y Atrás. Oxlint de los archivos tocados limpio. Build correcto con aviso de bloques mayores de 500 kB. Capturas en qa-report/v1270-correo/, sin vídeos. Sin móvil físico, Safari, cuenta real ni envío externo. No se repitió la batería global con los fallos de §269.
+- Sigue revisar las capturas y esperar aprobación para publicar. Conservar .claude/ y sondas.
+
+### 17-12-2026 · 1.270.0 Lúa en la ventana (ChatGPT, segunda propuesta local sin commit)
+
+- Francisco pidió «Me gusta mucho el diseño, pero querría que el buhito reposara en algun lugar que no sature la pantalla, y anunciase con una notifiación de exclamación para ver la carta y que no sature la pantalla principal».
+- En qa-report/v1270-propuesta/ se añadieron lua.png, ventana.html y capturas aviso y leida sobre el piso simulado. Lúa quieta sobre el alféizar con un único signo de exclamación, solo si hay correo pendiente. El sobre se abre a petición. Si se cierra sin abrir la carta, sigue el aviso. Una vez leída, se despeja el piso.
+- Comprobadas ambas rutas en maqueta Edge a 360 y 390. Fondo fijo, sin persistencia ni integración. Pendiente aprobación. En la app anclar a la ventana real y usar el Menú si no está visible. Sin vídeos.
+
+### 17-12-2026 · 1.270.0 Correo del barrio (ChatGPT, propuesta local sin commit)
+
+- Francisco pidió la maqueta con ilustración exclusiva inspirada en su referencia. En qa-report/v1270-propuesta/ quedan mensajera.png original, correo.html, prueba y capturas sobre y carta a 360 y 390. Lechuza de papel con constelaciones, pañuelo verde, sobre y lacre de libro sobre el puerto. Carta mensual de Libo con datos ficticios.
+- Dos pruebas de maqueta en Edge, sin vídeo. Tras compactar el título, ambas vistas caben sin desplazamiento. Lacre, botón de abrir y regreso funcionan. Ver mi postal es una simulación. Sin integrar en la app, sin animar ni guardar datos.
+- Esperar aprobación. Se propone entrega mensual con llegada, apertura del lacre y despliegue de la carta. Sin cambios en Supabase.
 
 ### 17-12-2026 · 1.269.0 (ChatGPT, aprobada y publicada)
 
