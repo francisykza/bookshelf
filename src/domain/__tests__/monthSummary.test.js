@@ -1,6 +1,6 @@
 // Las cifras esperadas están calculadas a mano en cada caso, no con la propia función.
 import { describe, expect, it } from 'vitest';
-import { cardPlan, cleanNote, dropFavorite, finishDay, monthSummary, moveFavorite, noteFavorites, placeFavorite, shiftMonth } from '../monthSummary';
+import { cardPlan, cleanNote, dropFavorite, finishDay, monthSummary, moveFavorite, noteFavorites, placeFavorite, shiftMonth, yearSummary } from '../monthSummary';
 
 const HOY = new Date(2026, 10, 8, 12);
 const libro = (id, extra = {}) => ({ id, title: `Libro ${id}`, status: 'want', pageCount: 300, finishedAt: null, ...extra });
@@ -177,4 +177,22 @@ it('cuenta sesiones activas por separado y agrupa los días como el calendario',
   ];
   expect(resumen({books:[libro('a'),libro('b')],log})).toMatchObject({sessions:3,days:1});
   expect(resumen({})).toMatchObject({sessions:0,days:0});
+});
+
+it('el álbum suma los doce meses con relecturas, días únicos y porcentajes redondeados por mes', () => {
+  const datos = {
+    books: [libro('a', { status: 'read', finishedAt: '2026-03-05', pastReads: [{ finishedAt: '2026-03-01' }, { finishedAt: '2025-12-31' }] })],
+    log: [
+      sesion('1', 'a', '2026-02-01'),
+      sesion('2', 'a', '2026-02-01'),
+      sesion('3', 'a', '2026-02-30'),
+      sesion('4', 'b', '2026-02-05'),
+      sesion('5', 'a', '2026-03-03', { kind: 'correction' }),
+      ...['04', '05'].map((m) => sesion(m, 'a', '2026-' + m + '-09', { pages: null, unit: 'percent', total: 155, delta: 1 })),
+    ],
+  };
+  const { months, totals } = yearSummary(datos, 2026);
+  expect(months).toHaveLength(12);
+  expect(totals).toMatchObject({ finishedCount: 2, pages: 24, sessions: 4, days: 3 });
+  for (const m of months) expect(resumen(datos, m.month)).toMatchObject(m);
 });

@@ -1,0 +1,203 @@
+.pc--port .annual {
+  --ink: #49281c;
+  --paper: #fff4dd;
+  --gold: #85481d;
+  --bg: #f1dcb7;
+  --accent: #813425;
+  --contrast: #fff4d8;
+  &[data-luz='noche'] {
+    --ink: #ffebc8;
+    --paper: #3e303e;
+    --gold: #efc88a;
+    --bg: #251d2c;
+    --accent: #ffde98;
+    --contrast: #351e21;
+  }
+  color: var(--ink);
+  background: var(--bg);
+  font: 12px/1.3 var(--port-sans);
+  text-align: center;
+  padding: 9px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  & small {
+    font: bold 10px Arial;
+    letter-spacing: 1.6px;
+    color: var(--gold);
+  }
+  & button {
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    padding: 0;
+    box-shadow: none;
+    text-shadow: none;
+    border-radius: 0;
+  }
+  & button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  & button:focus-visible {
+    outline: 3px solid #289fc0;
+    outline-offset: 1px;
+  }
+  & .annual-banner {
+    background:
+      linear-gradient(90deg, #1d1327de, transparent 95%),
+      var(--vista) center 55% / cover;
+    color: #fff4d8;
+    box-shadow:
+      inset 0 0 0 3px #371e1e,
+      inset 0 0 0 4px #e6b369;
+    border-radius: 14px;
+    text-align: left;
+    padding: 14px 15px 6px;
+    & small {
+      color: #ffda90;
+    }
+    & h2 {
+      font: bold 25px Georgia;
+      margin: 5px 0 0;
+      text-shadow: 0 2px 3px #321;
+      color: inherit;
+    }
+    & div {
+      display: flex;
+      align-items: center;
+      font: bold 20px Georgia;
+      margin-left: -10px;
+    }
+    & button {
+      font: 28px Georgia;
+      width: 44px;
+      height: 44px;
+    }
+  }
+  & .annual-stats,
+  & .annual-detail {
+    display: flex;
+    border: 1px solid #bd8c57;
+    background: var(--paper);
+    border-radius: 11px;
+    padding: 8px 0;
+    align-items: center;
+  }
+  & .annual-stats div {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  & .annual-stats div + div {
+    border-left: 1px solid #b68b63;
+  }
+  & b {
+    display: block;
+    font: bold 18px Georgia;
+    color: var(--gold);
+    margin-bottom: 3px;
+  }
+  & .annual-sheet {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px 7px;
+  }
+  & .annual-sheet button {
+    width: 100%;
+    padding: 6px;
+    background: var(--paper);
+    outline: 2px dotted var(--bg);
+    outline-offset: -1px;
+    box-shadow: 0 2px 3px #3213;
+    overflow-wrap: anywhere;
+  }
+  & .annual-sheet button:focus-visible {
+    outline: 3px solid #289fc0;
+  }
+  & .annual-sheet span {
+    display: block;
+    height: clamp(39px, 12vw, 65px);
+    background-size: cover;
+    position: relative;
+    box-shadow: inset 0 0 0 1px #714c36a0;
+  }
+  & strong {
+    position: absolute;
+    bottom: 2px;
+    right: 3px;
+    background: #321f21ed;
+    color: #ffedc5;
+    border: 1px solid #ffdb90;
+    min-width: 23px;
+    border-radius: 15px;
+    line-height: 21px;
+  }
+  & .annual-sheet b {
+    margin: 4px 0 2px;
+    font-size: clamp(12px, 3.8vw, 16px);
+    color: inherit;
+  }
+  & button[aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--contrast);
+    transform: translateY(-2px) rotate(-2deg);
+  }
+  & .annual-detail {
+    position: sticky;
+    bottom: 0;
+    justify-content: space-between;
+    text-align: left;
+    padding: 9px;
+    gap: 4px;
+  }
+  & .annual-detail b {
+    font-size: 16px;
+  }
+  & .annual-detail button {
+    flex: none;
+    background: var(--accent);
+    color: var(--contrast);
+    padding: 0 12px;
+    min-height: 44px;
+    border-radius: 24px;
+    font: bold 14px Arial;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .annual-sheet:not([data-turn='0']) {
+      animation: album-pagina 0.32s ease-out;
+      transform-origin: left;
+    }
+    & .annual-sheet[data-turn='1'] {
+      transform-origin: right;
+    }
+    & .annual-sheet > div {
+      animation: album-sellos 0.28s var(--delay) backwards;
+    }
+    & button[aria-pressed='true'] {
+      animation: album-levantar 0.24s ease-out;
+    }
+  }
+}
+@keyframes album-pagina {
+  from {
+    transform: perspective(700px) rotateY(42deg);
+    opacity: 0.2;
+  }
+}
+@keyframes album-sellos {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+@keyframes album-levantar {
+  from {
+    transform: none;
+  }
+  65% {
+    transform: translateY(-4px) rotate(-3deg);
+  }
+}

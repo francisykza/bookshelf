@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.268.0 · 2026-12-16 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.269.0 · 2026-12-17 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12542,3 +12542,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - En Calendario → Tu mes en libros → Guardar o compartir resumen, la postal toma al abrirse la luz del barrio. Día y Noche permiten cambiar la imagen sin modificar el tema de la aplicación. La ilustración depende del mes consultado y reutiliza las ocho escenas de §266.
 - PNG vertical de 1080 × 1920 con doble marco, cinta, las cuatro cifras de §267, cubiertas ilustradas de §254 para títulos sin portada, podio, recuerdo y matasellos numerado por mes y año. Si se oculta el podio, sus títulos siguen en las baldas sin clasificación. Se puede omitir el recuerdo. Los meses largos mantienen las imágenes numeradas.
 - Revelado, transición de luz y estampado solo en la vista previa, con movimiento reducido respetado. La descarga y el envío usan los mismos PNG preparados. Sin cambios de almacenamiento ni migraciones.
+
+## 269. Tu año en libros (1.269.0)
+
+- Calendario → Tu año en libros abre el álbum de doce sellos con las ocho vistas estacionales de §266. La cabecera refleja la estación elegida y la luz del barrio. Se puede cambiar de año y elegir meses hasta el actual.
+- Cada sello muestra finalizaciones y páginas. El detalle añade sesiones y días y permite abrir §267 y volver al sello. Los totales suman los meses con los mismos criterios de fechas, relecturas, porcentajes y redondeos que las postales. Se indican estimaciones y avances sin equivalencia. Sin nueva persistencia.
+- Paso de página, aparición escalonada y elevación del sello seleccionado respetan el movimiento reducido. Escape vuelve un nivel.

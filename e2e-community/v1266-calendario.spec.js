@@ -83,7 +83,10 @@ test('Calendario de lectura', async ({ page }) => {
   await cal.getByRole('button', { name: 'Mes siguiente' }).click();
   await expect(cal.locator('h3').first()).toContainText(/diciembre/i);
   await expect.poll(() => page.evaluate(() => window.efectos)).toEqual(expect.arrayContaining(['cal-hoja', 'cal-luz', 'cal-tapa']));
+  // El último giro puede tener eventos de inicio pendientes. Separarlo de los giros con movimiento reducido.
+  await cal.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).filter((a) => a.animationName?.startsWith('cal-')).map((a) => a.finished)));
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
   await page.evaluate(() => (window.efectos = []));
   for (const est of ['otono', 'verano', 'primavera', 'invierno']) {
     for (let i = 0; i < 3 && (await cal.getAttribute('data-estacion')) !== est; i++) await cal.getByRole('button', { name: 'Mes anterior' }).click();

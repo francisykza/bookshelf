@@ -7,6 +7,7 @@ import { useLuzBarrio } from '../book/useLuzBarrio';
 import { estacionDelMes, lecturasDelDia } from '../../domain/calendario';
 import { monthCells } from '../../domain/roomSurfaces';
 import { monthCovers } from '../../domain/monthSummary';
+import { YearBooks } from '../../features/monthBooks/YearBooks';
 import { MonthBooks } from '../../features/monthBooks/MonthBooks';
 import { warmCovers } from '../shelf/BookItem';
 import { useLibrary } from '../../state/useLibrary';
@@ -62,12 +63,14 @@ export function PortCalendar({ selectDay = null, onRegister, onSubview }) {
   const raiz = useRef(null);
   const altura = useRef(0);
   const cuerpo = () => raiz.current?.closest('.pc-win__body');
-  const abrirResumen = () => {
+  const [album, setAlbum] = useState('');
+  const abrirResumen = (vista) => {
     playUiSound('ui-press');
     altura.current = cuerpo()?.scrollTop ?? 0;
     // Una entrada en el historial: el «atrás» del móvil cierra el resumen y no el ordenador
     window.history.pushState(window.history.state, '');
-    setResumen(true);
+    if (vista === 'anual') setAlbum(mesClave > today.slice(0, 7) ? today.slice(0, 7) : mesClave);
+    setResumen(vista);
   };
   // El resumen del mes en pantalla, listo antes de que se pida
   const mesClave = dayKey(month).slice(0, 7);
@@ -77,11 +80,19 @@ export function PortCalendar({ selectDay = null, onRegister, onSubview }) {
   useEffect(() => {
     if (!resumen) return undefined;
     cuerpo()?.scrollTo(0, 0);
-    onSubview?.(true);
-    const cerrar = () => setResumen(false);
+    onSubview?.(resumen);
+    const cerrar = () => setResumen(resumen === 'detalle' ? 'anual' : false);
+    const tecla = (e) => {
+      if (resumen === 'anual' && e.key === 'Escape') {
+        e.stopPropagation();
+        window.history.back();
+      }
+    };
+    window.addEventListener('keydown', tecla, true);
     window.addEventListener('popstate', cerrar);
     return () => {
       window.removeEventListener('popstate', cerrar);
+      window.removeEventListener('keydown', tecla, true);
       onSubview?.(false);
       const body = cuerpo();
       if (body) body.scrollTop = altura.current;
@@ -106,6 +117,7 @@ export function PortCalendar({ selectDay = null, onRegister, onSubview }) {
         ref={raiz}
         data-luz={luz}
         data-resumen={resumen || undefined}
+        data-escape-local={resumen ? "open" : undefined}
         data-estacion={estacion}
         data-giro={giro || undefined}
         style={{ display: resumen ? 'none' : undefined, '--vista': 'url("/assets/library/calendario-266/' + estacion + '-' + luz + '.webp")' }}
@@ -184,8 +196,11 @@ export function PortCalendar({ selectDay = null, onRegister, onSubview }) {
             <b>{readDays}</b> {readDays === 1 ? 'día' : 'días'} leyendo
           </span>
         </p>
-        <button type="button" className="pp-btn port-cal__mes" onClick={abrirResumen}>
+        <button type="button" className="pp-btn port-cal__mes" onClick={() => abrirResumen('mes')}>
           Tu mes en libros
+        </button>
+        <button type="button" className="pp-btn port-cal__anual" onClick={() => abrirResumen('anual')}>
+          Tu año en libros
         </button>
         <section className="port-cal__list" aria-live="polite" aria-label={selected ? `Lecturas del ${longDay(selected)}` : 'Lecturas'}>
           {selected ? (
@@ -218,7 +233,13 @@ export function PortCalendar({ selectDay = null, onRegister, onSubview }) {
           )}
         </section>
       </div>
-      {resumen && <MonthBooks initialMonth={dayKey(month).slice(0, 7)} onBack={() => window.history.back()} />}
+      {resumen === 'anual' && (
+        <YearBooks selected={album} onSelect={setAlbum} onOpen={() => {
+          window.history.pushState(window.history.state, '');
+          setResumen('detalle');
+        }} />
+      )}
+      {(resumen === 'mes' || resumen === 'detalle') && <MonthBooks initialMonth={resumen === 'detalle' ? album : mesClave} onBack={() => window.history.back()} />}
     </>
   );
 }

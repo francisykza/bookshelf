@@ -116,6 +116,7 @@
     font: bold 19px Georgia;
     color: var(--tinta);
   }
+  & .port-cal__anual,
   & .port-cal__mes,
   & .port-cal__list > .pp-btn {
     width: 100%;

@@ -171,3 +171,28 @@ export function cardPlan(rest, withPodium = false, first = withPodium ? 6 : 9, s
   for (let i = first; i < rest.length; i += size) pages.push(rest.slice(i, i + size));
   return pages;
 }
+
+// Una sola pasada por las lecturas. El redondeo de porcentajes se mantiene por mes, igual que en las postales.
+export function yearSummary({ books = [], log = [] }, year) {
+  const byId = new Map(books.map((b) => [b.id, b]));
+  const months = Array.from({ length: 12 }, (_, i) => ({ month: year + '-' + String(i + 1).padStart(2, '0'), finishedCount: 0, entries: [] }));
+  const buckets = new Map(months.map((m) => [m.month, m]));
+  for (const book of books)
+    for (const value of cycles(book)) {
+      const m = buckets.get(finishDay(value)?.slice(0, 7));
+      if (m) m.finishedCount++;
+    }
+  for (const e of log) {
+    if (typeof e.date !== 'string' || !byId.has(e.bookId)) continue;
+    const m = buckets.get(e.date.slice(0, 7));
+    if (m && realDay(e.date)) m.entries.push(e);
+  }
+  const totals = { finishedCount: 0, pages: 0, sessions: 0, days: 0, unknown: 0, converted: 0 };
+  const summaries = months.map(({ entries, ...m }) => {
+    const active = entries.filter(isActive);
+    const summary = { ...m, ...pagesOf(entries, byId), sessions: active.length, days: new Set(active.map((e) => e.date)).size };
+    for (const key of Object.keys(totals)) totals[key] += summary[key];
+    return summary;
+  });
+  return { months: summaries, totals };
+}

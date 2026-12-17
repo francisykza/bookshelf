@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.269.0 local sin commit.** Tu año en libros (SPEC §269). Publicada la 1.268.0.
+
 - **1.268.0 aprobada y publicada el 16-12-2026.** Postales del barrio (SPEC §268). Sin migraciones.
 
 - **1.267.0 aprobada y publicada el 16-12-2026.** Tu mes en libros (SPEC §267). Sin migraciones.
@@ -869,7 +871,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Validar 1.264.0 en móvil físico, Safari y sesión real. Validar 1.265.0 en móvil físico, Safari y sesión real. Validar 1.266.0 en móvil físico, Safari y sesión real. Validar 1.267.0 en móvil físico, Safari y sesión real. Validar 1.268.0 en móvil físico, Safari, sesión real y compartir nativo.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Validar 1.264.0 en móvil físico, Safari y sesión real. Validar 1.265.0 en móvil físico, Safari y sesión real. Validar 1.266.0 en móvil físico, Safari y sesión real. Validar 1.267.0 en móvil físico, Safari y sesión real. Validar 1.268.0 en móvil físico, Safari, sesión real y compartir nativo. Esperar aprobación para publicar la 1.269.0. Después, proponer Correo del barrio con la referencia de Francisco.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1367,6 +1369,18 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 17-12-2026 · 1.269.0 (ChatGPT, local sin commit)
+
+- Francisco aprobó el álbum y pidió «Vale, y además para luego, querría que adaptasemos un diseño asi para la app, a ver que podríamos hacer». Referencia adjunta de lechuza blanca desplegable, carta con lacre y fondo violeta estrellado. Para después se propone Correo del barrio con lechuza de papel original, sello del edificio y entrega del resumen mensual. Olmo se reserva para el café de suscriptores. Nada de ello implementado ni aprobado todavía.
+- Hecho §269 en YearBooks.jsx y year.css, PortCalendar, LaptopPanel, calendario.css, monthSummary y las cuatro versiones. Se mantiene la propuesta previa en este mismo cambio. Sin migraciones. Corregido Escape que cerraba también el ordenador.
+- Pasan las 29 pruebas de monthSummary y 8 de Playwright en Edge a 360 y 390 con datos ficticios (v1266 a v1269). La prueba v1266 se repitió tras separar los eventos del giro previo de la fase de movimiento reducido. Capturas en qa-report/v1269-anual/. Sin vídeos, móvil físico, Safari ni sesión real. Build correcto, análisis de archivos tocados sin avisos. Vitest global falló en 6 pruebas y al repetir con 4 trabajadores en 4 de 1668 (Goodreads con CSV local CRLF, reparto del café, obrador y estiba). Ver tests.json local. Sin cambios en esos módulos.
+- Sigue revisar las capturas y esperar autorización de publicación. Conservar .claude/ y sondas.
+
+### 16-12-2026 · 1.269.0 Tu año en libros (ChatGPT, propuesta local sin commit)
+
+- Francisco pidió continuar con la 1.269.0. Maqueta en qa-report/v1269-propuesta/ con datos ficticios. Doce sellos estacionales, totales anuales y detalle de mes. Se propone enlazar al resumen mensual, pasar página al cambiar de año, mostrar los sellos en cascada y levantar el seleccionado. Pendiente de aprobación.
+- Dos pruebas de maqueta en Edge a 360 y 390, día y noche, sin vídeo. Tras un tiempo de espera al cargar se usó HTML aislado y se corrigió el contraste del sello seleccionado. Se comprobó seleccionar abril con 0 libros y 115 páginas. Navegación, animaciones y datos reales aún sin implementar. Sin cambios en la app.
 
 ### 16-12-2026 · 1.268.0 (ChatGPT, aprobada y publicada)
 
