@@ -4,6 +4,7 @@
 // ves aquí. La geometría de cada pieza del catálogo se comparte entre pisos; lo demás (materiales, texturas, luces y el
 // lienzo) es de cada montaje y `destroy()` lo libera. Solo se dibuja cuando algo cambia.
 import { AdditiveBlending, Sprite, SpriteMaterial, AmbientLight, BackSide, Box3, BoxGeometry, CylinderGeometry, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, Float32BufferAttribute, Group, HemisphereLight, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NearestFilter, PerspectiveCamera, Plane, PlaneGeometry, PointLight, Raycaster, RepeatWrapping, SRGBColorSpace, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
+import { crearLua } from './lua3d';
 import { PAREDES, catalogItem } from '../edificio/catalog';
 import { SILLON_CAPA_BASE, shapeOf } from '../edificio/furniture';
 import { tintar } from '../edificio/acabados';
@@ -1764,32 +1765,42 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   // El marco y el alféizar de cada ventana, con su madera y su luz dibujada; bajo el alféizar, su sombra sobre la pared
   const sillShadow = own('materials', new MeshBasicMaterial({ map: own('textures', sillShadowTexture()), transparent: true, alphaTest: 0.1, depthWrite: false }));
   const sillShadowGeo = own('geometries', new PlaneGeometry(1.96, 0.3));
-  // Solo mientras hay una carta pendiente. Aprovecha los dibujos de la cámara, sin otro bucle.
+  // Solo mientras hay una carta pendiente. El botón acompaña al modelo sin dibujar otra imagen.
   let colocarLua = null;
+  let lua = null;
+  let relojLua = 0;
   const alfeizares = ventanas.map((v) =>
-    v.pared === 'fondo' ? new Vector3(v.a + 0.65, 1.42, 0.32) : new Vector3(0.32, 1.42, v.a + 1.35),
+    v.pared === 'fondo' ? new Vector3(v.a + 0.65, 1.42, 0.23) : new Vector3(0.23, 1.42, v.a + 1.35),
   );
   let ultimaVentana = null;
-  function alfeizarVisible() {
-    if (zoom || zoomRow !== null || arriba || covered) return null;
+  function situarLua() {
+    clearTimeout(relojLua);
+    if (!lua) return;
+    lua.raiz.visible = false;
+    if (!colocarLua || zoom || zoomRow !== null || arriba || covered) return null;
     const rect = canvas.getBoundingClientRect();
     for (const pie of alfeizares) {
-      const q = pie.clone().project(camera);
+      const centro = pie.clone();
+      centro.y += 0.255;
+      const q = centro.clone().project(camera);
+      if (q.z >= 1 || q.z < -1 || Math.abs(q.x) > 1 || Math.abs(q.y) > 1) continue;
+      // La cámara quieta no necesita otra prueba de oclusión por cada parpadeo.
+      if (ultimaVentana?.pie !== pie || !ultimaVentana.q.equals(q)) {
+        const rayo = new Raycaster(camera.position, centro.clone().sub(camera.position).normalize(), 0, camera.position.distanceTo(centro));
+        const tapada = rayo.intersectObjects(meshes.filter((m) => m.visible && m.material?.visible !== false), false).length > 0;
+        ultimaVentana = { pie, q, tapada };
+      }
+      if (ultimaVentana.tapada) continue;
+      lua.raiz.visible = true;
+      lua.raiz.position.copy(pie);
+      lua.raiz.userData.lateral = pie.x === 0.23;
+      const espera = lua.orientar(camera.position, performance.now(), motion?.matches);
+      if (!motion?.matches) relojLua = setTimeout(invalidate, espera);
+      const alto = Math.max(44, (q.y - pie.clone().project(camera).y) * rect.height);
       const x = ((1 + q.x) * rect.width) / 2;
       const y = ((1 - q.y) * rect.height) / 2;
-      if (q.z >= 1 || q.z < -1 || x < 30 || x > rect.width - 34 || y < 130 || y > rect.height - 155) continue;
-      // Con la cámara quieta no se repite la prueba de oclusión en cada dibujo de la escena.
-      if (ultimaVentana?.pie === pie && ultimaVentana.x === x && ultimaVentana.y === y && ultimaVentana.z === q.z) {
-        if (ultimaVentana.tapada) continue;
-        return { x: rect.left + x, y: rect.top + y };
-      }
-      const centro = pie.clone();
-      centro.y += 0.25;
-      const rayo = new Raycaster(camera.position, centro.clone().sub(camera.position).normalize(), 0, camera.position.distanceTo(centro));
-      const tapada = rayo.intersectObjects(meshes.filter((m) => m.visible && m.material?.visible !== false), false).length > 0;
-      ultimaVentana = { pie, x, y, z: q.z, tapada };
-      if (tapada) continue;
-      return { x: rect.left + x, y: rect.top + y };
+      if (x < 15 || x > rect.width - 15 || y < 62 || y > rect.height - 98) return null;
+      return { x: rect.left + x, y: rect.top + y, alto };
     }
     return null;
   }
@@ -2329,8 +2340,12 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       camera.fov = wantFov;
       camera.updateProjectionMatrix();
     }
+    if (lua) {
+      camera.updateMatrixWorld();
+      const aviso = situarLua();
+      colocarLua?.(aviso);
+    }
     renderer.render(scene, camera);
-    colocarLua?.(alfeizarVisible());
     syncBoardSharp();
     renderMs += performance.now() - t0;
     if (renders === 0) performance.mark('piso-lab:primer-dibujo');
@@ -2716,6 +2731,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     on,
   );
   motion?.addEventListener('change', syncWater, on);
+  motion?.addEventListener('change', invalidate, on);
   const observer = new ResizeObserver(resize);
   observer.observe(container);
   applyLight();
@@ -3568,11 +3584,19 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     },
     yawRange: () => [...yawRange],
     seguirVentana(colocar) {
+      if (!lua && alfeizares.length) {
+        lua = crearLua(own);
+        scene.add(lua.raiz);
+      }
       ultimaVentana = null;
       colocarLua = colocar;
       invalidate();
       return () => {
-        if (colocarLua === colocar) colocarLua = null;
+        if (colocarLua !== colocar) return;
+        colocarLua = null;
+        clearTimeout(relojLua);
+        if (lua) lua.raiz.visible = false;
+        invalidate();
       };
     },
     /** Dónde poner una indicación junto al libro (o, sin libro, sobre la mesa), en px del contenedor. */
@@ -4174,6 +4198,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       if (destroyed) return;
       destroyed = true;
       clearInterval(haloTimer);
+      clearTimeout(relojLua);
       caja?.destroy();
       decor?.destroy();
       boardSharp?.remove();

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.271.0 · 2026-12-17 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.272.0 · 2026-12-17 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12560,3 +12560,8 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Menú → Correo → Cartas de Libo. El acceso del sobre de §270 sigue disponible. El archivo agrupa por año los meses con lecturas o finalizaciones, la última carta y las favoritas, incluso si se borraron sus lecturas. El mes en curso se excluye. Las cifras se recalculan a partir de la biblioteca y no son copias históricas.
 - Doce mensajes distintos, según el mes de lectura, compartidos con la carta de Lúa. Sello estacional, detalle, acceso a la postal, filtro de favoritas y navegación de vuelta al mismo año. Solo la lectura de la última carta quita el aviso de Lúa.
 - La estrella se guarda como cartaFavorita en progress.monthNotes[mes] mediante setMonthNote y useConfirmedSave, independiente del podio y del recuerdo. Sin migraciones. Animaciones de entrada escalonada, destello de estrella y despliegue de papel con soporte de movimiento reducido.
+
+## 272. Lúa en el alféizar y tamaño del despliegue (1.272.0)
+
+- Lúa en la habitación es un modelo de Three.js con cuerpo, cabeza y ojos. La cámara determina la escala. La exclamación y el botón accesible siguen el centro del modelo. Solo se muestra con una carta pendiente. Movimiento reducido detiene los parpadeos y los gestos. Se mantienen las ilustraciones del menú y del sobre.
+- .vercelignore propone excluir cuatro originales PNG del despliegue. Los originales siguen en git y los WebP se distribuyen. Comprobar el resultado en los recursos de Vercel tras publicar. Sin cambios de retención ni de Supabase.

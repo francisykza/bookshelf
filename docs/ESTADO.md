@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.272.0 local sin commit, pendiente de aprobación.** Lúa en 3D y propuesta de reducción del despliegue (SPEC §272). Sigue publicada la 1.271.0.
+
 - **1.271.0 aprobada y publicada el 17-12-2026.** Cartas de Libo (SPEC §271). Sin migraciones.
 
 - **1.270.0 aprobada y publicada el 17-12-2026.** Correo del barrio (SPEC §270). Sin migraciones.
@@ -875,7 +877,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Validar 1.264.0 en móvil físico, Safari y sesión real. Validar 1.265.0 en móvil físico, Safari y sesión real. Validar 1.266.0 en móvil físico, Safari y sesión real. Validar 1.267.0 en móvil físico, Safari y sesión real. Validar 1.268.0 en móvil físico, Safari, sesión real y compartir nativo. Validar 1.269.0 en móvil físico, Safari y sesión real. Validar 1.270.0 en móvil físico, Safari y sesión real. Validar 1.271.0 en móvil físico, Safari y sesión real. Revisar Deployment Storage y Lúa para 1.272.0.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Validar 1.264.0 en móvil físico, Safari y sesión real. Validar 1.265.0 en móvil físico, Safari y sesión real. Validar 1.266.0 en móvil físico, Safari y sesión real. Validar 1.267.0 en móvil físico, Safari y sesión real. Validar 1.268.0 en móvil físico, Safari, sesión real y compartir nativo. Validar 1.269.0 en móvil físico, Safari y sesión real. Validar 1.270.0 en móvil físico, Safari y sesión real. Validar 1.271.0 en móvil físico, Safari y sesión real. Esperar aprobación de 1.272.0 y verificar los recursos en Vercel al publicar.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1373,6 +1375,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 17-12-2026 · 1.272.0 (ChatGPT, local sin commit, pendiente de aprobación)
+
+- Francisco dijo «Tengo un aviso de vercel de que he usado el 75% del almacenamiento gratuito, y, con lua pasa que cuando te vas acercando a la ventana se va volviendo chiquito hasta que desaparece, y se ve como una imagen estatica en la ventana».
+- Reproducido a 390. Imagen fija de 46 px y recorte por la posición de las patas. Propuesta local §272 con lua3d.js, interior3d.js, Correo.jsx, correo.css, v1272-lua.spec.js y versiones. Sin vídeos. Capturas antes y después en qa-report/v1272-lua/. Pasan 171 Vitest, 4 Playwright en Edge (360 y 390, Supabase simulado), prueba directa de articulaciones y movimiento reducido, oxlint de archivos tocados y build (aviso de bloques mayores de 500 kB). Sin validar móvil físico, Safari ni sesión real.
+- Aviso del 16 de diciembre sobre Deployment Storage del equipo (75% de 10 GB). No se comprobó el consumo actual en Usage. Sin borrar despliegues. Simulación local de .vercelignore con Vite y copia filtrada de public. 38394402 → 28779640 bytes, solo se excluyen cuatro originales. Pendiente comprobar filtrado real en Vercel. Sin cambiar retención ni plan.
+- Sigue revisar las capturas y esperar autorización antes de publicar. Sin migraciones. Preservar .claude/ y sondas.
 
 ### 17-12-2026 · 1.271.0 (ChatGPT, aprobada y publicada)
 

@@ -13,7 +13,10 @@ export function Correo({ correo, apiRef, escena, oculto }) {
     el.hidden = true;
     return apiRef.current?.seguirVentana?.((p) => {
       el.hidden = !p;
-      if (p) el.style.transform = 'translate3d(' + Math.round(p.x - 23) + 'px,' + Math.round(p.y - 44) + 'px,0)';
+      if (!p) return;
+      const lado = Math.min(256, Math.round(p.alto));
+      el.style.width = el.style.height = lado + 'px';
+      el.style.transform = 'translate3d(' + Math.round(p.x - lado / 2) + 'px,' + Math.round(p.y - lado / 2) + 'px,0)';
     });
   }, [apiRef, escena, mostrar]);
   useAtras(correo.abierto, correo.cerrar);
@@ -21,7 +24,6 @@ export function Correo({ correo, apiRef, escena, oculto }) {
     <>
       {mostrar && (
         <button type="button" hidden ref={lua} className="lua-aviso" onClick={correo.abrir} aria-label="Lúa trae una carta sin leer">
-          <img width="46" height="46" src="/assets/correo/lua.webp" alt="" draggable="false" />
           <b aria-hidden="true">!</b>
         </button>
       )}

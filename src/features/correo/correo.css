@@ -14,14 +14,9 @@
 .lua-aviso[hidden] {
   display: none;
 }
-.lua-aviso img {
-  display: block;
-  width: 46px;
-  height: 46px;
-}
 .lua-aviso b {
   position: absolute;
-  right: -4px;
+  right: 0;
   top: -7px;
   box-sizing: border-box;
   background: #ab251f;
