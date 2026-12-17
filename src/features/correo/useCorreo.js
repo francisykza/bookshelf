@@ -55,7 +55,9 @@ export function useCorreo(uid) {
     disponible,
     mes,
     pendiente,
-    abierto: disponible && abierta === id,
+    abierto: disponible && (abierta === id || abierta === id + ':archivo'),
+    archivo: abierta === id + ':archivo',
+    abrirArchivo: () => setAbierta(id + ':archivo'),
     abrir: () => setAbierta(id),
     cerrar,
     leer: () => {

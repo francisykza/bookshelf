@@ -151,7 +151,7 @@ export function cleanNote(previous = {}, patch = {}) {
   const next = { ...previous, ...patch };
   const quote = String(next.quote ?? '').slice(0, NOTE_MAX);
   const favorites = noteFavorites('favorites' in patch ? patch : previous);
-  return { ...(favorites.length ? { favorites } : null), ...(quote.trim() ? { quote } : null) };
+  return { ...(favorites.length ? { favorites } : null), ...(quote.trim() ? { quote } : null), ...(next.cartaFavorita === true ? { cartaFavorita: true } : null) };
 }
 
 /** Las portadas de un mes, para tenerlas listas antes de enseñarlo. Si los datos fallan, ninguna: quien pinta ya mostrará el error. */
@@ -172,27 +172,44 @@ export function cardPlan(rest, withPodium = false, first = withPodium ? 6 : 9, s
   return pages;
 }
 
-// Una sola pasada por las lecturas. El redondeo de porcentajes se mantiene por mes, igual que en las postales.
-export function yearSummary({ books = [], log = [] }, year) {
+// Una sola pasada para el álbum o el archivo, con el mismo redondeo por mes que las postales.
+function agruparMeses({ books = [], log = [] }, incluir, iniciales) {
   const byId = new Map(books.map((b) => [b.id, b]));
-  const months = Array.from({ length: 12 }, (_, i) => ({ month: year + '-' + String(i + 1).padStart(2, '0'), finishedCount: 0, entries: [] }));
-  const buckets = new Map(months.map((m) => [m.month, m]));
-  for (const book of books)
-    for (const value of cycles(book)) {
-      const m = buckets.get(finishDay(value)?.slice(0, 7));
-      if (m) m.finishedCount++;
-    }
-  for (const e of log) {
-    if (typeof e.date !== 'string' || !byId.has(e.bookId)) continue;
-    const m = buckets.get(e.date.slice(0, 7));
-    if (m && realDay(e.date)) m.entries.push(e);
+  const buckets = new Map();
+  function grupo(month) {
+    if (!buckets.has(month)) buckets.set(month, { month, finishedCount: 0, entries: [] });
+    return buckets.get(month);
   }
-  const totals = { finishedCount: 0, pages: 0, sessions: 0, days: 0, unknown: 0, converted: 0 };
-  const summaries = months.map(({ entries, ...m }) => {
+  iniciales.forEach(grupo);
+  for (const book of books) {
+    for (const value of cycles(book)) {
+      const month = finishDay(value)?.slice(0, 7);
+      if (month && incluir(month)) grupo(month).finishedCount++;
+    }
+  }
+  for (const e of log) {
+    if (typeof e.date !== 'string' || !byId.has(e.bookId) || e.kind === 'correction') continue;
+    const month = e.date.slice(0, 7);
+    if (incluir(month) && realDay(e.date)) grupo(month).entries.push(e);
+  }
+  return Array.from(buckets.values(), ({ entries, ...m }) => {
     const active = entries.filter(isActive);
-    const summary = { ...m, ...pagesOf(entries, byId), sessions: active.length, days: new Set(active.map((e) => e.date)).size };
-    for (const key of Object.keys(totals)) totals[key] += summary[key];
-    return summary;
+    return { ...m, ...pagesOf(entries, byId), sessions: active.length, days: new Set(active.map((e) => e.date)).size };
   });
-  return { months: summaries, totals };
+}
+
+export function yearSummary(data, year) {
+  const claves = Array.from({ length: 12 }, (_, i) => year + '-' + String(i + 1).padStart(2, '0'));
+  const months = agruparMeses(data, (month) => claves.includes(month), claves);
+  const totals = { finishedCount: 0, pages: 0, sessions: 0, days: 0, unknown: 0, converted: 0 };
+  for (const summary of months) {
+    for (const key of Object.keys(totals)) totals[key] += summary[key];
+  }
+  return { months, totals };
+}
+
+// Conservar las favoritas incluso si se eliminan las lecturas que originaron la carta.
+export function mesesConCarta(data, ultimo) {
+  const favoritas = Object.keys(data.notes ?? {}).filter((m) => /^\d{4}-(0[1-9]|1[0-2])$/.test(m) && m <= ultimo && data.notes[m]?.cartaFavorita === true);
+  return agruparMeses(data, (month) => month <= ultimo, [ultimo, ...favoritas]).sort((a, b) => b.month.localeCompare(a.month));
 }

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.270.0 · 2026-12-17 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.271.0 · 2026-12-17 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12554,3 +12554,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - En tu piso de inicio, Lúa espera quieta con un único signo de exclamación en el alféizar visible. La posición se proyecta al dibujar la cámara. Si la ventana queda fuera de vista o ya has leído la carta, sigue disponible desde Menú → Correo del barrio.
 - Cada mes se ofrece la carta de Libo del mes anterior completo, incluso sin lecturas. El sobre no marca la carta como leída hasta tocar el lacre o Abrir la carta. Se recuerda el mes leído en localStorage por cuenta en ese navegador. Sin sincronizar ese aviso, sin migración ni notificaciones externas.
 - Entrada, destellos, rotura del lacre, despliegue y despedida en la carta, respetando movimiento reducido. La ilustración se mueve en conjunto. Las cifras de §267 y la postal de §268 usan la misma instantánea.
+
+## 271. Cartas de Libo (1.271.0)
+
+- Menú → Correo → Cartas de Libo. El acceso del sobre de §270 sigue disponible. El archivo agrupa por año los meses con lecturas o finalizaciones, la última carta y las favoritas, incluso si se borraron sus lecturas. El mes en curso se excluye. Las cifras se recalculan a partir de la biblioteca y no son copias históricas.
+- Doce mensajes distintos, según el mes de lectura, compartidos con la carta de Lúa. Sello estacional, detalle, acceso a la postal, filtro de favoritas y navegación de vuelta al mismo año. Solo la lectura de la última carta quita el aviso de Lúa.
+- La estrella se guarda como cartaFavorita en progress.monthNotes[mes] mediante setMonthNote y useConfirmedSave, independiente del podio y del recuerdo. Sin migraciones. Animaciones de entrada escalonada, destello de estrella y despliegue de papel con soporte de movimiento reducido.

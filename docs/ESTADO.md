@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.271.0 local sin commit.** Cartas de Libo (SPEC §271). Sigue publicada la 1.270.0.
+
 - **1.270.0 aprobada y publicada el 17-12-2026.** Correo del barrio (SPEC §270). Sin migraciones.
 
 - **1.269.0 aprobada y publicada el 17-12-2026.** Tu año en libros (SPEC §269). Sin migraciones.
@@ -873,7 +875,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Validar 1.264.0 en móvil físico, Safari y sesión real. Validar 1.265.0 en móvil físico, Safari y sesión real. Validar 1.266.0 en móvil físico, Safari y sesión real. Validar 1.267.0 en móvil físico, Safari y sesión real. Validar 1.268.0 en móvil físico, Safari, sesión real y compartir nativo. Validar 1.269.0 en móvil físico, Safari y sesión real. Validar 1.270.0 en móvil físico, Safari y sesión real. Preparar propuesta 1.271.0.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Validar 1.264.0 en móvil físico, Safari y sesión real. Validar 1.265.0 en móvil físico, Safari y sesión real. Validar 1.266.0 en móvil físico, Safari y sesión real. Validar 1.267.0 en móvil físico, Safari y sesión real. Validar 1.268.0 en móvil físico, Safari, sesión real y compartir nativo. Validar 1.269.0 en móvil físico, Safari y sesión real. Validar 1.270.0 en móvil físico, Safari y sesión real. Esperar autorización para publicar 1.271.0.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1371,6 +1373,19 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 17-12-2026 · 1.271.0 (ChatGPT, local sin commit)
+
+- Francisco pidió «Sí, me gusta, vamos a construir la 1.271.0 así, incluyendo las tres animaciones y los doce mensajes personalizados de Libo, uno para cada mes.»
+- Hecho §271 en src/features/correo/, PisoLabPanel, monthSummary, pruebas unitarias, v1271-archivo.spec.js y archivos de versión. Las cartas se reconstruyen con las cifras actualizadas. Las favoritas viajan con la biblioteca. Sin migraciones.
+- Pasan 163 pruebas Vitest en 18 archivos y 6 Playwright en Edge a 360 y 390 con Supabase simulado (archivo, Lúa y álbum anual). En la primera ejecución el escenario de prueba resembraba los datos al recargar y pulsaba Atrás antes de registrar la entrada. Corregidas ambas condiciones en el ensayo. Comprobados recarga, estrellas, podio y recuerdo independientes, postal, años, filtros, animaciones y movimiento reducido. Oxlint de los archivos tocados sin avisos. Build correcto con aviso de bloques mayores de 500 kB. Capturas en qa-report/v1271-archivo/ sin vídeos. No verificado en móvil físico, Safari, sesión real ni sincronización entre dispositivos. No se repitió la batería global.
+- Sigue revisar las capturas y esperar autorización de publicación. Quedan sin commit esta versión y la entrada de la propuesta. Conservar .claude/ y sondas.
+
+### 17-12-2026 · 1.271.0 Cartas de Libo (ChatGPT, propuesta local sin commit)
+
+- Francisco pidió continuar con la 1.271.0. Se propone un archivo por años en Menú → Correo del barrio, con sellos de §266, mensajes de Libo, cifras mensuales y favoritas. Sin nuevos avisos en el piso. Para la implementación se propone reconstruir meses anteriores con datos de lectura y reservar la exclamación a la carta actual.
+- Maqueta local en qa-report/v1271-propuesta/cartas.html. Dos pruebas de Edge a 360 y 390 con datos ficticios, lectura, cambio de año, filtro vacío y marcar o desmarcar favoritas. Capturas archivo, carta y favoritas. Sin vídeos. La selección se reinicia al recargar. Sin cambios en la app ni en Supabase.
+- Sigue esperar aprobación del diseño y del alcance.
 
 ### 17-12-2026 · 1.270.0 (ChatGPT, aprobada y publicada)
 

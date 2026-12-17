@@ -1653,7 +1653,13 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
                 more={
                   editable && home && real
                     ? [
-                        ...(correo.disponible ? [{ title: 'Correo', items: [{ name: correo.pendiente ? 'Correo del barrio · Sin leer' : 'Correo del barrio', img: '/assets/correo/lua.webp', run: correo.abrir }] }] : []),
+                        ...(correo.disponible ? [{
+                          title: 'Correo',
+                          items: [
+                            { name: correo.pendiente ? 'Correo del barrio · Sin leer' : 'Correo del barrio', img: '/assets/correo/lua.webp', run: correo.abrir },
+                            { name: 'Cartas de Libo', img: '/assets/correo/mensajera.webp', run: correo.abrirArchivo },
+                          ],
+                        }] : []),
                         { title: 'Don Celestino', items: [{ name: 'Encargos de don Celestino', img: poseCelestinoUrl('saluda'), run: () => onSelect('encargos') }] },
                         // 1.231 · LiboPremium, solo para quien lo prueba
                         ...(probadorSocio ? [{ title: 'LiboPremium', items: [{ name: 'LiboPremium', img: '/assets/premium/corona.webp', run: () => onSelect('premium') }] }] : []),

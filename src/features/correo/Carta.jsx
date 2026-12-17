@@ -3,6 +3,7 @@ import { useLibrary } from '../../state/useLibrary';
 import { parseDay } from '../../domain/dates';
 import { monthSummary, shiftMonth } from '../../domain/monthSummary';
 import { MonthExport } from '../monthBooks/MonthExport';
+import { cartaDelMes } from './cartas';
 import { useAtras } from '../../hooks/useAtras';
 
 export default function Carta({ correo }) {
@@ -94,11 +95,7 @@ export default function Carta({ correo }) {
               <small>✦　Desde el puerto　✦</small>
               <h2>Tu {mes} en libros</h2>
               <p>¡Hola desde el barrio!</p>
-              <p>
-                {resumen.hasActivity
-                  ? 'Anoche, mientras apagaba las luces del puerto, vi que en tu ventana aún quedaba una encendida.'
-                  : 'Este mes no tengo lecturas anotadas. En el puerto siempre habrá una luz encendida para cuando quieras volver.'}
-              </p>
+              <p>{cartaDelMes(correo.mes).mensaje}</p>
               <section>
                 {cifras.map(([label, n]) => (
                   <div key={label}>
