@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.275.0 · 2026-12-20 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.276.0 · 2026-12-20 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12584,3 +12584,10 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Un único acceso desde el menú del piso. Lúa en la ventana conserva la entrega directa. La bandeja cuenta las cartas personales vencidas sin abrir y el último mes pendiente de Libo. Primero las personales por fecha de entrega. Una carta personal sigue pendiente si se cierra el sobre sin abrirlo.
 - De Libo conserva años, favoritas, mensajes y postales. Mis cartas separa las selladas por fecha de entrega y las recibidas, con sellos de la estación de escritura. Escribir al futuro está disponible desde las tres pestañas. Al volver se conserva la pestaña.
 - Entrada escalonada de cartas, desplazamiento al cambiar de pestaña y desaparición del lacre al volver de una lectura nueva. Se respeta el movimiento reducido. Se reutilizan las ilustraciones y los datos de las versiones anteriores. Sin cambios de almacenamiento ni migraciones.
+
+## 276. Pasaporte lector (1.276.0)
+
+- Acceso discreto en Ordenador → Mi diario → Hoy, al pie de Mi semana lectora. El registro del libro se mantiene por encima. Se carga al abrirlo. Independiente del pasaporte de socio, sin avisos, monedas ni cambios en el piso.
+- Mi viaje muestra retrato y alias del perfil si existen, libros propios distintos terminados, días activos y páginas anotadas, tres momentos de la trayectoria como máximo y el sello pendiente con mayor progreso relativo.
+- Sellos retroactivos. Zarpar y Biblioteca por 1 y 25 libros distintos terminados. Siete días y Cien amaneceres por 7 y 100 días con lectura, sin exigir que sean seguidos. Marginalia por la primera nota o cita. Mil páginas por avances registrados con redondeo por mes como en el calendario. Se incluyen lecturas anteriores en pastReads. Se excluyen ejemplos, correcciones, fechas futuras y sesiones sin libro. Los libros terminados y notas sin fecha válida cuentan sin atribuirles un día ficticio.
+- Los sellos reflejan el historial disponible y se recalculan si se edita. Sin guardar nuevos datos en la biblioteca, sin migraciones. Destellos del puerto, paso de página y estampado de sellos al descubrirlos en la sesión. Se respeta el movimiento reducido. Solo se añade puerto.webp (168736 bytes) de la ilustración original.

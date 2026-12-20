@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.276.0 aprobada, pendiente de verificar.** Pasaporte lector (§276). Sigue publicada la 1.275.0.
+
 - **1.275.0 aprobada y publicada el 20-12-2026.** Bandeja del correo (§275). Sin migraciones.
 
 - **1.274.0 aprobada y publicada el 20-12-2026.** Una carta al futuro (§274). Sin migraciones.
@@ -883,6 +885,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
+- Validar la 1.276.0 en móvil físico, Safari y sesión real.
+
 - Validar la 1.275.0 en móvil físico, Safari y sesión real.
 
 - Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Validar 1.264.0 en móvil físico, Safari y sesión real. Validar 1.265.0 en móvil físico, Safari y sesión real. Validar 1.266.0 en móvil físico, Safari y sesión real. Validar 1.267.0 en móvil físico, Safari y sesión real. Validar 1.268.0 en móvil físico, Safari, sesión real y compartir nativo. Validar 1.269.0 en móvil físico, Safari y sesión real. Validar 1.270.0 en móvil físico, Safari y sesión real. Validar 1.271.0 en móvil físico, Safari y sesión real. Validar 1.272.0 en móvil físico y sesión real. Validar la 1.273.0 en móvil físico y con sesión real y comprobar la 1.274.0 en móvil físico, Safari y dos dispositivos reales.
@@ -1383,6 +1387,27 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 20-12-2026 · 1.276.0 (ChatGPT, aprobada)
+
+- Francisco pidió «Sí, publica la 1.276.0 y hagamos una auditoría completa centrada en el core lector de Libotown, sin cambiar nada todavía.»
+- Entrega de §276 sin cambios funcionales posteriores a la revisión. Pasaron 78 pruebas unitarias, seis en Edge, compilación y análisis. Sin migraciones.
+- Sigue comprobar producción y auditar la experiencia lectora en modo de solo lectura.
+
+### 20-12-2026 · 1.276.0 (ChatGPT, local sin commit)
+
+- Francisco pidió «Sí, me gusta, vamos a construir la 1.276.0 así, incluyendo las tres animaciones, los seis sellos coleccionables y el reconocimiento retroactivo de las lecturas. Pero donde iria está sección? Mi unica preocupación con todas estas propuestas es que se alejen mucho del core de la app».
+- §276. Acceso secundario en Mi diario → Hoy, bajo la semana. DiaryApp, hoy-diario.css, src/features/pasaporte, monthSummary, ilustración WebP, versiones y pruebas. Preferencia de enfoque anotada en CLAUDE.md.
+- Pasan 78 pruebas unitarias y los dos recorridos de pasaporte a 360 y 390 tras ajustar la fecha simulada que dejaba una sesión en el futuro y corregir Escape, que cerraba el ordenador desde la ficha.
+- Resultado final. También pasan los cuatro recorridos de Hoy y álbum anual, seis en total en Edge con Supabase simulado. Compilación correcta con aviso de bloques mayores de 500 kB, Oxlint y git diff --check correctos. Capturas en qa-report/v1276-pasaporte/, sin vídeo. Sin verificar en móvil físico, Safari o sesión real. Sin batería global.
+- Sigue revisar las capturas y esperar aprobación antes de publicar. Sin migraciones. Quedan sin commit la propuesta y la implementación. Conservar sondas y .claude/.
+
+### 20-12-2026 · 1.276.0 Pasaporte lector (ChatGPT, propuesta local sin commit)
+
+- Francisco pidió maqueta visual con ilustración exclusiva y sellos coleccionables. Propuesta independiente del pasaporte de socio, con acceso desde el diario. Mi viaje y Sellos, con seis hitos ilustrados y fichas de progreso. Datos de ejemplo.
+- Maqueta aislada en qa-report/v1276-propuesta/pasaporte.html. Ilustración propia del barrio desde el mar con barco de papel, puerto-original.png y puerto.webp de 168736 bytes. Si se aprueba usar solo el WebP en producción. Los otros sellos usan recursos existentes.
+- Pasan dos recorridos de Edge a 360 y 390, las seis fichas, vuelta, Escape y movimiento reducido. Capturas sin vídeo. Sin integración, cálculo real de logros, pruebas físicas ni cambios en Supabase.
+- Sigue esperar aprobación de diseño y criterios antes de construir. Solo queda sin commit la nota en ESTADO. Mantener sondas y .claude/.
 
 ### 20-12-2026 · 1.275.0 (ChatGPT, aprobada y publicada)
 

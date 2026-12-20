@@ -267,3 +267,20 @@
     transform: scale(0.88);
   }
 }
+
+.pcd-cuaderno[data-luz] .pcd-section .pcd-pasaporte {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  width: 100%;
+  background: transparent;
+  color: var(--oro);
+  border: none;
+  border-top: 1px solid #b88e5b88;
+  padding: 6px 0 0;
+  font: bold 16px Georgia;
+  cursor: pointer;
+}
+.pcd-pasaporte svg { width: 18px; height: 18px; }
+.pcd-pasaporte svg:last-child { margin-left: auto; }

@@ -1,0 +1,481 @@
+.pasaporte-lector {
+  margin: auto;
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  background: #081729;
+  color: #ffebbe;
+  font: 16px Georgia;
+  &::backdrop {
+    background: #081729;
+  }
+
+  button {
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  button:focus-visible {
+    outline: 3px solid #ee9e39;
+    outline-offset: 2px;
+  }
+  .pas-libro {
+    max-width: 430px;
+    min-height: 100svh;
+    margin: auto;
+    padding: max(14px, env(safe-area-inset-top)) 13px max(22px, env(safe-area-inset-bottom));
+    background: repeating-linear-gradient(45deg, #fff1 0, transparent 1px 5px), radial-gradient(ellipse at 40% 15%, #194956, #0c2836 60%, #061925);
+    box-shadow: inset 4px 0 7px #0007;
+  }
+  header {
+    aspect-ratio: 2;
+    position: relative;
+    background:
+      linear-gradient(90deg, #08234273, transparent 70%),
+      url(/assets/library/pasaporte-276/puerto.webp) center/cover;
+    padding: 17px 15px;
+    border-radius: 16px 16px 4px 4px;
+    border: 1px solid #dab674;
+    box-shadow:
+      inset 0 0 0 3px #0e2d4280,
+      inset 0 0 0 4px #f7d99c99;
+  }
+  small,
+  em {
+    font: 700 10px Arial;
+    text-transform: uppercase;
+    letter-spacing: 1.55px;
+    color: #ffdc94;
+  }
+  h1 {
+    font-size: clamp(29px, 8.4vw, 36px);
+    line-height: 1;
+    margin: 14px 0;
+    color: #ffefc4;
+    text-shadow: 0 2px 6px #05152e;
+  }
+  header small {
+    margin-left: 37px;
+  }
+  header button {
+    position: absolute;
+    top: 3px;
+    left: 5px;
+    font: 22px Georgia;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #102638d9;
+    border: 1px solid #ebc786;
+  }
+  nav {
+    display: flex;
+    padding: 7px 0 0;
+    gap: 4px;
+  }
+  nav button {
+    font: bold 15px Georgia;
+    flex: 1;
+    background: #153e48;
+    color: #f5d399;
+    border: 1px solid #98794e;
+    padding: 13px 0;
+    border-radius: 10px 10px 0 0;
+  }
+  nav [aria-pressed='true'] {
+    background: #ffefcf;
+    color: #15394a;
+    border-color: #ffefcf;
+    box-shadow: 0 2px #ffefcf;
+    z-index: 1;
+  }
+  section,
+  dialog {
+    color: #1b3c40;
+    background: repeating-linear-gradient(0deg, #a3712305 0 1px, transparent 1px 4px), radial-gradient(ellipse, #fff9e7, #ffefcf 70%, #efd4ab);
+    border: 1px solid #fbe0ad;
+    box-shadow:
+      0 4px #bb925c,
+      0 6px #e9c791,
+      0 10px 11px #03162277;
+  }
+  section {
+    border-radius: 0 0 12px 12px;
+    padding: 17px 15px;
+    position: relative;
+    min-height: 452px;
+  }
+  section:before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 1px solid #b68b4b88;
+    pointer-events: none;
+    border-radius: 2px 2px 8px 8px;
+  }
+  section small,
+  em,
+  dialog small {
+    color: #88522c;
+    letter-spacing: 1.25px;
+  }
+  .id {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+  .id .reader-avatar {
+    flex: none;
+    width: 75px;
+    height: 75px;
+    border-radius: 45% 45% 8px 8px;
+    background: #b8d5cc;
+    outline: 1px solid #ac7742;
+    border: 3px solid #fff4d4;
+    box-shadow: 0 3px 4px #442a1444;
+  }
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+  h2 {
+    font-size: 25px;
+    line-height: 1.1;
+    margin: 5px 0;
+  }
+  p {
+    font-size: 14px;
+    line-height: 1.4;
+    color: #684a37;
+  }
+  .nums {
+    display: flex;
+    border-block: 1px solid #be914e87;
+    padding: 12px 0;
+    background: #d9bd7621;
+  }
+  .nums div {
+    flex: 1;
+    text-align: center;
+    font: 12px Arial;
+    color: #5d4434;
+  }
+  .nums div + div {
+    border-left: 1px solid #bb8b525e;
+  }
+  .nums b {
+    display: block;
+    color: #164851;
+    font: bold 24px Georgia;
+    margin-bottom: 3px;
+  }
+  h3 {
+    font-size: 19px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 17px 0 10px;
+  }
+  h3:after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid #af825381;
+  }
+  .line {
+    position: relative;
+    padding-left: 23px;
+    margin: 0 0 14px 6px;
+    border-left: 1px dashed #996f46;
+  }
+  .line div {
+    margin-bottom: 13px;
+    position: relative;
+    font-size: 15px;
+  }
+  .line div:before {
+    content: '✦';
+    position: absolute;
+    left: -32px;
+    color: #b24c2e;
+    background: #fff0d3;
+    padding: 0 2px;
+  }
+  .line em {
+    display: block;
+    font-size: 9px;
+    margin-bottom: 3px;
+  }
+  .next {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    text-align: left;
+    background: #154c50;
+    color: #fff4d0;
+    padding: 10px 12px;
+    border-radius: 9px;
+    box-shadow:
+      inset 0 0 0 3px #154c50,
+      inset 0 0 0 4px #deb97f80;
+  }
+  .next small {
+    color: #ffda8b;
+    font-size: 9px;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .next i {
+    margin-left: auto;
+    font-size: 25px;
+  }
+  .next img {
+    width: 43px;
+    height: 48px;
+    object-fit: cover;
+    border: 2px dotted #f7d692;
+    transform: rotate(-6deg);
+  }
+  footer {
+    text-align: center;
+    color: #e3be80;
+    letter-spacing: 4px;
+    font-size: 13px;
+    margin: 18px 0 0;
+  }
+  .pas-sellos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 17px 5px;
+  }
+  .pas-sellos button {
+    font: bold 13px Georgia;
+    align-content: start;
+  }
+  .stamp {
+    width: 87%;
+    aspect-ratio: 0.86;
+    display: block;
+    margin: 0 auto 9px;
+    padding: 6px;
+    position: relative;
+    filter: drop-shadow(1px 3px 2px #623c2544);
+    background: var(--ink);
+    outline: 2px dotted var(--ink);
+    outline-offset: 1px;
+    transform: rotate(var(--tilt));
+    color: #fff3d4;
+  }
+  .stamp img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 1px solid #ffdc96;
+    display: block;
+  }
+  .stamp b {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    right: 6px;
+    background: var(--ink);
+    font: 700 8px Arial;
+    letter-spacing: 1px;
+    padding: 4px 0 1px;
+  }
+  .stamp i {
+    font: bold 13px Georgia;
+    background: var(--ink);
+    position: absolute;
+    left: 5px;
+    top: 5px;
+    padding: 2px 5px;
+    border-radius: 0 0 7px 0;
+  }
+  .locked .stamp {
+    filter: sepia(0.7) grayscale(0.85);
+    opacity: 0.62;
+  }
+  .pas-sellos span {
+    display: block;
+    margin-top: 3px;
+    color: #815434;
+    font: 11px Arial;
+  }
+  .bar {
+    height: 6px;
+    background: #dbc49c;
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 12px 0 19px;
+  }
+  .bar div {
+    height: 100%;
+    background: #28736c;
+  }
+  .album {
+    text-align: center;
+  }
+  .album h2 {
+    margin-bottom: 5px;
+  }
+  .album > p:last-child {
+    margin: 16px 0 2px;
+    font-style: italic;
+  }
+  dialog {
+    border-radius: 15px;
+    width: calc(100% - 58px);
+    max-width: 325px;
+    text-align: center;
+    padding: 25px 20px;
+  }
+  dialog::backdrop {
+    background: #071726c9;
+  }
+  dialog .stamp {
+    width: 145px;
+    margin: 20px auto;
+  }
+  dialog .stamp b {
+    font-size: 12px;
+  }
+  dialog .stamp i {
+    font-size: 20px;
+  }
+  dialog p {
+    font-size: 16px;
+    margin: 10px 0;
+  }
+  dialog button {
+    background: #164b4f;
+    color: #fff2c9;
+    font-weight: bold;
+    border-radius: 9px;
+    padding: 13px 25px;
+    margin-top: 10px;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    section {
+      animation: pas-hoja 0.32s ease-out;
+      transform-origin: left center;
+    }
+    dialog[open] .stamp {
+      animation: pas-sello 0.42s ease-out;
+    }
+    header:after {
+      content: '✦';
+      position: absolute;
+      left: 47%;
+      color: #fff3af;
+      top: 20%;
+      animation: pas-luz 3s ease-in-out infinite;
+    }
+  }
+  .next img,
+  .stamp img[src='/assets/library/pasaporte-276/puerto.webp'] {
+    object-position: 85% center;
+  }
+  dialog .frase {
+    font-size: 14px;
+    font-style: italic;
+    color: #8b4e29;
+    padding: 0 6px;
+  }
+  dialog p {
+    margin: 8px 0;
+  }
+  dialog {
+    padding: 21px 17px;
+  }
+  h1,
+  h2,
+  h3,
+  b,
+  strong {
+    font-weight: bold;
+    line-height: 1.13;
+  }
+  h1 {
+    line-height: 1;
+  }
+  h2,
+  h3,
+  .line,
+  .id,
+  .nums,
+  .next {
+    overflow-wrap: anywhere;
+  }
+  .id div {
+    min-width: 0;
+  }
+  dialog {
+    margin: auto;
+    max-height: 92svh;
+    overscroll-behavior: contain;
+  }
+  .next {
+    text-wrap: pretty;
+  }
+  .pas-sellos button {
+    min-width: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .nuevo {
+      animation: pas-sello 0.5s var(--turno) ease-out backwards;
+    }
+    .nuevo:after {
+      content: '✦';
+      position: absolute;
+      top: -12px;
+      right: -5px;
+      color: #ffcf56;
+      font-size: 28px;
+      opacity: 0;
+      text-shadow: 0 0 7px #b66213;
+      animation: destello-pas 0.68s var(--turno);
+    }
+  }
+}
+@keyframes pas-hoja {
+  from {
+    transform: perspective(650px) rotateY(-16deg);
+    opacity: 0.45;
+  }
+}
+@keyframes pas-sello {
+  from {
+    scale: 1.3;
+    opacity: 0;
+  }
+  70% {
+    scale: 0.95;
+  }
+}
+@keyframes pas-luz {
+  50% {
+    opacity: 0.15;
+  }
+}
+@keyframes destello-pas {
+  40% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+}

@@ -34,6 +34,7 @@ Francisco antes de tocarlos (puede que la otra cuenta esté trabajando en ese mo
 
 ## 1. Reglas de trabajo (las pone Francisco, el dueño del proyecto)
 
+- **Foco lector** (20-12-2026). A Francisco le preocupa que las propuestas se alejen del núcleo de la app. Al proponer una mejora, explicar dónde encaja y cómo ayuda a leer, gestionar la biblioteca o recordar lo leído.
 - **Revisión por evidencias, sin entrar en previews** (actualizado el 15-12-2026). Francisco pide ahorrar uso. Solo generar o grabar vídeos si los pide expresamente, incluso si una instrucción anterior los mencionaba. Desactivar la grabación en las pruebas.
   Cada entrega incluye recorridos reales de la interfaz, capturas comparables a 360 y 390 si hay cambios visuales, las comprobaciones relevantes con sus fallos y limitaciones y la versión o commit correspondiente.
   Enviar al chat las capturas principales y, cuando se hayan pedido, los vídeos. No basta con decir la carpeta de `qa-report/`.

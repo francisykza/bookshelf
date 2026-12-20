@@ -3,7 +3,7 @@
 // mismo `ReadingEntryForm` que el calendario y la ficha; el Calendario es el `CalendarApp` de siempre; las Notas
 // son las mismas anotaciones del diario de cada libro (crear, editar, filtrar y borrar con confirmación).
 import { BookOpen, ChevronRight, Pencil, Plus, Search, Sun } from 'lucide-react';
-import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLuzBarrio } from '../book/useLuzBarrio';
 import { normalize } from '../../domain/bookPicker';
 import { campo, fragmento } from '../../domain/fragmentos';
@@ -22,6 +22,9 @@ import { Cover } from '../shelf/BookItem';
 import { CalendarApp } from './ReadingCalendar';
 import { ReadingEntryForm } from './ReadingEntryForm';
 
+import { useAtras } from '../../hooks/useAtras';
+const Pasaporte = lazy(() => import('../../features/pasaporte/Pasaporte'));
+
 const VIEWS = [
   { id: 'today', label: 'Hoy' },
   { id: 'calendar', label: 'Calendario' },
@@ -39,6 +42,8 @@ function TodayView({ cuaderno = false, onComplete, onOpenBook }) {
   const reading = state.books.filter((b) => b.status === 'reading');
   const [chosen, setChosen] = useState(() => (reading.some((b) => b.id === state.settings.currentBookId) ? state.settings.currentBookId : (reading[0]?.id ?? null)));
   const book = reading.find((b) => b.id === chosen) ?? reading[0] ?? null;
+  const [pasaporte, mostrarPasaporte] = useState(false);
+  useAtras(pasaporte, () => mostrarPasaporte(false));
   const [logging, setLogging] = useState(false);
   const [writing, setWriting] = useState(false);
   const adding = useConfirmedSave((id) => Boolean(book?.quotes.some((q) => q.id === id)));
@@ -72,6 +77,11 @@ function TodayView({ cuaderno = false, onComplete, onOpenBook }) {
           </li>
         ))}
       </ol>
+      {cuaderno && (
+        <button type="button" className="pcd-pasaporte" onClick={() => mostrarPasaporte(true)}>
+          <BookOpen aria-hidden="true" /> Pasaporte lector <ChevronRight aria-hidden="true" />
+        </button>
+      )}
     </section>
   );
   const registrar = (
@@ -103,7 +113,7 @@ function TodayView({ cuaderno = false, onComplete, onOpenBook }) {
   );
 
   return (
-    <div className="pcd-today">
+    <div className="pcd-today" data-escape-local={pasaporte ? "open" : undefined}>
       <header className="pcd-date">
         <h3>{date.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}</h3>
         <p>
@@ -144,6 +154,11 @@ function TodayView({ cuaderno = false, onComplete, onOpenBook }) {
       </section>
 
       {cuaderno && semana}
+      {pasaporte && (
+        <Suspense fallback={<p role="status">Abriendo el pasaporte…</p>}>
+          <Pasaporte cerrar={() => mostrarPasaporte(false)} />
+        </Suspense>
+      )}
       {book && (
         <section className="pcd-section" aria-labelledby="diary-take-title">
           <h4 id="diary-take-title">{cuaderno ? 'Mi última nota' : 'Lo que me llevo de estas páginas'}</h4>
