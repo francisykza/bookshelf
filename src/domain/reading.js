@@ -3,7 +3,7 @@
 // el avance respecto a la anterior (`delta`) y las páginas leídas que cuentan para estadísticas (`pages`).
 // Todo es puro: la vista previa del formulario y el guardado usan las mismas funciones.
 import { clampPage, clampPercent, fmtNum, isDigital, newId, positionOf, roundTo, trackUnit } from './books';
-import { addDays, dayKey } from './dates';
+import { addDays, dayKey, parseDay } from './dates';
 
 export const MODES = {
   added: { label: 'He leído', help: 'Páginas que has leído en esta sesión.' },
@@ -58,8 +58,9 @@ export function validateInput(book, mode, text) {
     return { value };
   }
   if (decimals > 0) return { error: 'Las páginas son números enteros.' };
+  if (!Number.isSafeInteger(value)) return { error: 'El número de páginas no es válido.' };
   if (mode === 'added' && value < 1) return { error: 'Escribe al menos 1 página.' };
-  if (mode === 'page' && book.pageCount && value > book.pageCount) return { error: `El libro tiene ${book.pageCount} páginas.` };
+  if ((mode === 'page' || mode === 'added') && book.pageCount && value > book.pageCount) return { error: `El libro tiene ${book.pageCount} páginas.` };
   return { value };
 }
 
@@ -87,7 +88,8 @@ export function previousPosition(book, log, date, mode) {
     const current = positionOf(book);
     return { latest, from: current > 0 || known.length || mode === 'added' ? current : null };
   }
-  const before = known.filter((e) => e.date <= date).pop();
+  const cicloDestino = ciclo(book, { date });
+  const before = known.filter((e) => e.date <= date && ciclo(book, e) === cicloDestino).pop();
   return { latest, from: before ? before.to : null };
 }
 
@@ -139,7 +141,10 @@ export function buildEntry(book, log, { date, mode, text, declared = false, id =
   if (latest && to != null && (kind === 'correction' || to > positionOf(book))) position = to;
   const later = chain(log, book, unit).find((e) => e.date > date);
   const conflict = later && to != null && to > later.to ? later : null;
-  return { entry, position, conflict, correction: kind === 'correction' };
+  const siguiente = later && bookLog(log, book.id).find(e => e.date > date);
+  const cambio = enlazar(book, from, entry, siguiente);
+  if (cambio.error) return { error: cambio.error, conflict };
+  return { ...cambio, entry, position, conflict, correction: kind === 'correction' };
 }
 
 /**
@@ -184,22 +189,127 @@ export function quickUpdate(book, log, target, { date, now = new Date().toISOStr
  */
 export function editEntry(entry, book, text) {
   const mode = entry.mode ?? 'added';
-  const checked = validateInput(book ?? { pageCount: entry.total }, mode, text);
+  // Para una edición antigua conservamos la unidad y el total con los que se registró.
+  const historico = { pageCount: entry.total || book?.pageCount, trackBy: entry.unit };
+  if ((mode === 'page' || entry.unit === 'pages') && mode !== 'added' && !historico.pageCount) return { error: 'Falta el total de páginas de esta edición.' };
+  const checked = validateInput(historico, mode, text);
   if (checked.error) return checked;
   const unit = entry.unit;
+  let entered = null;
   let to = entry.to;
   let delta;
   if (mode === 'added') {
     delta = checked.value;
     to = entry.from != null ? entry.from + delta : null;
   } else {
-    to = book ? targetOf(book, mode, checked.value).to : checked.value;
+    ({ to, entered } = targetOf(historico, mode, checked.value));
     delta = entry.from != null ? roundTo(to - entry.from, unit === 'percent' ? 1 : 0) : null;
   }
+  if (mode === 'added' && historico.pageCount && to > historico.pageCount && entry.from < historico.pageCount) {
+    const quedan = historico.pageCount - entry.from;
+    return { error: 'Empezaste en la página ' + entry.from + ' de ' + historico.pageCount + '. Puedes añadir hasta ' + quedan + (quedan === 1 ? ' página.' : ' páginas.') };
+  }
+  const error = posicionValida({ ...entry, to, pages: mode === 'added' ? delta : 0 }, historico);
+  if (error) return { error };
   if (entry.kind === 'read' && delta != null && delta < 0) return { error: 'Eso sería un retroceso: bórralo y registra una corrección.' };
   if (entry.kind === 'correction' && delta != null && delta >= 0) return { error: 'Una corrección tiene que quedar por debajo de la posición anterior.' };
   const pages = entry.kind === 'read' && unit === 'pages' ? Math.max(0, delta ?? 0) : 0;
-  return { entry: { ...entry, to, delta, pages, editedAt: new Date().toISOString(), active: entry.kind === 'read' && ((delta ?? 0) > 0 || !!entry.active) } };
+  const nueva = { ...entry, to, delta, pages, editedAt: new Date().toISOString(), active: entry.kind === 'read' && ((delta ?? 0) > 0 || (!!entry.active && !(entry.delta > 0))) };
+  if (entered) nueva.entered = entered;
+  else delete nueva.entered;
+  return { entry: nueva };
+}
+
+// Las posiciones de otra lectura del mismo título no delimitan la actual.
+function ciclo(book, e) {
+  if (!book.pastReads?.length) return '';
+  const instante = e.createdAt && new Date(e.createdAt);
+  return [...book.pastReads, book].filter(r => {
+    if (!r?.startedAt) return false;
+    const inicio = new Date(r.startedAt);
+    return instante && dayKey(instante) === e.date ? inicio <= instante : dayKey(inicio) <= e.date;
+  }).length;
+}
+
+function limiteDe(entry, book) {
+  const total = entry.total || book.pageCount;
+  return entry.unit === 'percent' ? 100 : total;
+}
+
+function posicionValida(entry, book) {
+  const limite = limiteDe(entry, book);
+  if (limite && (entry.to > limite || entry.pages > limite)) return entry.unit === 'percent'
+    ? 'El porcentaje no puede superar el 100 %.'
+    : 'El libro tiene ' + limite + ' páginas. Revisa el avance de esta sesión.';
+  return null;
+}
+
+// La sesión posterior conserva su destino. Solo cambia el tramo compartido, nunca los demás días.
+function enlazar(book, anterior, nueva, siguiente) {
+  if (!siguiente || nueva.to == null || siguiente.to == null || nueva.unit !== siguiente.unit ||
+      ciclo(book, nueva) !== ciclo(book, siguiente) || nueva.to === anterior) return {};
+  if (nueva.unit === 'pages' && siguiente.total && nueva.total && siguiente.total !== nueva.total) return {};
+  const coincide = anterior != null && siguiente.from === anterior;
+  if (!coincide && siguiente.from == null) return {};
+  const cuando = parseDay(siguiente.date).toLocaleDateString('es-ES', {day:'numeric', month:'short',year:'numeric'});
+  const aviso = 'Revisa la sesión del ' + cuando + ' antes de guardar. ';
+  if (!coincide) {
+    if (siguiente.kind === 'read' && nueva.to > siguiente.from && nueva.to > (anterior ?? 0)) {
+      return {error: aviso + 'Las páginas se solaparían.'};
+    }
+    return {};
+  }
+  const delta = roundTo(siguiente.to - nueva.to, nueva.unit === 'percent' ? 1 : 0);
+  const correccion = siguiente.kind === 'correction';
+  if (!correccion && siguiente.to === siguiente.from) return delta < 0 ? { error: aviso + 'La posición siguiente quedaría por detrás.' } : {};
+  if (correccion ? delta >= 0 : delta < 0 || (delta === 0 && siguiente.delta > 0)) {
+    return {error: aviso + (correccion ? 'Dejaría de ser una corrección.' : 'La lectura siguiente debe terminar después de esta.')};
+  }
+  const ajuste = { ...siguiente, from: nueva.to, delta, pages: !correccion && nueva.unit === 'pages' ? delta : 0 };
+  const cantidad = n => fmtNum(n) + (nueva.unit === 'percent' ? ' puntos porcentuales' : n === 1 ? ' página' : ' páginas');
+  const avisoAjuste = 'El ' + cuando + (correccion ? ' se ajustará la corrección' : ' pasarás de ' + cantidad(siguiente.delta ?? roundTo(siguiente.to - siguiente.from, 1)) + ' a ' + cantidad(delta)) +
+    '. Se mantiene ' + (nueva.unit === 'percent' ? 'el ' + fmtNum(siguiente.to) + ' %.' : 'la página ' + siguiente.to + '.');
+  return { ajuste, avisoAjuste, original: siguiente };
+}
+
+export function posicionVinculada(book, log, entry) {
+  if (!book || entry.to == null || entry.unit !== trackUnit(book) || positionOf(book) !== entry.to) return false;
+  if (bookLog(log, book.id).at(-1)?.id !== entry.id) return false;
+  if (book.pastReads?.length && book.startedAt && ciclo(book, entry) !== [...book.pastReads, book].filter(r => r?.startedAt).length) return false;
+  return true;
+}
+
+export function puedeRetroceder(book, log, entry) {
+  return entry.from != null && entry.from >= 0 && entry.from <= (entry.unit === 'percent' ? 100 : book.pageCount)
+    && entry.from !== entry.to && posicionVinculada(book, log, entry);
+}
+
+export function ajustarLog(log, ajuste) {
+  return ajuste ? log.map(e => e.id === ajuste.id ? ajuste : e) : log;
+}
+
+export function planEditar(log, book, entry, text) {
+  if (!book) return {error:'El libro ya no está disponible.'};
+  const resultado = editEntry(entry, book, text);
+  if (resultado.error) return resultado;
+  const nueva = resultado.entry;
+  const lista = bookLog(log, book.id);
+  const i = lista.findIndex(e => e.id === entry.id);
+  if (i < 0) return {error:'La sesión ya no está disponible.'};
+  const anterior = lista[i - 1];
+  if (anterior && (!anterior.total || !nueva.total || anterior.total === nueva.total) && anterior.unit === nueva.unit && ciclo(book, anterior) === ciclo(book, nueva) &&
+      anterior.to != null && nueva.from != null && nueva.from < anterior.to && nueva.kind === 'read' && nueva.to !== entry.to) {
+    return {error:'Hay un solapamiento anterior. Revisa primero la sesión previa.'};
+  }
+  const vinculada = posicionVinculada(book, log, entry);
+  if (vinculada && nueva.unit === 'pages' && nueva.to > book.pageCount) return {error:'El libro tiene ' + book.pageCount + ' páginas.'};
+  const siguiente = lista[i + 1];
+  // Solo al confirmar la edición se puede reparar un solapamiento previo.
+  const solapada = siguiente?.kind === 'read' && siguiente.from != null && siguiente.to > siguiente.from &&
+    entry.kind === 'read' && entry.to > siguiente.from && nueva.to >= siguiente.from;
+  const cambio = enlazar(book, solapada ? siguiente.from : entry.to, nueva, siguiente);
+  if (cambio.error) return cambio;
+  return { ...resultado, ...cambio, position: vinculada && nueva.to !== entry.to ? nueva.to : null };
 }
 
 /** Valor del registro tal como se teclea al editarlo. */

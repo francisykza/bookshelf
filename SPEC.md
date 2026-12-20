@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.276.0 · 2026-12-20 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.277.0 · 2026-12-20 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12591,3 +12591,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Mi viaje muestra retrato y alias del perfil si existen, libros propios distintos terminados, días activos y páginas anotadas, tres momentos de la trayectoria como máximo y el sello pendiente con mayor progreso relativo.
 - Sellos retroactivos. Zarpar y Biblioteca por 1 y 25 libros distintos terminados. Siete días y Cien amaneceres por 7 y 100 días con lectura, sin exigir que sean seguidos. Marginalia por la primera nota o cita. Mil páginas por avances registrados con redondeo por mes como en el calendario. Se incluyen lecturas anteriores en pastReads. Se excluyen ejemplos, correcciones, fechas futuras y sesiones sin libro. Los libros terminados y notas sin fecha válida cuentan sin atribuirles un día ficticio.
 - Los sellos reflejan el historial disponible y se recalculan si se edita. Sin guardar nuevos datos en la biblioteca, sin migraciones. Destellos del puerto, paso de página y estampado de sellos al descubrirlos en la sesión. Se respeta el movimiento reducido. Solo se añade puerto.webp (168736 bytes) de la ilustración original.
+
+## 277. Integridad del historial de lectura (1.277.0)
+
+- El calendario distingue páginas añadidas, página alcanzada y porcentaje. Al editar se respetan el total y la unidad del registro cuando se conocen. Los avances fuera de los límites no se guardan.
+- Una edición o inserción retrospectiva que cambia el inicio de la siguiente sesión enlazada conserva su destino y anticipa el nuevo avance. Si la siguiente lectura positiva se quedaría sin avance o una corrección perdería su sentido, se bloquea el cambio. Al confirmar una edición se pueden reparar también solapamientos previos de dos lecturas compatibles. Sin reparación masiva. Si falla el alta en el formulario se restaura también el tramo ajustado.
+- Solo se mueve el marcador al editar la última sesión vinculada a la posición actual. Para distinguir relecturas se usan las fechas de inicio disponibles. El borrado exige confirmación y permite conservar el marcador o volver al origen cuando este se conoce, es válido y la posición sigue vinculada. Borrar no redistribuye páginas entre otros días. Sin migración.

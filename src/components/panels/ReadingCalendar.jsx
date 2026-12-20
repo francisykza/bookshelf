@@ -6,7 +6,7 @@ import { PortIcon } from '../../ui/PortIcon';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { dayKey, parseDay } from '../../domain/dates';
 import { hash } from '../../domain/books';
-import { dayDatum, editEntry, entryInput, entryText, groupByDay, heat, isActive, summarize } from '../../domain/reading';
+import { dayDatum, planEditar, puedeRetroceder, entryInput, entryText, groupByDay, heat, isActive, summarize } from '../../domain/reading';
 import { monthCells } from '../../domain/roomSurfaces';
 import { useLibrary } from '../../state/useLibrary';
 import { Cover } from '../shelf/BookItem';
@@ -54,11 +54,32 @@ export function CalCover({ book }) {
 
 /** Una fila del historial: lo que se registró, con edición y borrado de ESE registro. */
 function EntryRow({ entry, book }) {
-  const { actions } = useLibrary();
+  const { state, actions } = useLibrary();
+  const log = state.progress.readingLog;
+  const [borrar, confirmar] = useState(false);
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState('');
-  const check = editing && text.trim() ? editEntry(entry, book, text) : null;
+  const check = editing && text.trim() ? planEditar(log, book, entry, text) : null;
   const label = entryText(entry);
+  if (borrar) {
+    const volver = puedeRetroceder(book, log, entry);
+    const posicion = entry.unit === 'percent' ? String(entry.from).replace('.', ',') + ' %' : 'la página ' + entry.from;
+    const quitar = (retroceder) => {
+      actions.removeSession(entry.id, retroceder);
+      setTimeout(() => actions.persistNow(), 0);
+    };
+    return (
+      <li className="entry-row">
+        <div className="sesion-borrar" role="group" aria-label="Confirmar borrado">
+          <strong>¿Borrar esta sesión?</strong>
+          <span>{label}</span>
+          {volver && <button type="button" onClick={() => quitar(true)}>Borrar y volver a {posicion}</button>}
+          <button type="button" onClick={() => quitar(false)}>Borrar sin mover el marcador</button>
+          <button type="button" autoFocus onClick={() => confirmar(false)}>Cancelar</button>
+        </div>
+      </li>
+    );
+  }
   if (editing) {
     return (
       <li className="entry-row" data-editing="true">
@@ -75,6 +96,7 @@ function EntryRow({ entry, book }) {
             }, 0);
           }}
         >
+          <small className="sesion-unidad">{entry.mode === 'percent' ? 'Porcentaje alcanzado' : entry.mode === 'page' ? 'Página alcanzada' : 'Páginas leídas en esta sesión'}</small>
           <input value={text} onChange={(e) => setText(e.target.value)} inputMode="decimal" aria-label={`Nuevo valor para «${label}»`} aria-invalid={!!check?.error || undefined} autoFocus />
           <button type="submit" className="icon-btn icon-btn--tiny" disabled={!check?.entry} aria-label="Guardar el cambio">
             <PortIcon name="check" />
@@ -85,6 +107,7 @@ function EntryRow({ entry, book }) {
           <small className={check?.error ? 'reading-form__error' : 'reading-form__help'} role={check?.error ? 'alert' : undefined}>
             {check?.error ?? (check?.entry ? `Quedará: ${entryText(check.entry)}` : 'Escribe el valor corregido.')}
           </small>
+          {check?.avisoAjuste && <small role="status">{check.avisoAjuste}</small>}
         </form>
       </li>
     );
@@ -104,7 +127,7 @@ function EntryRow({ entry, book }) {
       >
         <PortIcon name="lapiz" />
       </button>
-      <button type="button" className="icon-btn icon-btn--tiny" onClick={() => actions.removeSession(entry.id)} aria-label={`Borrar «${label}» de ${book.title}`}>
+      <button type="button" className="icon-btn icon-btn--tiny" onClick={() => confirmar(true)} aria-label={`Borrar «${label}» de ${book.title}`}>
         <PortIcon name="papelera" />
       </button>
     </li>

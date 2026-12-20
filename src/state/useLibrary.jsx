@@ -7,7 +7,7 @@ import { logPersist, serializeState, warmSerialization } from './serialize';
 import { SAMPLE_EDITIONS, sampleBook, sampleBooks, sampleReadingLog } from '../data/sampleBooks';
 import { sinEjemplos } from '../domain/ejemplos';
 import { clampPage, createBook, newId, normalizeRating, normalizeTotal, percentRead, roundTo, shelfSort, startReread, trackUnit, withPosition, withStatus, withTracking } from '../domain/books';
-import { appendEntry, bookLog, editEntry, isActive, normalizeLog, quickUpdate } from '../domain/reading';
+import { ajustarLog, appendEntry, planEditar, puedeRetroceder, isActive, normalizeLog, quickUpdate } from '../domain/reading';
 import { dayKey, timeOfDayByClock, weekKey } from '../domain/dates';
 import { EMPTY_COMPANION, applyTreasure } from '../domain/companion';
 import { applyImportBatch, setImportStatus, startImport, undoImport } from '../features/imports/importService';
@@ -245,7 +245,7 @@ function reducerBase(state, action) {
       return {
         ...state,
         books: position != null ? placeBook(state, entry.bookId, position, now) : state.books,
-        progress: { ...state.progress, readingLog, figures: sealFor(state, entry) },
+        progress: { ...state.progress, readingLog: ajustarLog(readingLog, action.ajuste), figures: sealFor(state, entry) },
       };
     }
     case 'revertLog': {
@@ -255,21 +255,28 @@ function reducerBase(state, action) {
       return {
         ...state,
         books: state.books.map((b) => (b.id === action.book.id ? action.book : b)),
-        progress: { ...state.progress, readingLog: state.progress.readingLog.filter((e) => e.id !== action.entryId), figures: action.figures },
+        progress: { ...state.progress, readingLog: ajustarLog(state.progress.readingLog.filter((e) => e.id !== action.entryId), action.original), figures: action.figures },
       };
     }
-    case 'editSession': {
-      // Editar por id: recalcula el registro, no concede sellos; si es el último del libro, mueve la posición
+    case 'editSession':
+    case 'removeSession': {
       const log = state.progress.readingLog;
       const entry = log.find((e) => e.id === action.sessionId);
       if (!entry) return state;
       const book = state.books.find((b) => b.id === entry.bookId);
-      const res = editEntry(entry, book, action.text);
+      if (action.type === 'removeSession') {
+        if (action.retroceder && !puedeRetroceder(book, log, entry)) return state;
+        return {
+          ...state,
+          books: action.retroceder ? placeBook(state, entry.bookId, entry.from, new Date().toISOString()) : state.books,
+          progress: { ...state.progress, readingLog: log.filter((e) => e.id !== entry.id) },
+        };
+      }
+      const res = planEditar(log, book, entry, action.text);
       if (res.error) return state;
-      const mine = bookLog(log, entry.bookId);
-      const isLast = mine[mine.length - 1]?.id === entry.id;
-      const books = isLast && book && res.entry.to != null && res.entry.unit === trackUnit(book) ? placeBook(state, book.id, res.entry.to, new Date().toISOString()) : state.books;
-      return { ...state, books, progress: { ...state.progress, readingLog: log.map((e) => (e.id === entry.id ? res.entry : e)) } };
+      const books = res.position == null ? state.books : placeBook(state, entry.bookId, res.position, res.entry.editedAt);
+      const readingLog = ajustarLog(ajustarLog(log, res.entry), res.ajuste);
+      return { ...state, books, progress: { ...state.progress, readingLog } };
     }
     case 'sellarCarta':
     case 'abrirCarta': {
@@ -287,11 +294,6 @@ function reducerBase(state, action) {
       else delete notes[action.month];
       return { ...state, progress: { ...state.progress, monthNotes: notes } };
     }
-    case 'removeSession':
-      return {
-        ...state,
-        progress: { ...state.progress, readingLog: state.progress.readingLog.filter((e) => e.id !== action.sessionId) },
-      };
     // 1.184 · «Empezar con los míos»: fuera los libros de ejemplo y sus lecturas (src/domain/ejemplos.js)
     case 'quitarEjemplos':
       return sinEjemplos(state);
@@ -517,14 +519,14 @@ function BibliotecaLocal({ inicio, children }) {
       updateBook: (id, patch) => dispatch({ type: 'updateBook', id, patch }),
       setPage: (id, page, source) => dispatch({ type: 'setPage', id, page, source }),
       setTracking: (id, unit) => dispatch({ type: 'setTracking', id, unit }),
-      logReading: (entry, position) => dispatch({ type: 'logReading', entry, position }),
+      logReading: (entry, position, ajuste) => dispatch({ type: 'logReading', entry, position, ajuste }),
       sellarCarta: (carta) => dispatch({ type: 'sellarCarta', carta }),
       abrirCarta: (id) => dispatch({ type: 'abrirCarta', id }),
       setMonthNote: (month, patch) => dispatch({ type: 'setMonthNote', month, patch }),
-      revertLog: (entryId, book, figures) => dispatch({ type: 'revertLog', entryId, book, figures }),
+      revertLog: (entryId, book, figures, original) => dispatch({ type: 'revertLog', entryId, book, figures, original }),
       startReread: (id) => dispatch({ type: 'startReread', id }),
       editSession: (sessionId, text) => dispatch({ type: 'editSession', sessionId, text }),
-      removeSession: (sessionId) => dispatch({ type: 'removeSession', sessionId }),
+      removeSession: (sessionId, retroceder = false) => dispatch({ type: 'removeSession', sessionId, retroceder }),
       // Escritura inmediata tras guardar una lectura: devuelve false si el almacenamiento falla (SPEC §14.6)
       persistNow: guardar,
       removeBook: (id) => dispatch({ type: 'removeBook', id }),

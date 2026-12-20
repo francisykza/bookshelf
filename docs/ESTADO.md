@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.277.0 local sin commit.** Historial de lectura (§277). Sigue publicada la 1.276.0.
+
 - **1.276.0 aprobada y publicada el 20-12-2026.** Pasaporte lector (§276). Sin migraciones.
 
 - **1.275.0 aprobada y publicada el 20-12-2026.** Bandeja del correo (§275). Sin migraciones.
@@ -885,6 +887,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
+- Revisar la 1.277.0 con Francisco antes de publicar. Hoja de ruta aprobada del núcleo lector. 1.278 copias, validación y comparación. 1.279 estadísticas, relecturas y libros eliminados. 1.280 registro rápido. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
 - Validar la 1.275.0 en móvil físico, Safari y sesión real.
@@ -1387,6 +1391,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 20-12-2026 · 1.277.0 (ChatGPT, esperando aprobación)
+
+- Pedido de Francisco «Sí, me parece bien esta nueva hoja de ruta. Vamos a comenzar con la 1.277.0, corrigiendo la integridad del historial de lectura y los problemas que has detectado.»
+- Hecho en local (§277). Límites, ajustes entre sesiones y marcador en reading.js y useLibrary.jsx. Avisos y confirmación en ReadingEntryForm.jsx, ReadingCalendar.jsx y laptop.css. Versión en package.json, diag.js, sw.js y SPEC.md. Pruebas nuevas en historial.test.js y v1277-historial.spec.js.
+- Pruebas. Build y diff correctos. Vitest 295/295 en dominio, estado, pasaporte, EPUB y correo. Playwright 14/14 en Edge con datos simulados a 360 y 390 px, registro, Hoy, calendario e historial. Capturas en qa-report/v1277-historial. Oxlint muestra avisos de React. Sin verificar en móvil físico, Safari, cuenta real ni entre dispositivos.
+- Sigue revisar capturas y esperar autorización de publicación. Todo lo anterior sin commit. Sin migraciones. Se mantienen aparte .claude/ y las sondas _probe preexistentes.
 
 ### 20-12-2026 · 1.276.0 (ChatGPT, aprobada y publicada)
 

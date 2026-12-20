@@ -128,14 +128,14 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
     const figuresBefore = state.progress.figures;
     const completes = completesReading(before, draft.position);
     const saved = ficha && minutes && !draft.correction ? { ...draft.entry, minutes: Number(minutes) } : draft.entry;
-    actions.logReading(saved, draft.position);
+    actions.logReading(saved, draft.position, draft.ajuste);
     // Progreso, sesión y estado se guardan juntos en una sola escritura; si falla, se deshace en memoria (no
     // se muestra como terminada) y el formulario conserva sus datos para reintentar con el mismo id
     setTimeout(() => {
       if (!actions.persistNow()) {
         lock.current = false;
         setSaving(false);
-        actions.revertLog(draft.entry.id, before, figuresBefore);
+        actions.revertLog(draft.entry.id, before, figuresBefore, draft.original);
         performance.mark?.('lectura:fallida');
         playUiSound('save-error');
         setFailure('No se ha podido guardar en este dispositivo. Tus datos siguen aquí: vuelve a intentarlo.');
@@ -369,6 +369,7 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
           )}
         </div>
       )}
+      {draft?.avisoAjuste && <p className="reading-form__warn" role="status">{draft.avisoAjuste}</p>}
       {ficha && !draft?.correction && <label className="mar-campo">Tiempo de lectura
         <input type="number" placeholder="Minutos (opcional)" min="1" max="1440" step="1" inputMode="numeric" disabled={saving} value={minutes} onChange={e=>setMinutes(e.target.value)} />
       </label>}

@@ -1891,3 +1891,31 @@
     scroll-padding-bottom: 0;
   }
 }
+
+/* Historial de lectura. La decisión se toma junto al registro seleccionado. */
+.entry-row .sesion-borrar {
+  display: grid;
+  width: 100%;
+  gap: 6px;
+  padding: 10px;
+  background: #fff3d9;
+  color: #482b20;
+  border: 1px solid #b38755;
+  border-radius: 9px;
+  font: 14px/1.35 Georgia, serif;
+}
+.entry-row .sesion-borrar button {
+  background: #fffaf0;
+  color: #7a2b24;
+  border: 1px solid #c39770;
+  border-radius: 7px;
+  padding: 5px;
+  font: bold 14px/1.2 Georgia, serif;
+  min-height: 44px;
+}
+.entry-row .sesion-borrar button:last-child { background: #24574e; color: white; }
+.entry-row .entry-row__edit .sesion-unidad { font-weight: bold; }
+.pc .entry-row .entry-row__edit input { color: #362120; }
+.pc .entry-row .entry-row__edit small[role='alert'] { color: #9c3025; font-weight: bold; }
+.port-cal[data-luz='noche'] .entry-row .entry-row__edit small { color: #fff0d6; }
+.port-cal[data-luz='noche'] .entry-row .entry-row__edit small[role='alert'] { color: #ffba97; }
