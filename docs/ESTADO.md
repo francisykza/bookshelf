@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.276.0 aprobada, pendiente de verificar.** Pasaporte lector (§276). Sigue publicada la 1.275.0.
+- **1.276.0 aprobada y publicada el 20-12-2026.** Pasaporte lector (§276). Sin migraciones.
 
 - **1.275.0 aprobada y publicada el 20-12-2026.** Bandeja del correo (§275). Sin migraciones.
 
@@ -1387,6 +1387,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 20-12-2026 · 1.276.0 (ChatGPT, aprobada y publicada)
+
+- Francisco pidió publicar la 1.276.0 y auditar el núcleo lector sin cambios funcionales.
+- Publicado 13da26c (§276) en ambas ramas. Confirmados v1.276.0 en https://libotown.es/sw.js y 308 del dominio anterior. Módulo de producción Pasaporte-CgxT5sfC.js e ilustración puerto.webp con HTTP 200. Sin migraciones.
+- Auditoría de solo lectura. 355 de 356 pruebas seleccionadas pasan. El caso Goodreads convierte CRLF en CRCRLF, con LF y CRLF normales se obtienen los mismos ocho registros. Reproducidos en Edge con datos ficticios el exceso de páginas al editar y la búsqueda por ISBN con guiones. En memoria se comprobaron divergencias al editar y quitar registros, copias incompletas y diferencias que no muestra el comparador. Sin sesiones reales, móviles físicos ni prueba entre dispositivos. No se modificó el código tras la publicación.
+- Sigue revisar el informe con Francisco. No hay correcciones aprobadas.
 
 ### 20-12-2026 · 1.276.0 (ChatGPT, aprobada)
 
