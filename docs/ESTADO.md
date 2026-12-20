@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.273.0 aprobada, pendiente de verificación.** Los gestos de Lúa (SPEC §273). Sigue publicada la 1.272.0.
+- **1.273.0 aprobada y publicada el 20-12-2026.** Los gestos de Lúa (SPEC §273). Sin migraciones.
 
 - **1.272.0 aprobada y publicada el 17-12-2026.** Lúa en 3D y reducción del despliegue (SPEC §272). Sin migraciones.
 
@@ -879,7 +879,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Validar 1.264.0 en móvil físico, Safari y sesión real. Validar 1.265.0 en móvil físico, Safari y sesión real. Validar 1.266.0 en móvil físico, Safari y sesión real. Validar 1.267.0 en móvil físico, Safari y sesión real. Validar 1.268.0 en móvil físico, Safari, sesión real y compartir nativo. Validar 1.269.0 en móvil físico, Safari y sesión real. Validar 1.270.0 en móvil físico, Safari y sesión real. Validar 1.271.0 en móvil físico, Safari y sesión real. Validar 1.272.0 en móvil físico y sesión real. Verificar publicación de la 1.273.0 y revisar la maqueta de la 1.274.0.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Validar 1.264.0 en móvil físico, Safari y sesión real. Validar 1.265.0 en móvil físico, Safari y sesión real. Validar 1.266.0 en móvil físico, Safari y sesión real. Validar 1.267.0 en móvil físico, Safari y sesión real. Validar 1.268.0 en móvil físico, Safari, sesión real y compartir nativo. Validar 1.269.0 en móvil físico, Safari y sesión real. Validar 1.270.0 en móvil físico, Safari y sesión real. Validar 1.271.0 en móvil físico, Safari y sesión real. Validar 1.272.0 en móvil físico y sesión real. Validar la 1.273.0 en móvil físico y con sesión real y revisar la maqueta de la 1.274.0.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1377,6 +1377,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 20-12-2026 · 1.273.0 (ChatGPT, aprobada y publicada)
+
+- Francisco aprobó publicar la 1.273.0 y continuar con la maqueta.
+- Publicado c2e5e86 (§273) en ambas ramas. Confirmados v1.273.0 en https://libotown.es/sw.js y 308 del dominio anterior a https://libotown.es/. Sin migraciones. Pruebas y límites en entradas anteriores.
+- Sigue revisar con Francisco la propuesta de carta al futuro de la 1.274.0 en qa-report/v1274-propuesta/, sin integrar. Preservar .claude/ y sondas.
 
 ### 20-12-2026 · 1.273.0 (ChatGPT, aprobada)
 
