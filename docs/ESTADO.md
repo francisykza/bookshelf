@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.275.0 aprobada, pendiente de verificar.** Bandeja del correo (§275). Sigue publicada la 1.274.0.
+- **1.275.0 aprobada y publicada el 20-12-2026.** Bandeja del correo (§275). Sin migraciones.
 
 - **1.274.0 aprobada y publicada el 20-12-2026.** Una carta al futuro (§274). Sin migraciones.
 
@@ -1383,6 +1383,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 20-12-2026 · 1.275.0 (ChatGPT, aprobada y publicada)
+
+- Francisco pidió publicar la 1.275.0 y continuar con la maqueta del pasaporte lector.
+- Publicado f9308b8 (§275) en ambas ramas. Confirmados v1.275.0 en https://libotown.es/sw.js y 308 del dominio anterior. Verificado el módulo de producción Archivo-DICVLH4y.js con la bandeja y Mis cartas (HTTP 200). Sin migraciones. Límites de pruebas en la entrada local.
+- Sigue la maqueta de la 1.276.0 sin integrar.
 
 ### 20-12-2026 · 1.275.0 (ChatGPT, aprobada)
 
