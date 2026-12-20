@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.273.0 aprobada, pendiente de verificación.** Los gestos de Lúa (SPEC §273). Sigue publicada la 1.272.0.
+
 - **1.272.0 aprobada y publicada el 17-12-2026.** Lúa en 3D y reducción del despliegue (SPEC §272). Sin migraciones.
 
 - **1.271.0 aprobada y publicada el 17-12-2026.** Cartas de Libo (SPEC §271). Sin migraciones.
@@ -877,7 +879,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Validar 1.264.0 en móvil físico, Safari y sesión real. Validar 1.265.0 en móvil físico, Safari y sesión real. Validar 1.266.0 en móvil físico, Safari y sesión real. Validar 1.267.0 en móvil físico, Safari y sesión real. Validar 1.268.0 en móvil físico, Safari, sesión real y compartir nativo. Validar 1.269.0 en móvil físico, Safari y sesión real. Validar 1.270.0 en móvil físico, Safari y sesión real. Validar 1.271.0 en móvil físico, Safari y sesión real. Validar 1.272.0 en móvil físico y sesión real. Preparar propuesta 1.273.0 de Lúa.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Validar 1.264.0 en móvil físico, Safari y sesión real. Validar 1.265.0 en móvil físico, Safari y sesión real. Validar 1.266.0 en móvil físico, Safari y sesión real. Validar 1.267.0 en móvil físico, Safari y sesión real. Validar 1.268.0 en móvil físico, Safari, sesión real y compartir nativo. Validar 1.269.0 en móvil físico, Safari y sesión real. Validar 1.270.0 en móvil físico, Safari y sesión real. Validar 1.271.0 en móvil físico, Safari y sesión real. Validar 1.272.0 en móvil físico y sesión real. Verificar publicación de la 1.273.0 y revisar la maqueta de la 1.274.0.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1375,6 +1377,32 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 20-12-2026 · 1.273.0 (ChatGPT, aprobada)
+
+- Francisco confirmó «Sí, publicar la 1.273.0 y continuar con la maqueta».
+- Entrega de §273 sin cambios de código posteriores a las pruebas del 17-12. 175 pruebas unitarias, 6 de navegador, compilación y análisis correctos. Sin migraciones. Sin probar en móvil físico ni sesión real.
+- Sigue comprobar producción y valorar la maqueta local de la 1.274.0, excluida del despliegue.
+
+### 20-12-2026 · 1.274.0 Una carta al futuro (ChatGPT, propuesta local)
+
+- Francisco dijo «vAMOS A CONTINUAR». Pendiente confirmación de publicación de la 1.273.0.
+- Maqueta aislada en qa-report/v1274-propuesta/carta.html con ilustraciones existentes, fechas y libro ficticios. Sin cambios en la app, SPEC ni Supabase.
+- Pruebas. Tras concretar el selector del botón de sellar al añadir la entrega, pasan ambos recorridos de Edge a 360 y 390. Se comprobaron mensaje vacío, tres plazos, sellado y lectura simulada. Sin persistencia, programación real ni pruebas en móvil físico.
+- Sigue confirmar publicación de la 1.273.0 y valorar la maqueta de la 1.274.0 antes de integrar nada. Sin commit los cambios de la entrada anterior y esta nota.
+
+### 17-12-2026 · 1.273.0 (ChatGPT, local sin commit, pendiente de aprobación)
+
+- Francisco pidió «Sí, me gusta más esta Lúa, vamos a construir la 1.273.0 así, incluyendo los tres gestos adicionales que comentas.»
+- Hecho. SPEC §273, lua3d.js, interior3d.js y Correo.jsx, versiones y pruebas lua3d.test.js y v1273-lua.spec.js. Se integró la propuesta de qa-report/v1273-propuesta/ con gestos de curiosidad, respiración y entrega. Sin migraciones.
+- Pruebas. Pasan 175 de Vitest en 20 archivos y 6 de Playwright en Edge con Supabase simulado (360×800 y 390×844, correo, escala y gestos). Oxlint de los archivos tocados y build correctos, aviso de bloques mayores de 500 kB. Capturas en qa-report/v1273-lua/, sin vídeos. Sin verificar en móvil físico, Safari ni sesión real. No se repitió la batería global.
+- Sigue revisar las capturas y esperar autorización de publicación. Quedan sin commit la 1.273.0 y la entrada de la propuesta. Conservar sondas y .claude/.
+
+### 17-12-2026 · 1.273.0 Lúa (ChatGPT, propuesta local sin commit)
+
+- Francisco pidió retocar a Lúa en 3D tras aprobar la 1.272.0. Propuesta en qa-report/v1273-propuesta/lua.js con cabeza algo ladeada, ojos ámbar y pestañas, plumaje en capas, patas y alas recogidas alrededor del sobre, estrellas en la frente y el pañuelo y detalle dorado en el lacre.
+- Se probó el módulo alternativo en el piso con Supabase simulado sin sustituir el modelo publicado. Tras corregir la URL de carga de la prueba, pasaron los dos recorridos en Edge (360 y 390), cuatro distancias y apertura de carta. Capturas en qa-report/v1273-propuesta/. Sin vídeo, móvil físico ni Safari.
+- Sigue esperar aprobación visual antes de integrar la propuesta en src/features/pisoLab/lua3d.js. Sin cambios en producción ni migraciones para 1.273.0.
 
 ### 17-12-2026 · 1.272.0 (ChatGPT, aprobada y publicada)
 

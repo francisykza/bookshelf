@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.272.0 · 2026-12-17 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.273.0 · 2026-12-17 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12565,3 +12565,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 
 - Lúa en la habitación es un modelo de Three.js con cuerpo, cabeza y ojos. La cámara determina la escala. La exclamación y el botón accesible siguen el centro del modelo. Solo se muestra con una carta pendiente. Movimiento reducido detiene los parpadeos y los gestos. Se mantienen las ilustraciones del menú y del sobre.
 - .vercelignore propone excluir cuatro originales PNG del despliegue. Los originales siguen en git y los WebP se distribuyen. Comprobar el resultado en los recursos de Vercel tras publicar. Sin cambios de retención ni de Supabase.
+
+## 273. Los gestos de Lúa (1.273.0)
+
+- En el alféizar del piso, Lúa conserva la escala en perspectiva de §272 y estrena plumaje en capas, ojos ámbar con pestañas y reflejos, estrellas en la frente y el pañuelo y un detalle dorado en el lacre.
+- Inclina la cabeza según la distancia, respira con las patas apoyadas y al tocarla adelanta y levanta el sobre con ambas alas. El correo se abre con un toque al cabo de 300 ms y se ignoran los toques repetidos durante ese gesto.
+- Con movimiento reducido se omiten los tres gestos y la carta se abre directamente. Sin cambios de almacenamiento ni migraciones.

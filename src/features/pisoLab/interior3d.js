@@ -3583,6 +3583,12 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       return { visible: mapache.raiz.visible, x: p.x, y: p.z, front: q.z < 1 && Math.abs(q.x) < 0.95 && Math.abs(q.y) < 0.95, steps: mapache.steps, running: Boolean(mapacheTimer) };
     },
     yawRange: () => [...yawRange],
+    ofrecerCarta() {
+      if (!lua?.raiz.visible || !colocarLua || motion?.matches || paused()) return 0;
+      const espera = lua.ofrecer(performance.now());
+      invalidate();
+      return espera;
+    },
     seguirVentana(colocar) {
       if (!lua && alfeizares.length) {
         lua = crearLua(own);
