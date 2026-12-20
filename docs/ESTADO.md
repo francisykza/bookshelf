@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.274.0 aprobada, pendiente de verificar.** Una carta al futuro (§274). Sigue publicada la 1.273.0.
+- **1.274.0 aprobada y publicada el 20-12-2026.** Una carta al futuro (§274). Sin migraciones.
 
 - **1.273.0 aprobada y publicada el 20-12-2026.** Los gestos de Lúa (SPEC §273). Sin migraciones.
 
@@ -1379,6 +1379,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 20-12-2026 · 1.274.0 (ChatGPT, aprobada y publicada)
+
+- Francisco pidió publicar la 1.274.0 y continuar con la propuesta y el repaso del plan.
+- Publicado 19d7ebe (§274) en ambas ramas. Confirmados v1.274.0 en https://libotown.es/sw.js y 308 del dominio anterior. El nombre del JS local difiere del desplegado. Verificado el módulo real enlazado desde producción Futuro-D8w5ajQX.js (HTTP 200 con sellado y apertura) y su CSS (200). Sin migraciones. Límites de pruebas en la entrada local.
+- Sigue maqueta de la 1.275.0, pendiente de aprobación antes de integrarla.
 
 ### 20-12-2026 · 1.274.0 (ChatGPT, aprobada)
 
