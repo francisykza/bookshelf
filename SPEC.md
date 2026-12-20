@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.274.0 · 2026-12-20 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.275.0 · 2026-12-20 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12578,3 +12578,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - La biblioteca conserva las cartas en progress.futureLetters con su acuse. Sin migraciones de Supabase. El sello oculta el contenido en la interfaz hasta la fecha, sin cifrado adicional. Los plazos dependen del reloj local, no hay envío externo.
 - Al regresar al piso, recuperar el foco o pasar la medianoche, Lúa ofrece primero la carta personal más antigua ya vencida y sin abrir. El acuse mensual sigue separado. Cerrar el sobre sin abrirlo mantiene el aviso. Mis cartas permite releer las ya abiertas.
 - Plegado, estampado de lacre y apertura con despliegue. Con movimiento reducido se omiten los tres efectos. Se reutilizan Lúa y el paisaje nocturno de invierno.
+
+## 275. Bandeja del correo del barrio (1.275.0)
+
+- Un único acceso desde el menú del piso. Lúa en la ventana conserva la entrega directa. La bandeja cuenta las cartas personales vencidas sin abrir y el último mes pendiente de Libo. Primero las personales por fecha de entrega. Una carta personal sigue pendiente si se cierra el sobre sin abrirlo.
+- De Libo conserva años, favoritas, mensajes y postales. Mis cartas separa las selladas por fecha de entrega y las recibidas, con sellos de la estación de escritura. Escribir al futuro está disponible desde las tres pestañas. Al volver se conserva la pestaña.
+- Entrada escalonada de cartas, desplazamiento al cambiar de pestaña y desaparición del lacre al volver de una lectura nueva. Se respeta el movimiento reducido. Se reutilizan las ilustraciones y los datos de las versiones anteriores. Sin cambios de almacenamiento ni migraciones.

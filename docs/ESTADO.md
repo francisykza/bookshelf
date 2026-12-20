@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.275.0 aprobada, pendiente de verificar.** Bandeja del correo (§275). Sigue publicada la 1.274.0.
+
 - **1.274.0 aprobada y publicada el 20-12-2026.** Una carta al futuro (§274). Sin migraciones.
 
 - **1.273.0 aprobada y publicada el 20-12-2026.** Los gestos de Lúa (SPEC §273). Sin migraciones.
@@ -881,6 +883,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
+- Validar la 1.275.0 en móvil físico, Safari y sesión real.
+
 - Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Validar 1.264.0 en móvil físico, Safari y sesión real. Validar 1.265.0 en móvil físico, Safari y sesión real. Validar 1.266.0 en móvil físico, Safari y sesión real. Validar 1.267.0 en móvil físico, Safari y sesión real. Validar 1.268.0 en móvil físico, Safari, sesión real y compartir nativo. Validar 1.269.0 en móvil físico, Safari y sesión real. Validar 1.270.0 en móvil físico, Safari y sesión real. Validar 1.271.0 en móvil físico, Safari y sesión real. Validar 1.272.0 en móvil físico y sesión real. Validar la 1.273.0 en móvil físico y con sesión real y comprobar la 1.274.0 en móvil físico, Safari y dos dispositivos reales.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
@@ -1379,6 +1383,26 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 20-12-2026 · 1.275.0 (ChatGPT, aprobada)
+
+- Francisco pidió «Sí, publica la 1.275.0 y sigamos con la maqueta visual del pasaporte lector para la 1.276.0, incluyendo la ilustración exclusiva y los sellos coleccionables.»
+- Entrega de §275 sin cambios funcionales posteriores a las pruebas. Pasaron 33 unitarias y 10 en Edge, compilación y análisis. Sin migraciones.
+- Sigue verificar producción y preparar la maqueta de la 1.276.0.
+
+### 20-12-2026 · 1.275.0 (ChatGPT, local sin commit)
+
+- Francisco pidió «Sí, me gusta, vamos a construir la 1.275.0 así, incluyendo las tres animaciones que comentas.»
+- Implementado §275 en src/features/correo/, PisoLabPanel, archivos de versión y pruebas. Un acceso, tres pestañas y gestos de llegada, cambio de pestaña y archivo. Se mantienen los acuses anteriores. Sin migraciones.
+- Primera ronda. 33 pruebas unitarias y dos recorridos de la bandeja en Edge correctos. Ajustados el espacio a 360, la prioridad de las personales y el estado usado al volver.
+- Resultado final. Pasan 33 pruebas de Vitest y 10 de Edge a 360 y 390 con Supabase simulado (mensual, archivo, gestos, futuro y bandeja). Compilación correcta con aviso de bloques mayores de 500 kB. Capturas en qa-report/v1275-bandeja/, sin vídeo. Sin probar en móvil físico, Safari ni sesión real. Sin batería global.
+- Sigue revisar capturas y esperar autorización de publicación. Quedan sin commit la propuesta y la implementación. Mantener sondas y .claude/.
+
+### 20-12-2026 · 1.275.0 (ChatGPT, propuesta local sin commit)
+
+- Francisco pidió continuar con la propuesta visual y recordar el plan. Se propone reunir los tres accesos del correo en una bandeja con De Libo y Mis cartas, conservando el acceso directo desde Lúa. Sin decisión de implementación aún.
+- Maqueta aislada en qa-report/v1275-propuesta/correo.html con recursos existentes. Pasan dos recorridos de Edge a 360 y 390 con datos ficticios, pestañas, cartas selladas y contador. Sin persistencia, integración, vídeo ni prueba en móvil físico.
+- Sigue esperar aprobación. Solo queda sin commit esta nota en ESTADO. Sin cambios en la app ni migraciones. Conservar sondas y .claude/.
 
 ### 20-12-2026 · 1.274.0 (ChatGPT, aprobada y publicada)
 

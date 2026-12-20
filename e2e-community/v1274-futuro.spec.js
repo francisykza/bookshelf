@@ -10,7 +10,8 @@ test('Carta al futuro, entrega y convivencia con Libo', async ({ page }) => {
   const boton = (name) => d.getByRole('button', { name, exact: true });
   const entrar = async () => {
     await page.getByLabel('Menú de accesos').click();
-    await page.getByRole('button', { name: 'Una carta al futuro', exact: true }).click();
+    await page.getByRole('button', { name: /^Correo del barrio/ }).click();
+    await page.getByRole('button', { name: /Escribir al futuro/ }).click();
     await expect(d).toBeVisible();
   };
   const foto = async (n) => {
@@ -31,11 +32,11 @@ test('Carta al futuro, entrega y convivencia con Libo', async ({ page }) => {
   await expect(d.getByText('En las alas de Lúa')).toBeVisible();
   await foto('sellada');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('bookshelf:v1')).progress.futureLetters[0].texto)).toBe(texto);
-  await boton('Volver al piso').click();
-  await entrar();
-  await expect(d.getByText(/Sellada ·/)).toBeDisabled();
-  await expect(d.getByText(texto)).toHaveCount(0);
-  await boton('Cerrar carta').click();
+  await boton('Volver al correo').click();
+  await page.getByText('Mis cartas', { exact: true }).click();
+  await expect(page.locator('.lua-bandeja .sellada button')).toBeDisabled();
+  await expect(page.getByText(texto)).toHaveCount(0);
+  await page.getByLabel('Volver al piso', { exact: true }).click();
   await page.clock.setFixedTime(new Date('2026-12-20T12:00:00Z'));
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await lua.click();

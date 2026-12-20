@@ -14,7 +14,8 @@ export default function Futuro({ correo }) {
   const [texto, escribir] = useState('');
   const [meses, elegir] = useState(6);
   const [id, seleccionar] = useState(correo.seleccion);
-  const [vista, ver] = useState(id ? 'sobre' : 'escribir');
+  const cartaLeida = lista.some((c) => c.id === id && c.leida);
+  const [vista, ver] = useState(id ? (cartaLeida ? 'archivo' : 'sobre') : 'escribir');
   const carta = lista.find((c) => c.id === id);
   const hoy = correo.hoy;
   const entrega = entregaDesde(hoy, meses);
@@ -75,6 +76,7 @@ export default function Futuro({ correo }) {
     <dialog
       ref={dialogo}
       aria-label="Una carta al futuro"
+      data-escape-local="open"
       className="lua-dialog"
       onCancel={(e) => {
         e.preventDefault();
@@ -130,27 +132,7 @@ export default function Futuro({ correo }) {
             <button className="gold" disabled={!texto.trim() || ocupado} onClick={sellar}>
               ✦　Sellar mi carta
             </button>
-            {!!lista.length && (
-              <>
-                <h3>Mis cartas</h3>
-                {lista
-                  .slice()
-                  .sort((a, b) => b.entrega.localeCompare(a.entrega))
-                  .map((c) => (
-                    <button
-                      key={c.id}
-                      className="fila"
-                      disabled={ocupado || c.entrega > hoy}
-                      onClick={() => {
-                        seleccionar(c.id);
-                        ver(c.leida ? 'archivo' : 'sobre');
-                      }}
-                    >
-                      {c.entrega > hoy ? 'Sellada' : c.leida ? 'Volver a leer' : 'Abrir'} · {fecha(c.entrega)}
-                    </button>
-                  ))}
-              </>
-            )}
+
           </>
         ) : !carta ? (
           <p>Esta carta ya no está disponible.</p>
@@ -161,7 +143,7 @@ export default function Futuro({ correo }) {
             <small>ENTREGA EN LIBOTOWN</small>
             <h2>{fecha(carta.entrega)}</h2>
             <p>Cuando vuelvas a tu piso a partir de ese día, Lúa te esperará en la ventana.</p>
-            <button onClick={correo.cerrar}>Volver al piso</button>
+            <button onClick={correo.cerrar}>{correo.desdeBandeja ? 'Volver al correo' : 'Volver al piso'}</button>
           </section>
         ) : carta.entrega > hoy ? (
           <p>Tu carta sigue sellada hasta el {fecha(carta.entrega)}.</p>
@@ -180,7 +162,7 @@ export default function Futuro({ correo }) {
             {papel(carta.fecha, carta.libro, <div className="mensaje">{carta.texto}</div>)}
             <p>Entrega del {fecha(carta.entrega)}</p>
             <button className="gold" onClick={correo.cerrar}>
-              Volver al piso
+              {correo.desdeBandeja ? 'Volver al correo' : 'Volver al piso'}
             </button>
           </div>
         )}

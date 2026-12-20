@@ -6,6 +6,9 @@ import { mesesConCarta, monthSummary } from '../../domain/monthSummary';
 import { MonthExport } from '../monthBooks/MonthExport';
 import { cartaDelMes } from './cartas';
 import './archivo.css';
+import Bandeja from './Bandeja';
+import Futuro from './Futuro';
+import { agruparCorreo } from './agruparCorreo';
 
 const cantidad = (n, uno, varios) => n.toLocaleString('es-ES', { useGrouping: 'always' }) + ' ' + (n === 1 ? uno : varios);
 const libros = (m) => cantidad(m.finishedCount, 'libro', 'libros');
@@ -21,47 +24,51 @@ export default function Archivo({ correo }) {
   const years = [...new Set(archivo.map((m) => m.month.slice(0, 4)))];
   const [year, setYear] = useState(years[0]);
   const actual = years.includes(year) ? year : years[0];
-  const index = years.indexOf(actual);
   const [solo, setSolo] = useState(false);
   const [mes, setMes] = useState(null);
   const [destino, setDestino] = useState(null);
   const dialogo = useRef(null),
-    lista = useRef(null),
-    volver = useRef(null),
-    ultimo = useRef(null);
+    volver = useRef(null);
+  const [ultimo, recordar] = useState(null);
   const favorita = (m) => notes?.[m]?.cartaFavorita === true;
   const guardar = useConfirmedSave(({ m, valor }) => favorita(m) === valor);
   function marcar(m) {
     const valor = !favorita(m);
     guardar.save(() => actions.setMonthNote(m, { cartaFavorita: valor }), { m, valor });
   }
-  const visibles = archivo.filter((m) => m.month.startsWith(actual) && (!solo || favorita(m.month)));
-  const total = archivo.filter((m) => favorita(m.month)).length;
+
+  const datos = agruparCorreo(archivo, state.progress.futureLetters, correo);
+  const [tab, cambiar] = useState(0);
+  const [personal, seleccionar] = useState(null);
   const carta = mes && cartaDelMes(mes);
   const resumen = useMemo(() => (mes ? monthSummary({ books, log, notes }, mes) : null), [mes, books, log, notes]);
+  useAtras(personal !== null, () => seleccionar(null));
   useAtras(Boolean(mes), () => setMes(null));
   useAtras(Boolean(destino), () => setDestino(null));
   useEffect(() => {
     const el = dialogo.current;
+    if (!el) return;
     el.showModal();
     return () => el.close();
-  }, []);
+  }, [personal]);
   useEffect(() => {
-    if (destino) return;
+    if (destino || personal !== null) return;
     const el = dialogo.current;
     if (mes) {
       el.scrollTop = 0;
       volver.current?.focus({ preventScroll: true });
-    } else if (ultimo.current) {
-      el.scrollTop = ultimo.current.y;
-      const boton = lista.current?.querySelector('[data-mes="' + ultimo.current.m + '"]');
-      (boton ?? lista.current?.querySelector('button'))?.focus({ preventScroll: true });
+    } else if (ultimo) {
+      el.scrollTop = ultimo.y;
+      const boton = [...el.querySelectorAll('[data-id]')].find((item) => item.dataset.id === ultimo.id)?.querySelector('button');
+      (boton ?? el.querySelector('.escribir'))?.focus({ preventScroll: true });
     }
-  }, [mes, destino]);
-  function abrir(m) {
-    ultimo.current = { m, y: dialogo.current.scrollTop };
-    if (m === correo.mes && correo.mensual) correo.leer();
-    setMes(m);
+  }, [mes, destino, personal, ultimo]);
+
+  function abrir(c) {
+    recordar({ ...c, y: dialogo.current.scrollTop });
+    if (!c.mes) return seleccionar(c.personal);
+    if (c.pendiente) correo.leer();
+    setMes(c.mes);
   }
   function cerrar() {
     if (destino) setDestino(null);
@@ -75,39 +82,35 @@ export default function Archivo({ correo }) {
       </button>
     );
   }
+
+  if (personal !== null) return <Futuro correo={{...correo, seleccion: personal, cerrar: () => seleccionar(null), desdeBandeja: true}} />;
+  const error = guardar.status === 'error' && <p role="alert">No se pudo guardar la estrella. <button type="button" onClick={guardar.retry}>Reintentar</button></p>;
   return (
     <dialog
       ref={dialogo}
       className="lua-dialog"
-      aria-label="Cartas de Libo"
+      aria-label="Bandeja del correo"
       data-escape-local="open"
       onCancel={(e) => {
         e.preventDefault();
         cerrar();
       }}
     >
-      <div className="libo-archivo" inert={Boolean(destino)}>
-        <header>
-          <small>✦ CORREO DEL BARRIO</small>
-          <h1>Cartas de Libo</h1>
-          <span aria-live="polite">
-            {cantidad(archivo.length, 'carta', 'cartas')} · {cantidad(total, 'favorita', 'favoritas')}
-          </span>
-          <img src="/assets/correo/lua.webp" alt="Lúa" />
-          <button type="button" className="salir" aria-label={mes ? 'Cerrar la carta' : 'Volver al piso'} onClick={cerrar}>
-            ×
-          </button>
-        </header>
-        {guardar.status === 'error' && (
-          <p role="alert">
-            No se pudo guardar la estrella.{' '}
-            <button type="button" onClick={guardar.retry}>
-              Reintentar
+
+      {!mes ? (
+        <Bandeja datos={datos} tab={tab} cambiar={(i) => { recordar(null); cambiar(i); }} abrir={abrir} ultimo={ultimo}
+          estrella={estrella} years={years} actual={actual} setYear={setYear} solo={solo} setSolo={setSolo} favorita={favorita} cerrar={cerrar} error={error} />
+      ) : (
+        <div className="libo-archivo" inert={Boolean(destino)}>
+          <header>
+            <small>✦ CORREO DEL BARRIO</small>
+            <h1>Cartas de Libo</h1>
+            <img src="/assets/correo/lua.webp" alt="Lúa" />
+            <button type="button" className="salir" aria-label="Cerrar la carta" onClick={cerrar}>
+              ×
             </button>
-          </p>
-        )}
-        {mes ? (
-          <>
+          </header>
+          {error}
             <article>
               <small>DESDE EL PUERTO　✦　{mes.slice(0, 4)}</small>
               <h2>Tu {carta.nombre} en libros</h2>
@@ -135,54 +138,10 @@ export default function Archivo({ correo }) {
               </div>
             </article>
             <button type="button" ref={volver} className="back" onClick={cerrar}>
-              ‹　Volver a mis cartas
+              ‹　Volver al correo
             </button>
-          </>
-        ) : (
-          <div ref={lista}>
-            <nav>
-              <button type="button" aria-pressed={!solo} onClick={() => setSolo(false)}>
-                Todas
-              </button>
-              <button type="button" aria-pressed={solo} onClick={() => setSolo(true)}>
-                ★ Favoritas
-              </button>
-            </nav>
-            <div className="year">
-              <button type="button" aria-label="Año anterior" disabled={index === years.length - 1} onClick={() => setYear(years[index + 1])}>
-                ‹
-              </button>
-              <span aria-live="polite">{actual}</span>
-              <button type="button" aria-label="Año siguiente" disabled={index === 0} onClick={() => setYear(years[index - 1])}>
-                ›
-              </button>
-            </div>
-            {visibles.map(({ month: m, ...stats }, i) => {
-              const datos = cartaDelMes(m);
-              return (
-                <div key={m} className="row" style={{ '--turno': i * 42 + 'ms' }}>
-                  <button type="button" className="letter" data-mes={m} onClick={() => abrir(m)}>
-                    <span className="stamp" style={{ backgroundImage: 'url(' + datos.imagen + ')', backgroundPosition: datos.posicion }} />
-                    <span>
-                      <small>DE LIBO　·　{actual}</small>
-                      <b>{datos.titulo}</b>
-                      {libros(stats)} · {paginas(stats)}
-                    </span>
-                  </button>
-                  {estrella(m)}
-                </div>
-              );
-            })}
-            {!visibles.length && (
-              <p className="empty">
-                Todavía no tienes favoritas de este año.
-                <br />
-                Toca ☆ en una carta para guardarla aquí.
-              </p>
-            )}
-          </div>
-        )}
-      </div>
+        </div>
+      )}
       {destino && <MonthExport summary={resumen} etiqueta={carta.etiqueta} destino={destino} onClose={() => setDestino(null)} />}
     </dialog>
   );

@@ -40,11 +40,12 @@ test('Archivo por años, favoritos y postal sin reactivar a Lúa', async ({ page
       );
     },
   });
-  const d = page.getByRole('dialog', { name: 'Cartas de Libo' }),
+  const d = page.getByRole('dialog', { name: 'Bandeja del correo' }),
     lua = page.locator('.lua-aviso');
   const entrar = async () => {
     await page.getByLabel('Menú de accesos').click();
-    await page.getByRole('button', { name: 'Cartas de Libo', exact: true }).click();
+    await page.getByRole('button', { name: /^Correo del barrio/ }).click();
+    await d.getByText('De Libo', { exact: true }).click();
     await expect(d).toBeVisible();
   };
   const snap = async (n) => {
@@ -81,7 +82,7 @@ test('Archivo por años, favoritos y postal sin reactivar a Lúa', async ({ page
   await expect.poll(() => page.evaluate(() => history.state?.capas?.length ?? 0)).toBeGreaterThanOrEqual(2);
   await page.goBack();
   await expect(d.locator('.year')).toContainText('2025');
-  await d.locator('.salir').click();
+  await d.getByLabel('Volver al piso').click();
   await expect(lua).toBeVisible();
   await page.reload();
   await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 30000 });

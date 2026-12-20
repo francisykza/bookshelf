@@ -67,7 +67,6 @@ export function useCorreo(uid) {
     abierto: disponible && (abierta === id || abierta === id + ':archivo' || abierta.startsWith(clave + ':futuro:')),
     futuro: abierta.startsWith(clave + ':futuro:'),
     seleccion: abierta.slice((clave + ':futuro:').length),
-    abrirFuturo: () => setAbierta(clave + ':futuro:'),
     archivo: abierta === id + ':archivo',
     abrirArchivo: () => setAbierta(id + ':archivo'),
     abrir: () => setAbierta(proxima ? clave + ':futuro:' + proxima.id : id),

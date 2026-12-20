@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { abrirCasa } from './v190-apoyo';
 test('Lúa espera, entrega y recuerda la lectura', async ({ page }) => {
   test.setTimeout(120000);
-  await page.clock.setFixedTime(new Date('2026-12-17T18:00:00Z'));
+  await page.clock.setFixedTime(new Date('2025-12-17T18:00:00Z'));
   await abrirCasa(page, {
     init: () => {
       const books = Array.from({ length: 3 }, (_, i) => ({
@@ -11,11 +11,11 @@ test('Lúa espera, entrega y recuerda la lectura', async ({ page }) => {
         author: 'Alba Lago',
         cover: '',
         status: 'read',
-        finishedAt: '2026-11-10T12:00:00Z',
+        finishedAt: '2025-11-10T12:00:00Z',
       }));
       const readingLog = Array.from({ length: 17 }, (_, i) => ({
         id: 'r' + i,
-        date: '2026-11-' + String((i % 12) + 1).padStart(2, '0'),
+        date: '2025-11-' + String((i % 12) + 1).padStart(2, '0'),
         pages: i === 0 ? 93 : 80,
         bookId: '0',
         kind: 'read',
@@ -69,12 +69,14 @@ test('Lúa espera, entrega y recuerda la lectura', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.getByLabel('Menú de accesos').click();
   await page.getByRole('button', { name: 'Correo del barrio', exact: true }).click();
-  await d.getByText('Abrir la carta', { exact: false }).click();
-  await expect(d.locator('article')).toBeVisible();
+  await d.getByText('Noviembre', { exact: true }).click();
+  await expect(d.locator('.libo-archivo article')).toBeVisible();
   expect(await d.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
   await page.keyboard.press('Escape');
+  await expect(d.locator('.lua-bandeja')).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(d).toHaveCount(0);
-  await page.clock.setFixedTime(new Date('2027-01-02T18:00:00Z'));
+  await page.clock.setFixedTime(new Date('2026-01-02T18:00:00Z'));
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await expect(lua).toBeVisible();
   await lua.click();

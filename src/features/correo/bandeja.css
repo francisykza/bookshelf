@@ -1,0 +1,326 @@
+.lua-dialog .lua-bandeja {
+  max-width: 430px;
+  min-height: 100svh;
+  margin: auto;
+  background: radial-gradient(ellipse at 75% 15%, #663b76, transparent 58%), linear-gradient(#301e46, #1c102a);
+  padding: max(16px, env(safe-area-inset-top)) 14px max(22px, env(safe-area-inset-bottom));
+  color: #ffefc9;
+  font: 16px Georgia;
+  button {
+    background: none;
+    color: inherit;
+    font: inherit;
+    border: 0;
+    cursor: pointer;
+    padding: 0;
+  }
+  button:focus-visible {
+    outline: 3px solid #61dacf;
+  }
+  header {
+    position: relative;
+    background:
+      linear-gradient(90deg, #20112fee, #2511317d 55%, transparent),
+      url(/assets/library/calendario-266/invierno-noche.webp) center/cover;
+    border-radius: 20px;
+    box-shadow:
+      inset 0 0 0 3px #24132f,
+      inset 0 0 0 4px #d29d60;
+    border: 1px solid #d29d60;
+    padding: 19px 16px 21px;
+    text-shadow: 0 2px 6px #160823;
+  }
+  header img {
+    width: 34%;
+    position: absolute;
+    bottom: 5px;
+    right: 2%;
+    filter: drop-shadow(0 6px 6px #221128);
+  }
+  small,
+  em {
+    font: 700 10px Arial;
+    letter-spacing: 1.55px;
+    color: #ffda8b;
+    text-transform: uppercase;
+  }
+  h1 {
+    font-size: 32px;
+    line-height: 1;
+    margin: 11px 0 15px;
+  }
+  header b {
+    font: bold 13px Georgia;
+    background: #271337cc;
+    border: 1px solid #9c7156;
+    border-radius: 20px;
+    padding: 6px 10px;
+  }
+  nav {
+    display: flex;
+    padding: 5px;
+    border-radius: 15px;
+    background: #1a1025;
+    margin: 13px 0 16px;
+    border: 1px solid #77506a;
+  }
+  nav button {
+    flex: 1;
+    font: bold 14px Georgia;
+    height: 42px;
+    border-radius: 10px;
+    color: #d9bcce;
+  }
+  nav [aria-pressed='true'] {
+    background: linear-gradient(#ffebbd, #eabe80);
+    color: #4d2a35;
+    box-shadow: 0 2px 4px #12051e;
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font: normal 21px Georgia;
+    margin: 15px 2px 12px;
+  }
+  h2:after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, #c2945a, #c2945a22);
+  }
+  article {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: radial-gradient(ellipse at 32% 26%, #fff8e4, #f6dfb4 86%);
+    border-radius: 11px;
+    color: #502833;
+    margin: 0 0 12px;
+    box-shadow:
+      0 4px 0 #9c6748,
+      0 8px 14px #12072077,
+      inset 0 0 0 4px #f6e1ba,
+      inset 0 0 0 5px #bc9159;
+    min-height: 99px;
+  }
+  article .abrir {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    text-align: left;
+    align-items: center;
+    padding: 16px 12px;
+    gap: 13px;
+    width: 100%;
+  }
+  article em {
+    display: block;
+    color: #9e3b39;
+    font-size: 9px;
+    letter-spacing: 1.1px;
+  }
+  article strong {
+    display: block;
+    font-size: 19px;
+    margin: 6px 0 4px;
+  }
+  article .datos > span {
+    font-size: 14px;
+    color: #74503d;
+  }
+  article img {
+    width: 62px;
+    height: 68px;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 2px #4e253344);
+  }
+  article i {
+    margin-left: auto;
+    color: #915731;
+    font: 26px Georgia;
+  }
+  article .sello {
+    width: 60px;
+    height: 70px;
+    position: relative;
+    transform: rotate(-6deg);
+    border: 4px dotted #fff5d8;
+    box-shadow: 0 2px 5px #6c344977;
+    background-size: cover;
+  }
+  article .sello:after {
+    content: '✦';
+    position: absolute;
+    right: -5px;
+    bottom: -6px;
+    padding: 3px 6px;
+    background: #973445;
+    border: 2px solid #bb6553;
+    border-radius: 50%;
+    color: #ffe49e;
+  }
+  article.leida {
+    background: #e8cfa7;
+  }
+  article.leida em {
+    color: #236268;
+  }
+  article [disabled] {
+    cursor: default;
+  }
+  .escribir {
+    background: linear-gradient(#ffe49e, #eab465);
+    color: #492634;
+    box-shadow: 0 4px #995324;
+    border-radius: 13px;
+    display: block;
+    width: 100%;
+    margin: 19px 0 0;
+    font-weight: bold;
+    padding: 16px;
+  }
+  p {
+    margin: 15px 0 0;
+    text-align: center;
+    font-size: 14px;
+    color: #e3c9b0;
+    line-height: 1.5;
+  }
+  header button {
+    position: absolute;
+    right: 6px;
+    top: 6px;
+    font-size: 23px;
+    background: #1a1025ba;
+    border: 1px solid #cfab70;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    z-index: 1;
+  }
+  h1 {
+    font-weight: bold;
+  }
+  article .datos {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+  }
+  article .datos > span {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  article .sello,
+  article img {
+    flex: none;
+  }
+  .leida .sello:after {
+    display: none;
+  }
+  .pendiente img {
+    filter: drop-shadow(0 2px 3px #8f472980);
+  }
+  .star {
+    width: 44px;
+    flex: none;
+    margin-right: 6px;
+    font-size: 26px;
+    height: 48px;
+    color: #935424;
+  }
+  .star[aria-pressed='true'] {
+    color: #a03928;
+  }
+  @media (max-width: 375px) {
+    article strong {
+      font-size: 17px;
+    }
+    article .abrir {
+      gap: 9px;
+    }
+    article img {
+      width: 52px;
+    }
+  }
+  .year {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .year h2 {
+    font-size: 18px;
+    display: block;
+  }
+  .year button {
+    width: 44px;
+    height: 44px;
+    font-size: 27px;
+  }
+  .year button:disabled {
+    opacity: 0.35;
+  }
+  .file {
+    width: 100%;
+    padding: 14px 10px;
+    color: #ffdc94;
+    border: 1px solid #9c745a;
+    border-radius: 12px;
+    margin: 6px 0;
+  }
+  .recien:after {
+    content: '✦';
+    position: absolute;
+    left: 48px;
+    bottom: 15px;
+    padding: 3px 6px;
+    background: #973445;
+    border: 2px solid #bb6553;
+    border-radius: 50%;
+    color: #ffe49e;
+    pointer-events: none;
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lista {
+      animation: correo-papeles 0.26s ease-out;
+    }
+    .row {
+      animation: libo-correspondencia 0.32s var(--turno) backwards;
+    }
+    .star[aria-pressed='true']:focus {
+      animation: libo-destello 0.44s ease-out;
+    }
+    .recien {
+      animation: correo-archivar 0.56s ease-out;
+    }
+    .recien:after {
+      animation: correo-lacre 0.62s ease-out;
+    }
+  }
+}
+@keyframes correo-papeles {
+  from {
+    transform: translateX(15px);
+    opacity: 0.2;
+  }
+}
+@keyframes correo-archivar {
+  from {
+    transform: translateY(-28px) rotate(-2deg);
+    background: #fff3cc;
+  }
+}
+@keyframes correo-lacre {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.5) rotate(22deg);
+  }
+}
