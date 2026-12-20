@@ -60,7 +60,7 @@ export default function Archivo({ correo }) {
   }, [mes, destino]);
   function abrir(m) {
     ultimo.current = { m, y: dialogo.current.scrollTop };
-    if (m === correo.mes && correo.pendiente) correo.leer();
+    if (m === correo.mes && correo.mensual) correo.leer();
     setMes(m);
   }
   function cerrar() {

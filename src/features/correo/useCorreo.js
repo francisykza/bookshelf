@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { monthOf, shiftMonth } from '../../domain/monthSummary';
+import { shiftMonth } from '../../domain/monthSummary';
+import { dayKey } from '../../domain/dates';
+import { useLibrary } from '../../state/useLibrary';
+import { siguienteCarta } from './cartasFuturas';
 import { useCloud } from '../../state/cloudSync';
 
 function leida(clave, mes) {
@@ -13,7 +16,10 @@ function leida(clave, mes) {
 // El acuse es local. No modifica la biblioteca ni guarda el contenido de la carta.
 export function useCorreo(uid) {
   const cloud = useCloud();
-  const [actual, setActual] = useState(() => monthOf());
+  const { state } = useLibrary();
+  const [hoy, setHoy] = useState(() => dayKey());
+  const actual = hoy.slice(0, 7);
+  const proxima = siguienteCarta(state.progress.futureLetters, hoy);
   const mes = shiftMonth(actual, -1);
   const clave = 'bookshelf:correo:' + uid;
   const id = clave + ':' + mes;
@@ -22,14 +28,14 @@ export function useCorreo(uid) {
   const disponible = Boolean(uid && cloud?.user?.id === uid && cloud.status !== 'loading');
   useEffect(() => {
     if (!disponible) return;
-    const revisar = () => setActual(monthOf());
+    const revisar = () => setHoy(dayKey());
     const sincronizar = (e) => {
       if (e.key === clave) setVisto(e.newValue === mes ? id : '');
     };
     let timer;
     function programar() {
       const ahora = new Date();
-      const cambio = new Date(ahora.getFullYear(), ahora.getMonth() + 1, 1, 0, 0, 1);
+      const cambio = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + 1, 0, 0, 1);
       timer = setTimeout(
         () => {
           revisar();
@@ -38,6 +44,7 @@ export function useCorreo(uid) {
         Math.min(cambio - ahora, 86400000),
       );
     }
+    revisar();
     programar();
     window.addEventListener('focus', revisar);
     window.addEventListener('storage', sincronizar);
@@ -50,15 +57,20 @@ export function useCorreo(uid) {
     };
   }, [disponible, clave, id, mes]);
   const cerrar = useCallback(() => setAbierta(''), [setAbierta]);
-  const pendiente = disponible && visto !== id && !leida(clave, mes);
+  const mensual = disponible && visto !== id && !leida(clave, mes);
   return {
     disponible,
     mes,
-    pendiente,
-    abierto: disponible && (abierta === id || abierta === id + ':archivo'),
+    hoy,
+    mensual,
+    pendiente: mensual || Boolean(disponible && proxima),
+    abierto: disponible && (abierta === id || abierta === id + ':archivo' || abierta.startsWith(clave + ':futuro:')),
+    futuro: abierta.startsWith(clave + ':futuro:'),
+    seleccion: abierta.slice((clave + ':futuro:').length),
+    abrirFuturo: () => setAbierta(clave + ':futuro:'),
     archivo: abierta === id + ':archivo',
     abrirArchivo: () => setAbierta(id + ':archivo'),
-    abrir: () => setAbierta(id),
+    abrir: () => setAbierta(proxima ? clave + ':futuro:' + proxima.id : id),
     cerrar,
     leer: () => {
       setVisto(id);

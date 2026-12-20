@@ -1658,6 +1658,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
                           items: [
                             { name: correo.pendiente ? 'Correo del barrio · Sin leer' : 'Correo del barrio', img: '/assets/correo/lua.webp', run: correo.abrir },
                             { name: 'Cartas de Libo', img: '/assets/correo/mensajera.webp', run: correo.abrirArchivo },
+                            { name: 'Una carta al futuro', img: '/assets/correo/lua.webp', run: correo.abrirFuturo },
                           ],
                         }] : []),
                         { title: 'Don Celestino', items: [{ name: 'Encargos de don Celestino', img: poseCelestinoUrl('saluda'), run: () => onSelect('encargos') }] },

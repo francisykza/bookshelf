@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.273.0 · 2026-12-17 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.274.0 · 2026-12-20 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12571,3 +12571,10 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - En el alféizar del piso, Lúa conserva la escala en perspectiva de §272 y estrena plumaje en capas, ojos ámbar con pestañas y reflejos, estrellas en la frente y el pañuelo y un detalle dorado en el lacre.
 - Inclina la cabeza según la distancia, respira con las patas apoyadas y al tocarla adelanta y levanta el sobre con ambas alas. El correo se abre con un toque al cabo de 300 ms y se ignoran los toques repetidos durante ese gesto.
 - Con movimiento reducido se omiten los tres gestos y la carta se abre directamente. Sin cambios de almacenamiento ni migraciones.
+
+## 274. Una carta al futuro (1.274.0)
+
+- Menú del piso propio → Una carta al futuro. Hasta 400 caracteres, título de la lectura actual si existe y fecha local. Elegir uno, seis o doce meses ajustando al último día del mes de destino. El texto se guarda al sellar, no hay borrador persistente.
+- La biblioteca conserva las cartas en progress.futureLetters con su acuse. Sin migraciones de Supabase. El sello oculta el contenido en la interfaz hasta la fecha, sin cifrado adicional. Los plazos dependen del reloj local, no hay envío externo.
+- Al regresar al piso, recuperar el foco o pasar la medianoche, Lúa ofrece primero la carta personal más antigua ya vencida y sin abrir. El acuse mensual sigue separado. Cerrar el sobre sin abrirlo mantiene el aviso. Mis cartas permite releer las ya abiertas.
+- Plegado, estampado de lacre y apertura con despliegue. Con movimiento reducido se omiten los tres efectos. Se reutilizan Lúa y el paisaje nocturno de invierno.

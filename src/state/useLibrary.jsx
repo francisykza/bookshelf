@@ -271,6 +271,14 @@ function reducerBase(state, action) {
       const books = isLast && book && res.entry.to != null && res.entry.unit === trackUnit(book) ? placeBook(state, book.id, res.entry.to, new Date().toISOString()) : state.books;
       return { ...state, books, progress: { ...state.progress, readingLog: log.map((e) => (e.id === entry.id ? res.entry : e)) } };
     }
+    case 'sellarCarta':
+    case 'abrirCarta': {
+      const lista = Array.isArray(state.progress.futureLetters) ? state.progress.futureLetters : [];
+      const futureLetters = action.type === 'sellarCarta'
+        ? [...lista, action.carta]
+        : lista.map((c) => c?.id === action.id && c.entrega <= dayKey() ? { ...c, leida: true } : c);
+      return { ...state, progress: { ...state.progress, futureLetters } };
+    }
     case 'setMonthNote': {
       // Favorito y frase de un mes (Fase 2): solo los escribe la persona, y un mes sin nada no ocupa sitio
       const notes = { ...state.progress.monthNotes };
@@ -510,6 +518,8 @@ function BibliotecaLocal({ inicio, children }) {
       setPage: (id, page, source) => dispatch({ type: 'setPage', id, page, source }),
       setTracking: (id, unit) => dispatch({ type: 'setTracking', id, unit }),
       logReading: (entry, position) => dispatch({ type: 'logReading', entry, position }),
+      sellarCarta: (carta) => dispatch({ type: 'sellarCarta', carta }),
+      abrirCarta: (id) => dispatch({ type: 'abrirCarta', id }),
       setMonthNote: (month, patch) => dispatch({ type: 'setMonthNote', month, patch }),
       revertLog: (entryId, book, figures) => dispatch({ type: 'revertLog', entryId, book, figures }),
       startReread: (id) => dispatch({ type: 'startReread', id }),

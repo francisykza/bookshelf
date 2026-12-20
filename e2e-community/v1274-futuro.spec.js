@@ -1,0 +1,52 @@
+import { test, expect } from '@playwright/test';
+import { abrirCasa } from './v190-apoyo';
+test('Carta al futuro, entrega y convivencia con Libo', async ({ page }) => {
+  test.setTimeout(90000);
+  page.setDefaultTimeout(10000);
+  await page.clock.setFixedTime(new Date('2026-06-20T12:00:00Z'));
+  await abrirCasa(page);
+  const d = page.getByRole('dialog', { name: 'Una carta al futuro' }),
+    lua = page.locator('.lua-aviso');
+  const boton = (name) => d.getByRole('button', { name, exact: true });
+  const entrar = async () => {
+    await page.getByLabel('Menú de accesos').click();
+    await page.getByRole('button', { name: 'Una carta al futuro', exact: true }).click();
+    await expect(d).toBeVisible();
+  };
+  const foto = async (n) => {
+    await page.waitForTimeout(1450);
+    expect(await d.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await page.screenshot({ path: 'qa-report/v1274-futuro/' + n + '-' + page.viewportSize().width + '.png' });
+  };
+  await entrar();
+  const texto = 'Hoy he vuelto a leer en el sillón junto a la ventana. Voy por la mitad de Circe y no quiero que se acabe. ¿Qué libro te acompaña ahora?';
+  const sellar = d.getByRole('button', { name: /Sellar mi carta/ });
+  await expect(sellar).toBeDisabled();
+  await d.getByLabel('Tu mensaje').fill(texto);
+  await boton('1 mes').click();
+  await expect(d.getByText('20 de julio de 2026')).toBeVisible();
+  await boton('6 meses').click();
+  await foto('escribir');
+  await sellar.click();
+  await expect(d.getByText('En las alas de Lúa')).toBeVisible();
+  await foto('sellada');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('bookshelf:v1')).progress.futureLetters[0].texto)).toBe(texto);
+  await boton('Volver al piso').click();
+  await entrar();
+  await expect(d.getByText(/Sellada ·/)).toBeDisabled();
+  await expect(d.getByText(texto)).toHaveCount(0);
+  await boton('Cerrar carta').click();
+  await page.clock.setFixedTime(new Date('2026-12-20T12:00:00Z'));
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await lua.click();
+  await expect(boton('Abrir mi carta')).toBeVisible();
+  await foto('sobre');
+  await boton('Cerrar carta').click();
+  await lua.click();
+  await boton('Abrir mi carta').click();
+  await expect(d.getByText(texto)).toBeVisible();
+  await foto('entregada');
+  await boton('Volver al piso').click();
+  await lua.click();
+  await expect(page.locator('.lua-carta')).toBeVisible();
+});

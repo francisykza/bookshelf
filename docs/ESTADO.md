@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.274.0 aprobada, pendiente de verificar.** Una carta al futuro (§274). Sigue publicada la 1.273.0.
+
 - **1.273.0 aprobada y publicada el 20-12-2026.** Los gestos de Lúa (SPEC §273). Sin migraciones.
 
 - **1.272.0 aprobada y publicada el 17-12-2026.** Lúa en 3D y reducción del despliegue (SPEC §272). Sin migraciones.
@@ -879,7 +881,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Validar 1.264.0 en móvil físico, Safari y sesión real. Validar 1.265.0 en móvil físico, Safari y sesión real. Validar 1.266.0 en móvil físico, Safari y sesión real. Validar 1.267.0 en móvil físico, Safari y sesión real. Validar 1.268.0 en móvil físico, Safari, sesión real y compartir nativo. Validar 1.269.0 en móvil físico, Safari y sesión real. Validar 1.270.0 en móvil físico, Safari y sesión real. Validar 1.271.0 en móvil físico, Safari y sesión real. Validar 1.272.0 en móvil físico y sesión real. Validar la 1.273.0 en móvil físico y con sesión real y revisar la maqueta de la 1.274.0.
+- Validar 1.252.0 en móviles físicos y con dos dispositivos reales. Validar la 1.254.0 en móvil físico y con sesión real. Validar 1.255.0 en móvil físico, Safari y sesión real. Validar la 1.256.0 en móvil físico y Safari. Validar 1.257.0 en móvil físico y Safari. Validar 1.258.0 en móvil físico, Safari y sesión real. Validar 1.259.0 en móvil físico, Safari y sesión real. Validar 1.260.0 en móvil físico, Safari y sesión real. Validar 1.261.0 en móvil físico, Safari y sesión real. Validar 1.262.0 en móvil físico, Safari y sesión real. Validar 1.263.0 en móvil físico, Safari y sesión real. Validar 1.264.0 en móvil físico, Safari y sesión real. Validar 1.265.0 en móvil físico, Safari y sesión real. Validar 1.266.0 en móvil físico, Safari y sesión real. Validar 1.267.0 en móvil físico, Safari y sesión real. Validar 1.268.0 en móvil físico, Safari, sesión real y compartir nativo. Validar 1.269.0 en móvil físico, Safari y sesión real. Validar 1.270.0 en móvil físico, Safari y sesión real. Validar 1.271.0 en móvil físico, Safari y sesión real. Validar 1.272.0 en móvil físico y sesión real. Validar la 1.273.0 en móvil físico y con sesión real y comprobar la 1.274.0 en móvil físico, Safari y dos dispositivos reales.
 
 - **El café, ritmo, «Zona Dorada» y racha** (Francisco, 13-12-2026, con dos maquetas en `docs/qa/cafe-ritmo/`): pasos repetitivos de
   2 o 3 s, ✓ en la comanda, zona dorada al soltar con una propina pequeña, el cobro por pasos (estrellas, reputación y granos) y
@@ -1377,6 +1379,20 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 20-12-2026 · 1.274.0 (ChatGPT, aprobada)
+
+- Francisco pidió «Sí, publica la 1.274.0 y sigamos con la propuesta visual de la 1.275.0. Y además refrescame lo que hay planeado».
+- Entrega de §274 sin cambios funcionales posteriores a la revisión. Pasaron 30 pruebas unitarias, 8 en Edge y compilación. Sin migraciones.
+- Sigue comprobar producción y preparar la propuesta y el resumen de pendientes.
+
+### 20-12-2026 · 1.274.0 (ChatGPT, local sin commit)
+
+- Francisco pidió «Sí, me gusta, vamos a construir la 1.274.0 así, incluyendo las tres animaciones que comentas.»
+- Implementado §274 en src/features/correo/, PisoLabPanel, useLibrary, versiones y pruebas. Las cartas se guardan en la biblioteca, sin migraciones.
+- Primera ronda. 30 pruebas unitarias correctas. Corregida colisión de nombres de archivo en Windows. El salto a junio de 2027 venció la sesión simulada de un día, por lo que se prueba el mismo plazo entre junio y diciembre de 2026.
+- Resultado final. Pasan 30 pruebas de Vitest y 8 de Edge con Supabase simulado a 360 y 390 (futuro, mensual, archivo y gestos de Lúa). Compilación y git diff --check correctos. Oxlint avisa sobre exportaciones existentes en useLibrary.jsx. Capturas en qa-report/v1274-futuro/, sin vídeos. Sin comprobar en móvil físico, Safari, sesión real ni sincronización entre dispositivos reales.
+- Sigue revisar las capturas y esperar autorización de publicación. Todo §274 queda sin commit. Mantener sondas y .claude/.
 
 ### 20-12-2026 · 1.273.0 (ChatGPT, aprobada y publicada)
 

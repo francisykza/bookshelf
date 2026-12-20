@@ -1,6 +1,7 @@
 import { useEffect, useRef, lazy, Suspense } from 'react';
 import { useAtras } from '../../hooks/useAtras';
 import './correo.css';
+const Futuro = lazy(() => import('./Futuro'));
 const Archivo = lazy(() => import('./Archivo'));
 const Carta = lazy(() => import('./Carta'));
 
@@ -50,7 +51,7 @@ export function Correo({ correo, apiRef, escena, oculto }) {
             </button>
           }
         >
-          {correo.archivo ? <Archivo correo={correo} /> : <Carta correo={correo} />}
+          {correo.futuro ? <Futuro correo={correo} /> : correo.archivo ? <Archivo correo={correo} /> : <Carta correo={correo} />}
         </Suspense>
       )}
     </>
