@@ -20,10 +20,10 @@ function editionLine(e) {
   return [e.publisher, yearOf(e.editionDate), languageName(e.language), e.pageCount ? `${e.pageCount} págs.` : ''].filter(Boolean).join(' · ');
 }
 
-export function AddBookCard({ onClose, onAdded, onImport }) {
+export function AddBookCard({ onClose, onAdded, onImport, initialQuery = '' }) {
   const { state, actions } = useLibrary();
   const luz = useLuzBarrio();
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
   const [status, setStatus] = useState({ loading: false, error: null, source: null, results: [], isbn: null, done: '' });
   const [attempt, setAttempt] = useState(0);
   // Paso actual: null (buscar), { work } (elegir edición) o { draft } (confirmar)

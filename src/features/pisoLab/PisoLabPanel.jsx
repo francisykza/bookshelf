@@ -1728,7 +1728,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
           {home && real && editable && hojaEmpezar && hayEjemplos && (
             <HojaEmpezar cuantos={cuantosEjemplos(books)} muestra={muestraEjemplos} onAnadir={() => empezarConLosMios(onAddBook)} onTraer={() => empezarConLosMios(() => onSelect('abrir:import'))} onCerrar={cerrarHoja} />
           )}
-          {listing && <PisoLibrary llegada={llegada} books={books} settings={settings} placed={shelfBooks?.placed ?? new Set()} memory={libraryMemory} notice={notice} onBack={onBack} onOpen={(book) => onOpenBook(book, TOP_ROW)} onToggle={exhibit} onAdd={onAddBook} onImport={() => onSelect('abrir:import')} />}
+          {listing && <PisoLibrary onSagas={() => onSelect('abrir:atlas')} llegada={llegada} books={books} settings={settings} placed={shelfBooks?.placed ?? new Set()} memory={libraryMemory} notice={notice} onBack={onBack} onOpen={(book) => onOpenBook(book, TOP_ROW)} onToggle={exhibit} onAdd={onAddBook} onImport={() => onSelect('abrir:import')} />}
         </>
       )}
     </div>

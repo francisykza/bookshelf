@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.284.0 en local sin commit.** Mis sagas (§284), pendiente de aprobación.
+
 - **1.283.0 aprobada y publicada el 21-12-2026.** Mis colecciones en Mi biblioteca y editor visual compartido con el perfil (§283).
 
 - **1.282.0 aprobada y publicada el 21-12-2026.** Filtros combinables de Mi biblioteca (§282).
@@ -899,7 +901,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Presentar la maqueta de sagas de la 1.284.0 a Francisco antes de integrarla. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Revisar la 1.284.0 con Francisco antes de publicarla. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1403,6 +1405,18 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 21-12-2026 · 1.284.0 · Mis sagas (ChatGPT, esperando aprobación)
+
+- Francisco aprobó construir la propuesta y sus tres animaciones. SPEC §284. Cambios en SagaMapModal.jsx, misSagas.css, sagas.js, App.jsx, PisoLabPanel.jsx, PisoLibrary.jsx, biblioteca-luz.css, AddBookCard.jsx y versión. Reutiliza el catálogo y las sagas propias, añade editor con portadas y conserva lecturas previas.
+- Pruebas. 286/286 de dominio y 2/2 en e2e-community/v1284.spec.js con datos simulados en Edge a 360 y 390. Capturas en qa-report/v1284-final. Se corrigieron el contador estrecho y el doble cierre con Escape. Probados filtros, registro del tomo elegido, búsqueda precargada, edición, cancelación, borrado sin quitar libros, Atrás y movimiento reducido. Build correcto con aviso de tamaño. Oxlint sin errores, avisos previos en PisoLibrary y AddBookCard. Sin verificar en dispositivos físicos, con Supabase real o proveedores externos de búsqueda.
+- Sigue esperar aprobación para publicar la 1.284.0, toda local sin commit. Después 1.285.0, exportación de notas. Siguen fuera las sondas, .claude y la migración aplazada 20270218120000_pasaporte_lector.sql (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
+
+### 21-12-2026 · 1.284.0 · Propuesta de sagas (ChatGPT, esperando aprobación)
+
+- Francisco pidió la propuesta visual tras publicar colecciones. Maqueta local en qa-report/v1284-sagas/sagas.html con ejemplos ficticios, recursos existentes y tres animaciones. Sin integración ni cambios de SPEC.
+- Edge 2/2 a 360 y 390. Lista, filtros y ruta probados. Crear, buscar y registrar son controles ilustrativos.
+- Sigue esperar aprobación para integrar con el Mapa de sagas del escritorio y Mi biblioteca. Solo bitácora sin commit de este trabajo. Mantener fuera las sondas y la migración aplazada identificada en la entrada anterior.
 
 ### 21-12-2026 · 1.283.0 (ChatGPT, aprobada y publicada)
 

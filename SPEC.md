@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.283.0 · 2026-12-21 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.284.0 · 2026-12-21 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12643,3 +12643,10 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Elegir una colección limita la biblioteca a sus identificadores y respeta estado, filtros de §282 y búsqueda. Se conserva al volver de la ficha. La selección se puede quitar sin perder los demás filtros y se descarta al limpiar todo.
 - Crear en privado por defecto, editar título, dedicatoria, orden, frases y visibilidad. Hasta 12 libros. Búsqueda en todos los ejemplares con resultados por bloques de 40. Si falta un ejemplar de una colección, se pide retirarlo explícitamente antes de guardar. El borrado sigue en el perfil.
 - Editor compartido con el perfil. El lápiz permite nombrar la colección y cada fila muestra portada, posición y opciones. Añadir libros abre un selector independiente que permite cancelar sin alterar el borrador. Ordenar muestra las flechas. La portada se eleva al elegirla, los libros se desplazan al intercambiar su posición y un destello acompaña la confirmación del servidor. Las tres animaciones respetan el movimiento reducido.
+
+## 284. Mis sagas (1.284.0)
+
+- Acceso «Sagas» en Mi biblioteca propia junto a Colecciones y desde el Mapa de sagas del escritorio. Misma lista de sagas propias de settings.customSagas y catálogo de §6bis. Las sugerencias sin ejemplares se agrupan en «Descubrir sagas».
+- Todas, En curso y Completadas. Se destaca la lectura actual. Una saga completada en relectura mantiene su logro y también se muestra en curso. Cada tomo cuenta una vez por sus lecturas actuales o anteriores, incluso si hay varias ediciones. Se compara ISBN válido equivalente o título completo normalizado y variantes con autor compatible. No se modifican los libros al vincularlos.
+- Ruta con acceso a ficha, registro para el tomo actual y buscador con título para los que faltan. Crear, editar, ordenar y borrar con confirmación las sagas propias. Precuela e intermedio ocupan su posición en la ruta y no incrementan el número de volumen principal. Vista previa de coincidencias al editar.
+- Entrada escalonada, avance dorado y destello en el marcador actual, respetando movimiento reducido. Recursos existentes. Sin migraciones.

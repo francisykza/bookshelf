@@ -141,7 +141,7 @@ const Row = memo(function Row({ book, index, total, placed, chosen, onOpen, onTo
 });
 
 /** `visit`: la biblioteca de otra persona, solo para mirar ({ title, backLabel, searchLabel, empty, after }); sin estados, exponer ni añadir. */
-export function PisoLibrary({ llegada, books, settings, placed, memory, notice, onBack, onOpen, onToggle, onAdd, onImport = null, visit = null }) {
+export function PisoLibrary({ llegada, books, settings, placed, memory, notice, onBack, onOpen, onToggle, onAdd, onSagas = null, onImport = null, visit = null }) {
   const luz = useLuzBarrio();
   const { userId, status: cuenta } = useCommunity();
   const [abierto, mostrar] = useState(false);
@@ -345,6 +345,7 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
         <p className="plab-library__count" role="status">
           {notice || (found.length ? `${found.length.toLocaleString('es-ES')} ${found.length === 1 ? 'libro' : 'libros'}${!disponible && shown < found.length ? `, ${shown.toLocaleString('es-ES')} cargados` : ''}` : sorted.length ? 'Ningún libro coincide' : (visit?.empty ?? 'Aún no hay libros'))}
         </p>
+        {!visit && onSagas && <button className="pc-btn" type="button" aria-haspopup="dialog" onClick={onSagas}>Sagas</button>}
         {disponible && <button className="pc-btn" type="button" aria-haspopup="dialog" onClick={() => mostrar(true)}>Colecciones</button>}
         <span className="lit-segmento">
         <button type="button" className="lit-boton" aria-label="Ver portadas" aria-pressed={covers} onClick={() => setLayout('covers')}>

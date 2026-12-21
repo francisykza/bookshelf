@@ -385,7 +385,7 @@ function Sanctuary() {
           }}
         />
       )}
-      {panel?.type === 'atlas' && <SagaMapModal onClose={close} onOpenBook={openBook} />}
+      {panel?.type === 'atlas' && <SagaMapModal onRegister={id => openPanel({ type: 'log', id })} onClose={close} onOpenBook={openBook} />}
       {panel?.type === 'account' && <AccountPanel onClose={close} onOpenProfile={() => switchPanel({ type: 'social', tab: 'perfil' })} />}
       {panel?.type === 'visit' && (
         <Suspense fallback={<PantallaCarga mensaje="Abriendo su piso…" />}>
@@ -531,7 +531,7 @@ function Sanctuary() {
             {tool === 'add' && <AddBookCard onClose={close} onAdded={(book) => { llegadaPiso.current = book.id; close(); }} onImport={() => openPanel({ type: 'pisoLab', id: panel.id, select: 'abrir:import' })} />}
             {tool === 'import' && <GoodreadsImportPanel onClose={close} />}
             {tool === 'librarian' && <LibrarianPanel onClose={close} onOpenBook={toBook} />}
-            {tool === 'atlas' && <SagaMapModal onClose={close} onOpenBook={toBook} />}
+            {tool === 'atlas' && <SagaMapModal onRegister={id => openPanel({ type: 'log', id })} onClose={close} onOpenBook={book => openPanel({ type: 'pisoLab', id: panel.id, select: 'ficha:2:' + book.id })} />}
             {tool === 'sonido' && <SoundPanel onClose={close} />}
             {tool === 'radio' && <RadioPanel onClose={close} soundOn={settings.sound} onToggleSound={toggleSound} />}
             {(tool === 'account' || tool === 'libo') && <AccountPanel onClose={close} foco={tool === 'libo' ? 'libo' : null} onOpenProfile={() => switchPanel({ type: 'social', tab: 'perfil' })} />}

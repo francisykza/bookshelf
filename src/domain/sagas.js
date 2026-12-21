@@ -1,6 +1,6 @@
-// Atlas de Sagas (SPEC §6bis, 1.13.0): sagas preconfiguradas y propias, emparejadas con tu estantería.
-// Regla visual: lo leído se ve en gris (camino recorrido), lo que toca leer ahora a todo color y destacado,
-// y los siguientes en color unidos por una ruta de puntos dorados.
+import { cycles } from './monthSummary';
+import { normalizeBib } from './bookMatch';
+import { isbnKey } from './bookSearch';
 import { fold } from './figures';
 
 export const PRESET_SAGAS = [
@@ -76,27 +76,61 @@ export function customSaga({ name, author, titles }, id) {
   };
 }
 
-/** El libro de tu estantería que corresponde a una entrada de la saga (por título, sin acentos). */
-export function findInLibrary(entry, books) {
-  const keys = [fold(entry.title), ...(entry.match ?? []).map(fold)];
-  return books.find((b) => {
-    const t = fold(b.title);
-    return keys.some((k) => k && (t === k || t.includes(k)));
-  });
+// Las ediciones de un mismo tomo cuentan una sola vez. Una relectura puede estar en curso y ya completada.
+export function sagaIndex(books) {
+  const titles = new Map(), codes = new Map();
+  function add(map,key,book){
+    if (!key) return;
+    if(!map.has(key)) map.set(key,[]);
+    map.get(key).push(book);
+  }
+  for(const book of books){
+    add(titles,normalizeBib(book.title),book);
+    add(codes,isbnKey(book.isbn),book);
+  }
+  return {titles,codes};
 }
 
-/**
- * Paradas de la ruta: cada libro con su estado. «Ahora» es el que estás leyendo de la saga o, si no lees
- * ninguno, el primero sin terminar; lo leído queda en gris y lo demás, pendiente en color.
- */
-export function sagaRoute(saga, books) {
-  const stops = saga.books.map((entry) => {
-    const book = findInLibrary(entry, books) ?? null;
-    return { entry, book, read: book?.status === 'read' };
+function editions(entry,index,author){
+  const code = index.codes.get(isbnKey(entry.isbn)) ?? [];
+  const names = [entry.title,...(entry.match??[])].map(normalizeBib);
+  const words = normalizeBib(author).split(' ').filter(w=>w.length>=3);
+  const matches = names.flatMap(t=>index.titles.get(t)??[]).filter(book=>{
+    const a=normalizeBib(book.author);
+    return !words.length || !a || a==='autor desconocido' || words.some(w=>a.split(' ').includes(w));
   });
-  const readingIdx = stops.findIndex((s) => s.book?.status === 'reading');
-  const nowIdx = readingIdx >= 0 ? readingIdx : stops.findIndex((s) => !s.read);
-  return stops.map((s, i) => ({ ...s, state: s.read ? 'read' : i === nowIdx ? 'now' : 'next' }));
+  return [...new Set([...code,...matches])];
 }
 
-export const sagaDone = (route) => route.filter((s) => s.read).length;
+export function findInLibrary(entry,books){
+  return editions(entry,sagaIndex(books),'')[0];
+}
+
+export function sagaRoute(saga, books, index=sagaIndex(books)){
+  const stops=saga.books.map(entry=>{
+    const candidates=editions(entry,index,saga.author);
+    const finished=candidates.find(b=>cycles(b).length);
+    const book=candidates.find(b=>b.status==='reading')??finished??candidates[0]??null;
+    return {entry,book,read:!!finished};
+  });
+  const reading=stops.findIndex(s=>s.book?.status==='reading');
+  const current=reading>=0?reading:stops.findIndex(s=>!s.read);
+  return stops.map((s,i)=>({...s,state:i===current?'now':s.read?'read':'next'}));
+}
+
+export const sagaDone = route => route.filter(s=>s.read).length;
+
+export function sagaList(sagas,books) {
+  const index=sagaIndex(books);
+  return sagas.filter(s=>s.books?.length).map(saga=>{
+    const route=sagaRoute(saga,books,index);
+    const done=sagaDone(route);
+    const current=route.find(s=>s.state==='now');
+    const reading=current?.book?.status==='reading';
+    const complete=done===route.length;
+    const started=reading || (!complete && done>0);
+    const owned=route.some(s=>s.book);
+    const rank=reading?0:started?1:complete?2:owned||saga.custom?3:4;
+    return {saga,route,done,current,reading,complete,started,rank,discover:rank===4};
+  }).sort((a,b)=>a.rank-b.rank);
+}

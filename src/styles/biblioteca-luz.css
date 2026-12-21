@@ -208,3 +208,8 @@
 .plab-library .pc-quitar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70vw}
 .plab-library .lit-barra:has(.pc-btn) .plab-library__count{overflow-wrap:anywhere}
 @media(max-width:350px){.plab-library .lit-barra:has(.pc-btn){flex-wrap:wrap}.plab-library .lit-barra:has(.pc-btn) .plab-library__count{flex-basis:100%}}
+
+.plab-library .lit-barra:has(.pc-btn + .pc-btn) .pc-btn{padding-inline:6px;font-size:13px}
+.plab-library .lit-barra:has(.pc-btn + .pc-btn){flex-wrap:wrap}
+
+@media(max-width:440px){.plab-library .lit-barra:has(.pc-btn + .pc-btn) .plab-library__count{flex-basis:100%;font-size:14px;line-height:1.2}.plab-library .lit-barra:has(.pc-btn + .pc-btn) .pc-btn{flex:1}}
