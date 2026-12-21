@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.280.0 aprobada.** Registro rápido de lectura y repisa del puerto (§280). En publicación.
+- **1.280.0 aprobada y publicada el 21-12-2026.** Registro rápido de lectura y repisa del puerto (§280). Sin migraciones.
 
 - **1.279.0 aprobada y publicada el 21-12-2026.** Estadísticas y relecturas (§279). Sin migraciones.
 
@@ -1397,6 +1397,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 21-12-2026 · 1.280.0 (ChatGPT, aprobada y publicada)
+
+- Francisco aprobó publicar y continuar con la 1.281.0. Commit 8dea25e en ambas ramas, comprobado v1.280.0 en https://libotown.es/sw.js. Sin migraciones. Sigue búsqueda, ISBN y duplicados.
 
 ### 21-12-2026 · 1.280.0, repisa del puerto (ChatGPT, esperando aprobación)
 
