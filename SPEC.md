@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.281.0 · 2026-12-21 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.282.0 · 2026-12-21 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12629,3 +12629,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Desactivado por defecto. Sin consultas a la tabla ni controles de publicación hasta aplicar la migración, verificar permisos y habilitar VITE_PASAPORTE_SOCIAL=true al compilar.
 - Compartir es voluntario, privado por defecto. El lector publica una instantánea de sus sellos, la actualiza o la retira. En el perfil se consultan los sellos publicados. No se envían títulos, notas, cifras, fechas ni progreso privado.
 - Supabase, tabla pasaportes_lectores. Solo identificador de perfil y seis bits de sellos en orden estable. Sin lectura anónima, solo el titular modifica su publicación. Los demás deben pertenecer a la comunidad, igual que el titular, y no estar bloqueados. La baja del perfil elimina sus sellos compartidos. El pasaporte personal funciona sin la tabla.
+
+## 282. Filtros combinables en Mi biblioteca (1.282.0)
+
+- En Filtros y orden, combinar formato e idioma presentes en la biblioteca, páginas (menos de 200, 200 a 399, 400 o más o sin total), valoración (5, 4 o más, 3 o más o sin valorar), favoritos y notas o citas con texto. Se mantienen búsqueda, estado y Expuestos. El contador del embudo refleja los seis criterios adicionales.
+- El filtrado se aplica al conjunto completo antes de paginar. Al volver de la ficha se recuperan los criterios. Limpiar filtros conserva el orden y la vista y borra también la búsqueda. Si no hay coincidencias se ofrece esa acción en la lista. No se muestran filtros personales al visitar otra biblioteca.
+- Modo diurno y nocturno. Sin cambios de almacenamiento ni migraciones.

@@ -1,6 +1,8 @@
 // Toda la biblioteca, desde la estantería: búsqueda y filtros sobre todos los ejemplares, resultados por bloques y solo unas
 // pocas filas montadas a la vez. Las filas miden siempre lo mismo, así que saber cuáles se ven no obliga a medir nada. Una
 // portada solo se pide si su fila sigue montada un momento: pasar de largo no descarga nada.
+import { coincideFiltro } from '../../domain/filtrosLectura';
+import { FiltrosLectura } from './FiltrosLectura';
 import { Filter, LayoutGrid, List, X } from 'lucide-react';
 import { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLlegadaLibro } from '../../components/shelf/useLlegadaLibro';
@@ -147,6 +149,14 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
   const [order, setOrder] = useState(memory.order ?? 'title');
   // Una memoria antigua con «Expuestos» como estado pasa a ser el filtro adicional
   const [onlyChosen, setOnlyChosen] = useState(Boolean(memory.onlyChosen) || memory.status === 'chosen');
+  const [filtros, cambiar] = useState(visit ? {} : memory.filtros ?? {});
+  const activos = Object.values(filtros).filter(Boolean).length;
+  const limpiar = () => {
+    cambiar({});
+    setOnlyChosen(false);
+    setStatus('all');
+    setQuery('');
+  };
   const [optionsOpen, setOptionsOpen] = useState(false);
   const searched = useDeferredValue(query);
   const root = useRef(null);
@@ -161,11 +171,11 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
   const chosen = useMemo(() => new Set(visit ? [] : chosenIds(settings)), [settings, visit]);
   const found = useMemo(() => {
     const matches = filterLibrary(sorted, { query: searched, status });
-    return onlyChosen ? matches.filter((b) => chosen.has(b.id)) : matches;
-  }, [sorted, searched, status, chosen, onlyChosen]);
+    return visit || (!onlyChosen && !activos) ? matches : matches.filter((b) => (!onlyChosen || chosen.has(b.id)) && coincideFiltro(b, filtros));
+  }, [sorted, searched, status, chosen, onlyChosen, filtros, visit, activos]);
 
   // Al cambiar la búsqueda o el filtro se empieza por arriba; al volver de una ficha, no
-  const asked = `${searched}|${status}|${order}|${onlyChosen}|${layout}`;
+  const asked = `${searched}|${status}|${order}|${onlyChosen}|${layout}|${JSON.stringify(filtros)}`;
   const lastAsked = useRef(asked);
   useEffect(() => {
     if (lastAsked.current === asked) return;
@@ -240,8 +250,8 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
   }, []);
 
   useEffect(() => {
-    Object.assign(memory, { query, status, count, view: layout, order, onlyChosen });
-  }, [memory, query, status, count, layout, order, onlyChosen]);
+    Object.assign(memory, { query, status, count, view: layout, order, onlyChosen, filtros });
+  }, [memory, query, status, count, layout, order, onlyChosen, filtros]);
 
   // El teclado del móvil tapa parte de la pantalla: la vista se queda en lo que sigue a la vista
   useEffect(() => {
@@ -335,8 +345,8 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
         </button>
         </span>
         <span className="lit-separa" aria-hidden="true" />
-        <button type="button" className="lit-boton" aria-label="Filtros y orden" aria-expanded={optionsOpen} onClick={() => setOptionsOpen((v) => !v)}>
-          <Filter aria-hidden="true" width="20" height="20" />
+        <button type="button" className="lit-boton" aria-label="Filtros y orden" aria-description={activos ? `${activos} filtros adicionales` : undefined} aria-expanded={optionsOpen} onClick={() => setOptionsOpen((v) => !v)}>
+          {activos > 0 && <b>{activos}</b>}<Filter aria-hidden="true" width="20" height="20" />
         </button>
         </div>
         {optionsOpen && (
@@ -351,11 +361,13 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
                 ))}
               </select>
             </label>
+            {!visit && <FiltrosLectura books={sorted} valor={filtros} cambiar={cambiar} />}
             {!visit && (
               <label>
                 <input type="checkbox" checked={onlyChosen} onChange={(e) => setOnlyChosen(e.target.checked)} /> Solo los expuestos en la habitación
               </label>
             )}
+            {!visit && <button className="lit-boton" type="button" onClick={limpiar}>Limpiar filtros</button>}
           </div>
         )}
         {onlyChosen && (
@@ -384,6 +396,12 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
                 </button>
               )}
             </div>
+          </div>
+        )}
+        {!visit && sorted.length > 0 && !found.length && !optionsOpen && (
+          <div className="lit-vacia">
+            <p className="lit-vacia__titulo">No hay coincidencias</p>
+            <button type="button" className="lit-boton lit-boton--verde" onClick={limpiar}>Limpiar filtros</button>
           </div>
         )}
         {!visit && covers && found.length > 0 && shown >= found.length && (

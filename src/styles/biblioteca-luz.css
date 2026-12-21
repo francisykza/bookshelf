@@ -163,3 +163,41 @@
     }
   }
 }
+
+.plab-library.bs-literary[data-mar] .plab-library__head:has(.lit-lectura) {
+  max-height: 78dvh;
+  overscroll-behavior: contain;
+}
+.bs-literary .lit-opciones:has(.lit-lectura) {
+  border-radius: 10px;
+}
+.bs-literary .lit-lectura {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+}
+.bs-literary .lit-lectura label:has(select) {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  font-weight: 600;
+}
+.bs-literary .lit-lectura select {
+  min-width: 0;
+  width: 100%;
+  border-radius: 6px;
+}
+.bs-literary .lit-lectura input { flex-shrink: 0; }
+
+.plab-library.bs-literary[data-mar] .lit-barra {
+  padding-left: 9px;
+  border-radius: 6px;
+}
+.plab-library.bs-literary[data-mar][data-luz='dia'] .lit-barra {
+  background: #fff3dbee;
+}
+.plab-library.bs-literary[data-mar][data-luz='noche'] .lit-opciones select {
+  color: #ffedcf;
+  background: #403244;
+  border-color: #b99169;
+}

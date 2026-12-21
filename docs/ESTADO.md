@@ -6,7 +6,9 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.281.0 aprobada y publicada el 21-12-2026 sin migración.** Búsqueda, ISBN, duplicados y acceso ilustrado (§281). Compartir aplazado. Filtros de 1.282.0 también en local.
+- **1.282.0 aprobada.** Filtros combinables de Mi biblioteca (§282).
+
+- **1.281.0 aprobada y publicada el 21-12-2026 sin migración.** Búsqueda, ISBN, duplicados y acceso ilustrado (§281). Compartir aplazado.
 
 - **1.280.0 aprobada y publicada el 21-12-2026.** Registro rápido de lectura y repisa del puerto (§280). Sin migraciones.
 
@@ -1399,6 +1401,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 21-12-2026 · 1.282.0 (ChatGPT, aprobada)
+
+- Francisco pidió «Continua» tras la publicación de 1.281.0. Se completa §282, FiltrosLectura.jsx, filtrosLectura.js, PisoLibrary.jsx y biblioteca-luz.css. Versión en package, sw, diag y SPEC.
+- Vitest dominio 266/266 incluidos límites de páginas y valoración. Edge simulado 2/2 a 360 y 390 px en v1282.spec.js. Se comprobó combinación, regreso de ficha, sin resultados, limpieza y modo nocturno. Capturas qa-report/v1282. Build y diff correctos. Avisos de tamaño de paquetes y Fast Refresh. Sin móvil real ni Safari.
+- Francisco respondió «si» a publicar la 1.282.0 y continuar con colecciones. Sin migración para esta entrega. Dejar aparte el SQL aplazado de sellos compartidos. Próxima entrega 1.283 colecciones.
 
 ### 21-12-2026 · 1.281.0 (ChatGPT, aprobada y publicada)
 
