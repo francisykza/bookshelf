@@ -1,6 +1,7 @@
 // Selectores de la biblioteca (SPEC §22.4–22.6), sin React ni red. La biblioteca completa son todos los libros
 // guardados (los borrados salen del array); las lecturas activas son solo los de estado «leyendo». La librería
 // parte de la biblioteca completa; el formulario para registrar lectura, de las lecturas activas.
+import { isbnKey, normalizeText } from './bookSearch';
 import { shelfSort } from './books';
 import { normalize } from './bookPicker';
 
@@ -23,7 +24,7 @@ const searchCache = new WeakMap();
 const searchText = (book) => {
   let text = searchCache.get(book);
   if (text === undefined) {
-    text = normalize(`${book.title ?? ''} ${book.author ?? ''} ${book.isbn ?? ''}`);
+    text = normalizeText(`${book.title ?? ''} ${book.author ?? ''} ${book.isbn ?? ''} ${isbnKey(book.isbn)}`);
     searchCache.set(book, text);
   }
   return text;
@@ -34,7 +35,7 @@ const searchText = (book) => {
  * de `LIBRARY_STATUSES`; `query`: cada palabra debe aparecer en título, autor o ISBN.
  */
 export function filterLibrary(books, { status = 'all', query = '' } = {}) {
-  const terms = normalize(query).split(' ').filter(Boolean);
+  const terms = (isbnKey(query) || normalizeText(query)).split(' ').filter(Boolean);
   return libraryBooks(books).filter((b) => (status === 'all' || b.status === status) && terms.every((t) => searchText(b).includes(t)));
 }
 

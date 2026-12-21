@@ -1,3 +1,4 @@
+import { SellosCompartidos } from '../../pasaporte/SellosCompartidos';
 // Perfil autorizado de otro lector (SPEC §25.8, §28.10, §35.3): 1) rincón ilustrado, 2) avatar con su adorno,
 // nombre, rol oficial y seguir, 3) lo que está leyendo y, debajo, última y próxima lectura, 4) recuerdos, libros que
 // le representan y figuras, 5) colecciones y reseña destacada, 6) historial de opiniones. Vista de SOLO LECTURA: nada se carga solo en la biblioteca del
@@ -218,6 +219,7 @@ export function ReaderProfileView({ userId, onClose }) {
  */
 export function ReaderProfileContent({ data, userId, mine, following, onToggleFollow, onBlock }) {
   const { state } = useLibrary();
+  const { userId: visitante } = useCommunity();
   const [failure, setFailure] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirmBlock, setConfirmBlock] = useState(false);
@@ -296,6 +298,7 @@ export function ReaderProfileContent({ data, userId, mine, following, onToggleFo
         </div>
       )}
 
+      <SellosCompartidos key={visitante + ':' + userId} userId={userId} alias={alias} />
       {corner && (
         <>
           {/* 3 · Está leyendo y, debajo, última y próxima (solo lo que eligió mostrar) */}

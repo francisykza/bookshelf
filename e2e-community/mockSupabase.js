@@ -75,7 +75,7 @@ const DEFAULTS = {
   club_invites: () => ({ id: randomUUID(), token: (randomUUID() + randomUUID()).replace(/-/g, ''), revoked: false, expires_at: new Date(Date.now() + 14 * 864e5).toISOString(), created_at: new Date().toISOString() }),
   club_messages: () => ({ id: randomUUID(), has_spoilers: false, status: 'visible', created_at: new Date().toISOString(), edited_at: null }),
 };
-const OWNER = { pisos: 'user_id', piso_sellos: 'de', profiles: 'user_id', works: 'created_by', public_reviews: 'user_id', libraries: 'user_id', blocks: 'blocker', reports: 'reporter', follows: 'follower', corners: 'user_id', reading_presence: 'user_id', clubs: 'owner', club_members: 'user_id', club_invites: 'created_by', club_messages: 'user_id', collections: 'owner', distinctions: '__admin__' };
+const OWNER = { pasaportes_lectores: 'user_id', pisos: 'user_id', piso_sellos: 'de', profiles: 'user_id', works: 'created_by', public_reviews: 'user_id', libraries: 'user_id', blocks: 'blocker', reports: 'reporter', follows: 'follower', corners: 'user_id', reading_presence: 'user_id', clubs: 'owner', club_members: 'user_id', club_invites: 'created_by', club_messages: 'user_id', collections: 'owner', distinctions: '__admin__' };
 
 /** Parte una lista PostgREST por las comas de primer nivel (respetando los paréntesis de `and(...)`). */
 function splitTop(text) {
@@ -2107,6 +2107,10 @@ export function createMockSupabase(db = {}, { isbnWorks = {} } = {}) {
       const blockedPair = (other) => other !== userId && db.blocks.some((b) => (b.blocker === userId && b.blocked === other) || (b.blocker === other && b.blocked === userId));
       if (table === 'profiles') rows = rows.filter((p) => p.user_id === userId || (p.community_enabled && !blockedPair(p.user_id)));
       if (table === 'follows') rows = rows.filter((f) => f.follower === userId || f.followed === userId);
+      if (table === 'pasaportes_lectores') {
+        const miembro = (id) => db.profiles.some((p) => p.user_id === id && p.community_enabled);
+        rows = rows.filter((p) => p.user_id === userId || (miembro(userId) && miembro(p.user_id) && !blockedPair(p.user_id)));
+      }
       if (table === 'corners') rows = rows.filter((c) => c.user_id === userId || (c.visible && !blockedPair(c.user_id)));
       if (table === 'collections') rows = rows.filter((c) => c.owner === userId || (c.visible && !blockedPair(c.owner)));
       // La biblioteca sincronizada solo la ve su dueño

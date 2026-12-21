@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.281.0 aprobada sin migración.** Búsqueda, ISBN, duplicados y acceso ilustrado (§281). Compartir aplazado. Filtros de 1.282.0 también en local.
+
 - **1.280.0 aprobada y publicada el 21-12-2026.** Registro rápido de lectura y repisa del puerto (§280). Sin migraciones.
 
 - **1.279.0 aprobada y publicada el 21-12-2026.** Estadísticas y relecturas (§279). Sin migraciones.
@@ -893,7 +895,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Preparar la 1.281.0. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Revisar los filtros de la 1.282.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1397,6 +1399,31 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 21-12-2026 · 1.281.0 (ChatGPT, aprobada sin migración)
+
+- Francisco señaló que el acceso seguía beige. Se comprobó v1.280.0 en producción. La revisión automática rechazó commit y push por cambiar el alcance al aplazar la migración. Francisco respondió «Si» a publicar la 1.281.0 sin migración, con el nuevo acceso y las mejoras de búsqueda, dejando desactivado compartir sellos. Compilación independiente correcta en qa-report/v1281-entrega. Nuevo acceso al pasaporte, búsqueda e ISBN según §281. Compartir desactivado sin solicitudes a Supabase.
+- Pruebas previas 6/6 en Edge con la opción desactivada, compilación y diff correctos. La migración no se aplica ni se incluye en el commit. Los filtros siguen en local.
+
+### 21-12-2026 · Migración en pausa y filtros (ChatGPT, sin commit)
+
+- Francisco pidió «Vamos a seguir sin la migración por ahora». Se aplaza la migración y el uso compartido. Mantener el acceso ilustrado y el pasaporte personal. La instrucción anterior sobre aplicar SQL queda en pausa.
+- SPEC §281, SellosCompartidos y pruebas v1276 y v1281. VITE_PASAPORTE_SOCIAL desactivado por defecto. Sin peticiones de pasaportes en diario y perfiles. Edge 6/6 con datos simulados a 360 y 390.
+- Filtros de 1.282.0 separados en los cuatro archivos del apunte anterior. Probados retorno de ficha, filtros combinados y restablecimiento sin resultados. Edge 2/2. Sin móvil real.
+- Sigue decidir publicación de 1.281 sin compartir. No incluir filtros en esa entrega. Al retomar el pasaporte compartido aplicar la migración pendiente y verificar permisos antes de activar la variable.
+
+### 21-12-2026 · 1.281.0 aprobada y filtros 1.282.0 en curso (ChatGPT, sin commit)
+
+- Francisco autoriza aplicar la migración, comprobar permisos, publicar 1.281.0 y continuar con filtros. SHA-256 verificado, coincide con la entrada anterior. Acceso al panel detenido por autenticación de Google. API anónima devuelve PGRST205. Falta aplicar SQL y verificar 42501 antes de publicar. Producción 1.280.0.
+- Separar de la entrega 1.281.0 los cuatro archivos de filtros de 1.282.0: src/features/pisoLab/PisoLibrary.jsx, src/features/pisoLab/FiltrosLectura.jsx, src/styles/biblioteca-luz.css y e2e-community/v1282.spec.js. Sin cambiar versión ni SPEC de 1.282 todavía.
+- Combinación de páginas y favoritos, sin resultados al añadir notas y limpieza. Corregido selector de prueba y desplazamiento anidado. Edge simulado 2/2 a 360 y 390, capturas qa-report/v1282. Sin móvil real.
+
+### 21-12-2026 · 1.281.0 (ChatGPT, esperando aprobación)
+
+- Francisco pidió continuar con búsqueda, ISBN y duplicados, destacar el acceso al pasaporte con el puerto, ver pasaportes ajenos y planear más sellos. Eligió «La comunidad cuando el lector lo active».
+- SPEC §281. bookSearch, library, bookApi y AddBookCard. Acceso de Hoy en hoy-diario.css, Pasaporte, SellosCompartidos, viajeLector y ReaderProfile. Versión en package, sw y diag. Sin cambios en los datos privados de la biblioteca.
+- Vitest 263/263 y Playwright 12/12 en Edge 360 y 390 con Supabase simulado (alta, duplicados, compartir, retirar, ver un perfil ajeno con y sin publicación). Capturas en qa-report/v1281. Compilación y diff correctos. Oxlint sin errores, aviso de React en AddBookCard. Sin móvil real ni prueba de permisos reales.
+- Sin commit. Antes de publicar, Francisco debe aplicar supabase/migrations/20270218120000_pasaporte_lector.sql en el SQL Editor (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE). Tras su confirmación verificar el rechazo 42501 al anónimo y pedir aprobación de publicación si falta.
 
 ### 21-12-2026 · 1.280.0 (ChatGPT, aprobada y publicada)
 

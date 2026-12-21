@@ -35,6 +35,9 @@ const bases = [
     'Cada día que lees se enciende una ventana en el Gran Hotel.',
   ],
 ];
+// El orden forma parte del formato compartido en Supabase.
+export const catalogoPublico = bases.map(([nombre, , , imagen], i) => ({ bit: 1 << i, nombre, imagen: '/assets/library/' + imagen + '.webp' }));
+
 const porFecha = (a, b) => a.date.localeCompare(b.date);
 
 export function viajeLector(books, log, hoy = dayKey()) {

@@ -5,7 +5,9 @@ test('Pasaporte en Hoy, trayectoria, seis sellos y vuelta al diario', async ({ p
   page.setDefaultTimeout(12500);
   await page.clock.setFixedTime(new Date('2026-12-20T12:00:00Z'));
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await abrirCasa(page, {
+  const solicitudes = [];
+  page.on('request', (r) => { if (r.url().includes('/pasaportes_lectores')) solicitudes.push(r.url()); });
+  const mock = await abrirCasa(page, {
     init: () => {
       const books = Array.from({ length: 18 }, (_, i) => ({
         id: String(i),
@@ -41,6 +43,8 @@ test('Pasaporte en Hoy, trayectoria, seis sellos y vuelta al diario', async ({ p
     if (n !== 'entrada') expect(await d.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     await page.screenshot({ path: 'qa-report/v1276-pasaporte/' + n + '-' + page.viewportSize().width + '.png' });
   };
+  await abrir.scrollIntoViewIfNeeded();
+  await abrir.screenshot({path: 'qa-report/v1281/entrada-' + page.viewportSize().width + '.png'});
   await foto('entrada');
   await page.evaluate(() => {
     window.efectos = [];
@@ -50,6 +54,19 @@ test('Pasaporte en Hoy, trayectoria, seis sellos y vuelta al diario', async ({ p
   await expect(d.locator('.nums b')).toHaveText(['18', '5.842', '86']);
   await expect(d.locator('.id')).toContainText('Ana lectora');
   await foto('viaje');
+  const compartir = d.getByRole('button', { name: 'Compartir sellos en mi perfil' });
+  if (process.env.VITE_PASAPORTE_SOCIAL === 'true') {
+    await compartir.click();
+    await expect(d.getByRole('status')).toContainText('Sellos en tu perfil');
+    expect(mock.db.pasaportes_lectores).toEqual([{ user_id: mock.db.profiles[0].user_id, sellos: 15 }]);
+    await page.screenshot({path: 'qa-report/v1281/compartir-' + page.viewportSize().width + '.png'});
+    await d.getByRole('button', { name: 'Dejar de compartir' }).click();
+    await expect(compartir).toBeVisible();
+    expect(mock.db.pasaportes_lectores).toEqual([]);
+  } else {
+    await expect(compartir).toHaveCount(0);
+    expect(solicitudes).toEqual([]);
+  }
   await d.locator('.next').click();
   await expect(d.locator('dialog')).toContainText('86 de 100 días');
   await foto('pendiente');

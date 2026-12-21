@@ -272,13 +272,16 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: 88px;
   width: 100%;
-  background: transparent;
-  color: var(--oro);
-  border: none;
-  border-top: 1px solid #b88e5b88;
-  padding: 6px 0 0;
+  margin-top: 8px;
+  background: linear-gradient(90deg, #03223cef, #042844aa 43%, transparent 76%), url('/assets/library/pasaporte-276/puerto.webp') center 66% / cover;
+  color: #ffebba;
+  border: 1px solid #d6aa59;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 3px #051e3677, 0 2px 3px #29140144;
+  text-shadow: 0 1px 3px #001729;
+  padding: 10px 12px;
   font: bold 16px Georgia;
   cursor: pointer;
 }

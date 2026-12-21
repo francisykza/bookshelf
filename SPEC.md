@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.280.0 · 2026-12-21 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.281.0 · 2026-12-21 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12617,3 +12617,15 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - El botón de registro del piso abre Mi lectura con la lectura actual y un selector que conserva los borradores. El cuaderno usa las ilustraciones de día y noche existentes. Permite He leído, Voy por y porcentaje según el seguimiento. Atajos de 5, 10 y 25 páginas o de 1, 5 y 10 puntos porcentuales, valor manual y ajuste de una unidad. Se desactivan los incrementos que excederían el límite. La posición prevista usa los datos del registro y distingue avance previo y nuevo.
 - Fecha y minutos opcionales (1 a 1440 enteros) se despliegan dentro de cada borrador. Una corrección requiere confirmación y no incluye minutos. Se mantienen los límites, el ajuste entre sesiones y la recuperación ante fallo de escritura. Sin nuevos campos de sincronización ni migraciones.
 - Tras guardar, salvo al completar el libro que mantiene la reseña, se vuelve al piso con un aviso temporal. Deshacer durante ocho segundos restaura el registro, el eventual tramo posterior ajustado, libro, selección anterior y sellos. Si cambian las referencias del libro afectado, el historial o los sellos, la operación deja de estar disponible. No se revierte una selección posterior diferente. Apertura del cuaderno, marcapáginas móvil y sello en la confirmación, respetando movimiento reducido.
+
+## 281. Búsqueda, ediciones y acceso al pasaporte (1.281.0)
+
+- Buscar en Mi biblioteca reconoce ISBN equivalentes en formato 10 y 13. El catálogo admite etiquetas, espacios y guiones tipográficos, contrasta resultados sin ISBN exacto de Google con Open Library y avisa si falta confirmación. El alta manual conserva el ISBN y exige corregirlo o vaciarlo si es inválido.
+- Mismo ISBN o referencia de edición de Open Library exige confirmar otro ejemplar. Título y autor compatibles solo avisan. Ninguna fusión ni cambio retroactivo.
+- Hoy destaca el pasaporte con el puerto nocturno.
+
+### Ampliación aplazada · Pasaporte compartido
+
+- Desactivado por defecto. Sin consultas a la tabla ni controles de publicación hasta aplicar la migración, verificar permisos y habilitar VITE_PASAPORTE_SOCIAL=true al compilar.
+- Compartir es voluntario, privado por defecto. El lector publica una instantánea de sus sellos, la actualiza o la retira. En el perfil se consultan los sellos publicados. No se envían títulos, notas, cifras, fechas ni progreso privado.
+- Supabase, tabla pasaportes_lectores. Solo identificador de perfil y seis bits de sellos en orden estable. Sin lectura anónima, solo el titular modifica su publicación. Los demás deben pertenecer a la comunidad, igual que el titular, y no estar bloqueados. La baja del perfil elimina sus sellos compartidos. El pasaporte personal funciona sin la tabla.

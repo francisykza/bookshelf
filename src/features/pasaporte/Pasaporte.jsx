@@ -1,3 +1,4 @@
+import { SellosCompartidos } from './SellosCompartidos';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLibrary } from '../../state/useLibrary';
@@ -202,6 +203,7 @@ export default function Pasaporte({ cerrar }) {
             </button>
           </section>
         )}
+        {userId && profile?.user_id === userId && <SellosCompartidos key={userId} userId={userId} propios={sellos} miembro={profile.community_enabled} />}
         <footer>✦　 LIBOTOWN　 ✦</footer>
         {indice !== null && <Ficha s={sellos[indice]} album={album} cerrar={() => abrir(null)} />}
       </div>

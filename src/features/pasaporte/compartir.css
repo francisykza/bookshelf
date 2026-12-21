@@ -1,0 +1,54 @@
+.pas-compartir,
+.pas-publico {
+  background: #09283c;
+  border: 1px solid #d6aa59;
+  border-radius: 12px;
+  color: #ffebba;
+  padding: 12px;
+  margin: 12px 0;
+  font: 15px/1.35 Georgia;
+}
+.pasaporte-lector .pas-compartir p {
+  margin: 4px 0;
+  color: inherit;
+  font: inherit;
+}
+.pasaporte-lector .pas-compartir button {
+  background: #ffe5ad;
+  color: #123143;
+  border-radius: 9px;
+  margin: 6px 6px 0 0;
+  padding: 8px;
+  min-height: 44px;
+  font: bold 15px Georgia;
+}
+.pas-publico summary {
+  cursor: pointer;
+  padding: 14px 8px;
+  overflow-wrap: anywhere;
+  font-weight: bold;
+  background:
+    linear-gradient(90deg, #06243e, #06243ec9, transparent),
+    url(/assets/library/pasaporte-276/puerto.webp) center 62% / cover;
+}
+.pas-publico ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  padding: 0;
+  gap: 12px 6px;
+  text-align: center;
+}
+.pas-publico li {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.pas-publico img {
+  display: block;
+  width: 85%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  margin: 4px auto;
+  outline: 2px dashed #e1bc77;
+  border: 3px solid #ffebba;
+}

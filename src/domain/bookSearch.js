@@ -12,6 +12,13 @@ export function normalizeText(text) {
     .trim();
 }
 
+const etiqueta = /^isbn(?:[- ]?(?:10|13))?(?=[\s:0-9]|$)\s*:?\s*/i;
+const limpiar = (text) => String(text ?? '').trim().replace(etiqueta, '').replace(/[\s\u2010-\u2015-]/g, '').toUpperCase();
+
+export function pareceIsbn(text) {
+  return etiqueta.test(String(text).trim()) || /^\d{9,}X?$/.test(limpiar(text));
+}
+
 function isbn10Ok(d) {
   let sum = 0;
   for (let i = 0; i < 10; i += 1) sum += (d[i] === 'X' ? 10 : Number(d[i])) * (10 - i);
@@ -37,11 +44,9 @@ export function isbn10to13(d) {
  * devuelve su forma ISBN-13; si no, null. Un número cualquiera no se trata como ISBN.
  */
 export function parseIsbn(text) {
-  const raw = String(text ?? '').trim();
-  if (!/^[0-9Xx][0-9Xx\s-]{8,20}$/.test(raw)) return null;
-  const d = raw.replace(/[\s-]/g, '').toUpperCase();
-  if (d.length === 13 && /^\d{13}$/.test(d) && isbn13Ok(d)) return d;
-  if (d.length === 10 && /^\d{9}[\dX]$/.test(d) && isbn10Ok(d)) return isbn10to13(d);
+  const d = limpiar(text);
+  if (d.length === 13 && /^(?:978\d|979[1-9])\d{9}$/.test(d) && isbn13Ok(d)) return d;
+  if (d.length === 10 && d !== '0000000000' && /^\d{9}[\dX]$/.test(d) && isbn10Ok(d)) return isbn10to13(d);
   return null;
 }
 
@@ -81,7 +86,9 @@ export function rankResults(results, { query = '', isbn = null, lang = 'es' } = 
     if (q) {
       if (t === q) s += 120;
       else if (t.startsWith(q)) s += 80;
+      else if (a === q) s += 75;
       else if (t.includes(q) || `${t} ${a}`.includes(q)) s += 40;
+      else if (q.split(' ').every((word) => t.includes(word) || a.includes(word))) s += 35;
     }
     if (r.languages?.some((l) => langCode(l) === lang) || langCode(r.language) === lang) s += 30;
     return s;
@@ -147,15 +154,20 @@ export function editionFromFormat(format) {
 }
 
 /**
- * ¿Ya está en la biblioteca? `isbn`: el mismo ISBN (la misma edición); `title`: mismo título y autor normalizados
+ * ¿Ya está en la biblioteca? `isbn`: el mismo ISBN; `edition`: misma referencia de Open Library; `title`: mismo título y autor normalizados
  * (puede ser otra edición: se avisa sin impedir añadirla); null si no.
  */
 export function ownedMatch(result, books) {
   const isbn = isbnKey(result.isbn);
   if (isbn && books.some((b) => isbnKey(b.isbn) === isbn)) return 'isbn';
+  if (result.editionKey && books.some((b) => b.editionRef?.source === 'openlibrary' && b.editionRef.id === result.editionKey)) return 'edition';
   const t = normalizeText(result.title);
-  const a = normalizeText(result.author);
-  if (t && books.some((b) => normalizeText(b.title) === t && (!a || !normalizeText(b.author) || normalizeText(b.author) === a))) return 'title';
+  const author = (name) => {
+    const value = normalizeText(name);
+    return value === 'autor desconocido' ? '' : value.split(' ').sort().join(' ');
+  };
+  const a = author(result.author);
+  if (t && books.some((b) => normalizeText(b.title) === t && (!a || !author(b.author) || author(b.author) === a))) return 'title';
   return null;
 }
 

@@ -5,7 +5,7 @@
 import { BookOpen, ChevronRight, ChevronLeft, Loader2, PenLine, RotateCcw, Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { EDITIONS, newId, SELECTABLE_EDITION_IDS, STATUS } from '../../domain/books';
-import { LANG_NAMES, editionFromFormat, langCode, languageName, ownedMatch, userLanguage, yearOf } from '../../domain/bookSearch';
+import { LANG_NAMES, editionFromFormat, langCode, languageName, ownedMatch, pareceIsbn, parseIsbn, userLanguage, yearOf } from '../../domain/bookSearch';
 import { useLuzBarrio } from '../book/useLuzBarrio';
 import { EdgePicker } from '../book/EditionPicker';
 import { fetchDetails, fetchEditions, searchBooks } from '../../services/bookApi';
@@ -109,7 +109,7 @@ export function AddBookCard({ onClose, onAdded, onImport }) {
 
         {chosen || manual ? (
           <ConfirmBook
-            initial={chosen ?? { title: parseQueryTitle(query), author: '', pageCount: null, categories: [], synopsis: '', cover: '', source: 'manual' }}
+            initial={chosen ?? { title: pareceIsbn(query) ? '' : query.trim(), isbn: parseIsbn(query) || (pareceIsbn(query) ? query.trim() : ''), author: '', pageCount: null, categories: [], synopsis: '', cover: '', source: 'manual' }}
             manual={manual}
             books={state.books}
             onBack={() => (work && chosen ? setChosen(null) : back())}
@@ -133,7 +133,7 @@ export function AddBookCard({ onClose, onAdded, onImport }) {
                 enterKeyHint="search"
                 value={query}
                 onKeyDown={e => { if (e.key === 'Enter') buscar(); }}
-                onChange={(e) => { e.target.setCustomValidity(''); setQuery(e.target.value); }}
+                onChange={(e) => { e.target.setCustomValidity(''); setQuery(e.target.value); setStatus({ loading: false, error: null, source: null, results: [], isbn: null, done: '' }); }}
                 placeholder={inicio ? "Busca tu libro" : "Título, autor o ISBN"}
                 aria-label="Buscar libros por título, autor o ISBN"
               />
@@ -143,6 +143,9 @@ export function AddBookCard({ onClose, onAdded, onImport }) {
             <p className="index-card__status" role="status" aria-live="polite">
               {status.loading ? 'Buscando…' : status.done && !status.error ? `${status.results.length} ${status.results.length === 1 ? 'resultado' : 'resultados'}${status.isbn ? ' · búsqueda por ISBN' : ''}` : ''}
             </p>
+            {status.isbn && status.results.length > 0 && !status.results.some((r) => parseIsbn(r.isbn) === status.isbn) && (
+              <p className="index-card__hint">No se ha confirmado ese ISBN. Comprueba la edición antes de añadirla.</p>
+            )}
             {status.error && (
               <div className="index-card__error" role="alert">
                 <span>{status.error}</span>
@@ -154,11 +157,11 @@ export function AddBookCard({ onClose, onAdded, onImport }) {
             <ul className="results">
               {status.results.map((r) => {
                 const owned = ownedMatch(r, state.books);
-                const exact = status.isbn && r.isbn === status.isbn;
+                const exact = status.isbn && parseIsbn(r.isbn) === status.isbn;
                 const meta = r.kind === 'work' ? [r.firstPublished && `Obra de ${r.firstPublished}`, r.editionCount > 1 && `${r.editionCount} ediciones`].filter(Boolean).join(' · ') : editionLine(r);
                 return (
                   <li key={r.key}>
-                    <button type="button" className="result" onClick={() => choose(r)} disabled={owned === 'isbn'} data-kind={r.kind}>
+                    <button type="button" className="result" onClick={() => choose(r)} data-kind={r.kind}>
                       <span className="result__cover">
                         <Cover book={{ ...r, id: r.key }} />
                       </span>
@@ -169,7 +172,7 @@ export function AddBookCard({ onClose, onAdded, onImport }) {
                         {(exact || owned) && (
                           <span className="result__tags">
                             {exact && <b className="result__tag">Coincide el ISBN</b>}
-                            {owned === 'isbn' && <b className="result__tag result__tag--owned">Ya está en tu biblioteca</b>}
+                            {(owned === 'isbn' || owned === 'edition') && <b className="result__tag result__tag--owned">Ya está en tu biblioteca</b>}
                             {owned === 'title' && <b className="result__tag result__tag--owned">Ya tienes este título</b>}
                           </span>
                         )}
@@ -203,10 +206,6 @@ function formatName(format) {
   return id ? EDITIONS[id].short : format;
 }
 
-/** Lo escrito como título para el alta manual (un ISBN no es un título). */
-function parseQueryTitle(query) {
-  return /^[\d\s-Xx]{10,}$/.test(query.trim()) ? '' : query.trim();
-}
 
 /**
  * Elegir edición de una obra: cada fila es una edición con SUS datos (portada, editorial, fecha, idioma, páginas,
@@ -257,10 +256,10 @@ function EditionStep({ work, lang, books, onBack, onPick }) {
       </p>
       <ul className="results">
         {data.editions.map((e) => {
-          const owned = ownedMatch({ ...e, author: work.author }, books) === 'isbn';
+          const owned = ['isbn', 'edition'].includes(ownedMatch({ ...e, author: work.author }, books));
           return (
             <li key={e.editionKey}>
-              <button type="button" className="result" onClick={() => pick(e)} disabled={owned} data-kind="edition">
+              <button type="button" className="result" onClick={() => pick(e)} data-kind="edition">
                 <span className="result__cover">
                   <Cover book={{ ...e, title: e.title || work.title, author: work.author, id: e.editionKey }} />
                 </span>
@@ -305,6 +304,10 @@ function ConfirmBook({ initial, manual, books, onBack, onSave }) {
   const set = (patch) => setDraft((d) => ({ ...d, ...patch }));
   const pagesOk = draft.unpaged || Number(draft.pageCount) >= 1;
   const owned = ownedMatch(draft, books);
+  const isbn = parseIsbn(draft.isbn);
+  const invalido = Boolean(draft.isbn.trim() && !isbn);
+  const repetido = owned === 'isbn' || owned === 'edition';
+  const [confirmado, confirmar] = useState(false);
   const line = editionLine(draft);
 
   return (
@@ -314,7 +317,7 @@ function ConfirmBook({ initial, manual, books, onBack, onSave }) {
       onSubmit={(e) => {
         e.preventDefault();
         setTried(true);
-        if (!draft.title.trim() || !pagesOk) return;
+        if (!draft.title.trim() || !pagesOk || invalido || (repetido && !confirmado)) return;
         const now = new Date().toISOString();
         // Total desconocido (ebook sin paginación): se sigue por porcentaje, sin páginas ficticias
         const pages = draft.unpaged ? null : Math.max(1, Math.min(20000, Math.round(Number(draft.pageCount))));
@@ -329,7 +332,7 @@ function ConfirmBook({ initial, manual, books, onBack, onSave }) {
           publisher: draft.publisher.trim(),
           language: draft.language || '',
           categories: draft.categories ?? [],
-          isbn: draft.isbn.trim(),
+          isbn: isbn || '',
           source: draft.source || 'manual',
           ...(draft.editionKey ? { editionRef: { source: 'openlibrary', id: draft.editionKey } } : null),
           // Identidad de obra verificada (SPEC §25.4): solo la obra de Open Library; Google da ediciones, no obras
@@ -355,7 +358,7 @@ function ConfirmBook({ initial, manual, books, onBack, onSave }) {
           <strong className="confirm-book__name">{draft.title || 'Sin título'}</strong>
           {line && <span className="confirm-book__line">{line}</span>}
           {draft.firstPublished && <span className="confirm-book__line">Obra publicada en {draft.firstPublished}</span>}
-          {owned && <b className="result__tag result__tag--owned">{owned === 'isbn' ? 'Esta edición ya está en tu biblioteca' : 'Ya tienes un libro con este título'}</b>}
+          {owned && <b className="result__tag result__tag--owned">{repetido ? 'Esta edición ya está en tu biblioteca' : 'Ya tienes un libro con este título'}</b>}
         </div>
       </div>
       <h3 className="alta-datos">Datos del ejemplar</h3>
@@ -404,7 +407,7 @@ function ConfirmBook({ initial, manual, books, onBack, onSave }) {
         </label>
         <label>
           <span>ISBN</span>
-          <input value={draft.isbn} inputMode="numeric" onChange={(e) => set({ isbn: e.target.value })} placeholder="Sin dato" />
+          <input value={draft.isbn} autoCapitalize="characters" aria-invalid={invalido} onChange={(e) => { confirmar(false); set({ isbn: e.target.value }); }} placeholder="Sin dato" />
         </label>
         <label>
           <span>Balda</span>
@@ -444,11 +447,18 @@ function ConfirmBook({ initial, manual, books, onBack, onSave }) {
           <p className="confirm-book__synopsis">{draft.synopsis}</p>
         </details>
       )}
+      {invalido && <p className="confirm-book__error" role="alert">ISBN no válido. Revisa las cifras o deja el campo vacío.</p>}
+      {repetido && (
+        <label className="confirm-book__check">
+          <input type="checkbox" checked={confirmado} onChange={(e) => confirmar(e.target.checked)} />
+          Ya tienes esta edición. Quiero añadir otro ejemplar.
+        </label>
+      )}
       <div className="confirm-book__actions">
         <button type="button" className="link-btn" onClick={onBack}>
           {manual ? 'Volver a buscar' : 'Elegir otro resultado'}
         </button>
-        <button type="submit" className="stamp-btn">
+        <button type="submit" disabled={invalido || (repetido && !confirmado)} className="stamp-btn">
           Colocar en la balda
         </button>
       </div>

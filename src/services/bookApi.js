@@ -3,7 +3,7 @@
 // Cada resultado de Google es una edición; los de Open Library son obras, cuyas ediciones se piden al elegirlas.
 // Los datos de una edición nunca se completan con los de otra: lo que falta se deja vacío para completarlo a mano.
 import { stripHtml } from '../domain/books';
-import { dedupeResults, isbnKey, langCode, normalizeEditions, normalizeText, parseIsbn, rankResults, userLanguage, yearOf } from '../domain/bookSearch';
+import { dedupeResults, isbnKey, langCode, normalizeEditions, normalizeText, pareceIsbn, parseIsbn, rankResults, userLanguage, yearOf } from '../domain/bookSearch';
 
 const GOOGLE = 'https://www.googleapis.com/books/v1/volumes';
 const OPEN_LIBRARY = 'https://openlibrary.org';
@@ -31,7 +31,7 @@ function normalizeGoogle(item) {
     key: `google:${item.id}`,
     source: 'google',
     kind: 'edition',
-    title: v.subtitle && v.title.length < 24 ? `${v.title}: ${v.subtitle}` : v.title || 'Sin título',
+    title: v.subtitle && v.title?.length < 24 ? `${v.title}: ${v.subtitle}` : v.title || 'Sin título',
     author: v.authors?.join(', ') || 'Autor desconocido',
     cover: googleCover(v.imageLinks),
     synopsis: stripHtml(v.description),
@@ -90,7 +90,7 @@ async function searchOpenLibrary(query, isbn, signal, lang) {
   if (!isbn || !docs.length) return docs;
   // Por ISBN: la edición exacta con sus propios datos, dentro de su obra
   const edition = await fetchIsbnEdition(isbn, signal, lang);
-  return edition ? [{ ...docs[0], ...edition, title: edition.title || docs[0].title, key: `ol:${edition.editionKey}`, kind: 'edition', firstPublished: docs[0].firstPublished }, ...docs.slice(1)] : docs;
+  return edition && isbnKey(edition.isbn) === isbn ? [{ ...docs[0], ...edition, title: edition.title || docs[0].title, key: `ol:${edition.editionKey}`, kind: 'edition', firstPublished: docs[0].firstPublished }, ...docs.slice(1)] : docs;
 }
 
 async function fetchIsbnEdition(isbn, signal, lang) {
@@ -114,6 +114,7 @@ async function fetchIsbnEdition(isbn, signal, lang) {
 export async function searchBooks(query, { signal, lang = userLanguage() } = {}) {
   const q = query.trim();
   const isbn = parseIsbn(q);
+  if (!isbn && pareceIsbn(q)) throw new Error('Revisa el ISBN. Debe tener 10 o 13 caracteres y un dígito de control válido.');
   const norm = isbn ?? normalizeText(q);
   if (!isbn && norm.length < 2) return { results: [], source: null, isbn: null };
   const cacheKey = `${lang}|${norm}`;
@@ -124,18 +125,23 @@ export async function searchBooks(query, { signal, lang = userLanguage() } = {})
     if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value);
     return out;
   };
+  let alternatives = [];
   if (Date.now() >= googleBlockedUntil) {
     try {
       const results = await searchGoogle(q, isbn, signal);
-      if (results.length) return finish(results, 'google');
+      if (results.length && (!isbn || results.some((r) => isbnKey(r.isbn) === isbn))) return finish(results, 'google');
+      alternatives = results;
     } catch (error) {
       if (error.name === 'AbortError') throw error;
     }
   }
   try {
-    return finish(await searchOpenLibrary(q, isbn, signal, lang), 'openlibrary');
+    const results = await searchOpenLibrary(q, isbn, signal, lang);
+    if (!results.length && alternatives.length) return finish(alternatives, 'google');
+    return finish(results, 'openlibrary');
   } catch (error) {
     if (error.name === 'AbortError') throw error;
+    if (alternatives.length) return finish(alternatives, 'google');
     throw new Error('No hemos podido conectar con Google Books ni con Open Library. Revisa tu conexión.', { cause: error });
   }
 }
