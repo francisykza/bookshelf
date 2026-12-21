@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.282.0 aprobada.** Filtros combinables de Mi biblioteca (§282).
+- **1.282.0 aprobada y publicada el 21-12-2026.** Filtros combinables de Mi biblioteca (§282).
 
 - **1.281.0 aprobada y publicada el 21-12-2026 sin migración.** Búsqueda, ISBN, duplicados y acceso ilustrado (§281). Compartir aplazado.
 
@@ -897,7 +897,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Revisar los filtros de la 1.282.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Preparar colecciones de la 1.283.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1401,6 +1401,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 21-12-2026 · 1.282.0 (ChatGPT, aprobada y publicada)
+
+- Francisco aprobó publicar y seguir con colecciones. Commit 94edbb5 en ambas ramas. Verificados sw.js v1.282.0 y estilos .lit-lectura en libotown.es. Sin migraciones. Se mantiene aparte la migración aplazada del pasaporte.
+- Sigue la propuesta de colecciones en Mi biblioteca, §283.
 
 ### 21-12-2026 · 1.282.0 (ChatGPT, aprobada)
 
