@@ -1,3 +1,4 @@
+import { cantidades, resumen } from './copias';
 import { useState } from 'react';
 import './rescate.css';
 
@@ -23,7 +24,7 @@ export function Rescate({ original, restaurar }) {
     try {
       const texto = await archivo.text();
       const biblioteca = restaurar(texto, false);
-      elegir({ texto, libros: biblioteca.books.length, nombre: archivo.name });
+      elegir({ texto, detalle: cantidades(resumen(biblioteca)), nombre: archivo.name });
       informar('');
     } catch {
       informar('No se pudo leer esa copia de Libotown. El original sigue intacto.');
@@ -40,7 +41,7 @@ export function Rescate({ original, restaurar }) {
           <button onClick={() => descargar(original, 'original')}>Descargar original</button>
           <label>Elegir copia de seguridad<input type="file" accept=".json,application/json" onChange={preparar} /></label>
           {copia && <>
-            <p>{copia.nombre} · {copia.libros} libros. Se conservará el original por separado y esta copia pasará a ser tu biblioteca local.</p>
+            <p>{copia.nombre} · {copia.detalle}. Se conservará el original por separado y esta copia pasará a ser tu biblioteca local.</p>
             <button onClick={() => {
               try {
                 restaurar(copia.texto, true);

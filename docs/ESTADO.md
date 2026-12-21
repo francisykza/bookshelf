@@ -6,7 +6,9 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.277.0 local sin commit.** Historial de lectura (§277). Sigue publicada la 1.276.0.
+- **1.278.0 local sin commit.** Copias y comparación (§278).
+
+- **1.277.0 aprobada y publicada el 20-12-2026.** Historial de lectura (§277). Sin migraciones.
 
 - **1.276.0 aprobada y publicada el 20-12-2026.** Pasaporte lector (§276). Sin migraciones.
 
@@ -887,7 +889,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Revisar la 1.277.0 con Francisco antes de publicar. Hoja de ruta aprobada del núcleo lector. 1.278 copias, validación y comparación. 1.279 estadísticas, relecturas y libros eliminados. 1.280 registro rápido. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Revisar la 1.278.0 con Francisco antes de publicar. Hoja de ruta aprobada del núcleo lector. 1.279 estadísticas, relecturas y libros eliminados. 1.280 registro rápido. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1391,6 +1393,17 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 21-12-2026 · 1.278.0 (ChatGPT, esperando aprobación)
+
+- Pedido de Francisco «Sí, publica la 1.277.0 y sigamos con la 1.278.0.»
+- Hecho en local (§278). Comprobación antes de restaurar, comparar la cuenta o guardar una copia de protección en validarCopia.js, useLibrary.jsx, cloudSync.jsx y copias.js. Vista previa en AccountPanel.jsx y cantidades en Rescate.jsx. Versión en package.json, diag.js, sw.js y SPEC.md. Pruebas en validarCopia.test.js, v1278-copias.spec.js y v1251-rescate.spec.js.
+- Pruebas. Vitest 293/293 (estado, dominio y correo). Playwright 18/18 en Edge a 360 y 390 px con datos simulados. Compilación y diff correctos. Oxlint sin errores, con avisos de React. La prueba antigua de rescate buscaba el campo sin desplegar Ajustar posición y al recargar la ficha ya estaba abierta. Se adaptó el recorrido. Capturas en qa-report/v1278-copias. Sin verificar en móvil físico, Safari o con dos equipos y cuenta real.
+- Sigue revisar la 1.278.0 con Francisco antes de publicar. Todo lo anterior sin commit. Sin migraciones. Fuera de la entrega quedan .claude/ y las sondas _probe preexistentes.
+
+### 20-12-2026 · 1.277.0 (ChatGPT, aprobada y publicada)
+
+- Francisco autorizó publicar la 1.277.0 y continuar con la 1.278.0. Publicado b62d01d (§277) en main y 1.90-escritorio-puerto. Confirmadas ambas referencias remotas, la portada y v1.277.0 en https://libotown.es/sw.js. Sin migraciones.
 
 ### 20-12-2026 · 1.277.0 (ChatGPT, esperando aprobación)
 

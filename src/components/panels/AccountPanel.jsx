@@ -5,7 +5,8 @@ import { CloudCheck, CloudOff, Download, KeyRound, LogOut, RefreshCw, Trash2, Up
 import { useEffect, useRef, useState } from 'react';
 import { deleteAccount, signIn, signUp } from '../../services/cloud';
 import { EDAD_MINIMA, LEGAL, PALABRA_BORRAR } from '../../domain/legal';
-import { cantidades, listarCopias, proteger, textoCopia } from '../../state/copias';
+import { ErrorCopia } from '../../state/validarCopia';
+import { cantidades, comparar, listarCopias, proteger, resumen, textoCopia } from '../../state/copias';
 import { useCloud } from '../../state/cloudSync';
 import { leerBiblioteca, useLibrary } from '../../state/useLibrary';
 import { MODOS, cambiarModo, liboDe } from '../../features/libo/libo';
@@ -145,6 +146,7 @@ function Backups() {
   const [ocupado, trabajar] = useState(false);
   const [historial, mostrar] = useState([]);
   const [seleccion, elegir] = useState(null);
+  const seleccionActual = seleccion?.cuenta === cuenta && seleccion?.estado === state;
   const [revision, refrescar] = useState(0);
   const bloqueo = ocupado || Boolean(cloud.conflict) || ['loading', 'syncing'].includes(cloud.status);
 
@@ -180,15 +182,16 @@ function Backups() {
     }
   }
 
-  const preparar = (origen, nombre, exportar = false, historialLocal = false) => tarea(async () => {
+  const preparar = (origen, nombre, exportar = false) => tarea(async () => {
     elegir(null);
     try {
       const texto = await origen;
-      const biblioteca = leerBiblioteca(texto, !historialLocal);
-      if (exportar) descargar(JSON.stringify(biblioteca));
-      else elegir({ biblioteca, nombre });
-    } catch {
-      throw new Error('No se pudo leer la copia de Libotown. Tu biblioteca sigue igual.');
+      if (exportar && texto) return descargar(texto);
+      const biblioteca = leerBiblioteca(texto, true);
+      elegir({ biblioteca, nombre, cuenta, estado: state, cambios: comparar(state, biblioteca, true) });
+    } catch (error) {
+      const motivo = error instanceof ErrorCopia ? error.message : 'Comprueba que el archivo sea una copia de Libotown.';
+      throw new Error('No se pudo leer la copia de Libotown. ' + motivo + ' Tu biblioteca sigue igual.');
     }
   });
 
@@ -214,9 +217,18 @@ function Backups() {
         }} />
       </div>
       {msg && <p className="account-hint" role="status">{msg}</p>}
-      {seleccion && <div className="account-conflict">
+      {seleccion && !seleccionActual && <p role="status">La biblioteca ha cambiado. Vuelve a elegir la copia para compararla.</p>}
+      {seleccionActual && <div className="account-conflict">
         <h4>Restaurar biblioteca</h4>
-        <p>{seleccion.nombre} · {seleccion.biblioteca.books.length === 1 ? '1 libro' : seleccion.biblioteca.books.length + ' libros'}</p>
+        <p>{seleccion.nombre}</p>
+        <p><strong>Ahora</strong><br />{cantidades(resumen(state))}</p>
+        <p><strong>Con la copia</strong><br />{cantidades(resumen(seleccion.biblioteca))}</p>
+        {state.books.length > 0 && !seleccion.biblioteca.books.length && <p role="alert"><strong>Esta copia dejará la biblioteca sin libros.</strong></p>}
+        {seleccion.cambios.length ? <details className="copias-lista" open={seleccion.cambios.length <= 4}>
+          <summary>Cambios de lectura ({seleccion.cambios.length})</summary>
+          <p>Primero el valor actual y después el de la copia.</p>
+          {seleccion.cambios.map((d,i)=><p key={i}><strong>{d.titulo}</strong><br />{d.detalle}</p>)}
+        </details> : <p>No se detectan diferencias en los datos de lectura comparados.</p>}
         <p>Guardaremos antes una copia de tu biblioteca actual. {cloud.user ? 'La versión restaurada se sincronizará con tu cuenta.' : 'La versión restaurada quedará en este dispositivo.'}</p>
         <div className="account-row">
           <button type="button" className="account-btn" disabled={ocupado} onClick={()=>elegir(null)}>Cancelar</button>
@@ -227,14 +239,14 @@ function Backups() {
           })}>Confirmar restauración</button>
         </div>
       </div>}
-      {historial.length > 0 && !seleccion && <details className="copias-lista">
+      {historial.length > 0 && !seleccionActual && <details className="copias-lista">
         <summary>Historial de copias ({historial.length})</summary>
         {historial.map(f => <div key={f.id} className="account-version">
           <strong>{f.origen} · {when(f.fecha)}</strong>
           <p>{cantidades(f)}</p>
           <div className="account-row">
-            <button type="button" className="account-btn" disabled={ocupado} onClick={()=>preparar(textoCopia(cuenta,f.id),f.origen,true,true)}>Descargar</button>
-            <button type="button" className="account-btn" disabled={bloqueo} onClick={()=>preparar(textoCopia(cuenta,f.id),f.origen+' · '+when(f.fecha),false,true)}>Restaurar</button>
+            <button type="button" className="account-btn" disabled={ocupado} onClick={()=>preparar(textoCopia(cuenta,f.id),f.origen,true)}>Descargar</button>
+            <button type="button" className="account-btn" disabled={bloqueo} onClick={()=>preparar(textoCopia(cuenta,f.id),f.origen+' · '+when(f.fecha))}>Restaurar</button>
           </div>
         </div>)}
       </details>}
@@ -455,7 +467,7 @@ export function AccountPanel({ onClose, onOpenProfile, foco = null }) {
                     </p>
                     <details className="copias-lista">
                       <summary>Comparar libros ({cloud.conflict.diferencias.length})</summary>
-                      <p>Primero tu cuenta y después este dispositivo. Se comparan títulos, progreso, estado, citas, reseñas y valoración.</p>
+                      <p>Primero tu cuenta y después este dispositivo. Se comparan libros, sesiones, relecturas, notas y cartas. Los textos privados no se muestran.</p>
                       {cloud.conflict.diferencias.map((d,i)=><p key={i}><strong>{d.titulo}</strong><br />{d.detalle}</p>)}
                     </details>
                     <div className="account-versions">

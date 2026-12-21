@@ -22,7 +22,10 @@ test('Guardado local, copia de emergencia, reintento y recuperación sin pisar e
   await abrir(page);
   await boton(page,/Abrir Mi biblioteca/).click();
   await boton(page,/El Principito/).click();
-  const pagina = page.locator('input[type=number]:visible').first();
+  // La ficha se vuelve a abrir tras la recarga, con el ajuste plegado.
+  const abrirPosicion = () => page.getByText('Ajustar posición', { exact: true }).click({timeout:15000});
+  await abrirPosicion();
+  const pagina = page.getByLabel('Página actual', { exact: true }).first();
   await expect(pagina).toHaveValue('74');
   await page.evaluate(() => {
     const escribir = Storage.prototype.setItem;
@@ -46,6 +49,7 @@ test('Guardado local, copia de emergencia, reintento y recuperación sin pisar e
   await boton(page,/Reintentar/).click();
   await expect(aviso).toHaveCount(0);
   await page.reload();
+  await abrirPosicion();
   await expect(pagina).toHaveValue('84');
   await page.waitForTimeout(1000);
   await page.addInitScript(({clave,roto})=>{
@@ -67,6 +71,7 @@ test('Guardado local, copia de emergencia, reintento y recuperación sin pisar e
   await expect(boton(page,'Restaurar esta copia')).toBeVisible();
   await foto(page,'confirmar');
   await boton(page,'Restaurar esta copia').click();
+  await abrirPosicion();
   await expect(pagina).toHaveValue('84');
   expect(await page.evaluate(()=>Object.entries(localStorage).some(([k,v])=>k.startsWith('bookshelf:rescate:') && v==='{"books":[{"title":"El mar"'))).toBe(true);
   await page.waitForTimeout(800);

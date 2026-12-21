@@ -1,3 +1,4 @@
+import { validarCopia } from './validarCopia';
 // Sincronización con la cuenta (SPEC §9ter, 1.16.0). El localStorage sigue siendo la fuente inmediata y la
 // app funciona sin conexión; esto sube cada cambio a Supabase unos segundos después, baja lo que otro
 // dispositivo haya guardado al volver a la app y, si hay dos versiones distintas, pregunta cuál quedarse.
@@ -12,6 +13,13 @@ import { estadoSocio, olvidarSocio } from '../features/premium/premiumService';
 // Con una biblioteca de demostración del piloto en este navegador, la nube queda apagada: ni baja ni sube nada. Se mira al
 // montar, no al cargar el módulo: la biblioteca de prueba se siembra justo antes (main.jsx)
 const syncAllowed = () => cloudEnabled && !demoLibraryActive();
+
+// Revisar la respuesta antes de compararla o reemplazar la biblioteca local.
+async function descargarBiblioteca(id) {
+  const fila = await fetchLibrary(id);
+  if (fila) validarCopia(fila.data);
+  return fila;
+}
 
 const META_KEY = 'bookshelf:sync';
 const PUSH_DELAY = 3000;
@@ -125,7 +133,7 @@ export function CloudProvider({ children }) {
         markSynced(u.id, syncedAt, snap);
         return;
       }
-      const remote = await fetchLibrary(u.id);
+      const remote = await descargarBiblioteca(u.id);
       if (cuentaRef.current !== u.id) return;
       if (!remote) throw new Error('La cuenta ha cambiado. Vuelve a sincronizar.');
       setConflict({ remote, owner: u.id, reason: 'both' });
@@ -144,7 +152,7 @@ export function CloudProvider({ children }) {
         setStatus('synced');
         return undefined;
       }
-      const remote = await fetchLibrary(u.id);
+      const remote = await descargarBiblioteca(u.id);
       if (cuentaRef.current !== u.id) return;
       const meta = metaRef.current;
       if (meta.userId !== u.id) {
@@ -281,7 +289,7 @@ export function CloudProvider({ children }) {
       const local = stateRef.current;
       const vigente = () => cuentaRef.current === user.id;
       const revisar = async () => {
-        const nueva = await fetchLibrary(user.id);
+        const nueva = await descargarBiblioteca(user.id);
         if (!vigente()) return;
         if (!nueva) throw new Error('La copia de la cuenta ya no está disponible. Vuelve a entrar para comprobarlo.');
         setConflict({ remote: nueva, reason: 'both', owner: user.id });
@@ -368,7 +376,7 @@ export function CloudProvider({ children }) {
         reason: conflict.reason,
         cloud: summarize(conflict.remote?.data, conflict.remote?.updated_at),
         device: summarize(state, null),
-        diferencias: comparar(conflict.remote.data, state),
+        diferencias: comparar(hydrate(conflict.remote.data), state),
       },
       syncNow: () => sync(user),
       resolve,

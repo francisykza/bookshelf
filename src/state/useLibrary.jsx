@@ -1,3 +1,4 @@
+import { validarCopia } from './validarCopia';
 // Estado de la biblioteca (SPEC §5.1): reducer puro + persistencia en localStorage + acciones.
 import { cleanNote } from '../domain/monthSummary';
 import { createPortal } from 'react-dom';
@@ -71,12 +72,12 @@ function store(text) {
 // No montar la biblioteca ni la nube hasta poder leer los datos del dispositivo.
 export function leerBiblioteca(texto, copia = false) {
   const datos = JSON.parse(texto);
+  if (copia) validarCopia(datos);
   if (!Array.isArray(datos?.books) || datos.books.some(libro => !libro || typeof libro !== 'object' || Array.isArray(libro))) throw new Error('Biblioteca ilegible');
   const objeto = valor => valor && typeof valor === 'object' && !Array.isArray(valor);
   if (datos.books.some(libro => typeof libro.title !== 'string') ||
       (datos.progress != null && !objeto(datos.progress)) || (datos.settings != null && !objeto(datos.settings)) ||
       (datos.progress?.readingLog != null && !Array.isArray(datos.progress.readingLog))) throw new Error('Biblioteca incompleta');
-  if (copia && (!datos.progress || !datos.settings || !Number.isInteger(datos.version))) throw new Error('Copia incompleta');
   return hydrate(datos);
 }
 
