@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.284.0 en local sin commit.** Mis sagas (§284), pendiente de aprobación.
+- **1.284.0 aprobada y publicada el 21-12-2026.** Mis sagas (§284).
 
 - **1.283.0 aprobada y publicada el 21-12-2026.** Mis colecciones en Mi biblioteca y editor visual compartido con el perfil (§283).
 
@@ -901,7 +901,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Revisar la 1.284.0 con Francisco antes de publicarla. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Presentar la propuesta de exportación 1.285.0 y esperar aprobación antes de integrarla. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1405,6 +1405,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 21-12-2026 · 1.284.0 (ChatGPT, aprobada y publicada)
+
+- Francisco aprobó publicar Mis sagas y pasar a la propuesta visual de exportación. Commit f859f4f en ambas ramas, SPEC §284.
+- Verificación de https://libotown.es/sw.js con HTTP 200 y v1.284.0 tras renovar caché. Pruebas de la entrega en la entrada anterior.
+- Sigue la maqueta de la 1.285.0. Sin cambios en Supabase. Fuera las sondas, .claude y la migración aplazada del pasaporte (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
 
 ### 21-12-2026 · 1.284.0 · Mis sagas (ChatGPT, esperando aprobación)
 
