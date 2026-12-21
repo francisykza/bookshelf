@@ -188,7 +188,7 @@ function Sanctuary() {
   }, [undoLog]);
   const undoLastLog = () => {
     if (!undoLog) return;
-    actions.revertLog(undoLog.entry.id, undoLog.before, undoLog.figuresBefore);
+    actions.revertLog(undoLog.entry.id, undoLog.before, undoLog.figuresBefore, undoLog.original, undoLog.previo, undoLog.control);
     setTimeout(() => actions.persistNow(), 0);
     setUndoLog(null);
   };
@@ -335,11 +335,11 @@ function Sanctuary() {
           onClose={close}
           onSaved={(entry, meta) => {
             playUiSound('pageLeaves');
-            if (!reducedMotion) setEfectoLectura({ id: entry.id, fin: meta.completes });
+            if (!reducedMotion) setEfectoLectura({ id: entry.id, libroAntes: meta.before, fin: meta.completes });
             // Si termina el libro, su reseña sustituye a esta vista (onComplete): no se cierra aquí
             if (meta.completes) return;
             const d = describeEntry(entry);
-            setUndoLog({ entry, before: meta.before, figuresBefore: meta.figuresBefore, text: d.advance ?? d.position ?? 'guardada', at: Date.now() });
+            setUndoLog({ entry, ...meta, text: d.advance ?? d.position ?? 'guardada', at: Date.now() });
             close();
           }}
           // Si el registro termina el libro, su reseña sustituye a la vista de registro (como en la ficha)
@@ -400,6 +400,7 @@ function Sanctuary() {
       {panel?.type === 'pisoLab' && (pilot || panel.id === HOME_PISO) && (
         <Suspense fallback={<PantallaCarga mensaje={panel.id === HOME_PISO ? 'Abriendo tu piso…' : 'Abriendo el portal…'} />}>
           <PisoLabPanel
+            libroAntes={efectoLectura?.libroAntes}
             llegada={recogerPiso}
             onAlta={() => openPanel({ type: 'add' })}
             onTraer={() => openPanel({ type: 'import' })}

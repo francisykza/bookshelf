@@ -120,11 +120,6 @@
   transition: transform 80ms linear, box-shadow 80ms linear;
 }
 
-.plab-primary:active {
-  transform: translateY(1px);
-  box-shadow: 0 2px 0 var(--port-frame);
-}
-
 .plab-primary span {
   display: block;
   max-width: 100%;
@@ -778,9 +773,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
-  gap: 8px;
+  isolation: isolate;
+  gap: 0;
   margin: 0;
-  padding: 0 max(10px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  padding: 0 max(8px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
   border: 0;
   border-radius: 0;
   background: none;
@@ -796,16 +792,11 @@
 .plab-room > .plab-controls[data-primary='no'] > .plab-tools {
   justify-self: center;
 }
-/* Libo y su moneda, apoyados justo en el borde de arriba de la cápsula de la derecha: sin el marco de madera de antes, bajar 3 px
-   metía la zona de toque de la moneda (44 px) en Decorar y el Menú */
 .plab-room > .plab-controls > .libo-rincon[data-variante='barra'] {
-  /* 1.215 · 4 px por encima del borde, para que la cifra no muerda el borde crema de la cápsula */
-  bottom: calc(100% + 4px);
+  bottom: calc(100% + 1px);
 }
-
-/* 1.215 · Lo que mide la fila de abajo: las piezas (62 px y los 3 px de «Registrar lectura») y su margen con el borde */
 .plab-room {
-  --plab-dock: calc(65px + max(12px, env(safe-area-inset-bottom)));
+  --plab-dock: calc(84px + max(12px, env(safe-area-inset-bottom)));
 }
 /* El libro que eliges en la balda, siempre 18 px por encima de la fila de abajo (antes quedaba cortado detrás) */
 .plab-room:has(> .plab-controls) .plab-pick {
@@ -819,151 +810,225 @@
   color: var(--ink-secondary);
 }
 
-/* «Registrar lectura»: la cápsula de miel, con el libro abierto con pluma y dos líneas en tinta y, debajo, a todo el ancho, la
-   barra de lo leído (1.211.1). Una rejilla: el libro y el texto arriba, la barra abajo */
-.plab-controls .plab-primary {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+/* 1.280 · El faro del puerto. El marco deja libre el área segura y los avisos. */
+.plab-room > .plab-controls:before {
+  content: '';
+  position: absolute;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) - 2px);
+  left: calc(max(8px, env(safe-area-inset-left)) - 1px);
+  right: calc(max(8px, env(safe-area-inset-right)) - 1px);
+  height: 78px;
+  box-sizing: border-box;
+  z-index: -1;
+  background: linear-gradient(180deg, #264357, #102a37 65%, #0d202f);
+  border: 2px solid #351e17;
+  border-radius: 12px;
+  box-shadow:
+    0 3px #371911,
+    0 5px #1f101095,
+    inset 0 0 0 1px #ffdc92,
+    inset 0 0 0 3px #97582f,
+    inset 0 0 0 4px #432418;
+}
+.plab-room > .plab-controls > .plab-primary,
+.plab-room > .plab-controls > .plab-tools {
+  background: none;
+  border: none;
+  min-height: 84px;
+  box-shadow: none;
+  margin: 0;
   align-content: center;
+}
+.plab-room > .plab-controls > .plab-primary {
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  grid-template-columns: clamp(47px, 13.3vw, 60px) minmax(0, 1fr);
+  grid-template-rows: auto 16px;
   align-items: center;
-  gap: 5px 6px;
-  min-width: 0;
-  min-height: 62px;
-  margin: 0 0 3px;
-  padding: 5px 8px 6px 6px;
-  border: 2px solid var(--line-ui);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(180deg, var(--hud-miel), var(--hud-miel-hondo));
-  color: var(--hud-tinta);
-  box-shadow:
-    inset 0 2px 0 var(--hud-brillo-miel),
-    0 3px 0 var(--line-ui);
-  text-align: left;
-  transition: transform 80ms linear, box-shadow 80ms linear;
+  gap: 4px 6px;
+  padding: 13px 8px 4px 5px;
+  color: #fff4d2;
 }
-.plab-controls .plab-primary:active {
-  transform: translateY(2px);
-  box-shadow:
-    inset 0 2px 0 var(--hud-brillo-miel),
-    0 1px 0 var(--line-ui);
+.plab-controls .plab-primary:before {
+  content: '';
+  position: absolute;
+  inset: 13px 0 4px 4px;
+  background: radial-gradient(ellipse at 20% 50%, #24818588, transparent 70%), linear-gradient(140deg, #135960, #103b48 84%);
+  box-shadow: inset 0 0 0 1px #eebe738c;
+  border-radius: 7px;
+  z-index: -1;
 }
-.plab-primary .plab-primary__icono {
-  width: 28px;
-  height: 28px;
-  image-rendering: pixelated;
-}
-/* La barra: carril hundido de 6 px con su borde de tinta y el relleno verde con un brillo de 1 px arriba */
-.plab-primary .plab-primary__barra {
-  grid-column: 1 / -1;
-  display: block;
-  height: 6px;
-  overflow: hidden;
-  border: 1px solid var(--hud-tinta);
-  border-radius: 3px;
-  background: var(--hud-carril);
-}
-.plab-primary__barra > i {
-  display: block;
-  height: 100%;
-  border-radius: 2px;
-  background: var(--accent-forest);
-  box-shadow: inset 0 1px 0 var(--hud-progreso-brillo);
+.plab-primary:not(:has(.plab-primary__avance)) {
+  grid-template-rows: auto;
 }
 .plab-primary .plab-primary__texto {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
+  display: grid;
   min-width: 0;
+  gap: 3px;
 }
 .plab-primary .plab-primary__accion {
-  overflow: hidden;
-  font: 700 13px/17px var(--port-sans);
-  letter-spacing: -0.01em;
+  color: #ffdc89;
+  font: bold clamp(12px, 3.7vw, 17px)/1.2 Georgia;
+  letter-spacing: -0.42px;
+  text-shadow: 0 1px #101a21;
+}
+.plab-primary:has(.plab-primary__avance) .plab-primary__accion {
   white-space: nowrap;
-  text-overflow: ellipsis;
 }
 .plab-primary small {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  min-width: 0;
-  overflow: visible;
-  font: 600 12px/16px var(--port-sans);
+  font: 500 clamp(12px, 3.35vw, 15px)/1.26 system-ui;
+  letter-spacing: -0.25px;
 }
-.plab-primary .plab-primary__libro {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  font: inherit;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+.plab-primary:not(:has(.plab-primary__avance)) small {
+  white-space: normal;
 }
-.plab-primary .plab-primary__pct {
-  flex: none;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Estantería, Decorar y Menú: una sola cápsula de pergamino, en columnas iguales con un divisor muy suave entre ellas; sin
-   cajas dentro. Al pulsar, baja lo de la columna */
 .plab-controls .plab-tools {
-  --columna: 57px;
   display: grid;
-  /* Tantas columnas iguales como herramientas (tres en tu piso; --tools lo pone la barra) */
-  grid-template-columns: repeat(var(--tools, 3), minmax(0, 1fr));
-  width: calc(var(--tools, 3) * var(--columna) + 4px);
-  min-width: 0;
-  margin: 0 0 3px;
-  border: 2px solid var(--line-ui);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(180deg, var(--hud-pergamino-dock), var(--hud-pergamino-dock-hondo));
-  box-shadow:
-    inset 0 2px 0 var(--hud-brillo),
-    0 3px 0 var(--line-ui);
+  grid-template-columns: repeat(var(--tools), minmax(0, 1fr));
+  width: calc(var(--tools) * clamp(49px, 14.4vw, 67px));
+  padding-right: 4px;
+}
+.plab-tools:has(> .plab-tool + .plab-tool) {
+  grid-template-columns: 1.19fr 1fr 0.85fr;
 }
 .plab-controls .plab-tool {
   width: auto;
-  min-width: 0;
-  min-height: 58px;
-  gap: 2px;
-  padding: 6px 0 4px;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  color: var(--hud-tinta);
-  font: 600 12px/14px var(--port-sans);
-  letter-spacing: -0.04em;
+  color: #fff0c8;
+  min-height: 78px;
+  font: 600 12px/1.24 system-ui;
+  letter-spacing: -0.55px;
+  text-shadow: 0 1px 2px #170805;
   white-space: nowrap;
+  position: relative;
 }
-.plab-controls .plab-tools > .plab-tool ~ .plab-tool,
-.plab-controls .plab-tools > .plab-tool ~ .plab-menu > .plab-tool {
-  border-left: 1px solid var(--hud-divisor);
+.plab-tools > .plab-tool ~ .plab-tool,
+.plab-tools > .plab-tool ~ .plab-menu > .plab-tool {
+  border-left: 1px solid transparent;
+  border-image: linear-gradient(transparent 18%, #f5c4858c 56%, transparent 92%) 1;
 }
-.plab-controls .plab-tool > * {
-  transition: transform 80ms linear;
+.plab-primary .plab-primary__icono,
+.plab-controls .plab-tool .plab-tool__dibujo {
+  display: block;
+  width: clamp(42px, 11.8vw, 54px);
+  aspect-ratio: 1;
+  background: url('./barra-puerto.webp') var(--p) / 200% 200% no-repeat;
+  filter: drop-shadow(0 2px 1px #040f19a6);
 }
-.plab-controls .plab-tool:active > * {
-  transform: translateY(2px);
+.plab-primary .plab-primary__icono {
+  grid-row: 1/-1;
+  position: relative;
+  --p: 0 0;
+  align-self: start;
+  margin: -15px 0 0 -4px;
+  max-width: none;
+  width: clamp(59px, 16vw, 73px);
+  transform: rotate(-4deg);
 }
-.plab-tool__dibujo {
-  image-rendering: pixelated;
+.plab-primary .plab-primary__icono:after {
+  content: '';
+  position: absolute;
+  left: 45%;
+  top: 13%;
+  width: 9%;
+  height: 8%;
+  background: #fffad9;
+  box-shadow:
+    0 0 6px 3px #ffbd4f,
+    0 0 15px 6px #ff9a2c83;
+  border-radius: 50%;
 }
-/* A partir de 380 px, letra de 14 y columnas algo más anchas (el libro sigue a 28 px: 2 px por cada píxel de su dibujo) */
-@media (min-width: 380px) {
+.plab-tool__dibujo[data-icono='estanteria'] {
+  --p: 100% 0;
+}
+.plab-tool__dibujo[data-icono='pincel'] {
+  --p: 0 100%;
+}
+.plab-tool__dibujo[data-icono='menu'] {
+  --p: 100% 100%;
+}
+.plab-primary .plab-primary__avance {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font: 750 12px system-ui;
+  color: #ffdf91;
+}
+.plab-primary .plab-primary__barra {
+  position: relative;
+  flex: 1;
+  background: #0a1c24;
+  height: 7px;
+  border-radius: 6px;
+  box-shadow:
+    0 1px #5c8680,
+    inset 0 1px 2px #060e15;
+}
+.plab-primary__barra i {
+  display: block;
+  position: relative;
+  height: 100%;
+  background: linear-gradient(#fff0ac, #f1a339);
+  border-radius: 8px;
+}
+.plab-primary .plab-primary__barra i:after {
+  content: '✦';
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff3af;
+  text-shadow:
+    0 0 4px #ed8c25,
+    0 0 3px #ffca58;
+  font: 16px Georgia;
+}
+@media (max-width: 349px) {
+  .plab-room > .plab-controls > .plab-primary {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 3px;
+    padding-right: 3px;
+  }
+  .plab-primary .plab-primary__icono {
+    width: 41px;
+    margin-top: 0;
+  }
   .plab-controls .plab-tools {
-    --columna: 60px;
+    width: calc(var(--tools) * 47px);
   }
-  .plab-controls .plab-primary {
-    column-gap: 8px;
-    padding-inline: 8px 10px;
+  .plab-controls .plab-tool {
+    letter-spacing: -0.8px;
   }
-  .plab-primary .plab-primary__accion {
-    font-size: 14px;
-    line-height: 18px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plab-primary[data-guardado] .plab-primary__icono:after {
+    animation: faro-puerto 950ms ease-out;
   }
-  .plab-primary small {
-    font-size: 13px;
+  .plab-primary[data-guardado] .plab-primary__barra i {
+    animation: estrella-puerto 760ms 90ms ease-in-out backwards;
+  }
+  .plab-primary__icono,
+  .plab-tool__dibujo,
+  .plab-tool .port-icon {
+    transition: scale 130ms ease-out;
+  }
+  .plab-primary:active .plab-primary__icono,
+  .plab-tool:active :is(.plab-tool__dibujo, .port-icon) {
+    scale: 0.87;
+  }
+}
+@keyframes estrella-puerto {
+  from { width: var(--desde); }
+}
+@keyframes faro-puerto {
+  35% {
+    transform: scale(1.7);
+    box-shadow:
+      0 0 6px 4px #fff4ad,
+      0 0 13px 7px #ffae32,
+      14px 0 6px 1px #fff1a655,
+      -14px 0 6px 1px #fff1a655;
   }
 }
 

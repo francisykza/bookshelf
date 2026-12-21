@@ -468,7 +468,7 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
                     setLogging(false);
                     scrollRef.current?.scrollTo({top:0});
                     setUndone(false);
-                    setUndo({ entry, before: meta.before, figuresBefore: meta.figuresBefore, text: d.advance ?? d.position ?? 'guardada', at: Date.now() });
+                    setUndo({ entry, ...meta, text: d.advance ?? d.position ?? 'guardada', at: Date.now() });
                     // El botón que tenía el foco se ha ido con el formulario: vuelve a «Registrar lectura»
                     requestAnimationFrame(() => logButton.current?.focus({ preventScroll: true }));
                   }}
@@ -480,7 +480,7 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
                 item={undo}
                 onUndo={() => {
                   if (!undo) return;
-                  actions.revertLog(undo.entry.id, undo.before, undo.figuresBefore);
+                  actions.revertLog(undo.entry.id, undo.before, undo.figuresBefore, undo.original, undo.previo, undo.control);
                   setTimeout(() => actions.persistNow(), 0);
                   setUndo(null);
                   setUndone(true);

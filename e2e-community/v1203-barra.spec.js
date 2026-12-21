@@ -1,9 +1,3 @@
-// 1.203 · La barra de tu habitación como la maqueta de Francisco (4-12-2026, «me gustaría que los menus de la pagina principal en
-// tu habitación se vean asi»): el marco de madera, «Registrar lectura» como la tapa verde de un libro con su cinta y lo que
-// llevas leído al pie, y Estantería, Decorar y Menú en baldosas con su dibujo de píxel a color. A 360 cabe en una línea y la
-// letra de las baldosas no baja de 12 px. Supabase simulado; no sustituye a un móvil real.
-// Desde la 1.211 (el HUD de tu piso, variante B) «Registrar lectura» ya no es el libro verde con su cinta y su canto dorado: lo
-// nuevo lo comprueba v1211-hud.spec.js. Aquí queda lo que sigue valiendo: la acción que cabe, los dibujos, la letra y el Menú.
 import { expect, test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,7 +7,7 @@ import { createMockSupabase } from './mockSupabase';
 const ANA = { id: '11111111-1111-4111-8111-111111111111', email: 'ana@ejemplo.test' };
 const DIR = join('qa-report', 'v1203-barra');
 
-test.use({ video: 'on' });
+test.use({ video: 'off' });
 
 test.beforeEach(async ({ page }, info) => {
   test.skip(!/^chromium-(360x800|390x844)$/.test(info.project.name), 'móvil vertical, Chromium');
@@ -42,7 +36,7 @@ test('la barra de tu habitación: el libro con su progreso y las tres baldosas c
   expect(titulo.cabe).toBe(true);
   expect(titulo.alto).toBeLessThan(24);
   // Lo que llevas leído, junto al libro
-  await expect(libro.locator('.plab-primary__pct')).toHaveText(/^·\s\d+%$/);
+  await expect(libro.locator('.plab-primary__pct')).toHaveText(/^\d+\s%$/);
   // Las tres baldosas, cada una con su dibujo de píxel a color y su nombre en 12 px
   for (const nombre of ['Ver tu estantería', 'Decorar', 'Menú de accesos']) {
     const b = barra.getByRole('button', { name: nombre });

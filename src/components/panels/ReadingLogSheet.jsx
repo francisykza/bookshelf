@@ -11,24 +11,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLuzBarrio } from '../book/useLuzBarrio';
 import { playUiSound } from '../../audio/uiSounds';
-import { progressLabel, shelfSort } from '../../domain/books';
+import { formatPercent, percentRead, progressLabel, shelfSort } from '../../domain/books';
 import { PortIcon } from '../../ui/PortIcon';
-import { dayKey, parseDay } from '../../domain/dates';
+import { dayKey } from '../../domain/dates';
 import { normalizeText } from '../../domain/bookSearch';
-import { useLibrary } from '../../state/useLibrary';
+import { lecturaIntacta, useLibrary } from '../../state/useLibrary';
 import { Cover } from '../shelf/BookItem';
 import { PanelShell } from './PanelShell';
 import { ReadingEntryForm } from './ReadingEntryForm';
 
 /** Con más de estas lecturas en curso aparece un buscador dentro de la lista. */
 const SEARCH_FROM = 6;
-
-const dateText = (key, today) => {
-  const text = parseDay(key).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
-  const yesterday = new Date(parseDay(today));
-  yesterday.setDate(yesterday.getDate() - 1);
-  return key === today ? `Hoy · ${text}` : key === dayKey(yesterday) ? `Ayer · ${text}` : text;
-};
 
 function BookOption({ book, selected, onPick }) {
   return (
@@ -50,7 +43,7 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
   const luz = useLuzBarrio();
   const [cambio, setCambio] = useState(false);
   const today = dayKey();
-  const [date, setDate] = useState(() => (initialDate && initialDate <= today ? initialDate : today));
+  const date = initialDate && initialDate <= today ? initialDate : today;
   // Libro elegido en el formulario (no el de la cama: cambiarlo aquí no toca nada fuera)
   const [selectedId, setSelectedId] = useState(() => (state.books.some((b) => b.id === bookId) ? bookId : null));
   // Formularios ya abiertos en esta vista: cada uno guarda su borrador
@@ -189,7 +182,7 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
                 <span className="log-pick__text" id="log-pick-value">
                   <b>{book.title}</b>
                   <em>{book.author}</em>
-                  <small>{progressLabel(book)}</small>
+                  <small>{progressLabel(book)}{book.pageCount && book.trackBy !== 'percent' ? ' · ' + formatPercent(percentRead(book)) : ''}</small>
                 </span>
               </>
             ) : (
@@ -197,7 +190,7 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
                 <b>Elige una lectura</b>
               </span>
             )}
-            <PortIcon name="flecha" className="log-pick__chev" />
+            <span className="rapido-cambiar">Cambiar ▾</span>
           </button>
           {open && (
             <div className="log-pick__pop" onKeyDown={onListKey}>
@@ -237,12 +230,6 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
           )}
         </div>
 
-        <label className="log-sheet__date">
-          <span className="pp-sr">Fecha</span>
-          <PortIcon name="calendario" />
-          <b aria-hidden="true">{dateText(date, today)}</b>
-          <input type="date" value={date} max={today} disabled={busy} onChange={(e) => e.target.value && e.target.value <= today && setDate(e.target.value)} />
-        </label>
         </div>
         {asking && (
           <div className="log-sheet__confirm" role="alertdialog" aria-label="Cambios sin guardar">
@@ -286,12 +273,15 @@ export const UNDO_MS = 8000;
  * lleva quien lo crea (App, con la hora del registro): aquí solo se pinta, y nunca después de caducar.
  */
 export function LogUndoToast({ item, onUndo, className = '' }) {
-  if (!item || Date.now() >= item.at + UNDO_MS) return null;
+  const { state } = useLibrary();
+  if (!item || !lecturaIntacta(state, item.control) || Date.now() >= item.at + UNDO_MS) return null;
   return (
     <div className={`log-toast ${className}`.trim()} role="status">
       <PortIcon name="check" />
       <span>
-        Lectura registrada · <b>{item.text}</b>
+        <strong>{item.entry.kind === 'correction' ? 'Corrección guardada' : 'Lectura guardada'}</strong>
+        <b>{item.text}{item.entry.unit === 'pages' && item.entry.delta > 0 && item.entry.to != null && item.entry.total
+          ? ' · ' + formatPercent(100 * item.entry.to / item.entry.total) + ' leído' : ''}</b>
       </span>
       <button type="button" onClick={onUndo}>
         Deshacer

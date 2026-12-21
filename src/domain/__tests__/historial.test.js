@@ -87,3 +87,19 @@ it('no toma como origen retrospectivo la última página de la lectura anterior'
   const plan = buildEntry(bk, [a, b], { date: '2026-03-02', mode: 'page', text: '35', id: 'n' });
   expect(plan.entry).toMatchObject({ from: null, to: 35, pages: 0 });
 });
+
+it('Deshacer conserva cambios posteriores del libro, las sesiones o los sellos', () => {
+  const s = estado();
+  const control = { book: s.books[0], log: s.progress.readingLog, figures: s.progress.figures };
+  const undo = { type: 'revertLog', entryId: 'b', book: { ...book, currentPage: 50 }, figures: control.figures, control, previo: 'otro' };
+  const guardado = { ...s, settings: { ...s.settings, currentBookId: 'a' } };
+  const restaurado = reducer(guardado, undo);
+  expect(restaurado.settings.currentBookId).toBe('otro');
+  expect(restaurado.books[0].currentPage).toBe(50);
+  expect(restaurado.progress.readingLog).toHaveLength(1);
+  for (const cambiado of [
+    { ...s, books: [{ ...s.books[0], title: 'Otra edición' }] },
+    { ...s, progress: { ...s.progress, readingLog: [...control.log, { ...b, id: 'otro' }] } },
+    { ...s, progress: { ...s.progress, figures: { ...control.figures } } },
+  ]) expect(reducer(cambiado, undo)).toBe(cambiado);
+});

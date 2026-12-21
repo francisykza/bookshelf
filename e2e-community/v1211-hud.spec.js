@@ -1,8 +1,3 @@
-// 1.211 · El HUD de tu piso, variante B (Francisco, 5-12-2026; «Sí, opción A»). Arriba, «Al edificio» y el mapa, cápsulas gemelas
-// de pergamino; abajo, sin bandeja, «Registrar lectura» en miel y una sola cápsula con Estantería, Decorar y Menú, en una fila
-// que cabe a 360 y 390 sin desbordarse (el título del libro se corta con puntos suspensivos). Libo y sus monedas, sobre la cápsula
-// de la derecha. Al pulsar, el botón baja 2 px. Supabase simulado; no sustituye a un móvil real.
-// 1.211.1 (la variante B final): la barra de lo leído dentro de «Registrar lectura» y la paleta común de los cuatro iconos.
 import { expect, test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -13,9 +8,9 @@ const ANA = {
   id: "11111111-1111-4111-8111-111111111111",
   email: "ana@ejemplo.test",
 };
-const DIR = join("qa-report", "hud-piso-b-final");
+const DIR = join("qa-report", "v1280-puerto");
 
-test.use({ video: "on" });
+test.use({ video: "off" });
 
 test.beforeEach(async ({ page }, info) => {
   test.skip(
@@ -30,7 +25,7 @@ test.beforeEach(async ({ page }, info) => {
 
 const caja = (loc) => loc.evaluate((el) => el.getBoundingClientRect().toJSON());
 
-test("el HUD de tu piso: las cápsulas de arriba y las dos piezas flotantes de abajo", async ({
+test("el HUD de tu piso: las cápsulas de arriba y la repisa del puerto", async ({
   page,
 }, info) => {
   test.setTimeout(120000);
@@ -91,7 +86,7 @@ test("el HUD de tu piso: las cápsulas de arriba y las dos piezas flotantes de a
     Math.abs(libo.top - cm.top - (cm.bottom - libo.bottom)),
   ).toBeLessThanOrEqual(1);
 
-  // Abajo: sin bandeja; las dos piezas, en una sola fila, a 10 px de los lados y 8 px entre ellas, sin desbordarse
+  // Una repisa continua con las herramientas a la derecha.
   const barra = page.locator(".plab-controls");
   const fondoBarra = await barra.evaluate((el) => {
     const s = getComputedStyle(el);
@@ -101,9 +96,9 @@ test("el HUD de tu piso: las cápsulas de arriba y las dos piezas flotantes de a
   const libro = barra.locator(".plab-primary");
   const herramientas = barra.locator(".plab-tools");
   const [cl, ch] = [await caja(libro), await caja(herramientas)];
-  expect(Math.round(cl.left)).toBe(10);
-  expect(Math.round(ancho - ch.right)).toBe(10);
-  expect(Math.round(ch.left - cl.right)).toBe(8);
+  expect(Math.round(cl.left)).toBe(8);
+  expect(Math.round(ancho - ch.right)).toBe(8);
+  expect(Math.round(ch.left - cl.right)).toBe(0);
   expect(Math.abs(cl.bottom - ch.bottom)).toBeLessThanOrEqual(1);
   // 1.211.1 · las dos piezas, del mismo alto
   expect(Math.abs(cl.height - ch.height)).toBeLessThanOrEqual(1);
@@ -112,11 +107,9 @@ test("el HUD de tu piso: las cápsulas de arriba y las dos piezas flotantes de a
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
-  // El libro, en miel; la acción entera y «título · XX%» debajo
   await expect(libro.locator(".plab-primary__icono")).toBeVisible();
   const icono = await caja(libro.locator(".plab-primary__icono"));
-  // 1.211.1 · a 28 px en los dos anchos (2 px por cada píxel de su dibujo de 14)
-  expect(icono.width).toBe(28);
+  expect(icono.width).toBeGreaterThanOrEqual(59);
   const accion = await libro
     .locator(".plab-primary__accion")
     .evaluate((el) => ({
@@ -125,9 +118,8 @@ test("el HUD de tu piso: las cápsulas de arriba y las dos piezas flotantes de a
     }));
   expect(accion).toEqual({ cabe: true, texto: "Registrar lectura" });
   const pct = (await libro.locator(".plab-primary__pct").textContent()).trim();
-  expect(pct.startsWith("·")).toBe(true);
+  expect(pct).toMatch(/^\d+ %$/);
   expect(pct.endsWith("%")).toBe(true);
-  // 1.211.1 · la barra de lo leído: a todo el ancho bajo el libro y el texto, carril de 6 px, y el relleno verde del ancho del %
   const lleva = parseInt(pct.replace(/[^0-9]/g, ""), 10);
   const carril = libro.locator(".plab-primary__barra");
   await expect(carril).toBeVisible();
@@ -140,19 +132,19 @@ test("el HUD de tu piso: las cápsulas de arriba y las dos piezas flotantes de a
       radio: s.borderTopLeftRadius,
       debajo:
         r.top >=
-        el.parentElement
+        el.closest(".plab-primary")
           .querySelector(".plab-primary__texto")
           .getBoundingClientRect().bottom,
       lleno: i.getBoundingClientRect().width / el.clientWidth,
-      verde: getComputedStyle(i).backgroundColor,
+      dorado: getComputedStyle(i).backgroundImage,
     };
   });
-  expect(mb.alto).toBe(6);
-  expect(mb.radio).toBe("3px");
+  expect(mb.alto).toBe(7);
+  expect(mb.radio).toBe("6px");
   expect(mb.debajo).toBe(true);
   expect(Math.abs(mb.lleno * 100 - lleva)).toBeLessThanOrEqual(2);
-  expect(mb.verde).toBe("rgb(74, 107, 78)");
-  // Estantería, Decorar y Menú en columnas iguales, con divisores entre ellas y los nombres sin tocar los bordes
+  expect(mb.dorado).toContain("rgb(241, 163, 57)");
+  // Estantería, Decorar y Menú en columnas ajustadas al texto, con divisores entre ellas y los nombres sin tocar los bordes
   const columnas = [];
   for (const nombre of ["Ver tu estantería", "Decorar", "Menú de accesos"]) {
     const b = barra.getByRole("button", { name: nombre });
@@ -174,8 +166,8 @@ test("el HUD de tu piso: las cápsulas de arriba y las dos piezas flotantes de a
     expect(m.aireDer, nombre).toBeGreaterThanOrEqual(2);
     columnas.push(m);
   }
-  expect(columnas[0].ancho).toBe(columnas[1].ancho);
-  expect(columnas[1].ancho).toBe(columnas[2].ancho);
+  expect(columnas[0].ancho).toBeGreaterThan(columnas[1].ancho);
+  expect(columnas[1].ancho).toBeGreaterThan(columnas[2].ancho);
   expect(columnas.map((c) => c.divisor)).toEqual(["0px", "1px", "1px"]);
   // Libo y sus monedas, sentados sobre el borde de arriba de la cápsula de la derecha
   const rincon = await caja(page.locator(".libo-rincon"));
@@ -204,7 +196,7 @@ test("el HUD de tu piso: las cápsulas de arriba y las dos piezas flotantes de a
   expect(ch2.left).toBe(ch.left);
   await barra.screenshot({ path: join(dir, "4-titulo-largo.png") });
 
-  // De noche, los mismos tonos un poco apagados (tema de noche puesto a mano, solo para la captura)
+  // De noche se mantiene el contraste (tema de noche puesto a mano, solo para la captura)
   await page.evaluate(() =>
     document.documentElement.setAttribute("data-ui-theme", "noche"),
   );
@@ -217,7 +209,7 @@ test("el HUD de tu piso: las cápsulas de arriba y las dos piezas flotantes de a
     document.documentElement.removeAttribute("data-ui-theme"),
   );
 
-  // Al pulsar «Registrar lectura», baja 2 px y la sombra se queda en 1; al soltar, se abre el registro como siempre
+  // Al pulsar el faro se encoge y al soltar se abre el registro.
   const centro = await caja(libro);
   await page.mouse.move(
     centro.left + centro.width / 2,
@@ -225,12 +217,7 @@ test("el HUD de tu piso: las cápsulas de arriba y las dos piezas flotantes de a
   );
   await page.mouse.down();
   await page.waitForTimeout(250);
-  const pulsado = await libro.evaluate((el) => {
-    const s = getComputedStyle(el);
-    return { mover: s.transform, sombra: s.boxShadow };
-  });
-  expect(pulsado.mover).toBe("matrix(1, 0, 0, 1, 0, 2)");
-  expect(pulsado.sombra).toContain("0px 1px 0px");
+  await expect(libro.locator(".plab-primary__icono")).toHaveCSS("scale", "0.87");
   await barra.screenshot({ path: join(dir, "7-pulsado.png") });
   await page.waitForTimeout(400);
   await page.mouse.up();

@@ -29,7 +29,7 @@ import { beginMount, cancelMount, markCode, markInteractive, markPortal, markPre
 import { playUiSound } from '../../audio/uiSounds';
 import { PortIcon } from '../../ui/PortIcon';
 import { Pixeles } from '../../components/ui/Pixeles.jsx';
-import { ESTANTERIA, LIBRO_PLUMA, PINCEL, SALA_CUARTO, SALA_GALERIA, SALA_TERRAZA } from './iconosBarra';
+import { SALA_CUARTO, SALA_GALERIA, SALA_TERRAZA } from './iconosBarra';
 
 /** 1.206 · El dibujo de cada sitio en la plaquita de los atajos. */
 const ICONO_SALA = { cuarto: SALA_CUARTO, terraza: SALA_TERRAZA, galeria: SALA_GALERIA };
@@ -227,10 +227,10 @@ const shelfScene = (shelfBooks) => shelfBooks && { cover: tableData(shelfBooks.c
 
 /** Una acción secundaria: un icono y una palabra. El nombre completo es para el lector de pantalla y empieza igual. */
 // 1.203 · Cada herramienta, una baldosa de madera con su dibujo de píxel a color (iconosBarra.js); sin dibujo, el icono del puerto
-function Tool({ icon, icono = null, name, short, onClick }) {
+function Tool({ icon, name, short, onClick }) {
   return (
     <button type="button" className="plab-tool" aria-label={name} onClick={onClick}>
-      {icono ? <Pixeles icono={icono} size={28} className="plab-tool__dibujo" /> : <PortIcon name={icon} />}
+      {icon === 'busqueda' ? <PortIcon name={icon} /> : <i aria-hidden="true" className="plab-tool__dibujo" data-icono={icon} />}
 
       <span>{short}</span>
     </button>
@@ -552,7 +552,7 @@ function EssentialsBar({ room, onPick, onReset }) {
   );
 }
 
-function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit, onOpenBook, onRegister, onOpenLibrary, onAddBook, home = false, onEdificio, onLibo = null }) {
+function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit, onOpenBook, onRegister, libroAntes, onOpenLibrary, onAddBook, home = false, onEdificio, onLibo = null }) {
   const { state, actions } = useLibrary();
   const { books, settings } = state;
   // `real`: tu piso del edificio (useMyPiso), tal como está guardado. Sin él, un piso del piloto (solo con ?piloto=piso)
@@ -1583,25 +1583,23 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
               </p>
             )}
             {reading ? (
-              <button type="button" className="plab-primary" aria-label={`Registrar lectura de ${reading.title}`} onClick={(e) => (e.detail ? openLog() : onRegister())}>
-                {/* 1.211 · Variante B: el libro abierto con pluma y, a su lado, dos líneas: la acción y «título · XX%» */}
-                <Pixeles icono={LIBRO_PLUMA} size={28} className="plab-primary__icono" />
+              <button type="button" className="plab-primary" data-guardado={libroAntes?.id === reading.id || undefined} aria-label={`Registrar lectura de ${reading.title}`} onClick={(e) => (e.detail ? openLog() : onRegister())}>
+                <span aria-hidden="true" className="plab-primary__icono" />
                 <span className="plab-primary__texto">
                   <span className="plab-primary__accion">Registrar lectura</span>
-                  <small>
-                    <span className="plab-primary__libro">{reading.title}</span>
-                    <b className="plab-primary__pct">·&nbsp;{progress(reading)}%</b>
-                  </small>
+                  <small className="plab-primary__libro">{reading.title}</small>
                 </span>
-                {/* 1.211.1 · Debajo, a todo el ancho, la barra de lo leído: un carril hundido con el relleno verde */}
-                <span className="plab-primary__barra" aria-hidden="true">
-                  <i style={{ width: `${progress(reading)}%` }} />
+                <span className="plab-primary__avance" key={reading.id}>
+                  <span className="plab-primary__barra" aria-hidden="true">
+                    <i style={{ width: progress(reading) + '%', '--desde': libroAntes ? progress(libroAntes) + '%' : undefined }} />
+                  </span>
+                  <b className="plab-primary__pct">{progress(reading)} %</b>
                 </span>
               </button>
             ) : editable && !books.length && onAddBook ? (
               // Libo, bloque 4 (§3.5): sin libros, «Elegir una lectura» llevaba a una biblioteca vacía; el primer paso es añadir uno
               <button type="button" className="plab-primary" onClick={onAddBook}>
-                <Pixeles icono={LIBRO_PLUMA} size={28} className="plab-primary__icono" />
+                <span aria-hidden="true" className="plab-primary__icono" />
                 <span className="plab-primary__texto">
                   <span className="plab-primary__accion">Añade tu primer libro</span>
                   <small>Por título, autor o ISBN</small>
@@ -1609,7 +1607,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
               </button>
             ) : editable ? (
               <button type="button" className="plab-primary" onClick={() => (shelfBooks ? onSelect(`balda:${TOP_ROW}`) : abrirBiblioteca())}>
-                <Pixeles icono={LIBRO_PLUMA} size={28} className="plab-primary__icono" />
+                <span aria-hidden="true" className="plab-primary__icono" />
                 <span className="plab-primary__texto">
                   <span className="plab-primary__accion">Elegir una lectura</span>
                   <small>{shelfBooks ? 'En tu estantería' : 'En Mi biblioteca'}</small>
@@ -1618,9 +1616,9 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
             ) : null}
             <div className="plab-tools" role="group" aria-label="Más acciones">
               {/* 1.88.2: sin estantería en el piso no hay balda que mirar; el mismo botón lleva a la biblioteca entera (no se añade ningún mueble) */}
-              {view !== 'balda' && (mainShelf(room) || !editable ? <Tool icon="estanteria" icono={ESTANTERIA} name="Ver tu estantería" short="Estantería" onClick={() => onSelect(`balda:${TOP_ROW}`)} /> : <Tool icon="estanteria" icono={ESTANTERIA} name="Toda la biblioteca (tu piso no tiene estantería)" short="Biblioteca" onClick={() => onSelect('toda')} />)}
+              {view !== 'balda' && (mainShelf(room) || !editable ? <Tool icon="estanteria" name="Ver tu estantería" short="Estantería" onClick={() => onSelect(`balda:${TOP_ROW}`)} /> : <Tool icon="estanteria" name="Toda la biblioteca (tu piso no tiene estantería)" short="Biblioteca" onClick={() => onSelect('toda')} />)}
               {view === 'balda' && editable && shelfBooks && <Tool icon="busqueda" name={`Buscar en toda la biblioteca, ${books.length} libros`} short="Buscar" onClick={() => onSelect('toda')} />}
-              {editable && <Tool icon="pincel" icono={PINCEL} name="Decorar" short="Decorar" onClick={() => onSelect('decorar')} />}
+              {editable && <Tool icon="pincel" name="Decorar" short="Decorar" onClick={() => onSelect('decorar')} />}
               <PisoMenu
                 off={overlay || correo.abierto}
                 title={editable ? 'Tu rincón' : `Piso de ${piso.nombre}`}
@@ -1980,7 +1978,7 @@ function anuncioDePaquete(p) {
   };
 }
 
-export function PisoLabPanel({ llegada, onAlta, onTraer, pisoId, select, onOpen, onSelect, onBack, onClose, onExit, onOpenBook, onRegister, onOpenLibrary, onAddBook, home = false, onEdificio, onOpenAccount, onOpenProfile, onLibo = null }) {
+export function PisoLabPanel({ llegada, onAlta, onTraer, pisoId, select, onOpen, onSelect, onBack, onClose, onExit, onOpenBook, onRegister, libroAntes, onOpenLibrary, onAddBook, home = false, onEdificio, onOpenAccount, onOpenProfile, onLibo = null }) {
   const isHome = pisoId === HOME_PISO;
   const piso = isHome ? null : pisoById(pisoId);
   const { state } = useLibrary();
@@ -2000,9 +1998,9 @@ export function PisoLabPanel({ llegada, onAlta, onTraer, pisoId, select, onOpen,
     // Con el registro encima, Escape es suyo; en la habitación de inicio, Escape no la cierra (es la pantalla de inicio)
     <PanelShell onClose={/^registro/.test(select ?? '') || /^(ficha:|ordenador|tablon|abrir:)/.test(select ?? '') || (home && !select) ? () => {} : select === 'toda' ? onBack : onClose} label={piso || isHome ? 'Interior del piso' : 'El edificio del puerto · piloto'} variant="edificio">
       {isHome ? (
-        <HomePiso llegada={llegada} onAlta={onAlta} onTraer={onTraer} select={select} onSelect={onSelect} onBack={onBack} onExit={onExit} onOpenBook={onOpenBook} onRegister={onRegister} onOpenLibrary={onOpenLibrary} onAddBook={onAddBook} home={home} onEdificio={onEdificio} onOpenAccount={onOpenAccount} onOpenProfile={onOpenProfile} onLibo={onLibo} />
+        <HomePiso llegada={llegada} onAlta={onAlta} onTraer={onTraer} select={select} onSelect={onSelect} onBack={onBack} onExit={onExit} onOpenBook={onOpenBook} onRegister={onRegister} libroAntes={libroAntes} onOpenLibrary={onOpenLibrary} onAddBook={onAddBook} home={home} onEdificio={onEdificio} onOpenAccount={onOpenAccount} onOpenProfile={onOpenProfile} onLibo={onLibo} />
       ) : piso ? (
-        <PisoView llegada={llegada} key={piso.id} piso={piso} select={select} onSelect={onSelect} onBack={onBack} onExit={onExit} onOpenBook={onOpenBook} onRegister={onRegister} onOpenLibrary={onOpenLibrary} onAddBook={onAddBook} home={home} onEdificio={onEdificio} />
+        <PisoView llegada={llegada} key={piso.id} piso={piso} select={select} onSelect={onSelect} onBack={onBack} onExit={onExit} onOpenBook={onOpenBook} onRegister={onRegister} libroAntes={libroAntes} onOpenLibrary={onOpenLibrary} onAddBook={onAddBook} home={home} onEdificio={onEdificio} />
       ) : (
         <>
           <div className="ed-bar plab-bar">

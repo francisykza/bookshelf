@@ -183,6 +183,12 @@ export function reducer(state, action) {
   return { ...next, settings: { ...next.settings, currentBookId: id } };
 }
 
+// La ventana de Deshacer puede coincidir con una edición o una sincronización.
+export function lecturaIntacta(state, control) {
+  return !control || (state.progress.readingLog === control.log && state.progress.figures === control.figures &&
+    control.book && state.books.find(b => b.id === control.book.id) === control.book);
+}
+
 function reducerBase(state, action) {
   switch (action.type) {
     case 'addBook': {
@@ -252,9 +258,11 @@ function reducerBase(state, action) {
     case 'revertLog': {
       // Deshace en memoria un registro cuyo guardado ha fallado (SPEC §22.7): quita esa entrada y devuelve el
       // libro y los sellos a como estaban antes, para no mostrar como terminada una lectura que no se guardó
-      if (!state.progress.readingLog.some((e) => e.id === action.entryId)) return state;
+      if (!lecturaIntacta(state, action.control) || !state.progress.readingLog.some((e) => e.id === action.entryId)) return state;
       return {
         ...state,
+        settings: 'previo' in action && state.settings.currentBookId === action.book.id
+          ? { ...state.settings, currentBookId: action.previo } : state.settings,
         books: state.books.map((b) => (b.id === action.book.id ? action.book : b)),
         progress: { ...state.progress, readingLog: ajustarLog(state.progress.readingLog.filter((e) => e.id !== action.entryId), action.original), figures: action.figures },
       };
@@ -524,7 +532,11 @@ function BibliotecaLocal({ inicio, children }) {
       sellarCarta: (carta) => dispatch({ type: 'sellarCarta', carta }),
       abrirCarta: (id) => dispatch({ type: 'abrirCarta', id }),
       setMonthNote: (month, patch) => dispatch({ type: 'setMonthNote', month, patch }),
-      revertLog: (entryId, book, figures, original) => dispatch({ type: 'revertLog', entryId, book, figures, original }),
+      controlLectura: (id) => {
+        const { books, progress } = latest.current;
+        return { book: books.find(b => b.id === id), log: progress.readingLog, figures: progress.figures };
+      },
+      revertLog: (entryId, book, figures, original, previo, control) => dispatch({ type: 'revertLog', entryId, book, figures, original, previo, control }),
       startReread: (id) => dispatch({ type: 'startReread', id }),
       editSession: (sessionId, text) => dispatch({ type: 'editSession', sessionId, text }),
       removeSession: (sessionId, retroceder = false) => dispatch({ type: 'removeSession', sessionId, retroceder }),

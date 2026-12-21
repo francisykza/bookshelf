@@ -105,7 +105,7 @@ test('Página, porcentaje y aviso antes de descartar', async ({ page }) => {
   const panel = page.locator('.panel--log');
   const modos = panel.locator('.reading-form__modes:visible');
   const campo = panel.locator('.reading-form__input input:visible');
-  await modos.getByText('Página', { exact: true }).click();
+  await modos.getByText('Voy por', { exact: true }).click();
   await campo.fill('144');
   await expect(panel.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '60');
   await modos.getByText('%', { exact: true }).click();

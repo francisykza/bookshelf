@@ -11,14 +11,14 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { playUiSound } from '../../audio/uiSounds';
 import { choiceLabels, initialReadingOrder, readingChoices } from '../../domain/bookPicker';
 import { completesReading, formatPercent, newId, percentRead, progressLabel, trackUnit } from '../../domain/books';
-import { parseDay } from '../../domain/dates';
-import { MODES, buildEntry, defaultMode, modesFor, previewLines } from '../../domain/reading';
+import { dayKey, parseDay } from '../../domain/dates';
+import { MODES, buildEntry, defaultMode, modesFor, previewLines, previousPosition } from '../../domain/reading';
 import { useLibrary } from '../../state/useLibrary';
 import { apuntarEn, recordarApuntar } from '../../domain/apuntarEn';
 import { PixelControl } from '../../ui/PixelIcon';
 import { PortIcon } from '../../ui/PortIcon';
 
-const ROOM_MODES = { added: 'He leído', page: 'Página', percent: '%' };
+const ROOM_MODES = { added: 'He leído', page: 'Voy por', percent: '%' };
 /** 1.215 · Los atajos de «Mi lectura»: páginas que se suman de un toque. */
 const CHIPS = [5, 10, 25];
 
@@ -38,9 +38,13 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
   // Sin lecturas activas no se elige nada en silencio
   const [bookId, setBookId] = useState(() => fixedId ?? choices[0]?.id ?? '');
   const [chosenDate, setChosenDate] = useState('');
-  const date = ficha && chosenDate ? chosenDate : initialDate;
+  const room = source === 'room';
+  const limiteFecha = room ? dayKey() : initialDate;
+  const date = (ficha || room) && chosenDate ? chosenDate : initialDate;
+  const [detalles, desplegar] = useState(false);
+  const [atajo, marcarAtajo] = useState(null);
   const [minutes, setMinutes] = useState('');
-  const invalidMinutes = minutes !== '' && (!Number.isInteger(Number(minutes)) || Number(minutes) < 1 || Number(minutes) > 1440);
+  const invalidMinutes = minutes !== '' && (!/^\d+$/.test(minutes) || !Number.isInteger(Number(minutes)) || Number(minutes) < 1 || Number(minutes) > 1440);
   const [savedAt, setSavedAt] = useState(0);
   const book = state.books.find((b) => b.id === (fixedId ?? bookId));
   const missing = Boolean(bookId) && !book;
@@ -64,7 +68,7 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
   const draft = book && text.trim() ? buildEntry(book, log, { date, mode: activeMode, text, declared, id: attemptId, source }) : null;
 
   // Hay algo escrito sin guardar: quien abrió el formulario puede pedir confirmación antes de cerrarlo
-  const dirty = Object.values(texts).some((t) => String(t).trim());
+  const dirty = Boolean(minutes || (chosenDate && chosenDate !== initialDate)) || Object.values(texts).some((t) => String(t).trim());
   useEffect(() => {
     onDirtyChange?.(dirty);
   }, [dirty, onDirtyChange]);
@@ -113,7 +117,7 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
   const submit = (event) => {
     event.preventDefault();
     setTouched(true);
-    if (lock.current || !draft?.entry || invalidTime || (ficha && date > initialDate)) return;
+    if (lock.current || !draft?.entry || invalidTime || ((room || ficha) && date > limiteFecha)) return;
     if (draft.correction && !confirmCorrection) {
       setConfirmCorrection(true);
       return;
@@ -127,7 +131,7 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
     const before = book;
     const figuresBefore = state.progress.figures;
     const completes = completesReading(before, draft.position);
-    const saved = ficha && minutes && !draft.correction ? { ...draft.entry, minutes: Number(minutes) } : draft.entry;
+    const saved = (room || ficha) && minutes && !draft.correction ? { ...draft.entry, minutes: Number(minutes) } : draft.entry;
     actions.logReading(saved, draft.position, draft.ajuste);
     // Progreso, sesión y estado se guardan juntos en una sola escritura; si falla, se deshace en memoria (no
     // se muestra como terminada) y el formulario conserva sus datos para reintentar con el mismo id
@@ -135,7 +139,7 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
       if (!actions.persistNow()) {
         lock.current = false;
         setSaving(false);
-        actions.revertLog(draft.entry.id, before, figuresBefore, draft.original);
+        actions.revertLog(draft.entry.id, before, figuresBefore, draft.original, state.settings.currentBookId);
         performance.mark?.('lectura:fallida');
         playUiSound('save-error');
         setFailure('No se ha podido guardar en este dispositivo. Tus datos siguen aquí: vuelve a intentarlo.');
@@ -143,6 +147,7 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
       }
       // Éxito confirmado: ahora sí el sello y «Guardado» (una sola vez por guardado)
 
+      const control = onDone ? actions.controlLectura(before.id) : null;
       playUiSound('save-success');
       // Lo escrito y lo que cambia en pantalla van en tareas distintas, para no bloquear de una vez; el cerrojo sigue puesto
       setTimeout(() => {
@@ -155,7 +160,7 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
         setConfirmCorrection(false);
         // Con el libro y los sellos de antes, quien lo abrió puede ofrecer «Deshacer» de la operación completa
         performance.mark?.('lectura:confirmada');
-        onDone?.(saved, { keepOpen, before, figuresBefore, completes });
+        onDone?.(saved, { keepOpen, before, figuresBefore, completes, control, original: draft.original, previo: state.settings.currentBookId });
         // Solo tras el guardado confirmado y una vez por operación (el id del intento ya ha cambiado)
         if (completes) onComplete?.(before.id, saved);
       }, 0);
@@ -210,36 +215,32 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
     );
   }
 
-  const room = source === 'room';
   const label = activeMode === 'added' ? 'Páginas leídas' : activeMode === 'page' ? 'Página' : 'Porcentaje';
   const suffix = activeMode === 'percent' ? '%' : activeMode === 'page' && book.pageCount ? `de ${book.pageCount}` : room && activeMode === 'added' ? 'páginas' : 'págs.';
   // − y + del cuaderno: parten de lo escrito o, si no hay nada, de la posición del libro
-  const step = (delta) => {
-    const typed = parseFloat(text.replace(',', '.'));
-    const base = Number.isFinite(typed) ? typed : activeMode === 'added' ? 0 : activeMode === 'page' ? book.currentPage || 0 : Math.floor(percentRead(book));
-    const top = activeMode === 'percent' ? 100 : activeMode === 'page' && book.pageCount ? book.pageCount : Infinity;
-    setText(String(Math.max(0, Math.min(top, base + delta))).replace('.', ','));
+  const desde = room && date < limiteFecha ? previousPosition(book, log, date, activeMode).from : unit === 'percent' ? book.currentPercent : book.currentPage;
+  const origen = desde ?? 0;
+  const pagina = unit === 'pages' ? origen : Math.round(origen * book.pageCount / 100);
+  const porcentaje = unit === 'percent' ? origen : Math.round(origen * 1000 / book.pageCount) / 10;
+  const inicio = activeMode === 'added' ? 0 : activeMode === 'page' ? pagina : porcentaje;
+  const limite = activeMode === 'percent' ? 100 : activeMode === 'page' ? book.pageCount : book.pageCount - pagina;
+  const valor = text.trim() ? Number(text.replace(',', '.')) : inicio;
+  const excede = n => !Number.isFinite(valor) || valor + n > limite;
+  const step = (delta, chip = false) => {
+    marcarAtajo(chip ? delta : null);
+    const siguiente = Math.round(((Number.isFinite(valor) ? valor : inicio) + delta) * 10) / 10;
+    setText(String(Math.max(0, siguiente)).replace('.', ','));
     setConfirmCorrection(false);
     setFailure('');
   };
-  // El resumen de la hoja de registro: «Página 84 de 240 · 35 %», siempre con los datos del libro
-  const to = draft?.entry?.to;
+  const entrada = draft?.entry;
+  const to = entrada?.to;
   const valid = room && to != null && !error;
-  const summary = !room
-    ? ''
-    : !valid
-      ? progressLabel(book)
-      : unit === 'pages'
-        ? book.pageCount
-          ? `Llegarás a la página ${to} de ${book.pageCount}`
-          : `Llegarás a la página ${to}`
-        : book.pageCount
-          ? `Llegarás a la página ${Math.round((to / 100) * book.pageCount)} de ${book.pageCount}`
-          : `Llegarás al ${formatPercent(to)}`;
-  const percentAt = !valid ? percentRead(book) : unit === 'pages' ? (book.pageCount ? Math.min(100, (to / book.pageCount) * 100) : null) : Math.min(100, to);
-  // 1.215 · Debajo de la barra, las páginas: dónde estás o a cuál llegarás. Sin número de páginas, solo si no hay barra (el % ya
-  // va arriba)
-  const detalle = book.pageCount ? (valid ? summary : `Pág. ${book.currentPage || 0} de ${book.pageCount}`) : percentAt == null ? summary : '';
+  const percentAt = !valid ? percentRead(book) : unit === 'pages' ? 100 * to / book.pageCount : to;
+  const detalle = !valid ? progressLabel(book) : unit === 'pages'
+    ? 'Pág. ' + (entrada.from == null ? '' : entrada.from + ' → ') + to
+    : entrada.from == null ? 'Posición' : 'Desde ' + formatPercent(entrada.from);
+  const base = !valid ? percentAt : entrada.from == null ? 0 : unit === 'pages' ? 100 * entrada.from / book.pageCount : entrada.from;
   const conversion =
     draft?.entry?.entered?.percent != null
       ? `= página ${draft.entry.to} de ${book.pageCount} · ${formatPercent((draft.entry.to / book.pageCount) * 100)}`
@@ -253,7 +254,7 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
       {ficha && <label className="mar-campo">Fecha
         <input type="date" value={date} max={initialDate} disabled={saving} onChange={e=>{setChosenDate(e.target.value); setConfirmCorrection(false);}} />
       </label>}
-      {room && <p className="log-sheet__rule">Registrar avance</p>}
+      {room && <p className="log-sheet__rule">Registro rápido</p>}
       {modes.length > 1 && (
         <div className="reading-form__modes" role="radiogroup" aria-label="Cómo quieres registrarlo">
           {modes.map((m) => (
@@ -265,6 +266,7 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
               aria-checked={activeMode === m}
               onClick={() => {
                 if (m !== activeMode) playUiSound('select');
+                marcarAtajo(null);
                 recordarApuntar(m);
                 setMode(m);
                 setTouched(false);
@@ -292,6 +294,7 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
             value={text}
             placeholder={room ? '0' : activeMode === 'percent' ? 'Ej. 42,5' : activeMode === 'page' ? `Ej. ${Math.min(book.pageCount || Infinity, (book.currentPage || 0) + 20)}` : 'Ej. 20'}
             onChange={(e) => {
+              marcarAtajo(null);
               setText(e.target.value);
               setConfirmCorrection(false);
               setFailure('');
@@ -300,17 +303,18 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
             aria-describedby={error ? errorId : undefined}
           />
           {room && (
-            <button type="button" className="pp-btn pp-btn--icon reading-form__step" aria-label="Sumar uno" disabled={saving} onClick={() => step(1)}>
+            <button type="button" className="pp-btn pp-btn--icon reading-form__step" aria-label="Sumar uno" disabled={saving || excede(1)} onClick={() => step(1)}>
               <PixelControl name="plus" />
             </button>
           )}
           <span className="reading-form__suffix">{suffix}</span>
         </span>
-        {/* 1.215 · Sumar páginas de un toque (con «He leído» y con «Página»; en % no son páginas) */}
-        {room && activeMode !== 'percent' && (
-          <span className="reading-form__chips" role="group" aria-label="Sumar páginas de un toque">
-            {CHIPS.map((n) => (
-              <button key={n} type="button" className="reading-form__chip" aria-label={`Sumar ${n} páginas`} disabled={saving} onClick={() => step(n)}>
+        {room && (
+          <span className="reading-form__chips" role="group" aria-label="Sumar avance de un toque">
+            {(activeMode === 'percent' ? [1, 5, 10] : CHIPS).map((n) => (
+              <button key={n} type="button" className="reading-form__chip" data-elegido={atajo === n || undefined}
+                aria-label={activeMode === 'percent' ? 'Sumar ' + n + (n === 1 ? ' punto porcentual' : ' puntos porcentuales') : 'Sumar ' + n + ' páginas'}
+                disabled={saving || excede(n)} onClick={() => step(n, true)}>
                 +{n}
               </button>
             ))}
@@ -329,14 +333,14 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
       {/* Sin nada escrito, una pista; con un valor inválido manda su error (nunca «Escribe un valor») */}
       {room && (
         <div className="reading-form__preview reading-form__preview--room" data-correction={draft?.correction || undefined} aria-live="polite">
-          {/* 1.215 · Arriba, el porcentaje; debajo de la barra, las páginas exactas (antes «% leído» y «% completado», repetidos) */}
+          <span className="reading-form__summary">{detalle}</span>
           {percentAt != null && <span className="reading-form__pct">{formatPercent(percentAt)} leído</span>}
           {percentAt != null && (
-            <span className="pp-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(percentAt)} aria-label="Progreso tras este registro">
-              <i style={{ width: `${percentAt}%` }} />
+            <span className="pp-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(percentAt * 10) / 10} aria-label="Progreso tras este registro">
+              <i style={{ width: `${percentAt}%` }} /><em style={{ width: Math.min(base, percentAt) + '%' }} />
             </span>
           )}
-          {detalle && <span className="reading-form__summary">{detalle}</span>}
+
           {preview && draft.correction && previewLines(draft.entry).map((line, i) => <span key={i}>{line}</span>)}
           {preview && !draft.correction && draft.entry.from == null && draft.entry.kind === 'read' && !(draft.entry.delta > 0) && <span>Sin posición anterior conocida</span>}
           {preview && draft.conflict && (
@@ -355,7 +359,6 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
       {!room && preview && (
         <div className="reading-form__preview" data-correction={draft.correction || undefined} aria-live="polite">
           <span className="reading-form__preview-label">Se guardará · {fmtDate(date)}</span>
-          {summary && <span className="reading-form__summary">{summary}</span>}
           {previewLines(draft.entry).map((line, i) => (
             <span key={i} className={i === 0 ? 'reading-form__preview-main' : undefined}>
               {line}
@@ -370,11 +373,21 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
         </div>
       )}
       {draft?.avisoAjuste && <p className="reading-form__warn" role="status">{draft.avisoAjuste}</p>}
+      {room && <div className="rapido-opciones">
+        <button type="button" aria-expanded={detalles} disabled={saving} onClick={() => desplegar(!detalles)}>
+          <PortIcon name="calendario" />
+          {date === limiteFecha ? 'Hoy' : fmtDate(date)} · {draft?.correction ? 'Cambiar fecha' : minutes ? minutes + ' min' : 'Añadir tiempo o cambiar fecha'} {detalles ? '⌃' : '›'}
+        </button>
+        {detalles && <div>
+          <label>Fecha<input type="date" value={date} max={limiteFecha} disabled={saving} onChange={e => { if (e.target.value) setChosenDate(e.target.value); setConfirmCorrection(false); }} /></label>
+          {!draft?.correction && <label>Minutos<input inputMode="numeric" placeholder="Opcional" value={minutes} disabled={saving} onChange={e => setMinutes(e.target.value)} /></label>}
+        </div>}
+      </div>}
       {ficha && !draft?.correction && <label className="mar-campo">Tiempo de lectura
         <input type="number" placeholder="Minutos (opcional)" min="1" max="1440" step="1" inputMode="numeric" disabled={saving} value={minutes} onChange={e=>setMinutes(e.target.value)} />
       </label>}
       {invalidTime && <p role="alert">Escribe entre 1 y 1440 minutos enteros.</p>}
-      {ficha && date>initialDate && <p role="alert">Elige hoy o una fecha anterior.</p>}
+      {(ficha || room) && date > limiteFecha && <p role="alert">Elige hoy o una fecha anterior.</p>}
       {unknownAdvance && (
         <label className="reading-form__check">
           <input type="checkbox" checked={declared} onChange={(e) => setDeclared(e.target.checked)} />
@@ -388,7 +401,7 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
         </p>
       )}
       <div className="reading-form__actions">
-        <button type="submit" className="stamp-btn reading-form__save" disabled={saving || !!draft?.error || invalidTime || (ficha && date > initialDate)}>
+        <button type="submit" className="stamp-btn reading-form__save" disabled={saving || (room && !preview) || !!draft?.error || invalidTime || ((room || ficha) && date > limiteFecha)}>
           {room && !saving && <PixelControl name="check" />}
           {saving ? 'Guardando…' : confirmCorrection ? 'Guardar corrección' : 'Guardar lectura'}
         </button>

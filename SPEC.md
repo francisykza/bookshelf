@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.279.0 · 2026-12-21 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.280.0 · 2026-12-21 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12609,3 +12609,11 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - El reto y su torre incluyen una entrada por finalización fechada del año local hasta hoy, aunque se esté releyendo el libro. Cada vuelta posterior se identifica como relectura. Se distingue la extensión de los volúmenes apilados de las páginas anotadas en sesiones. El pasaporte conserva su criterio de títulos propios distintos, sin ejemplos.
 - Las sesiones de libros retirados se conservan en el historial y en las copias. Se excluyen de la racha, los totales de lectura y la semana de Hoy. La confirmación de retirada lo explica. Las correcciones permanecen accesibles en Sesiones sin sumar días activos. Se descartan fechas futuras de los resúmenes y se respetan los días locales.
 - Para las páginas se usa el avance registrado. Se estima el equivalente de porcentajes positivos con total conocido, dando prioridad al total de entonces. Sin total se cuenta la actividad sin inventar páginas. El calendario conserva los porcentajes en cada día y aclara las estimaciones del mes. Redondeo por mes en acumulados y por intervalo en la semana y barras diarias. Sin migraciones, sin reconstruir datos ausentes ni modificar el historial al abrir.
+
+## 280. Registro rápido en el piso (1.280.0)
+
+- Propuesta C, El faro del puerto. Una repisa azul reúne el faro sobre el libro, la estantería, el pincel y el diario. Progreso dorado con estrella, porcentaje y título con elipsis. El faro conserva las acciones de añadir el primer libro y elegir lectura. Al pulsar se encoge la ilustración. Al guardar, el faro se ilumina y la estrella parte del porcentaje anterior del libro guardado. Sin animaciones con movimiento reducido.
+
+- El botón de registro del piso abre Mi lectura con la lectura actual y un selector que conserva los borradores. El cuaderno usa las ilustraciones de día y noche existentes. Permite He leído, Voy por y porcentaje según el seguimiento. Atajos de 5, 10 y 25 páginas o de 1, 5 y 10 puntos porcentuales, valor manual y ajuste de una unidad. Se desactivan los incrementos que excederían el límite. La posición prevista usa los datos del registro y distingue avance previo y nuevo.
+- Fecha y minutos opcionales (1 a 1440 enteros) se despliegan dentro de cada borrador. Una corrección requiere confirmación y no incluye minutos. Se mantienen los límites, el ajuste entre sesiones y la recuperación ante fallo de escritura. Sin nuevos campos de sincronización ni migraciones.
+- Tras guardar, salvo al completar el libro que mantiene la reseña, se vuelve al piso con un aviso temporal. Deshacer durante ocho segundos restaura el registro, el eventual tramo posterior ajustado, libro, selección anterior y sellos. Si cambian las referencias del libro afectado, el historial o los sellos, la operación deja de estar disponible. No se revierte una selección posterior diferente. Apertura del cuaderno, marcapáginas móvil y sello en la confirmación, respetando movimiento reducido.

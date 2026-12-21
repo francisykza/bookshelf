@@ -6,7 +6,9 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.279.0 local sin commit.** Estadísticas y relecturas (§279).
+- **1.280.0 aprobada.** Registro rápido de lectura y repisa del puerto (§280). En publicación.
+
+- **1.279.0 aprobada y publicada el 21-12-2026.** Estadísticas y relecturas (§279). Sin migraciones.
 
 - **1.278.0 aprobada y publicada el 21-12-2026.** Copias y comparación (§278). Sin migraciones.
 
@@ -891,7 +893,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Revisar la 1.279.0 con Francisco antes de publicar. Hoja de ruta aprobada del núcleo lector. 1.280 registro rápido. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Preparar la 1.281.0. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1395,6 +1397,42 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 21-12-2026 · 1.280.0, repisa del puerto (ChatGPT, esperando aprobación)
+
+- Francisco pidió «vamos a construir la 1.280.0 con esta propuesta C, incluyendo las tres animaciones que comentas».
+- App.jsx, PisoLabPanel.jsx, PisoMenu.jsx, pisoLab.css y barra-puerto.webp. SPEC §280. Pruebas v1203-barra, v1211-hud y v1280-rapido.
+- Se corrigió el salto de la estrella al guardar usando el progreso previo del libro. Edge 8/8 a 360 y 390 px con datos simulados. Tras ajustar separadores, repetidas 8/8, incluidas animaciones, movimiento reducido, título largo y biblioteca vacía. Capturas en qa-report/v1280-rapido y v1280-puerto. Vitest dominio y estado 286/286. Build y diff correctos. Oxlint avisa sobre refs de React. Sin Safari ni móvil físico.
+- Francisco aprobó publicar la 1.280.0 y seguir con búsqueda, ISBN y duplicados. Sin migraciones.
+
+### 21-12-2026 · Propuesta C de la barra del piso (ChatGPT, sin commit)
+
+- Francisco pidió «Si vamos a probar otra» tras las dos propuestas anteriores.
+- Maqueta local en qa-report/v1280-faro con cuatro ilustraciones propias y progreso dorado. Sin cambios en la aplicación ni en SPEC.
+- Playwright en Edge a 360 y 390 px con datos simulados. Dos pruebas superadas y capturas revisadas. Sin móvil físico.
+- Pendiente elegir diseño antes de integrarlo en la 1.280.0.
+
+### 21-12-2026 · Barra inferior del piso (ChatGPT, propuesta sin commit)
+
+- Francisco preguntó «Antes de seguir, no crees que esta sección se podría ver mucho más atractiva?» con una captura de la barra. Sin autorización de publicación.
+- Dos maquetas visuales en qa-report/v1280-barra, miel con madera y verde con pergamino. Cubierta en miniatura, barra, porcentaje y dibujos de píxel. Solo simulación en el navegador, sin cambios de aplicación ni SPEC.
+- Capturas en Edge a 360 y 390 px con datos simulados, 2/2. Sin probar interacción de la propuesta, móvil real ni otros estados de la barra.
+- Sigue revisar el diseño antes de incorporarlo. Queda la 1.280.0 local sin commit y este apunte. Sin migraciones.
+
+### 21-12-2026 · 1.280.0 (ChatGPT, esperando aprobación)
+
+- Francisco respondió «si» a construir el registro rápido de la 1.280.0 según la maqueta, con tres animaciones y Deshacer.
+- Hecho en local (§280). ReadingLogSheet.jsx, ReadingEntryForm.jsx y cuaderno-luz.css. Deshacer en App.jsx, BookDetailModal.jsx y useLibrary.jsx. Se recupera también el tramo posterior ajustado y la selección anterior si procede. Versión en package.json, diag.js, sw.js y SPEC.md. Pruebas en historial.test.js, v1260-lectura.spec.js y v1280-rapido.spec.js.
+- Pruebas. Vitest 306/306 en dominio, estado, correo, pasaporte y resúmenes. Playwright 14/14 en Edge con datos ficticios a 360 y 390 px, incluido guardado de minutos, cambio de libro y Deshacer en registros intercalados. Compilación y diff correctos. Oxlint sin errores con avisos de React. Se corrigió una referencia antigua de la vista previa que rompía el formulario de Hoy. Capturas en qa-report/v1280-rapido. Sin verificar en móvil físico, Safari o sesión real entre dispositivos.
+- Sigue revisar la 1.280.0 con Francisco antes de publicar. Todo lo anterior sin commit. Sin migraciones. Siguen fuera .claude/ y las sondas _probe preexistentes.
+
+### 21-12-2026 · 1.279.0 publicada y propuesta 1.280.0 (ChatGPT, maqueta sin commit)
+
+- Pedido de Francisco «Sí, publica la 1.279.0 y sigamos con la maqueta visual del registro rápido de lectura para la 1.280.0.»
+- Publicado 420928f (§279) en main y 1.90-escritorio-puerto. Confirmadas ambas ramas, la portada con index-Bow6_J_0.js y v1.279.0 en https://libotown.es/sw.js con respuesta 200 de Vercel. Sin migraciones.
+- Propuesta local en qa-report/v1280-propuesta/registro.html con capturas, prueba y configuración. Usa la captura del piso, cubierta de tela e imágenes de lectura de la app. Sin cambios de aplicación ni de SPEC para la 1.280.0. Botón de siempre, avance por páginas o porcentaje, fecha y tiempo opcionales, confirmación con Deshacer. Simulación sin persistencia.
+- Pruebas de maqueta en Edge 2/2 a 360 y 390 px con datos simulados. Sin móvil físico, Safari, guardado real ni sincronización.
+- Sigue revisar el diseño con Francisco antes de implementar. Solo ESTADO queda modificado entre los archivos seguidos. No incorporar .claude/ ni las sondas _probe ajenas.
 
 ### 21-12-2026 · 1.279.0 (ChatGPT, esperando aprobación)
 
