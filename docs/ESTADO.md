@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.283.0 local sin commit.** Mis colecciones en Mi biblioteca y editor visual compartido con el perfil (§283), pendiente de aprobación.
+
 - **1.282.0 aprobada y publicada el 21-12-2026.** Filtros combinables de Mi biblioteca (§282).
 
 - **1.281.0 aprobada y publicada el 21-12-2026 sin migración.** Búsqueda, ISBN, duplicados y acceso ilustrado (§281). Compartir aplazado.
@@ -897,7 +899,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Preparar colecciones de la 1.283.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Revisar la 1.283.0 con Francisco antes de publicar. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1401,6 +1403,31 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 21-12-2026 · 1.283.0 · Editor de colecciones (ChatGPT, esperando aprobación)
+
+- Pedido de Francisco. Terminar la 1.283.0 con la nueva propuesta de editor y las tres animaciones.
+- Hecho. SPEC §283, HuellasEditor.jsx, EditorColeccion.jsx, editorColeccion.css y colecciones.css. Biblioteca y perfil comparten el editor. Selección provisional, orden, frases, dedicatoria, visibilidad privada inicial y confirmación tras guardar.
+- Pruebas. e2e-community/v1283.spec.js con Supabase simulado en Edge 2/2 (360×800 y 390×844, capturas en qa-report/v1283-final). Se acotaron los selectores de prueba a la ventana activa por controles con nombres repetidos. Verificados filtros, cancelación, búsqueda, creación, edición, orden, animaciones y movimiento reducido. 281 pruebas de dominio correctas. Oxlint sin errores, aviso de Fast Refresh en PisoLibrary. Build correcto con aviso de bloques mayores de 500 kB. Sin verificar contra Supabase real ni desde el perfil en móvil.
+- Sigue revisar capturas y esperar autorización de publicación. Toda la 1.283.0 sin commit. Después, sagas en la 1.284.0. Mantener fuera la migración aplazada 20270218120000_pasaporte_lector.sql (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE), .claude y las sondas ajenas.
+
+### 21-12-2026 · Revisión del editor de la 1.283.0 (ChatGPT, propuesta sin commit)
+
+- Francisco señaló el editor como única sección poco atractiva e intuitiva. Propuesta aislada en qa-report/v1283-editor/editor.html. Lista de portadas, selector visual aparte, acciones opcionales y modo Ordenar. Sin cambios en la app.
+- Edge simulado 2/2 a 360 y 390. Selección de una portada y reordenación con datos ficticios. Sin persistencia.
+- Sigue revisar el editor antes de integrarlo. La 1.283.0 sigue en local sin publicar. Sin migraciones.
+
+### 21-12-2026 · 1.283.0 (ChatGPT, esperando aprobación)
+
+- Francisco pidió construir la propuesta con las tres animaciones. SPEC §283, PisoLibrary, Colecciones.jsx y colecciones.css, HuellasEditor, biblioteca-luz.css y huellas.css. Versión en package, sw y diag. Sigue el límite de 12, la cuenta con comunidad y el guardado del perfil. Sin migraciones.
+- Vitest 281/281. Edge con datos ficticios 4/4 a 360 y 390 (v1282, v1283). Ajustada la prueba que presuponía el orden del servidor y el contraste de la autoría. Selección con favoritos, regreso de ficha, búsqueda en 104 libros, creación privada, reordenación, edición, Escape, Atrás y movimiento reducido. Capturas qa-report/v1283-final. Compilación correcta, aviso de Fast Refresh en PisoLibrary. Sin móvil real, Safari ni escritura en Supabase real.
+- Sigue revisar y pedir aprobación de la 1.283.0 antes de publicar. Cambios locales sin commit. Mantener aparte el SQL aplazado del pasaporte, .claude y sondas. Después 1.284 sagas.
+
+### 21-12-2026 · Propuesta 1.283.0 (ChatGPT, maqueta sin commit)
+
+- Francisco aprobó seguir con las colecciones. Propuesta de acceso en Mi biblioteca a las colecciones del perfil (§28.10), tres portadas, visibilidad y avance personal. Combinar con filtros de §282. Sin cambiar la app.
+- Maqueta aislada en qa-report/v1283. Corregida sintaxis de la sonda. Edge 2/2 con datos ficticios a 360 y 390, apertura, cierre y ancho. Sin persistencia, móvil físico ni Supabase real.
+- Sigue revisar el diseño antes de integrar. Sin commit este apunte. Mantener aplazado el SQL del pasaporte.
 
 ### 21-12-2026 · 1.282.0 (ChatGPT, aprobada y publicada)
 

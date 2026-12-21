@@ -4,7 +4,8 @@
 import { coincideFiltro } from '../../domain/filtrosLectura';
 import { FiltrosLectura } from './FiltrosLectura';
 import { Filter, LayoutGrid, List, X } from 'lucide-react';
-import { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCommunity } from '../social/hooks/useCommunity';
+import { lazy, Suspense, memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLlegadaLibro } from '../../components/shelf/useLlegadaLibro';
 import { useLuzBarrio } from '../../components/book/useLuzBarrio';
 import { Cover, coverLoaded } from '../../components/shelf/BookItem';
@@ -77,6 +78,7 @@ function Pixeles({ name }) {
 }
 
 /** Una memoria nueva para `memory`: lo que hay que recuperar al volver de la ficha de un libro. */
+const Colecciones = lazy(() => import('./Colecciones'));
 export const emptyLibraryMemory = () => ({ query: '', status: 'all', count: BLOCK, top: 0, focusId: null, view: 'covers', order: 'title', onlyChosen: false });
 
 function RowCover({ book }) {
@@ -141,6 +143,12 @@ const Row = memo(function Row({ book, index, total, placed, chosen, onOpen, onTo
 /** `visit`: la biblioteca de otra persona, solo para mirar ({ title, backLabel, searchLabel, empty, after }); sin estados, exponer ni añadir. */
 export function PisoLibrary({ llegada, books, settings, placed, memory, notice, onBack, onOpen, onToggle, onAdd, onImport = null, visit = null }) {
   const luz = useLuzBarrio();
+  const { userId, status: cuenta } = useCommunity();
+  const [abierto, mostrar] = useState(false);
+  const [seleccion, seleccionar] = useState(memory.coleccion ?? null);
+  const disponible = !visit && Boolean(userId) && cuenta !== 'signed-out';
+  const coleccion = disponible && seleccion?.owner === userId ? seleccion : null;
+  const ids = useMemo(() => coleccion && new Set(coleccion.books.map(b => b.id)), [coleccion]);
   const [query, setQuery] = useState(memory.query);
   const [status, setStatus] = useState(memory.status === 'chosen' ? 'all' : memory.status);
   const [count, setCount] = useState(memory.count);
@@ -152,6 +160,7 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
   const [filtros, cambiar] = useState(visit ? {} : memory.filtros ?? {});
   const activos = Object.values(filtros).filter(Boolean).length;
   const limpiar = () => {
+    seleccionar(null);
     cambiar({});
     setOnlyChosen(false);
     setStatus('all');
@@ -170,12 +179,12 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
   }, [books, order]);
   const chosen = useMemo(() => new Set(visit ? [] : chosenIds(settings)), [settings, visit]);
   const found = useMemo(() => {
-    const matches = filterLibrary(sorted, { query: searched, status });
+    const matches = filterLibrary(ids ? sorted.filter(b => ids.has(b.id)) : sorted, { query: searched, status });
     return visit || (!onlyChosen && !activos) ? matches : matches.filter((b) => (!onlyChosen || chosen.has(b.id)) && coincideFiltro(b, filtros));
-  }, [sorted, searched, status, chosen, onlyChosen, filtros, visit, activos]);
+  }, [sorted, searched, status, chosen, onlyChosen, filtros, visit, activos, ids]);
 
   // Al cambiar la búsqueda o el filtro se empieza por arriba; al volver de una ficha, no
-  const asked = `${searched}|${status}|${order}|${onlyChosen}|${layout}|${JSON.stringify(filtros)}`;
+  const asked = `${searched}|${status}|${order}|${onlyChosen}|${layout}|${coleccion?.id}|${JSON.stringify(filtros)}`;
   const lastAsked = useRef(asked);
   useEffect(() => {
     if (lastAsked.current === asked) return;
@@ -250,8 +259,8 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
   }, []);
 
   useEffect(() => {
-    Object.assign(memory, { query, status, count, view: layout, order, onlyChosen, filtros });
-  }, [memory, query, status, count, layout, order, onlyChosen, filtros]);
+    Object.assign(memory, { query, status, count, view: layout, order, onlyChosen, filtros, coleccion });
+  }, [memory, query, status, count, layout, order, onlyChosen, filtros, coleccion]);
 
   // El teclado del móvil tapa parte de la pantalla: la vista se queda en lo que sigue a la vista
   useEffect(() => {
@@ -334,8 +343,9 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
         {!visit && <FilterBar className="plab-library__filtros" etiqueta="Filtrar" opciones={FILTERS.map((f) => ({ id: f.id, etiqueta: f.label, props: { 'data-filtro': f.id } }))} valor={status} onCambiar={setStatus} />}
         <div className="lit-barra">
         <p className="plab-library__count" role="status">
-          {notice || (found.length ? `${found.length.toLocaleString('es-ES')} ${found.length === 1 ? 'libro' : 'libros'}${shown < found.length ? `, ${shown.toLocaleString('es-ES')} cargados` : ''}` : sorted.length ? 'Ningún libro coincide' : (visit?.empty ?? 'Aún no hay libros'))}
+          {notice || (found.length ? `${found.length.toLocaleString('es-ES')} ${found.length === 1 ? 'libro' : 'libros'}${!disponible && shown < found.length ? `, ${shown.toLocaleString('es-ES')} cargados` : ''}` : sorted.length ? 'Ningún libro coincide' : (visit?.empty ?? 'Aún no hay libros'))}
         </p>
+        {disponible && <button className="pc-btn" type="button" aria-haspopup="dialog" onClick={() => mostrar(true)}>Colecciones</button>}
         <span className="lit-segmento">
         <button type="button" className="lit-boton" aria-label="Ver portadas" aria-pressed={covers} onClick={() => setLayout('covers')}>
           <LayoutGrid aria-hidden="true" width="20" height="20" />
@@ -349,6 +359,9 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
           {activos > 0 && <b>{activos}</b>}<Filter aria-hidden="true" width="20" height="20" />
         </button>
         </div>
+        {coleccion && <button className="lit-boton pc-quitar" type="button" onClick={()=>seleccionar(null)} aria-label={'Quitar colección '+coleccion.title}>
+          <span>{coleccion.title}</span><X aria-hidden="true" width="16" height="16" />
+        </button>}
         {optionsOpen && (
           <div className="lit-opciones">
             <label>
@@ -376,6 +389,11 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
           </button>
         )}
       </header>
+      {abierto && disponible && <Suspense fallback={<p role="status">Abriendo colecciones…</p>}>
+        <Colecciones key={userId} books={books} cerrar={()=>mostrar(false)}
+          elegir={c=>{seleccionar(c); setOptionsOpen(false); mostrar(false);}}
+          guardada={c=>{if(coleccion?.id===c.id) seleccionar(c);}} />
+      </Suspense>}
       <div ref={list} className="plab-library__list">
         <ul style={{ height: totalRows * rowH }}>{rows}</ul>
         {/* Libo, bloque 4 (docs/qa/libo.md §3.5): la biblioteca vacía dice qué hacer, con Libo y un botón claro */}

@@ -1,0 +1,251 @@
+.pc-sheet {
+  padding: 0;
+  width: min(94vw, 420px);
+  margin: auto;
+  border: 2px solid #58351f;
+  border-radius: 18px;
+  background: #fff2db;
+  color: #41220f;
+  box-shadow: 0 8px 0 #361e1366;
+  max-height: 93dvh;
+  font: 16px Georgia;
+}
+.pc-sheet::backdrop {
+  background: #130d12aa;
+  backdrop-filter: blur(2px);
+}
+.pc-sheet header {
+  padding: 29px 14px 18px;
+  background:
+    linear-gradient(90deg, #031f37d9, transparent),
+    url(/assets/library/pasaporte-276/puerto.webp) center 63% / cover;
+  color: #ffefce;
+  border-bottom: 3px double #f1c677;
+  text-shadow: 0 2px 3px #14233b;
+}
+.pc-sheet h2 {
+  font: bold 25px/1.1 Georgia;
+  color: inherit;
+  margin: 7px 0 10px;
+}
+.pc-sheet header small,
+.pc-sheet .pc-card small {
+  font: bold 12px system-ui;
+  letter-spacing: 1px;
+  color: #ffdf91;
+}
+.pc-sheet button {
+  cursor: pointer;
+}
+.pc-sheet header button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #fff2da;
+  border: 1px solid #5b361a;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  font: 24px Georgia;
+  color: #4a2816;
+}
+.pc-sheet .pc-list {
+  display: grid;
+  gap: 12px;
+  padding: 14px 11px 5px;
+}
+.pc-sheet .pc-card {
+  position: relative;
+  text-align: left;
+  color: #fff4da;
+  background:
+    linear-gradient(90deg, #07152440, var(--ink) 35%, var(--ink) 53%, #12233855),
+    var(--img) center/cover;
+  padding: 0;
+  border: 1px solid #382119;
+  box-shadow:
+    inset 0 0 0 2px #eaca8899,
+    0 3px #663717;
+  border-radius: 11px;
+  min-width: 0;
+  text-shadow: 0 1px 3px #10101b;
+}
+.pc-sheet .pc-spines {
+  height: 94px;
+  position: relative;
+}
+.pc-sheet .pc-spines .pc-tomo {
+  position: absolute;
+  width: 52px;
+  height: 79px;
+  top: 9px;
+  left: var(--offset);
+  border-radius: 2px 4px 4px 2px;
+  box-shadow:
+    -2px 2px 4px #16091288,
+    inset 4px 0 3px #0005,
+    1px 0 #e4bb72;
+  transform: rotate(var(--angle));
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #fff0c8;
+  text-align: center;
+  font: bold 9px Georgia;
+}
+.pc-sheet .pc-spines .pc-tomo:last-child {
+  top: 3px;
+  left: 21px;
+  width: 57px;
+  height: 87px;
+}
+.pc-card strong {
+  display: block;
+  font: bold 19px/1.1 Georgia;
+  color: #fff6dc;
+  margin: 3px 0 8px;
+}
+.pc-card em {
+  font: 13px system-ui;
+  color: #fff1d2;
+}
+.pc-card i {
+  font: 24px Georgia;
+}
+.pc-card .rail {
+  display: block;
+  height: 4px;
+  background: #0006;
+  border-radius: 4px;
+  margin: 6px 0;
+  width: 92%;
+}
+.pc-card .rail b {
+  height: 100%;
+  display: block;
+  background: #ffda8b;
+  border-radius: 4px;
+}
+.pc-sheet footer {
+  display: grid;
+  padding: 12px;
+  gap: 7px;
+  text-align: center;
+}
+.pc-sheet footer button {
+  font: bold 16px Georgia;
+  padding: 11px;
+  background: #22513f;
+  color: #fff3d4;
+  border: 2px solid #542f1d;
+  box-shadow: inset 0 0 0 1px #e2bc82;
+  border-radius: 9px;
+}
+.pc-sheet footer span {
+  font: 13px Georgia;
+  color: #73471f;
+}
+
+.pc-sheet .pc-elegir {
+  display: grid;
+  grid-template-columns: 99px minmax(0, 1fr) 13px;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-shadow: inherit;
+  text-align: left;
+  padding: 10px 10px 34px;
+  overflow-wrap: anywhere;
+}
+.pc-sheet .pc-editar {
+  position: absolute;
+  bottom: 1px;
+  right: 5px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: #fff4d2;
+  font: bold 14px Georgia;
+  text-shadow: 0 1px 3px #000;
+  text-decoration: underline;
+}
+.pc-sheet .pc-spines .pc-tomo:only-child {
+  left: 16px;
+}
+.pc-tomo .gen-cover,
+.pc-tomo .cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pc-sheet .huellas-editor {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  display: block;
+  color: #41220f;
+}
+.pc-sheet p button {
+  background: #215144;
+  color: #fff3d4;
+  border: 1px solid #603c26;
+  border-radius: 6px;
+  min-height: 44px;
+  padding: 5px 10px;
+}
+.pc-sheet .social-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pc-sheet p:not(:empty) {
+  padding: 9px 14px;
+  color: #523117;
+  margin: 0;
+}
+.pc-sheet p:empty {
+  display: none;
+}
+.pc-sheet button:focus-visible {
+  outline: 3px solid #faac36;
+  outline-offset: -3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pc-sheet[open] {
+    animation: pc-abrir 260ms ease-out;
+  }
+  .pc-tomo {
+    transform-origin: 50% 95%;
+    animation: pc-abanico 360ms var(--turno) ease-out backwards;
+  }
+  .pc-card .rail b {
+    transform-origin: left;
+    animation: pc-avance 660ms 280ms ease-out backwards;
+  }
+}
+@keyframes pc-abrir {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
+}
+@keyframes pc-abanico {
+  from {
+    transform: translateX(calc(21px - var(--offset))) rotate(0);
+  }
+}
+@keyframes pc-avance {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.pc-sheet .social-check small {color: #76472a; font: 14px Georgia;}
+.pc-sheet .social-check input {flex-shrink: 0;}
+.pc-sheet .pc-editar {text-shadow: 0 1px 3px #000, 0 0 5px #000;}
+.pc-sheet .pc-editar::before {content: ''; position: absolute; inset: 9px 2px; border-radius: 7px; background: #04111b77; z-index: -1;}
+.pc-sheet .pc-editar {isolation: isolate;}

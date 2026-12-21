@@ -201,3 +201,10 @@
   background: #403244;
   border-color: #b99169;
 }
+
+.plab-library.bs-literary[data-mar] .lit-barra:has(.pc-btn){padding-left:4px;gap:4px}
+.plab-library .lit-barra .pc-btn{font:bold 14px Georgia;background:#134b54;color:#fff4d0;border:1px solid #392419;box-shadow:inset 0 0 0 1px #e0b668;min-height:44px;padding:0 9px;border-radius:6px}
+
+.plab-library .pc-quitar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70vw}
+.plab-library .lit-barra:has(.pc-btn) .plab-library__count{overflow-wrap:anywhere}
+@media(max-width:350px){.plab-library .lit-barra:has(.pc-btn){flex-wrap:wrap}.plab-library .lit-barra:has(.pc-btn) .plab-library__count{flex-basis:100%}}

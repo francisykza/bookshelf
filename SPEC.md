@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.282.0 · 2026-12-21 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.283.0 · 2026-12-21 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12635,3 +12635,11 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - En Filtros y orden, combinar formato e idioma presentes en la biblioteca, páginas (menos de 200, 200 a 399, 400 o más o sin total), valoración (5, 4 o más, 3 o más o sin valorar), favoritos y notas o citas con texto. Se mantienen búsqueda, estado y Expuestos. El contador del embudo refleja los seis criterios adicionales.
 - El filtrado se aplica al conjunto completo antes de paginar. Al volver de la ficha se recuperan los criterios. Limpiar filtros conserva el orden y la vista y borra también la búsqueda. Si no hay coincidencias se ofrece esa acción en la lista. No se muestran filtros personales al visitar otra biblioteca.
 - Modo diurno y nocturno. Sin cambios de almacenamiento ni migraciones.
+
+## 283. Mis colecciones en la biblioteca (1.283.0)
+
+- Acceso en la barra de Mi biblioteca para cuentas con sesión. Se usa el editor de colecciones del perfil (§28.10), que requiere comunidad activa. Sin acceso desde bibliotecas de visita. No hay un segundo almacén ni una migración nueva.
+- Ventana con ilustración del puerto y tarjetas con paisajes estacionales, hasta tres portadas, visibilidad y avance dorado. Cada ejemplar con una lectura terminada suma una vez, también si se está releyendo. El avance se calcula en la biblioteca propia y no se envía al rincón. Entrada, abanico y avance respetan movimiento reducido.
+- Elegir una colección limita la biblioteca a sus identificadores y respeta estado, filtros de §282 y búsqueda. Se conserva al volver de la ficha. La selección se puede quitar sin perder los demás filtros y se descarta al limpiar todo.
+- Crear en privado por defecto, editar título, dedicatoria, orden, frases y visibilidad. Hasta 12 libros. Búsqueda en todos los ejemplares con resultados por bloques de 40. Si falta un ejemplar de una colección, se pide retirarlo explícitamente antes de guardar. El borrado sigue en el perfil.
+- Editor compartido con el perfil. El lápiz permite nombrar la colección y cada fila muestra portada, posición y opciones. Añadir libros abre un selector independiente que permite cancelar sin alterar el borrador. Ordenar muestra las flechas. La portada se eleva al elegirla, los libros se desplazan al intercambiar su posición y un destello acompaña la confirmación del servidor. Las tres animaciones respetan el movimiento reducido.
