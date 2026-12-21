@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.281.0 aprobada sin migración.** Búsqueda, ISBN, duplicados y acceso ilustrado (§281). Compartir aplazado. Filtros de 1.282.0 también en local.
+- **1.281.0 aprobada y publicada el 21-12-2026 sin migración.** Búsqueda, ISBN, duplicados y acceso ilustrado (§281). Compartir aplazado. Filtros de 1.282.0 también en local.
 
 - **1.280.0 aprobada y publicada el 21-12-2026.** Registro rápido de lectura y repisa del puerto (§280). Sin migraciones.
 
@@ -1399,6 +1399,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 21-12-2026 · 1.281.0 (ChatGPT, aprobada y publicada)
+
+- Francisco confirmó publicar sin migración. Commit 501299e en las dos ramas. Verificados en libotown.es el sw.js v1.281.0, la regla .pcd-pasaporte con puerto.webp y el recurso WebP (200, 168736 bytes). No se ha comprobado el dispositivo de Francisco.
+- Compartir sellos queda desactivado. SQL aplazado, sin aplicar ni subir. Siguen en local los cuatro archivos de filtros para revisar con Francisco en la 1.282.0.
 
 ### 21-12-2026 · 1.281.0 (ChatGPT, aprobada sin migración)
 
