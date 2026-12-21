@@ -4,7 +4,8 @@
 import { CalendarDays, ChevronLeft, ChevronRight, Coffee, Flame, Plus, X } from 'lucide-react';
 import { PortIcon } from '../../ui/PortIcon';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { dayKey, parseDay } from '../../domain/dates';
+import { addDays, dayKey, parseDay } from '../../domain/dates';
+import { pagesOf } from '../../domain/monthSummary';
 import { hash } from '../../domain/books';
 import { dayDatum, planEditar, puedeRetroceder, entryInput, entryText, groupByDay, heat, isActive, summarize } from '../../domain/reading';
 import { monthCells } from '../../domain/roomSurfaces';
@@ -36,7 +37,8 @@ export function usePomodoros(state) {
 
 /** Lecturas por día y libro, con todos sus registros individuales. */
 export function useDays(state) {
-  return useMemo(() => groupByDay(state.progress.readingLog, state.books), [state.books, state.progress.readingLog]);
+  const hoy = dayKey();
+  return useMemo(() => groupByDay(state.progress.readingLog.filter(e => typeof e.date === 'string' && e.date <= hoy && dayKey(parseDay(e.date)) === e.date), state.books), [state.books, state.progress.readingLog, hoy]);
 }
 
 /**
@@ -301,8 +303,9 @@ function CalendarFull({ selectDay = null, onComplete, onOpenLibrary, inline = fa
   const monthDays = cells.filter(Boolean);
   const monthEntries = monthDays.flatMap((d) => (days[d] ?? []).flatMap((g) => g.entries));
   const monthSummary = summarize(monthEntries, state.books);
+  const { pages } = pagesOf(monthEntries.filter(isActive), new Map(state.books.map(b => [b.id, b])));
   const readDays = monthDays.filter((d) => (days[d] ?? []).some((g) => g.entries.some(isActive))).length;
-  const monthBooks = new Set(monthEntries.map((e) => e.bookId)).size;
+  const monthBooks = new Set(monthEntries.filter(isActive).map((e) => e.bookId)).size;
   const best = monthDays.reduce((acc, d) => {
     const p = days[d]?.reduce((a, g) => a + g.pages, 0) ?? 0;
     return p > acc.p ? { d, p } : acc;
@@ -326,7 +329,7 @@ function CalendarFull({ selectDay = null, onComplete, onOpenLibrary, inline = fa
       </div>
       <div className="cal__summary">
         <span>
-          <b>{monthSummary.pages.toLocaleString('es-ES')}</b> páginas
+          <b>{pages.toLocaleString('es-ES')}</b> páginas
         </span>
         {monthSummary.percentBooks > 0 && (
           <span>
@@ -438,7 +441,8 @@ export function SessionsApp() {
   const pomodoros = state.progress.pomodoros;
   const [adding, setAdding] = useState(false);
   const today = dayKey();
-  const yesterday = dayKey(new Date(Date.now() - 86400000));
+  const yesterday = dayKey(addDays(new Date(), -1));
+  const diasActivos = dates.filter(d => days[d].some(g => g.entries.some(isActive))).length;
   const dayTitle = (date) => {
     const label = fmtDay(date, { day: 'numeric', month: 'long' });
     if (date === today) return `Hoy, ${label}`;
@@ -452,7 +456,7 @@ export function SessionsApp() {
           <Plus aria-hidden="true" /> Registrar lectura
         </button>
         <p>
-          {dates.length} días con lectura · {pomodoros.length} sesiones cozy con temporizador
+          {diasActivos} {diasActivos === 1 ? 'día' : 'días'} con lectura · {pomodoros.length} sesiones cozy con temporizador
         </p>
       </div>
       {adding && (

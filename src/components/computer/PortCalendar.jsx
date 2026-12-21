@@ -2,11 +2,12 @@
 // sus lecturas aparecen debajo, sin ninguna ventana encima. Cada registro se puede editar y borrar como antes.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { playUiSound } from '../../audio/uiSounds';
+import { isActive } from '../../domain/reading';
 import { dayKey, parseDay } from '../../domain/dates';
 import { useLuzBarrio } from '../book/useLuzBarrio';
 import { estacionDelMes, lecturasDelDia } from '../../domain/calendario';
 import { monthCells } from '../../domain/roomSurfaces';
-import { monthCovers } from '../../domain/monthSummary';
+import { monthCovers, pagesOf } from '../../domain/monthSummary';
 import { YearBooks } from '../../features/monthBooks/YearBooks';
 import { MonthBooks } from '../../features/monthBooks/MonthBooks';
 import { warmCovers } from '../shelf/BookItem';
@@ -54,7 +55,10 @@ export function PortCalendar({ selectDay = null, onRegister, onSubview }) {
   );
   const activos = Object.values(datos).filter((d) => d.sesiones);
   const sesiones = activos.reduce((n, d) => n + d.sesiones, 0);
-  const paginas = activos.reduce((n, d) => n + d.paginas, 0);
+  const { pages: paginas, converted, unknown } = useMemo(() => {
+    const entradas = cells.flatMap(({ date }) => (days[date] ?? []).flatMap(g => g.entries.filter(isActive)));
+    return pagesOf(entradas, new Map(state.books.map(b => [b.id, b])));
+  }, [cells, days, state.books]);
   const readDays = activos.length;
   const groups = selected ? (days[selected] ?? []) : [];
   const pomo = selected ? pomos[selected] : null;
@@ -196,6 +200,10 @@ export function PortCalendar({ selectDay = null, onRegister, onSubview }) {
             <b>{readDays}</b> {readDays === 1 ? 'día' : 'días'} leyendo
           </span>
         </p>
+        {(converted > 0 || unknown > 0) && <p className="cal-detalle">
+          {converted > 0 && (converted === 1 ? 'Incluye 1 página estimada. ' : 'Incluye ' + converted + ' páginas estimadas. ')}
+          {unknown > 0 && (unknown === 1 ? '1 sesión sin páginas calculables.' : unknown + ' sesiones sin páginas calculables.')}
+        </p>}
         <button type="button" className="pp-btn port-cal__mes" onClick={() => abrirResumen('mes')}>
           Tu mes en libros
         </button>

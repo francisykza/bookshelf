@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.278.0 · 2026-12-21 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.279.0 · 2026-12-21 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12603,3 +12603,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Se comprueban los archivos, el historial local, las copias previas a sustituir una biblioteca y las lecturas completas de la cuenta antes de aplicar valores por defecto. Se distingue un historial vacío de uno ausente. Se rechazan versiones de datos desconocidas, libros y sesiones sin identificar o repetidos, fechas de registro imposibles y estructuras de lectura ilegibles. Se conservan los agregados anteriores al formato 6 y las sesiones de libros eliminados. La descarga del historial conserva el JSON original.
 - En Ajustes se muestran las cantidades actuales y las de la copia, las altas y bajas y un aviso si se perderían todos los libros de la vista actual. La comparación detecta también cambios de sesiones aunque haya el mismo número, fechas, relecturas, datos de la ficha, favoritos, notas mensuales, cartas y tiempos de lectura. Los textos privados no se reproducen. En conflictos el orden sigue siendo cuenta y dispositivo. Al restaurar se indica primero el estado actual y después la copia.
 - Si cambia la cuenta o la biblioteca durante la revisión, hay que volver a elegir la copia. Se mantiene la confirmación, la copia anterior verificada y el tratamiento separado de archivos EPUB. La pantalla de rescate enseña libros, sesiones y citas. No se mezclan versiones ni se reparan incoherencias automáticamente. Sin migraciones.
+
+## 279. Estadísticas, relecturas y libros retirados (1.279.0)
+
+- El reto y su torre incluyen una entrada por finalización fechada del año local hasta hoy, aunque se esté releyendo el libro. Cada vuelta posterior se identifica como relectura. Se distingue la extensión de los volúmenes apilados de las páginas anotadas en sesiones. El pasaporte conserva su criterio de títulos propios distintos, sin ejemplos.
+- Las sesiones de libros retirados se conservan en el historial y en las copias. Se excluyen de la racha, los totales de lectura y la semana de Hoy. La confirmación de retirada lo explica. Las correcciones permanecen accesibles en Sesiones sin sumar días activos. Se descartan fechas futuras de los resúmenes y se respetan los días locales.
+- Para las páginas se usa el avance registrado. Se estima el equivalente de porcentajes positivos con total conocido, dando prioridad al total de entonces. Sin total se cuenta la actividad sin inventar páginas. El calendario conserva los porcentajes en cada día y aclara las estimaciones del mes. Redondeo por mes en acumulados y por intervalo en la semana y barras diarias. Sin migraciones, sin reconstruir datos ausentes ni modificar el historial al abrir.

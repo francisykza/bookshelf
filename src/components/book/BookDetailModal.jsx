@@ -600,7 +600,7 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
               </button>
               {confirmDelete ? (
                 <span className="confirm-inline">
-                  ¿Sacarlo de tu librería?
+                  ¿Quitar el libro y sus notas? Sus sesiones se conservarán, pero dejarán de contar en tus estadísticas.
                   <button
                     type="button"
                     className="link-btn link-btn--danger"
@@ -715,7 +715,7 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
               </button>
               {confirmDelete ? (
                 <span className="confirm-inline">
-                  ¿Sacarlo de tu librería?
+                  ¿Quitar el libro y sus notas? Sus sesiones se conservarán, pero dejarán de contar en tus estadísticas.
                   <button
                     type="button"
                     className="link-btn link-btn--danger"

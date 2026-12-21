@@ -6,7 +6,9 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.278.0 local sin commit.** Copias y comparación (§278).
+- **1.279.0 local sin commit.** Estadísticas y relecturas (§279).
+
+- **1.278.0 aprobada y publicada el 21-12-2026.** Copias y comparación (§278). Sin migraciones.
 
 - **1.277.0 aprobada y publicada el 20-12-2026.** Historial de lectura (§277). Sin migraciones.
 
@@ -889,7 +891,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Revisar la 1.278.0 con Francisco antes de publicar. Hoja de ruta aprobada del núcleo lector. 1.279 estadísticas, relecturas y libros eliminados. 1.280 registro rápido. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Revisar la 1.279.0 con Francisco antes de publicar. Hoja de ruta aprobada del núcleo lector. 1.280 registro rápido. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1393,6 +1395,17 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 21-12-2026 · 1.279.0 (ChatGPT, esperando aprobación)
+
+- Pedido de Francisco «Sí, publica la 1.278.0 y sigamos con la 1.279.0.»
+- Hecho en local (§279). balanceLector.js, reading.js, monthSummary.js, ComputerApps.jsx, PortCalendar.jsx, ReadingCalendar.jsx, DiaryApp.jsx y BookDetailModal.jsx. Relecturas del reto, páginas, rachas y sesiones de libros retirados. La retirada no borra el registro de sesiones. Versión en package.json, diag.js, sw.js y SPEC.md. Pruebas nuevas en balanceLector.test.js y v1279-estadisticas.spec.js.
+- Pruebas. Vitest 305/305 en dominio, estado, correo, pasaporte y resúmenes. Playwright 12/12 en Edge simulado a 360 y 390 px para Hoy, calendario, álbum anual, pasaporte, historial y estadísticas. Tras afinar Sesiones, calendario y reto se volvió a ejecutar el recorrido ampliado (2/2). Se corrigieron la detección del porcentaje antiguo y la navegación de la prueba mediante la pestaña Progreso. Compilación y diff correctos. Oxlint sin errores y con avisos de React. Capturas en qa-report/v1279-estadisticas. Sin verificar en móvil físico, Safari o cuenta real.
+- Sigue revisar la 1.279.0 con Francisco antes de publicar. Todo lo anterior sin commit. Sin migraciones. Fuera quedan .claude/ y las sondas _probe preexistentes.
+
+### 21-12-2026 · 1.278.0 (ChatGPT, aprobada y publicada)
+
+- Francisco autorizó publicar la 1.278.0 y continuar con la 1.279.0. Publicado 3cf1b34 (§278) en main y 1.90-escritorio-puerto. Confirmadas ambas referencias remotas, la portada y v1.278.0 en https://libotown.es/sw.js. Sin migraciones.
 
 ### 21-12-2026 · 1.278.0 (ChatGPT, esperando aprobación)
 

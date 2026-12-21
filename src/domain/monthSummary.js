@@ -100,6 +100,7 @@ export function pagesOf(entries, byId) {
  */
 export function monthSummary({ books = [], log = [], notes = {} }, month, today = new Date()) {
   const byId = new Map(books.map((b) => [b.id, b]));
+  const hoy = dayKey(today);
   const finished = [];
   const undated = [];
   for (const book of books) {
@@ -109,7 +110,7 @@ export function monthSummary({ books = [], log = [], notes = {} }, month, today 
     for (const value of cycles(book)) {
       const day = finishDay(value);
       if (!day) missing = true;
-      else if (day.slice(0, 7) === month) {
+      else if (day <= hoy && day.slice(0, 7) === month) {
         count += 1;
         if (day > last) last = day;
       }
@@ -118,9 +119,9 @@ export function monthSummary({ books = [], log = [], notes = {} }, month, today 
     if (count) finished.push({ book, count, last });
   }
   finished.sort((a, b) => a.last.localeCompare(b.last) || a.book.title.localeCompare(b.book.title, 'es'));
-  const entries = log.filter((e) => typeof e.date === 'string' && realDay(e.date) && e.date.slice(0, 7) === month && byId.has(e.bookId));
-  const { pages, converted, unknown } = pagesOf(entries, byId);
+  const entries = log.filter((e) => typeof e.date === 'string' && e.date <= hoy && realDay(e.date) && e.date.slice(0, 7) === month && byId.has(e.bookId));
   const active = entries.filter(isActive);
+  const { pages, converted, unknown } = pagesOf(active, byId);
   const days = new Set(active.map((e) => e.date)).size;
   const note = notes?.[month] ?? {};
   const chosen = noteFavorites(note);
@@ -173,7 +174,7 @@ export function cardPlan(rest, withPodium = false, first = withPodium ? 6 : 9, s
 }
 
 // Una sola pasada para el álbum o el archivo, con el mismo redondeo por mes que las postales.
-function agruparMeses({ books = [], log = [] }, incluir, iniciales) {
+function agruparMeses({ books = [], log = [] }, incluir, iniciales, hoy = dayKey()) {
   const byId = new Map(books.map((b) => [b.id, b]));
   const buckets = new Map();
   function grupo(month) {
@@ -183,12 +184,14 @@ function agruparMeses({ books = [], log = [] }, incluir, iniciales) {
   iniciales.forEach(grupo);
   for (const book of books) {
     for (const value of cycles(book)) {
-      const month = finishDay(value)?.slice(0, 7);
+      const day = finishDay(value);
+      if (!day || day > hoy) continue;
+      const month = day.slice(0, 7);
       if (month && incluir(month)) grupo(month).finishedCount++;
     }
   }
   for (const e of log) {
-    if (typeof e.date !== 'string' || !byId.has(e.bookId) || e.kind === 'correction') continue;
+    if (typeof e.date !== 'string' || !byId.has(e.bookId) || !isActive(e) || e.date > hoy) continue;
     const month = e.date.slice(0, 7);
     if (incluir(month) && realDay(e.date)) grupo(month).entries.push(e);
   }
@@ -198,9 +201,9 @@ function agruparMeses({ books = [], log = [] }, incluir, iniciales) {
   });
 }
 
-export function yearSummary(data, year) {
+export function yearSummary(data, year, today = new Date()) {
   const claves = Array.from({ length: 12 }, (_, i) => year + '-' + String(i + 1).padStart(2, '0'));
-  const months = agruparMeses(data, (month) => claves.includes(month), claves);
+  const months = agruparMeses(data, (month) => claves.includes(month), claves, dayKey(today));
   const totals = { finishedCount: 0, pages: 0, sessions: 0, days: 0, unknown: 0, converted: 0 };
   for (const summary of months) {
     for (const key of Object.keys(totals)) totals[key] += summary[key];

@@ -3,11 +3,11 @@
 // de siempre (antes en LaptopPanel); aquí cambia solo la composición.
 import { BookOpen, Check, Flame, Gift, Star } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { daysLeftInYear, lastDays, parseDay } from '../../domain/dates';
+import { daysLeftInYear, parseDay } from '../../domain/dates';
 import { EDITIONS, formatRating, hash, isDevice, spineColor, visualEdition } from '../../domain/books';
 import { FIGURES_ENABLED, SEALS_PER_BOX, rankOf } from '../../domain/figures';
 import { missionStatus } from '../../domain/missions';
-import { isActive, readingStreak, summarize } from '../../domain/reading';
+import { balanceLector } from '../../domain/balanceLector';
 import { MISION_TICKETS } from '../../features/edificio/economy';
 import { useMissionTickets } from '../../features/edificio/useMissionTickets';
 import { Libocoin } from '../../ui/Libocoin';
@@ -19,28 +19,11 @@ import { Cover } from '../shelf/BookItem';
 export function useStats(state) {
   return useMemo(() => {
     const { books, progress } = state;
-    // Páginas (las correcciones y los porcentajes suman 0) y días con lectura real, que cuentan para la racha
-    const byDay = new Map();
-    const activeDays = new Set();
-    progress.readingLog.forEach((e) => {
-      if (e.kind !== 'correction') byDay.set(e.date, (byDay.get(e.date) ?? 0) + (e.pages || 0));
-      if (isActive(e)) activeDays.add(e.date);
-    });
-    const days = lastDays(14).map((date) => ({ date, pages: byDay.get(date) ?? 0, active: activeDays.has(date) }));
-    const streak = readingStreak(progress.readingLog);
-    const year = String(new Date().getFullYear());
-    const readYear = books.filter((b) => b.status === 'read' && b.finishedAt?.startsWith(year));
     const rated = books.filter((b) => b.rating);
     const genres = new Map();
     books.forEach((b) => b.categories.slice(0, 2).forEach((c) => genres.set(c, (genres.get(c) ?? 0) + 1)));
     return {
-      days,
-      streak,
-      totalPages: progress.readingLog.reduce((s, e) => s + (e.kind === 'correction' ? 0 : e.pages || 0), 0),
-      weekPages: days.slice(-7).reduce((s, d) => s + d.pages, 0),
-      weekPercent: summarize(progress.readingLog.filter((e) => lastDays(7).includes(e.date)), books).percentBooks,
-      readYear,
-      pagesYear: readYear.reduce((s, b) => s + (b.pageCount || 0), 0),
+      ...balanceLector(books, progress.readingLog),
       avgRating: rated.length ? rated.reduce((s, b) => s + b.rating, 0) / rated.length : 0,
       quotes: books.reduce((s, b) => s + b.quotes.length, 0),
       genres: [...genres.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5),
@@ -106,7 +89,7 @@ export function StatsApp() {
           <BookOpen className="pc-tile__icon" aria-hidden="true" />
           <span className="pc-tile__value">{stats.weekPages.toLocaleString('es-ES')}</span>
           <span className="pc-tile__label">
-            Páginas · últimos 7 días{stats.weekPercent > 0 && ` · avance por % en ${stats.weekPercent} ${stats.weekPercent === 1 ? 'libro' : 'libros'}`}
+            Páginas · últimos 7 días{stats.weekPercent > 0 && ` · Porcentaje en ${stats.weekPercent} ${stats.weekPercent === 1 ? 'libro' : 'libros'}`}
           </span>
         </div>
         <div className="pc-tile">
@@ -197,10 +180,10 @@ function BookTower({ books }) {
     <figure className="tower">
       <figcaption>
         <span>
-          {cm.toLocaleString('es-ES', { maximumFractionDigits: 1 })} cm · {pages.toLocaleString('es-ES')} págs.
-          {unpaged > 0 && ` (+${unpaged} sin paginación)`} · {sorted.length} libros
+          {cm.toLocaleString('es-ES', { maximumFractionDigits: 1 })} cm · {pages.toLocaleString('es-ES')} págs. en la torre
+          {unpaged > 0 && ` (+${unpaged} sin paginación)`} · {sorted.length} {sorted.length === 1 ? 'lectura' : 'lecturas'}
         </span>
-        <em>{passed ? `¡Ya es ${passed.text}!` : 'Empieza a apilar tus lecturas'}{next ? ` Próxima meta: ${next.text} (${next.cm} cm).` : ''}</em>
+        <em>{passed ? `¡Ya es ${passed.text}!` : sorted.length ? 'Tu torre sigue creciendo.' : 'Empieza a apilar tus lecturas.'}{next ? ` Siguiente meta, ${next.text} (${next.cm} cm).` : ''}</em>
       </figcaption>
       <div className="tower__stage">
         <div className="tower__ruler" aria-hidden="true">
@@ -217,7 +200,7 @@ function BookTower({ books }) {
             const w = 62 + (hash(b.id) % 26);
             return (
               <div
-                key={b.id}
+                key={b.id + ':' + b.ciclo}
                 role="listitem"
                 className="tower__book"
                 data-edition={visualEdition(b)}
@@ -242,7 +225,7 @@ function Ring({ value, max }) {
   const pct = Math.min(1, value / Math.max(1, max));
   const c = 2 * Math.PI * 52;
   return (
-    <div className="pc-ring" role="img" aria-label={`${value} de ${max} libros`}>
+    <div className="pc-ring" role="img" aria-label={`${value} de ${max} lecturas`}>
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <circle cx="60" cy="60" r="52" className="pc-ring__track" />
         <circle cx="60" cy="60" r="52" className="pc-ring__fill" style={{ strokeDasharray: c, strokeDashoffset: c * (1 - pct) }} />
@@ -250,7 +233,7 @@ function Ring({ value, max }) {
       <span className="pc-ring__text" aria-hidden="true">
         <b>{value}</b>
         <span>de {max}</span>
-        <small>libros</small>
+        <small>lecturas</small>
       </span>
     </div>
   );
@@ -267,16 +250,15 @@ export function GoalApp() {
   const { yearGoal } = state.settings;
   const [editing, setEditing] = useState(false);
   const year = new Date().getFullYear();
-  const dayOfYear = Math.ceil((Date.now() - new Date(year, 0, 1)) / 86400000);
-  const expected = Math.round((yearGoal * dayOfYear) / 365);
+  const hoy = new Date();
+  const inicio = Date.UTC(year, 0, 1);
+  const transcurrido = Date.UTC(year, hoy.getMonth(), hoy.getDate() + 1) - inicio;
+  const expected = Math.round(yearGoal * transcurrido / (Date.UTC(year + 1, 0, 1) - inicio));
   const done = stats.readYear.length;
   const remaining = Math.max(0, yearGoal - done);
   const weeksLeft = Math.max(1, daysLeftInYear() / 7);
   const nowMonth = new Date().getMonth();
-  const months = MONTHS.map(() => 0);
-  state.progress.readingLog.forEach((e) => {
-    if (e.date.startsWith(String(year)) && e.kind !== 'correction') months[Number(e.date.slice(5, 7)) - 1] += e.pages || 0;
-  });
+  const { months } = stats;
   const finished = [...stats.readYear].sort((a, b) => (b.finishedAt || '').localeCompare(a.finishedAt || ''));
 
   return (
@@ -284,17 +266,17 @@ export function GoalApp() {
       <section className="pc-goal__hero">
         <Ring value={done} max={yearGoal} />
         <div className="pc-goal__text">
-          <h3>{done >= yearGoal ? '¡Reto superado!' : done >= expected ? 'Vas al día.' : 'Cada libro cuenta.'}</h3>
+          <h3>{done >= yearGoal ? '¡Reto superado!' : done >= expected ? 'Vas al día.' : 'Cada lectura cuenta.'}</h3>
           <p>
             {done >= yearGoal
-              ? `Llevas ${done} libros este año.`
+              ? `Llevas ${done} ${done === 1 ? 'lectura terminada' : 'lecturas terminadas'} este año.`
               : done >= expected
                 ? `A estas alturas tocaban ${expected}. Te faltan ${remaining}.`
-                : `Vas ${expected - done} por detrás del ritmo. Te faltan ${remaining}: unos ${(remaining / weeksLeft).toFixed(1)} libros por semana.`}
+                : `Te faltan ${remaining} para llegar a tu objetivo. Unas ${(remaining / weeksLeft).toLocaleString('es-ES', { maximumFractionDigits: 1 })} lecturas por semana.`}
           </p>
           {editing ? (
             <label className="pc-goal__input">
-              <span>Objetivo de libros</span>
+              <span>Objetivo de lecturas</span>
               <input
                 type="number"
                 min="1"
@@ -315,7 +297,7 @@ export function GoalApp() {
           )}
         </div>
       </section>
-      <p className="pc-goal__pages">{stats.pagesYear.toLocaleString('es-ES')} páginas terminadas este año</p>
+      <p className="pc-goal__pages">{stats.pagesYear.toLocaleString('es-ES')} páginas registradas este año</p>
 
       <section className="pc-card">
         <h3 className="pc-section-title">Tu torre de lecturas</h3>
@@ -323,26 +305,26 @@ export function GoalApp() {
       </section>
 
       <section className="pc-card">
-        <h3 className="pc-section-title">Libros completados ({done})</h3>
+        <h3 className="pc-section-title">Lecturas terminadas ({done})</h3>
         {finished.length === 0 ? (
           <p className="pc-muted">Aún no has terminado ningún libro este año.</p>
         ) : (
           <ol className="pc-finished">
             {finished.map((b) => (
-              <li key={b.id}>
+              <li key={b.id + ':' + b.ciclo}>
                 <span className="pc-finished__cover">
                   <Cover book={b} />
                 </span>
                 <span className="pc-finished__text">
                   <b>{b.title}</b>
-                  <span>{b.author}</span>
+                  <span>{b.author}{b.ciclo > 1 && ' · Relectura ' + (b.ciclo - 1)}</span>
                 </span>
                 {b.rating ? (
                   <span className="pc-finished__stars" role="img" aria-label={`${formatRating(b.rating)} estrellas`}>
                     {stars(b.rating)}
                   </span>
                 ) : null}
-                <time className="pc-finished__date">{new Date(b.finishedAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}</time>
+                <time className="pc-finished__date">{parseDay(b.finishedAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}</time>
               </li>
             ))}
           </ol>

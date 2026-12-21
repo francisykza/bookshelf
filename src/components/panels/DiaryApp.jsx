@@ -13,7 +13,7 @@ import { STATUS, formatPercent, newId, percentRead, spineColor } from '../../dom
 import { dayKey, parseDay } from '../../domain/dates';
 import { latestEntries, weekOf } from '../../domain/diary';
 import { COLOR_IDS, meaningOf } from '../../domain/quoteMeanings';
-import { isActive, activeDays, entryText } from '../../domain/reading';
+import { isActive, activeDays, entryText, sesionesVigentes } from '../../domain/reading';
 import { useLibrary } from '../../state/useLibrary';
 import { AnnotationForm, AnnotationItem, useConfirmedSave } from '../book/Annotations';
 import { RatingStars } from '../book/Rating';
@@ -47,10 +47,11 @@ function TodayView({ cuaderno = false, onComplete, onOpenBook }) {
   const [logging, setLogging] = useState(false);
   const [writing, setWriting] = useState(false);
   const adding = useConfirmedSave((id) => Boolean(book?.quotes.some((q) => q.id === id)));
-  const days = useMemo(() => activeDays(state.progress.readingLog), [state.progress.readingLog]);
+  const lecturas = useMemo(() => sesionesVigentes(state.books, state.progress.readingLog, today), [state.books, state.progress.readingLog, today]);
+  const days = useMemo(() => activeDays(lecturas), [lecturas]);
   const week = weekOf(today);
   const readDays = week.filter((d) => days.has(d)).length;
-  const latest = latestEntries(state.books, state.progress.readingLog);
+  const latest = latestEntries(state.books, lecturas);
   const lastNote = book ? ([...book.quotes].filter((q) => validIso(q.createdAt)).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null) : null;
   const date = parseDay(today);
   const [cambio, setCambio] = useState(false);

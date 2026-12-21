@@ -33,7 +33,7 @@ export function defaultMode(book, log) {
 }
 
 /** Cuenta como día de lectura (racha, sello y «días leyendo»). Las correcciones nunca. */
-export const isActive = (e) => e.kind !== 'correction' && (e.active ?? e.pages > 0);
+export const isActive = (e) => e.kind !== 'correction' && (e.active ?? (e.pages > 0 || (e.unit === 'percent' && e.delta > 0)));
 
 /**
  * Número tecleado con coma o punto decimal. Rechaza vacíos, signos, letras y separadores de miles
@@ -380,7 +380,7 @@ export const entryText = (e, opts) => {
 /** Resumen de un conjunto de registros sin mezclar unidades: «22 páginas · avance registrado en 1 ebook». */
 export function summarize(entries, books) {
   const byId = new Map(books.map((b) => [b.id, b]));
-  const reads = entries.filter((e) => e.kind !== 'correction');
+  const reads = entries.filter((e) => byId.has(e.bookId) && isActive(e));
   const pages = reads.reduce((s, e) => s + (e.pages || 0), 0);
   const pctBooks = [...new Set(reads.filter((e) => e.unit === 'percent').map((e) => e.bookId))].map((id) => byId.get(id)).filter(Boolean);
   const parts = [];
@@ -469,3 +469,10 @@ export function readingStreak(log, today = new Date()) {
 
 /** Días (clave local `YYYY-MM-DD`) con lectura real: la marca de actividad del calendario. */
 export const activeDays = (log) => new Set((log ?? []).filter(isActive).map((e) => e.date));
+
+// Quitar un libro no destruye su historial. Solo se cuenta la actividad de la biblioteca actual.
+export function sesionesVigentes(books, log, hoy = dayKey()) {
+  const ids = new Set(books.map(b => b.id));
+  return log.filter(e => ids.has(e.bookId) && isActive(e) && typeof e.date === 'string' &&
+    e.date <= hoy && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && dayKey(parseDay(e.date)) === e.date);
+}
