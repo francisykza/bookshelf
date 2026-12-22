@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.287.0 en local, sin commit ni publicación.** Rendimiento y accesibilidad (§287). Comparativa en qa-report/v1287-auditoria/COMPARATIVA.md.
+- **1.287.0 aprobada y publicada el 22-12-2026.** Rendimiento y accesibilidad (§287). Comparativa en qa-report/v1287-auditoria/COMPARATIVA.md.
 
 - **1.286.0 aprobada y publicada el 22-12-2026.** Lector EPUB (§286).
 
@@ -907,7 +907,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Revisar con Francisco la comparativa y aprobar la publicación de la 1.287.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Proponer para la 1.288.0 corregir sesiones desde el historial de la ficha. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1411,6 +1411,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 22-12-2026 · 1.287.0 (ChatGPT, aprobada y publicada)
+
+- Francisco aprobó publicar y revisar el núcleo lector. Commit 0b6e211 en las dos ramas, Vercel correcto. La primera consulta de sw.js devolvió aún 1.286.0. Verificado después HTTP 200 y v1.287.0 en https://libotown.es/sw.js y portada HTTP 200 sin precarga del fondo antiguo. Cuatro recorridos adicionales de registro y navegación en Edge 360 y 390 correctos. Capturas en qa-report/v1287-auditoria/final/.
+- Revisión de código para la 1.288.0, sin implementar. En BookDetailModal y Annotations, Historial muestra las sesiones. ReadingCalendar permite editarlas o borrarlas. Proponer las mismas acciones desde la ficha con vista previa del efecto sobre el marcador, conservación de datos ante fallo de guardado y reglas comunes de reading.js. Vigilar la búsqueda con más mediciones. Pendiente aprobación del alcance.
+- Sin cambios en Supabase. Siguen fuera .claude, las sondas y la migración aplazada del pasaporte.
 
 ### 22-12-2026 · 1.287.0 en local (ChatGPT, pendiente de aprobación para publicar)
 
