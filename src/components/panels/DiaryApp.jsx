@@ -2,7 +2,7 @@
 // lectura (`progress.readingLog`) y las anotaciones de cada libro (`book.quotes`). Registrar desde Hoy usa el
 // mismo `ReadingEntryForm` que el calendario y la ficha; el Calendario es el `CalendarApp` de siempre; las Notas
 // son las mismas anotaciones del diario de cada libro (crear, editar, filtrar y borrar con confirmación).
-import { BookOpen, ChevronRight, Pencil, Plus, Search, Sun } from 'lucide-react';
+import { BookOpen, ChevronRight, Download, Pencil, Plus, Search, Sun } from 'lucide-react';
 import { lazy, Suspense, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLuzBarrio } from '../book/useLuzBarrio';
 import { normalize } from '../../domain/bookPicker';
@@ -23,6 +23,7 @@ import { CalendarApp } from './ReadingCalendar';
 import { ReadingEntryForm } from './ReadingEntryForm';
 
 import { useAtras } from '../../hooks/useAtras';
+const ExportarNotas = lazy(() => import('./ExportarNotas'));
 const Pasaporte = lazy(() => import('../../features/pasaporte/Pasaporte'));
 
 const VIEWS = [
@@ -493,6 +494,7 @@ function ListaNotas({ nuevaId, filtros, setFiltros, onNueva, onEditar, onOpenLib
   const { state } = useLibrary();
   const meanings = state.settings.quoteMeanings;
   const { query, bookId, color } = filtros;
+  const [exportacion, exportar] = useState(null);
   const withNotes = useMemo(() => state.books.filter((b) => b.quotes.length), [state.books]);
   const all = useMemo(() => withNotes.flatMap((book) => {
     const titulo = campo(book.title);
@@ -523,10 +525,19 @@ function ListaNotas({ nuevaId, filtros, setFiltros, onNueva, onEditar, onOpenLib
   return (
     <div className="pcd-notes">
       <header className="resenas-cabecera"><strong>Notas<br />y citas</strong></header>
+      <div className="pcd-acciones-notas">
       <button type="button" className="sheet-btn sheet-btn--primary pcd-nueva" onClick={onNueva}>
         <PixelControl name="plus" />
         Nueva nota
       </button>
+      <button type="button" className="pcd-exportar" aria-haspopup="dialog" disabled={!shown.length}
+        onClick={() => exportar({ all, shown, withNotes, meanings, filtrada: libro !== 'all' || color !== 'all' || Boolean(needle) })}>
+        <Download size={18} aria-hidden="true" /> Exportar
+      </button>
+      </div>
+      {exportacion && <Suspense fallback={<p role="status">Abriendo exportación…</p>}>
+        <ExportarNotas datos={exportacion} cerrar={() => exportar(null)} />
+      </Suspense>}
       <div className="pcd-notes__filters">
         <label className="pcd-search">
           <Search aria-hidden="true" />

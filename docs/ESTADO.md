@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.285.0 en local sin commit.** Exportación de notas y citas (§285), pendiente de aprobación.
+
 - **1.284.0 aprobada y publicada el 21-12-2026.** Mis sagas (§284).
 
 - **1.283.0 aprobada y publicada el 21-12-2026.** Mis colecciones en Mi biblioteca y editor visual compartido con el perfil (§283).
@@ -901,7 +903,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Presentar la propuesta de exportación 1.285.0 y esperar aprobación antes de integrarla. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Revisar la 1.285.0 con Francisco antes de publicarla. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1405,6 +1407,18 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 22-12-2026 · 1.285.0 · Exportar notas y citas (ChatGPT, esperando aprobación)
+
+- Francisco aprobó la maqueta, los tres formatos y las tres animaciones. Integrado en ListaNotas de DiaryApp.jsx, ExportarNotas.jsx, exportarNotas.css, notas-luz.css y domain/exportarNotas.js. SPEC §285. Se abre con los filtros actuales, ofrece el diario completo o un libro y permite excluir página, fecha y categoría.
+- 290 pruebas en 31 archivos y 6/6 recorridos de notas, edición y exportación con datos simulados en Edge a 360 y 390. Oxlint y build correctos. Capturas y archivos en qa-report/v1285-final. Se corrigieron la posición de la cinta, el acceso a la vista previa y el salto de página de una nota larga. PDF filtrado, cuaderno y nota de cuatro páginas revisados con Poppler. Sin pruebas en dispositivos físicos, con Supabase real o con impresoras físicas.
+- Sigue esperar aprobación antes de publicar la 1.285.0, toda local sin commit. Después, 1.286.0 EPUB. Mantener fuera las sondas, .claude y la migración aplazada 20270218120000_pasaporte_lector.sql (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
+
+### 21-12-2026 · 1.285.0 · Propuesta visual de exportación (ChatGPT, esperando aprobación)
+
+- Francisco pidió la propuesta tras publicar Mis sagas. Maqueta local qa-report/v1285-notas/diario.html con dos libros y cinco anotaciones ficticias. Selector por libro o diario, fecha, página y categoría opcionales, vista previa e impresión para PDF, descargas Markdown y TXT. Tres efectos con movimiento reducido. Sin cambios en la app ni en SPEC.
+- 2/2 en Edge a 360 y 390. Selección de libros, navegación y descargas con y sin metadatos. Muestras Mi-diario.pdf (dos páginas A4 revisadas), .md y .txt. Sin datos reales ni cambios en Supabase.
+- Sigue esperar aprobación para integrar en Mi diario → Notas y citas con los filtros actuales. Pendientes las pruebas con textos extensos y dispositivos físicos. Solo bitácora sin commit de este trabajo. Mantener fuera las sondas, .claude y la migración aplazada del pasaporte, SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE.
 
 ### 21-12-2026 · 1.284.0 (ChatGPT, aprobada y publicada)
 

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.284.0 · 2026-12-21 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.285.0 · 2026-12-22 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12650,3 +12650,10 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Todas, En curso y Completadas. Se destaca la lectura actual. Una saga completada en relectura mantiene su logro y también se muestra en curso. Cada tomo cuenta una vez por sus lecturas actuales o anteriores, incluso si hay varias ediciones. Se compara ISBN válido equivalente o título completo normalizado y variantes con autor compatible. No se modifican los libros al vincularlos.
 - Ruta con acceso a ficha, registro para el tomo actual y buscador con título para los que faltan. Crear, editar, ordenar y borrar con confirmación las sagas propias. Precuela e intermedio ocupan su posición en la ruta y no incrementan el número de volumen principal. Vista previa de coincidencias al editar.
 - Entrada escalonada, avance dorado y destello en el marcador actual, respetando movimiento reducido. Recursos existentes. Sin migraciones.
+
+## 285. Exportación de notas y citas (1.285.0)
+
+- Mi diario → Notas y citas → Exportar, junto a Nueva nota. Al abrir se conserva la selección del diario (texto, categoría y libro). También se puede elegir un libro completo o todos. Sin resultados se desactiva el botón. El diálogo trabaja con las anotaciones guardadas al abrir y conserva los filtros al cerrar.
+- Vista previa por libro con el recuento y las notas completas. Se incluyen título, autor y texto. Página, fecha y categoría son opcionales. Se respetan los nombres personalizados y al ocultar la categoría también se omite su color. No se inventan fechas ni páginas.
+- El cuaderno ilustrado se imprime localmente mediante el diálogo del navegador (Guardar como PDF donde esté disponible). Markdown y TXT se descargan en UTF-8. Solo se imprimen las notas seleccionadas. No se suben anotaciones, no cambia su almacenamiento y no se requieren migraciones.
+- La hoja se abre, la cinta se despliega y el icono del formato se eleva. Con movimiento reducido se omiten los tres efectos. Ilustraciones de §263 según la luz del barrio.

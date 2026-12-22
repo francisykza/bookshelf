@@ -171,3 +171,24 @@
     color: var(--tinta);
   }
 }
+
+.pcd-acciones-notas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 7px;
+}
+.pcd-acciones-notas .pcd-exportar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border-radius: 6px;
+  border: 2px solid #c2955e;
+  background: linear-gradient(#215851, #113838);
+  color: #fff3da;
+  font: bold 16px Georgia;
+}
+.pcd-exportar:disabled { opacity: .6; }
+
+.pcd-cuaderno[data-luz][data-view="notes"] .pcd-acciones-notas .pcd-nueva{font-size:16px;padding-inline:3px;gap:4px;white-space:nowrap}

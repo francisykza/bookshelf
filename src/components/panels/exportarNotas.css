@@ -1,0 +1,490 @@
+.nx {
+  font: 16px Georgia;
+  color: #432714;
+  line-height: normal;
+  overflow-wrap: anywhere;
+}
+dialog.nx {
+  padding: 0;
+  margin: auto;
+  max-height: 94dvh;
+  max-width: none;
+  overscroll-behavior: contain;
+  width: min(94vw, 405px);
+  min-width: 0;
+  background: #fff2da;
+  border: 1px solid #c6995a;
+  border-radius: 20px;
+  overflow: auto;
+  box-shadow: 0 12px 40px #12070588;
+}
+dialog.nx::backdrop {
+  background: #1b101cc9;
+  backdrop-filter: blur(2px);
+}
+.nx * {
+  box-sizing: border-box;
+}
+.nx header {
+  background:
+    linear-gradient(90deg, #021b24c9, transparent 95%),
+    url('/assets/library/notas-263/noche.webp') center/cover;
+  padding: 12px 15px 14px;
+  min-height: 116px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: #fff4d9;
+  border-bottom: 3px solid #d6a959;
+  text-shadow: 0 2px 4px #041e24;
+}
+.nx h1,
+.nx h2,
+.nx p,
+.nx h3 {
+  margin: 0;
+}
+.nx header small {
+  font: bold 12px system-ui;
+  letter-spacing: 1.6px;
+  color: #ffe098;
+}
+.nx h1 {
+  font-weight: bold;
+  font-size: 28px;
+  line-height: 1.02;
+  max-width: 210px;
+  margin-top: 8px;
+}
+.nx section {
+  padding: 10px 14px 0;
+}
+.nx h2 {
+  font-weight: bold;
+  font-size: 18px;
+  margin: 6px 0 9px;
+}
+.nx button,
+.nx select {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  min-height: 44px;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.nx .pick {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  padding: 7px 12px;
+  border: 1px solid #b98e54;
+  border-radius: 12px;
+  background: #fffaf0;
+  position: relative;
+}
+.nx .pick select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.nx .pick:focus-within {
+  outline: 2px solid teal;
+}
+.nx .pick b {
+  display: block;
+  font-size: 18px;
+}
+.nx .pick small,
+.nx .muted {
+  display: block;
+  font: 13px system-ui;
+  color: #715039;
+  margin-top: 4px;
+}
+.nx .nx-cover {
+  background: url('/assets/library/mar-254/tela-5.webp') center/cover;
+  width: 42px;
+  height: 63px;
+  flex: none;
+  box-shadow: -2px 2px 3px #24121055;
+  border-radius: 2px 4px 4px 2px;
+  font: bold 7px/1.05 Georgia;
+  text-align: center;
+  padding: 5px 3px;
+  color: #ffefb9;
+  text-shadow: 0 1px 2px black;
+}
+.nx .chev {
+  margin-left: auto;
+  font: bold 19px Georgia;
+}
+.nx .formats {
+  display: flex;
+  gap: 7px;
+}
+.nx .formats button {
+  flex: 1;
+  background: #fffaf0;
+  border: 1px solid #c39b65;
+  border-radius: 10px;
+  padding: 8px 0;
+  font: bold 14px Georgia;
+  position: relative;
+}
+.nx .formats [aria-pressed='true'] {
+  color: #fff3d4;
+  background: #164d47;
+  box-shadow:
+    inset 0 0 0 2px #164d47,
+    inset 0 0 0 3px #e1b965;
+}
+.nx .formats [aria-pressed='true']:after {
+  content: '✓';
+  position: absolute;
+  right: 6px;
+  top: 3px;
+  color: #ffe098;
+}
+.nx .doc {
+  display: grid;
+  place-items: center;
+  margin: auto auto 6px;
+  width: 26px;
+  height: 30px;
+  background: linear-gradient(45deg, transparent 82%, #cbab76 82% 90%, transparent 90%), linear-gradient(45deg, #fff1ce 85%, transparent 85%);
+  border-radius: 3px;
+  color: #8f3c2b;
+  box-shadow: 0 1px 3px #34281155;
+  font: bold 10px system-ui;
+}
+.nx .options {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  border-top: 1px solid #ddbd8d;
+  margin: 12px 0 0;
+  padding-top: 4px;
+}
+.nx label {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  font: 600 13px system-ui;
+  gap: 4px;
+}
+.nx input {
+  width: 17px;
+  height: 17px;
+  accent-color: #175348;
+  margin: 0;
+}
+.nx .paper {
+  position: relative;
+  background: linear-gradient(90deg, #e9cf9e55, transparent 6%), #fffcf3;
+  border: 1px solid #d6b585;
+  border-radius: 5px 11px 11px 5px;
+  padding: 14px 16px;
+  box-shadow:
+    0 3px #f4e3bf,
+    0 4px #b99461,
+    0 7px 8px #55291119;
+  overflow-wrap: anywhere;
+}
+.nx .paper h2 {
+  margin: 0 0 3px;
+  font-size: 20px;
+}
+.nx .paper small {
+  font: 600 12px system-ui;
+  color: #835330;
+}
+.nx .entry {
+  position: relative;
+  padding-left: 13px;
+  margin: 16px 0;
+  border-left: 3px solid var(--tinta);
+}
+.nx .entry small {
+  color: var(--ink);
+}
+.nx .entry p {
+  line-height: 1.36;
+  margin-top: 4px;
+}
+.nx .entry:last-child {
+  margin-bottom: 3px;
+}
+.nx .nx-ribbon {
+  width: 20px;
+  height: 36px;
+  background: var(--tinta);
+  position: absolute;
+  right: 15px;
+  top: -1px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 77%, 0 100%);
+}
+.nx .previewLink {
+  font-weight: bold;
+  color: #18554c;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+  font-size: 15px;
+  margin-top: 5px;
+}
+.nx footer {
+  padding: 9px 14px 11px;
+  background: #f6e5c7;
+  border-top: 1px solid #dbbb8c;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.nx .primary {
+  flex: 1;
+  min-height: 49px;
+  color: #fff7d9;
+  background: linear-gradient(#256456, #17433c);
+  box-shadow:
+    inset 0 0 0 2px #1d382b,
+    inset 0 0 0 3px #d8b470,
+    0 2px 0 #502717;
+  border-radius: 9px;
+  font: bold 16px Georgia;
+}
+.nx pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 13px/1.45 monospace;
+  margin: 0;
+}
+.nx .back {
+  color: #ffe49e;
+  text-align: left;
+  font: bold 13px system-ui;
+  letter-spacing: 1px;
+}
+.nx .pages {
+  padding: 15px 14px 21px;
+}
+.nx .pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 9px;
+}
+.nx .pager button {
+  width: 46px;
+  color: #23544c;
+  font-size: 24px;
+}
+.nx .pager button:disabled {
+  opacity: 0.3;
+}
+
+.nx header {
+  position: relative;
+}
+.nx[data-luz='dia'] header {
+  background-image: linear-gradient(90deg, #021b24c9, transparent 95%), url('/assets/library/notas-263/dia.webp');
+}
+.nx .nx-cover {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.nx .nx-cover .gen-cover,
+.nx .nx-cover .cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.nx .close {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 44px;
+  background: #102936cb;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.nx .back {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+}
+.nx .chev {
+  flex: none;
+}
+.nx .entry p {
+  white-space: pre-wrap;
+}
+.nx .pick + h2 {
+  margin-top: 10px;
+}
+.nx footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}
+.nx .paper h2 {
+  padding-right: 26px;
+}
+.nx .options {
+  flex-wrap: wrap;
+}
+.nx .formats button {
+  min-width: 0;
+}
+.nx-print {
+  display: none;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .nx .paper {
+    animation: nx-open 0.4s ease-out;
+  }
+  .nx .nx-ribbon {
+    animation: nx-drop 0.38s ease-out;
+  }
+  .nx .formats [aria-pressed='true'] .doc {
+    animation: nx-lift 0.32s ease-out;
+  }
+}
+@keyframes nx-open {
+  from {
+    transform: perspective(450px) rotateY(-12deg);
+    opacity: 0.25;
+  }
+}
+@keyframes nx-drop {
+  from {
+    transform: translateY(-32px);
+  }
+}
+@keyframes nx-lift {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm;
+  }
+  html:has(.nx-print),
+  body:has(> .nx-print) {
+    display: block !important;
+    position: static !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+  }
+  body:has(> .nx-print) > :not(.nx-print),
+  dialog.nx::backdrop {
+    display: none !important;
+  }
+  .nx-print {
+    display: block !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .nx-print .entry {
+    break-inside: auto;
+  }
+  .nx-print .entry small {
+    display: block;
+    break-after: avoid;
+  }
+  .nx-print .entry p {
+    orphans: 3;
+    widows: 3;
+  }
+  .nx-print article {
+    break-after: page;
+  }
+  .nx-print article:last-child {
+    break-after: auto;
+  }
+  .nx-print article header {
+    min-height: 180px;
+    padding: 30px;
+  }
+  .nx-print article h1 {
+    max-width: 80%;
+    font-size: 35px;
+  }
+  .nx-print article .paper {
+    box-shadow: none;
+    padding: 34px;
+    border-radius: 0;
+    min-height: 670px;
+  }
+  .nx-print article .paper h2 {
+    font-size: 30px;
+  }
+  .nx-print article .entry {
+    margin: 34px 0 0;
+    padding: 0 20px;
+  }
+  .nx-print article .entry p {
+    font-size: 21px;
+    line-height: 1.5;
+  }
+  .nx-print article .paper small {
+    font-size: 15px;
+  }
+  .nx-print article .nx-ribbon {
+    width: 35px;
+    height: 58px;
+    right: 33px;
+  }
+  .nx-print article aside {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 0;
+    font: 14px system-ui;
+    color: #79573a;
+  }
+}
+
+.nx section:not(.pages) .paper {
+  max-height: 165px;
+  overflow: hidden;
+}
+.nx .entry {
+  margin-top: 10px;
+}
+.nx .pick > div {
+  min-width: 0;
+}
+.nx .paper h2 {
+  padding-right: 36px;
+}
+.nx-print .paper h2 {
+  padding-right: 60px;
+}
+.nx .pages pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.nx .pages .pager {
+  gap: 4px;
+}
+.nx .nx-ribbon {
+  pointer-events: none;
+}
