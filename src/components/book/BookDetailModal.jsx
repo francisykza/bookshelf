@@ -18,6 +18,7 @@ import { PixelChevron, PixelControl } from '../../ui/PixelIcon';
 import { VistaBarrio } from './VistaBarrio';
 import { useLuzBarrio } from './useLuzBarrio';
 import { RatingInput } from './Rating';
+import Historial from './Historial';
 import { Journal, useConfirmedSave } from './Annotations';
 import { WaxSeal } from '../primitives';
 import { draftDiffers } from '../../features/reviews/opinion';
@@ -779,8 +780,11 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
               <Journal book={book} log={state.progress.readingLog} meanings={settings.quoteMeanings} onShow={setShownQuote} mode="notes" />
             </div>
             <div className="diary-panel" role="tabpanel" id={`${uid}-panel-history`} aria-labelledby={`${uid}-tab-history`} hidden={section !== 'history'}>
-              <Recorrido book={book} log={state.progress.readingLog} />
-              <Journal book={book} log={state.progress.readingLog} meanings={settings.quoteMeanings} mode="history" pageSize={5} />
+              {section === 'history' && page === 'right' && (
+                <Historial book={book} log={state.progress.readingLog}>
+                  <Recorrido book={book} log={state.progress.readingLog} />
+                </Historial>
+              )}
             </div>
             <div className="mar-pie-diario"><VistaBarrio /></div>
           </section>

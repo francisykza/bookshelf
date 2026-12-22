@@ -267,6 +267,15 @@ function reducerBase(state, action) {
         progress: { ...state.progress, readingLog: ajustarLog(state.progress.readingLog.filter((e) => e.id !== action.entryId), action.original), figures: action.figures },
       };
     }
+    case 'aplicarHistorial': {
+      const { previo, libro, log } = action;
+      if (state.progress.readingLog !== previo.log || state.books.find(b => b.id === libro.id) !== previo.libro) return state;
+      return {
+        ...state,
+        books: previo.libro === libro ? state.books : state.books.map(b => b.id === libro.id ? libro : b),
+        progress: { ...state.progress, readingLog: log },
+      };
+    }
     case 'editSession':
     case 'removeSession': {
       const log = state.progress.readingLog;
@@ -538,6 +547,21 @@ function BibliotecaLocal({ inicio, children }) {
       },
       revertLog: (entryId, book, figures, original, previo, control) => dispatch({ type: 'revertLog', entryId, book, figures, original, previo, control }),
       startReread: (id) => dispatch({ type: 'startReread', id }),
+      // Confirmar en disco antes de mostrar la corrección. La inversa incluye también el tramo contiguo ajustado.
+      guardarHistorial: (libro, log, cambio) => {
+        const actual = latest.current;
+        if (actual.progress.readingLog !== log || actual.books.find(b => b.id === libro.id) !== libro) return null;
+        const resultado = reducer(actual, cambio);
+        if (resultado === actual) return null;
+        const nuevo = resultado.books.find(b => b.id === libro.id);
+        const registros = resultado.progress.readingLog;
+        const aplicado = { type: 'aplicarHistorial', previo: { libro, log }, libro: nuevo, log: registros };
+        const siguiente = reducer(actual, aplicado);
+        store(serializeState(siguiente));
+        latest.current = siguiente;
+        dispatch(aplicado);
+        return { type: 'aplicarHistorial', previo: { libro: nuevo, log: registros }, libro, log };
+      },
       editSession: (sessionId, text) => dispatch({ type: 'editSession', sessionId, text }),
       removeSession: (sessionId, retroceder = false) => dispatch({ type: 'removeSession', sessionId, retroceder }),
       // Escritura inmediata tras guardar una lectura: devuelve false si el almacenamiento falla (SPEC §14.6)

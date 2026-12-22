@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import { reducer, hydrate } from '../../state/useLibrary';
-import { buildEntry, planEditar, puedeRetroceder, editEntry } from '../reading';
+import { quickUpdate, buildEntry, planEditar, puedeRetroceder, editEntry } from '../reading';
 const book = { id: 'a', title: 'Libro', author: 'A', status: 'reading', pageCount: 100, currentPage: 90, trackBy: 'pages', quotes: [] };
 const a = {
   id: 'a1',
@@ -102,4 +102,24 @@ it('Deshacer conserva cambios posteriores del libro, las sesiones o los sellos',
     { ...s, progress: { ...s.progress, readingLog: [...control.log, { ...b, id: 'otro' }] } },
     { ...s, progress: { ...s.progress, figures: { ...control.figures } } },
   ]) expect(reducer(cambiado, undo)).toBe(cambiado);
+});
+
+it('no agrupa registros rápidos de dos lecturas del mismo día ni retrocede sin hora fiable', () => {
+  const bk = { ...book, pastReads: [{ startedAt: null }], startedAt: '2026-03-03T12:00:00Z' };
+  const previa = { ...b, source: 'quick', createdAt: '2026-03-03T09:00:00Z' };
+  expect(quickUpdate(bk, [previa], 95, { date: b.date, now: '2026-03-03T17:00:00Z' }).log).toHaveLength(2);
+  expect(puedeRetroceder(bk, [b], b)).toBe(false);
+  expect(planEditar([previa], bk, previa, '35').position).toBeNull();
+  const actual = { ...b, createdAt: '2026-03-03T16:00:00Z' };
+  expect(planEditar([actual], bk, actual, '35').position).toBe(85);
+});
+it('la inversa de una corrección restaura ambos tramos y rechaza cambios posteriores', () => {
+  const s = estado();
+  const nuevo = reducer(s, editar('a1', '60'));
+  const undo = { type: 'aplicarHistorial', previo: { libro: nuevo.books[0], log: nuevo.progress.readingLog }, libro: s.books[0], log: s.progress.readingLog };
+  expect(reducer(nuevo, undo).progress.readingLog).toEqual(s.progress.readingLog);
+  const conCambio = reducer(nuevo, editar('b', '23'));
+  expect(reducer(conCambio, undo)).toBe(conCambio);
+  const conLibro = { ...nuevo, books: [{ ...nuevo.books[0], title: 'Otro' }] };
+  expect(reducer(conLibro, undo)).toBe(conLibro);
 });

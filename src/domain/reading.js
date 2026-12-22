@@ -158,7 +158,7 @@ export function quickUpdate(book, log, target, { date, now = new Date().toISOStr
   if (to === current) return null;
   const mine = bookLog(log, book.id);
   const last = mine[mine.length - 1];
-  const reuse = source === 'quick' && last?.source === 'quick' && last.date === date && last.unit === unit && last.from != null;
+  const reuse = source === 'quick' && last?.source === 'quick' && last.date === date && lecturaActual(book, last) && last.unit === unit && last.from != null;
   const base = reuse ? log.filter((e) => e.id !== last.id) : log;
   const from = reuse ? last.from : current;
   if (to === from) return { log: base, position: to, entry: null };
@@ -221,14 +221,26 @@ export function editEntry(entry, book, text) {
 }
 
 // Las posiciones de otra lectura del mismo título no delimitan la actual.
-function ciclo(book, e) {
+export function ciclo(book, e) {
   if (!book.pastReads?.length) return '';
-  const instante = e.createdAt && new Date(e.createdAt);
-  return [...book.pastReads, book].filter(r => {
-    if (!r?.startedAt) return false;
-    const inicio = new Date(r.startedAt);
-    return instante && dayKey(instante) === e.date ? inicio <= instante : dayKey(inicio) <= e.date;
-  }).length;
+  const lecturas = [...book.pastReads, book];
+  const instante = e.createdAt ? new Date(e.createdAt) : null;
+  const preciso = instante && Number.isFinite(+instante) && dayKey(instante) === e.date;
+  for (let i = lecturas.length - 1; i >= 0; i--) {
+    const fecha = lecturas[i]?.startedAt;
+    if (!fecha || !Number.isFinite(Date.parse(fecha))) continue;
+    const inicio = new Date(fecha);
+    if (preciso ? inicio <= instante : dayKey(inicio) <= e.date) return i + 1;
+  }
+  return 0;
+}
+
+// Si se empezó de nuevo el mismo día, una sesión antigua sin hora no se puede atribuir con seguridad.
+function lecturaActual(book, e) {
+  if (!book.pastReads?.length) return true;
+  if (!book.startedAt || !Number.isFinite(Date.parse(book.startedAt)) || ciclo(book, e) !== book.pastReads.length + 1) return false;
+  const inicio = new Date(book.startedAt);
+  return dayKey(inicio) !== e.date || (Number.isFinite(Date.parse(e.createdAt)) && dayKey(new Date(e.createdAt)) === e.date && new Date(e.createdAt) >= inicio);
 }
 
 function limiteDe(entry, book) {
@@ -275,8 +287,7 @@ function enlazar(book, anterior, nueva, siguiente) {
 export function posicionVinculada(book, log, entry) {
   if (!book || entry.to == null || entry.unit !== trackUnit(book) || positionOf(book) !== entry.to) return false;
   if (bookLog(log, book.id).at(-1)?.id !== entry.id) return false;
-  if (book.pastReads?.length && book.startedAt && ciclo(book, entry) !== [...book.pastReads, book].filter(r => r?.startedAt).length) return false;
-  return true;
+  return lecturaActual(book, entry);
 }
 
 export function puedeRetroceder(book, log, entry) {

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.287.0 · 2026-12-22 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.288.0 · 2026-12-22 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12673,3 +12673,11 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - El piso reserva su espacio durante la carga para evitar el salto de escritorio.
 - Las herramientas del lector EPUB reciben el foco al abrir, permiten recorrer los controles en ambos sentidos y recuperan el origen al cerrar. El texto continuo admite foco y desplazamiento. Se armonizan etiquetas de portadas, hucha y registro con el texto visible.
 - En móviles estrechos, al expandir los filtros se priorizan las opciones, el recuento y el control para cerrar. En registro rápido se mantienen juntos los controles de sumar y restar. Sin cambios de datos ni de servidor.
+
+## 288. Historial interactivo en la ficha (1.288.0)
+
+- En Diario → Historial, Mi recorrido presenta la posición actual y el total de sesiones y minutos del libro. Línea temporal en tandas de veinte registros, más recientes primero. Las fechas de inicio y final permanecen en Fechas de lectura. El lápiz abre un diálogo con la modalidad original (páginas añadidas, página alcanzada o porcentaje alcanzado con un decimal).
+- Antes de confirmar se muestra el cambio de posición o la conservación del marcador. Se reutilizan las validaciones del calendario, incluido el aviso cuando se ajusta el tramo siguiente. El borrado conserva el marcador por defecto y solo ofrece retroceso para una sesión vinculada y con origen conocido.
+- Las relecturas se distinguen por el inicio de cada lectura y la hora de registro si corresponde al día leído. No se mueve el marcador por una coincidencia de posición anterior ni se fusionan registros rápidos de dos lecturas del mismo día. Sin hora fiable el día de la relectura, se conserva el marcador.
+- La ficha guarda en local antes de cerrar el editor. Deshacer está disponible ocho segundos en el historial y recupera también los tramos ajustados si el libro y el registro siguen intactos. Se mantienen los demás cambios de la biblioteca.
+- Entrada escalonada de sesiones, apertura del diálogo y transición del progreso con alternativa sin movimiento. Se reutiliza el barrio de la ficha. Sin migraciones ni cambios de formato.

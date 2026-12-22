@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.288.0 en local, pendiente de aprobación para publicar.** Historial interactivo de la ficha (§288).
+
 - **1.287.0 aprobada y publicada el 22-12-2026.** Rendimiento y accesibilidad (§287). Comparativa en qa-report/v1287-auditoria/COMPARATIVA.md.
 
 - **1.286.0 aprobada y publicada el 22-12-2026.** Lector EPUB (§286).
@@ -907,7 +909,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Proponer para la 1.288.0 corregir sesiones desde el historial de la ficha. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Revisar con Francisco la 1.288.0 antes de publicar. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1411,6 +1413,17 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 22-12-2026 · 1.288.0 en local, sin commit (ChatGPT)
+
+- Francisco aprobó implementar el historial interactivo de la maqueta con tres animaciones, porcentajes y protección de relecturas. BookDetailModal, Historial.jsx y su CSS, reading.js, useLibrary.jsx, pruebas historial.test.js y v1288.spec.js. Actualizados SPEC §288, package.json, diag y sw. Acceso por Diario → Historial. Se conserva el resumen anterior plegado, la unidad de cada sesión y el marcador por defecto al borrar. La inversa caduca a los ocho segundos y comprueba cambios posteriores.
+- Detectado y corregido el agrupamiento rápido al releer el mismo día. Corregidos estilos de la cronología y contraste de Deshacer tras inspección visual. Compilación correcta. 305 pruebas unitarias seleccionadas y 6 recorridos Edge v1277 y v1288 correctos a 360 y 390, incluido fallo simulado de almacenamiento, edición anterior sin mover la relectura, porcentajes, animaciones y movimiento reducido. Capturas en qa-report/v1288-final/. Sin dispositivo físico, Safari ni sincronización real. Sin vídeo.
+- Pendiente aprobación para publicar. Sigue publicada la 1.287.0. No tocar las sondas, .claude ni la migración aplazada del pasaporte.
+
+### 22-12-2026 · Maqueta de la 1.288.0 (ChatGPT, pendiente de aprobación)
+
+- Francisco pidió la propuesta visual del historial interactivo. Prototipo autónomo local en qa-report/v1288-historial/historial.html con el barrio existente, cuatro sesiones ficticias, edición de páginas, previsualización del marcador, borrado opcional con retroceso y Deshacer durante ocho segundos. Animaciones de entrada, apertura y progreso con movimiento reducido.
+- Edge a 360 y 390 px, capturas historial, editar, guardado y eliminar. Se comprobó edición actual y anterior, límite de solapamiento, ambas opciones de borrado y deshacer. Sin integración, datos reales, porcentajes editables, relecturas ni persistencia. Sin cambios de aplicación, SPEC, Supabase ni publicación. Sigue aprobar diseño y alcance.
 
 ### 22-12-2026 · 1.287.0 (ChatGPT, aprobada y publicada)
 
