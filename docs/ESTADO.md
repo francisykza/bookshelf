@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.287.0 en local, sin commit ni publicación.** Rendimiento y accesibilidad (§287). Comparativa en qa-report/v1287-auditoria/COMPARATIVA.md.
+
 - **1.286.0 aprobada y publicada el 22-12-2026.** Lector EPUB (§286).
 
 - **1.285.0 aprobada y publicada el 22-12-2026.** Exportación de notas y citas (§285).
@@ -905,7 +907,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Auditoría de rendimiento y accesibilidad 1.287.0 antes de integrar cambios. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Revisar con Francisco la comparativa y aprobar la publicación de la 1.287.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1409,6 +1411,19 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 22-12-2026 · 1.287.0 en local (ChatGPT, pendiente de aprobación para publicar)
+
+- Francisco aprobó construir las seis mejoras y comparar con la 1.286.0. SPEC §287. DiaryApp y ExportarNotas, index.html, PisoLabPanel, EpubReader, BookItem, HuchaEscena, PisoLibrary, ReadingLogSheet y estilos biblioteca-luz y cuaderno-luz. Versiones en package.json, diag y sw. Pruebas v1285 y v1287. La caché sin conexión conserva el fondo. No se recortó CSS global a partir de la cobertura de una vista.
+- Informe local qa-report/v1287-auditoria/COMPARATIVA.md. Edge, Supabase simulado, 20 recorridos de comparación, cinco por versión y tamaño. A 390 px con mil libros y notas, medianas de notas 506 → 178 ms, exportador 1.073 → 412 ms, buscar libro 55 → 71 ms (vigilar), recursos 2.134.067 → 1.821.139 bytes sin service worker. CLS 1.440 px 0,1254 → 0. No extrapolar a Vercel.
+- Compilación correcta con aviso de tamaño, oxlint sin errores con avisos y 303 pruebas unitarias seleccionadas correctas. Diez recorridos v1263, v1264, v1285–87 a 360/390 y prueba adicional mil.spec.js de las 1.000 notas correctos. Ocho recorridos de accesibilidad y diseño a 320/1.440. Las primeras pasadas mostraron etiquetas concatenadas y repetidas. Corregidas y repetidos recorrido y registro sin alertas de las reglas axe seleccionadas. No se verificaron móvil físico, lector de pantalla, impresión física, atajo nativo ni instalación sin conexión.
+- Sin commit ni publicación. Seguir tras aprobación de Francisco. Fuera quedan .claude, sondas y migración del pasaporte aplazada, SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE.
+
+### 22-12-2026 · Auditoría 1.287.0 (ChatGPT, esperando aprobación)
+
+- Francisco pidió auditar rendimiento y accesibilidad tras publicar la 1.286.0. Informe, recorridos y capturas en qa-report/v1287-auditoria/AUDITORIA.md. Sin cambios de aplicación ni SPEC. Compilación local con Supabase simulado y axe-core instalado solo en la carpeta de QA.
+- 16 recorridos terminados en Edge. Con 1.000 notas se montan 1.000 entradas. A 390 px con 1.000 libros se generan 14.000 elementos ocultos de impresión. Foco en body al abrir las cuatro hojas del lector. Salto del panel de escritorio de 0,1254. Revisar etiquetas, controles a 320 px y precarga del fondo. La alerta de desplazamiento no bloqueó Av Pág en Edge. Sin mediciones reales de campo, dispositivos físicos ni lectores de pantalla.
+- Sigue acordar el alcance de la 1.287.0 antes de implementar. Solo bitácora sin commit de este trabajo. Mantener fuera las sondas, .claude y la migración aplazada del pasaporte, SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE.
 
 ### 22-12-2026 · 1.286.0 (ChatGPT, aprobada y publicada)
 

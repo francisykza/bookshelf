@@ -210,12 +210,12 @@ export function HuchaEscena({ apiRef, listo, escena = 0, oculto = false, hucha, 
 
   // ── El cartelito, en tu cuarto ──
   const cartel = conCartel ? (
-    <button ref={cartelRef} type="button" className="hcp-cartel" data-lista={lista || undefined} data-todo={!paso || undefined} hidden onClick={abrirla} aria-label={paso ? `Tu hucha: ${dentro} de ${paso.precio} Libocoins para ${nombreDePaso(paso).toLowerCase()}` : 'Tu hucha'}>
+    <button ref={cartelRef} type="button" className="hcp-cartel" data-lista={lista || undefined} data-todo={!paso || undefined} hidden onClick={abrirla} aria-label={paso ? `${lista ? '¡Llena!' : corto(paso)} ${pct}% · Tu hucha: ${dentro} de ${paso.precio} Libocoins para ${nombreDePaso(paso).toLowerCase()}` : 'Tu hucha'}>
       <span className="hcp-cartel__ficha" aria-hidden="true">
         <img className="hcp-cartel__moneda" src={MONEDA} alt="" width={22} height={22} />
         <span className="hcp-cartel__para">
           {paso ? (lista ? '¡Llena!' : corto(paso)) : 'Tu hucha'}
-          {paso && <i>{pct}%</i>}
+          {paso && <i> {pct}%</i>}
         </span>
         {paso && (
           <span className="hcp-cartel__tubo">

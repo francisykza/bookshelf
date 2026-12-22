@@ -1583,7 +1583,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
               </p>
             )}
             {reading ? (
-              <button type="button" className="plab-primary" data-guardado={libroAntes?.id === reading.id || undefined} aria-label={`Registrar lectura de ${reading.title}`} onClick={(e) => (e.detail ? openLog() : onRegister())}>
+              <button type="button" className="plab-primary" data-guardado={libroAntes?.id === reading.id || undefined} onClick={(e) => (e.detail ? openLog() : onRegister())}>
                 <span aria-hidden="true" className="plab-primary__icono" />
                 <span className="plab-primary__texto">
                   <span className="plab-primary__accion">Registrar lectura</span>
@@ -1771,10 +1771,10 @@ function HomePiso({ onAlta, onTraer, onOpenLibrary, onEdificio, onOpenAccount, o
   // 1.138 (SPEC §138): mientras llega tu piso, la pantalla de carga de Libotown, la misma que al abrir la app
   if (mine.state === 'loading')
     return (
-      <>
+      <div className="plab-room">
         <PantallaCarga mensaje="Abriendo tu piso…" />
         {tarda}
-      </>
+      </div>
     );
   if (mine.state === 'signed-out') {
     const propios = state.books.some(libro => libro.source !== 'sample');

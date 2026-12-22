@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { X, ChevronLeft, ChevronRight, ChevronDown } from 'lucide-react';
 import { useAtras } from '../../hooks/useAtras';
 import { modales } from '../ui/modalesAbiertos';
@@ -48,6 +48,18 @@ export default function ExportarNotas({ datos, cerrar }) {
   const { all, shown, withNotes, meanings, filtrada } = datos;
   const [scope, elegir] = useState(filtrada ? 'filtro' : 'todo');
   const [fmt, formato] = useState(0);
+  // Tanto el botón como Ctrl+P necesitan el documento completo antes de que el navegador capture la página.
+  const [imprimiendo, imprimir] = useState(false);
+  useLayoutEffect(() => {
+    const preparar = () => flushSync(() => imprimir(true));
+    const liberar = () => imprimir(false);
+    window.addEventListener('beforeprint', preparar);
+    window.addEventListener('afterprint', liberar);
+    return () => {
+      window.removeEventListener('beforeprint', preparar);
+      window.removeEventListener('afterprint', liberar);
+    };
+  }, []);
   const [opciones, cambiar] = useState({ pagina: true, fecha: true, categoria: true });
   const [preview, ver] = useState(false);
   const [indice, ir] = useState(0);
@@ -214,7 +226,7 @@ export default function ExportarNotas({ datos, cerrar }) {
           </button>
         </footer>
       </dialog>
-      {fmt === 0 && (
+      {imprimiendo && fmt === 0 && (
         <div className="nx nx-print" data-luz={luz} aria-hidden="true">
           {libros.map((b, i) => (
             <article key={i}>

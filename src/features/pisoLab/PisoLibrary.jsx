@@ -105,7 +105,7 @@ const CoverRow = memo(function CoverRow({ books, top, height, cols, chosen, onOp
   return (
     <li className="lit-fila" style={{ top, height, gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
       {books.map((book) => (
-        <button key={book.id} type="button" className="lit-libro" data-book={book.id} aria-label={`${book.title}${book.author ? `, de ${book.author}` : ''}. ${book.origin ?? STATUS[book.status]}${chosen.has(book.id) ? '. Expuesto en la habitación' : ''}`} onClick={() => onOpen(book)}>
+        <button key={book.id} type="button" className="lit-libro" data-book={book.id} aria-label={`${book.title}${book.author ? ` ${book.author}` : ''}. ${book.origin ?? STATUS[book.status]}${chosen.has(book.id) ? '. Expuesto en la habitación' : ''}`} onClick={() => onOpen(book)}>
           <RowCover book={book} />
           {book.status === 'reading' && <i className="lit-libro__marca" aria-hidden="true" />}
         </button>

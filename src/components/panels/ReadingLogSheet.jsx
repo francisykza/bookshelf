@@ -170,18 +170,18 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
             className="log-pick__trigger"
             aria-haspopup="listbox"
             aria-expanded={open}
-            aria-labelledby="log-pick-label log-pick-value"
+            aria-labelledby="log-pick-label log-pick-value log-pick-change"
             disabled={busy}
             onClick={() => (open ? closeList() : setOpen(true))}
           >
             {book ? (
               <>
-                <span key={book.id} className="log-pick__cover" data-cambio={cambio || undefined}>
+                <span key={book.id} aria-hidden="true" className="log-pick__cover" data-cambio={cambio || undefined}>
                   <Cover book={book} steady />
                 </span>
                 <span className="log-pick__text" id="log-pick-value">
-                  <b>{book.title}</b>
-                  <em>{book.author}</em>
+                  <b>{book.title}</b>{' '}
+                  <em>{book.author}</em>{' '}
                   <small>{progressLabel(book)}{book.pageCount && book.trackBy !== 'percent' ? ' · ' + formatPercent(percentRead(book)) : ''}</small>
                 </span>
               </>
@@ -190,7 +190,7 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
                 <b>Elige una lectura</b>
               </span>
             )}
-            <span className="rapido-cambiar">Cambiar ▾</span>
+            {' '}<span className="rapido-cambiar" id="log-pick-change">Cambiar</span>
           </button>
           {open && (
             <div className="log-pick__pop" onKeyDown={onListKey}>

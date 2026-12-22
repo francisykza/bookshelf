@@ -3,7 +3,7 @@
 // mismo `ReadingEntryForm` que el calendario y la ficha; el Calendario es el `CalendarApp` de siempre; las Notas
 // son las mismas anotaciones del diario de cada libro (crear, editar, filtrar y borrar con confirmación).
 import { BookOpen, ChevronRight, Download, Pencil, Plus, Search, Sun } from 'lucide-react';
-import { lazy, Suspense, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useTransition, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLuzBarrio } from '../book/useLuzBarrio';
 import { normalize } from '../../domain/bookPicker';
 import { campo, fragmento } from '../../domain/fragmentos';
@@ -493,7 +493,15 @@ function EditorNota({ onGuardada, edicion, libroInicial, onVolver, onAbrirFicha 
 function ListaNotas({ nuevaId, filtros, setFiltros, onNueva, onEditar, onOpenLibrary }) {
   const { state } = useLibrary();
   const meanings = state.settings.quoteMeanings;
-  const { query, bookId, color } = filtros;
+  const { query, bookId, color, limite = 30 } = filtros;
+  const [abriendo, iniciar] = useTransition();
+  const primeraNueva = useRef(null);
+  const listaNotas = useRef(null);
+  useLayoutEffect(() => {
+    if (primeraNueva.current == null) return;
+    listaNotas.current?.children[primeraNueva.current]?.querySelector('button')?.focus({ preventScroll: true });
+    primeraNueva.current = null;
+  }, [limite]);
   const [exportacion, exportar] = useState(null);
   const withNotes = useMemo(() => state.books.filter((b) => b.quotes.length), [state.books]);
   const all = useMemo(() => withNotes.flatMap((book) => {
@@ -513,7 +521,7 @@ function ListaNotas({ nuevaId, filtros, setFiltros, onNueva, onEditar, onOpenLib
     acc[id] = (acc[id] ?? 0) + 1;
     return acc;
   }, {});
-  const cambiar = (patch) => setFiltros((f) => ({ ...f, ...patch }));
+  const cambiar = (patch) => setFiltros((f) => ({ ...f, limite: 30, ...patch }));
 
   if (!all.length) {
     return state.books.length ? (
@@ -531,13 +539,11 @@ function ListaNotas({ nuevaId, filtros, setFiltros, onNueva, onEditar, onOpenLib
         Nueva nota
       </button>
       <button type="button" className="pcd-exportar" aria-haspopup="dialog" disabled={!shown.length}
-        onClick={() => exportar({ all, shown, withNotes, meanings, filtrada: libro !== 'all' || color !== 'all' || Boolean(needle) })}>
-        <Download size={18} aria-hidden="true" /> Exportar
+        aria-busy={abriendo} onClick={() => iniciar(() => exportar({ all, shown, withNotes, meanings, filtrada: libro !== 'all' || color !== 'all' || Boolean(needle) }))}>
+        <Download size={18} aria-hidden="true" /> {abriendo ? 'Abriendo…' : 'Exportar'}
       </button>
       </div>
-      {exportacion && <Suspense fallback={<p role="status">Abriendo exportación…</p>}>
-        <ExportarNotas datos={exportacion} cerrar={() => exportar(null)} />
-      </Suspense>}
+      {exportacion && <ExportarNotas datos={exportacion} cerrar={() => exportar(null)} />}
       <div className="pcd-notes__filters">
         <label className="pcd-search">
           <Search aria-hidden="true" />
@@ -575,12 +581,13 @@ function ListaNotas({ nuevaId, filtros, setFiltros, onNueva, onEditar, onOpenLib
         {shown.length === all.length ? `${all.length} ${all.length === 1 ? 'nota' : 'notas'}` : `${shown.length} de ${all.length} notas`}
       </p>
       {shown.length ? (
-        <ul className="pcd-lista" data-filtrado={color !== 'all' || undefined}>
-          {shown.map(({ book, quote, titulo, texto }, i) => {
+        <>
+        <ul ref={listaNotas} className="pcd-lista" data-filtrado={color !== 'all' || undefined}>
+          {shown.slice(0, limite).map(({ book, quote, titulo, texto }, i) => {
             const m = meaningOf(meanings, quote.color);
             return (
               <li key={quote.id} data-nueva={quote.id === nuevaId || undefined} style={{ '--turno': Math.min(i, 5) }}>
-                <button type="button" className="pcd-entrada" onClick={() => onEditar({ bookId: book.id, quoteId: quote.id })}>
+                <button type="button" className="pcd-entrada" data-nota={quote.id} onClick={() => onEditar({ bookId: book.id, quoteId: quote.id })}>
                   <Miniatura book={book} />
                   <span className="pcd-entrada__texto">
                     <b><Coincidencia key={needle} parte={fragmento(titulo, needle)} /></b>
@@ -599,6 +606,13 @@ function ListaNotas({ nuevaId, filtros, setFiltros, onNueva, onEditar, onOpenLib
             );
           })}
         </ul>
+        {shown.length > limite && (
+          <button type="button" className="sheet-btn sheet-btn--primary" onClick={() => {
+            primeraNueva.current = limite;
+            setFiltros({ ...filtros, limite: limite + 30 });
+          }}>Mostrar más ({limite} de {shown.length})</button>
+        )}
+        </>
       ) : (
         <VacioCuaderno icono="lupa" titulo="Nada por aquí" texto="Ninguna nota coincide con la búsqueda." accion="Quitar filtros" onAccion={() => setFiltros({ query: '', bookId: 'all', color: 'all' })} />
       )}
@@ -685,7 +699,12 @@ export function DiaryNotebook({ initialView, onComplete, onOpenLibrary, onOpenBo
   const editorPrevio = useRef(editor);
   useLayoutEffect(() => {
     if (editorPrevio.current === editor) return;
+    const anterior = editorPrevio.current;
     editorPrevio.current = editor;
+    if (!editor && anterior?.quoteId) {
+      const entrada = raiz.current?.querySelector('[data-nota="' + CSS.escape(anterior.quoteId) + '"]');
+      (entrada ?? raiz.current?.querySelector('.pcd-nueva'))?.focus({ preventScroll: true });
+    }
     const body = cuerpo();
     if (body) body.scrollTop = editor ? 0 : alturaLista.current;
   }, [editor]);

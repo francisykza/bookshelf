@@ -13,7 +13,7 @@ export function GeneratedCover({ book }) {
   const tela = hash(String(book.isbn || book.title || book.id || '')) % 6;
   return (
     <div className="gen-cover mar-tela" style={{ '--spine': spineColor(book), backgroundImage: 'url(/assets/library/mar-254/tela-' + tela + '.webp)' }}>
-      <span className="gen-cover__title">{book.title}</span>
+      <span className="gen-cover__title">{book.title}</span>{' '}
       <span className="gen-cover__author">{book.author}</span>
     </div>
   );

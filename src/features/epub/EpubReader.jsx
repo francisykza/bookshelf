@@ -10,7 +10,7 @@
 // consultan la selección, el fragmento de los enlaces (`#bs-…`), la página actual y el alto del documento.
 import JSZip from 'jszip';
 import { ArrowLeft, ChevronLeft, ChevronRight, List, Maximize, Minimize, Minus, Moon, NotebookPen, Plus, Sun, Waves, X } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { newId, percentRead, trackUnit } from '../../domain/books';
 import { meaningOf } from '../../domain/quoteMeanings';
@@ -737,9 +737,25 @@ export function EpubReader({ book: initial, fileHash, onClose, onComplete, timer
   const closeTopRef = useRef(closeTop);
   closeTopRef.current = closeTop;
 
+  useLayoutEffect(() => {
+    if (panel) rootRef.current?.querySelector('.epub-sheet__head button')?.focus({ preventScroll: true });
+  }, [panel]);
+
   // ── Teclado: Escape cierra por capas; flechas pasan página en el paginado ──────────────────────────────────────
   useEffect(() => {
     const onKey = (e) => {
+      if (e.key === 'Tab' && rootRef.current?.contains(e.target)) {
+        const dialog = e.target.closest('[role="dialog"], [role="alertdialog"]');
+        if (!dialog) return;
+        const controls = [...dialog.querySelectorAll('button, a[href], input, select, textarea, iframe, [tabindex]')]
+          .filter((el) => el.tabIndex >= 0 && !el.matches(':disabled') && !el.closest('[inert]') && el.getClientRects().length);
+        const first = controls[0], last = controls.at(-1);
+        if (first && e.target === (e.shiftKey ? first : last)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
+        return;
+      }
       if (e.key === 'Escape') {
         e.stopPropagation();
         closeTopRef.current();
@@ -835,7 +851,7 @@ export function EpubReader({ book: initial, fileHash, onClose, onComplete, timer
       )}
 
       <div className="epub-reader__body">
-        <div ref={pageRef} className="epub-reader__page" onScroll={paged ? undefined : track} inert={covered ? true : undefined}>
+        <div ref={pageRef} className="epub-reader__page" tabIndex={paged ? undefined : 0} role="region" aria-label="Texto del libro" onScroll={paged ? undefined : track} inert={covered ? true : undefined}>
           {error ? (
             <p className="epub-reader__error" role="alert">
               {error}

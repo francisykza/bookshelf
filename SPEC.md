@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.286.0 · 2026-12-22 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.287.0 · 2026-12-22 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12664,3 +12664,12 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Índice, Mi diario, Ambiente y Enfoque en la barra inferior. Enfoque retira las dos barras y deja un botón para recuperarlas. En páginas se indica página dentro de la sección y porcentaje del archivo. En continuo se identifica la sección y el porcentaje. La lectura registrada sigue siendo independiente de la posición del archivo.
 - Se reutilizan las ilustraciones de §260. La hoja de subrayado muestra la sección, la posición, el fragmento, las categorías personalizadas y el comentario. Aviso breve tras guardar. Se mantienen archivo local, aislamiento del EPUB, notas y gestión de conflictos.
 - Aparición y retirada de barras, despliegue de hojas y avance dorado. Los tres efectos respetan la preferencia de movimiento reducido. Sin cambios de servidor ni migraciones.
+
+## 287. Rendimiento y accesibilidad del núcleo lector (1.287.0)
+
+- Notas y citas muestra tandas de 30. «Mostrar más» lleva el foco a la primera entrada añadida. Al volver del editor se recuperan la posición y la entrada si sigue en la lista. Al filtrar se reinician las tandas. Se busca, cuenta y exporta sobre todos los resultados.
+- El exportador carga bajo demanda. Con PDF seleccionado, el documento completo se monta al recibir beforeprint y se libera tras afterprint. Se mantienen los filtros y opciones de metadatos.
+- El HTML deja de precargar el fondo antiguo de la biblioteca. Sigue disponible en la caché de instalación.
+- El piso reserva su espacio durante la carga para evitar el salto de escritorio.
+- Las herramientas del lector EPUB reciben el foco al abrir, permiten recorrer los controles en ambos sentidos y recuperan el origen al cerrar. El texto continuo admite foco y desplazamiento. Se armonizan etiquetas de portadas, hucha y registro con el texto visible.
+- En móviles estrechos, al expandir los filtros se priorizan las opciones, el recuento y el control para cerrar. En registro rápido se mantienen juntos los controles de sumar y restar. Sin cambios de datos ni de servidor.

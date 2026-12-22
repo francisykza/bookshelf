@@ -97,7 +97,12 @@ test('Exportar las notas seleccionadas', async ({ page }) => {
   await expect(scope).toHaveValue('filtro');
   await expect(d.locator('.entry')).toContainText('capítulo');
   for (const c of await d.getByRole('checkbox').all()) await c.uncheck();
+  await expect(page.locator('.nx-print')).toHaveCount(0);
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await expect(page.locator('.nx-print article')).toHaveCount(1);
   await expect(page.locator('.nx-print')).not.toContainText('Idea');
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await expect(page.locator('.nx-print')).toHaveCount(0);
   await pdf('Filtrada');
   for (const ext of ['md', 'txt']) {
     await d.getByRole('button', { name: ext === 'md' ? 'Markdown' : 'Texto', exact: true }).click();
