@@ -92,6 +92,7 @@ export function MarkerPicker({ meanings, value, onChange, legendId }) {
             aria-checked={on}
             aria-label={m.label}
             className="marker-picker__swatch"
+            data-meaning={meanings?.[key]?.label?.trim() || m.label.replace(/^\S+\s/u, '')}
             style={{ '--marker': m.hex, '--marker-ink': m.ink }}
             onClick={() => {
               if (!on) playUiSound('pencil');

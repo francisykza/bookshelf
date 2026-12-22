@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.285.0 · 2026-12-22 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.286.0 · 2026-12-22 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12657,3 +12657,10 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Vista previa por libro con el recuento y las notas completas. Se incluyen título, autor y texto. Página, fecha y categoría son opcionales. Se respetan los nombres personalizados y al ocultar la categoría también se omite su color. No se inventan fechas ni páginas.
 - El cuaderno ilustrado se imprime localmente mediante el diálogo del navegador (Guardar como PDF donde esté disponible). Markdown y TXT se descargan en UTF-8. Solo se imprimen las notas seleccionadas. No se suben anotaciones, no cambia su almacenamiento y no se requieren migraciones.
 - La hoja se abre, la cinta se despliega y el icono del formato se eleva. Con movimiento reducido se omiten los tres efectos. Ilustraciones de §263 según la luz del barrio.
+
+## 286. Lectura EPUB y modo Enfoque (1.286.0)
+
+- En «Leer aquí» (§53–55) la cabecera muestra título y autor, controles Aa y cambio día/noche. El panel de ajustes permite elegir Claro, Papel (predeterminado si no hay preferencias), Noche, tamaño, interlineado, márgenes y avance continuo o por páginas. Se conserva el sistema de anclaje por bloque. El primer h1 del capítulo recibe un adorno de velero y el párrafo contiguo una inicial destacada mediante estilos, sin insertar bloques en el libro.
+- Índice, Mi diario, Ambiente y Enfoque en la barra inferior. Enfoque retira las dos barras y deja un botón para recuperarlas. En páginas se indica página dentro de la sección y porcentaje del archivo. En continuo se identifica la sección y el porcentaje. La lectura registrada sigue siendo independiente de la posición del archivo.
+- Se reutilizan las ilustraciones de §260. La hoja de subrayado muestra la sección, la posición, el fragmento, las categorías personalizadas y el comentario. Aviso breve tras guardar. Se mantienen archivo local, aislamiento del EPUB, notas y gestión de conflictos.
+- Aparición y retirada de barras, despliegue de hojas y avance dorado. Los tres efectos respetan la preferencia de movimiento reducido. Sin cambios de servidor ni migraciones.

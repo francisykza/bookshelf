@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.286.0 en local sin commit.** Lector EPUB (§286), pendiente de aprobación.
+
 - **1.285.0 aprobada y publicada el 22-12-2026.** Exportación de notas y citas (§285).
 
 - **1.284.0 aprobada y publicada el 21-12-2026.** Mis sagas (§284).
@@ -903,7 +905,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Presentar la propuesta visual del lector EPUB 1.286.0 y esperar aprobación antes de integrarla. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Revisar el lector EPUB 1.286.0 con Francisco antes de publicar. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1407,6 +1409,18 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 22-12-2026 · 1.286.0 · Lector EPUB (ChatGPT, esperando aprobación)
+
+- Francisco aprobó la propuesta y las tres animaciones. SPEC §286, EpubReader.jsx, lector.css, Annotations.jsx (etiquetas de las cintas), e2e-community/v1286.spec.js y versión. Fondos, acceso rápido, ajustes, Enfoque, avance y anotaciones. Se conserva el almacenamiento anterior.
+- 303 pruebas en 32 archivos y 2/2 recorridos en Edge (360×800, 390×844) con un EPUB generado de dos secciones y Supabase simulado. Capturas en qa-report/v1286-final. Corregidos el aviso que no se retiraba, las etiquetas accesibles de los fondos y el redondeo del interlineado. Verificados subrayado, comentario, posición al cambiar luz y volver del paginado, tres efectos y movimiento reducido. Oxlint sin errores con aviso existente de Fast Refresh en Annotations. Build correcto con aviso de tamaño. Sin probar dispositivos físicos, sincronización entre cuentas/dispositivos ni la batería histórica de e2e del lector anterior.
+- Sigue esperar aprobación para publicar la 1.286.0, toda en local sin commit. Después, rendimiento y accesibilidad 1.287.0. Mantener fuera las sondas, .claude y la migración aplazada 20270218120000_pasaporte_lector.sql (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
+
+### 22-12-2026 · 1.286.0 · Propuesta del lector EPUB (ChatGPT, esperando aprobación)
+
+- Francisco pidió la propuesta tras publicar la 1.285.0. Maqueta autónoma qa-report/v1286-epub/lector.html. Texto ficticio, imágenes de §260. Acceso día/noche, tres fondos, ajustes con vista previa, progreso de capítulo y libro, Enfoque y subrayados con comentario. Transiciones de herramientas, hoja y avance con movimiento reducido.
+- 2/2 recorridos en Edge a 360 y 390. Probados cambio de luz, tamaño, navegación de muestra, Enfoque, avance continuo y comentario en memoria. Índice, ambiente y ficha ilustrativos. No abre archivos reales ni modifica los datos o la aplicación.
+- Sigue esperar aprobación antes de integrar con EpubReader manteniendo el anclaje, sincronización y preferencias. Sin cambios en SPEC. Solo bitácora sin commit de este trabajo. Sondas y .claude fuera. Migración aplazada del pasaporte, SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE.
 
 ### 22-12-2026 · 1.285.0 (ChatGPT, aprobada y publicada)
 

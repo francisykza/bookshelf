@@ -9,7 +9,7 @@
 // dentro de un iframe con `allow-same-origin` y sin `allow-scripts`, y permitir scripts rompería el aislamiento. Se
 // consultan la selección, el fragmento de los enlaces (`#bs-…`), la página actual y el alto del documento.
 import JSZip from 'jszip';
-import { ArrowLeft, BookmarkCheck, ChevronLeft, ChevronRight, Eye, EyeOff, List, Minus, NotebookPen, Plus, Trees } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, List, Maximize, Minimize, Minus, Moon, NotebookPen, Plus, Sun, Waves, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { newId, percentRead, trackUnit } from '../../domain/books';
@@ -27,12 +27,14 @@ import { getEpub } from './epubStore';
 import { RadioControls } from '../radio/RadioControls';
 import { RadioMini } from '../radio/RadioMini';
 
+import './lector.css';
+
 const PREFS_KEY = 'bookshelf:epub-prefs';
 const LEADINGS = [1.45, 1.65, 1.85];
 const MARGINS = [16, 24, 32];
-const DEFAULT_PREFS = { font: 18, leading: 1.65, margin: 24, theme: 'light', mode: 'scroll' };
+const DEFAULT_PREFS = { font: 18, leading: 1.65, margin: 24, theme: 'paper', mode: 'scroll' };
 const RELAYOUT_WAIT = 120;
-const PANEL_TITLES = { toc: 'Índice', notes: 'Mi diario', aa: 'Letra y forma de leer', ambient: 'Ambiente', radio: 'La radio del rincón' };
+const PANEL_TITLES = { toc: 'Índice', notes: 'Mi diario', aa: 'Ajustes de lectura', ambient: 'Ambiente', radio: 'La radio del rincón' };
 
 function readPrefs() {
   try {
@@ -41,7 +43,7 @@ function readPrefs() {
       font: Math.min(28, Math.max(16, Math.round(Number(p.font)) || 18)),
       leading: LEADINGS.includes(p.leading) ? p.leading : 1.65,
       margin: MARGINS.includes(p.margin) ? p.margin : 24,
-      theme: p.theme === 'night' ? 'night' : 'light',
+      theme: ['light', 'night', 'paper'].includes(p.theme) ? p.theme : 'paper',
       mode: p.mode === 'paged' ? 'paged' : 'scroll',
     };
   } catch {
@@ -50,8 +52,9 @@ function readPrefs() {
 }
 
 const THEMES = {
-  light: { bg: '#FAF5E8', ink: '#2C1E14', soft: '#725B46', accent: '#934829', rule: 'rgba(114, 91, 70, 0.22)', select: '#F3DFA2' },
-  night: { bg: '#211D19', ink: '#EADFCB', soft: '#C5B69F', accent: '#D6B56D', rule: 'rgba(214, 181, 109, 0.25)', select: '#5B4A2A' },
+  light: { bg: '#FFFEFA', ink: '#27251F', soft: '#636055', accent: '#16554E', rule: '#cad2c7', select: '#F3DFA2' },
+  paper: { bg: '#FFF6E3', ink: '#392514', soft: '#755735', accent: '#16554E', rule: 'rgba(114, 91, 70, 0.22)', select: '#F3DFA2' },
+  night: { bg: '#13252C', ink: '#F4E3C9', soft: '#C5B69F', accent: '#A9DFCA', rule: 'rgba(214, 181, 109, 0.25)', select: '#5B4A2A' },
 };
 
 /** Las fuentes de la app también en el documento (el iframe no hereda las de la página). */
@@ -71,7 +74,11 @@ const pageCss = ({ font, leading, margin, theme }, narrow) => {
   img, svg, image, video, pre, table, figure, iframe { max-width: 100%; }
   h1, h2, h3, h4, h5, h6 { font-family: 'Cormorant Garamond', Georgia, serif; line-height: 1.2; color: ${t.ink}; margin: 0.4em 0 0.6em; }
   h1 { font-size: clamp(26px, 6vw, 36px); } h2 { font-size: clamp(22px, 5vw, 30px); } h3 { font-size: 1.25em; }
-  p { margin: 0 0 0.9em; }
+  h1:first-of-type { text-align:center; font-weight:normal; }
+  h1:first-of-type::after { content:''; display:block; height:24px; margin:12px auto;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 24'%3E%3Cpath d='M1 12H51 M89 12H139 M60 16H80L76 21H64Z M69 2L60 13H69Z M72 6V13H79Z' stroke='%23${theme === 'night' ? 'efc47e' : 'a76622'}' fill='none'/%3E%3C/svg%3E") center/contain no-repeat; }
+  h1:first-of-type + p::first-letter { font-size:2.4em; line-height:1; color:${t.accent}; }
+  p { margin: 0 0 0.8em; }
   img, svg, image, video { max-width: 100%; height: auto; }
   figure { margin: 1em 0; }
   hr { border: 0; border-top: 1px solid ${t.rule}; margin: 1.6em auto; width: 40%; }
@@ -122,7 +129,27 @@ export function EpubReader({ book: initial, fileHash, onClose, onComplete, timer
   const [hlMenu, setHlMenu] = useState(null);
   const [lost, setLost] = useState(() => new Set());
   const [notice, setNotice] = useState('');
+  const [guardada, avisar] = useState(null);
+  useEffect(() => {
+    if (!guardada) return;
+    const espera = setTimeout(() => avisar(null), 2400);
+    return () => clearTimeout(espera);
+  }, [guardada]);
   const [toolsHidden, setToolsHidden] = useState(false);
+  const fondoDia = useRef(prefs.theme === 'night' ? 'paper' : prefs.theme);
+  const cambiarFondo = (theme) => {
+    if (theme !== 'night') fondoDia.current = theme;
+    setPref({ theme });
+  };
+  const enfoque = (ocultar) => {
+    const cambiar = () => {
+      setToolsHidden(ocultar);
+      requestAnimationFrame(() => rootRef.current?.querySelector(ocultar ? '.epub-reader__show' : '.epub-focus')?.focus({ preventScroll: true }));
+    };
+    if (!ocultar || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return cambiar();
+    const barras = rootRef.current.querySelectorAll('.epub-reader__bar, .epub-reader__foot');
+    Promise.allSettled(Array.from(barras, el => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' }).finished)).then(cambiar);
+  };
   const [pause, setPause] = useState(null);
   const [conflict, setConflict] = useState(null);
   const [back, setBack] = useState(null);
@@ -681,7 +708,7 @@ export function EpubReader({ book: initial, fileHash, onClose, onComplete, timer
     frameRef.current?.contentWindow?.getSelection()?.removeAllRanges();
     setSelection(null);
     setNote(null);
-    setNotice(`Nota guardada en «Mi diario» · ${meaningOf(meanings, note.color).label}`);
+    avisar({ label: meaningOf(meanings, note.color).label });
   };
   const quoteById = (id) => book.quotes.find((q) => q.id === id);
 
@@ -794,17 +821,16 @@ export function EpubReader({ book: initial, fileHash, onClose, onComplete, timer
           </button>
           <p className="epub-reader__where">
             <b>{book.title}</b>
-            <span className="epub-reader__chapter">{title}</span>
+            <span className="epub-reader__chapter">{book.author || title}</span>
           </p>
           <span className="epub-reader__actions">
             <button type="button" className="epub-icon epub-icon--aa" aria-expanded={panel === 'aa'} onClick={(e) => openPanel('aa', e)} aria-label="Letra y forma de leer">
               Aa
             </button>
-            <button type="button" className="epub-icon" onClick={() => setToolsHidden(true)} aria-label="Ocultar herramientas">
-              <EyeOff aria-hidden="true" />
+            <button type="button" className="epub-icon" onClick={() => cambiarFondo(prefs.theme === 'night' ? fondoDia.current : 'night')} aria-label={prefs.theme === 'night' ? 'Activar modo día' : 'Activar modo noche'}>
+              {prefs.theme === 'night' ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
             </button>
           </span>
-          <span className="epub-reader__ribbon" aria-hidden="true" />
         </header>
       )}
 
@@ -822,8 +848,8 @@ export function EpubReader({ book: initial, fileHash, onClose, onComplete, timer
         </div>
 
         {toolsHidden && (
-          <button type="button" className="epub-reader__show" onClick={() => setToolsHidden(false)} aria-label="Mostrar herramientas">
-            <Eye aria-hidden="true" />
+          <button type="button" className="epub-reader__show" onClick={() => enfoque(false)} aria-label="Mostrar herramientas">
+            <Minimize aria-hidden="true" />
           </button>
         )}
         {back && !covered && (
@@ -837,16 +863,16 @@ export function EpubReader({ book: initial, fileHash, onClose, onComplete, timer
           </button>
         )}
         {selection && !covered && (
-          <button type="button" className="epub-reader__select sheet-btn sheet-btn--primary craft craft--terra" onClick={() => startNote(true)}>
+          <button type="button" className="epub-reader__select sheet-btn sheet-btn--primary epub-listo" onClick={() => startNote(true)}>
             <NotebookPen aria-hidden="true" /> Guardar en mi diario
           </button>
         )}
 
         {panel && (
-          <aside className="epub-sheet" role="dialog" aria-modal="true" aria-labelledby="epub-sheet-title" data-panel={panel}>
+          <aside className="epub-sheet" role="dialog" aria-modal="true" aria-label={PANEL_TITLES[panel]} data-panel={panel}>
             <header className="epub-sheet__head">
-              <button type="button" className="epub-icon" onClick={closePanel} aria-label="Volver a la lectura">
-                <ArrowLeft aria-hidden="true" />
+              <button type="button" className="epub-icon" onClick={closePanel} aria-label={panel === 'aa' ? 'Cerrar panel' : 'Volver a la lectura'}>
+                <X aria-hidden="true" />
               </button>
               <h3 id="epub-sheet-title">{PANEL_TITLES[panel]}</h3>
             </header>
@@ -904,9 +930,9 @@ export function EpubReader({ book: initial, fileHash, onClose, onComplete, timer
               )}
               {panel === 'aa' && (
                 <div className="epub-aa">
-                  <Choice label="Forma de leer" value={prefs.mode} options={[['scroll', 'Desplazamiento continuo'], ['paged', 'Página a página']]} onChange={(mode) => setPref({ mode })} />
+                  <Choice label="Fondo de lectura" value={prefs.theme} options={[['light', 'Claro'], ['paper', 'Papel'], ['night', 'Noche']]} onChange={cambiarFondo} />
                   <div className="epub-aa__row" role="group" aria-label="Tamaño de letra">
-                    <span>Letra</span>
+                    <span>Tamaño de letra</span>
                     <button type="button" className="epub-icon" onClick={() => setPref({ font: Math.max(16, prefs.font - 1) })} disabled={prefs.font <= 16} aria-label="Letra más pequeña">
                       <Minus aria-hidden="true" />
                     </button>
@@ -917,9 +943,10 @@ export function EpubReader({ book: initial, fileHash, onClose, onComplete, timer
                       <Plus aria-hidden="true" />
                     </button>
                   </div>
-                  <Choice label="Interlineado" value={prefs.leading} options={LEADINGS.map((v) => [v, fmt(v)])} onChange={(leading) => setPref({ leading })} />
+                  <Choice label="Interlineado" value={prefs.leading} options={LEADINGS.map((v) => [v, v.toLocaleString('es-ES')])} onChange={(leading) => setPref({ leading })} />
                   <Choice label="Márgenes" value={prefs.margin} options={MARGINS.map((v) => [v, `${v} px`])} onChange={(margin) => setPref({ margin })} />
-                  <Choice label="Tema" value={prefs.theme} options={[['light', 'Claro'], ['night', 'Nocturno']]} onChange={(theme) => setPref({ theme })} />
+                  <Choice label="Avance" value={prefs.mode} options={[['paged', 'Por páginas'], ['scroll', 'Continuo']]} onChange={(mode) => setPref({ mode })} />
+                  <button type="button" className="epub-listo" onClick={closePanel}>Volver a la lectura</button>
                 </div>
               )}
               {panel === 'ambient' && <AmbientPanel timer={timer} soundOn={soundOn} onToggleSound={onToggleSound} onOpenRadio={(e) => openPanel('radio', e)} />}
@@ -960,14 +987,8 @@ export function EpubReader({ book: initial, fileHash, onClose, onComplete, timer
             </button>
             <div className="epub-reader__meter">
               <span className="epub-reader__label">
-                {paged && pages ? (
-                  <>
-                    Página <span className="epub-mono">{pages.page}</span> de <span className="epub-mono">{pages.count}</span> · esta sección ·{' '}
-                  </>
-                ) : (
-                  'Posición en el archivo · '
-                )}
-                <span className="epub-reader__pct">{fmt(percent)} %</span>
+                <span>{paged && pages ? `Pág. ${pages.page} de ${pages.count} · sección ${shown + 1}` : title || 'Sección ' + (shown + 1)}</span>
+                <span className="epub-reader__pct">{fmt(percent)} % del libro</span>
               </span>
               <span className="epub-reader__track" aria-hidden="true">
                 <span style={{ width: `${percent}%` }} />
@@ -982,18 +1003,19 @@ export function EpubReader({ book: initial, fileHash, onClose, onComplete, timer
               <List aria-hidden="true" />
               Índice
             </button>
-            <button type="button" aria-pressed={panel === 'ambient'} onClick={(e) => openPanel('ambient', e)}>
-              <Trees aria-hidden="true" />
-              Ambiente
-            </button>
             <button type="button" aria-pressed={panel === 'notes'} onClick={(e) => openPanel('notes', e)} disabled={!epub}>
-              <BookmarkCheck aria-hidden="true" />
-              Diario
+              <NotebookPen aria-hidden="true" /> Mi diario
+            </button>
+            <button type="button" aria-pressed={panel === 'ambient'} onClick={(e) => openPanel('ambient', e)}>
+              <Waves aria-hidden="true" /> Ambiente
+            </button>
+            <button type="button" className="epub-focus" onClick={() => enfoque(true)}>
+              <Maximize aria-hidden="true" /> Enfoque
             </button>
           </nav>
-          {notice && (
+          {(guardada || notice) && (
             <p className="epub-reader__notice" role="status">
-              {notice}
+              {guardada ? 'Nota guardada en «Mi diario» · ' + guardada.label : notice}
             </p>
           )}
         </footer>
@@ -1031,7 +1053,7 @@ export function EpubReader({ book: initial, fileHash, onClose, onComplete, timer
         </div>
       )}
 
-      {note && !note.hidden && <NoteSheet note={note} meanings={meanings} onChange={(patch) => setNote((n) => ({ ...n, ...patch }))} onSave={saveNote} onCancel={() => setNote(null)} />}
+      {note && !note.hidden && <NoteSheet lugar={(title || `Sección ${shown + 1}`) + ` · ${fmt(note.anchor?.percent ?? percent)} %`} note={note} meanings={meanings} onChange={(patch) => setNote((n) => ({ ...n, ...patch }))} onSave={saveNote} onCancel={() => setNote(null)} />}
 
       {pause && (
         <PauseSheet
@@ -1061,7 +1083,7 @@ function Choice({ label, value, options, onChange }) {
     <div className="epub-aa__row" role="radiogroup" aria-label={label}>
       <span>{label}</span>
       {options.map(([v, text]) => (
-        <button key={String(v)} type="button" role="radio" aria-checked={value === v} className="epub-aa__opt" onClick={() => onChange(v)}>
+        <button key={String(v)} type="button" role="radio" aria-label={text} aria-checked={value === v} className="epub-aa__opt" data-value={v} onClick={() => onChange(v)}>
           {text}
         </button>
       ))}
@@ -1164,7 +1186,7 @@ function HighlightMenu({ quote, meanings, onClose, onView, onColor, onToggleMark
 }
 
 /** Hoja de nota: el fragmento (o la sección), comentario opcional y tus colores (SPEC §54.6). */
-function NoteSheet({ note, meanings, onChange, onSave, onCancel }) {
+function NoteSheet({ lugar, note, meanings, onChange, onSave, onCancel }) {
   const fieldRef = useRef(null);
   useEffect(() => {
     fieldRef.current?.focus({ preventScroll: true });
@@ -1173,19 +1195,20 @@ function NoteSheet({ note, meanings, onChange, onSave, onCancel }) {
   return (
     <div className="epub-note" role="dialog" aria-modal="true" aria-labelledby="epub-note-title">
       <div className="epub-note__sheet">
-        <h3 id="epub-note-title">{note.section ? 'Nota de esta sección' : 'Guardar en mi diario'}</h3>
+        <h3 id="epub-note-title">{note.section ? 'Nota de esta sección' : 'Subrayado'}</h3>
+        <small className="epub-lugar">{lugar}</small>
         {note.section ? <p className="epub-note__hint">Sin fragmento seleccionado: la nota queda vinculada a esta sección.</p> : <blockquote className="epub-note__quote">{note.text}</blockquote>}
-        <label className="epub-note__field">
-          <span>{note.section ? 'Tu nota' : 'Comentario (opcional)'}</span>
-          <textarea ref={fieldRef} value={note.comment} onChange={(e) => onChange({ comment: e.target.value })} rows={3} />
-        </label>
         <span id="epub-note-color" className="sr-only-focus">
           Color de la nota
         </span>
         <MarkerPicker meanings={meanings} value={note.color} onChange={(color) => onChange({ color })} legendId="epub-note-color" />
+        <label className="epub-note__field">
+          <span>{note.section ? 'Tu nota' : 'Comentario (opcional)'}</span>
+          <textarea ref={fieldRef} value={note.comment} onChange={(e) => onChange({ comment: e.target.value })} rows={3} />
+        </label>
         <div className="epub-note__actions">
-          <button type="button" className="sheet-btn sheet-btn--primary craft craft--terra" onClick={onSave} disabled={!can}>
-            Guardar nota
+          <button type="button" className="sheet-btn sheet-btn--primary epub-listo" onClick={onSave} disabled={!can}>
+            Guardar en mi diario
           </button>
           <button type="button" className="link-btn" onClick={onCancel}>
             Cancelar
