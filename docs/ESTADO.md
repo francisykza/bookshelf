@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.285.0 en local sin commit.** Exportación de notas y citas (§285), pendiente de aprobación.
+- **1.285.0 aprobada y publicada el 22-12-2026.** Exportación de notas y citas (§285).
 
 - **1.284.0 aprobada y publicada el 21-12-2026.** Mis sagas (§284).
 
@@ -903,7 +903,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Revisar la 1.285.0 con Francisco antes de publicarla. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Presentar la propuesta visual del lector EPUB 1.286.0 y esperar aprobación antes de integrarla. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1407,6 +1407,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 22-12-2026 · 1.285.0 (ChatGPT, aprobada y publicada)
+
+- Francisco aprobó publicar la exportación de notas y citas (§285) y continuar con la propuesta visual del lector EPUB. Commit f9ab433 en ambas ramas.
+- https://libotown.es/sw.js verificado con HTTP 200 y v1.285.0 tras renovar caché. Pruebas en la entrada anterior.
+- Sigue la maqueta local 1.286.0. Sin cambios en Supabase. Fuera las sondas, .claude y la migración aplazada del pasaporte (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
 
 ### 22-12-2026 · 1.285.0 · Exportar notas y citas (ChatGPT, esperando aprobación)
 
