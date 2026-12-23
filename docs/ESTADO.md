@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.289.0 en local, sin commit.** Mis lecturas en el registro rápido (§289).
+- **1.289.0 aprobada y publicada el 23-12-2026.** Mis lecturas en el registro rápido (§289).
 
 - **1.288.0 aprobada y publicada el 22-12-2026.** Historial interactivo de la ficha (§288).
 
@@ -911,7 +911,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Revisar la 1.289.0 con Francisco antes de publicar. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Preparar la 1.290.0, búsqueda inteligente y rendimiento de bibliotecas grandes. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1415,6 +1415,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 23-12-2026 · 1.289.0 publicada (ChatGPT)
+
+- Francisco aprobó publicar Mis lecturas y continuar con la búsqueda inteligente y el rendimiento en bibliotecas grandes. Commit ff94bfe en las dos ramas, Vercel correcto en GitHub. Primera consulta aún con 1.288.0. Verificados después HTTP 200 y v1.289.0 en https://libotown.es/sw.js y HTTP 200 en la portada.
+- Sigue la 1.290.0. Sin cambios en Supabase ni en la migración aplazada del pasaporte.
 
 ### 22-12-2026 · 1.289.0 en local, sin commit (ChatGPT)
 
