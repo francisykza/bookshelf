@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.295.0 local pendiente de aprobación.** Mi semana (§295).
+- **1.295.0 aprobada y publicada el 23-12-2026.** Mi semana (§295).
 
 - **1.294.0 aprobada y publicada el 23-12-2026.** Mi plan de lectura (§294).
 
@@ -923,7 +923,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Esperar aprobación para publicar la 1.295.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Preparar la propuesta visual de la 1.296.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1427,6 +1427,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 23-12-2026 · 1.295.0 (ChatGPT, aprobada y publicada)
+
+- Francisco aprobó publicar y continuar con la propuesta visual de la 1.296.0. Commit e7148ea en ambas ramas, SPEC §295. GitHub confirma Vercel correcto y libotown.es devuelve 200 en portada y sw.js con v1.295.0.
+- Pruebas y limitaciones en la entrada de construcción. Sin cambios en Supabase ni en la migración aplazada del pasaporte. Sigue propuesta visual de la 1.296.0.
 
 ### 23-12-2026 · 1.295.0 (ChatGPT, esperando aprobación)
 
