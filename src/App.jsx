@@ -333,7 +333,18 @@ function Sanctuary() {
           bookId={panel.type === 'log' ? panel.id : currentBook(state.books, settings)?.id}
           initialDate={panel.type === 'pisoLab' ? panel.select.split(':')[1] : undefined}
           onClose={close}
+          undo={undoLog}
+          onUndo={undoLastLog}
           onSaved={(entry, meta) => {
+            if (meta.keepOpen) {
+              const d = describeEntry(entry);
+              setUndoLog({ entry, ...meta, text: d.advance ?? d.position ?? 'guardada', at: Date.now() });
+              return;
+            }
+            if (meta.resena && !meta.completes) {
+              switchPanel(panel.type === 'pisoLab' ? { type: 'review', id: meta.resena, tab: 'piso', select: panel.id } : { type: 'review', id: meta.resena, tab: 'book' });
+              return;
+            }
             playUiSound('pageLeaves');
             if (!reducedMotion) setEfectoLectura({ id: entry.id, libroAntes: meta.before, fin: meta.completes });
             // Si termina el libro, su reseña sustituye a esta vista (onComplete): no se cierra aquí

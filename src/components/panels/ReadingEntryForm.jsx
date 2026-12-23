@@ -69,9 +69,11 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
 
   // Hay algo escrito sin guardar: quien abrió el formulario puede pedir confirmación antes de cerrarlo
   const dirty = Boolean(minutes || (chosenDate && chosenDate !== initialDate)) || Object.values(texts).some((t) => String(t).trim());
+  const etiqueta = !dirty ? false : !text.trim() || draft?.error ? 'Borrador' :
+    'Borrador · ' + (activeMode === 'added' ? '+' + text + ' pág.' : activeMode === 'percent' ? text + ' %' : 'pág. ' + text);
   useEffect(() => {
-    onDirtyChange?.(dirty);
-  }, [dirty, onDirtyChange]);
+    onDirtyChange?.(fixedId, etiqueta);
+  }, [fixedId, etiqueta, onDirtyChange]);
   // Mientras se guarda, quien contiene el formulario bloquea cambios (p. ej. el selector de lectura)
   useEffect(() => {
     onBusyChange?.(saving);
@@ -254,7 +256,7 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
       {ficha && <label className="mar-campo">Fecha
         <input type="date" value={date} max={initialDate} disabled={saving} onChange={e=>{setChosenDate(e.target.value); setConfirmCorrection(false);}} />
       </label>}
-      {room && <p className="log-sheet__rule">Registro rápido</p>}
+      {room && <p className="log-sheet__rule">Mi avance</p>}
       {modes.length > 1 && (
         <div className="reading-form__modes" role="radiogroup" aria-label="Cómo quieres registrarlo">
           {modes.map((m) => (

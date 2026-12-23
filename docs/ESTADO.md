@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.289.0 en local, sin commit.** Mis lecturas en el registro rápido (§289).
+
 - **1.288.0 aprobada y publicada el 22-12-2026.** Historial interactivo de la ficha (§288).
 
 - **1.287.0 aprobada y publicada el 22-12-2026.** Rendimiento y accesibilidad (§287). Comparativa en qa-report/v1287-auditoria/COMPARATIVA.md.
@@ -909,7 +911,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Preparar la maqueta de varias lecturas simultáneas para la 1.289.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Revisar la 1.289.0 con Francisco antes de publicar. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1413,6 +1415,17 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 22-12-2026 · 1.289.0 en local, sin commit (ChatGPT)
+
+- Francisco aprobó Mis lecturas con las tres animaciones. Registro rápido → Cambiar de libro. MisLecturas.jsx y misLecturas.css, ReadingLogSheet.jsx, ReadingEntryForm.jsx y App.jsx. Versiones en SPEC §289, package.json, diag y sw. Los borradores viven en el registro abierto. Al guardar con otros pendientes se conserva el selector y Deshacer. Se pospone la reseña para evitar perder datos, con prioridad para el último libro terminado.
+- Compilación correcta, 305 pruebas unitarias seleccionadas y 8 recorridos Edge v1280-rapido y v1289 en 360 y 390 correctos. La primera prueba de finalización contó sesiones de ejemplo al omitir el historial inicial. Corregida la preparación con historial vacío y repetida la tanda. Probados teclado, alternancia de páginas y porcentaje, minutos, búsqueda y tandas, borradores, Deshacer, cierre y reseña, tres animaciones y movimiento reducido. Oxlint sin errores, aviso anterior de Date.now en LogUndoToast. Capturas en qa-report/v1289-final/. Sin móvil físico, Safari, cuenta real ni vídeo.
+- Pendiente aprobación de publicación. Sigue publicada la 1.288.0. Sin cambios en Supabase. Fuera .claude, sondas y migración aplazada del pasaporte.
+
+### 22-12-2026 · Maqueta 1.289.0 (ChatGPT, pendiente de aprobación)
+
+- Francisco pidió proponer la gestión de varias lecturas simultáneas. Maqueta local en qa-report/v1289-lecturas/lecturas.html. Abrir Mis lecturas desde Cambiar de libro en registro rápido. En curso con avance, última lectura y borrador por libro, Otros libros con buscador. Se reutilizan las cubiertas y la mesa nocturna. Entrada de tarjetas, cambio de cubierta y avance de barra con movimiento reducido.
+- Dos recorridos en Edge a 360 y 390 px con datos simulados. Alternar papel y digital, conservar diez páginas pendientes, guardar 48,5 %, volver al borrador y empezar un pendiente. Capturas lecturas, registro, digital y borrador. Sin integración, persistencia, vídeo ni cambios en la app. Sigue revisar el diseño con Francisco.
 
 ### 22-12-2026 · 1.288.0 publicada (ChatGPT)
 

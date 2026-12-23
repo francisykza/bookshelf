@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.288.0 · 2026-12-22 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.289.0 · 2026-12-22 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12681,3 +12681,10 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Las relecturas se distinguen por el inicio de cada lectura y la hora de registro si corresponde al día leído. No se mueve el marcador por una coincidencia de posición anterior ni se fusionan registros rápidos de dos lecturas del mismo día. Sin hora fiable el día de la relectura, se conserva el marcador.
 - La ficha guarda en local antes de cerrar el editor. Deshacer está disponible ocho segundos en el historial y recupera también los tramos ajustados si el libro y el registro siguen intactos. Se mantienen los demás cambios de la biblioteca.
 - Entrada escalonada de sesiones, apertura del diálogo y transición del progreso con alternativa sin movimiento. Se reutiliza el barrio de la ficha. Sin migraciones ni cambios de formato.
+
+## 289. Mis lecturas en el registro rápido (1.289.0)
+
+- «Cambiar de libro» sustituye el contenido de la hoja por Mis lecturas. Sin accesos nuevos en la habitación. En curso ordena por la fecha de la última sesión activa válida y desempata por hora de registro y orden habitual. Una corrección, una sesión futura o una edición de la ficha no adelantan un libro con actividad anterior. Se indica si todavía no hay sesiones.
+- Tarjetas con cubierta, título, autor, avance, fecha relativa y selección o borrador. Otros libros incluye pendientes y abandonados, con los borradores primero. Buscador por autor o título, también en En curso si hay más de seis lecturas. Tandas de 20 resultados. Flechas, Intro, espacio, Escape, Atrás y devolución del foco al selector.
+- Se conserva el formulario montado por libro durante el registro, con modalidad, fecha y minutos. Elegir un libro no registra nada. Guardar retira solo el formulario guardado y vuelve al selector si hay otro borrador. Deshacer sigue disponible ocho segundos. Si se termina un libro con borradores pendientes, la reseña espera hasta resolverlos. Si se terminan varios, se ofrece la del último terminado. Las demás siguen disponibles en las fichas. Sin borradores pendientes se conserva la salida habitual.
+- Entrada escalonada de tarjetas, cambio de cubierta y avance de barra. Se respeta el movimiento reducido y los temas de día y noche. Sin migraciones ni almacenamiento permanente de borradores.

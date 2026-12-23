@@ -1,44 +1,27 @@
 // «Registrar lectura» desde el libro de la cama (SPEC §38.4, §45, §46): una vista enfocada con un selector de lectura
 // visible al principio, la fecha y el MISMO formulario de registro de siempre (`ReadingEntryForm`: tres modos, un
-// único campo, vista previa, validación, correcciones y guardado sin duplicados). Al guardar se cierra y la
+// único campo, vista previa, validación, correcciones y guardado sin duplicados). Al guardar el último borrador se cierra y la
 // habitación ofrece «Deshacer». Cerrar con algo escrito pide confirmación: nunca se descarta en silencio.
 //
-// Selector (1.48): empieza en el libro con el que se abrió (el de la cama) o en «Elige una lectura»; nunca escoge uno
-// por su cuenta. Muestra primero las lecturas en curso y, con «Elegir otro libro», el resto (pendientes y
+// Selector (1.289): empieza en el libro con el que se abrió (el de la cama) o en «Elige una lectura»; nunca escoge uno
+// por su cuenta. Muestra primero las lecturas en curso y, con «Otros libros», el resto (pendientes y
 // abandonados). Cada libro visitado conserva su propio formulario montado (y su borrador) mientras la vista está
 // abierta, así que cambiar de libro no arrastra ni pierde lo escrito; el guardado usa siempre el libro de su
 // formulario. Elegir aquí no cambia el libro de la cama ni el estado de ninguno.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLuzBarrio } from '../book/useLuzBarrio';
 import { playUiSound } from '../../audio/uiSounds';
-import { formatPercent, percentRead, progressLabel, shelfSort } from '../../domain/books';
+import { formatPercent, percentRead, progressLabel } from '../../domain/books';
 import { PortIcon } from '../../ui/PortIcon';
 import { dayKey } from '../../domain/dates';
-import { normalizeText } from '../../domain/bookSearch';
+import { useAtras } from '../../hooks/useAtras';
+import { MisLecturas } from './MisLecturas';
 import { lecturaIntacta, useLibrary } from '../../state/useLibrary';
 import { Cover } from '../shelf/BookItem';
 import { PanelShell } from './PanelShell';
 import { ReadingEntryForm } from './ReadingEntryForm';
 
-/** Con más de estas lecturas en curso aparece un buscador dentro de la lista. */
-const SEARCH_FROM = 6;
-
-function BookOption({ book, selected, onPick }) {
-  return (
-    <li role="option" aria-selected={selected} className="log-pick__option" data-selected={selected || undefined} tabIndex={-1} onClick={() => onPick(book.id)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onPick(book.id))}>
-      <span className="log-pick__cover">
-        <Cover book={book} />
-      </span>
-      <span className="log-pick__text">
-        <b>{book.title}</b>
-        <small>{progressLabel(book)}</small>
-      </span>
-      {selected && <PortIcon name="check" className="log-pick__check" />}
-    </li>
-  );
-}
-
-export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onComplete }) {
+export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onComplete, undo, onUndo }) {
   const { state } = useLibrary();
   const luz = useLuzBarrio();
   const [cambio, setCambio] = useState(false);
@@ -52,21 +35,14 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
   const [open, setOpen] = useState(false);
-  const [showOthers, setShowOthers] = useState(false);
-  const [filter, setFilter] = useState('');
+  const [ultimo, setUltimo] = useState(null);
+  const [resena, posponer] = useState(null);
   const bodyRef = useRef(null);
   const keepRef = useRef(null);
-  const listRef = useRef(null);
+  const volver = useRef(false);
   const triggerRef = useRef(null);
 
   const book = state.books.find((b) => b.id === selectedId) ?? null;
-  const readings = useMemo(() => state.books.filter((b) => b.status === 'reading').sort(shelfSort('reading')), [state.books]);
-  const others = useMemo(
-    () => [...state.books.filter((b) => b.status === 'want').sort(shelfSort('want')), ...state.books.filter((b) => b.status === 'abandoned').sort(shelfSort('abandoned'))],
-    [state.books],
-  );
-  const terms = normalizeText(filter).split(' ').filter(Boolean);
-  const matches = (b) => terms.every((t) => normalizeText(`${b.title} ${b.author}`).includes(t));
 
   // Teclado del móvil: el campo enfocado se coloca en la parte visible del visor
   useEffect(() => {
@@ -96,71 +72,78 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
   useEffect(() => void playUiSound('panel-open'), []);
 
   const dirty = Object.values(dirtyMap).some(Boolean);
+  const salir = useCallback(() => {
+    if (resena && state.books.some(b => b.id === resena && b.status === 'read')) onComplete?.(resena);
+    else onClose();
+  }, [resena, state.books, onComplete, onClose]);
+  const closeList = useCallback(() => {
+    volver.current = true;
+    setOpen(false);
+  }, []);
+  useAtras(open, closeList);
   // Todas las salidas (×, «Cancelar», Escape, tocar fuera) pasan por aquí
   const requestClose = useCallback(() => {
     if (busy) return;
+    if (open) return closeList();
     if (dirty) setAsking(true);
     else {
       playUiSound('panel-close');
-      onClose();
+      salir();
     }
-  }, [busy, dirty, onClose]);
+  }, [busy, dirty, salir, open, closeList]);
   useEffect(() => {
     if (asking) keepRef.current?.focus();
   }, [asking]);
 
-  // Lista desplegable: el elegido (o el primero) recibe el foco; Escape la cierra sin cerrar la vista
   useEffect(() => {
-    if (!open) return;
-    const list = listRef.current;
-    (list?.querySelector('[aria-selected="true"]') ?? list?.querySelector('[role="option"]'))?.focus();
-  }, [open, showOthers]);
-  const closeList = () => {
-    setOpen(false);
-    setFilter('');
-    triggerRef.current?.focus();
-  };
+    if (open || volver.current) bodyRef.current?.scrollTo(0, 0);
+    if (!open && volver.current) {
+      triggerRef.current?.focus({ preventScroll: true });
+      volver.current = false;
+    }
+  }, [open]);
   const pick = (id) => {
     if (busy) return;
     if (id !== selectedId) setCambio(true);
     setSelectedId(id);
-    setVisited((v) => (v.includes(id) ? v : [...v, id]));
-    setOpen(false);
-    setFilter('');
-    triggerRef.current?.focus();
+    setAsking(false);
+    setVisited(v => v.includes(id) ? v : [...v, id]);
+    closeList();
   };
-  const onListKey = (e) => {
-    if (e.key === 'Escape') {
-      e.stopPropagation();
-      closeList();
-      return;
+  const setDirtyFor = useCallback((id, value) => setDirtyMap(m => m[id] === value ? m : { ...m, [id]: value }), []);
+  const pendiente = visited.find(id => id !== selectedId && dirtyMap[id]);
+  const guardado = (entry, meta) => {
+    if (pendiente) {
+      setUltimo(entry.id);
+      // Retirar solo el formulario guardado. Los demás conservan fecha, minutos y los valores de cada modalidad.
+      setVisited(v => v.filter(id => id !== entry.bookId));
+      setDirtyFor(entry.bookId, false);
+      setSelectedId(pendiente);
+      setAsking(false);
+      setOpen(true);
+      setBusy(false);
+      if (meta.completes) posponer(entry.bookId);
     }
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    e.preventDefault();
-    const items = [...(listRef.current?.querySelectorAll('[role="option"]') ?? [])];
-    const at = items.indexOf(document.activeElement);
-    items[Math.max(0, Math.min(items.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))]?.focus();
+    onSaved?.(entry, { ...meta, keepOpen: Boolean(pendiente), resena: !pendiente && state.books.some(b => b.id === resena && b.status === 'read') ? resena : null });
   };
-  const setDirtyFor = useCallback((id, value) => setDirtyMap((m) => (m[id] === value ? m : { ...m, [id]: value })), []);
-
-  const shownReadings = readings.filter(matches);
-  const shownOthers = others.filter(matches);
 
   return (
-    <PanelShell onClose={requestClose} label={book ? `Registrar lectura de ${book.title}` : 'Registrar lectura'} variant="log" luz={luz}>
+    <PanelShell onClose={requestClose} label={open ? 'Mis lecturas' : book ? `Registrar lectura de ${book.title}` : 'Registrar lectura'} variant="log" luz={luz}>
       <span className="log-binding" aria-hidden="true">
         <i />
         <i />
       </span>
       <div className="log-sheet" ref={bodyRef}>
-        <button type="button" className="log-sheet__close" onClick={requestClose} aria-label="Cerrar" disabled={busy}>
+        <button type="button" className="log-sheet__close" onClick={requestClose} aria-label={open ? 'Volver al registro' : 'Cerrar'} disabled={busy}>
           <PortIcon name="cerrar" />
         </button>
-        <h2 className="log-sheet__heading"><span>Mi lectura</span></h2>
+        <h2 className="log-sheet__heading"><span>{open ? 'Mis lecturas' : 'Mi lectura'}</span></h2>
 
-        {/* Selector de lectura: una tarjeta de papel con portada, título, progreso y flecha */}
+        {ultimo && undo?.entry.id === ultimo && <LogUndoToast item={undo} onUndo={onUndo} className="log-toast--inline" />}
+        {open && <MisLecturas books={state.books} log={state.progress.readingLog} selectedId={selectedId} drafts={dirtyMap} onPick={pick} />}
+        {!open && (
         <div className="log-book">
-        <div className="log-pick" data-escape-local={open ? 'open' : undefined}>
+        <div className="log-pick" >
           <span className="log-pick__label" id="log-pick-label">
             Lectura
           </span>
@@ -172,7 +155,7 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
             aria-expanded={open}
             aria-labelledby="log-pick-label log-pick-value log-pick-change"
             disabled={busy}
-            onClick={() => (open ? closeList() : setOpen(true))}
+            onClick={() => {setCambio(false);setOpen(true)}}
           >
             {book ? (
               <>
@@ -190,73 +173,38 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
                 <b>Elige una lectura</b>
               </span>
             )}
-            {' '}<span className="rapido-cambiar" id="log-pick-change">Cambiar</span>
+            {' '}<span className="rapido-cambiar" id="log-pick-change">Cambiar de libro</span>
           </button>
-          {open && (
-            <div className="log-pick__pop" onKeyDown={onListKey}>
-              {readings.length + (showOthers ? others.length : 0) > SEARCH_FROM && (
-                <label className="log-pick__search">
-                  <PortIcon name="busqueda" />
-                  <input type="search" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Buscar en la lista" aria-label="Buscar en la lista de libros" />
-                </label>
-              )}
-              <ul ref={listRef} className="log-pick__list" role="listbox" aria-label="Lecturas">
-                {shownReadings.length > 0 && (
-                  <li className="log-pick__group" role="presentation">
-                    Leyendo
-                  </li>
-                )}
-                {shownReadings.map((b) => (
-                  <BookOption key={b.id} book={b} selected={b.id === selectedId} onPick={pick} />
-                ))}
-                {!readings.length && (
-                  <li className="log-pick__empty" role="presentation">
-                    No tienes ninguna lectura en curso.
-                  </li>
-                )}
-                {showOthers && shownOthers.length > 0 && (
-                  <li className="log-pick__group" role="presentation">
-                    Otros libros de tu biblioteca
-                  </li>
-                )}
-                {showOthers && shownOthers.map((b) => <BookOption key={b.id} book={b} selected={b.id === selectedId} onPick={pick} />)}
-              </ul>
-              {!showOthers && others.length > 0 && (
-                <button type="button" className="link-btn log-pick__more" onClick={() => setShowOthers(true)}>
-                  Elegir otro libro
-                </button>
-              )}
-            </div>
-          )}
         </div>
-
         </div>
-        {asking && (
+        )}
+        {!open && asking && (
           <div className="log-sheet__confirm" role="alertdialog" aria-label="Cambios sin guardar">
-            <p>Tienes una lectura escrita sin guardar.</p>
+            <p>{Object.values(dirtyMap).filter(Boolean).length > 1 ? 'Hay varios borradores sin guardar.' : 'Tienes una lectura escrita sin guardar.'}</p>
             <div>
               <button ref={keepRef} type="button" className="link-btn" onClick={() => setAsking(false)}>
                 Seguir editando
               </button>
-              <button type="button" className="link-btn log-sheet__discard" onClick={onClose}>
+              <button type="button" className="link-btn log-sheet__discard" onClick={salir}>
                 Descartar
               </button>
             </div>
           </div>
         )}
-        {!book && <p className="log-sheet__hint">Elige qué libro quieres registrar en «Lectura».</p>}
+        {!open && !book && <p className="log-sheet__hint">Elige qué libro quieres registrar en «Lectura».</p>}
         {/* Un formulario por libro visitado: solo se ve el elegido; los demás guardan su borrador. Cambiar la fecha no
             los recrea (cada uno recalcula su vista previa con ella), así que tampoco se pierde lo escrito */}
+        {!open && pendiente && <p className="ml-pending">Hay otro borrador en «Mis lecturas».</p>}
         {visited.map((id) => (
-          <div key={id} hidden={id !== selectedId}>
+          <div key={id} hidden={open || id !== selectedId}>
             <ReadingEntryForm
               date={date}
               bookId={id}
               source="room"
-              onDirtyChange={(value) => setDirtyFor(id, value)}
+              onDirtyChange={setDirtyFor}
               onBusyChange={setBusy}
-              onDone={(entry, meta) => onSaved?.(entry, meta)}
-              onComplete={onComplete}
+              onDone={guardado}
+              onComplete={pendiente ? undefined : onComplete}
             />
           </div>
         ))}
