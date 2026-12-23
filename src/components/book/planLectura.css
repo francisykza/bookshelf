@@ -1,0 +1,426 @@
+.plan-lector * {
+  box-sizing: border-box;
+}
+dialog.plan-lector {
+  margin: 0;
+  font:
+    16px Georgia,
+    serif;
+  background: #21181a;
+  color: var(--ink);
+  --ink: #432714;
+  --accent: #205344;
+  --paper: #fff3dc;
+  --muted: #775235;
+  --card: #fffbef;
+  --line: #d7b57b;
+  --sky: url(/assets/library/notas-263/dia.webp);
+}
+dialog.plan-lector.dark {
+  --ink: #ffebc8;
+  --accent: #b4e3cb;
+  --paper: #221d2a;
+  --muted: #ebcca5;
+  --card: #332937;
+  --line: #896548;
+  --sky: url(/assets/library/notas-263/noche.webp);
+  color-scheme: dark;
+}
+.plan-lector header {
+  background:
+    linear-gradient(90deg, #0b2b34eb, transparent 83%),
+    var(--sky) 61% center/cover;
+  padding: 24px 16px;
+  color: #fff4d8;
+  position: relative;
+  height: 146px;
+  border-bottom: 3px solid #bc883d;
+  text-shadow: 0 2px 6px #0e141b;
+}
+.plan-lector h1 {
+  font-size: clamp(29px, 8vw, 35px);
+  margin: 7px 0 0;
+  letter-spacing: -0.7px;
+  line-height: 1;
+}
+.plan-lector header b,
+.plan-lector .pl-cap {
+  font: 750 11px/1.5 system-ui;
+  color: #ffdc91;
+  letter-spacing: 1.55px;
+  text-transform: uppercase;
+}
+.plan-lector button,
+.plan-lector input {
+  color: inherit;
+  min-height: 44px;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+  touch-action: manipulation;
+}
+.plan-lector button:focus-visible,
+.plan-lector input:focus-visible,
+.plan-lector summary:focus-visible {
+  outline: 3px solid #ed9929;
+  outline-offset: 1px;
+}
+.plan-lector button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.plan-lector .pl-theme,
+.plan-lector .pl-close {
+  position: absolute;
+  right: 13px;
+  top: 13px;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #f1c97e;
+  color: #ffe9bb;
+  border-radius: 50%;
+  background: #102633e8;
+}
+.plan-lector svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.plan-lector section {
+  padding: 0 14px;
+}
+.plan-lector .pl-book {
+  background: var(--card);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  box-shadow: 0 3px #8f56341c;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  position: relative;
+  margin: -18px 0 18px;
+  padding: 12px 14px;
+}
+.plan-lector .pl-cover {
+  width: 57px;
+  height: 84px;
+  transform: rotate(-5deg);
+  box-shadow: 1px 2px 4px #27190c70;
+  flex: none;
+  overflow: hidden;
+}
+.plan-lector .pl-book > div:last-child {
+  flex: 1;
+}
+.plan-lector h2,
+.plan-lector h3 {
+  color: var(--accent);
+  margin: 0;
+}
+.plan-lector h2 {
+  font-size: 21px;
+}
+.plan-lector h3 {
+  font-size: 18px;
+}
+.plan-lector p,
+.plan-lector small {
+  margin: 3px 0;
+  font: 13px/1.45 system-ui;
+  color: var(--muted);
+}
+.plan-lector .pl-track {
+  height: 7px;
+  background: #a1744438;
+  border-radius: 8px;
+  margin: 9px 0 6px;
+}
+.plan-lector .pl-track div {
+  width: 54.545%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #20614e, #5aa07b);
+  animation: planFill 0.55s ease-out;
+  transform-origin: left;
+}
+.plan-lector .pl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.plan-lector .pl-book .pl-row {
+  font: bold 13px system-ui;
+  color: var(--accent);
+}
+.plan-lector .pl-date {
+  width: 100%;
+  padding: 0 10px;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: 600 16px system-ui;
+}
+.plan-lector nav {
+  display: flex;
+  gap: 6px;
+  margin: 9px 0 17px;
+}
+.plan-lector nav button {
+  flex: 1;
+  font: bold 14px Georgia;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  color: var(--accent);
+  background: var(--card);
+}
+.plan-lector button[aria-pressed='true'],
+.plan-lector .pl-primary {
+  background: linear-gradient(#316951, #164636);
+  color: #fff3d4;
+  box-shadow:
+    inset 0 0 0 1px #ffda7c55,
+    0 2px 3px #37190332;
+}
+.plan-lector .pl-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin: 9px 0 14px;
+}
+.plan-lector .pl-days button {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-weight: bold;
+  transition: transform 0.2s ease;
+}
+.plan-lector .pl-days button[aria-pressed='true'] {
+  transform: translateY(-2px);
+  border-bottom: 3px solid #d5a657;
+}
+.plan-lector .pl-tools {
+  font: bold 14px Georgia;
+  color: var(--accent);
+  text-decoration: underline;
+  min-height: 32px;
+}
+.plan-lector .pl-result {
+  position: relative;
+  overflow: hidden;
+  padding: 15px 16px 13px;
+  border-radius: 15px;
+  color: #ffefd2;
+  background: radial-gradient(ellipse at 90% 95%, #a36556, #423457 38%, transparent 73%), linear-gradient(135deg, #102b3e, #0d4356);
+  border: 1px solid #c6934b;
+  box-shadow:
+    inset 0 0 0 3px #172a3d,
+    0 3px #91562524;
+}
+.plan-lector .pl-result:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, #fff6cb99 0.7px, transparent 1px) 7px 10px/61px 42px,
+    radial-gradient(circle, #fff3cb55 0.7px, transparent 1px) 0 0/37px 56px;
+}
+.plan-lector .pl-result strong {
+  display: block;
+  font: bold clamp(21px, 6.1vw, 26px)/1.2 Georgia;
+  margin: 5px 0;
+}
+.plan-lector .pl-result p {
+  font-size: 14px;
+  color: #fff0d6;
+  max-width: 73%;
+}
+.plan-lector .pl-result .pl-info {
+  position: relative;
+  animation: planOpen 0.3s ease;
+}
+.plan-lector .pl-boat {
+  width: 20%;
+  height: auto;
+  position: absolute;
+  bottom: -2px;
+  right: -4px;
+  stroke: none;
+  filter: drop-shadow(0 0 8px #fbb44c66);
+  animation: planSail 0.75s ease-out;
+}
+.plan-lector details {
+  border-bottom: 1px solid var(--line);
+  margin: 5px 0 13px;
+}
+.plan-lector summary {
+  cursor: pointer;
+  color: var(--accent);
+  padding: 14px 2px;
+  font: bold 16px Georgia;
+}
+.plan-lector .pl-route {
+  animation: planOpen 0.3s ease;
+  padding-bottom: 8px;
+  max-height: 245px;
+  overflow: auto;
+}
+.plan-lector .pl-route .pl-row {
+  font: 14px system-ui;
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.plan-lector .pl-route b {
+  color: var(--accent);
+}
+.plan-lector .pl-primary {
+  width: 100%;
+  border-radius: 12px;
+  font: bold 17px Georgia;
+  min-height: 49px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.plan-lector .pl-when {
+  display: grid;
+  grid-template-columns: 1fr 54%;
+  align-items: center;
+  gap: 4px;
+}
+@keyframes planFill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes planOpen {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes planSail {
+  from {
+    opacity: 0;
+    transform: translateX(-22px) rotate(-8deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan-lector * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+dialog.plan-lector {
+  margin: auto;
+  padding: 0 0 14px;
+  width: min(455px, calc(100% - 16px));
+  max-width: 100%;
+  max-height: 94dvh;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog.plan-lector::backdrop {
+  background: #160e19b8;
+  backdrop-filter: blur(3px);
+}
+.plan-lector .pl-theme {
+  right: 65px;
+}
+.plan-lector .pl-cover > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.plan-lector .pl-book > div:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.plan-lector .pl-when label {
+  font: bold 18px Georgia;
+  color: var(--accent);
+}
+.plan-lector .pl-date {
+  min-width: 0;
+}
+.plan-lector .pl-cover .gen-cover__title {
+  font-size: 9px;
+}
+.plan-lector .pl-cover .gen-cover__author {
+  font-size: 6px;
+}
+.plan-lector .pl-confirm,
+.plan-lector .pl-remove {
+  width: 100%;
+  text-align: center;
+  color: var(--accent);
+}
+.plan-lector .pl-primary {
+  margin-top: 12px;
+}
+.plan-lector h1,
+.plan-lector h2,
+.plan-lector h3 {
+  font-weight: bold;
+}
+.book-sheet .pl-entry {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  gap: 10px;
+  padding: 8px 12px;
+  color: #205344;
+  background: #fffaee;
+  border: 1px solid #cfa05e;
+  border-radius: 10px;
+  font: bold 17px Georgia;
+  cursor: pointer;
+  text-align: left;
+}
+.book-sheet .pl-entry span {
+  flex: 1;
+}
+.book-sheet .pl-entry small {
+  display: block;
+  font: 13px/1.5 system-ui;
+}
+.book-sheet[data-luz='noche'] .pl-entry {
+  background: #332937;
+  color: #b4e3cb;
+}
+@media (max-width: 365px) {
+  .plan-lector section {
+    padding: 0 9px;
+  }
+  .plan-lector .pl-book {
+    padding: 10px;
+    gap: 11px;
+  }
+  .plan-lector .pl-book .pl-row {
+    font-size: 12px;
+  }
+  .plan-lector .pl-days {
+    gap: 3px;
+  }
+  .plan-lector h3 {
+    font-size: 16px;
+  }
+  .plan-lector .pl-result p {
+    font-size: 13px;
+  }
+  .plan-lector .pl-route .pl-row {
+    font-size: 13px;
+  }
+}

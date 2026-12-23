@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.294.0 local pendiente de aprobación.** Mi plan de lectura (§294).
+
 - **1.293.0 aprobada y publicada el 23-12-2026.** ¿Qué leo ahora? (§293).
 
 - **1.292.0 aprobada y publicada el 23-12-2026.** Mi reto anual (§292).
@@ -919,7 +921,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Preparar la propuesta visual de la 1.294.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Esperar aprobación para publicar la 1.294.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1423,6 +1425,17 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 23-12-2026 · 1.294.0 (ChatGPT, esperando aprobación)
+
+- Francisco respondió «si» a construir Mi plan de lectura con tres animaciones y reajuste automático. SPEC §294, package.json, public/sw.js, src/diag.js, BookDetailModal.jsx, PlanLectura.jsx y planLectura.css, dominio books.js y planLectura.js, pruebas planLectura.test.js y v1294.spec.js. Se guarda el plazo y la pauta por libro con el punto de partida diario. La ficha muestra la próxima posición. Se admite porcentaje, se respetan descansos y el plan se retira al iniciar una relectura.
+- Compilación y Oxlint de los archivos tocados correctos. 324 pruebas de dominio y estado. Seis recorridos v1288 y v1294 de Edge a 360 y 390 con Supabase simulado. Avance y Deshacer, historial, Escape, edición, dos libros, porcentajes y movimiento reducido. Capturas app-* en qa-report/v1294-plan/. Sin teléfono físico, Safari, cuenta real ni sincronización entre dispositivos. No se repitió la batería global con los fallos ajenos anteriores.
+- Sin commit. Sigue esperar aprobación para publicar. Producción 1.293.0. Fuera .claude, sondas y supabase/migrations/20270218120000_pasaporte_lector.sql aplazada (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
+
+### 23-12-2026 · Maqueta 1.294.0 (ChatGPT, pendiente de aprobación)
+
+- Francisco pidió continuar con la propuesta visual. Propongo Mi plan de lectura en la ficha de libros en curso. Prototipo local qa-report/v1294-plan/plan.html con datos ficticios y arte de notas-263 y mar-254. Fecha límite, días disponibles y reparto de páginas con posición al terminar cada sesión. Animaciones de progreso, velero y aparición del desglose con movimiento reducido.
+- Edge simulado a 360 y 390, día y noche, 42 combinaciones de fechas y días por ancho. Guardado simulado temporal. Sin integración ni datos reales. Esperar visto bueno. Solo bitácora sin commit. Migración aplazada del pasaporte sin cambios (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
 
 ### 23-12-2026 · 1.293.0 (ChatGPT, aprobada y publicada)
 

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.293.0 · 2026-12-23 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.294.0 · 2026-12-23 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12712,3 +12712,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Mi biblioteca → Pendientes. Acceso privado cuando hay resultados, con la búsqueda y los filtros vigentes. Sorpresa parte de un libro al azar. Hasta 250 pág. exige un total conocido entre 1 y 250. Seguir saga usa el orden de Mis sagas y las series propias, contrasta toda la biblioteca y solo muestra el siguiente tomo pendiente de una serie empezada sin lectura en curso. No salta tomos ausentes.
 - Una a tres portadas con explicación, flechas y Otra selección, que evita elegir las tres visibles cuando hay alternativas. Abrir la portada central o Abrir ficha usa la ficha normal sin iniciar una lectura ni ponerla como próxima lectura pública. La selección es temporal. Sin cambios en guardado ni servidor.
 - Día y noche, entrada de portadas, desplazamiento y aparición del motivo. Las tres animaciones respetan el movimiento reducido.
+
+## 294. Mi plan de lectura (1.294.0)
+
+- Ficha de un libro en curso. Plan opcional por ejemplar con fecha límite inclusiva de hasta 365 días desde hoy, atajos de 7, 14 y 30 días y días de la semana configurables. Vista previa y desglose antes de confirmar. Cerrar descarta el borrador y quitar el plan requiere confirmación. Sin sesiones automáticas ni cambios del historial.
+- Reparto por fechas locales en páginas o décimas de punto porcentual, hasta la posición final exacta. La meta de hoy se mantiene durante los registros parciales. Si se alcanza se muestra la siguiente sesión. Los días sin avance se compensan al repartir el progreso restante. Una fecha vencida se puede editar. Una nueva relectura empieza sin el plan anterior.
+- Ilustraciones de notas-263 según la luz del barrio, cubierta, barra animada, velero y apertura del desglose con movimiento reducido. Se guarda readingPlan dentro del libro con fecha, días y posición inicial de la jornada. Sin migraciones.

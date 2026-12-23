@@ -16,6 +16,7 @@ import { ReadingEntryForm } from '../panels/ReadingEntryForm';
 import { LogUndoToast, UNDO_MS } from '../panels/ReadingLogSheet';
 import { PixelChevron, PixelControl } from '../../ui/PixelIcon';
 import { VistaBarrio } from './VistaBarrio';
+import { PlanLectura } from './PlanLectura';
 import { useLuzBarrio } from './useLuzBarrio';
 import { RatingInput } from './Rating';
 import Historial from './Historial';
@@ -663,6 +664,7 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
             </div>
             {registering && <h3 className="mar-registro" tabIndex={-1}>Registrar lectura</h3>}
             {logBlock}
+            {!registering && book.status === 'reading' && <PlanLectura key={book.id} book={book} luz={luz} save={(readingPlan) => update({ readingPlan })} />}
             <div className="mar-opinion">
               <span id={uid+'-nota'}>Mi valoración</span>
               <RatingInput labelledBy={uid+'-nota'} value={book.rating} onChange={rating=>update({rating})}/>

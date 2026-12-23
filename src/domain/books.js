@@ -1,5 +1,6 @@
 // Reglas puras de los libros (SPEC §5): progreso, anatomía física y etiquetas.
 
+import { dayKey } from './dates';
 import { calculateBookPhysics } from '../utils/vibeEngine';
 
 export const STATUS = {
@@ -146,6 +147,14 @@ export function withPosition(book, position, now = new Date().toISOString()) {
   const patch = percentUnit
     ? { currentPercent: position, currentPage: book.pageCount ? Math.round((book.pageCount * position) / 100) : 0 }
     : { currentPage: position, currentPercent: roundTo((position / book.pageCount) * 100, 1) };
+  // El primer avance del día fija la posición inicial solo para el plan de este libro.
+  if (book.readingPlan && position !== positionOf(book)) {
+    const day = dayKey(new Date(now));
+    const unit = trackUnit(book);
+    if (day !== book.readingPlan.day || unit !== book.readingPlan.unit) {
+      patch.readingPlan = { ...book.readingPlan, day, unit, start: positionOf(book) };
+    }
+  }
   patch.updatedAt = now;
   const done = isComplete(book, position);
   if (position > 0 && book.status === 'want') Object.assign(patch, { status: 'reading', startedAt: book.startedAt || now });
@@ -341,6 +350,7 @@ export function startReread(book, now = new Date().toISOString()) {
   const past = { startedAt: book.startedAt || null, finishedAt: book.finishedAt || null };
   return {
     ...book,
+    ...(book.readingPlan ? { readingPlan: null } : {}),
     pastReads: [...(Array.isArray(book.pastReads) ? book.pastReads : []), past],
     status: 'reading',
     currentPage: 0,
