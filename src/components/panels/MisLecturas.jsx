@@ -5,6 +5,7 @@ import { dayKey, parseDay } from '../../domain/dates';
 import { sesionesVigentes } from '../../domain/reading';
 import { normalizeText } from '../../domain/bookSearch';
 import { Cover } from '../shelf/BookItem';
+import { MiSemana } from './MiSemana';
 import './misLecturas.css';
 
 const TANDA = 20;
@@ -72,7 +73,7 @@ function Tarjeta({ book, selected, fecha, borrador, onPick, indice, hoy, tabulab
   );
 }
 
-export function MisLecturas({ books, log, selectedId, drafts, onPick }) {
+export function MisLecturas({ books, log, selectedId, drafts, onPick, canPlan, initialWeek }) {
   const hoy = dayKey();
   const { fechas, lecturas, otros } = useMemo(() => {
     const fechas = new Map();
@@ -92,6 +93,8 @@ export function MisLecturas({ books, log, selectedId, drafts, onPick }) {
     return { fechas, lecturas, otros };
   }, [books, log, hoy]);
   const [resto, elegir] = useState(() => !lecturas.length || otros.some((b) => b.id === selectedId));
+  const [week, setWeek] = useState(initialWeek);
+  const agenda = canPlan && week;
   const [filtro, filtrar] = useState('');
   const [limite, mostrar] = useState(TANDA);
   const lista = useRef(null),
@@ -112,6 +115,7 @@ export function MisLecturas({ books, log, selectedId, drafts, onPick }) {
     visibles.findIndex((b) => b.id === selectedId),
   );
   const cambiar = (valor) => {
+    setWeek(false);
     elegir(valor);
     filtrar('');
     mostrar(TANDA);
@@ -135,13 +139,15 @@ export function MisLecturas({ books, log, selectedId, drafts, onPick }) {
   return (
     <div className="ml-picker">
       <div className="ml-tabs" ref={tabs}>
-        <button type="button" aria-pressed={!resto} onClick={() => cambiar(false)}>
+        <button type="button" aria-pressed={!agenda && !resto} onClick={() => cambiar(false)}>
           En curso · {lecturas.length}
         </button>
-        <button type="button" aria-pressed={resto} onClick={() => cambiar(true)}>
+        {canPlan && <button type="button" className="ms-tab" aria-pressed={agenda} onClick={() => setWeek(true)}>Mi semana</button>}
+        <button type="button" aria-pressed={!agenda && resto} onClick={() => cambiar(true)}>
           Otros libros
         </button>
       </div>
+      {agenda ? <MiSemana books={books} drafts={drafts} onPick={onPick} /> : <>
       {(resto || grupo.length > 6) && (
         <input
           type="search"
@@ -190,6 +196,7 @@ export function MisLecturas({ books, log, selectedId, drafts, onPick }) {
               ? 'No hay otros libros disponibles.'
               : 'No tienes lecturas en curso.'}
       </p>
+      </>}
     </div>
   );
 }

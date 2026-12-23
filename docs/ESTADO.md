@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.295.0 local pendiente de aprobación.** Mi semana (§295).
+
 - **1.294.0 aprobada y publicada el 23-12-2026.** Mi plan de lectura (§294).
 
 - **1.293.0 aprobada y publicada el 23-12-2026.** ¿Qué leo ahora? (§293).
@@ -921,7 +923,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Preparar la propuesta visual de la 1.295.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Esperar aprobación para publicar la 1.295.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1425,6 +1427,17 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 23-12-2026 · 1.295.0 (ChatGPT, esperando aprobación)
+
+- Francisco aprobó «vamos a construir la 1.295.0 así, incluyendo las tres animaciones». SPEC §295, package.json, public/sw.js, src/diag.js, PlanLectura.jsx, MisLecturas.jsx, ReadingLogSheet.jsx, MiSemana.jsx y miSemana.css, dominio semanaLectora.js y pruebas semanaLectora.test.js y v1295.spec.js. En el registro de hoy se puede abrir Mi semana. Usa los planes de la ficha y vuelve con Deshacer al registrar, salvo cuando hay otro borrador o se termina el libro. Previsiones futuras de solo lectura.
+- Compilación correcta. 328 pruebas de dominio y estado. Oxlint de los archivos tocados sin errores con el aviso anterior en ReadingLogSheet por Date.now en el aviso de Deshacer. Ocho recorridos de v1289, v1294 y v1295 en Edge a 360 y 390 con Supabase simulado. Comprobados objetivos, días futuros, registro, Deshacer, borradores, reseñas y movimiento reducido. Capturas app-* en qa-report/v1295-semana/. Sin Safari, teléfono físico ni sincronización real. No se repitió la batería global con fallos ajenos anteriores.
+- Sin commit. Sigue esperar aprobación para publicar. Producción 1.294.0. Fuera .claude, sondas y supabase/migrations/20270218120000_pasaporte_lector.sql aplazada (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
+
+### 23-12-2026 · Maqueta 1.295.0 (ChatGPT, pendiente de aprobación)
+
+- Francisco pidió continuar con la propuesta visual. Propongo «Mi semana» en Mis lecturas del registro rápido. Maqueta local qa-report/v1295-semana/semana.html con datos ficticios y arte de lectura-260 y mar-254. Siete días desde hoy, metas por libro, avance en páginas y porcentajes y previsiones sin registro futuro. Velero, entrada escalonada de tarjetas y barras animadas.
+- Edge simulado a 360 y 390, día y noche, navegación por días, registro temporal y Deshacer, movimiento reducido. Sin integración ni datos reales. Solo bitácora sin commit. Esperar visto bueno. Migración aplazada del pasaporte sin cambios (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
 
 ### 23-12-2026 · 1.294.0 (ChatGPT, aprobada y publicada)
 

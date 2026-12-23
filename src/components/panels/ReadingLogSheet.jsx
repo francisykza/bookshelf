@@ -1,6 +1,6 @@
 // «Registrar lectura» desde el libro de la cama (SPEC §38.4, §45, §46): una vista enfocada con un selector de lectura
 // visible al principio, la fecha y el MISMO formulario de registro de siempre (`ReadingEntryForm`: tres modos, un
-// único campo, vista previa, validación, correcciones y guardado sin duplicados). Al guardar el último borrador se cierra y la
+// único campo, vista previa, validación, correcciones y guardado sin duplicados). Salvo en Mi semana, al guardar el último borrador se cierra y la
 // habitación ofrece «Deshacer». Cerrar con algo escrito pide confirmación: nunca se descarta en silencio.
 //
 // Selector (1.289): empieza en el libro con el que se abrió (el de la cama) o en «Elige una lectura»; nunca escoge uno
@@ -35,6 +35,8 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
   const [open, setOpen] = useState(false);
+  const [fromWeek, setFromWeek] = useState(false);
+  const [formVersion, setFormVersion] = useState(0);
   const [ultimo, setUltimo] = useState(null);
   const [resena, posponer] = useState(null);
   const bodyRef = useRef(null);
@@ -102,8 +104,9 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
       volver.current = false;
     }
   }, [open]);
-  const pick = (id) => {
+  const pick = (id, week = false) => {
     if (busy) return;
+    setFromWeek(week);
     if (id !== selectedId) setCambio(true);
     setSelectedId(id);
     setAsking(false);
@@ -113,7 +116,17 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
   const setDirtyFor = useCallback((id, value) => setDirtyMap(m => m[id] === value ? m : { ...m, [id]: value }), []);
   const pendiente = visited.find(id => id !== selectedId && dirtyMap[id]);
   const guardado = (entry, meta) => {
-    if (pendiente) {
+    const returnWeek = fromWeek && !meta.completes && !pendiente;
+    if (returnWeek) {
+      // Volver con el aviso de Deshacer y sin reutilizar los minutos de la sesión guardada.
+      setUltimo(entry.id);
+      setVisited([entry.bookId]);
+      setFormVersion(v => v + 1);
+      setDirtyFor(entry.bookId, false);
+      setOpen(true);
+      setBusy(false);
+    } else if (pendiente) {
+      setFromWeek(false);
       setUltimo(entry.id);
       // Retirar solo el formulario guardado. Los demás conservan fecha, minutos y los valores de cada modalidad.
       setVisited(v => v.filter(id => id !== entry.bookId));
@@ -124,7 +137,7 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
       setBusy(false);
       if (meta.completes) posponer(entry.bookId);
     }
-    onSaved?.(entry, { ...meta, keepOpen: Boolean(pendiente), resena: !pendiente && state.books.some(b => b.id === resena && b.status === 'read') ? resena : null });
+    onSaved?.(entry, { ...meta, keepOpen: returnWeek || Boolean(pendiente), resena: !pendiente && state.books.some(b => b.id === resena && b.status === 'read') ? resena : null });
   };
 
   return (
@@ -140,7 +153,7 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
         <h2 className="log-sheet__heading"><span>{open ? 'Mis lecturas' : 'Mi lectura'}</span></h2>
 
         {ultimo && undo?.entry.id === ultimo && <LogUndoToast item={undo} onUndo={onUndo} className="log-toast--inline" />}
-        {open && <MisLecturas books={state.books} log={state.progress.readingLog} selectedId={selectedId} drafts={dirtyMap} onPick={pick} />}
+        {open && <MisLecturas books={state.books} log={state.progress.readingLog} selectedId={selectedId} drafts={dirtyMap} onPick={pick} canPlan={date === today} initialWeek={fromWeek} />}
         {!open && (
         <div className="log-book">
         <div className="log-pick" >
@@ -196,7 +209,7 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
             los recrea (cada uno recalcula su vista previa con ella), así que tampoco se pierde lo escrito */}
         {!open && pendiente && <p className="ml-pending">Hay otro borrador en «Mis lecturas».</p>}
         {visited.map((id) => (
-          <div key={id} hidden={open || id !== selectedId}>
+          <div key={formVersion + '-' + id} hidden={open || id !== selectedId}>
             <ReadingEntryForm
               date={date}
               bookId={id}

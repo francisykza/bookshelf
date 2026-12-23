@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.294.0 · 2026-12-23 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.295.0 · 2026-12-23 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12718,3 +12718,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Ficha de un libro en curso. Plan opcional por ejemplar con fecha límite inclusiva de hasta 365 días desde hoy, atajos de 7, 14 y 30 días y días de la semana configurables. Vista previa y desglose antes de confirmar. Cerrar descarta el borrador y quitar el plan requiere confirmación. Sin sesiones automáticas ni cambios del historial.
 - Reparto por fechas locales en páginas o décimas de punto porcentual, hasta la posición final exacta. La meta de hoy se mantiene durante los registros parciales. Si se alcanza se muestra la siguiente sesión. Los días sin avance se compensan al repartir el progreso restante. Una fecha vencida se puede editar. Una nueva relectura empieza sin el plan anterior.
 - Ilustraciones de notas-263 según la luz del barrio, cubierta, barra animada, velero y apertura del desglose con movimiento reducido. Se guarda readingPlan dentro del libro con fecha, días y posición inicial de la jornada. Sin migraciones.
+
+## 295. Mi semana (1.295.0)
+
+- Registro rápido de hoy → Cambiar de libro → Mi semana. Siete fechas locales a partir de hoy. Las metas se calculan con repartoPlan para cada libro, respetando los días elegidos y sin sumar puntos porcentuales entre libros. Se muestran las metas cumplidas de hoy, incluidas las lecturas terminadas hoy con plan activo. Los planes vencidos se indican aparte. Sin planes, se explica cómo crearlos en la ficha.
+- Los días futuros son previsiones de solo lectura. Hoy se puede abrir el mismo formulario de registro de un libro en curso. El guardado vuelve a la agenda con Deshacer durante la ventana habitual. Si hay otro borrador se vuelve al selector para conservarlo. Al finalizar se mantiene el recorrido de reseña. En registros abiertos para una fecha anterior se conserva el selector original.
+- Colores por libro, cambio de día con velero, entrada escalonada de tarjetas y llenado de barras con movimiento reducido. No se guarda una segunda agenda. Sin migraciones ni cambios en el formato de los libros.

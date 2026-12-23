@@ -14,7 +14,7 @@ const label = (key) => parseDay(key).toLocaleDateString('es-ES', { weekday: 'sho
 const targetText = (value, pct) => (pct ? 'Hasta el ' + formatPercent(value / 10) : 'Hasta la página ' + value);
 const amountText = (value, pct) => (pct ? fmtNum(value / 10) + ' pp' : value + ' pág.');
 
-function Velero() {
+export function Velero() {
   return (
     <svg className="pl-boat" aria-hidden="true" viewBox="0 0 100 90">
       <g fill="#ffda82">
