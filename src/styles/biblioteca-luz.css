@@ -262,3 +262,7 @@
 .lit-sugerencias .plab-row__cover {width:44px;height:64px;flex:none;transform:rotate(-3deg)}
 .lit-sugerencias .lit-boton small {display:block;font:14px/1.35 Georgia;color:#664224;margin-top:3px}
 .lit-sugerencias .lit-boton em {display:block;font:600 13px/1.4 system-ui;color:#20533d;margin-top:4px}
+
+.plab-library.bs-literary[data-mar] .ql-launch{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border:1px solid #bb8846;border-radius:10px;background:linear-gradient(90deg,#082438 0%,#0c3242eb 42%,#09213325 86%),url(/assets/library/ficha-255/barrio.webp) center 60%/cover;color:#ffefc9;font:bold 17px Georgia;cursor:pointer;text-shadow:0 1px 3px #160e12}
+.plab-library.bs-literary[data-mar][data-luz=dia] .ql-launch{background-image:linear-gradient(90deg,#082438 0%,#0c3242eb 42%,#09213325 86%),url(/assets/library/mar-254/barrio-dia.webp)}
+.ql-launch span{font-size:23px}

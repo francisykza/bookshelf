@@ -17,6 +17,7 @@ import { uniqueBooks } from '../../domain/roomShelf';
 import { chosenIds } from './roomSelection';
 import { poseUrl } from '../libo/poses';
 
+const QueLeo = lazy(() => import('./QueLeo'));
 export const ROW_H = 76;
 export const BLOCK = 40;
 /** Filas montadas de más por encima y por debajo de lo que se ve. */
@@ -144,6 +145,7 @@ const Row = memo(function Row({ book, index, total, placed, chosen, onOpen, onTo
 export function PisoLibrary({ llegada, books, settings, placed, memory, notice, onBack, onOpen, onToggle, onAdd, onSagas = null, onImport = null, visit = null }) {
   const luz = useLuzBarrio();
   const { userId, status: cuenta } = useCommunity();
+  const [eligiendo, elegir] = useState(false);
   const [abierto, mostrar] = useState(false);
   const [seleccion, seleccionar] = useState(memory.coleccion ?? null);
   const disponible = !visit && Boolean(userId) && cuenta !== 'signed-out';
@@ -382,6 +384,9 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
           {activos > 0 && <b>{activos}</b>}<Filter aria-hidden="true" width="20" height="20" />
         </button>
         </div>
+        {!visit && status === 'want' && !optionsOpen && found.length > 0 && (
+          <button type="button" className="ql-launch" aria-haspopup="dialog" onClick={() => elegir(true)}>¿Qué leo ahora?<span aria-hidden="true">›</span></button>
+        )}
         {coleccion && <button className="lit-boton pc-quitar" type="button" onClick={()=>seleccionar(null)} aria-label={'Quitar colección '+coleccion.title}>
           <span>{coleccion.title}</span><X aria-hidden="true" width="16" height="16" />
         </button>}
@@ -412,6 +417,14 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
           </button>
         )}
       </header>
+      {!visit && eligiendo && <Suspense fallback={<p role="status">Buscando lecturas…</p>}>
+        <QueLeo books={books} candidates={found} custom={settings.customSagas} light={luz} close={() => elegir(false)}
+          open={(book) => {
+            elegir(false);
+            // Dejar que useAtras retire la hoja antes de navegar a la ficha.
+            setTimeout(() => open(book), 30);
+          }} />
+      </Suspense>}
       {abierto && disponible && <Suspense fallback={<p role="status">Abriendo colecciones…</p>}>
         <Colecciones key={userId} books={books} cerrar={()=>mostrar(false)}
           elegir={c=>{seleccionar(c); setOptionsOpen(false); mostrar(false);}}

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.292.0 · 2026-12-23 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.293.0 · 2026-12-23 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12706,3 +12706,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Ordenador → Progreso → Reto anual. Cabecera ilustrada de día y noche, progreso con estrella y estantería cronológica. Cada finalización ocupa un lomo, incluidas las relecturas del año. Estantes de hasta 24 posiciones, con huecos solo hasta la meta. La selección muestra cubierta, título, autor, fecha y valoración de la ficha. Se conservan torre, lista y gráfico de páginas por mes.
 - Editar meta abre un borrador de 1 a 365 lecturas con vista previa. Solo Guardar meta o confirmar el formulario cambia yearGoal. Reducir el objetivo conserva todas las finalizaciones y puede superar el 100 %. Sin cambios de almacenamiento ni de servidor.
 - Avance de la estrella, elevación del lomo y entrada de la ficha, desactivados con movimiento reducido.
+
+## 293. ¿Qué leo ahora? (1.293.0)
+
+- Mi biblioteca → Pendientes. Acceso privado cuando hay resultados, con la búsqueda y los filtros vigentes. Sorpresa parte de un libro al azar. Hasta 250 pág. exige un total conocido entre 1 y 250. Seguir saga usa el orden de Mis sagas y las series propias, contrasta toda la biblioteca y solo muestra el siguiente tomo pendiente de una serie empezada sin lectura en curso. No salta tomos ausentes.
+- Una a tres portadas con explicación, flechas y Otra selección, que evita elegir las tres visibles cuando hay alternativas. Abrir la portada central o Abrir ficha usa la ficha normal sin iniciar una lectura ni ponerla como próxima lectura pública. La selección es temporal. Sin cambios en guardado ni servidor.
+- Día y noche, entrada de portadas, desplazamiento y aparición del motivo. Las tres animaciones respetan el movimiento reducido.

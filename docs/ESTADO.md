@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.293.0 local pendiente de aprobación.** ¿Qué leo ahora? (§293).
+
 - **1.292.0 aprobada y publicada el 23-12-2026.** Mi reto anual (§292).
 
 - **1.291.0 aprobada y publicada el 23-12-2026.** Mi ritmo lector en Estadísticas (§291).
@@ -917,7 +919,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Preparar la propuesta visual de la 1.293.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Esperar aprobación para publicar la 1.293.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1421,6 +1423,17 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 23-12-2026 · 1.293.0 (ChatGPT, esperando aprobación)
+
+- Francisco aprobó «vamos a construir la 1.293.0 así, incluyendo las tres animaciones». SPEC §293, package.json, public/sw.js, src/diag.js, PisoLibrary.jsx, biblioteca-luz.css, QueLeo.jsx y queLeo.css, dominio queLeo.js y sus pruebas queLeo.test.js y v1293.spec.js. Selección temporal dentro de Pendientes con Sorpresa, Hasta 250 pág. y Seguir saga. Respeta filtros y abre la ficha normal sin cambiar el estado. Sin cambios en Supabase.
+- Compilación correcta. 287 pruebas de dominio. Oxlint de los archivos tocados sin errores con el aviso anterior de Fast Refresh en PisoLibrary. Cuatro recorridos v1290 y v1293 en Edge simulado a 360 y 390 con Supabase simulado. Filtros, cambio de portada, saga, ficha y vuelta, Escape, movimiento reducido y búsqueda con 5000 libros. Capturas app-* en qa-report/v1293-pendientes/. Sin Safari, móvil real ni cuenta real. No se repitió la batería global con los fallos ajenos de la 1.291.
+- Sin commit. Sigue esperar aprobación para publicar. Producción 1.292.0. Fuera .claude, sondas y supabase/migrations/20270218120000_pasaporte_lector.sql aplazada (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
+
+### 23-12-2026 · Maqueta 1.293.0 (ChatGPT, pendiente de aprobación)
+
+- Francisco pidió continuar con la propuesta visual. Propongo «¿Qué leo ahora?» desde Mi biblioteca → Pendientes. En qa-report/v1293-pendientes/elegir.html, maqueta autónoma con datos ficticios y arte de mar-254 y ficha-255. Sorpresa, hasta 250 páginas conocidas y siguiente tomo pendiente de saga empezada. Abrir la ficha no cambia estado ni próxima lectura pública. Entrada de portadas, desplazamiento de la selección y aparición del motivo con movimiento reducido.
+- Edge simulado a 360 y 390, día y noche, navegación, filtro de páginas, selección alternativa y vista previa de la ficha. Sin integración ni datos reales. Esperar visto bueno. Solo bitácora sin commit. Migración aplazada del pasaporte sin cambios (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
 
 ### 23-12-2026 · 1.292.0 (ChatGPT, aprobada y publicada)
 

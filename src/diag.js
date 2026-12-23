@@ -3,7 +3,7 @@
 import { LITE_SCENE } from './scene/renderMode';
 import { escucharFallos, etapaDelPiso, fallosApuntados } from './ui/registroFallos';
 
-export const APP_VERSION = '1.292.0';
+export const APP_VERSION = '1.293.0';
 
 function gpuInfo() {
   try {
