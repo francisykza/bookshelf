@@ -71,6 +71,11 @@ const validTotal = (n) => (Number.isFinite(n) && n > 0 ? n : null);
 
 /** Páginas del mes: los avances positivos, y los porcentajes solo si hay total. `unknown` cuenta los que no se pueden convertir. */
 export function pagesOf(entries, byId) {
+  const { exact, converted, unknown } = pageComponents(entries, byId);
+  return { pages: exact + Math.round(converted), converted: Math.round(converted), unknown };
+}
+
+export function pageComponents(entries, byId) {
   let exact = 0;
   let converted = 0;
   let unknown = 0;
@@ -89,7 +94,7 @@ export function pagesOf(entries, byId) {
       unknown += 1;
     }
   }
-  return { pages: exact + Math.round(converted), converted: Math.round(converted), unknown };
+  return { exact, converted, unknown };
 }
 
 /**

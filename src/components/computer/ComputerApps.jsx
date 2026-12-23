@@ -1,6 +1,7 @@
 // Apps del ordenador (SPEC §34): Estadísticas, Reto anual y Misiones y Guardián, recompuestas según la maqueta
 // `docs/design/references/ordenador-seis-apps-maqueta.png`. Las fórmulas, la torre de leídos y las misiones son las
 // de siempre (antes en LaptopPanel); aquí cambia solo la composición.
+import { RitmoLector } from './RitmoLector';
 import { BookOpen, Check, Flame, Gift, Star } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { daysLeftInYear, parseDay } from '../../domain/dates';
@@ -79,6 +80,15 @@ function BarChart({ title, items, label, tick }) {
 
 export function StatsApp() {
   const { state } = useLibrary();
+  return (
+    <>
+      <RitmoLector books={state.books} log={state.progress.readingLog} />
+      <ResumenEstadisticas state={state} />
+    </>
+  );
+}
+
+function ResumenEstadisticas({ state }) {
   const stats = useStats(state);
   const fmt = (d) => parseDay(d).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
   const totalGenres = stats.genres[0]?.[1] ?? 1;

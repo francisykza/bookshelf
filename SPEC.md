@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.290.0 · 2026-12-23 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.291.0 · 2026-12-23 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12694,3 +12694,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - En Mi biblioteca, además de combinar términos de título, autor e ISBN, se puede restringir la consulta con «autor:» o «título:» (también sin tilde). Se conservan el orden elegido y la equivalencia de ISBN-10 e ISBN-13.
 - En la biblioteca propia, si no hay resultados, tras 180 ms sin escribir se proponen hasta tres consultas con ejemplo de portada, título y autor de la selección filtrada. Se contempla una sola letra omitida, añadida, intercambiada con la contigua o sustituida en una palabra de cuatro o más letras. Se excluyen números e ISBN. Solo se cambia la consulta al pulsar una sugerencia. «Buscar sin filtros» conserva el texto y quita las restricciones.
 - Índice local en memoria por ejemplar. Desde 500 libros se prepara por tandas durante los ratos libres del navegador si existe requestIdleCallback. Si falta alguna clave se puede resolver al buscar. Se separan selección y texto, se reutilizan las filas de portadas y se normaliza la autoría una vez por libro antes de ordenar. Sin consultas externas para generar sugerencias ni cambios de datos o servidor.
+
+## 291. Mi ritmo lector (1.291.0)
+
+- Ordenador → Estadísticas. Antes del resumen habitual se muestran los últimos 7, 28 o 84 días hasta hoy según fecha local, con ilustración de temporada y conmutador de luz local.
+- Días distintos, páginas y minutos anotados de sesiones vigentes. Se excluyen correcciones, fechas inválidas o futuras y libros ausentes. Los porcentajes con total conocido se estiman como en el calendario y se reparte el redondeo por mayores restos. No se suman porcentajes entre libros ni se atribuye tiempo de temporizadores.
+- Siete edificios seleccionables con páginas, minutos o sesiones. Detalle por libro y fecha, tres entradas iniciales y opción de desplegar todas. Crecimiento escalonado, luz en las ventanas y entrada del detalle, con movimiento reducido. Sin cambios en guardado ni servidor.

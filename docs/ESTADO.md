@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.291.0 local pendiente de aprobación.** Mi ritmo lector en Estadísticas (§291).
+
 - **1.290.0 aprobada y publicada el 23-12-2026.** Búsqueda inteligente y rendimiento de biblioteca (§290).
 
 - **1.289.0 aprobada y publicada el 23-12-2026.** Mis lecturas en el registro rápido (§289).
@@ -913,7 +915,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Preparar la maqueta de estadísticas personales de la 1.291.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Esperar aprobación para publicar la 1.291.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1417,6 +1419,20 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 23-12-2026 · 1.291.0 (ChatGPT, esperando aprobación)
+
+- Pedido de Francisco «vamos a construir la 1.291.0 así, incluyendo las tres animaciones».
+- Hecho en local, sin commit. SPEC §291, package.json, public/sw.js, src/diag.js, ComputerApps.jsx, RitmoLector.jsx y ritmoLector.css, dominio ritmoLector.js y monthSummary.js, pruebas ritmoLector.test.js y e2e-community/v1291.spec.js. Se mantiene el resumen previo debajo de los hábitos. Sin cambios de servidor.
+- Compilación correcta. 284 pruebas de dominio y 4 recorridos de v1279 y v1291 con Edge a 360 y 390 correctos. Chromium de Playwright ausente. Corregido el ejemplo digital con pageCount explícitamente nulo para evitar el valor por defecto de 300. Tres animaciones y movimiento reducido verificados. Capturas app-* en qa-report/v1291-estadisticas/. Sin Safari, teléfono físico ni cuenta real.
+- Vitest global 1751/1757. Al repetir con más tiempo pasan dos y siguen fallando Goodreads CSV, café-librería y dos de estiba. Oxlint global falla en vendor/pixelfx/core/rig.js. Archivos tocados sin errores con cuatro avisos anteriores en ComputerApps.jsx.
+- Sigue esperar aprobación de Francisco para publicar. Producción 1.290.0. Fuera .claude, sondas y supabase/migrations/20270218120000_pasaporte_lector.sql aplazada (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
+
+### 23-12-2026 · Maqueta 1.291.0 (ChatGPT, pendiente de aprobación)
+
+- Ordenador → Estadísticas → Mi ritmo lector. Prototipo local en qa-report/v1291-estadisticas/ritmo.html con datos de ejemplo y arte de invierno existente. Sin cambios en la app ni en Supabase.
+- 7 días, 4 y 12 semanas. Edificios por día con páginas, minutos o sesiones, detalle por libro y duración solo cuando consta. Animaciones de altura, ventanas y detalle con movimiento reducido.
+- Playwright con Edge a 360 y 390 px. Comprobados totales de las nueve combinaciones, selección de días, expansión y capturas de día y noche.
 
 ### 23-12-2026 · 1.290.0 publicada (ChatGPT)
 
