@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.291.0 · 2026-12-23 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.292.0 · 2026-12-23 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12700,3 +12700,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Ordenador → Estadísticas. Antes del resumen habitual se muestran los últimos 7, 28 o 84 días hasta hoy según fecha local, con ilustración de temporada y conmutador de luz local.
 - Días distintos, páginas y minutos anotados de sesiones vigentes. Se excluyen correcciones, fechas inválidas o futuras y libros ausentes. Los porcentajes con total conocido se estiman como en el calendario y se reparte el redondeo por mayores restos. No se suman porcentajes entre libros ni se atribuye tiempo de temporizadores.
 - Siete edificios seleccionables con páginas, minutos o sesiones. Detalle por libro y fecha, tres entradas iniciales y opción de desplegar todas. Crecimiento escalonado, luz en las ventanas y entrada del detalle, con movimiento reducido. Sin cambios en guardado ni servidor.
+
+## 292. Mi reto anual (1.292.0)
+
+- Ordenador → Progreso → Reto anual. Cabecera ilustrada de día y noche, progreso con estrella y estantería cronológica. Cada finalización ocupa un lomo, incluidas las relecturas del año. Estantes de hasta 24 posiciones, con huecos solo hasta la meta. La selección muestra cubierta, título, autor, fecha y valoración de la ficha. Se conservan torre, lista y gráfico de páginas por mes.
+- Editar meta abre un borrador de 1 a 365 lecturas con vista previa. Solo Guardar meta o confirmar el formulario cambia yearGoal. Reducir el objetivo conserva todas las finalizaciones y puede superar el 100 %. Sin cambios de almacenamiento ni de servidor.
+- Avance de la estrella, elevación del lomo y entrada de la ficha, desactivados con movimiento reducido.

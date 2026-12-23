@@ -4,7 +4,8 @@
 import { RitmoLector } from './RitmoLector';
 import { BookOpen, Check, Flame, Gift, Star } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { daysLeftInYear, parseDay } from '../../domain/dates';
+import { RetoAnual } from './RetoAnual';
+import { parseDay } from '../../domain/dates';
 import { EDITIONS, formatRating, hash, isDevice, spineColor, visualEdition } from '../../domain/books';
 import { FIGURES_ENABLED, SEALS_PER_BOX, rankOf } from '../../domain/figures';
 import { missionStatus } from '../../domain/missions';
@@ -231,24 +232,6 @@ function BookTower({ books }) {
 const MONTHS = ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 const MONTH_NAMES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
-function Ring({ value, max }) {
-  const pct = Math.min(1, value / Math.max(1, max));
-  const c = 2 * Math.PI * 52;
-  return (
-    <div className="pc-ring" role="img" aria-label={`${value} de ${max} lecturas`}>
-      <svg viewBox="0 0 120 120" aria-hidden="true">
-        <circle cx="60" cy="60" r="52" className="pc-ring__track" />
-        <circle cx="60" cy="60" r="52" className="pc-ring__fill" style={{ strokeDasharray: c, strokeDashoffset: c * (1 - pct) }} />
-      </svg>
-      <span className="pc-ring__text" aria-hidden="true">
-        <b>{value}</b>
-        <span>de {max}</span>
-        <small>lecturas</small>
-      </span>
-    </div>
-  );
-}
-
 const stars = (r) => {
   const n = Math.round(r);
   return '★'.repeat(n) + '☆'.repeat(Math.max(0, 5 - n));
@@ -258,56 +241,16 @@ export function GoalApp() {
   const { state, actions } = useLibrary();
   const stats = useStats(state);
   const { yearGoal } = state.settings;
-  const [editing, setEditing] = useState(false);
   const year = new Date().getFullYear();
-  const hoy = new Date();
-  const inicio = Date.UTC(year, 0, 1);
-  const transcurrido = Date.UTC(year, hoy.getMonth(), hoy.getDate() + 1) - inicio;
-  const expected = Math.round(yearGoal * transcurrido / (Date.UTC(year + 1, 0, 1) - inicio));
   const done = stats.readYear.length;
-  const remaining = Math.max(0, yearGoal - done);
-  const weeksLeft = Math.max(1, daysLeftInYear() / 7);
   const nowMonth = new Date().getMonth();
   const { months } = stats;
-  const finished = [...stats.readYear].sort((a, b) => (b.finishedAt || '').localeCompare(a.finishedAt || ''));
+  const chronological = [...stats.readYear].sort((a, b) => a.finishedAt.localeCompare(b.finishedAt));
+  const finished = [...chronological].reverse();
 
   return (
     <div className="pc-goal">
-      <section className="pc-goal__hero">
-        <Ring value={done} max={yearGoal} />
-        <div className="pc-goal__text">
-          <h3>{done >= yearGoal ? '¡Reto superado!' : done >= expected ? 'Vas al día.' : 'Cada lectura cuenta.'}</h3>
-          <p>
-            {done >= yearGoal
-              ? `Llevas ${done} ${done === 1 ? 'lectura terminada' : 'lecturas terminadas'} este año.`
-              : done >= expected
-                ? `A estas alturas tocaban ${expected}. Te faltan ${remaining}.`
-                : `Te faltan ${remaining} para llegar a tu objetivo. Unas ${(remaining / weeksLeft).toLocaleString('es-ES', { maximumFractionDigits: 1 })} lecturas por semana.`}
-          </p>
-          {editing ? (
-            <label className="pc-goal__input">
-              <span>Objetivo de lecturas</span>
-              <input
-                type="number"
-                min="1"
-                max="365"
-                value={yearGoal}
-                autoFocus
-                onChange={(e) => actions.setSettings({ yearGoal: Math.max(1, Math.min(365, Number(e.target.value) || 1)) })}
-                onKeyDown={(e) => e.key === 'Enter' && setEditing(false)}
-              />
-              <button type="button" className="pc-btn pc-btn--ghost" onClick={() => setEditing(false)}>
-                Listo
-              </button>
-            </label>
-          ) : (
-            <button type="button" className="pc-btn pc-btn--ghost" onClick={() => setEditing(true)}>
-              Editar objetivo
-            </button>
-          )}
-        </div>
-      </section>
-      <p className="pc-goal__pages">{stats.pagesYear.toLocaleString('es-ES')} páginas registradas este año</p>
+      <RetoAnual year={year} goal={yearGoal} books={chronological} pages={stats.pagesYear} save={(value) => actions.setSettings({ yearGoal: value })} />
 
       <section className="pc-card">
         <h3 className="pc-section-title">Tu torre de lecturas</h3>
