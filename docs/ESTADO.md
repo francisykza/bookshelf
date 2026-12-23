@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.290.0 en local, sin commit.** Búsqueda inteligente y rendimiento de biblioteca (§290).
+
 - **1.289.0 aprobada y publicada el 23-12-2026.** Mis lecturas en el registro rápido (§289).
 
 - **1.288.0 aprobada y publicada el 22-12-2026.** Historial interactivo de la ficha (§288).
@@ -911,7 +913,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Preparar la 1.290.0, búsqueda inteligente y rendimiento de bibliotecas grandes. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Revisar la 1.290.0 con Francisco antes de publicar. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1415,6 +1417,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 23-12-2026 · 1.290.0 en local, sin commit (ChatGPT)
+
+- Francisco pidió continuar con búsqueda inteligente y rendimiento. SPEC §290, src/domain/library.js, PisoLibrary.jsx y biblioteca-luz.css, pruebas busquedaBiblioteca.test.js y v1290.spec.js. Actualizados package.json, diag y sw. Prefijos de campo y alternativas locales para erratas sin sustituir el texto automáticamente. Buscar sin filtros conserva la consulta.
+- La primera prueba de 15 repeticiones mostró más demora con 1.000 libros. Corregido el render cuando el índice está preparado y repetida la comparación. Medianas finales con 10.000 libros, buscar «faro» 28 → 13 ms y orden por autor 67 → 33 ms. Informe, JSON y capturas en qa-report/v1290-busqueda/COMPARATIVA.md. Edge local, sin medir arranque en frío ni móvil físico.
+- Compilación correcta. 309 pruebas unitarias seleccionadas y 8 recorridos Edge v1282–84 y v1290 a 360 y 390 correctos. Oxlint sin errores, aviso de Fast Refresh en PisoLibrary. Sin Safari, cuenta real ni vídeo. Esperar aprobación para publicar. Sigue publicada la 1.289.0. Fuera .claude, sondas y migración aplazada del pasaporte.
 
 ### 23-12-2026 · 1.289.0 publicada (ChatGPT)
 

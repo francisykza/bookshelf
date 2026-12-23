@@ -233,3 +233,32 @@
     }
   }
 }
+
+.plab-library.bs-literary[data-mar] .lit-vacia:has(.lit-sugerencias) {
+  padding-top:16px;
+  max-width:360px;
+  & .lit-sugerencias {
+    background:linear-gradient(90deg,#0d2539ec,#10273d99),url('/assets/library/ficha-255/barrio.webp') center 53% / cover;
+    border-radius:12px;
+    padding:14px;
+    border:1px solid #c79955;
+    min-width:0;
+  }
+  & .lit-sugerencias p{color:#ffebbb;font:bold 18px Georgia}
+  & .lit-sugerencias button {background:#fff3d9;color:#3e2818;white-space:normal;overflow-wrap:anywhere;min-width:0;padding:8px;font:bold 17px Georgia}
+}
+
+.plab-library.bs-literary[data-mar] .lit-vacia .lit-sugerencias .lit-boton {
+  display:flex;
+  align-items:center;
+  text-align:left;
+  justify-content:flex-start;
+  gap:12px;
+  min-height:84px;
+  padding:10px 12px;
+  border-radius:8px;
+  line-height:1.2;
+}
+.lit-sugerencias .plab-row__cover {width:44px;height:64px;flex:none;transform:rotate(-3deg)}
+.lit-sugerencias .lit-boton small {display:block;font:14px/1.35 Georgia;color:#664224;margin-top:3px}
+.lit-sugerencias .lit-boton em {display:block;font:600 13px/1.4 system-ui;color:#20533d;margin-top:4px}

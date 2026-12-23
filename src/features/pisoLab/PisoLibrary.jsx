@@ -12,7 +12,7 @@ import { Cover, coverLoaded } from '../../components/shelf/BookItem';
 import { FilterBar, ModalCabecera } from '../../components/ui';
 import { STATUS } from '../../domain/books';
 import { normalize } from '../../domain/bookPicker';
-import { LIBRARY_STATUSES, filterLibrary } from '../../domain/library';
+import { LIBRARY_STATUSES, filterLibrary, sugerenciasBiblioteca, prepararBusqueda } from '../../domain/library';
 import { uniqueBooks } from '../../domain/roomShelf';
 import { chosenIds } from './roomSelection';
 import { poseUrl } from '../libo/poses';
@@ -46,7 +46,7 @@ const VISIT_ORDERS = [{ id: 'shared', label: 'Como lo comparte' }, ORDERS[0], OR
 const byDate = (field) => (a, b) => String(b[1][field] ?? '').localeCompare(String(a[1][field] ?? '')) || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
 const SORTERS = {
   title: (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0),
-  author: (a, b) => normalize(a[1].author ?? '').localeCompare(normalize(b[1].author ?? '')) || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0),
+  author: (a, b) => a[2].localeCompare(b[2]) || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0),
   added: byDate('addedAt'),
   finished: byDate('finishedAt'),
   shared: () => 0,
@@ -101,10 +101,10 @@ function RowCover({ book }) {
 
 // Al desplazar solo cambian las filas que entran y salen: las demás no se vuelven a dibujar
 /** Una balda de portadas. Una sola etiqueta con todo lo que se sabe del libro: sin títulos repetidos bajo cada portada. */
-const CoverRow = memo(function CoverRow({ books, top, height, cols, chosen, onOpen }) {
+const CoverRow = memo(function CoverRow({ books, first, shown, top, height, cols, chosen, onOpen }) {
   return (
     <li className="lit-fila" style={{ top, height, gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
-      {books.map((book) => (
+      {books.slice(first, Math.min(shown, first + cols)).map((book) => (
         <button key={book.id} type="button" className="lit-libro" data-book={book.id} aria-label={`${book.title}${book.author ? ` ${book.author}` : ''}. ${book.origin ?? STATUS[book.status]}${chosen.has(book.id) ? '. Expuesto en la habitación' : ''}`} onClick={() => onOpen(book)}>
           <RowCover book={book} />
           {book.status === 'reading' && <i className="lit-libro__marca" aria-hidden="true" />}
@@ -159,29 +159,51 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
   const [onlyChosen, setOnlyChosen] = useState(Boolean(memory.onlyChosen) || memory.status === 'chosen');
   const [filtros, cambiar] = useState(visit ? {} : memory.filtros ?? {});
   const activos = Object.values(filtros).filter(Boolean).length;
-  const limpiar = () => {
+  const limpiar = (conservarTexto = false) => {
     seleccionar(null);
     cambiar({});
     setOnlyChosen(false);
     setStatus('all');
-    setQuery('');
+    if (!conservarTexto) setQuery('');
   };
   const [optionsOpen, setOptionsOpen] = useState(false);
-  const searched = useDeferredValue(query);
   const root = useRef(null);
   const list = useRef(null);
   const heading = useRef(null);
 
+  const catalogo = useMemo(() => uniqueBooks(books), [books]);
+  const [preparado, marcarPreparado] = useState(null);
+  // Mientras faltan claves, dar prioridad a escribir. Con el índice listo basta un render.
+  const listo = catalogo.length < 500 || preparado === catalogo;
+  const diferida = useDeferredValue(listo ? null : query);
+  const searched = listo ? query : diferida ?? query;
+  useEffect(() => {
+    if (catalogo.length < 500 || !window.requestIdleCallback) return;
+    let indice = 0;
+    let id;
+    const preparar = plazo => {
+      const fin = Math.min(indice + 300, catalogo.length);
+      while (indice < fin && plazo.timeRemaining() > 1) prepararBusqueda(catalogo[indice++]);
+      if (indice < catalogo.length) id = window.requestIdleCallback(preparar);
+      else marcarPreparado(catalogo);
+    };
+    id = window.requestIdleCallback(preparar);
+    return () => window.cancelIdleCallback(id);
+  }, [catalogo]);
   const sorted = useMemo(() => {
-    const keyed = uniqueBooks(books).map((book) => [normalize(book.title), book]);
+    if (order === 'shared') return catalogo;
+    // Calcular las claves una vez por libro, no en cada comparación al ordenar.
+    const keyed = catalogo.map(book => [normalize(book.title), book, order === 'author' ? normalize(book.author) : null]);
     keyed.sort(SORTERS[order]);
-    return keyed.map((pair) => pair[1]);
-  }, [books, order]);
+    return keyed.map(pair => pair[1]);
+  }, [catalogo, order]);
   const chosen = useMemo(() => new Set(visit ? [] : chosenIds(settings)), [settings, visit]);
-  const found = useMemo(() => {
-    const matches = filterLibrary(ids ? sorted.filter(b => ids.has(b.id)) : sorted, { query: searched, status });
-    return visit || (!onlyChosen && !activos) ? matches : matches.filter((b) => (!onlyChosen || chosen.has(b.id)) && coincideFiltro(b, filtros));
-  }, [sorted, searched, status, chosen, onlyChosen, filtros, visit, activos, ids]);
+  const seleccionados = useMemo(() => {
+    if (!ids && status === 'all' && !onlyChosen && !activos) return sorted;
+    return sorted.filter(b => (!ids || ids.has(b.id)) && (status === 'all' || b.status === status) &&
+      (visit || ((!onlyChosen || chosen.has(b.id)) && (!activos || coincideFiltro(b, filtros)))));
+  }, [sorted, status, chosen, onlyChosen, filtros, visit, activos, ids]);
+  const found = useMemo(() => filterLibrary(seleccionados, { query: searched }), [seleccionados, searched]);
 
   // Al cambiar la búsqueda o el filtro se empieza por arriba; al volver de una ficha, no
   const asked = `${searched}|${status}|${order}|${onlyChosen}|${layout}|${coleccion?.id}|${JSON.stringify(filtros)}`;
@@ -191,7 +213,7 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
     lastAsked.current = asked;
     setCount(BLOCK);
     list.current?.scrollTo(0, 0);
-    setView((v) => ({ ...v, top: 0 }));
+    setView(v => v.top === 0 ? v : { ...v, top: 0 });
   }, [asked]);
 
   const shown = Math.min(count, found.length);
@@ -308,8 +330,8 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
   const toggle = useCallback((...args) => handlers.current.onToggle(...args), []);
   const rows = [];
   if (covers) for (let r = firstRow; r < lastRow; r += 1) {
-    const group = found.slice(r * cols, Math.min(shown, (r + 1) * cols));
-    if (group.length) rows.push(<CoverRow key={group[0].id} books={group} top={r * rowH} height={rowH} cols={cols} chosen={chosen} onOpen={open} />);
+    const inicio = r * cols;
+    rows.push(<CoverRow key={found[inicio].id} books={found} first={inicio} shown={shown} top={r * rowH} height={rowH} cols={cols} chosen={chosen} onOpen={open} />);
   }
   else for (let i = first; i < last; i += 1) rows.push(<Row key={found[i].id} book={found[i]} index={i} total={found.length} placed={placed.has(found[i].id)} chosen={chosen.has(found[i].id)} onOpen={open} onToggle={visit ? null : toggle} />);
 
@@ -327,7 +349,7 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
             e.currentTarget.querySelector('input')?.blur();
           }}
         >
-          <input type="search" value={query} placeholder={visit?.searchLabel ?? 'Título, autor o ISBN'} aria-label={visit?.searchLabel ?? 'Buscar por título, autor o ISBN'} enterKeyHint="search" autoComplete="off" onChange={(e) => setQuery(e.target.value)} />
+          <input type="search" value={query} aria-description="Para limitar la búsqueda, empieza por autor: o título:" placeholder={visit?.searchLabel ?? 'Título, autor o ISBN'} aria-label={visit?.searchLabel ?? 'Buscar por título, autor o ISBN'} enterKeyHint="search" autoComplete="off" onChange={(e) => setQuery(e.target.value)} />
           {query && (
             <button type="button" className="plab-library__clear" aria-label="Borrar la búsqueda" onClick={() => setQuery('')}>
               <X aria-hidden="true" />
@@ -375,13 +397,13 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
                 ))}
               </select>
             </label>
-            {!visit && <FiltrosLectura books={sorted} valor={filtros} cambiar={cambiar} />}
+            {!visit && <FiltrosLectura books={catalogo} valor={filtros} cambiar={cambiar} />}
             {!visit && (
               <label>
                 <input type="checkbox" checked={onlyChosen} onChange={(e) => setOnlyChosen(e.target.checked)} /> Solo los expuestos en la habitación
               </label>
             )}
-            {!visit && <button className="lit-boton" type="button" onClick={limpiar}>Limpiar filtros</button>}
+            {!visit && <button className="lit-boton" type="button" onClick={() => limpiar()}>Limpiar filtros</button>}
           </div>
         )}
         {onlyChosen && (
@@ -420,7 +442,14 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
         {!visit && sorted.length > 0 && !found.length && !optionsOpen && (
           <div className="lit-vacia">
             <p className="lit-vacia__titulo">No hay coincidencias</p>
-            <button type="button" className="lit-boton lit-boton--verde" onClick={limpiar}>Limpiar filtros</button>
+            {query.trim() && searched === query && <Sugerencias key={query} books={seleccionados} query={query} elegir={texto => {
+              setQuery(texto);
+              root.current?.querySelector('input[type="search"]')?.focus({ preventScroll: true });
+            }} />}
+            {query.trim() && (ids || status !== 'all' || activos > 0 || onlyChosen) && (
+              <button type="button" className="lit-boton" onClick={() => limpiar(true)}>Buscar sin filtros</button>
+            )}
+            <button type="button" className="lit-boton lit-boton--verde" onClick={() => limpiar()}>{query.trim() ? 'Mostrar toda la biblioteca' : 'Limpiar filtros'}</button>
           </div>
         )}
         {!visit && covers && found.length > 0 && shown >= found.length && (
@@ -438,4 +467,25 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
       </div>
     </section>
   );
+}
+
+// Esperar una pausa antes de calcular alternativas. La consulta escrita nunca se sustituye automáticamente.
+function Sugerencias({ books, query, elegir }) {
+  const [resultado, actualizar] = useState(null);
+  useEffect(() => {
+    const id = setTimeout(() => actualizar({ books, opciones: sugerenciasBiblioteca(books, query) }), 180);
+    return () => clearTimeout(id);
+  }, [books, query]);
+  if (resultado?.books !== books) return null;
+  return resultado.opciones.length ? (
+    <div className="lit-vacia__botones lit-sugerencias">
+      <p className="lit-vacia__texto" role="status">¿Buscabas esto?</p>
+      {resultado.opciones.map(({ texto, book }) => (
+        <button key={texto} className="lit-boton" type="button" onClick={() => elegir(texto)}>
+          <span aria-hidden="true"><RowCover book={book} /></span>
+          <span>{book.title}<small>{book.author}</small><em>Buscar «{texto}»</em></span>
+        </button>
+      ))}
+    </div>
+  ) : <p className="lit-vacia__texto">Prueba con menos palabras o limita la búsqueda con «autor:» o «título:».</p>;
 }

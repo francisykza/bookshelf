@@ -16,27 +16,81 @@ export const pendingBooks = (books) => libraryBooks(books).filter((b) => b.statu
 export const finishedBooks = (books) => libraryBooks(books).filter((b) => b.status === 'read');
 export const abandonedBooks = (books) => libraryBooks(books).filter((b) => b.status === 'abandoned');
 
-/**
- * Texto en el que se busca: título, autor e ISBN guardado (sin mayúsculas, tildes ni espacios sobrantes). 1.59 (§59.2):
- * se calcula una vez por libro (los libros no se modifican: un cambio crea otro objeto), no en cada tecla.
- */
-const searchCache = new WeakMap();
-const searchText = (book) => {
-  let text = searchCache.get(book);
-  if (text === undefined) {
-    text = normalizeText(`${book.title ?? ''} ${book.author ?? ''} ${book.isbn ?? ''} ${isbnKey(book.isbn)}`);
-    searchCache.set(book, text);
+// El filtro normal sigue admitiendo palabras en cualquier orden. Un prefijo explícito limita el campo.
+const indice = new WeakMap();
+export function prepararBusqueda(book) {
+  let registro = indice.get(book);
+  if (!registro) {
+    const title = normalizeText(book.title);
+    const author = normalizeText(book.author);
+    const isbn = book.isbn ? normalizeText(book.isbn) + ' ' + isbnKey(book.isbn) : '';
+    registro = { title, author, all: title + ' ' + author + ' ' + isbn };
+    indice.set(book, registro);
   }
-  return text;
-};
+  return registro;
+}
 
-/**
- * Búsqueda y filtro de estado a la vez sobre TODA la biblioteca (no solo lo pintado). `status`: 'all' o uno
- * de `LIBRARY_STATUSES`; `query`: cada palabra debe aparecer en título, autor o ISBN.
- */
+function consulta(query) {
+  const match = /^\s*(autor|t[ií]tulo)\s*:\s*/i.exec(query);
+  const field = !match ? 'all' : match[1].toLowerCase() === 'autor' ? 'author' : 'title';
+  const text = match ? query.slice(match[0].length) : query;
+  const isbn = !match && /\d/.test(text) ? isbnKey(text) : '';
+  return { field, terms: (isbn || normalizeText(text)).split(' ').filter(Boolean), prefix: match?.[0] ?? '' };
+}
+
 export function filterLibrary(books, { status = 'all', query = '' } = {}) {
-  const terms = (isbnKey(query) || normalizeText(query)).split(' ').filter(Boolean);
-  return libraryBooks(books).filter((b) => (status === 'all' || b.status === status) && terms.every((t) => searchText(b).includes(t)));
+  const list = libraryBooks(books);
+  const { field, terms } = consulta(query);
+  if (!terms.length) return status === 'all' ? list : list.filter(b => b.status === status);
+  return list.filter(b => {
+    if (status !== 'all' && b.status !== status) return false;
+    const value = prepararBusqueda(b)[field];
+    for (const term of terms) if (!value.includes(term)) return false;
+    return true;
+  });
+}
+
+// Solo una inserción, omisión, sustitución o intercambio de dos letras contiguas.
+function unaErrata(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  if (a.length > b.length) return unaErrata(b, a);
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  if (a.length < b.length) return a.slice(i) === b.slice(i + 1);
+  return i < a.length && (a.slice(i + 1) === b.slice(i + 1) ||
+    (a[i] === b[i+1] && a[i+1] === b[i] && a.slice(i+2) === b.slice(i+2)));
+}
+
+// Solo al agotarse los resultados, sobre la selección ya filtrada. Nunca adivinar un número o ISBN.
+export function sugerenciasBiblioteca(books, query) {
+  const { field, terms, prefix } = consulta(query);
+  if (terms.length > 8 || !terms.some(t => t.length >= 4) || /\d/.test(query) || /^\s*isbn\b/i.test(query)) return [];
+  const propuestas = new Map();
+  for (const book of books) {
+    const datos = prepararBusqueda(book);
+    const texto = datos[field];
+    let falta = -1;
+    for (let i=0; i<terms.length; i++) {
+      if (texto.includes(terms[i])) continue;
+      if (falta !== -1 || terms[i].length < 4 || terms[i].length > 40) { falta = -1; break; }
+      falta = i;
+    }
+    if (falta === -1) continue;
+    const palabras = field === 'all' ? datos.title + ' ' + datos.author : texto;
+    for (const palabra of palabras.split(' ')) {
+      if (palabra.length < 3 || /\d/.test(palabra) || !unaErrata(terms[falta], palabra)) continue;
+      const corregida = [...terms];
+      corregida[falta] = palabra;
+      const clave = corregida.join(' ');
+      if (propuestas.has(clave)) continue;
+      const original = field === 'author' ? book.author : field === 'title' ? book.title : [book.title, book.author].join(' ');
+      const palabrasOriginales = String(original).match(/[\p{L}\p{M}]+/gu) ?? [];
+      corregida[falta] = palabrasOriginales.find(p => normalizeText(p) === palabra) ?? palabra;
+      propuestas.set(clave, { texto: prefix + corregida.join(' '), book });
+      if (propuestas.size === 3) return [...propuestas.values()];
+    }
+  }
+  return [...propuestas.values()];
 }
 
 /**

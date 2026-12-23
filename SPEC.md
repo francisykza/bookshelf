@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.289.0 · 2026-12-22 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.290.0 · 2026-12-23 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12688,3 +12688,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Tarjetas con cubierta, título, autor, avance, fecha relativa y selección o borrador. Otros libros incluye pendientes y abandonados, con los borradores primero. Buscador por autor o título, también en En curso si hay más de seis lecturas. Tandas de 20 resultados. Flechas, Intro, espacio, Escape, Atrás y devolución del foco al selector.
 - Se conserva el formulario montado por libro durante el registro, con modalidad, fecha y minutos. Elegir un libro no registra nada. Guardar retira solo el formulario guardado y vuelve al selector si hay otro borrador. Deshacer sigue disponible ocho segundos. Si se termina un libro con borradores pendientes, la reseña espera hasta resolverlos. Si se terminan varios, se ofrece la del último terminado. Las demás siguen disponibles en las fichas. Sin borradores pendientes se conserva la salida habitual.
 - Entrada escalonada de tarjetas, cambio de cubierta y avance de barra. Se respeta el movimiento reducido y los temas de día y noche. Sin migraciones ni almacenamiento permanente de borradores.
+
+## 290. Búsqueda inteligente y bibliotecas grandes (1.290.0)
+
+- En Mi biblioteca, además de combinar términos de título, autor e ISBN, se puede restringir la consulta con «autor:» o «título:» (también sin tilde). Se conservan el orden elegido y la equivalencia de ISBN-10 e ISBN-13.
+- En la biblioteca propia, si no hay resultados, tras 180 ms sin escribir se proponen hasta tres consultas con ejemplo de portada, título y autor de la selección filtrada. Se contempla una sola letra omitida, añadida, intercambiada con la contigua o sustituida en una palabra de cuatro o más letras. Se excluyen números e ISBN. Solo se cambia la consulta al pulsar una sugerencia. «Buscar sin filtros» conserva el texto y quita las restricciones.
+- Índice local en memoria por ejemplar. Desde 500 libros se prepara por tandas durante los ratos libres del navegador si existe requestIdleCallback. Si falta alguna clave se puede resolver al buscar. Se separan selección y texto, se reutilizan las filas de portadas y se normaliza la autoría una vez por libro antes de ordenar. Sin consultas externas para generar sugerencias ni cambios de datos o servidor.
