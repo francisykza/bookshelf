@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.295.1 aprobada el 24-12-2026.** La app ampliada en Safari de iPhone (§295.1). Va delante de la 1.296.0, que sigue en maqueta.
+- **1.295.1 aprobada y publicada el 24-12-2026.** La app ampliada en Safari de iPhone (§295.1). Va delante de la 1.296.0, que sigue en maqueta.
 
 - **1.295.0 aprobada y publicada el 23-12-2026.** Mi semana (§295).
 
@@ -1430,12 +1430,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Bitácora
 
-### 24-12-2026 · 1.295.1, la app ampliada en Safari (Claude; aprobada, «Sí, publícala»)
+### 24-12-2026 · 1.295.1, la app ampliada en Safari (Claude; aprobada, «Sí, publícala», y publicada)
 
 - Pedido: Francisco pasó una captura de una compañera: «usa la app en safari [...] se le ve toda la app asi aumentada».
 - Hecho (SPEC §295.1): `index.html` pone `maximum-scale=1` solo en iPhone, iPad y iPod. La captura es zoom de la página, no un desborde. Causa más probable, no confirmada: el zoom de iOS al tocar campos con letra de menos de 16 px. Versión en package.json, public/sw.js, src/diag.js y SPEC.
 - Pruebas: v1295-1-zoom.spec.js, v1295 y v1290 a 360 y 390 (12) y el viewport en WebKit (4), en verde; build. Sin verificar en un iPhone: WebKit de Windows no reproduce ese zoom.
-- Sigue: que su compañera lo compruebe en su iPhone. El commit lleva también la entrada de la maqueta 1.296.0 de ChatGPT. Fuera, la migración aplazada del pasaporte.
+- Publicada: commit 26c39ca en ambas ramas; libotown.es sirve la v1.295.1 con el límite en su portada. Sigue: que su compañera lo compruebe en su iPhone. El commit lleva también la entrada de la maqueta 1.296.0 de ChatGPT. Fuera, la migración aplazada del pasaporte.
 
 ### 23-12-2026 · Maqueta 1.296.0 (ChatGPT, pendiente de aprobación)
 
