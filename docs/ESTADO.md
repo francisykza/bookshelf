@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.295.1 aprobada el 24-12-2026.** La app ampliada en Safari de iPhone (§295.1). Va delante de la 1.296.0, que sigue en maqueta.
+
 - **1.295.0 aprobada y publicada el 23-12-2026.** Mi semana (§295).
 
 - **1.294.0 aprobada y publicada el 23-12-2026.** Mi plan de lectura (§294).
@@ -923,7 +925,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Preparar la propuesta visual de la 1.296.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Revisar con Francisco la propuesta visual del marcapáginas para la 1.296.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1427,6 +1429,18 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 24-12-2026 · 1.295.1, la app ampliada en Safari (Claude; aprobada, «Sí, publícala»)
+
+- Pedido: Francisco pasó una captura de una compañera: «usa la app en safari [...] se le ve toda la app asi aumentada».
+- Hecho (SPEC §295.1): `index.html` pone `maximum-scale=1` solo en iPhone, iPad y iPod. La captura es zoom de la página, no un desborde. Causa más probable, no confirmada: el zoom de iOS al tocar campos con letra de menos de 16 px. Versión en package.json, public/sw.js, src/diag.js y SPEC.
+- Pruebas: v1295-1-zoom.spec.js, v1295 y v1290 a 360 y 390 (12) y el viewport en WebKit (4), en verde; build. Sin verificar en un iPhone: WebKit de Windows no reproduce ese zoom.
+- Sigue: que su compañera lo compruebe en su iPhone. El commit lleva también la entrada de la maqueta 1.296.0 de ChatGPT. Fuera, la migración aplazada del pasaporte.
+
+### 23-12-2026 · Maqueta 1.296.0 (ChatGPT, pendiente de aprobación)
+
+- Francisco aprobó pasar a la propuesta visual. Propongo «¿Por dónde iba?» en la ficha de libros en curso, con acceso discreto desde el registro rápido. Un marcapáginas privado por lectura con una pista del lector, capítulo opcional y posición al guardar. Maqueta en qa-report/v1296-marca/marca.html con arte de notas-263 y mar-254, cinta, entrada de nota y cambio de portada.
+- Edge simulado a 360 y 390, día y noche, edición, borrador por libro, cambio, cancelación, creación y movimiento reducido. Datos de ejemplo solo en memoria. Sin integración. Solo bitácora sin commit. Esperar visto bueno. Migración aplazada del pasaporte sin cambios (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
 
 ### 23-12-2026 · 1.295.0 (ChatGPT, aprobada y publicada)
 

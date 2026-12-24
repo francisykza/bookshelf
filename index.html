@@ -6,6 +6,14 @@
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" type="image/svg+xml" href="/icons/libotown.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script>
+      // 1.295.1 (SPEC §295.1): el iPhone amplía la página al tocar un campo con letra de menos de 16 px y a veces la deja así.
+      // Con este límite no lo hace, y en Safari se sigue pudiendo ampliar con los dedos. Solo allí: en Android lo impediría.
+      // El iPad dice ser un Mac, pero con pantalla táctil.
+      if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) {
+        document.querySelector('meta[name="viewport"]').content += ', maximum-scale=1';
+      }
+    </script>
     <meta name="theme-color" content="#351c0e" />
     <!-- PWA: instalable y a pantalla completa en el móvil -->
     <link rel="manifest" href="/manifest.webmanifest" />

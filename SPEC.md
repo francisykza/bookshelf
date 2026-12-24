@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.295.0 · 2026-12-23 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.295.1 · 2026-12-24 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12724,3 +12724,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Registro rápido de hoy → Cambiar de libro → Mi semana. Siete fechas locales a partir de hoy. Las metas se calculan con repartoPlan para cada libro, respetando los días elegidos y sin sumar puntos porcentuales entre libros. Se muestran las metas cumplidas de hoy, incluidas las lecturas terminadas hoy con plan activo. Los planes vencidos se indican aparte. Sin planes, se explica cómo crearlos en la ficha.
 - Los días futuros son previsiones de solo lectura. Hoy se puede abrir el mismo formulario de registro de un libro en curso. El guardado vuelve a la agenda con Deshacer durante la ventana habitual. Si hay otro borrador se vuelve al selector para conservarlo. Al finalizar se mantiene el recorrido de reseña. En registros abiertos para una fecha anterior se conserva el selector original.
 - Colores por libro, cambio de día con velero, entrada escalonada de tarjetas y llenado de barras con movimiento reducido. No se guarda una segunda agenda. Sin migraciones ni cambios en el formato de los libros.
+
+### 295.1. La app ampliada en Safari (1.295.1)
+
+- A una compañera de Francisco se le veía toda la app ampliada y cortada por los lados en Safari de iPhone. La página mide lo que la pantalla (390 de 390, sin desborde). La causa más probable es el zoom de iOS al tocar un campo con letra de menos de 16 px, que puede quedarse puesto. Varios campos tienen 13, 14 o 15 px.
+- `index.html` añade `maximum-scale=1` al viewport solo en iPhone, iPad y iPod, antes de pintar. Evita ese zoom en todos los campos sin cambiar su letra. Safari sigue dejando ampliar con los dedos. En Android no se añade porque allí lo impediría.
+- Prueba en v1295-1-zoom.spec.js. WebKit de Windows no reproduce ese zoom, así que hay que comprobarlo en un iPhone.
