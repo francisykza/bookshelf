@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.297.0 aprobada, en publicación.** ¿Cuánto me queda? (§297).
+
 - **1.296.0 aprobada y publicada el 26-12-2026.** Marcapáginas y metas para ebook (§296).
 
 - **1.295.1 aprobada y publicada el 24-12-2026.** La app ampliada en Safari de iPhone (§295.1).
@@ -927,7 +929,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Revisar con Francisco la maqueta de «¿Cuánto me queda?» para la 1.297.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Verificar la publicación de la 1.297.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1431,6 +1433,16 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 26-12-2026 · 1.297.0 (ChatGPT, aprobada)
+
+- Francisco aprueba publicar §297 y pregunta dónde está Mi semana. Ruta comprobada en el código y en v1295, desde el piso por Registrar lectura y Cambiar de libro, solo para hoy. Pruebas de construcción abajo. Sin migraciones.
+
+### 26-12-2026 · 1.297.0 (ChatGPT, esperando aprobación)
+
+- Francisco aprobó construir «¿Cuánto me queda?» con las tres animaciones. SPEC §297. PlanLectura, TiempoLectura, CSS, dominio tiempoLectura y reutilización de lecturaActual en reading. Versiones en package, sw, diag y SPEC.
+- 333 pruebas de dominio y estado, oxlint y build correctos (aviso de tamaño). Edge a 360 y 390, v1294 y v1297, cuatro pruebas correctas. Repetidos los dos casos de v1297 tras ajustar el rótulo. Capturas en qa-report/v1297-tiempo. Comprobados página, ebook, historial insuficiente, movimiento reducido, vuelta al borrador y conservación del progreso. Sin prueba en dispositivos físicos.
+- Construcción local sin commit. Esperar autorización para publicar. Producción 1.296.0. Migración aplazada del pasaporte sin cambios (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
 
 ### 26-12-2026 · 1.296.0 publicada y propuesta 1.297.0 (ChatGPT)
 

@@ -236,7 +236,7 @@ export function ciclo(book, e) {
 }
 
 // Si se empezó de nuevo el mismo día, una sesión antigua sin hora no se puede atribuir con seguridad.
-function lecturaActual(book, e) {
+export function lecturaActual(book, e) {
   if (!book.pastReads?.length) return true;
   if (!book.startedAt || !Number.isFinite(Date.parse(book.startedAt)) || ciclo(book, e) !== book.pastReads.length + 1) return false;
   const inicio = new Date(book.startedAt);

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Bookmark, CalendarDays, ChevronRight, Moon, Sun, X } from 'lucide-react';
+import { Clock, Bookmark, CalendarDays, ChevronRight, Moon, Sun, X } from 'lucide-react';
 import { useAtras } from '../../hooks/useAtras';
 import { modales } from '../ui/modalesAbiertos';
 import { Cover } from '../shelf/BookItem';
@@ -8,6 +8,7 @@ import { dayKey, parseDay } from '../../domain/dates';
 import { fmtNum, formatPercent, percentRead } from '../../domain/books';
 import { equivalentePagina, planValido, repartoPlan, nuevoPlan, fechaPlan } from '../../domain/planLectura';
 import './planLectura.css';
+import { TiempoLectura } from './TiempoLectura';
 
 const names = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 const label = (key) => parseDay(key).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -40,7 +41,19 @@ function Editor({ book, saved, save, today, luz, close }) {
   const { rows, percent, error, total, current, completed } = repartoPlan(book, plan, today);
   const first = rows[0];
   const pct = percentRead(book);
-  const back = () => (confirm ? setConfirm(false) : close());
+  const [timing, setTiming] = useState(false);
+  const timeButton = useRef(null);
+  const scroll = useRef(null);
+  useLayoutEffect(() => {
+    if (timing) {
+      ref.current.scrollTop = 0;
+      ref.current.querySelector('h1').focus({ preventScroll: true });
+    } else if (scroll.current !== null) {
+      timeButton.current?.focus({ preventScroll: true });
+      ref.current.scrollTop = scroll.current;
+    }
+  }, [timing]);
+  const back = () => (timing ? setTiming(false) : confirm ? setConfirm(false) : close());
   useAtras(true, back);
   useLayoutEffect(() => {
     const d = ref.current,
@@ -53,7 +66,7 @@ function Editor({ book, saved, save, today, luz, close }) {
   }, []);
   return createPortal(
     <dialog
-      className={'plan-lector' + (night ? ' dark' : '')}
+      className={'plan-lector' + (night ? ' dark' : '') + (timing ? ' tl-view' : '')}
       ref={ref}
       aria-labelledby="plan-title"
       onCancel={(e) => {
@@ -62,16 +75,26 @@ function Editor({ book, saved, save, today, luz, close }) {
       }}
     >
       <header>
-        <b>Ficha del libro</b>
-        <h1 id="plan-title">
-          Mi plan
-          <br />
-          de lectura
+        <b>{timing ? 'Mi plan de lectura' : 'Ficha del libro'}</b>
+        <h1 id="plan-title" tabIndex={-1}>
+          {timing ? (
+            <>
+              ¿Cuánto
+              <br />
+              me queda?
+            </>
+          ) : (
+            <>
+              Mi plan
+              <br />
+              de lectura
+            </>
+          )}
         </h1>
         <button className="pl-theme" aria-label={night ? 'Ver de día' : 'Ver de noche'} onClick={() => setNight(!night)}>
           {night ? <Sun /> : <Moon />}
         </button>
-        <button className="pl-close" aria-label="Cerrar plan" onClick={close}>
+        <button className="pl-close" aria-label={timing ? 'Volver al plan' : 'Cerrar plan'} onClick={timing ? back : close}>
           <X />
         </button>
       </header>
@@ -95,108 +118,144 @@ function Editor({ book, saved, save, today, luz, close }) {
             </div>
           </div>
         </div>
-        <div className="pl-when">
-          <label htmlFor="plan-end">Terminar el</label>
-          <input
-            id="plan-end"
-            className="pl-date"
-            type="date"
-            min={today}
-            max={fechaPlan(today, 365)}
-            value={end}
-            required
-            onChange={(e) => setEnd(e.target.value)}
-          />
-        </div>
-        <nav aria-label="Plazo desde hoy">
-          {[7, 14, 30].map((n) => (
-            <button key={n} aria-pressed={end === fechaPlan(today, n)} onClick={() => setEnd(fechaPlan(today, n))}>
-              {n} días
+        {timing ? (
+          <>
+            <TiempoLectura
+              book={book}
+              today={today}
+              current={current}
+              total={total}
+              percent={percent}
+              goal={first?.date === today ? first.target : null}
+              completed={completed}
+              preview={changed}
+            />
+            <button className="tl-link" onClick={back}>
+              Volver a mi plan
             </button>
-          ))}
-        </nav>
-        <div className="pl-row">
-          <h3>Mis días de lectura</h3>
-          <button className="pl-tools" disabled={days.every(Boolean)} onClick={() => setDays(days.map(() => true))}>
-            Todos los días
-          </button>
-        </div>
-        <div className="pl-days" role="group" aria-label="Días de lectura">
-          {names.map((name, i) => (
-            <button key={name} aria-label={name} aria-pressed={days[i]} onClick={() => setDays(days.map((v, k) => (k === i ? !v : v)))}>
-              {'LMXJVSD'[i]}
-            </button>
-          ))}
-        </div>
-        <div className="pl-result" aria-live="polite">
-          {error ? (
-            <div className="pl-info">
-              <span className="pl-cap">Ajusta tu plan</span>
-              <p>{error}</p>
-            </div>
-          ) : (
-            <div className="pl-info" key={end + days.join('') + current}>
-              <div className="pl-cap">
-                {first.date === today ? 'Hoy' : 'Próxima lectura'} · {label(first.date)}
-              </div>
-              <strong>{targetText(first.target, percent)}</strong>
-              {!percent && <div className="pl-ebook">En ebook · {equivalentePagina(first.target, total)}</div>}
-              <p>
-                {amountText(first.amount, percent)} {first.date === today ? 'para hoy' : 'en la próxima sesión'}
-                <br />
-                {rows.length} {rows.length === 1 ? 'sesión' : 'sesiones'} · Fin el {label(rows.at(-1).date)}
-              </p>
-              <Velero />
-            </div>
-          )}
-        </div>
-        {completed && <p>Ya has cumplido la meta de hoy.</p>}
-        {percent && <p>pp = puntos porcentuales de avance.</p>}
-        {!error && (
-          <details>
-            <summary>Ver el plan por días</summary>
-            <div className="pl-route" key={end + days.join('')}>
-              {rows.map((r) => (
-                <div className="pl-row" key={r.date}>
-                  <span>{r.date === today ? 'Hoy' : label(r.date)}</span>
-                  <span>+{amountText(r.amount, percent)}</span>
-                  <b>{percent ? formatPercent(r.target / 10) : 'Hasta la ' + r.target}{!percent && <small>{equivalentePagina(r.target, total)}</small>}</b>
-                </div>
-              ))}
-            </div>
-          </details>
-        )}
-        {confirm ? (
-          <div className="pl-confirm">
-            <p>¿Quitar el plan? Se conservarán el progreso y el historial.</p>
-            <button
-              className="pl-primary"
-              onClick={() => {
-                save(null);
-                close();
-              }}
-            >
-              Sí, quitar el plan
-            </button>
-            <button onClick={() => setConfirm(false)}>Cancelar</button>
-          </div>
+          </>
         ) : (
           <>
-            <button
-              className="pl-primary"
-              disabled={!!error}
-              onClick={() => {
-                if (changed) save(plan);
-                close();
-              }}
-            >
-              <Bookmark />
-              {changed ? 'Guardar plan' : 'Listo'}
-            </button>
-            {saved && (
-              <button className="pl-remove" onClick={() => setConfirm(true)}>
-                Quitar plan
+            <div className="pl-when">
+              <label htmlFor="plan-end">Terminar el</label>
+              <input
+                id="plan-end"
+                className="pl-date"
+                type="date"
+                min={today}
+                max={fechaPlan(today, 365)}
+                value={end}
+                required
+                onChange={(e) => setEnd(e.target.value)}
+              />
+            </div>
+            <nav aria-label="Plazo desde hoy">
+              {[7, 14, 30].map((n) => (
+                <button key={n} aria-pressed={end === fechaPlan(today, n)} onClick={() => setEnd(fechaPlan(today, n))}>
+                  {n} días
+                </button>
+              ))}
+            </nav>
+            <div className="pl-row">
+              <h3>Mis días de lectura</h3>
+              <button className="pl-tools" disabled={days.every(Boolean)} onClick={() => setDays(days.map(() => true))}>
+                Todos los días
               </button>
+            </div>
+            <div className="pl-days" role="group" aria-label="Días de lectura">
+              {names.map((name, i) => (
+                <button key={name} aria-label={name} aria-pressed={days[i]} onClick={() => setDays(days.map((v, k) => (k === i ? !v : v)))}>
+                  {'LMXJVSD'[i]}
+                </button>
+              ))}
+            </div>
+            <div className="pl-result" aria-live="polite">
+              {error ? (
+                <div className="pl-info">
+                  <span className="pl-cap">Ajusta tu plan</span>
+                  <p>{error}</p>
+                </div>
+              ) : (
+                <div className="pl-info" key={end + days.join('') + current}>
+                  <div className="pl-cap">
+                    {first.date === today ? 'Hoy' : 'Próxima lectura'} · {label(first.date)}
+                  </div>
+                  <strong>{targetText(first.target, percent)}</strong>
+                  {!percent && <div className="pl-ebook">En ebook · {equivalentePagina(first.target, total)}</div>}
+                  <p>
+                    {amountText(first.amount, percent)} {first.date === today ? 'para hoy' : 'en la próxima sesión'}
+                    <br />
+                    {rows.length} {rows.length === 1 ? 'sesión' : 'sesiones'} · Fin el {label(rows.at(-1).date)}
+                  </p>
+                  <Velero />
+                </div>
+              )}
+            </div>
+            {completed && <p>Ya has cumplido la meta de hoy.</p>}
+            {percent && <p>pp = puntos porcentuales de avance.</p>}
+            {!error && (
+              <details>
+                <summary>Ver el plan por días</summary>
+                <div className="pl-route" key={end + days.join('')}>
+                  {rows.map((r) => (
+                    <div className="pl-row" key={r.date}>
+                      <span>{r.date === today ? 'Hoy' : label(r.date)}</span>
+                      <span>+{amountText(r.amount, percent)}</span>
+                      <b>
+                        {percent ? formatPercent(r.target / 10) : 'Hasta la ' + r.target}
+                        {!percent && <small>{equivalentePagina(r.target, total)}</small>}
+                      </b>
+                    </div>
+                  ))}
+                </div>
+              </details>
+            )}
+            {!error && !confirm && (
+              <button
+                className="tl-link"
+                ref={timeButton}
+                onClick={() => {
+                  scroll.current = ref.current.scrollTop;
+                  setTiming(true);
+                }}
+              >
+                <Clock />
+                ¿Cuánto me queda?
+              </button>
+            )}
+            {confirm ? (
+              <div className="pl-confirm">
+                <p>¿Quitar el plan? Se conservarán el progreso y el historial.</p>
+                <button
+                  className="pl-primary"
+                  onClick={() => {
+                    save(null);
+                    close();
+                  }}
+                >
+                  Sí, quitar el plan
+                </button>
+                <button onClick={() => setConfirm(false)}>Cancelar</button>
+              </div>
+            ) : (
+              <>
+                <button
+                  className="pl-primary"
+                  disabled={!!error}
+                  onClick={() => {
+                    if (changed) save(plan);
+                    close();
+                  }}
+                >
+                  <Bookmark />
+                  {changed ? 'Guardar plan' : 'Listo'}
+                </button>
+                {saved && (
+                  <button className="pl-remove" onClick={() => setConfirm(true)}>
+                    Quitar plan
+                  </button>
+                )}
+              </>
             )}
           </>
         )}

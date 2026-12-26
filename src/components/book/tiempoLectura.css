@@ -1,0 +1,176 @@
+dialog.plan-lector.tl-view {
+  --sky: url(/assets/library/lectura-260/dia.webp);
+}
+dialog.plan-lector.tl-view.dark {
+  --sky: url(/assets/library/lectura-260/noche.webp);
+}
+.plan-lector .tl-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  width: 100%;
+  margin: 10px 0;
+  color: var(--accent);
+  font-weight: bold;
+}
+.tl-view .tl-card {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 15px;
+  padding: 15px;
+  box-shadow: 0 3px #8f56341c;
+}
+.tl-view .tl-hero {
+  margin: 14px 0;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 95% 120%, #955551, transparent 71%), linear-gradient(145deg, #102a42, #24314b);
+  color: #fff1d6;
+  padding-right: 98px;
+}
+.tl-view .tl-hero strong {
+  display: block;
+  font: bold clamp(26px, 8vw, 34px)/1.15 Georgia;
+  margin: 6px 0;
+}
+.tl-view .tl-hero p {
+  color: #ffeac4;
+}
+.tl-view .tl-hero svg {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 29%;
+  max-width: 98px;
+  height: auto;
+  stroke: #f6cc80;
+}
+.tl-view .tl-hands {
+  animation: tlClock 0.75s both;
+  transform-origin: center;
+}
+.tl-view .tl-card h3 {
+  font: bold 20px Georgia;
+  margin: 0 0 11px;
+  color: var(--ink);
+}
+.tl-view .tl-options {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 16px;
+}
+.tl-view .tl-options button {
+  flex: 1;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--accent);
+  font: bold 15px Georgia;
+}
+.tl-view button[aria-pressed='true'] {
+  background: #205545;
+  color: #fff3dc;
+  box-shadow: 0 2px #153d30;
+}
+.tl-view .tl-track {
+  height: 9px;
+  background: #b7936544;
+  border-radius: 8px;
+  margin: 9px 0 8px;
+  position: relative;
+}
+.tl-track i,
+.tl-track b {
+  position: absolute;
+  height: 100%;
+  border-radius: 8px;
+  background: #418372;
+}
+.tl-track b {
+  background: #e5a944;
+  transition: width 0.5s;
+}
+.tl-track b:after {
+  content: '';
+  position: absolute;
+  right: -4px;
+  top: -3px;
+  border: 2px solid #fff3da;
+  border-radius: 50%;
+  width: 11px;
+  height: 11px;
+  background: #c58323;
+  box-shadow: 0 0 0 1px #88581d;
+  z-index: 1;
+}
+.tl-view .tl-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: var(--accent);
+  font: bold 14px system-ui;
+}
+.tl-view .tl-row small {
+  font: 13px system-ui;
+  color: var(--muted);
+}
+.tl-row strong {
+  font: bold 21px Georgia;
+  animation: tlRise 0.35s;
+}
+.tl-view .tl-message {
+  margin: 12px 0 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+.tl-goal {
+  margin-top: 15px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.tl-goal strong {
+  display: block;
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+.tl-view details p {
+  padding: 0 5px 8px;
+}
+@keyframes tlClock {
+  from {
+    transform: rotate(-125deg);
+  }
+}
+@keyframes tlRise {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl-view .tl-hands,
+  .tl-row strong {
+    animation: none;
+  }
+  .tl-track b {
+    transition: none;
+  }
+}
+
+.tl-view .tl-goal strong {
+  text-wrap: balance;
+}
+.tl-view .pl-book {
+  margin-bottom: 12px;
+}
+.tl-view .tl-hero {
+  margin: 12px 0;
+}
+.tl-view summary {
+  font-size: 15px;
+}

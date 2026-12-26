@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.296.0 · 2026-12-26 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.297.0 · 2026-12-26 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12736,3 +12736,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - En la ficha y el registro rápido de un libro en curso, un marcapáginas privado guarda capítulo (60 caracteres) y nota (280), ambos opcionales, con fecha y posición al guardar. Se actualiza a petición. No crea sesiones ni altera el progreso. Se conserva en settings.readingMarks por libro y se retira al eliminarlo o iniciar una relectura.
 - Selector de lecturas con borradores independientes durante la apertura, aviso antes de descartarlos al cerrar y confirmación de borrado. Día y noche con los fondos de Notas. Cinta, aparición del texto y movimiento de cubierta respetan la preferencia de movimiento reducido.
 - Para planes por páginas, la ficha, el objetivo principal, cada día del plan y Mi semana muestran también el porcentaje acumulado de destino según el total de páginas, con una cifra decimal como máximo. El 100 % se reserva para el final. Sin duplicar porcentajes en planes que ya usan esa unidad.
+
+## 297. ¿Cuánto me queda? (1.297.0)
+
+- Mi plan de lectura abre una previsión de tiempo sin modificar la posición, la fecha, los días ni el historial. Con un plan válido se puede simular una sesión de 10, 20, 30 o 45 minutos, comparar con la meta de hoy si la hay y volver al borrador. De entrada, 20 minutos.
+- Se suman avance y tiempo de las últimas cuatro sesiones válidas de la lectura actual en su unidad actual, excluyendo correcciones, fechas futuras y sesiones sin minutos o sin avance. Mínimo dos. Tiempo en minutos redondeado hacia arriba, posición en páginas completas o décimas de punto porcentual, hasta el final. El desglose explica la muestra.
+- Día y noche con fondos de lectura-260. Giro de agujas, transición de la barra y aparición de la posición, respetando movimiento reducido. Sin cambios en los datos guardados.
