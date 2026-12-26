@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.296.0 aprobada, en publicación.** Marcapáginas y metas para ebook (§296).
+- **1.296.0 aprobada y publicada el 26-12-2026.** Marcapáginas y metas para ebook (§296).
 
 - **1.295.1 aprobada y publicada el 24-12-2026.** La app ampliada en Safari de iPhone (§295.1).
 
@@ -927,7 +927,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Verificar la publicación de la 1.296.0 y preparar la maqueta 1.297.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Revisar con Francisco la maqueta de «¿Cuánto me queda?» para la 1.297.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1431,6 +1431,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 26-12-2026 · 1.296.0 publicada y propuesta 1.297.0 (ChatGPT)
+
+- Francisco aprobó publicar §296 y seguir con la propuesta visual. Commit 4552d0a en ambas ramas. Vercel success. Portada y sw.js devuelven 200. La primera consulta aún daba 1.295.1, después sw.js confirmó v1.296.0 con y sin parámetro.
+- Maqueta local «¿Cuánto me queda?» en qa-report/v1297-tiempo/tiempo.html. Dentro de Mi plan de lectura, tiempo restante del libro y simulación de 10, 20, 30 o 45 minutos frente al objetivo. Arte existente lectura-260 y mar-254, reloj, barra y aparición de la previsión. Solo ejemplos en memoria, sin integrar ni modificar datos. Edge a 360 y 390, día, noche, ebook, desglose y movimiento reducido. Sin comprobar en móvil físico.
+- Esperar visto bueno para construir. Fuera del commit las sondas, .claude/ y la migración aplazada del pasaporte (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
 
 ### 26-12-2026 · 1.296.0 (ChatGPT, aprobada)
 
