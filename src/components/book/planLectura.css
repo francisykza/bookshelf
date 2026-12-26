@@ -424,3 +424,13 @@ dialog.plan-lector::backdrop {
     font-size: 13px;
   }
 }
+
+.plan-lector .pl-ebook {
+  color: #ffdf97;
+  font: bold 16px/1.4 system-ui;
+}
+.plan-lector .pl-route b small {
+  display: block;
+  text-align: right;
+  font: 600 13px system-ui;
+}

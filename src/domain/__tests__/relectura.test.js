@@ -7,6 +7,13 @@ import { reducer } from '../../state/useLibrary';
 const book = (over = {}) => ({ id: 'b1', title: 'Libro', pageCount: 300, trackBy: 'pages', currentPage: 300, currentPercent: 100, status: 'read', startedAt: '2026-10-01T10:00:00.000Z', finishedAt: '2026-10-20T10:00:00.000Z', ...over });
 
 describe('relectura', () => {
+  it.each(['startReread', 'removeBook'])('%s retira solo la marca del libro afectado', (type) => {
+    const settings = { readingMarks: { b1: { note: 'fin' }, b2: { note: 'inicio' } } };
+    const next = reducer({ books: [book()], settings, progress: { readingLog: [] } }, { type, id: 'b1' });
+    expect(next.settings.readingMarks).toEqual({ b2: { note: 'inicio' } });
+    expect(settings.readingMarks.b1.note).toBe('fin');
+  });
+
   it('guarda la lectura anterior y empieza desde la página 0', () => {
     const next = startReread(book(), '2026-11-07T09:00:00.000Z');
     expect(next).toMatchObject({ status: 'reading', currentPage: 0, currentPercent: 0, startedAt: '2026-11-07T09:00:00.000Z', finishedAt: null });

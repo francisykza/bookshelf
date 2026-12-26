@@ -1,0 +1,400 @@
+.marca-lectura * {
+  box-sizing: border-box;
+}
+dialog.marca-lectura {
+  margin: 0;
+  background: #20191e;
+  color: var(--ink);
+  font:
+    16px Georgia,
+    serif;
+  --ink: #432714;
+  --accent: #205344;
+  --paper: #fff3dc;
+  --muted: #735038;
+  --card: #fffbef;
+  --line: #d7b57b;
+  --sky: url(/assets/library/notas-263/dia.webp);
+  --rule: #ab78253b;
+  --ribbon: #963b34;
+}
+dialog.marca-lectura.dark {
+  --ink: #ffebc8;
+  --accent: #b4e3cb;
+  --paper: #221d2a;
+  --muted: #ebcca5;
+  --card: #352c39;
+  --line: #896548;
+  --sky: url(/assets/library/notas-263/noche.webp);
+  --rule: #dbbf8836;
+  --ribbon: #275c5b;
+  color-scheme: dark;
+}
+.marca-lectura header {
+  background:
+    linear-gradient(90deg, #0b2b34eb, transparent 83%),
+    var(--sky) 61% center/cover;
+  padding: 28px 16px;
+  color: #fff4d8;
+  position: relative;
+  height: 146px;
+  border-bottom: 3px solid #bc883d;
+  text-shadow: 0 2px 6px #0e141b;
+}
+.marca-lectura h1 {
+  font-size: clamp(29px, 8vw, 35px);
+  margin: 7px 0 0;
+  letter-spacing: -0.7px;
+  line-height: 1;
+}
+.marca-lectura header b,
+.marca-lectura .cap {
+  font: 750 11px/1.5 system-ui;
+  color: #ffdc91;
+  letter-spacing: 1.55px;
+  text-transform: uppercase;
+}
+.marca-lectura button,
+.marca-lectura input,
+.marca-lectura textarea {
+  color: inherit;
+  font: inherit;
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.marca-lectura button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.marca-lectura button:focus-visible,
+.marca-lectura input:focus-visible,
+.marca-lectura textarea:focus-visible {
+  outline: 3px solid #ed9929;
+  outline-offset: 1px;
+}
+.marca-lectura button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.marca-lectura .mluz,
+.marca-lectura .mcerrar {
+  position: absolute;
+  right: 13px;
+  top: 13px;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #f1c97e;
+  color: #ffe9bb;
+  border-radius: 50%;
+  background: #102633e8;
+}
+.marca-lectura svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.marca-lectura section {
+  padding: 0 14px;
+}
+.marca-lectura .book {
+  background: var(--card);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  box-shadow: 0 3px #8f56341c;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+  margin: -18px 0 22px;
+  padding: 13px 15px;
+}
+.marca-lectura .cover {
+  background: var(--art) center/100% 100%;
+  width: 61px;
+  height: 90px;
+  transform: rotate(-5deg);
+  box-shadow: 1px 2px 4px #27190c70;
+  flex: none;
+  color: #ffe9b9;
+  font: bold 9px Georgia;
+  text-align: center;
+  overflow: hidden;
+  text-shadow: 0 1px 2px #1c1007;
+}
+.marca-lectura .meta {
+  flex: 1;
+  min-width: 0;
+}
+.marca-lectura h2,
+.marca-lectura h3 {
+  color: var(--accent);
+  margin: 0;
+}
+.marca-lectura h2 {
+  font-size: 21px;
+}
+.marca-lectura p,
+.marca-lectura small,
+.marca-lectura footer {
+  margin: 3px 0;
+  font: 13px/1.45 system-ui;
+  color: var(--muted);
+}
+.marca-lectura .track {
+  height: 7px;
+  background: #a1744438;
+  border-radius: 8px;
+  margin: 10px 0 6px;
+}
+.marca-lectura .track span {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #20614e, #5aa07b);
+  transform-origin: left;
+}
+.marca-lectura .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.marca-lectura .book .row {
+  font: bold 13px system-ui;
+  color: var(--accent);
+}
+.marca-lectura article {
+  border-radius: 4px 16px 16px 4px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 18px 17px 14px 23px;
+  position: relative;
+  box-shadow:
+    inset 5px 0 #ac733c40,
+    inset 8px 0 #966a391e,
+    0 3px var(--card),
+    0 4px var(--line),
+    0 7px #99633917;
+  margin-bottom: 19px;
+}
+.marca-lectura .marca-ribbon {
+  position: absolute;
+  right: 19px;
+  top: -8px;
+  width: 38px;
+  height: 73px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 81%, 0 100%);
+  background: linear-gradient(90deg, #0002, transparent 12%, #ffffff15 50%, transparent 84%, #0002), var(--ribbon);
+  color: #ffd98e;
+  text-align: center;
+  padding-top: 13px;
+  font-size: 26px;
+  animation: marca-drop 0.55s ease-out;
+  transform-origin: top;
+}
+.marca-lectura .marca-ribbon:after {
+  content: '';
+  position: absolute;
+  inset: 0 4px;
+  border-inline: 1px dashed #ffdc8688;
+}
+.marca-lectura .cap {
+  color: var(--muted);
+  font-size: 10px;
+}
+.marca-lectura h3 {
+  font-size: 22px;
+  margin: 5px 42px 12px 0;
+  overflow-wrap: anywhere;
+}
+.marca-lectura .lined {
+  background: repeating-linear-gradient(transparent 0 28px, var(--rule) 28px 29px);
+  font: italic 18px/29px Georgia;
+  min-height: 116px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  animation: marca-page 0.35s ease both;
+}
+.marca-lectura .action,
+.marca-lectura .primary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 47px;
+  font-weight: bold;
+  color: var(--accent);
+}
+.marca-lectura .action svg {
+  width: 17px;
+}
+.marca-lectura .primary {
+  border-radius: 11px;
+  width: 100%;
+  background: linear-gradient(#316951, #164636);
+  color: #fff3d4;
+  box-shadow:
+    inset 0 0 0 1px #ffda7c55,
+    0 2px 3px #37190332;
+  margin-top: 8px;
+}
+.marca-lectura .under {
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 17px 0 5px;
+}
+.marca-lectura .under svg {
+  width: 15px;
+}
+.marca-lectura .center {
+  margin: auto;
+}
+.marca-lectura .pin {
+  font: 600 12px system-ui;
+  color: var(--muted);
+}
+.marca-lectura input,
+.marca-lectura textarea {
+  width: 100%;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  padding: 8px;
+  background: var(--card);
+  margin-top: 5px;
+}
+.marca-lectura textarea {
+  resize: vertical;
+  min-height: 125px;
+}
+.marca-lectura label {
+  display: block;
+  color: var(--accent);
+  font-weight: bold;
+  margin: 12px 0 3px;
+}
+.marca-lectura form {
+  animation: marca-page 0.3s ease;
+}
+.marca-lectura footer {
+  text-align: center;
+  border-top: 1px solid var(--line);
+  margin: 8px 14px 0;
+  padding-top: 12px;
+  font-size: 12px;
+}
+.marca-lectura [role='status'] {
+  text-align: center;
+  color: var(--accent);
+}
+.marca-lectura .picker .book {
+  margin: 14px 0;
+  width: 100%;
+  text-align: left;
+}
+.marca-lectura .picker .cover {
+  width: 44px;
+  height: 66px;
+  font-size: 7px;
+}
+@keyframes marca-drop {
+  from {
+    transform: scaleY(0);
+  }
+  70% {
+    transform: scaleY(1.05);
+  }
+}
+@keyframes marca-page {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+@keyframes marca-lift {
+  from {
+    transform: rotate(0) scale(0.92);
+    opacity: 0;
+  }
+}
+.marca-lectura .cover {
+  animation: marca-lift 0.4s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marca-lectura * {
+    animation: none !important;
+  }
+}
+dialog.marca-lectura {
+  margin: auto;
+  padding: 0 0 14px;
+  width: min(455px, calc(100% - 16px));
+  max-width: 100%;
+  max-height: 94dvh;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog.marca-lectura::backdrop {
+  background: #160e19b8;
+  backdrop-filter: blur(3px);
+}
+.marca-lectura .mluz {
+  right: 65px;
+}
+.marca-lectura .meta strong {
+  color: var(--accent);
+  font: bold 20px Georgia;
+  overflow-wrap: anywhere;
+}
+.marca-lectura .meta small,
+.marca-lectura .track,
+.marca-lectura .track span,
+.marca-lectura .borrar {
+  display: block;
+}
+.marca-lectura .meta small {
+  overflow-wrap: anywhere;
+}
+.marca-lectura .cover > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.marca-lectura .borrar {
+  color: var(--muted);
+  font: 13px system-ui;
+}
+.marca-lectura h1:focus {
+  outline: none;
+}
+.marca-lectura input,
+.marca-lectura textarea {
+  font: 16px/1.45 Georgia;
+}
+button.marca-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  font: bold 16px Georgia;
+  width: 100%;
+}
+button.marca-link.compact {
+  font-size: 14px;
+}

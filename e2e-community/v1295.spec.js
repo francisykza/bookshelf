@@ -49,6 +49,7 @@ test('Mi semana · previsión, avance, deshacer y borradores', async ({ page }) 
   await expect(days).toHaveCount(7);
   await expect(week.locator('.ms-balance')).toContainText('1 de 3');
   await expect(card('El faro')).toContainText('195');
+  await expect(card('El faro')).toContainText('59,1');
   await expect(card('Las horas')).toContainText('41,1');
   await photo('dia');
   await expect(week.locator('.ms-balance svg')).toHaveCSS('animation-name', 'ms-sail');

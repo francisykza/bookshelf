@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.295.1 · 2026-12-24 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.296.0 · 2026-12-26 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12730,3 +12730,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - A una compañera de Francisco se le veía toda la app ampliada y cortada por los lados en Safari de iPhone. La página mide lo que la pantalla (390 de 390, sin desborde). La causa más probable es el zoom de iOS al tocar un campo con letra de menos de 16 px, que puede quedarse puesto. Varios campos tienen 13, 14 o 15 px.
 - `index.html` añade `maximum-scale=1` al viewport solo en iPhone, iPad y iPod, antes de pintar. Evita ese zoom en todos los campos sin cambiar su letra. Safari sigue dejando ampliar con los dedos. En Android no se añade porque allí lo impediría.
 - Prueba en v1295-1-zoom.spec.js. WebKit de Windows no reproduce ese zoom, así que hay que comprobarlo en un iPhone.
+
+## 296. ¿Por dónde iba? y metas para ebook (1.296.0)
+
+- En la ficha y el registro rápido de un libro en curso, un marcapáginas privado guarda capítulo (60 caracteres) y nota (280), ambos opcionales, con fecha y posición al guardar. Se actualiza a petición. No crea sesiones ni altera el progreso. Se conserva en settings.readingMarks por libro y se retira al eliminarlo o iniciar una relectura.
+- Selector de lecturas con borradores independientes durante la apertura, aviso antes de descartarlos al cerrar y confirmación de borrado. Día y noche con los fondos de Notas. Cinta, aparición del texto y movimiento de cubierta respetan la preferencia de movimiento reducido.
+- Para planes por páginas, la ficha, el objetivo principal, cada día del plan y Mi semana muestran también el porcentaje acumulado de destino según el total de páginas, con una cifra decimal como máximo. El 100 % se reserva para el final. Sin duplicar porcentajes en planes que ya usan esa unidad.

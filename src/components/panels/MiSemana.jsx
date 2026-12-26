@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { dayKey, parseDay } from '../../domain/dates';
 import { fmtNum, formatPercent } from '../../domain/books';
+import { equivalentePagina } from '../../domain/planLectura';
 import { semanaLectora } from '../../domain/semanaLectora';
 import { Cover } from '../shelf/BookItem';
 import { Velero } from '../book/PlanLectura';
@@ -21,7 +22,7 @@ function Meta({ item, today, draft, onPick, index }) {
     : done
       ? pos + ' · Objetivo alcanzado'
       : pos + ' · ' + (amount === 1 && !percent ? 'Falta ' : 'Faltan ') + delta;
-  const goal = done ? '✓ Meta cumplida' : percent ? 'Hasta el ' + formatPercent(target / 10) : 'Hasta la página ' + target;
+  const goal = done ? '✓ Meta cumplida' : percent ? 'Hasta el ' + formatPercent(target / 10) : 'Hasta la página ' + target + ' · ' + equivalentePagina(target, total);
   const canPick = today && book.status === 'reading';
   const Tag = canPick ? 'button' : 'article';
   return (

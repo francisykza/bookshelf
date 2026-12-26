@@ -27,6 +27,13 @@ test('Guardar, ajustar y quitar planes independientes', async ({ page }) => {
   await entry.click();
   if (await app.getByRole('button', { name: 'Ver de día' }).count()) await click('Ver de día');
   await expect(app.locator('.pl-result')).toContainText('195');
+  await expect(app.locator('.pl-ebook')).toContainText('59,1');
+  await app.locator('summary').click();
+  const daily = app.locator('.pl-route .pl-row small');
+  await expect(daily.first()).toContainText('59,1');
+  await expect(daily.nth(1)).toContainText('63,6');
+  await expect(daily.last()).toContainText('100');
+  await app.locator('summary').click();
   await photo('dia');
   await expect(app.locator('.pl-boat')).toHaveCSS('animation-name', 'planSail');
   await expect(app.locator('.pl-track div')).toHaveCSS('animation-name', 'planFill');

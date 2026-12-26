@@ -1,5 +1,11 @@
 import { addDays, dayKey, parseDay } from './dates';
-import { positionOf, trackUnit } from './books';
+import { formatPercent, positionOf, trackUnit } from './books';
+
+// La meta es acumulada. Reservamos el 100 % para la última página.
+export function equivalentePagina(page, total) {
+  if (!(total > 0) || !Number.isFinite(total)) return '';
+  return formatPercent(page >= total ? 100 : Math.min(99.9, (page * 100) / total));
+}
 
 export const fechaPlan = (today, days) => dayKey(addDays(parseDay(today), days - 1));
 export function planValido(plan) {

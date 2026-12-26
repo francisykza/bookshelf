@@ -6,7 +6,7 @@ import { modales } from '../ui/modalesAbiertos';
 import { Cover } from '../shelf/BookItem';
 import { dayKey, parseDay } from '../../domain/dates';
 import { fmtNum, formatPercent, percentRead } from '../../domain/books';
-import { planValido, repartoPlan, nuevoPlan, fechaPlan } from '../../domain/planLectura';
+import { equivalentePagina, planValido, repartoPlan, nuevoPlan, fechaPlan } from '../../domain/planLectura';
 import './planLectura.css';
 
 const names = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
@@ -140,6 +140,7 @@ function Editor({ book, saved, save, today, luz, close }) {
                 {first.date === today ? 'Hoy' : 'Próxima lectura'} · {label(first.date)}
               </div>
               <strong>{targetText(first.target, percent)}</strong>
+              {!percent && <div className="pl-ebook">En ebook · {equivalentePagina(first.target, total)}</div>}
               <p>
                 {amountText(first.amount, percent)} {first.date === today ? 'para hoy' : 'en la próxima sesión'}
                 <br />
@@ -159,7 +160,7 @@ function Editor({ book, saved, save, today, luz, close }) {
                 <div className="pl-row" key={r.date}>
                   <span>{r.date === today ? 'Hoy' : label(r.date)}</span>
                   <span>+{amountText(r.amount, percent)}</span>
-                  <b>{percent ? formatPercent(r.target / 10) : 'Hasta la ' + r.target}</b>
+                  <b>{percent ? formatPercent(r.target / 10) : 'Hasta la ' + r.target}{!percent && <small>{equivalentePagina(r.target, total)}</small>}</b>
                 </div>
               ))}
             </div>
@@ -240,7 +241,8 @@ export function PlanLectura({ book, luz, save }) {
                 : (route.completed ? 'Meta de hoy cumplida · ' : '') +
                   (first.date === today ? 'Hoy' : label(first.date)) +
                   ' · ' +
-                  targetText(first.target, route.percent)}
+                  targetText(first.target, route.percent) +
+                  (route.percent ? '' : ' · ' + equivalentePagina(first.target, route.total))}
             </small>
           )}
         </span>

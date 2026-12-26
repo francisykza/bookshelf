@@ -9,6 +9,7 @@
 // abierta, así que cambiar de libro no arrastra ni pierde lo escrito; el guardado usa siempre el libro de su
 // formulario. Elegir aquí no cambia el libro de la cama ni el estado de ninguno.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { MarcaLectura } from '../book/MarcaLectura';
 import { useLuzBarrio } from '../book/useLuzBarrio';
 import { playUiSound } from '../../audio/uiSounds';
 import { formatPercent, percentRead, progressLabel } from '../../domain/books';
@@ -191,6 +192,7 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
         </div>
         </div>
         )}
+        {!open && !busy && !asking && book?.status === 'reading' && <MarcaLectura book={book} compact />}
         {!open && asking && (
           <div className="log-sheet__confirm" role="alertdialog" aria-label="Cambios sin guardar">
             <p>{Object.values(dirtyMap).filter(Boolean).length > 1 ? 'Hay varios borradores sin guardar.' : 'Tienes una lectura escrita sin guardar.'}</p>

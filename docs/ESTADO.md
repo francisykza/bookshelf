@@ -6,7 +6,9 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.295.1 aprobada y publicada el 24-12-2026.** La app ampliada en Safari de iPhone (§295.1). Va delante de la 1.296.0, que sigue en maqueta.
+- **1.296.0 aprobada, en publicación.** Marcapáginas y metas para ebook (§296).
+
+- **1.295.1 aprobada y publicada el 24-12-2026.** La app ampliada en Safari de iPhone (§295.1).
 
 - **1.295.0 aprobada y publicada el 23-12-2026.** Mi semana (§295).
 
@@ -925,7 +927,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Revisar con Francisco la propuesta visual del marcapáginas para la 1.296.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Verificar la publicación de la 1.296.0 y preparar la maqueta 1.297.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1429,6 +1431,16 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 26-12-2026 · 1.296.0 (ChatGPT, aprobada)
+
+- Francisco aprueba publicar la entrega de §296 con las pruebas indicadas abajo y seguir con la propuesta visual de la 1.297.0. Sin migraciones. Pendiente verificar producción.
+
+### 26-12-2026 · 1.296.0 (ChatGPT, esperando aprobación)
+
+- Francisco aprobó construir el marcapáginas y pidió el porcentaje equivalente de la página objetivo para ebook. SPEC §296. MarcaLectura y CSS, BookDetailModal, ReadingLogSheet, useLibrary, planLectura, PlanLectura, MiSemana y versiones en package, sw, diag y SPEC.
+- 330 pruebas de dominio y estado, incluida relectura y eliminación. Edge con Playwright a 360 y 390, ocho casos v1289/1294/1295 y dos de v1296. Se corrigieron la relectura sin ajustes, la colisión del estilo de cinta con la estantería y el montaje de pruebas al recargar. Capturas locales en qa-report. Build correcto y oxlint sin errores, con avisos previos. Sin verificar en iPhone físico ni sincronización entre dispositivos.
+- Esperar autorización para commit y publicación. Producción 1.295.1. Migración del pasaporte aplazada sin tocar (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
 
 ### 24-12-2026 · 1.295.1, la app ampliada en Safari (Claude; aprobada, «Sí, publícala», y publicada)
 

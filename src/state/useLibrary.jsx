@@ -167,6 +167,13 @@ function withQuick(state, id, target, source = 'quick') {
   };
 }
 
+function withoutMark(settings, id) {
+  if (!settings?.readingMarks?.[id]) return settings;
+  const readingMarks = { ...settings.readingMarks };
+  delete readingMarks[id];
+  return { ...settings, readingMarks };
+}
+
 /** Exportado solo para las pruebas de dominio (doble toque, reversión); la app usa `useLibrary`. */
 // 1.212 · «El libro que lees» es el último que apuntas o eliges (Francisco, 6-12-2026: en la sala de lectura «sale siempre la
 // misma aunque la cambies»): apuntar lectura de un libro, ponerlo en «Leyendo» o empezar a releerlo lo hace el libro de ahora en
@@ -226,7 +233,7 @@ function reducerBase(state, action) {
       };
     }
     case 'startReread':
-      return { ...state, books: state.books.map((b) => (b.id === action.id ? startReread(b) : b)) };
+      return { ...state, settings: withoutMark(state.settings, action.id), books: state.books.map((b) => (b.id === action.id ? startReread(b) : b)) };
     case 'setPage':
       return withQuick(state, action.id, action.page, action.source);
     case 'setTracking':
@@ -323,11 +330,11 @@ function reducerBase(state, action) {
         settings:
           state.settings.currentBookId === action.id || state.settings.roomFeaturedId === action.id
             ? {
-                ...state.settings,
+                ...withoutMark(state.settings, action.id),
                 ...(state.settings.currentBookId === action.id ? { currentBookId: null } : null),
                 ...(state.settings.roomFeaturedId === action.id ? { roomFeaturedId: null } : null),
               }
-            : state.settings,
+            : withoutMark(state.settings, action.id),
       };
     case 'addQuote':
       // 1.56: un id que ya existe es un reintento del mismo guardado (no se duplica)
