@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.298.0 aprobada, en publicación.** Accesos en el registro rápido y portada integrada en el botón del piso (§298).
+- **1.298.0 aprobada y publicada el 27-12-2026.** Accesos en el registro rápido y portada integrada en el botón del piso (§298).
 
 - **1.297.0 aprobada y publicada el 26-12-2026.** ¿Cuánto me queda? (§297).
 
@@ -931,7 +931,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Verificar la publicación de la 1.298.0 y preparar la propuesta 1.299.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Revisar con Francisco la maqueta de Mis próximas lecturas para la 1.299.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1435,6 +1435,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 27-12-2026 · 1.298.0 publicada y propuesta 1.299.0 (ChatGPT)
+
+- Francisco aprobó publicar §298 y seguir con la propuesta visual. c9ac8ad en ambas ramas. Vercel success. Portada y sw.js devuelven 200. La primera consulta aún daba 1.297.0, después sw.js con y sin parámetro confirmó v1.298.0.
+- Propuesta «Mis próximas lecturas», lista privada de hasta tres pendientes, accesible desde Pendientes y como opción en Elegir lectura. Maqueta local qa-report/v1299-proximas/proximas.html con datos en memoria. Probada en Edge simulado a 360 y 390, día y noche, orden, quitar, buscar, añadir, confirmar, deshacer y movimiento reducido. Corregidos desbordamiento de títulos y solapamiento en la confirmación. Sin móvil físico ni integración.
+- Esperar aprobación antes de construir. Fuera del commit las sondas, .claude/ y la migración aplazada del pasaporte (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
 
 ### 27-12-2026 · 1.298.0 (ChatGPT, aprobada)
 
