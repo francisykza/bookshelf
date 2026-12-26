@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.297.0 aprobada, en publicación.** ¿Cuánto me queda? (§297).
+- **1.297.0 aprobada y publicada el 26-12-2026.** ¿Cuánto me queda? (§297).
 
 - **1.296.0 aprobada y publicada el 26-12-2026.** Marcapáginas y metas para ebook (§296).
 
@@ -929,7 +929,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Verificar la publicación de la 1.297.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Valorar con Francisco un acceso más visible a Mi semana. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1433,6 +1433,10 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 26-12-2026 · 1.297.0 (ChatGPT, aprobada y publicada)
+
+- §297 publicado en ambas ramas, b0ae6e8. Vercel correcto, libotown.es y sw.js devuelven 200, v1.297.0. Ruta de Mi semana verificada en Edge a 390 con biblioteca simulada, capturas en qa-report/v1297-tiempo/ruta-*. Sin cambios de navegación. Posible mejora pendiente de aprobación. Sin pruebas en dispositivos físicos. Fuera del commit las sondas, .claude/ y la migración aplazada del pasaporte (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
 
 ### 26-12-2026 · 1.297.0 (ChatGPT, aprobada)
 
