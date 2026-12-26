@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.298.0 aprobada, en publicación.** Accesos en el registro rápido y portada integrada en el botón del piso (§298).
+
 - **1.297.0 aprobada y publicada el 26-12-2026.** ¿Cuánto me queda? (§297).
 
 - **1.296.0 aprobada y publicada el 26-12-2026.** Marcapáginas y metas para ebook (§296).
@@ -929,7 +931,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Valorar con Francisco un acceso más visible a Mi semana. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Verificar la publicación de la 1.298.0 y preparar la propuesta 1.299.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1433,6 +1435,28 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 27-12-2026 · 1.298.0 (ChatGPT, aprobada)
+
+- Francisco aprueba publicar la entrega completa de §298 con las pruebas indicadas abajo y continuar con la propuesta visual 1.299.0. Pendiente verificar producción. Sin migraciones.
+
+### 27-12-2026 · 1.298.0 con portada en el piso (ChatGPT, esperando aprobación)
+
+- Francisco aprobó incorporar el nuevo botón con sus animaciones a esta misma entrega. SPEC §298, PisoLabPanel.jsx, pisoLab.css, v1280-rapido.spec.js y v1298-portada.spec.js. Portada de la lectura actual o cubierta de Libotown. Sin lectura abre toda la biblioteca y sin libros abre el alta.
+- Corregida una clave duplicada entre portada y progreso detectada al cambiar de libro. Repetición final de v1280-rapido, v1298 y v1298-portada en Edge a 320, 360 y 390, 18 casos correctos incluidos cambio, Deshacer y movimiento reducido. Capturas boton-* en qa-report/v1298-registro. Datos simulados e imagen local, sin dispositivo físico ni prueba de servicios externos. 333 pruebas de dominio y estado y build correctos. Oxlint sin errores, aviso anterior de Date.now.
+- Sigue esperar aprobación de publicación del conjunto, incluidos los accesos del registro. Sin commit, producción 1.297.0. Migración aplazada del pasaporte sin modificar (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
+
+### 26-12-2026 · 1.298.0 (ChatGPT, esperando aprobación) y prueba del botón del piso
+
+- Francisco aprobó los accesos y tres animaciones y pidió probar la portada dinámica y una invitación a elegir libro. Implementado §298 en AccesosLectura, CSS, ReadingLogSheet y PlanLectura, versiones en package, sw, diag y SPEC. Destello en el aviso porque al guardar se cierra el registro.
+- 333 pruebas de dominio y estado, build correcto, oxlint sin errores con aviso previo de Date.now. Doce casos Edge a 360 y 390 de v1289, v1294, v1295, v1296 y v1298. Ajustado el alto para dejar visible la fecha. Tras corregir el ancho de cabecera se repitieron los dos casos de accesos y dos de la maqueta. Sin comprobar en móvil físico.
+- Prototipo aparte en qa-report/v1298-registro/boton.html y capturas prueba-*. Portadas de ejemplo, giro, brillo y llamada + para elegir lectura o añadir el primer libro. Sin integración en el piso. Esperar aprobación de la publicación y decisión sobre el botón antes de otras propuestas. Producción 1.297.0. Entrega local sin commit. Migración aplazada del pasaporte sin modificar (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
+
+### 26-12-2026 · Maqueta 1.298.0 (ChatGPT, esperando aprobación)
+
+- Francisco pidió accesos directos a Mi semana y Mi plan de lectura en el registro rápido. Maqueta local qa-report/v1298-accesos/accesos.html con tarjetas ilustradas bajo el libro, pendientes de hoy y destino en página y porcentaje. Datos ficticios en memoria, cálculos de semanaLectora y planLectura. Sin integración, cambios de SPEC ni despliegue.
+- Edge simulado a 360 y 390. Verificados día y noche, navegación con borrador conservado, meta cumplida, reducción del contador y creación de plan. Corregidos dos fondos y el salto de línea a 360. Sin prueba en móviles físicos.
+- Esperar aprobación para construir. Solo bitácora modificada sin commit. Siguen fuera .claude/, sondas y migración del pasaporte aplazada (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
 
 ### 26-12-2026 · 1.297.0 (ChatGPT, aprobada y publicada)
 

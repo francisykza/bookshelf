@@ -16,6 +16,8 @@ import { formatPercent, percentRead, progressLabel } from '../../domain/books';
 import { PortIcon } from '../../ui/PortIcon';
 import { dayKey } from '../../domain/dates';
 import { useAtras } from '../../hooks/useAtras';
+import { AccesosLectura } from './AccesosLectura';
+import { repartoPlan } from '../../domain/planLectura';
 import { MisLecturas } from './MisLecturas';
 import { lecturaIntacta, useLibrary } from '../../state/useLibrary';
 import { Cover } from '../shelf/BookItem';
@@ -43,6 +45,8 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
   const bodyRef = useRef(null);
   const keepRef = useRef(null);
   const volver = useRef(false);
+  const [directWeek, setDirectWeek] = useState(false);
+  const weekRef = useRef(null);
   const triggerRef = useRef(null);
 
   const book = state.books.find((b) => b.id === selectedId) ?? null;
@@ -101,12 +105,13 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
   useEffect(() => {
     if (open || volver.current) bodyRef.current?.scrollTo(0, 0);
     if (!open && volver.current) {
-      triggerRef.current?.focus({ preventScroll: true });
+      (directWeek ? weekRef.current : triggerRef.current)?.focus({ preventScroll: true });
       volver.current = false;
     }
-  }, [open]);
+  }, [open, directWeek]);
   const pick = (id, week = false) => {
     if (busy) return;
+    setDirectWeek(false);
     setFromWeek(week);
     if (id !== selectedId) setCambio(true);
     setSelectedId(id);
@@ -154,7 +159,7 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
         <h2 className="log-sheet__heading"><span>{open ? 'Mis lecturas' : 'Mi lectura'}</span></h2>
 
         {ultimo && undo?.entry.id === ultimo && <LogUndoToast item={undo} onUndo={onUndo} className="log-toast--inline" />}
-        {open && <MisLecturas books={state.books} log={state.progress.readingLog} selectedId={selectedId} drafts={dirtyMap} onPick={pick} canPlan={date === today} initialWeek={fromWeek} />}
+        {open && <MisLecturas books={state.books} log={state.progress.readingLog} selectedId={selectedId} drafts={dirtyMap} onPick={pick} canPlan={date === today} initialWeek={directWeek || fromWeek} />}
         {!open && (
         <div className="log-book">
         <div className="log-pick" >
@@ -169,7 +174,7 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
             aria-expanded={open}
             aria-labelledby="log-pick-label log-pick-value log-pick-change"
             disabled={busy}
-            onClick={() => {setCambio(false);setOpen(true)}}
+            onClick={() => {setDirectWeek(false);setCambio(false);setOpen(true)}}
           >
             {book ? (
               <>
@@ -191,6 +196,11 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
           </button>
         </div>
         </div>
+        )}
+        {!open && !busy && !asking && date === today && (
+          <AccesosLectura book={book} today={today} luz={luz} weekRef={weekRef}
+            onWeek={() => { setDirectWeek(true); setOpen(true); }}
+            onChoose={() => { setDirectWeek(false); setFromWeek(false); setOpen(true); }} />
         )}
         {!open && !busy && !asking && book?.status === 'reading' && <MarcaLectura book={book} compact />}
         {!open && asking && (
@@ -238,11 +248,16 @@ export const UNDO_MS = 8000;
 export function LogUndoToast({ item, onUndo, className = '' }) {
   const { state } = useLibrary();
   if (!item || !lecturaIntacta(state, item.control) || Date.now() >= item.at + UNDO_MS) return null;
+  const { before, entry } = item;
+  const goal = before?.readingPlan && entry.date === dayKey() && entry.unit === before.readingPlan.unit
+    ? repartoPlan(before, before.readingPlan, entry.date).rows[0] : null;
+  const reached = goal?.date === entry.date && entry.kind !== 'correction' && entry.to != null &&
+    Math.round(entry.to * (entry.unit === 'percent' ? 10 : 1)) >= goal.target;
   return (
-    <div className={`log-toast ${className}`.trim()} role="status">
+    <div data-meta={reached || undefined} className={`log-toast ${className}`.trim()} role="status">
       <PortIcon name="check" />
       <span>
-        <strong>{item.entry.kind === 'correction' ? 'Corrección guardada' : 'Lectura guardada'}</strong>
+        <strong>{reached ? '✦ Meta cumplida' : item.entry.kind === 'correction' ? 'Corrección guardada' : 'Lectura guardada'}</strong>
         <b>{item.text}{item.entry.unit === 'pages' && item.entry.delta > 0 && item.entry.to != null && item.entry.total
           ? ' · ' + formatPercent(100 * item.entry.to / item.entry.total) + ' leído' : ''}</b>
       </span>

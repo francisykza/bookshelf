@@ -2,7 +2,8 @@
 // del piso en primera persona y el editor isométrico de siempre sobre el mismo layout. Cada vista es un paso del
 // historial (`panel.id`: piso; `panel.select`: 'decorar', 'actual', 'registro', 'balda:N', 'toda', 'ficha:N:libro', 'ordenador…' o 'abrir:herramienta'), así que Atrás
 // funciona. La ficha y el registro se abren encima con el interior montado: al cerrarlos sigues con el mismo encuadre.
-import { ArrowLeft } from 'lucide-react';
+import { Cover } from '../../components/shelf/BookItem';
+import { ArrowLeft, BookOpen } from 'lucide-react';
 import { Button, FilterBar, SceneBackButton } from '../../components/ui';
 import { findFreeSpot, ladoDe, setRevest } from '../edificio/room';
 import { SALAS, conSala, salaComoPiso, salasDe, todosLosMuebles } from '../edificio/salas';
@@ -549,6 +550,24 @@ function EssentialsBar({ room, onPick, onReset }) {
         </button>
       )}
     </div>
+  );
+}
+
+function PortadaRegistro({ book }) {
+  return (
+    <span className="plab-primary__icono" aria-hidden="true">
+      {book ? (
+        <>
+          <span className="plab-tapa"><Cover book={book} steady /></span>
+          <i className="plab-cinta" />
+        </>
+      ) : (
+        <>
+          <span className="plab-tapa plab-vacia"><BookOpen /></span>
+          <i className="plab-elegir">+</i>
+        </>
+      )}
+    </span>
   );
 }
 
@@ -1584,7 +1603,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
             )}
             {reading ? (
               <button type="button" className="plab-primary" data-guardado={libroAntes?.id === reading.id || undefined} onClick={(e) => (e.detail ? openLog() : onRegister())}>
-                <span aria-hidden="true" className="plab-primary__icono" />
+                <PortadaRegistro key={`portada-${reading.id}`} book={reading} />
                 <span className="plab-primary__texto">
                   <span className="plab-primary__accion">Registrar lectura</span>
                   <small className="plab-primary__libro">{reading.title}</small>
@@ -1599,18 +1618,18 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
             ) : editable && !books.length && onAddBook ? (
               // Libo, bloque 4 (§3.5): sin libros, «Elegir una lectura» llevaba a una biblioteca vacía; el primer paso es añadir uno
               <button type="button" className="plab-primary" onClick={onAddBook}>
-                <span aria-hidden="true" className="plab-primary__icono" />
+                <PortadaRegistro />
                 <span className="plab-primary__texto">
-                  <span className="plab-primary__accion">Añade tu primer libro</span>
-                  <small>Por título, autor o ISBN</small>
+                  <span className="plab-primary__accion">Añadir libro</span>
+                  <small>Mi primer libro</small>
                 </span>
               </button>
             ) : editable ? (
-              <button type="button" className="plab-primary" onClick={() => (shelfBooks ? onSelect(`balda:${TOP_ROW}`) : abrirBiblioteca())}>
-                <span aria-hidden="true" className="plab-primary__icono" />
+              <button type="button" className="plab-primary" onClick={abrirBiblioteca}>
+                <PortadaRegistro />
                 <span className="plab-primary__texto">
-                  <span className="plab-primary__accion">Elegir una lectura</span>
-                  <small>{shelfBooks ? 'En tu estantería' : 'En Mi biblioteca'}</small>
+                  <span className="plab-primary__accion">Elegir lectura</span>
+                  <small>De mi biblioteca</small>
                 </span>
               </button>
             ) : null}

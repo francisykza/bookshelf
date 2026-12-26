@@ -843,11 +843,11 @@
   isolation: isolate;
   position: relative;
   display: grid;
-  grid-template-columns: clamp(47px, 13.3vw, 60px) minmax(0, 1fr);
+  grid-template-columns: clamp(43px, 12.7vw, 56px) minmax(0, 1fr);
   grid-template-rows: auto 16px;
   align-items: center;
-  gap: 4px 6px;
-  padding: 13px 8px 4px 5px;
+  gap: 3px 7px;
+  padding: 13px 8px 4px 8px;
   color: #fff4d2;
 }
 .plab-controls .plab-primary:before {
@@ -907,7 +907,6 @@
   border-left: 1px solid transparent;
   border-image: linear-gradient(transparent 18%, #f5c4858c 56%, transparent 92%) 1;
 }
-.plab-primary .plab-primary__icono,
 .plab-controls .plab-tool .plab-tool__dibujo {
   display: block;
   width: clamp(42px, 11.8vw, 54px);
@@ -915,29 +914,90 @@
   background: url('./barra-puerto.webp') var(--p) / 200% 200% no-repeat;
   filter: drop-shadow(0 2px 1px #040f19a6);
 }
+/* 1.298 · La lectura actual en la barra del piso. */
 .plab-primary .plab-primary__icono {
-  grid-row: 1/-1;
+  grid-row: 1 / -1;
   position: relative;
-  --p: 0 0;
-  align-self: start;
-  margin: -15px 0 0 -4px;
-  max-width: none;
-  width: clamp(59px, 16vw, 73px);
-  transform: rotate(-4deg);
+  width: 100%;
+  max-width: 51px;
+  aspect-ratio: .68;
+  overflow: visible;
+  margin-top: -7px;
+  transform: perspective(220px) rotateY(9deg) rotate(-5deg);
+  transform-origin: 50% 85%;
+  border-radius: 2px 4px 4px 2px;
+  background: #1a2934;
+  box-shadow: 1px 2px #f4d396, 2px 3px #643c22, 2px 6px 6px #0009;
 }
-.plab-primary .plab-primary__icono:after {
+.plab-primary .plab-tapa {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.plab-tapa::before, .plab-tapa::after {
   content: '';
   position: absolute;
-  left: 45%;
-  top: 13%;
-  width: 9%;
-  height: 8%;
-  background: #fffad9;
-  box-shadow:
-    0 0 6px 3px #ffbd4f,
-    0 0 15px 6px #ff9a2c83;
-  border-radius: 50%;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
 }
+.plab-tapa::before {
+  box-shadow: inset 3px 0 #12070052, inset 4px 0 #ffdf8944, inset 0 0 0 1px #ffdb8566;
+}
+.plab-tapa::after {
+  background: linear-gradient(105deg,transparent 30%,#fff5b86b 48%,transparent 65%);
+  transform: translateX(-110%);
+}
+.plab-primary .plab-tapa .cover-img { object-fit: cover; object-position: center; }
+.plab-primary .plab-tapa .mar-tela .gen-cover__title {
+  font: bold clamp(7px, 17cqw, 9px)/1 Georgia;
+  inset: 10% 7% auto 12%;
+}
+.plab-primary .plab-tapa .mar-tela .gen-cover__author { display: none; }
+.plab-cinta {
+  position: absolute;
+  width: 8px;
+  height: 13px;
+  right: 5px;
+  bottom: -7px;
+  background: linear-gradient(90deg,#a12622,#ff6443,#9e1817);
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 72%,0 100%);
+}
+.plab-primary .plab-vacia {
+  background: linear-gradient(130deg,#39706a,#183c46);
+  outline: 1px dashed #ffde8c;
+  outline-offset: -4px;
+  display: grid;
+  place-items: center;
+  color: #ffde8c;
+}
+.plab-vacia svg {width: 63%; height: auto;}
+.plab-elegir {
+  position:absolute;
+  right:-5px;
+  bottom:1px;
+  border-radius:50%;
+  background:linear-gradient(#fff4b8,#f1b645);
+  color:#4f2c12;
+  box-shadow:0 1px 3px #120e09;
+  border:1px solid #6f401d;
+  display:grid;
+  place-items:center;
+  width:22px;
+  height:22px;
+  font:bold 20px/1 Georgia;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plab-primary__icono {animation: plab-giro .5s ease-out;}
+  .plab-tapa:not(.plab-vacia)::after {animation: plab-reflejo 1s .26s ease-out;}
+  .plab-elegir {animation: plab-invitar 2.4s ease-in-out 2;}
+}
+@keyframes plab-giro {
+  from {transform:perspective(220px) rotateY(-65deg) rotate(-12deg);opacity:.2}
+}
+@keyframes plab-reflejo {to {transform:translateX(110%)}}
+@keyframes plab-invitar {50% {transform:translateY(-3px);box-shadow:0 0 11px #ffd363}}
 .plab-tool__dibujo[data-icono='estanteria'] {
   --p: 100% 0;
 }
@@ -991,7 +1051,7 @@
     padding-right: 3px;
   }
   .plab-primary .plab-primary__icono {
-    width: 41px;
+    width: 100%;
     margin-top: 0;
   }
   .plab-controls .plab-tools {
@@ -1002,7 +1062,7 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .plab-primary[data-guardado] .plab-primary__icono:after {
+  .plab-primary[data-guardado] .plab-cinta {
     animation: faro-puerto 950ms ease-out;
   }
   .plab-primary[data-guardado] .plab-primary__barra i {

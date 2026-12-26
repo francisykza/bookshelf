@@ -108,7 +108,7 @@ test('El faro permite empezar una biblioteca vacía', async ({ page }) => {
     init: () => localStorage.setItem('bookshelf:v1', JSON.stringify({ version: 6, books: [], settings: { onboardingDone: true } })),
   });
   const principal = page.locator('.plab-primary');
-  await expect(principal).toContainText('Añade tu primer libro');
+  await expect(principal).toContainText('Añadir libro');
   await expect(principal.locator('.plab-primary__barra')).toHaveCount(0);
   await page.locator('.plab-controls').screenshot({ path: 'qa-report/v1280-rapido/vacia-' + page.viewportSize().width + '.png' });
 });

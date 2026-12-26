@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.297.0 · 2026-12-26 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.298.0 · 2026-12-26 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12742,3 +12742,9 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Mi plan de lectura abre una previsión de tiempo sin modificar la posición, la fecha, los días ni el historial. Con un plan válido se puede simular una sesión de 10, 20, 30 o 45 minutos, comparar con la meta de hoy si la hay y volver al borrador. De entrada, 20 minutos.
 - Se suman avance y tiempo de las últimas cuatro sesiones válidas de la lectura actual en su unidad actual, excluyendo correcciones, fechas futuras y sesiones sin minutos o sin avance. Mínimo dos. Tiempo en minutos redondeado hacia arriba, posición en páginas completas o décimas de punto porcentual, hasta el final. El desglose explica la muestra.
 - Día y noche con fondos de lectura-260. Giro de agujas, transición de la barra y aparición de la posición, respetando movimiento reducido. Sin cambios en los datos guardados.
+
+## 298. Portada en el piso y accesos en el registro rápido (1.298.0)
+
+- En el registro de hoy, dos accesos bajo el selector de libro. Mi semana cuenta las metas pendientes de hoy y abre directamente la agenda. Mi plan de lectura muestra el destino diario por páginas con su porcentaje o solo el porcentaje según el seguimiento. Indica si la meta se cumplió, toca descansar, hay que revisar fechas o se puede crear un plan. Si falta una lectura en curso, permite elegirla.
+- Reutiliza el editor del libro y la agenda. Los formularios conservan los borradores. Entrada escalonada, aparición del contador y destello dorado en el aviso de guardado al alcanzar la meta, con movimiento reducido. Se conserva Deshacer. Sin migraciones.
+- Registrar lectura muestra la portada del libro actual o su cubierta del puerto, con cinta, giro al cambiar de libro y reflejo. Sin lectura activa, un + animado invita a elegir lectura en la biblioteca o a añadir el primer libro si está vacía. Respeta movimiento reducido.

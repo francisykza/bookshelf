@@ -265,7 +265,7 @@ function Editor({ book, saved, save, today, luz, close }) {
   );
 }
 
-export function PlanLectura({ book, luz, save }) {
+export function PlanLectura({ book, luz, save, shortcut }) {
   const [open, setOpen] = useState(false);
   const [today, setToday] = useState(() => dayKey());
   useEffect(() => {
@@ -283,29 +283,34 @@ export function PlanLectura({ book, luz, save }) {
   return (
     <>
       <button
-        className="pl-entry"
+        type="button"
+        className={shortcut ? 'al-plan' : 'pl-entry'}
         aria-haspopup="dialog"
         onClick={() => {
           setToday(dayKey());
           setOpen(true);
         }}
       >
-        <CalendarDays />
-        <span>
-          Mi plan de lectura
-          {saved && (
-            <small>
-              {route.error
-                ? 'Revisar fecha y días'
-                : (route.completed ? 'Meta de hoy cumplida · ' : '') +
-                  (first.date === today ? 'Hoy' : label(first.date)) +
-                  ' · ' +
-                  targetText(first.target, route.percent) +
-                  (route.percent ? '' : ' · ' + equivalentePagina(first.target, route.total))}
-            </small>
-          )}
-        </span>
-        <ChevronRight />
+        {shortcut ?? (
+          <>
+            <CalendarDays />
+            <span>
+              Mi plan de lectura
+              {saved && (
+                <small>
+                  {route.error
+                    ? 'Revisar fecha y días'
+                    : (route.completed ? 'Meta de hoy cumplida · ' : '') +
+                      (first.date === today ? 'Hoy' : label(first.date)) +
+                      ' · ' +
+                      targetText(first.target, route.percent) +
+                      (route.percent ? '' : ' · ' + equivalentePagina(first.target, route.total))}
+                </small>
+              )}
+            </span>
+            <ChevronRight />
+          </>
+        )}
       </button>
       {open && <Editor book={book} saved={saved} save={save} today={today} luz={luz} close={() => setOpen(false)} />}
     </>
