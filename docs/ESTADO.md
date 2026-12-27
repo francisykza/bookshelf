@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.300.0 local, pendiente de aprobación.** Mi constelación lectora (§300).
+- **1.300.0 aprobada y publicada el 27-12-2026.** Mi constelación lectora (§300).
 
 - **1.299.0 aprobada y publicada el 27-12-2026.** Mis próximas lecturas (§299).
 
@@ -935,7 +935,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Esperar aprobación de Francisco para publicar la 1.300.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Revisar con Francisco la maqueta Mi última página para la 1.301.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1439,6 +1439,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 27-12-2026 · 1.300.0 aprobada y publicada y propuesta 1.301.0 (ChatGPT)
+
+- Francisco aprobó publicar la 1.300.0 y preparar la propuesta visual de la siguiente versión.
+- Publicado 559b841 (§300) en 1.90-escritorio-puerto y main. Verificado https://libotown.es/sw.js con HTTP 200 y v1.300.0 tras el despliegue. Pruebas y límites en la entrada anterior.
+- Maqueta local en qa-report/v1301-ultima/ultima.html. Mi última página desde la ficha de un libro leído, con datos ficticios. Capturas dia y noche a 360 y 390 en Edge. Verificados cambio de luz y de cita. Los accesos a la constelación y próximas lecturas solo indican su destino. Sin integración ni pruebas en móvil físico.
+- Esperar visto bueno para construir la 1.301.0. No hay código de producto pendiente de commit. Siguen fuera .claude/, _probe-* y supabase/migrations/20270218120000_pasaporte_lector.sql aplazada (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
 
 ### 27-12-2026 · 1.300.0 (ChatGPT, esperando aprobación)
 
