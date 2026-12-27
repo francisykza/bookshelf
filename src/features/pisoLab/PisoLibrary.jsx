@@ -111,6 +111,7 @@ const CoverRow = memo(function CoverRow({ books, first, shown, top, height, cols
       {books.slice(first, Math.min(shown, first + cols)).map((book) => (
         <button key={book.id} type="button" className="lit-libro" data-book={book.id} aria-label={`${book.title}${book.author ? ` ${book.author}` : ''}. ${book.pausedAt ? 'En pausa' : book.origin ?? STATUS[book.status]}${chosen.has(book.id) ? '. Expuesto en la habitación' : ''}`} onClick={() => onOpen(book)}>
           <RowCover book={book} />
+          {book.cartaLua && <span className="visita305">En préstamo</span>}
           {book.status === 'reading' && <i className="lit-libro__marca" aria-hidden="true" />}
         </button>
       ))}
@@ -129,7 +130,7 @@ const Row = memo(function Row({ book, index, total, placed, chosen, onOpen, onTo
           <strong>{book.title}</strong>
           <span>{book.author}</span>
           <small>
-            {book.origin ?? STATUS[book.status]}
+            {book.cartaLua ? "En préstamo" : book.origin ?? STATUS[book.status]}
             {note ? ` · ${note}` : ''}
           </small>
         </span>

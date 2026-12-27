@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.304.0 · 2026-12-27 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.305.0 · 2026-12-27 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12793,3 +12793,12 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 
 - Acceso directo desde Menú → Préstamos bajo el perfil, con Lúa y el recuento en ambos sentidos, también en Mi biblioteca y al principio de la ficha. Solo en el piso propio.
 - Amigos consulta amigos_panel. Siguiendo incluye perfiles visibles seguidos, también amistades mutuas. Búsqueda por alias. Fuera de la app permite nombre o biblioteca sin conexión. En ambos sentidos el registro es privado. Solo el préstamo activo conserva personId para un perfil seleccionado. El historial descarta el identificador y solo conserva el alias si se solicita. Sin notificar ni alterar la biblioteca ajena.
+
+## 305. Una carta de Lúa (1.305.0)
+
+- Menú → Préstamos → Nuevo préstamo → He prestado → Amigos o Siguiendo. Al elegir a un lector, elegir entre registrar en privado o enviar con Lúa. Fuera de la app sigue siendo privado. Un préstamo por carta comienza al aceptar. El emisor puede retirar antes de la aceptación. No hay conversión automática de préstamos privados.
+- La invitación llega a Correo del barrio y a Préstamos. Se comparte únicamente la ficha básica (título, autor y total de páginas), fecha opcional, alias y mensaje de hasta 240 caracteres. Sin transferencia de portadas personalizadas, EPUB, reseñas, citas ni progreso. Al responder o retirar se vacía el mensaje. La biblioteca se actualiza al consultar, volver al primer plano y cada 90 segundos con la pantalla visible.
+- El receptor acepta o rechaza. Si hay coincidencia por título y autor normalizados se utiliza el ejemplar existente sin cambiar su progreso. Si ya está prestado, no se puede aceptar con ese ejemplar. En otro caso se crea una ficha temporal identificada con cartaLua y etiqueta «En préstamo». Las lecturas, planes y notas son personales.
+- Solo el receptor solicita la devolución. Solo el propietario confirma o devuelve a activo. Al confirmar, se conserva el historial sin alias. El ejemplar propio queda intacto. La ficha temporal pasa a settings.devueltosLua, accesible desde Préstamos → Libros devueltos. Se puede recuperar como libro propio si no hay ya uno coincidente. Se conserva el identificador de las sesiones. Guardado inmediato al cambiar el préstamo compartido.
+- Vuelo de Lúa, apertura con lacre, llegada de portada y regreso con estampado. Movimiento reducido. Sin cambios en la economía.
+- Migración 20270220120000_cartas_prestamo.sql. Tabla privada con RLS sin acceso directo. RPC viajeros_cartas autenticada. Verifica participantes, comunidad, seguimiento y bloqueos para enviar y aceptar, limita a 20 envíos por 24 horas y bloquea la fila en cada transición. El cierre de un préstamo activo sigue disponible tras un bloqueo sin mostrar el alias de la otra persona. Datos de la relación y ficha básica permanecen en la tabla tras el cierre.

@@ -605,7 +605,7 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
               >
                 {sinPortada ? 'Buscar portada' : 'Cambiar portada'}
               </button>
-              {confirmDelete ? (
+              {settings.viajes?.some(v=>v.bookId===book.id && v.carta) ? <small>Completa la devolución antes de quitar el libro.</small> : confirmDelete ? (
                 <span className="confirm-inline">
                   ¿Quitar el libro y sus notas? Sus sesiones se conservarán, pero dejarán de contar en tus estadísticas.
                   <button
@@ -730,7 +730,7 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
               >
                 <BookMarked aria-hidden="true" /> {settings.roomFeaturedId === book.id ? 'Expuesto en tu estantería · dejar de exponer' : 'Exponer en tu estantería'}
               </button>
-              {confirmDelete ? (
+              {settings.viajes?.some(v=>v.bookId===book.id && v.carta) ? <small>Completa la devolución antes de quitar el libro.</small> : confirmDelete ? (
                 <span className="confirm-inline">
                   ¿Quitar el libro y sus notas? Sus sesiones se conservarán, pero dejarán de contar en tus estadísticas.
                   <button

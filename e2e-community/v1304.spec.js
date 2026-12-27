@@ -132,7 +132,7 @@ test('Menú, amistades, seguidos y préstamos externos privados', async ({ page 
   await expect(d.getByText('Álex', { exact: true })).toBeVisible();
   await expect(d.getByText('Vera', { exact: true })).toHaveCount(0);
   await tap('Álex');
-  await tap('Guardar préstamo');
+  await tap('Registrar en privado');
   await expect(d.getByText('Préstamo guardado')).toBeVisible();
   expect((await read(page)).settings.viajes.at(-1)).toMatchObject({ who: 'Álex', personId: friend, source: 'friends' });
   await d.locator('article.loan').filter({ hasText: 'Álex' }).locator('footer button').click();

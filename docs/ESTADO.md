@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.305.0 aprobada para publicar.** Una carta de Lúa (§305). Migración de cartas aplicada y verificada.
+
 - **1.304.0 aprobada y publicada el 27-12-2026.** El viaje de este libro (§304) y opción de compartir sellos del Pasaporte (§281). Migración del Pasaporte ya aplicada y verificada.
 
 - **1.303.0 aprobada y publicada el 27-12-2026, sellos aplicados y permisos verificados.** Libros viajeros (§303).
@@ -943,7 +945,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente de visto bueno de Francisco para construir la 1.305.0, préstamos por carta con Lúa. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Verificar producción y preparar la propuesta de la 1.306.0. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1447,6 +1449,16 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 27-12-2026 · Migración de cartas aplicada y 1.305.0 aprobada (ChatGPT)
+
+- Francisco autorizó aplicar y verificar la migración anterior, publicar y proponer la 1.306.0. SHA-256 verificado también en el editor. Supabase confirmó éxito. RLS activa, tabla sin acceso directo para anon ni authenticated y ejecución de viajeros_cartas reservada a authenticated entre ambos roles. La API con clave pública devolvió 401 y 42501 para tabla y función. Sin cartas ni cuentas reales en las pruebas. Sigue verificar producción.
+
+### 27-12-2026 · Una carta de Lúa 1.305.0 (ChatGPT, esperando aprobación)
+
+- Francisco aprobó construir la propuesta con cuatro animaciones y devolución confirmada por ambos lectores. Implementado §305 en local, sin commit. Se mantiene la alternativa privada. Avisos en Correo y Préstamos, ficha temporal o ejemplar propio, archivo privado y recuperación. Guardado inmediato y confirmación visible al retirar la última carta.
+- Oxlint y build correctos. 357 pruebas de dominio y estado, incluida la migración en PGlite con roles simulados, y 16 pruebas Playwright de préstamos en Edge a 360 y 390 px con Supabase simulado. Capturas qa-report/v1305-carta/app-*. Sin vídeo, móvil físico ni envíos a usuarios reales.
+- Producción sigue en 1.304.0. Pendiente autorización de migración y publicación. supabase/migrations/20270220120000_cartas_prestamo.sql SHA-256 3F38B948864F36AC0972C001402D06997E937F05E299570CE15DB350A8755A64. Verificar permisos y acceso anónimo denegado antes de publicar. Excluir .claude/ y _probe-*.
 
 ### 27-12-2026 · 1.304.0 aprobada y publicada, propuesta 1.305.0 (ChatGPT)
 

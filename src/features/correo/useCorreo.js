@@ -1,3 +1,5 @@
+import { useCartas } from '../viajeros/useCartas';
+import { avisoCarta } from '../../domain/cartasPrestamo';
 import { avisosViajes, avisoViaje } from '../../domain/viajeros';
 import { useCallback, useEffect, useState } from 'react';
 import { shiftMonth } from '../../domain/monthSummary';
@@ -58,9 +60,10 @@ export function useCorreo(uid) {
     };
   }, [disponible, clave, id, mes]);
   const cerrar = useCallback(() => setAbierta(''), [setAbierta]);
+  const cartas = useCartas(disponible).rows.filter(avisoCarta);
   const viajes = avisosViajes(state.settings.viajes, hoy);
   const claveViajes = clave + ':viajes';
-  const firma = viajes.map(v=>[v.id,v.due,avisoViaje(v,hoy)].join('/')).join('|');
+  const firma = [...viajes.map(v=>[v.id,v.due,avisoViaje(v,hoy)].join('/')), ...cartas.map(c=>c.id+c.estado)].join('|');
   const [leidos, ver] = useState('');
   const nuevo = Boolean(disponible && firma && leidos !== claveViajes + firma && !leida(claveViajes, firma));
   const verViajes = () => {
@@ -73,7 +76,7 @@ export function useCorreo(uid) {
     mes,
     hoy,
     mensual,
-    viajes, verViajes,
+    viajes, cartas, verViajes,
     pendiente: nuevo || mensual || Boolean(disponible && proxima),
     abierto: disponible && (abierta === id || abierta === id + ':archivo' || abierta.startsWith(clave + ':futuro:')),
     futuro: abierta.startsWith(clave + ':futuro:'),

@@ -69,7 +69,11 @@ export function Persona({ draft, change, uid }) {
       ) : (
         <Directorio key={group + uid} group={group} uid={uid} choose={(p) => change({ who: p.alias, personId: p.user_id })} />
       )}
-      <small>Solo tú ves el préstamo. No se envían avisos.</small>
+      <small>
+        {draft.personId && draft.side === 'out' && !draft.id
+          ? 'Elige si quieres enviar una carta o registrarlo en privado.'
+          : 'Solo tú ves el préstamo. No se envían avisos.'}
+      </small>
     </div>
   );
 }

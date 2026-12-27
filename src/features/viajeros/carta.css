@@ -1,0 +1,142 @@
+.viajeros303 header.cab305 {
+  background:
+    linear-gradient(90deg, #181332 35%, #18133295 49%, transparent 68%),
+    url('/assets/correo/mensajera.webp') right 39%/65% auto no-repeat,
+    #191434;
+  height: 186px;
+}
+.viajeros303 header.cab305 h1 {
+  max-width: 57%;
+  line-height: 1.04;
+  font-size: clamp(23px, 7vw, 30px);
+}
+.viajeros303 header.cab305 button {
+  background: #102539ec;
+}
+.viajeros303 .carta305 blockquote {
+  margin: 14px 0;
+  padding: 14px 3px;
+  border-block: 1px dashed var(--edge);
+  font: italic 17px/1.35 Georgia;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.viajeros303 .carta305 blockquote b {
+  display: block;
+  text-align: right;
+  font-size: 15px;
+  color: var(--accent);
+}
+.viajeros303 .carta305 label {
+  margin-top: 16px;
+}
+.viajeros303 .postal305 {
+  text-align: center;
+}
+.viajeros303 .postal305 > img {
+  width: 88px;
+  margin: 12px auto;
+}
+.viajeros303 .postal305 .mini,
+.viajeros303 .postal305 .cover {
+  position: relative;
+  inset: auto;
+  display: block;
+  margin: 10px auto 16px;
+}
+.viajeros303 .postal305 .cover {
+  height: 102px;
+}
+.viajeros303 .enviar305 {
+  background:
+    linear-gradient(95deg, #181332f5, #251939ab),
+    url('/assets/correo/mensajera.webp') center 55% / cover;
+  color: #ffefcd;
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+  width: 100%;
+  font: bold 17px Georgia;
+  padding: 12px;
+  margin: 10px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .viajeros303 .enviar > img {
+    animation: vuelo305 1s ease-in-out both;
+  }
+  .viajeros303 .abrir305 {
+    animation: carta305 0.55s both;
+    transform-origin: top;
+  }
+  .viajeros303 .abrir305:before {
+    content: '✦';
+    position: absolute;
+    z-index: 2;
+    left: 45%;
+    top: 20%;
+    width: 40px;
+    height: 40px;
+    line-height: 40px;
+    border-radius: 50%;
+    text-align: center;
+    background: #942d24;
+    color: #ffda90;
+    border: 3px double #dc9558;
+    animation: lacre305 0.55s both;
+  }
+  .viajeros303 .aceptar .cover {
+    animation: balda305 0.7s both;
+  }
+  .viajeros303 .confirmar .mini {
+    animation: sello305 0.65s both;
+  }
+}
+@keyframes vuelo305 {
+  40% {
+    transform: translate(65px, -50px) rotate(12deg);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0;
+    transform: translate(-65px, 12px);
+  }
+}
+@keyframes carta305 {
+  from {
+    transform: perspective(500px) rotateX(-62deg);
+    opacity: 0.2;
+  }
+}
+@keyframes lacre305 {
+  50% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: rotate(32deg) translateY(36px);
+    visibility: hidden;
+  }
+}
+@keyframes balda305 {
+  from {
+    opacity: 0;
+    transform: translate(72px, -22px) rotate(17deg);
+  }
+}
+@keyframes sello305 {
+  from {
+    opacity: 0;
+    transform: scale(2) rotate(-23deg);
+  }
+  70% {
+    transform: scale(0.88);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .viajeros303 .confirmar .cover {
+    animation: balda305 0.44s both;
+  }
+  .viajeros303 .confirmar .mini {
+    animation-delay: 0.33s;
+  }
+}

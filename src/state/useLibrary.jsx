@@ -1,3 +1,4 @@
+import { conciliarCartas, recuperarDevuelto } from '../domain/cartasPrestamo';
 import { sinViaje, viajesGuardados, historialValido } from '../domain/viajeros';
 import { cambiarPausa } from '../domain/pausa';
 import { sinEstrella } from '../domain/constelacion';
@@ -215,6 +216,8 @@ function reducerBase(state, action) {
       return cambiarPausa(state, action.book);
     case 'proximas':
       return aplicarLista(state, action.change);
+    case 'conciliarCartas': return conciliarCartas(state, action.cartas);
+    case 'recuperarDevuelto': return recuperarDevuelto(state, action.id);
     case 'addBook': {
       // 1.54 (SPEC §52.1): un libro nuevo no puede estrenar la edición visual retirada
       const book = createBook({ ...action.book, ...(action.book.editionType === 'kindle' ? { editionType: 'paperback' } : null), addedAt: new Date().toISOString() });
@@ -340,6 +343,7 @@ function reducerBase(state, action) {
     case 'quitarEjemplos':
       return sinEjemplos(state);
     case 'removeBook':
+      if(state.settings.viajes?.some(v=>v.bookId===action.id && v.carta))return state;
       return {
         ...state,
         books: state.books.filter((b) => b.id !== action.id),
@@ -509,10 +513,13 @@ function BibliotecaLocal({ inicio, children }) {
   }, [inicio]);
 
   useEffect(() => {
+    const cambioCartas = latest.current.settings.devueltosLua !== state.settings.devueltosLua ||
+      (state.settings.viajes !== latest.current.settings.viajes &&
+        [state, latest.current].some(s => s.settings.viajes?.some(v => v.carta)));
     latest.current = state;
     if (state === inicio.biblioteca) return warmSerialization(state, guardar);
     const unboxId = state.progress.figures?.unbox?.id ?? null;
-    if (unboxId !== savedUnbox.current) {
+    if (cambioCartas || unboxId !== savedUnbox.current) {
       savedUnbox.current = unboxId;
       guardar();
       return undefined;
@@ -553,6 +560,8 @@ function BibliotecaLocal({ inicio, children }) {
 
   const actions = useMemo(
     () => ({
+      conciliarCartas: (cartas) => dispatch({type:'conciliarCartas',cartas}),
+      recuperarDevuelto: (id) => dispatch({type:'recuperarDevuelto',id}),
       addBook: (book) => dispatch({ type: 'addBook', book }),
       importStart: (record) => dispatch({ type: 'importStart', record }),
       importBatch: (id, keys) => dispatch({ type: 'importBatch', id, keys }),

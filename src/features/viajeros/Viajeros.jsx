@@ -1,3 +1,6 @@
+import { useCartas } from './useCartas';
+import { Carta, AvisosCartas, Resultado, Devueltos } from './Carta';
+import { datosCarta } from '../../domain/cartasPrestamo';
 import { Persona } from './Persona';
 import { useLayoutEffect, useState, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
@@ -40,6 +43,10 @@ export default function Viajeros({ initial, close, mail }) {
   const { state, actions } = useLibrary(),
     store = useSellos(),
     luz = useLuzBarrio();
+  const service = useCartas();
+  const [message, write] = useState(''),
+    [letter, pick] = useState(null),
+    [effect, showEffect] = useState(null);
   const [today] = useState(() => dayKey());
   const { books, settings } = state,
     loans = settings.viajes ?? empty,
@@ -68,18 +75,27 @@ export default function Viajeros({ initial, close, mail }) {
     receiveFrom = useRef('edit');
   const book = byId.get(draft.bookId);
   const { save, status, setStatus, retry } = useConfirmedSave((x) => (x.plan ? byId.get(x.id)?.readingPlan === x.plan : settings.viajes === x));
-  const busy = status === 'saving' || (store.busy && view === 'shop');
+  const busy = service.busy || status === 'saving' || (store.busy && view === 'shop');
   const list = available.filter((v) => v.side === side).sort((a, b) => (a.due || 'z').localeCompare(b.due || 'z'));
-  const blocked = useMemo(() => new Set(loans.map((v) => v.bookId)), [loans]);
+  const blocked = useMemo(
+    () => new Set([...loans.map((v) => v.bookId), ...service.rows.filter((c) => c.out && c.estado === 'pendiente').map((c) => c.ejemplar)]),
+    [loans, service.rows],
+  );
   const results = useMemo(
     () =>
       view === 'edit' && !book ? books.filter((b) => !blocked.has(b.id) && normalize(b.title + ' ' + (b.author ?? '')).includes(normalize(query))) : [],
     [books, blocked, view, query, book],
   );
-  const dirty = (view === 'receive' && (!!memory || keep)) || (view === 'edit' && Object.keys(draft).some((k) => draft[k] !== origin[k]));
+  const dirty =
+    (view === 'compose' && !!message) ||
+    (view === 'receive' && (!!memory || keep)) ||
+    (view === 'edit' && Object.keys(draft).some((k) => draft[k] !== origin[k]));
   const preview = planViaje(book, draft, today);
   const conflict = base !== loans;
   const returnList = (message = '') => {
+    write('');
+    pick(null);
+    showEffect(null);
     setView('list');
     notify(message);
     setStatus('idle');
@@ -120,6 +136,8 @@ export default function Viajeros({ initial, close, mail }) {
   }, [view, discard]);
   function open(v, mode = 'edit') {
     if (mode === 'history') historyFrom.current = view;
+    write('');
+    pick(null);
     setup(loans);
     remember(v);
     fill(v);
@@ -171,6 +189,7 @@ export default function Viajeros({ initial, close, mail }) {
     persist(draft.id ? loans.map((l) => (l.id === v.id ? v : l)) : [...loans, v], v.side, 'Préstamo guardado');
   }
   const change = (patch) => {
+    if ('personId' in patch || 'bookId' in patch) write('');
     notify('');
     fill({ ...draft, ...patch });
   };
@@ -220,6 +239,47 @@ export default function Viajeros({ initial, close, mail }) {
                 ? 'Sellos de Lúa'
                 : 'Libros viajeros';
   const row = preview?.rows[0];
+  const pending = service.rows.find((c) => c.out && c.estado === 'pendiente' && c.ejemplar === draft.bookId);
+  const linked = service.rows.find((c) => c.id === (letter || draft.carta));
+  const compose = view === 'compose';
+  const remote = view === 'letter' || (view === 'edit' && (draft.carta || pending));
+  const current =
+    compose && book
+      ? { ...datosCarta(book, draft, message), estado: 'borrador', out: true, alias: draft.who }
+      : view === 'letter'
+        ? linked
+        : draft.carta
+          ? linked
+          : pending;
+  const heading = compose
+    ? 'Enviar con Lúa'
+    : remote
+      ? !current
+        ? 'Carta de Lúa'
+        : current?.estado === 'pendiente'
+          ? current.out
+            ? 'Carta en camino'
+            : 'Te prestan un libro'
+          : current?.estado === 'devolucion'
+            ? 'Devolución'
+            : 'Préstamo con Lúa'
+      : title;
+  function showLetter(c) {
+    pick(c.id);
+    setView('letter');
+    setUndo(null);
+    notify('');
+  }
+  async function send(action, c) {
+    if (busy || !service.uid || (compose && (conflict || pending || !book || (draft.due && draft.due < today)))) return;
+    const ok = await service.run(action, c.id ?? null, compose ? datosCarta(book, draft, message) : {});
+    if (!ok) return;
+    tab(c.out ? 'out' : 'in');
+    showEffect({ action, title: c.titulo, cover: <Tapa book={{ id: c.id || draft.bookId, title: c.titulo, author: c.autor }} /> });
+    write('');
+    setUndo(null);
+    setView('result');
+  }
   return createPortal(
     <dialog
       className="viajeros303"
@@ -234,16 +294,16 @@ export default function Viajeros({ initial, close, mail }) {
       onKeyDown={(e) => e.stopPropagation()}
     >
       <div className={night ? 'night' : 'day'}>
-        <header className={view === 'history' || view === 'receive' ? 'viaje304' : ''}>
+        <header className={!discard && (compose || remote || view === 'result') ? 'cab305' : view === 'history' || view === 'receive' ? 'viaje304' : ''}>
           <span>{view === 'history' || view === 'receive' ? 'Libros viajeros' : 'Mi biblioteca'}</span>
-          <h1 tabIndex={-1}>{title}</h1>
+          <h1 tabIndex={-1}>{discard ? title : view === 'result' ? 'Correo de Lúa' : heading}</h1>
           <button aria-label={night ? 'Ver de día' : 'Ver de noche'} onClick={() => toggle(!night)}>
             {night ? <Sun /> : <Moon />}
           </button>
           <button disabled={busy} aria-label="Cerrar libros viajeros" onClick={() => back(true)}>
             <X />
           </button>
-          {store.wallet && (
+          {store.wallet && !compose && !remote && view !== 'result' && (
             <div className="balance" aria-label={store.wallet.tickets + ' Libocoins'}>
               <i className="coin" />
               {store.wallet.tickets}
@@ -269,6 +329,22 @@ export default function Viajeros({ initial, close, mail }) {
           </article>
         ) : status === 'saving' ? (
           <article className="hero">Guardando…</article>
+        ) : view === 'result' ? (
+          <Resultado effect={effect} back={() => returnList()} />
+        ) : compose || remote ? (
+          <Carta
+            service={service}
+            c={current}
+            missing={compose && (conflict || !!pending)}
+            books={books}
+            loans={loans}
+            cover={current && <Tapa book={{ id: current.id || draft.bookId, title: current.titulo, author: current.autor }} />}
+            send={send}
+            message={message}
+            write={write}
+            back={() => (compose ? setView('edit') : returnList())}
+            plan={draft.carta === current?.id && draft.carta && preview ? () => abrirPlan(draft) : null}
+          />
         ) : view === 'archive' ? (
           <div className="archivo304">
             {archivedIds
@@ -313,7 +389,7 @@ export default function Viajeros({ initial, close, mail }) {
               setKeep={setKeep}
               finish={finish}
               back={() => back()}
-              action={draft.id ? receive : () => setView('edit')}
+              action={draft.carta ? () => setView('edit') : draft.id ? receive : () => setView('edit')}
             >
               <Tapa book={book} />
             </Recorrido>
@@ -323,6 +399,7 @@ export default function Viajeros({ initial, close, mail }) {
         ) : view === 'list' ? (
           <>
             <nav>{tabs(false)}</nav>
+            <AvisosCartas service={service} open={showLetter} />
             {note && (
               <output>
                 {undo?.entry ? (
@@ -402,7 +479,8 @@ export default function Viajeros({ initial, close, mail }) {
                 ✦ Sellos de Lúa
               </button>
             </div>
-            {archivedIds.length > 0 && (
+            <Devueltos rows={settings.devueltosLua} books={books} restore={actions.recuperarDevuelto} />
+            {archivedIds.some((id) => byId.has(id)) && (
               <button className="back" onClick={() => setView('archive')}>
                 Historial de viajes ›
               </button>
@@ -543,8 +621,31 @@ export default function Viajeros({ initial, close, mail }) {
                 </button>
               )}
               {(conflict || note) && <p role="alert">{conflict ? 'La biblioteca ha cambiado. Vuelve a abrir la ficha.' : note}</p>}
+              {!draft.id && draft.side === 'out' && draft.personId && service.uid && book && (
+                <>
+                  <button
+                    className="enviar305"
+                    type="button"
+                    disabled={conflict || !service.ready || !!service.error}
+                    onClick={() => {
+                      if (draft.due && draft.due < today) {
+                        notify('Revisa la fecha de devolución.');
+                        return;
+                      }
+                      setView('compose');
+                    }}
+                  >
+                    Enviar con Lúa ›
+                  </button>
+                  {service.error && (
+                    <button type="button" className="back" onClick={() => service.run()}>
+                      {service.error} Actualizar
+                    </button>
+                  )}
+                </>
+              )}
               <button type="submit" className="go" disabled={!book || conflict || (!!draft.source && draft.source !== 'outside' && !draft.personId)}>
-                {draft.id ? 'Guardar cambios' : 'Guardar préstamo'}
+                {draft.id ? 'Guardar cambios' : draft.personId && draft.side === 'out' ? 'Registrar en privado' : 'Guardar préstamo'}
               </button>
               {draft.id && (
                 <button className="back" disabled={dirty || conflict} type="button" onClick={receive}>
