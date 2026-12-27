@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.299.0 aprobada, en publicación.** Mis próximas lecturas (§299).
+- **1.299.0 aprobada y publicada el 27-12-2026.** Mis próximas lecturas (§299).
 
 - **1.298.0 aprobada y publicada el 27-12-2026.** Accesos en el registro rápido y portada integrada en el botón del piso (§298).
 
@@ -933,7 +933,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Verificar la publicación de la 1.299.0 y preparar la propuesta especial 1.300.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Revisar con Francisco la propuesta Mi constelación lectora para la 1.300.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1437,6 +1437,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 27-12-2026 · 1.299.0 publicada y propuesta especial 1.300.0 (ChatGPT)
+
+- Francisco aprobó publicar §299 y preparar algo especial. Commit af6589e en ambas ramas, Vercel success. Portada y sw.js devuelven 200. Al principio se recibió 1.298.0 en caché, después sw.js con y sin parámetro confirmó v1.299.0.
+- Propuesta Mi constelación lectora en Mi diario, seis estrellas sobre el barrio con libros terminados y recuerdos privados. Maqueta autónoma qa-report/v1300-estrellas/constelacion.html. Reutiliza arte de ficha-255, pasaporte-276, mar-254 y Libo. Solo datos ficticios en memoria. Edge simulado a 360 y 390, elegir, editar, consultar lista y ficha de ejemplo, quitar y movimiento reducido. Sin integración ni dispositivo físico.
+- Esperar aprobación antes de construir. Fuera del commit las sondas, .claude/ y la migración aplazada del pasaporte (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
 
 ### 27-12-2026 · 1.299.0 (ChatGPT, aprobada)
 
