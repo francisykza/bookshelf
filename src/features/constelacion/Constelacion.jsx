@@ -117,18 +117,18 @@ function Cielo({ slots, k, select, fiesta }) {
     </div>
   );
 }
-export default function Constelacion({ cerrar, abrir }) {
+export default function Constelacion({ cerrar, abrir, sugerido }) {
   const { state, actions } = useLibrary();
   const today = dayKey(),
     saved = state.settings.constellation;
   const eligible = useMemo(() => librosDelCielo(state.books, today), [state.books, today]);
   const slots = mapaPrivado(saved, eligible);
-  const [k, setK] = useState(() =>
-    Math.max(
-      0,
-      slots.findIndex((id) => id != null),
-    ),
-  );
+  const sugerencia = eligible.get(sugerido) && !slots.includes(sugerido);
+  const [k, setK] = useState(() => {
+    if (sugerido != null && slots.includes(sugerido)) return slots.indexOf(sugerido);
+    if (sugerencia && slots.includes(null)) return slots.indexOf(null);
+    return Math.max(0, slots.findIndex((id) => id != null));
+  });
   const [view, setView] = useState(''),
     [query, search] = useState(''),
     [limit, more] = useState(15),
@@ -222,8 +222,8 @@ export default function Constelacion({ cerrar, abrir }) {
                   </p>
                 </div>
                 {eligible.size > count && (
-                  <button className="ce-primary" onClick={pick}>
-                    Elegir un libro
+                  <button className="ce-primary" onClick={sugerencia ? () => edit(sugerido) : pick}>
+                    {sugerencia ? "Elegir " + eligible.get(sugerido).book.title : "Elegir un libro"}
                   </button>
                 )}
               </>

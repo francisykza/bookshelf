@@ -2,7 +2,7 @@
 // libro (`review` y `rating`, una reseña por libro) con el mismo control de valoración en cuartos de estrella. Se
 // abre solo desde la finalización confirmada en el calendario, nunca al hidratar el estado. «Ahora no» cierra sin
 // tocar nada (el libro sigue terminado); guardar no concede sellos, recompensas ni pity. La reseña es privada.
-import { useId, useState } from 'react';
+import { lazy, Suspense, useId, useState } from 'react';
 import { playUiSound } from '../../audio/uiSounds';
 import { normalizeRating } from '../../domain/books';
 import { useLibrary } from '../../state/useLibrary';
@@ -11,7 +11,8 @@ import { RatingInput } from '../book/Rating';
 import { Cover } from '../shelf/BookItem';
 import { PanelShell } from './PanelShell';
 
-export function ReviewSheet({ bookId, onClose, onSaved }) {
+const Ultima = lazy(() => import('../../features/ultima/Ultima'));
+export function ReviewSheet({ bookId, onClose, onSaved, openBook }) {
   const { state, actions } = useLibrary();
   const luz = useLuzBarrio();
   const uid = useId();
@@ -20,7 +21,10 @@ export function ReviewSheet({ bookId, onClose, onSaved }) {
   const [rating, setRating] = useState(() => normalizeRating(book?.rating));
   const [review, setReview] = useState(() => book?.review ?? '');
   const [failure, setFailure] = useState('');
+  const [preview, setPreview] = useState(false);
+  const [saved, setSaved] = useState(false);
   if (!book) return null;
+  if (saved) return <Suspense fallback={null}><Ultima book={book} luz={luz} close={onClose} openBook={openBook} /></Suspense>;
 
   const save = (event) => {
     event.preventDefault();
@@ -32,7 +36,8 @@ export function ReviewSheet({ bookId, onClose, onSaved }) {
       }
       playUiSound('save');
       onSaved?.(book.id);
-      onClose();
+      if (preview) setSaved(true);
+      else onClose();
     }, 0);
   };
 
@@ -59,6 +64,10 @@ export function ReviewSheet({ bookId, onClose, onSaved }) {
             <span className="review-sheet__note">Solo para ti</span>
           </label>
           <textarea id={`${uid}-review`} className="review-sheet__text" value={review} onChange={(e) => setReview(e.target.value)} placeholder="Lo que sentí al leerlo…" rows={6} />
+          <label style={{display:'flex', alignItems:'center', gap:8, minHeight:44}}>
+            <input type="checkbox" checked={preview} onChange={e => setPreview(e.target.checked)} />
+            Ver Mi última página al guardar
+          </label>
           {failure && (
             <p className="reading-form__error" role="alert">
               {failure}

@@ -29,6 +29,7 @@ import { modalRoot } from '../panels/modalRoot';
 import { PanelShell } from '../panels/PanelShell';
 import { FilterBar, ModalCabecera, ToastNotification } from '../ui';
 
+const Ultima = lazy(() => import('../../features/ultima/Ultima'));
 const ReviewExport = lazy(() => import('../../features/reviews/ReviewExport').then((m) => ({ default: m.ReviewExport })));
 import { Cover, useCoverStatus } from '../shelf/BookItem';
 import { ICONO_LUPA, PortadaHoja } from '../../features/portadas/PortadaHoja';
@@ -330,6 +331,7 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
   const book = state.books.find((b) => b.id === bookId);
   const luz = useLuzBarrio();
   const [page, setPage] = useState(() => (DIARY_ENTRY[initialPage] ? 'right' : TABS.some((t) => t.id === initialPage) ? initialPage : 'left'));
+  const [ultima, verUltima] = useState(false);
   const [section, setSection] = useState(() => DIARY_ENTRY[initialPage] ?? 'review');
   const [menuOpen, setMenuOpen] = useState(false);
   // 1.223 · Buscar portada / foto de la portada
@@ -752,6 +754,17 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
               </p>
               <SheetSprig />
             </header>
+            {book.status === 'read' && (
+              <button type="button" className="mar-expuesto" onClick={() => verUltima(true)}>✦ Mi última página</button>
+            )}
+            {ultima && (
+              <Suspense fallback={null}>
+                <Ultima book={book} luz={luz} close={() => verUltima(false)} openBook={(id) => {
+                  verUltima(false);
+                  if (id !== book.id) onSwitch?.(id);
+                }} />
+              </Suspense>
+            )}
             <div className="diary-sections" role="tablist" aria-label="Secciones del diario">
               {SECTIONS.map((t, i) => (
                 <button

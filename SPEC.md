@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.300.0 · 2026-12-27 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.301.0 · 2026-12-27 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12763,3 +12763,10 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Búsqueda por título o autor. Se admiten relecturas con un ciclo terminado, sin repetir libro ni inventar fechas. Se excluyen ejemplos y cierres futuros.
 - En settings.constellation se guardan las posiciones y los recuerdos opcionales de hasta 240 caracteres. Quitar una estrella conserva el recuerdo para volver a elegir el libro. Eliminar el libro borra su asociación y su recuerdo. Sin cambios en el historial, el perfil público ni el esquema de Supabase.
 - Puerto nocturno original en WebP. Encendido escalonado, trazado de líneas, entrada de la tarjeta y destellos al completar la sexta estrella. Se respeta la preferencia de movimiento reducido.
+
+## 301. Mi última página (1.301.0)
+
+- En la ficha de un libro leído, Diario → Mi última página. Al terminar el libro también se puede marcar «Ver Mi última página al guardar» en la reseña. Solo abre el resumen después de confirmar el guardado. Por defecto sigue cerrándose la reseña como antes.
+- Último ciclo terminado del libro en estado leído. Muestra las fechas disponibles, la extensión de la edición, las sesiones activas y la suma de minutos registrados. Se descartan correcciones, fechas futuras, sesiones ajenas al intervalo y registros ambiguos al comenzar una relectura. Se omiten datos ausentes. La valoración y las citas pertenecen al libro. Otra cita recorre los fragmentos guardados sin persistir la selección ni modificar notas.
+- Acceso a Mis próximas lecturas y a Mi constelación con sugerencia del libro o su estrella si ya la tiene. No se asigna sin guardar. Sin campos ni tablas nuevas.
+- Iluminación inicial del barrio y conmutador local. Ilustraciones de §261 y §300. Entrada de cubierta, trazo de fechas y aparición de cita respetan la preferencia de movimiento reducido.

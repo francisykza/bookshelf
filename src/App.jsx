@@ -366,7 +366,7 @@ function Sanctuary() {
       <AvisoDireccion lugar={panel?.type === 'pisoLab' && panel.id === HOME_PISO && !panel.select ? 'piso' : null} />
       {/* Piloto: al volver a la habitación tras registrar, el mismo aviso, por encima del panel del piso */}
       {panel?.type === 'pisoLab' && panel.id && (!panel.select || panel.select.startsWith('ordenador')) && createPortal(<LogUndoToast item={undoLog} onUndo={undoLastLog} />, modalRoot())}
-      {panel?.type === 'review' && <ReviewSheet key={panel.id} bookId={panel.id}
+      {panel?.type === 'review' && <ReviewSheet openBook={(id) => switchPanel({ type: 'book', id })} key={panel.id} bookId={panel.id}
         onSaved={(id) => { if (!reducedMotion) setEfectoLectura({ id, tinta: true }); }}
         onClose={() => switchPanel(panel.tab === 'piso' ? { type: 'pisoLab', id: panel.select } : panel.tab === 'book' ? { type: 'book', id: panel.id } : { type: 'laptop', tab: 'calendar', select: panel.select })} />}
       {panel?.type === 'vault' && (

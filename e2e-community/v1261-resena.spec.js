@@ -95,3 +95,18 @@ test('Sin espacio y reintento con movimiento reducido', async ({ page }) => {
   await expect.poll(() => datos(page)).toEqual(['read', 5, texto]);
   expect(await efectos(page)).toEqual([]);
 });
+
+test('Mi última página solo tras confirmar la reseña', async ({ page }) => {
+  const ficha = await terminar(page);
+  await ficha.getByLabel('Ver Mi última página al guardar').check();
+  await ficha.locator('textarea').fill(texto);
+  await ficha.getByText('Guardar reseña').click();
+  const resumen = page.locator('dialog.ultima301');
+  await expect(resumen).toContainText('El faro de abril');
+  await expect(resumen.locator('blockquote')).toHaveCount(0);
+  await expect.poll(() => datos(page)).toEqual(['read', 0, texto]);
+  await resumen.locator('.up-star').click();
+  await expect(page.locator('.ce-main')).toContainText('Elegir El faro de abril');
+  await page.getByText('Elegir El faro de abril', { exact: true }).click();
+  await expect(page.locator('.ce-detail textarea')).toBeVisible();
+});

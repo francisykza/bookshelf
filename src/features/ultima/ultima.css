@@ -1,0 +1,294 @@
+dialog.ultima301 {
+  margin: auto;
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  width: min(440px, 96vw);
+  max-height: 95dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 2px solid #633f29;
+  border-radius: 18px;
+  box-shadow: 0 6px #482720;
+  background: #fff1d7;
+  font: 16px Georgia;
+  overflow-wrap: anywhere;
+}
+.ultima301::backdrop {
+  background: #160f19c9;
+  backdrop-filter: blur(4px);
+}
+.ultima301 {
+  & * {
+    box-sizing: border-box;
+  }
+  & > div {
+    --bg: #fff1d7;
+    --paper: #fffaf0;
+    --ink: #462b17;
+    --muted: #735038;
+    --accent: #205445;
+    --edge: #dbb87d;
+    --sky: url('/assets/library/resena-261/dia.webp');
+    color: var(--ink);
+    background: var(--bg);
+  }
+  & > .up-night {
+    --sky: url('/assets/library/resena-261/noche.webp');
+    --bg: #241e2a;
+    --ink: #ffebc6;
+    --accent: #bfe3d1;
+    --paper: #372c3a;
+    --edge: #896548;
+    --muted: #e2c29c;
+  }
+  & button {
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+    min-height: 44px;
+    min-width: 44px;
+    touch-action: manipulation;
+  }
+  & button:focus-visible {
+    outline: 3px solid #e99939;
+    outline-offset: 1px;
+  }
+  & header {
+    min-height: 187px;
+    position: relative;
+    background:
+      linear-gradient(135deg, #041e35ed, transparent 71%),
+      var(--sky) center 62% / cover;
+    padding: 17px 12px 45px;
+    color: #ffefce;
+    text-shadow: 0 2px 6px #101321;
+  }
+  & header button {
+    background: #102539eb;
+    border: 1px solid #f8d68e;
+    position: absolute;
+    right: 57px;
+    top: 7px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+  }
+  & header button:last-child {
+    right: 7px;
+  }
+  & header span {
+    font: 800 11px system-ui;
+    letter-spacing: 1.25px;
+    color: #ffda8b;
+    text-transform: uppercase;
+    display: block;
+    padding-right: 98px;
+  }
+  & h2 {
+    font: bold 30px Georgia;
+    letter-spacing: -0.7px;
+    margin: 17px 0;
+  }
+  & article {
+    margin: -32px 11px 12px;
+    border: 1px solid var(--edge);
+    border-radius: 15px;
+    background: var(--paper);
+    position: relative;
+    box-shadow: 0 3px 0 #91572533;
+    padding: 15px;
+  }
+  & section {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+  }
+  & .up-cover {
+    width: 77px;
+    height: 112px;
+    flex-shrink: 0;
+    transform: rotate(-5deg);
+    margin: -30px 0 0 2px;
+    box-shadow: 3px 4px 7px #27151477;
+    position: relative;
+    container-type: inline-size;
+  }
+  & .up-cover > * {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  & .mar-tela .gen-cover__title {
+    font: bold 13cqw/1 Georgia;
+    inset: 10% 8% auto;
+  }
+  & .mar-tela .gen-cover__author {
+    font: bold 8cqw Georgia;
+  }
+  & h3 {
+    font: bold 21px Georgia;
+    margin: 0 0 3px;
+  }
+  & small {
+    font: 13px system-ui;
+    color: var(--muted);
+  }
+  & .up-stars {
+    width: max-content;
+    background: linear-gradient(90deg, #d88e20 var(--nota), #ad977a var(--nota));
+    background-clip: text;
+    color: transparent;
+    font: 22px Georgia;
+    margin-top: 3px;
+  }
+  & .up-date {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: bold 13px system-ui;
+    color: var(--accent);
+    margin: 18px 0 13px;
+  }
+  & i {
+    height: 2px;
+    flex: 1;
+    background: linear-gradient(to right, #c58a39, #ebc783);
+    position: relative;
+  }
+  & i:after {
+    content: '✦';
+    position: absolute;
+    top: -11px;
+    left: 40%;
+    background: var(--paper);
+    padding: 0 4px;
+    color: #ce8826;
+    font-size: 17px;
+  }
+  & aside {
+    display: flex;
+    justify-content: space-evenly;
+    text-align: center;
+    border-block: 1px solid var(--edge);
+    padding: 12px 0;
+    margin-top: 14px;
+  }
+  & aside div {
+    flex: 1;
+  }
+  & aside div + div {
+    border-left: 1px solid var(--edge);
+  }
+  & aside div:last-child {
+    flex: 1.35;
+  }
+  & aside b {
+    display: block;
+    font: bold 17px Georgia;
+    color: var(--accent);
+  }
+  & blockquote {
+    position: relative;
+    margin: 15px 0 0;
+    padding: 16px 14px 4px;
+    background: var(--bg);
+    border-radius: 4px 11px 11px 4px;
+    border-left: 3px solid #cb9141;
+    font: italic 18px/1.35 Georgia;
+  }
+  & blockquote:before {
+    content: '“';
+    font: bold 46px Georgia;
+    color: #bf812c;
+    position: absolute;
+    top: -12px;
+    left: 6px;
+  }
+  & blockquote div {
+    white-space: pre-wrap;
+  }
+  & footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 40px;
+  }
+  & footer button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font: bold 13px system-ui;
+    color: var(--accent);
+  }
+  & .up-caption {
+    display: block;
+    margin-top: 10px;
+  }
+  & nav {
+    padding: 0 12px 10px;
+  }
+  & nav button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: left;
+    width: 100%;
+    border-radius: 12px;
+    padding: 12px 14px;
+    gap: 10px;
+    font-weight: bold;
+    color: var(--accent);
+  }
+  & nav .up-star {
+    justify-content: flex-start;
+    background:
+      linear-gradient(95deg, #071932fa, #102548bf, transparent),
+      url('/assets/library/constelacion-300/puerto.webp') center 76% / cover;
+    color: #ffefce;
+    border: 1px solid #d59d50;
+    min-height: 72px;
+  }
+  & nav button span {
+    font-size: 26px;
+    color: #ffd47c;
+  }
+  & nav button small {
+    display: block;
+    color: #ffda8b;
+    font-size: 12px;
+    margin-bottom: 3px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ultima301 .up-cover {
+    animation: up-land 0.55s;
+  }
+  .ultima301 .up-date i {
+    animation: up-line 0.85s;
+    transform-origin: left;
+  }
+  .ultima301 blockquote div {
+    animation: up-paper 0.45s 0.2s both;
+  }
+}
+@keyframes up-land {
+  from {
+    transform: translateY(-16px) rotate(5deg);
+    opacity: 0;
+  }
+}
+@keyframes up-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes up-paper {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}

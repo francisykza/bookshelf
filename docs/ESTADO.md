@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.301.0 local, pendiente de aprobación.** Mi última página (§301).
+
 - **1.300.0 aprobada y publicada el 27-12-2026.** Mi constelación lectora (§300).
 
 - **1.299.0 aprobada y publicada el 27-12-2026.** Mis próximas lecturas (§299).
@@ -935,7 +937,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Revisar con Francisco la maqueta Mi última página para la 1.301.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Esperar aprobación de Francisco para publicar la 1.301.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1439,6 +1441,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 27-12-2026 · 1.301.0 (ChatGPT, esperando aprobación)
+
+- Francisco aprobó construir Mi última página según la maqueta, con tres animaciones.
+- SPEC §301. App.jsx, BookDetailModal.jsx, ReviewSheet.jsx, features/ultima, Constelacion.jsx y domain/ultimaPagina.js. Versión en package.json, public/sw.js, src/diag.js y SPEC.md.
+- Pasaron 345 pruebas de dominio y estado, incluido ultimaPagina.test.js. Oxlint selectivo sin errores. Compilación correcta con aviso de paquetes de más de 500 KB. Doce casos de Playwright en Edge a 360×800 y 390×844 (v1261-resena, v1300 y v1301). Se corrigió el selector incompleto de la primera prueba y se verificó la vuelta a la ficha. Capturas en qa-report/v1301-ultima/app-*.png. Supabase simulado, sin prueba en móvil físico ni sincronización real.
+- 1.301.0 local sin commit. Esperar aprobación para publicar. No incluir .claude/, _probe-* ni la migración aplazada supabase/migrations/20270218120000_pasaporte_lector.sql (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
 
 ### 27-12-2026 · 1.300.0 aprobada y publicada y propuesta 1.301.0 (ChatGPT)
 
