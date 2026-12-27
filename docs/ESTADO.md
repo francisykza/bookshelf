@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.305.0 aprobada para publicar.** Una carta de Lúa (§305). Migración de cartas aplicada y verificada.
+- **1.305.0 aprobada y publicada el 27-12-2026.** Una carta de Lúa (§305). Migración de cartas aplicada y verificada.
 
 - **1.304.0 aprobada y publicada el 27-12-2026.** El viaje de este libro (§304) y opción de compartir sellos del Pasaporte (§281). Migración del Pasaporte ya aplicada y verificada.
 
@@ -945,7 +945,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Verificar producción y preparar la propuesta de la 1.306.0. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Esperar aprobación de la propuesta de prórrogas de lectura 1.306.0. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1449,6 +1449,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 27-12-2026 · 1.305.0 aprobada y publicada, propuesta de la 1.306.0 (ChatGPT)
+
+- Publicado 5f03dba en 1.90-escritorio-puerto y main. Vercel success y https://libotown.es/sw.js HTTP 200 v1.305.0. Migración de cartas aplicada una vez y permisos comprobados en la entrada anterior. Sin pruebas de intercambio entre cuentas reales.
+- Propuesta «¿Me das unos días más?» dentro de Préstamos. Maqueta local qa-report/v1306-dias/dias.html con cinco pantallas principales probadas en Edge a 390 × 844. Petición de 3, 7 o 14 días por carta, comparación privada del ritmo, aceptación o mantenimiento de fecha y ajuste voluntario de Mi semana con páginas y porcentaje.
+- Pendiente aprobación para construir. Sin migraciones pendientes de esta publicación. Sin cambios de producto de la 1.306.0. Excluir .claude/ y _probe-*.
 
 ### 27-12-2026 · Migración de cartas aplicada y 1.305.0 aprobada (ChatGPT)
 
