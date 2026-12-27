@@ -2,7 +2,7 @@
 // lectura (`progress.readingLog`) y las anotaciones de cada libro (`book.quotes`). Registrar desde Hoy usa el
 // mismo `ReadingEntryForm` que el calendario y la ficha; el Calendario es el `CalendarApp` de siempre; las Notas
 // son las mismas anotaciones del diario de cada libro (crear, editar, filtrar y borrar con confirmación).
-import { BookOpen, ChevronRight, Download, Pencil, Plus, Search, Sun } from 'lucide-react';
+import { Sparkles, BookOpen, ChevronRight, Download, Pencil, Plus, Search, Sun } from 'lucide-react';
 import { lazy, Suspense, useTransition, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLuzBarrio } from '../book/useLuzBarrio';
 import { normalize } from '../../domain/bookPicker';
@@ -24,6 +24,7 @@ import { ReadingEntryForm } from './ReadingEntryForm';
 
 import { useAtras } from '../../hooks/useAtras';
 const ExportarNotas = lazy(() => import('./ExportarNotas'));
+const Constelacion = lazy(() => import('../../features/constelacion/Constelacion'));
 const Pasaporte = lazy(() => import('../../features/pasaporte/Pasaporte'));
 
 const VIEWS = [
@@ -43,6 +44,7 @@ function TodayView({ cuaderno = false, onComplete, onOpenBook }) {
   const reading = state.books.filter((b) => b.status === 'reading');
   const [chosen, setChosen] = useState(() => (reading.some((b) => b.id === state.settings.currentBookId) ? state.settings.currentBookId : (reading[0]?.id ?? null)));
   const book = reading.find((b) => b.id === chosen) ?? reading[0] ?? null;
+  const [cielo, mostrarCielo] = useState(false);
   const [pasaporte, mostrarPasaporte] = useState(false);
   useAtras(pasaporte, () => mostrarPasaporte(false));
   const [logging, setLogging] = useState(false);
@@ -84,6 +86,11 @@ function TodayView({ cuaderno = false, onComplete, onOpenBook }) {
           <BookOpen aria-hidden="true" /> Pasaporte lector <ChevronRight aria-hidden="true" />
         </button>
       )}
+      {cuaderno && (
+        <button type="button" className="pcd-pasaporte pcd-estrellas" aria-haspopup="dialog" onClick={() => mostrarCielo(true)}>
+          <Sparkles aria-hidden="true" /> Mi constelación lectora <ChevronRight aria-hidden="true" />
+        </button>
+      )}
     </section>
   );
   const registrar = (
@@ -115,7 +122,7 @@ function TodayView({ cuaderno = false, onComplete, onOpenBook }) {
   );
 
   return (
-    <div className="pcd-today" data-escape-local={pasaporte ? "open" : undefined}>
+    <div className="pcd-today" data-escape-local={pasaporte || cielo ? "open" : undefined}>
       <header className="pcd-date">
         <h3>{date.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}</h3>
         <p>
@@ -156,6 +163,9 @@ function TodayView({ cuaderno = false, onComplete, onOpenBook }) {
       </section>
 
       {cuaderno && semana}
+      {cielo && <Suspense fallback={<p role="status">Encendiendo las estrellas…</p>}>
+        <Constelacion cerrar={() => mostrarCielo(false)} abrir={id => onOpenBook(id, 'left')} />
+      </Suspense>}
       {pasaporte && (
         <Suspense fallback={<p role="status">Abriendo el pasaporte…</p>}>
           <Pasaporte cerrar={() => mostrarPasaporte(false)} />

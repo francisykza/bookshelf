@@ -1,0 +1,523 @@
+.constelacion * {
+  box-sizing: border-box;
+}
+dialog.constelacion.ce-main {
+  position: relative;
+  max-width: 440px;
+  margin: auto;
+  background: #0a1e35;
+  border: 1px solid #af8652;
+  border-radius: 20px;
+  overflow: auto;
+  box-shadow: inset 0 0 0 4px #07182b;
+}
+.constelacion button,
+.constelacion textarea,
+.constelacion input {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.constelacion button:focus-visible,
+.constelacion input:focus-visible,
+.constelacion textarea:focus-visible {
+  outline: 3px solid #eb9e39;
+  outline-offset: 1px;
+}
+.constelacion button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.constelacion h1,
+.constelacion h2,
+.constelacion h3,
+.constelacion p {
+  margin: 0;
+}
+.constelacion .sky {
+  position: relative;
+  isolation: isolate;
+  text-align: center;
+  padding: 31px 10px 0;
+  background: url('/assets/library/constelacion-300/puerto.webp') center bottom/100% 100% no-repeat;
+  aspect-ratio: 4/5;
+  min-height: 402px;
+}
+
+.constelacion .kicker,
+.constelacion .stamp {
+  font: 750 10px/1.45 system-ui;
+  text-transform: uppercase;
+  letter-spacing: 1.9px;
+  color: #ffdb91;
+}
+.constelacion .kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+.constelacion .kicker:after,
+.constelacion .kicker:before {
+  content: '';
+  width: 30px;
+  height: 1px;
+  background: #d3a75d;
+}
+.constelacion h1 {
+  font-size: clamp(23px, 7.1vw, 32px);
+  letter-spacing: -0.9px;
+  line-height: 1.1;
+  margin: 8px 0 7px;
+  text-shadow: 0 2px 6px #0007;
+}
+.constelacion .sky p,
+.constelacion .hint {
+  font: 13px/1.4 system-ui;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #dae6ef;
+}
+.constelacion .ce-map {
+  position: relative;
+  aspect-ratio: 340/211;
+  margin-top: 3px;
+}
+.constelacion .ce-map svg {
+  transform: translateY(-10px);
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.constelacion .trail {
+  fill: none;
+  stroke: #eebd69;
+  stroke-width: 1.25;
+  filter: drop-shadow(0 0 2px #ffc957);
+  stroke-dasharray: 1;
+  animation: ce-draw 1.15s ease both;
+}
+.constelacion .ce-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 29%;
+  font: bold 12px Georgia;
+  text-shadow:
+    0 1px 3px #010817,
+    0 1px 5px #010817,
+    0 0 6px #010817;
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  z-index: 1;
+}
+.constelacion .ce-node i {
+  text-shadow: none;
+  position: relative;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid #f4c07899;
+  background: #123550;
+  color: #ffdb7a;
+  font: 25px Georgia;
+  box-shadow:
+    0 0 18px #ffcd5538,
+    inset 0 0 8px #f4c46f40;
+}
+.constelacion .ce-node i span {
+  filter: drop-shadow(0 0 4px #fabe59);
+  line-height: 1;
+}
+.constelacion .ce-node[aria-pressed='true'] i {
+  background: #ffdf92;
+  color: #6b391c;
+  box-shadow:
+    0 0 24px #ffbc52ba,
+    0 0 0 4px #152b47,
+    0 0 0 5px #edc681;
+  animation: ce-light 0.52s both;
+}
+.constelacion .ce-node[aria-pressed='true'] {
+  color: #ffe396;
+}
+.constelacion .ce-node.empty i {
+  border-style: dashed;
+  background: #122e52;
+  color: #ffe7ab;
+  box-shadow: none;
+  font-size: 21px;
+}
+.constelacion .ce-node.empty {
+  color: #dbe5ed;
+}
+.constelacion .ce-panel {
+  position: relative;
+  margin: -4px 11px 0;
+  background: linear-gradient(130deg, #fff8e6, #fae7c4);
+  color: #472912;
+  padding: 17px 15px 13px;
+  border: 1px solid #d5a35b;
+  border-radius: 15px;
+  box-shadow:
+    inset 0 0 0 3px #fff4d6,
+    inset 0 0 0 4px #cb954d88,
+    0 4px 0 #020d20;
+  animation: ce-page 0.34s both;
+}
+.constelacion .ce-row,
+.constelacion .ce-actions,
+.constelacion .ce-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.constelacion .ce-row {
+  align-items: flex-start;
+}
+.constelacion .ce-row > div {
+  flex: 1;
+  min-width: 0;
+}
+.constelacion .ce-cover {
+  position: relative;
+  display: block;
+  width: 68px;
+  aspect-ratio: 0.68;
+  flex: none;
+  transform: rotate(-4deg);
+  border-radius: 3px;
+  box-shadow:
+    2px 1px #e4ce9d,
+    3px 2px #502613,
+    3px 4px 5px #09061550;
+  overflow: hidden;
+}
+.constelacion .stamp {
+  color: #8f511a;
+  letter-spacing: 1.25px;
+}
+.constelacion .ce-panel h2,
+dialog.constelacion.ce-detail h2 {
+  color: #164d43;
+  font-size: 22px;
+  line-height: 1.06;
+  letter-spacing: -0.45px;
+  margin: 6px 0;
+}
+.constelacion .ce-meta,
+.constelacion .sub {
+  color: #735437;
+  font: 13px/1.4 system-ui;
+}
+.constelacion .ce-meta {
+  justify-content: space-between;
+  margin-top: 9px;
+}
+.constelacion .note {
+  font: italic 16px/1.43 Georgia;
+  margin: 13px 0 11px;
+  border-top: 1px solid #b9854266;
+  padding-top: 10px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.constelacion .ce-actions {
+  gap: 7px;
+}
+.constelacion .ce-actions button,
+.constelacion .ce-primary {
+  background: linear-gradient(#2c6555, #174638);
+  color: #fff4da;
+  letter-spacing: -0.2px;
+  font: bold 15px Georgia;
+  border-radius: 10px;
+  flex: 1;
+  border: 1px solid #163a30;
+  padding: 0 8px;
+}
+.constelacion .ce-actions button:last-child {
+  background: #fff6e2;
+  color: #234e44;
+  border-color: #c2985e;
+}
+.constelacion .ce-primary {
+  width: 100%;
+  display: block;
+}
+.constelacion .empty-card {
+  position: relative;
+  min-height: 113px;
+  padding-right: 78px;
+}
+.constelacion .empty-card img {
+  position: absolute;
+  width: 82px;
+  height: 103px;
+  object-fit: contain;
+  right: -5px;
+  bottom: 2px;
+}
+.constelacion .empty-card h2 {
+  font-size: 20px;
+}
+.constelacion .empty-card .sub {
+  padding: 3px 0 10px;
+}
+.constelacion .bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 16px 3px;
+  font: 12px system-ui;
+  color: #d4dfeb;
+}
+.constelacion .bottom button {
+  color: #ffdc95;
+  font: bold 14px Georgia;
+}
+dialog.constelacion {
+  background: #fff1d7;
+  color: #412714;
+  width: min(410px, 95vw);
+  max-width: 100%;
+  border: 2px solid #cfa05a;
+  border-radius: 18px;
+  padding: 18px;
+  max-height: 91dvh;
+}
+dialog.constelacion::backdrop {
+  background: #021125ce;
+  backdrop-filter: blur(4px);
+}
+dialog.constelacion.ce-detail {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  max-height: 91dvh;
+  overflow: auto;
+}
+.constelacion .ce-row > div {
+  min-width: 0;
+}
+.constelacion .ce-node[aria-pressed='true'] i span {
+  filter: none;
+}
+dialog.constelacion.ce-detail[open] {
+  animation: ce-page 0.28s ease both;
+}
+dialog.constelacion.ce-detail h2 {
+  margin-bottom: 13px;
+  padding-right: 26px;
+}
+.constelacion .ce-close {
+  min-height: 44px;
+  position: absolute;
+  right: 9px;
+  top: 8px;
+  width: 44px;
+  font-size: 28px;
+}
+.constelacion .ce-list button {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  gap: 12px;
+  align-items: center;
+  background: #fffbef;
+  border: 1px solid #d7b171;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  color: #19483e;
+  font-weight: bold;
+}
+.constelacion .ce-list button span:nth-child(2) {
+  flex: 1;
+}
+.constelacion .ce-list .ce-cover {
+  width: 42px;
+  font-size: 7px;
+  padding: 6px 4px;
+}
+.constelacion .ce-list .sub {
+  display: block;
+  margin-top: 4px;
+}
+.constelacion input,
+.constelacion textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #bd914e;
+  border-radius: 9px;
+  background: #fffcf2;
+  cursor: text;
+  margin: 6px 0;
+}
+.constelacion textarea {
+  resize: vertical;
+  min-height: 126px;
+  line-height: 1.45;
+}
+.constelacion .secondary {
+  display: block;
+  margin: 5px auto 0;
+  color: #783c25;
+  font-weight: bold;
+}
+.constelacion .wide {
+  margin: 15px 0;
+}
+.constelacion label {
+  font-weight: bold;
+  display: block;
+  margin-top: 13px;
+}
+.constelacion .counter {
+  text-align: right;
+  font: 12px system-ui;
+  margin-bottom: 12px;
+}
+@keyframes ce-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ce-light {
+  from {
+    transform: scale(0.7);
+    opacity: 0.2;
+  }
+}
+@keyframes ce-page {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .constelacion * {
+    animation: none !important;
+  }
+}
+
+dialog.constelacion {
+  font: 16px Georgia;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+dialog.constelacion.ce-main {
+  padding: 0;
+  width: min(440px, calc(100% - 12px));
+  max-height: 95dvh;
+  color: #fff4d8;
+}
+.constelacion.ce-main .ce-close {
+  z-index: 4;
+  left: 3px;
+  right: auto;
+  top: 2px;
+  color: #ffe5ae;
+  font: 24px Georgia;
+}
+.constelacion.ce-detail .ce-close {
+  z-index: 4;
+  right: 2px;
+  top: 1px;
+}
+.constelacion.ce-detail .ce-row {
+  padding-right: 21px;
+}
+.constelacion h1 {
+  font-weight: bold;
+}
+.constelacion .ce-cover > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.constelacion .ce-cover .mar-tela .gen-cover__title {
+  font: bold 13cqw/1 Georgia;
+  inset: 10% 8% auto;
+}
+.constelacion .ce-cover .mar-tela .gen-cover__author {
+  font: bold 8cqw Georgia;
+}
+.constelacion .ce-list .ce-cover .gen-cover__author {
+  display: none;
+}
+.constelacion .ce-list button > span:nth-child(2) {
+  min-width: 0;
+}
+.constelacion .ce-node {
+  font-size: clamp(11px, 3.2vw, 14px);
+}
+.constelacion .ce-node:not(.empty) i span {
+  animation: ce-on 0.5s var(--delay) both;
+}
+.constelacion .ce-node[aria-pressed='true']:not(.empty) i {
+  animation-delay: var(--delay);
+}
+.constelacion .ce-success {
+  padding: 9px 4px 13px;
+  color: #ffe29e;
+  text-align: center;
+  font: bold 16px Georgia;
+}
+.constelacion .fiesta {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  pointer-events: none;
+  z-index: 3;
+}
+.constelacion .fiesta i {
+  position: absolute;
+  font: 20px Georgia;
+  color: #ffdd85;
+  opacity: 0;
+  text-shadow: 0 0 7px #ffae42;
+  animation: ce-festejo 1.65s both;
+}
+@keyframes ce-on {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  65% {
+    transform: scale(1.3);
+  }
+}
+@keyframes ce-festejo {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--angulo)) translateY(0);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angulo)) translateY(var(--radio)) scale(0.4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.constelacion.ce-detail[open] {
+    animation: none;
+  }
+}

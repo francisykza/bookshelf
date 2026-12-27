@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.299.0 · 2026-12-27 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.300.0 · 2026-12-27 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12755,3 +12755,11 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - Hasta tres identificadores de pendientes en settings.nextReadingIds. El buscador recorre todos los pendientes por título y autor, sin distinguir acentos o mayúsculas, y ofrece resultados en tandas de quince. Ordenar o retirar un libro mantiene su estado y no actualiza la próxima lectura pública del rincón.
 - La portada, el título o Empezar el primero llevan a una confirmación. Al aceptar, el libro pasa a Leyendo y ocupa el botón del piso. Se mantienen las otras lecturas y el historial. Se retiran de la lista los libros que dejan de estar pendientes. Deshacer en la propia lista comprueba que no se hayan sustituido el libro, el orden ni la selección actual.
 - Día y noche. Entrada escalonada, desplazamiento de cubiertas y sello Primero, con movimiento reducido. Sin migración.
+
+## 300. Mi constelación lectora (1.300.0)
+
+En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros terminados y guardar un recuerdo privado por libro. Cada estrella propone una pregunta distinta. El comienzo, Mi refugio, En compañía, Una sorpresa, Un regreso e Imborrable se pueden completar en cualquier orden. Hay una vista de lista y acceso a la ficha.
+
+- Búsqueda por título o autor. Se admiten relecturas con un ciclo terminado, sin repetir libro ni inventar fechas. Se excluyen ejemplos y cierres futuros.
+- En settings.constellation se guardan las posiciones y los recuerdos opcionales de hasta 240 caracteres. Quitar una estrella conserva el recuerdo para volver a elegir el libro. Eliminar el libro borra su asociación y su recuerdo. Sin cambios en el historial, el perfil público ni el esquema de Supabase.
+- Puerto nocturno original en WebP. Encendido escalonado, trazado de líneas, entrada de la tarjeta y destellos al completar la sexta estrella. Se respeta la preferencia de movimiento reducido.

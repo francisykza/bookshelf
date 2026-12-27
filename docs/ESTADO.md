@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.300.0 local, pendiente de aprobación.** Mi constelación lectora (§300).
+
 - **1.299.0 aprobada y publicada el 27-12-2026.** Mis próximas lecturas (§299).
 
 - **1.298.0 aprobada y publicada el 27-12-2026.** Accesos en el registro rápido y portada integrada en el botón del piso (§298).
@@ -933,7 +935,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Revisar con Francisco la propuesta Mi constelación lectora para la 1.300.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Esperar aprobación de Francisco para publicar la 1.300.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1437,6 +1439,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 27-12-2026 · 1.300.0 (ChatGPT, esperando aprobación)
+
+- Francisco aprobó construir Mi constelación lectora con cuatro animaciones y una ilustración nocturna exclusiva.
+- Implementada en DiaryApp.jsx, hoy-diario.css, features/constelacion, domain/constelacion.js y useLibrary.jsx. Arte en public/assets/library/constelacion-300/puerto.webp. Versión en package.json, public/sw.js, src/diag.js y SPEC.md §300.
+- 341 pruebas de dominio y estado en verde, incluidas las de constelacion.test.js. Compilación correcta. Oxlint sin errores y seis avisos previos de Fast Refresh. Playwright v1300.spec.js y v1276-pasaporte.spec.js pasaron los cuatro casos en Edge, 360×800 y 390×844, con Supabase simulado. Capturas en qa-report/v1300-estrellas. Sin verificar en móvil físico ni sincronización real entre cuentas o dispositivos.
+- Toda la 1.300.0 queda local sin commit. Esperar aprobación para publicar. No incluir .claude/, _probe-* ni la migración aplazada supabase/migrations/20270218120000_pasaporte_lector.sql (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
 
 ### 27-12-2026 · 1.299.0 publicada y propuesta especial 1.300.0 (ChatGPT)
 

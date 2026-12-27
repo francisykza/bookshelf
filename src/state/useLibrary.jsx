@@ -1,3 +1,4 @@
+import { sinEstrella } from '../domain/constelacion';
 import { aplicarLista, limpiarProximas } from '../domain/proximas';
 import { validarCopia } from './validarCopia';
 // Estado de la biblioteca (SPEC §5.1): reducer puro + persistencia en localStorage + acciones.
@@ -334,11 +335,11 @@ function reducerBase(state, action) {
         settings:
           state.settings.currentBookId === action.id || state.settings.roomFeaturedId === action.id
             ? {
-                ...withoutMark(state.settings, action.id),
+                ...sinEstrella(withoutMark(state.settings, action.id), action.id),
                 ...(state.settings.currentBookId === action.id ? { currentBookId: null } : null),
                 ...(state.settings.roomFeaturedId === action.id ? { roomFeaturedId: null } : null),
               }
-            : withoutMark(state.settings, action.id),
+            : sinEstrella(withoutMark(state.settings, action.id), action.id),
       };
     case 'addQuote':
       // 1.56: un id que ya existe es un reintento del mismo guardado (no se duplica)

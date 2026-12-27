@@ -287,3 +287,8 @@
 }
 .pcd-pasaporte svg { width: 18px; height: 18px; }
 .pcd-pasaporte svg:last-child { margin-left: auto; }
+
+.pcd-cuaderno[data-luz] .pcd-section .pcd-estrellas {
+  background: linear-gradient(90deg, #080f33ef, #10194ab8 50%, transparent), url('/assets/library/constelacion-300/puerto.webp') center 88% / cover;
+  text-align: left;
+}
