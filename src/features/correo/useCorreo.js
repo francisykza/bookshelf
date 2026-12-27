@@ -1,3 +1,4 @@
+import { avisosViajes, avisoViaje } from '../../domain/viajeros';
 import { useCallback, useEffect, useState } from 'react';
 import { shiftMonth } from '../../domain/monthSummary';
 import { dayKey } from '../../domain/dates';
@@ -57,19 +58,29 @@ export function useCorreo(uid) {
     };
   }, [disponible, clave, id, mes]);
   const cerrar = useCallback(() => setAbierta(''), [setAbierta]);
+  const viajes = avisosViajes(state.settings.viajes, hoy);
+  const claveViajes = clave + ':viajes';
+  const firma = viajes.map(v=>[v.id,v.due,avisoViaje(v,hoy)].join('/')).join('|');
+  const [leidos, ver] = useState('');
+  const nuevo = Boolean(disponible && firma && leidos !== claveViajes + firma && !leida(claveViajes, firma));
+  const verViajes = () => {
+    ver(claveViajes + firma);
+    try { localStorage.setItem(claveViajes, firma); } catch { /* Acuse de esta visita */ }
+  };
   const mensual = disponible && visto !== id && !leida(clave, mes);
   return {
     disponible,
     mes,
     hoy,
     mensual,
-    pendiente: mensual || Boolean(disponible && proxima),
+    viajes, verViajes,
+    pendiente: nuevo || mensual || Boolean(disponible && proxima),
     abierto: disponible && (abierta === id || abierta === id + ':archivo' || abierta.startsWith(clave + ':futuro:')),
     futuro: abierta.startsWith(clave + ':futuro:'),
     seleccion: abierta.slice((clave + ':futuro:').length),
     archivo: abierta === id + ':archivo',
     abrirArchivo: () => setAbierta(id + ':archivo'),
-    abrir: () => setAbierta(proxima ? clave + ':futuro:' + proxima.id : id),
+    abrir: () => setAbierta(proxima ? clave + ':futuro:' + proxima.id : nuevo ? id + ':archivo' : id),
     cerrar,
     leer: () => {
       setVisto(id);

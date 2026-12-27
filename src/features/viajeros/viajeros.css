@@ -1,0 +1,764 @@
+.viajeros303 > div {
+  --bg: #fff1d7;
+  --paper: #fffaf0;
+  --ink: #462b17;
+  --muted: #735038;
+  --accent: #205445;
+  --edge: #dbb87d;
+  --sky: url(/assets/library/mar-254/barrio-dia.webp);
+  max-width: 440px;
+  margin: auto;
+  color: var(--ink);
+  background: var(--bg);
+  border: 2px solid #633f29;
+  overflow: hidden;
+  border-radius: 18px;
+  box-shadow: 0 6px #482720;
+}
+.viajeros303 > .night {
+  --sky: url(/assets/library/ficha-255/barrio.webp);
+  --bg: #241e2a;
+  --ink: #ffebc6;
+  --accent: #bfe3d1;
+  --paper: #372c3a;
+  --edge: #896548;
+  --muted: #e2c29c;
+}
+.viajeros303 button,
+.viajeros303 input {
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  min-height: 44px;
+  min-width: 44px;
+  touch-action: manipulation;
+}
+.viajeros303 button:focus-visible,
+.viajeros303 input:focus-visible {
+  outline: 3px solid #e99939;
+  outline-offset: 1px;
+}
+.viajeros303 button:disabled {
+  opacity: 0.23;
+  cursor: default;
+}
+.viajeros303 button:active:not(:disabled) {
+  scale: 0.97;
+}
+.viajeros303 svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.viajeros303 header {
+  height: 184px;
+  position: relative;
+  background:
+    linear-gradient(90deg, #082233f5, transparent 95%),
+    var(--sky) 64% center/cover;
+  padding: 24px 17px;
+  color: #ffefce;
+  text-shadow: 0 2px 6px #101321;
+}
+.viajeros303 header button {
+  background: #102539eb;
+  border: 1px solid #f8d68e;
+  position: absolute;
+  right: 13px;
+  top: 13px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.viajeros303 header span {
+  font: 800 11px system-ui;
+  letter-spacing: 1.55px;
+  color: #ffda8b;
+  text-transform: uppercase;
+}
+.viajeros303 .cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 0.69;
+  border-radius: 3px 6px 6px 3px;
+  background: var(--art) center/100% 100%;
+  position: relative;
+  color: #fff4d2;
+  box-shadow:
+    inset 4px 0 2px #11080578,
+    inset 6px 0 #ffffff35,
+    2px 1px #e4ce9d,
+    4px 3px #502613,
+    6px 3px 8px #09061594;
+  text-align: center;
+  text-shadow: 0 1px 3px #100907;
+  container-type: inline-size;
+}
+.viajeros303 header {
+  height: 163px;
+  padding: 24px 16px;
+  background:
+    linear-gradient(100deg, #051d32e6, transparent 90%),
+    var(--sky) center 55% / cover;
+}
+.viajeros303 header button {
+  font: 24px Georgia;
+}
+.viajeros303 h1 {
+  font: bold 29px/1 Georgia;
+  letter-spacing: -0.7px;
+  margin: 9px 0;
+}
+.viajeros303 nav {
+  display: flex;
+  position: relative;
+  margin: -31px 11px 15px;
+  border-radius: 13px;
+  border: 1px solid var(--edge);
+  background: var(--paper);
+  padding: 4px;
+  box-shadow: 0 3px #8f522029;
+}
+.viajeros303 nav button {
+  flex: 1;
+  font: bold 14px Georgia;
+  border-radius: 10px;
+}
+.viajeros303 nav button[aria-pressed='true'],
+.viajeros303 .go {
+  background: linear-gradient(#326654, #174837);
+  color: #fff3d4;
+  box-shadow: 0 2px #112c22;
+}
+.viajeros303 article {
+  position: relative;
+  margin: 13px 11px;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  padding: 16px 13px 9px;
+  box-shadow: 0 3px #8f522029;
+}
+.viajeros303 section {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.viajeros303 .cover {
+  flex: none;
+  width: 67px;
+  transform: rotate(-4deg);
+  margin-left: 2px;
+}
+.viajeros303 section div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.viajeros303 h2 {
+  font: bold 20px/1 Georgia;
+  letter-spacing: -0.4px;
+  margin: 0 0 6px;
+}
+.viajeros303 small,
+.viajeros303 p {
+  font: 13px system-ui;
+  color: var(--muted);
+}
+.viajeros303 section strong {
+  font: bold 15px Georgia;
+  color: var(--accent);
+  display: block;
+  margin: 10px 0 2px;
+}
+.viajeros303 footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--edge);
+}
+.viajeros303 footer button {
+  font: bold 14px Georgia;
+  color: var(--accent);
+}
+.viajeros303 time {
+  color: var(--muted);
+  font: 600 12px system-ui;
+}
+.viajeros303 .due {
+  background: #ffdfb4;
+  color: #883617;
+  border: 1px solid #d59d50;
+  border-radius: 6px;
+  padding: 5px 7px;
+  font: 700 12px system-ui;
+}
+.viajeros303 .go {
+  border-radius: 10px;
+  padding: 0 10px;
+  border: 1px solid #bc965e;
+  font-weight: bold;
+  width: 100%;
+  min-height: 48px;
+}
+.viajeros303 .end {
+  margin: 17px 12px 10px;
+  text-align: center;
+}
+.viajeros303 .end small {
+  display: block;
+  margin: 12px auto;
+  font-size: 12px;
+}
+.viajeros303 form {
+  margin-top: -29px;
+  position: relative;
+}
+.viajeros303 form label {
+  display: block;
+  color: var(--muted);
+  font: bold 15px Georgia;
+  text-transform: none;
+  letter-spacing: 0;
+  margin: 13px 0 5px;
+}
+.viajeros303 select,
+.viajeros303 input {
+  font: 16px Georgia;
+  min-height: 44px;
+  padding: 7px;
+  border-radius: 8px;
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  background: var(--bg);
+  width: 100%;
+}
+.viajeros303 .night {
+  color-scheme: dark;
+}
+.viajeros303 fieldset {
+  display: flex;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  gap: 7px;
+}
+.viajeros303 fieldset button {
+  flex: 1;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  font: bold 14px Georgia;
+}
+.viajeros303 fieldset button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--paper);
+}
+.viajeros303 form section {
+  margin: 17px 0 13px;
+}
+.viajeros303 form section .cover {
+  width: 53px;
+}
+.viajeros303 form .go {
+  margin-top: 16px;
+}
+.viajeros303 form button[type='reset'] {
+  width: 100%;
+  font-weight: bold;
+  color: var(--accent);
+}
+.viajeros303 output {
+  display: block;
+  color: var(--accent);
+  text-align: center;
+  font: bold 15px Georgia;
+}
+.viajeros303 output:empty {
+  display: none;
+}
+.viajeros303 output button {
+  text-decoration: underline;
+  margin-left: 9px;
+}
+
+.viajeros303 header {
+  height: 156px;
+  padding: 23px 15px;
+  background-position: 60% 54%;
+}
+.viajeros303 header h1 {
+  font-size: 29px;
+  margin: 9px 0;
+}
+.viajeros303 .balance {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  position: absolute;
+  right: 10px;
+  bottom: 40px;
+  padding: 2px 9px 2px 3px;
+  border: 1px solid #efc073;
+  background: #112236ec;
+  border-radius: 20px;
+  font: bold 15px Georgia;
+}
+.viajeros303 .coin {
+  height: 24px;
+  width: 24px;
+  vertical-align: middle;
+  display: inline-block;
+  background: url(/assets/libo/libocoin-96.webp) center/contain no-repeat;
+}
+.viajeros303 nav {
+  margin-top: -28px;
+  margin-bottom: 10px;
+}
+.viajeros303 .banner {
+  display: flex;
+  text-align: left;
+  align-items: center;
+  width: calc(100% - 22px);
+  margin: 10px 11px;
+  padding: 11px 10px 11px 83px;
+  position: relative;
+  background: linear-gradient(115deg, #112a49, #273858 62%, #55384d);
+  border-radius: 13px;
+  border: 1px solid #d5a361;
+  color: #fff4d8;
+  min-height: 91px;
+}
+.viajeros303 .banner:before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  bottom: 5px;
+  width: 79px;
+  height: 85px;
+  background: var(--libo) center bottom/contain no-repeat;
+}
+.viajeros303 .banner b {
+  display: block;
+  color: #ffdc91;
+  margin-bottom: 3px;
+  font-size: 16px;
+}
+.viajeros303 .banner span {
+  font: 13px/1.35 system-ui;
+}
+.viajeros303 .banner:after {
+  content: '›';
+  font-size: 23px;
+  margin-left: 6px;
+  color: #ffdca0;
+}
+.viajeros303 article {
+  margin: 10px 11px;
+  padding: 12px 12px 6px;
+}
+.viajeros303 article section strong {
+  margin: 5px 0 0;
+}
+.viajeros303 article section small {
+  font-size: 12px;
+}
+.viajeros303 footer {
+  margin-top: 10px;
+  padding-top: 1px;
+}
+.viajeros303 .pair {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 9px 11px 12px;
+  gap: 7px;
+}
+.viajeros303 .pair button {
+  flex: 1;
+  font: bold 14px Georgia;
+  padding: 0 6px;
+}
+.viajeros303 .shop {
+  border: 1px solid var(--edge);
+  background: var(--paper);
+  color: var(--accent);
+  border-radius: 10px;
+}
+.viajeros303 .hero {
+  margin-top: -26px;
+  padding: 16px 14px 8px;
+}
+.viajeros303 .hero h2 {
+  margin-bottom: 6px;
+}
+.viajeros303 .hero p {
+  line-height: 1.45;
+  margin: 8px 0 13px;
+}
+.viajeros303 .hero .back {
+  width: 100%;
+  font-weight: bold;
+  color: var(--accent);
+}
+.viajeros303 .plate {
+  background: var(--bg);
+  border-radius: 12px;
+  margin: 10px 0 14px;
+  padding: 14px;
+  border: 1px solid var(--edge);
+  text-align: center;
+}
+.viajeros303 .plate strong {
+  font: bold 23px Georgia;
+  color: var(--accent);
+  display: block;
+  margin: 6px 0;
+}
+.viajeros303 .line {
+  height: 8px;
+  background: #d6bb8255;
+  position: relative;
+  border-radius: 10px;
+  margin: 15px 0 8px;
+}
+.viajeros303 .line i {
+  display: block;
+  width: 51.6%;
+  height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(to right, #377569 84%, #e09a47 84%);
+}
+.viajeros303 .line:after {
+  content: '';
+  position: absolute;
+  left: var(--pos);
+  top: -4px;
+  height: 16px;
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+}
+.viajeros303 .reward {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 0;
+  border-top: 1px dashed var(--edge);
+  font: bold 15px Georgia;
+}
+.viajeros303 .reward .coin {
+  flex: none;
+  width: 38px;
+  height: 38px;
+}
+.viajeros303 .reward small {
+  font: 12px/1.4 system-ui;
+  display: block;
+  margin-top: 3px;
+}
+.viajeros303 .seal {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  flex: none;
+  width: 88px;
+  height: 88px;
+  color: #ffe1a0;
+  font: bold 10px Georgia;
+  letter-spacing: 1px;
+  background: radial-gradient(circle, #244c6a, #112341);
+  border-radius: 50%;
+  border: 4px double #f1c679;
+  box-shadow:
+    0 0 0 2px #614428,
+    0 3px 7px #27131577;
+  transform: rotate(8deg);
+}
+.viajeros303 .seal img {
+  height: 53px;
+  width: 60px;
+  object-fit: contain;
+}
+.viajeros303 .post {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-evenly;
+  background:
+    linear-gradient(90deg, #06192cd6, #10305743),
+    url(/assets/library/constelacion-300/puerto.webp) center 76% / cover;
+  color: #ffefcf;
+  padding: 18px 10px;
+  border: 3px double #cca66a;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+.viajeros303 .post b {
+  font-size: 21px;
+}
+.viajeros303 .post small {
+  color: #ffdc91;
+  font-weight: bold;
+}
+.viajeros303 .mini {
+  position: absolute;
+  right: 11px;
+  top: 15px;
+  width: 48px;
+  height: 48px;
+  font-size: 0;
+}
+.viajeros303 .mini img {
+  height: 33px;
+  width: 38px;
+}
+.viajeros303 .lock {
+  text-align: center;
+  font: 12px system-ui;
+  color: var(--muted);
+  margin: 6px 0 14px;
+}
+
+dialog.viajeros303 {
+  margin: auto;
+  position: fixed;
+  inset: 0;
+  max-height: 94dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  width: min(440px, 96vw);
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: #fff1d7;
+  font: 16px Georgia;
+  overflow-wrap: anywhere;
+}
+.viajeros303::backdrop {
+  background: #180f1ac9;
+  backdrop-filter: blur(4px);
+}
+.viajeros303 * {
+  box-sizing: border-box;
+}
+.viajeros303 header button {
+  top: 6px;
+  right: 53px;
+  min-width: 44px;
+}
+.viajeros303 header button:last-of-type {
+  right: 5px;
+}
+.viajeros303 h1 {
+  outline: none;
+  margin-top: 18px;
+  font-size: clamp(23px, 7vw, 30px);
+}
+.viajeros303 .cover {
+  container-type: inline-size;
+  background: transparent;
+  overflow: hidden;
+}
+.viajeros303 .cover > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.viajeros303 .mar-tela .gen-cover__title {
+  font: bold 13cqw/1 Georgia;
+  inset: 10% 8% auto;
+}
+.viajeros303 .mar-tela .gen-cover__author {
+  font: bold 8cqw Georgia;
+}
+.viajeros303 .lua {
+  --libo: url('/assets/correo/lua.webp');
+}
+.viajeros303 .libo {
+  --libo: url('/assets/libo/poses/lee.webp');
+}
+.viajeros303 .loan section div {
+  padding-right: 44px;
+}
+.viajeros303 .seal i {
+  font: 30px Georgia;
+}
+.viajeros303 .seal.hotel {
+  background: linear-gradient(45deg, #70400e, #ffda7c, #825212);
+  color: #472514;
+}
+.viajeros303 .seal.puerto {
+  background: url('/assets/library/constelacion-300/puerto.webp') center 74% / cover;
+}
+.viajeros303 .seal.clasico {
+  background: #275846;
+}
+.viajeros303 .choices {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 3px;
+  margin-bottom: 15px;
+}
+.viajeros303 .choices button {
+  border-radius: 50%;
+  min-width: 44px;
+  padding: 3px;
+}
+.viajeros303 .choices .mini {
+  position: static;
+  width: 42px;
+  height: 42px;
+}
+.viajeros303 .choices [aria-pressed='true'] {
+  outline: 3px solid #d5983c;
+}
+.viajeros303 .back {
+  display: block;
+  width: 100%;
+  color: var(--accent);
+  font-weight: bold;
+}
+.viajeros303 .results {
+  max-height: 150px;
+  overflow: auto;
+}
+.viajeros303 .results button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border-bottom: 1px dashed var(--edge);
+}
+.viajeros303 input {
+  display: block;
+  min-width: 0;
+  margin-top: 6px;
+}
+.viajeros303 .banner:before {
+  background-image: var(--libo);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .viajeros303 .cover {
+    animation: vj-book 0.42s both;
+  }
+  .viajeros303 .lua:before {
+    animation: vj-lua 0.68s both;
+  }
+  .viajeros303 .post .seal,
+  .viajeros303 .loan .seal {
+    animation: vj-stamp 0.44s both;
+  }
+  .viajeros303 output {
+    animation: vj-home 1.1s both;
+  }
+  .viajeros303 .seal.puerto i {
+    animation: vj-light 2s ease-in-out 3;
+  }
+}
+@keyframes vj-book {
+  from {
+    transform: translateX(-22px) rotate(-13deg);
+    opacity: 0;
+  }
+}
+@keyframes vj-lua {
+  from {
+    transform: translate(-18px, -14px) rotate(-8deg);
+    opacity: 0;
+  }
+  65% {
+    transform: translateY(3px);
+  }
+}
+@keyframes vj-stamp {
+  from {
+    transform: scale(1.45) rotate(-8deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(0.92);
+  }
+}
+@keyframes vj-home {
+  from {
+    opacity: 0;
+    transform: translateY(-13px);
+  }
+  50% {
+    text-shadow: 0 0 9px #f7bd4c;
+  }
+}
+@keyframes vj-light {
+  50% {
+    color: white;
+    text-shadow: 0 0 9px #ffe994;
+  }
+}
+
+.viajeros303 .regreso {
+  display: inline-block;
+  width: 29px;
+  position: relative;
+  vertical-align: middle;
+  margin: 2px 12px;
+}
+.viajeros303 .regreso .cover {
+  width: 29px;
+}
+.viajeros303 .regreso:after {
+  content: '✦';
+  position: absolute;
+  top: -6px;
+  right: -9px;
+  color: #cf8818;
+  text-shadow: 0 0 6px #ffc654;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .viajeros303 .regreso .cover {
+    animation: vj-return 0.7s both;
+  }
+  .viajeros303 .regreso:after {
+    animation: vj-glint 0.85s both;
+  }
+}
+@keyframes vj-return {
+  from {
+    transform: translate(78px, -8px) rotate(15deg);
+    opacity: 0;
+  }
+  75% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes vj-glint {
+  0%,
+  45% {
+    transform: scale(0);
+  }
+  75% {
+    transform: scale(1.7);
+  }
+}
+
+.viajeros303 .seal.hotel {
+  background:
+    linear-gradient(0deg, #552e0bb8, #27170518),
+    url('/assets/library/constelacion-300/puerto.webp') 97% 74%/480% auto;
+  color: #ffdd79;
+}
+.viajeros303 .seal.hotel i {
+  font-size: 0;
+}
+.viajeros303 .seal.hotel i:after {
+  content: '✦';
+  font-size: 17px;
+}
+.viajeros303 .pair button {
+  font-size: clamp(12px, 3.55vw, 15px);
+}
+.viajeros303 .due {
+  max-width: 53%;
+}

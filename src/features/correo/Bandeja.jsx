@@ -1,8 +1,9 @@
+import { AccesoViajes } from '../../features/viajeros/AccesoViajes';
 import { parseDay } from '../../domain/dates';
 import { cartaDelMes } from './cartas';
 import './bandeja.css';
 const fecha = (d) => parseDay(d).toLocaleDateString('es-ES', { dateStyle: 'medium' });
-export default function Bandeja({ datos, tab, cambiar, abrir, ultimo, estrella, years, actual, setYear, solo, setSolo, favorita, cerrar, error }) {
+export default function Bandeja({ correo, datos, tab, cambiar, abrir, ultimo, estrella, years, actual, setYear, solo, setSolo, favorita, cerrar, error }) {
   const { pendientes, leidas, camino, recibidas, libo } = datos;
   const recientes = ultimo?.pendiente ? [...leidas].sort((a, b) => Number(b.id === ultimo.id) - Number(a.id === ultimo.id)) : leidas;
   const n = pendientes.length,
@@ -73,6 +74,11 @@ export default function Bandeja({ datos, tab, cambiar, abrir, ultimo, estrella, 
       </nav>
       {error}
       <div key={tab} className="lista">
+        {tab===0 && correo && (
+          <AccesoViajes mail hidden={!correo.viajes?.length} onOpen={correo.verViajes} className="escribir">
+            Lúa · Devoluciones ({correo.viajes.length}) ›
+          </AccesoViajes>
+        )}
         {tab === 0 ? (
           <>
             {n > 0 && (

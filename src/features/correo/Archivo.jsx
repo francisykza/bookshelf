@@ -98,7 +98,7 @@ export default function Archivo({ correo }) {
     >
 
       {!mes ? (
-        <Bandeja datos={datos} tab={tab} cambiar={(i) => { recordar(null); cambiar(i); }} abrir={abrir} ultimo={ultimo}
+        <Bandeja correo={correo} datos={datos} tab={tab} cambiar={(i) => { recordar(null); cambiar(i); }} abrir={abrir} ultimo={ultimo}
           estrella={estrella} years={years} actual={actual} setYear={setYear} solo={solo} setSolo={setSolo} favorita={favorita} cerrar={cerrar} error={error} />
       ) : (
         <div className="libo-archivo" inert={Boolean(destino)}>

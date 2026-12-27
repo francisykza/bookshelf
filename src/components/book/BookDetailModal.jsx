@@ -1,3 +1,4 @@
+import { AccesoViajes } from '../../features/viajeros/AccesoViajes';
 import { AccesoPausa } from '../../features/pausa/AccesoPausa';
 // Ficha del libro (SPEC §27.6–27.8, §28.5–28.8): un cuaderno de una página con tres pestañas. Ficha: ex-libris compacto,
 // portada y título, estado, progreso, «Registrar lectura», valoración y favorito, y los detalles de la edición
@@ -675,6 +676,9 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
             )}
             {!registering && !book.pausedAt && book.status === 'reading' && <PlanLectura key={book.id} book={book} luz={luz} save={(readingPlan) => update({ readingPlan })} />}
             {!registering && !book.pausedAt && book.status === 'reading' && <MarcaLectura book={book} />}
+            {!registering && <AccesoViajes book={book} className="mar-expuesto">
+              {settings.viajes?.some(v => v.bookId === book.id) ? 'Ver préstamo' : 'Libros viajeros'}
+            </AccesoViajes>}
             <div className="mar-opinion">
               <span id={uid+'-nota'}>Mi valoración</span>
               <RatingInput labelledBy={uid+'-nota'} value={book.rating} onChange={rating=>update({rating})}/>

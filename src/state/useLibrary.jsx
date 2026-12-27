@@ -1,3 +1,4 @@
+import { sinViaje, viajesGuardados } from '../domain/viajeros';
 import { cambiarPausa } from '../domain/pausa';
 import { sinEstrella } from '../domain/constelacion';
 import { aplicarLista, limpiarProximas } from '../domain/proximas';
@@ -135,6 +136,7 @@ export function hydrate(saved) {
     settings: {
       ...DEFAULT_SETTINGS,
       ...saved.settings,
+      ...(saved.settings?.viajes ? { viajes: viajesGuardados(saved.settings.viajes) } : null),
       ...(v < 2 ? { sound: true } : null),
       timeOfDay: timeOfDayByClock(),
       timeAuto: true,
@@ -344,11 +346,11 @@ function reducerBase(state, action) {
         settings:
           state.settings.currentBookId === action.id || state.settings.roomFeaturedId === action.id
             ? {
-                ...sinEstrella(withoutMark(state.settings, action.id), action.id),
+                ...sinViaje(sinEstrella(withoutMark(state.settings, action.id), action.id), action.id),
                 ...(state.settings.currentBookId === action.id ? { currentBookId: null } : null),
                 ...(state.settings.roomFeaturedId === action.id ? { roomFeaturedId: null } : null),
               }
-            : sinEstrella(withoutMark(state.settings, action.id), action.id),
+            : sinViaje(sinEstrella(withoutMark(state.settings, action.id), action.id), action.id),
       };
     case 'addQuote':
       // 1.56: un id que ya existe es un reintento del mismo guardado (no se duplica)

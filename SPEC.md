@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.302.0 · 2026-12-27 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.303.0 · 2026-12-27 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12777,3 +12777,10 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - El libro permanece en la biblioteca con estado reading y fecha local pausedAt. Pausarlo lo aparta de las lecturas activas y ofrece otra en el piso si existe. Retomarlo lo selecciona sin reiniciar la lectura. Se conservan posición, sesiones, notas y marcapáginas. La confirmación muestra el progreso en páginas o porcentaje y, si existe, la pista guardada en ¿Por dónde iba?
 - Mientras esté en pausa se suspenden las metas del libro, incluidas las de Mi semana. Los planes vigentes se amplían al retomar tantos días naturales como duró la pausa. Si no queda ningún día de lectura seleccionado en el plazo, se extiende hasta el siguiente permitido. Al volver el mismo día se respeta el objetivo acumulado. Los planes ya vencidos requieren revisar la fecha.
 - Portada, barra y cinta animadas con movimiento reducido y luz de día o noche. Fondos de Notas y citas. Guardado en la biblioteca existente, sin migración.
+
+## 303. Libros viajeros (1.303.0)
+
+- Mi biblioteca → Libros viajeros y ficha individual. Un préstamo activo por ejemplar. Dirección, nombre o apodo, inicio y devolución opcional en settings.viajes de la biblioteca privada. Alta, búsqueda, edición, devolución y deshacer inmediato. Al eliminar el libro se quita la ficha. Sin invitaciones ni mensajes a terceros.
+- Lúa avisa dentro del correo del barrio tres días antes, la víspera, el día de entrega y al vencer. Acuse por cuenta y navegador. Libo permite confirmar un plan de lectura en páginas o porcentaje para acabar antes de la fecha de entrega. Respeta las pausas y los días elegidos, avisa si sustituye un plan o activa un pendiente. Devolver no cambia el progreso ni concede monedas.
+- Sello clásico gratis. Compras permanentes y equipables en todas las fichas del titular. Lúa 40, Libo 60, Gran Hotel 100 y Puerto nocturno animado 150 Libocoins. La RPC viajeros_monedero usa la cuenta del piso, exige precio explícito para comprar, bloquea el saldo y guarda propiedad y selección en una transacción. No recibe nombres de prestatarios. Si el monedero no está disponible los préstamos siguen funcionando. Migración 20270219120000_viajeros_sellos.sql.
+- Portada deslizante, entrega de Lúa, estampado y vuelta del libro con destello en la interfaz de préstamos. Movimiento reducido. Sin cambios en la escena 3D.

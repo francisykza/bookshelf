@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.303.0 aprobada, sellos aplicados y permisos verificados.** Libros viajeros (§303).
+
 - **1.302.0 aprobada y publicada el 27-12-2026.** Lecturas en pausa (§302).
 
 - **1.301.0 aprobada y publicada el 27-12-2026.** Mi última página (§301).
@@ -939,7 +941,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Revisar con Francisco la propuesta Mis préstamos para la 1.303.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Verificar despliegue 1.303.0 y preparar propuesta 1.304.0. La migración del Pasaporte sigue aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1443,6 +1445,24 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 27-12-2026 · Migración de sellos aplicada y 1.303.0 aprobada (ChatGPT)
+
+- Francisco pidió expresamente aplicar la migración, verificar permisos, publicar y preparar la propuesta 1.304.0.
+- SQL Editor de bookshelf, proyecto contrastado con libotown.es. Texto verificado tras normalizar saltos de línea, SHA-256 113739F8ACC36A1E1A785ABFFEA26516989591F76E2A686BC9DF437B0013942C. Ejecutada solo 20270219120000_viajeros_sellos.sql con éxito. La consulta del catálogo verificó RLS, tabla sin acceso directo de authenticated, ejecución permitida para authenticated y denegada para anon. La tabla y la función pasaron de 404 a HTTP 401 con código 42501 para la clave pública. Sin compras reales.
+- Pruebas de §303 en la entrada anterior. Falta verificar despliegue y preparar maqueta. Sigue aplazada la migración del Pasaporte.
+
+### 27-12-2026 · 1.303.0 (ChatGPT, esperando aprobación)
+
+- Francisco aprobó Libros viajeros con cuatro animaciones, Libo, Lúa, planes y sellos a 0, 40, 60, 100 y 150 Libocoins.
+- SPEC §303. features/viajeros, domain/viajeros.js, domain/ejemplos.js, useLibrary, PisoLibrary, BookDetailModal y correo (useCorreo, Archivo, Bandeja). Versión en package.json, public/sw.js, src/diag.js y SPEC.md. Nombres solo en biblioteca privada. Préstamos independientes de la tienda.
+- Pasaron 353 pruebas de dominio y estado con viajeros.test.js y viajeros.rls.test.js (PGlite con identidad y cuentas locales de prueba). Oxlint selectivo y build correctos. Edge 360×800 y 390×844, 14 casos de v1275-bandeja, v1282, v1302, v1303 y repetición de los seis de v1303 con comprobaciones de animación y cancelación. Falló inicialmente el simulador sin la RPC, corregido con respuesta 404 explícita para verificar la tienda desconectada. Capturas qa-report/v1303-prestamos/app-*.png. Sin prueba física ni Supabase real.
+- Local sin commit. Antes de publicar, Francisco debe ejecutar en SQL Editor supabase/migrations/20270219120000_viajeros_sellos.sql SHA-256 113739F8ACC36A1E1A785ABFFEA26516989591F76E2A686BC9DF437B0013942C. Verificar denegación 42501 a anónimo en tabla y RPC con clave pública y esperar aprobación de publicación. Excluir .claude/, _probe-* y la migración aplazada 20270218120000_pasaporte_lector.sql (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
+
+### 27-12-2026 · Segunda propuesta 1.303.0 (ChatGPT, sin commit)
+
+- Francisco quiere que los préstamos tengan más importancia y conexión con la app, incluidos los Libocoins. Propuesta «Libros viajeros» en qa-report/v1303-prestamos/viajeros.html. Mantiene la maqueta anterior. Libo sugiere acabar la víspera de la devolución, Lúa recuerda la fecha mediante el correo y se propone un sello decorativo permanente por 40 Libocoins. Importes y diseño pendientes de aprobación. Sin premios adicionales por prestar o devolver.
+- En Edge a 360×800 y 390×844 se han simulado el paso a Mi semana y la compra con saldo ficticio de 85 a 45 una sola vez. Sin conexión al monedero, correo, planes o datos reales. Sin prueba física. Sin cambios en la app ni publicación. Sigue pendiente el visto bueno de Francisco. Continúan fuera .claude/, _probe-* y la migración aplazada indicada en la entrada anterior.
 
 ### 27-12-2026 · 1.302.0 publicada y propuesta 1.303.0 (ChatGPT)
 

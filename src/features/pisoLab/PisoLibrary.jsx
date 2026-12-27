@@ -1,3 +1,4 @@
+import { AccesoViajes } from '../../features/viajeros/AccesoViajes';
 import { AccesoPausa } from '../../features/pausa/AccesoPausa';
 // Toda la biblioteca, desde la estantería: búsqueda y filtros sobre todos los ejemplares, resultados por bloques y solo unas
 // pocas filas montadas a la vez. Las filas miden siempre lo mismo, así que saber cuáles se ven no obliga a medir nada. Una
@@ -373,6 +374,7 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
         <p className="plab-library__count" role="status">
           {notice || (found.length ? `${found.length.toLocaleString('es-ES')} ${found.length === 1 ? 'libro' : 'libros'}${!disponible && shown < found.length ? `, ${shown.toLocaleString('es-ES')} cargados` : ''}` : sorted.length ? 'Ningún libro coincide' : (visit?.empty ?? 'Aún no hay libros'))}
         </p>
+        {!visit && <AccesoViajes className="pc-btn">Libros viajeros</AccesoViajes>}
         {!visit && onSagas && <button className="pc-btn" type="button" aria-haspopup="dialog" onClick={onSagas}>Sagas</button>}
         {disponible && <button className="pc-btn" type="button" aria-haspopup="dialog" onClick={() => mostrar(true)}>Colecciones</button>}
         <span className="lit-segmento">
