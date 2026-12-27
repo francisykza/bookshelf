@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.301.0 local, pendiente de aprobación.** Mi última página (§301).
+- **1.301.0 aprobada y publicada el 27-12-2026.** Mi última página (§301).
 
 - **1.300.0 aprobada y publicada el 27-12-2026.** Mi constelación lectora (§300).
 
@@ -937,7 +937,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Esperar aprobación de Francisco para publicar la 1.301.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Revisar con Francisco la propuesta Lecturas en pausa para la 1.302.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1441,6 +1441,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 27-12-2026 · 1.301.0 publicada y propuesta 1.302.0 (ChatGPT)
+
+- Francisco aprobó publicar Mi última página y preparar la propuesta visual siguiente.
+- Publicado 7c773d8 en 1.90-escritorio-puerto y main. Tras el despliegue, libotown.es/sw.js devolvió HTTP 200 y v1.301.0. Pruebas y límites en la entrada anterior.
+- Maqueta interactiva local de Lecturas en pausa en qa-report/v1302-pausa/pausa.html. Propuesta desde Mis lecturas para pausar y retomar con el marcapáginas, sin perder sesiones. Edge a 360×800 y 390×844, cambio de luz, retomar y volver a pausar con datos ficticios. Capturas dia y noche. Sin integración, guardado ni prueba en móvil físico.
+- Esperar aprobación para construir la 1.302.0. Sin cambios de producto pendientes. Fuera de git .claude/, _probe-* y la migración aplazada supabase/migrations/20270218120000_pasaporte_lector.sql (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
 
 ### 27-12-2026 · 1.301.0 (ChatGPT, esperando aprobación)
 
