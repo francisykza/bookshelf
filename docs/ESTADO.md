@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.304.0 aprobada para publicar.** El viaje de este libro (§304) y opción de compartir sellos del Pasaporte (§281). Migración del Pasaporte ya aplicada y verificada.
+- **1.304.0 aprobada y publicada el 27-12-2026.** El viaje de este libro (§304) y opción de compartir sellos del Pasaporte (§281). Migración del Pasaporte ya aplicada y verificada.
 
 - **1.303.0 aprobada y publicada el 27-12-2026, sellos aplicados y permisos verificados.** Libros viajeros (§303).
 
@@ -943,7 +943,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Verificar despliegue de 1.304.0 y preparar la propuesta de préstamos por carta con Lúa. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente de visto bueno de Francisco para construir la 1.305.0, préstamos por carta con Lúa. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1447,6 +1447,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 27-12-2026 · 1.304.0 aprobada y publicada, propuesta 1.305.0 (ChatGPT)
+
+- Francisco pidió publicar y proponer la entrega por Lúa con aceptación y ficha temporal. Commit 45fe73c en 1.90-escritorio-puerto y main. GitHub confirmó Vercel success y https://libotown.es/sw.js respondió con HTTP 200 y v1.304.0. Incluye la migración del Pasaporte ya aplicada y verificada. Sin ejecutar SQL de nuevo.
+- Maqueta local interactiva qa-report/v1305-carta/carta.html con recursos del proyecto, siete pantallas recorridas en Edge a 390 × 844. Propuesta de envío opcional, aceptación o rechazo, ficha temporal sin EPUB, progreso propio y confirmación de devolución. Datos ficticios, sin envíos ni cambios de producto o de Supabase para la 1.305.0.
+- Pendiente aprobación para construir. Diseñar permisos entre participantes, bloqueos, prevención de duplicados y conservación del historial. Sin migraciones pendientes de esta publicación. Excluir .claude/ y _probe-*.
 
 ### 27-12-2026 · 1.304.0 aprobada (ChatGPT)
 
