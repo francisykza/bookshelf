@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.303.0 · 2026-12-27 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.304.0 · 2026-12-27 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12626,7 +12626,7 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 
 ### Ampliación aplazada · Pasaporte compartido
 
-- Desactivado por defecto. Sin consultas a la tabla ni controles de publicación hasta aplicar la migración, verificar permisos y habilitar VITE_PASAPORTE_SOCIAL=true al compilar.
+- Desde 1.304.0 la opción está disponible tras verificar la migración. Compartir sigue desactivado para cada lector hasta que publique sus sellos. VITE_PASAPORTE_SOCIAL=false oculta la función en instalaciones sin la tabla.
 - Compartir es voluntario, privado por defecto. El lector publica una instantánea de sus sellos, la actualiza o la retira. En el perfil se consultan los sellos publicados. No se envían títulos, notas, cifras, fechas ni progreso privado.
 - Supabase, tabla pasaportes_lectores. Solo identificador de perfil y seis bits de sellos en orden estable. Sin lectura anónima, solo el titular modifica su publicación. Los demás deben pertenecer a la comunidad, igual que el titular, y no estar bloqueados. La baja del perfil elimina sus sellos compartidos. El pasaporte personal funciona sin la tabla.
 
@@ -12784,3 +12784,12 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Lúa avisa dentro del correo del barrio tres días antes, la víspera, el día de entrega y al vencer. Acuse por cuenta y navegador. Libo permite confirmar un plan de lectura en páginas o porcentaje para acabar antes de la fecha de entrega. Respeta las pausas y los días elegidos, avisa si sustituye un plan o activa un pendiente. Devolver no cambia el progreso ni concede monedas.
 - Sello clásico gratis. Compras permanentes y equipables en todas las fichas del titular. Lúa 40, Libo 60, Gran Hotel 100 y Puerto nocturno animado 150 Libocoins. La RPC viajeros_monedero usa la cuenta del piso, exige precio explícito para comprar, bloquea el saldo y guarda propiedad y selección en una transacción. No recibe nombres de prestatarios. Si el monedero no está disponible los préstamos siguen funcionando. Migración 20270219120000_viajeros_sellos.sql.
 - Portada deslizante, entrega de Lúa, estampado y vuelta del libro con destello en la interfaz de préstamos. Movimiento reducido. Sin cambios en la escena 3D.
+
+## 304. El viaje de este libro (1.304.0)
+
+- Mi biblioteca → Libros viajeros → Historial de viajes y ficha de cada ejemplar con devoluciones guardadas. Se muestran viajes cerrados por orden de devolución y días acumulados por diferencia entre fechas de calendario. Una devolución en el mismo día suma cero días.
+- Al devolver, elegir entre guardar el viaje y devolver sin historial. En settings.viajesCerrados se conserva el identificador de viaje y ejemplar, dirección, fechas, sello equipado (clásico sin monedero), recuerdo libre de hasta 240 caracteres y nombre solo si se marca. El texto libre se guarda tal cual. Deshacer restaura el préstamo y el historial previo. Borrar el libro elimina su historial. Sin reconstruir devoluciones antiguas.
+- Animación del recorrido, fichas y estampado con movimiento reducido. No se conceden ni gastan monedas al devolver. Historial privado, independiente de la publicación de sellos lectores en el perfil (§281).
+
+- Acceso directo desde Menú → Préstamos bajo el perfil, con Lúa y el recuento en ambos sentidos, también en Mi biblioteca y al principio de la ficha. Solo en el piso propio.
+- Amigos consulta amigos_panel. Siguiendo incluye perfiles visibles seguidos, también amistades mutuas. Búsqueda por alias. Fuera de la app permite nombre o biblioteca sin conexión. En ambos sentidos el registro es privado. Solo el préstamo activo conserva personId para un perfil seleccionado. El historial descarta el identificador y solo conserva el alias si se solicita. Sin notificar ni alterar la biblioteca ajena.

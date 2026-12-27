@@ -1,4 +1,4 @@
-import { sinViaje, viajesGuardados } from '../domain/viajeros';
+import { sinViaje, viajesGuardados, historialValido } from '../domain/viajeros';
 import { cambiarPausa } from '../domain/pausa';
 import { sinEstrella } from '../domain/constelacion';
 import { aplicarLista, limpiarProximas } from '../domain/proximas';
@@ -136,6 +136,7 @@ export function hydrate(saved) {
     settings: {
       ...DEFAULT_SETTINGS,
       ...saved.settings,
+      ...(saved.settings?.viajesCerrados ? { viajesCerrados: historialValido(saved.settings.viajesCerrados) } : null),
       ...(saved.settings?.viajes ? { viajes: viajesGuardados(saved.settings.viajes) } : null),
       ...(v < 2 ? { sound: true } : null),
       timeOfDay: timeOfDayByClock(),

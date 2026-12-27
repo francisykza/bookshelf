@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { avisoViaje, avisosViajes, validarViaje, planViaje, sinViaje } from '../viajeros';
+import { cerrarViaje, duracionViaje, historialValido, avisoViaje, avisosViajes, validarViaje, planViaje, sinViaje } from '../viajeros';
 const v = { id: 'a', bookId: 'i', who: 'Biblioteca', side: 'in', from: '2026-12-01', due: '2027-01-03' };
 const book = { id: 'i', status: 'reading', pageCount: 248, currentPage: 108 };
 const today = '2026-12-27';
@@ -27,4 +27,14 @@ it('el plan llega antes de la devolución en páginas o porcentaje', () => {
   expect(planViaje({ ...book, pausedAt: today }, v, today)).toBeNull();
   expect(planViaje(book, { ...v, side: 'out' }, today)).toBeNull();
   expect(planViaje(book, v, v.due)).toBeNull();
+});
+
+it('El archivo solo conserva campos elegidos y elimina el recorrido al borrar el ejemplar', () => {
+  const r = cerrarViaje(v, today, 'lua', '  Una tarde  ');
+  expect(r).toEqual({ id: 'a', bookId: 'i', side: 'in', from: v.from, returned: today, seal: 'lua', memory: 'Una tarde' });
+  expect(duracionViaje(r)).toBe(26);
+  expect(duracionViaje({ ...r, from: today })).toBe(0);
+  expect(cerrarViaje(v, today, null, '', true).who).toBe('Biblioteca');
+  expect(historialValido([null, { ...r, returned: '2025-01-01' }, r, r])).toEqual([r]);
+  expect(sinViaje({ viajesCerrados: [r] }, 'i')).toEqual({ viajesCerrados: [] });
 });

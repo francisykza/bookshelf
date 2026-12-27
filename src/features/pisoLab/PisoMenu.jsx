@@ -1,3 +1,4 @@
+import { PrestamosMenu } from '../viajeros/AccesoViajes';
 // Menú principal del piso: el organizador de madera de Puerto Pixel. Cada objeto del atlas es un botón real con su placa; el estado del sonido se
 // lee en la suya. Es un diálogo: el foco no sale de él, Escape lo cierra y el foco vuelve al botón. La tecla M lo abre.
 import { useEffect, useRef, useState } from 'react';
@@ -73,8 +74,9 @@ function Item({ item, onChoose }) {
  * debajo. `title`: en casa, «Tu rincón»; de visita, el nombre del piso.
  */
 // 1.239 · `perfil`: { contenido, nombre, run }, la placa de «Tu perfil» arriba del todo (solo en tu piso)
-export function PisoMenu({ main, more = [], title = 'Tu rincón', off = false, perfil = null }) {
+export function PisoMenu({ loans, main, more = [], title = 'Tu rincón', off = false, perfil = null }) {
   const [open, setOpen] = useState(false);
+  const [travelling, travel] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const sound = useSoundState();
   const sheet = useRef(null);
@@ -82,8 +84,8 @@ export function PisoMenu({ main, more = [], title = 'Tu rincón', off = false, p
   const blocked = useRef(off);
   const timer = useRef(0);
   useEffect(() => {
-    blocked.current = off;
-  }, [off]);
+    blocked.current = off || travelling;
+  }, [off, travelling]);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const show = () => {
@@ -156,6 +158,7 @@ export function PisoMenu({ main, more = [], title = 'Tu rincón', off = false, p
         <i aria-hidden="true" className="plab-tool__dibujo" data-icono="menu" />
         <span>Menú</span>
       </button>
+      {loans && travelling && <PrestamosMenu loans={loans} opened show={travel}/>}
       {open && (
         <div className="port-menu" data-leaving={leaving || undefined} onKeyDown={onKeyDown}>
           <div className="port-menu__veil" onClick={dismiss} aria-hidden="true" />
@@ -176,6 +179,7 @@ export function PisoMenu({ main, more = [], title = 'Tu rincón', off = false, p
                   </li>
                 </ul>
               )}
+              {loans && <PrestamosMenu loans={loans} hide={hide} show={travel}/>}
               <ul className="pp-menu__shelves">
                 {main.map((item) => (
                   <Item key={item.name} item={withStatus(item)} onChoose={choose} />

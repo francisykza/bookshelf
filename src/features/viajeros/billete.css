@@ -1,0 +1,76 @@
+.plab-menu button.billete304,
+.lit-ficha button.billete304,
+.plab-library button.billete304 {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 68px;
+  box-sizing: border-box;
+  margin: 8px auto;
+  padding: 9px 13px 9px 73px;
+  gap: 5px;
+  overflow: hidden;
+  text-align: left;
+  color: #fff1cd;
+  text-shadow: 0 1px 3px #011124;
+  border: 2px solid #ce9851;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 2px #15273c,
+    inset 0 0 0 3px #ffd48388,
+    0 3px 0 #462719;
+  cursor: pointer;
+  background:
+    linear-gradient(95deg, #071d32b3, #092842f7 38%, #092842ce 64%, #09284212),
+    url(/assets/library/constelacion-300/puerto.webp) center 72% / cover;
+  font: bold 21px/1.1 Georgia;
+  text-transform: none;
+  letter-spacing: 0;
+}
+button.billete304:before {
+  content: '';
+  position: absolute;
+  inset: 2px auto 2px 6px;
+  width: 62px;
+  background: url(/assets/correo/lua.webp) center/contain no-repeat;
+  filter: drop-shadow(0 2px 2px #061426);
+}
+button.billete304 small {
+  display: block;
+  color: #ffdc96;
+  font: 600 12px/1.35 system-ui;
+  margin-top: 3px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+button.billete304:after {
+  content: '›';
+  font: 24px/26px Georgia;
+  text-align: center;
+  border-radius: 50%;
+  width: 26px;
+  background: #082339dc;
+  color: #ffe1a0;
+  flex: none;
+}
+.plab-library button.billete304 {
+  width: auto;
+  min-height: 42px;
+  padding: 6px 12px 6px 43px;
+  margin: 0;
+  font-size: 16px;
+}
+.plab-library button.billete304:before {
+  width: 34px;
+}
+.plab-library button.billete304:after {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  button.billete304:is(:hover, :focus-visible):before {
+    transform: rotate(-7deg);
+    transition: transform 0.28s;
+  }
+}

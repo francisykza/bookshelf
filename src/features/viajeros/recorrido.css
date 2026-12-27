@@ -1,0 +1,180 @@
+.viajeros303 .ruta304 {
+  padding: 0 14px 10px;
+  overflow-wrap: anywhere;
+}
+.viajeros303 .ruta304 article {
+  margin: 12px 0 16px;
+}
+.viajeros303 .ruta304 label {
+  display: block;
+  font: bold 16px Georgia;
+  text-align: left;
+}
+.viajeros303 .ruta304 textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 7px 0;
+  min-height: 98px;
+  border: 1px solid var(--edge);
+  background: var(--bg);
+  color: inherit;
+  border-radius: 10px;
+  padding: 10px;
+  font: italic 16px/1.35 Georgia;
+  resize: vertical;
+}
+.viajeros303 .ruta304 .keep {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 14px system-ui;
+  min-height: 46px;
+}
+.viajeros303 .keep input {
+  width: 21px;
+  height: 21px;
+  min-height: 0;
+  flex: none;
+  appearance: auto;
+  accent-color: #226253;
+  margin: 0;
+}
+.viajeros303 .totales {
+  margin-top: 14px;
+  border-top: 1px dashed var(--edge);
+  display: flex;
+  padding-top: 10px;
+  text-align: center;
+  font: 13px system-ui;
+}
+.viajeros303 .totales div {
+  flex: 1;
+}
+.viajeros303 .totales div + div {
+  border-left: 1px solid var(--edge);
+}
+.viajeros303 .totales b {
+  display: block;
+  font: bold 19px Georgia;
+  color: var(--accent);
+}
+.viajeros303 .ruta304 ol {
+  position: relative;
+  list-style: none;
+  padding: 0 0 0 24px;
+  margin: 10px 0;
+}
+.viajeros303 .ruta304 ol:before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 20px;
+  bottom: 15px;
+  border-left: 2px dashed #bb893e;
+  transform-origin: top;
+}
+.viajeros303 .ruta304 li {
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  padding: 11px 60px 11px 12px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  min-height: 56px;
+}
+.viajeros303 .ruta304 li:before {
+  content: '✦';
+  position: absolute;
+  left: -27px;
+  top: 13px;
+  background: #225749;
+  color: #ffe1a3;
+  border-radius: 50%;
+  width: 18px;
+  text-align: center;
+  font: 14px/18px Georgia;
+}
+.viajeros303 .ruta304 li strong,
+.viajeros303 .ruta304 em {
+  display: block;
+  margin-top: 5px;
+  font: bold 16px/1.25 Georgia;
+}
+.viajeros303 .ruta304 em {
+  font-weight: 400;
+  font-style: italic;
+  white-space: pre-wrap;
+  margin-right: -45px;
+}
+.viajeros303 .ruta304 .mini {
+  right: 6px;
+  top: 8px;
+}
+.viajeros303 .ruta304 button,
+.viajeros303 .archivo304 button {
+  width: 100%;
+  margin: 7px 0;
+}
+.viajeros303 .archivo304 {
+  padding: 12px;
+}
+.viajeros303 .archivo304 button:not(.back) {
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+  padding: 9px;
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .viajeros303 .ruta304 ol:before {
+    animation: rutaTrazo 0.65s ease both;
+  }
+  .viajeros303 .ruta304 li {
+    animation: rutaFicha 0.32s ease var(--delay) both;
+  }
+  .viajeros303 .ruta304 .mini,
+  .viajeros303 output .marca304 {
+    animation: rutaSello 0.38s ease calc(180ms + var(--delay, 0ms)) both;
+  }
+}
+.viajeros303 .marca304 {
+  position: relative;
+  width: 49px;
+  flex: none;
+  height: 50px;
+}
+.viajeros303 .marca304 .mini {
+  top: 0;
+  right: 0;
+}
+@keyframes rutaTrazo {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes rutaFicha {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+}
+@keyframes rutaSello {
+  from {
+    opacity: 0;
+    transform: rotate(-20deg) scale(1.45);
+  }
+  70% {
+    transform: scale(0.91);
+  }
+}
+
+.viajeros303 header.viaje304 h1 {
+  max-width: 7em;
+  line-height: 1.03;
+  text-wrap: balance;
+}
+.viajeros303 .ruta304 .hero {
+  margin-top: -22px;
+  position: relative;
+}

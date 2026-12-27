@@ -1639,6 +1639,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
               {view === 'balda' && editable && shelfBooks && <Tool icon="busqueda" name={`Buscar en toda la biblioteca, ${books.length} libros`} short="Buscar" onClick={() => onSelect('toda')} />}
               {editable && <Tool icon="pincel" name="Decorar" short="Decorar" onClick={() => onSelect('decorar')} />}
               <PisoMenu
+                loans={editable ? settings.viajes ?? [] : null}
                 off={overlay || correo.abierto}
                 title={editable ? 'Tu rincón' : `Piso de ${piso.nombre}`}
                 perfil={editable && home && real ? { nombre: 'Tu perfil: aspecto, nombre y privacidad', contenido: <PlacaPerfil userId={real.userId} />, run: () => onSelect('perfil') } : null}

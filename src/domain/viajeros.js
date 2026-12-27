@@ -46,8 +46,11 @@ export function planViaje(book, v, hoy) {
   return { plan, ...result };
 }
 export function sinViaje(settings, id) {
-  if (!settings.viajes?.some((v) => v.bookId === id)) return settings;
-  return { ...settings, viajes: settings.viajes.filter((v) => v.bookId !== id) };
+  let next = settings;
+  for (const key of ['viajes', 'viajesCerrados']) {
+    if (settings[key]?.some((v) => v.bookId === id)) next = { ...next, [key]: settings[key].filter((v) => v.bookId !== id) };
+  }
+  return next;
 }
 
 export function viajesGuardados(lista) {
@@ -70,3 +73,38 @@ export function viajesGuardados(lista) {
     return true;
   });
 }
+
+export function cerrarViaje({ id, bookId, side, from, who }, returned, seal, memory = '', keep = false) {
+  return {
+    id,
+    bookId,
+    side,
+    from,
+    returned,
+    seal: sellos.some(([key]) => key === seal) ? seal : 'clasico',
+    memory: typeof memory === 'string' ? memory.trim().slice(0, 240) : '',
+    ...(keep && typeof who === 'string' && who.trim() ? { who: who.trim().slice(0, 60) } : {}),
+  };
+}
+export function historialValido(rows) {
+  const seen = new Set();
+  return (Array.isArray(rows) ? rows : [])
+    .filter((v) => {
+      if (
+        !v ||
+        typeof v.id !== 'string' ||
+        !v.id ||
+        seen.has(v.id) ||
+        !v.bookId ||
+        !['in', 'out'].includes(v.side) ||
+        !fechaValida(v.from) ||
+        !fechaValida(v.returned) ||
+        v.returned < v.from
+      )
+        return false;
+      seen.add(v.id);
+      return true;
+    })
+    .map((v) => cerrarViaje(v, v.returned, v.seal, v.memory, true));
+}
+export const duracionViaje = (v) => (Date.parse(v.returned) - Date.parse(v.from)) / 86400000;

@@ -1,0 +1,55 @@
+.viajeros303 .persona304 {
+  margin-top: 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.viajeros303 .grupos304 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin: 9px 0;
+}
+.viajeros303 .grupos304 button,
+.viajeros303 .lector304 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+  padding: 5px 2px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+  font: bold 13px/1.1 system-ui;
+  min-height: 60px;
+}
+.viajeros303 .grupos304 [aria-pressed='true'] {
+  background: #205445;
+  color: #fff4db;
+  box-shadow: inset 0 0 0 2px #296654;
+}
+.viajeros303 .persona304 small {
+  display: block;
+  font: 13px/1.3 system-ui;
+  margin-top: 8px;
+  color: var(--muted);
+}
+.viajeros303 .lista304 {
+  max-height: 190px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.viajeros303 .lector304 {
+  flex-direction: row;
+  width: 100%;
+  margin-top: 5px;
+  padding: 5px 10px;
+  gap: 10px;
+  font: 15px Georgia;
+  min-height: 48px;
+}
+.viajeros303 .lector304 b {
+  flex: 1;
+  text-align: left;
+}

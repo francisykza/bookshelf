@@ -7,8 +7,8 @@ const tabla = 'pasaportes_lectores';
 
 // La clave del componente cambia con la cuenta y el perfil visitado.
 export function SellosCompartidos(props) {
-  // Activar solo tras aplicar la migración y verificar los permisos.
-  if (import.meta.env.VITE_PASAPORTE_SOCIAL !== 'true') return null;
+  // Permite desactivar la opción en instalaciones sin la migración.
+  if (import.meta.env.VITE_PASAPORTE_SOCIAL === 'false') return null;
   return <Publicacion {...props} />;
 }
 

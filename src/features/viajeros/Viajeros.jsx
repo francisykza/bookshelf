@@ -1,3 +1,4 @@
+import { Persona } from './Persona';
 import { useLayoutEffect, useState, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { Moon, Sun, X } from 'lucide-react';
@@ -15,6 +16,8 @@ import { avisosViajes, avisoViaje, planViaje, validarViaje } from '../../domain/
 import { useSellos } from './useSellos';
 import { Sello, Tienda } from './Sellos';
 import './viajeros.css';
+import { Recorrido } from './Recorrido';
+import { cerrarViaje } from '../../domain/viajeros';
 
 const fecha = (d) => parseDay(d).toLocaleDateString('es-ES', { dateStyle: 'medium' });
 const empty = [];
@@ -39,14 +42,18 @@ export default function Viajeros({ initial, close, mail }) {
     luz = useLuzBarrio();
   const [today] = useState(() => dayKey());
   const { books, settings } = state,
-    loans = settings.viajes ?? empty;
+    loans = settings.viajes ?? empty,
+    archive = settings.viajesCerrados ?? empty;
+  const [memory, setMemory] = useState(''),
+    [keep, setKeep] = useState(false);
+  const archivedIds = useMemo(() => [...new Set(archive.map((v) => v.bookId))], [archive]);
   const byId = useMemo(() => new Map(books.map((b) => [b.id, b])), [books]);
   const available = useMemo(() => loans.filter((v) => byId.has(v.bookId)), [loans, byId]);
   const alerts = avisosViajes(available, today);
   const first = initial ? available.find((v) => v.bookId === initial.id) : null;
   const [side, tab] = useState(first?.side ?? (mail ? alerts[0]?.side : null) ?? 'out');
   const [night, toggle] = useState(luz === 'noche'),
-    [view, setView] = useState(initial ? 'edit' : 'list');
+    [view, setView] = useState(initial ? (!first && archivedIds.includes(initial.id) ? 'history' : 'edit') : 'list');
   const [draft, fill] = useState(() => first ?? borrador(initial, side, today)),
     [base, setup] = useState(loans);
   const [undo, setUndo] = useState(null),
@@ -57,6 +64,8 @@ export default function Viajeros({ initial, close, mail }) {
     [discard, warn] = useState(false);
   const [origin, remember] = useState(draft);
   const el = useRef(null);
+  const historyFrom = useRef(null),
+    receiveFrom = useRef('edit');
   const book = byId.get(draft.bookId);
   const { save, status, setStatus, retry } = useConfirmedSave((x) => (x.plan ? byId.get(x.id)?.readingPlan === x.plan : settings.viajes === x));
   const busy = status === 'saving' || (store.busy && view === 'shop');
@@ -67,7 +76,7 @@ export default function Viajeros({ initial, close, mail }) {
       view === 'edit' && !book ? books.filter((b) => !blocked.has(b.id) && normalize(b.title + ' ' + (b.author ?? '')).includes(normalize(query))) : [],
     [books, blocked, view, query, book],
   );
-  const dirty = view === 'edit' && Object.keys(draft).some((k) => draft[k] !== origin[k]);
+  const dirty = (view === 'receive' && (!!memory || keep)) || (view === 'edit' && Object.keys(draft).some((k) => draft[k] !== origin[k]));
   const preview = planViaje(book, draft, today);
   const conflict = base !== loans;
   const returnList = (message = '') => {
@@ -89,7 +98,11 @@ export default function Viajeros({ initial, close, mail }) {
       return;
     }
     if (exit || view === 'list') close();
-    else returnList();
+    else if (view === 'receive') setView(receiveFrom.current);
+    else if (view === 'history') {
+      if (historyFrom.current) setView(historyFrom.current);
+      else close();
+    } else returnList();
   }
   useAtras(true, () => back());
   useLayoutEffect(() => {
@@ -106,6 +119,7 @@ export default function Viajeros({ initial, close, mail }) {
     el.current.querySelector('h1')?.focus({ preventScroll: true });
   }, [view, discard]);
   function open(v, mode = 'edit') {
+    if (mode === 'history') historyFrom.current = view;
     setup(loans);
     remember(v);
     fill(v);
@@ -116,14 +130,32 @@ export default function Viajeros({ initial, close, mail }) {
     search('');
     more(15);
   }
-  function persist(next, side, message, removed) {
+  function receive() {
+    receiveFrom.current = view;
+    setMemory('');
+    setKeep(false);
+    setView('receive');
+  }
+  function finish(record) {
+    if (conflict || !book || draft.from > today) return;
+    const entry = record ? cerrarViaje(draft, today, store.wallet?.equipado, memory, keep) : null;
+    persist(
+      loans.filter((v) => v.id !== draft.id),
+      draft.side,
+      '✓ Devuelto · ' + book.title,
+      draft,
+      entry ? [entry, ...archive] : archive,
+      entry,
+    );
+  }
+  function persist(next, side, message, removed, history = archive, entry) {
     if (busy) return;
     save(
-      () => actions.setSettings({ viajes: next }),
+      () => actions.setSettings({ viajes: next, viajesCerrados: history }),
       next,
       () => {
         tab(side);
-        setUndo(removed ? { removed, after: next } : null);
+        setUndo(removed ? { removed, after: next, previous: archive, history, entry } : null);
         returnList(message);
       },
     );
@@ -172,15 +204,21 @@ export default function Viajeros({ initial, close, mail }) {
     ));
   const title = discard
     ? '¿Salir sin guardar?'
-    : view === 'edit'
-      ? draft.id
-        ? 'Ficha de préstamo'
-        : 'Nuevo préstamo'
-      : view === 'plan'
-        ? 'Leer a tiempo'
-        : view === 'shop'
-          ? 'Sellos de Lúa'
-          : 'Libros viajeros';
+    : view === 'receive'
+      ? 'De vuelta en casa'
+      : view === 'archive'
+        ? 'Historial de viajes'
+        : view === 'history'
+          ? 'El viaje de este libro'
+          : view === 'edit'
+            ? draft.id
+              ? 'Ficha de préstamo'
+              : 'Nuevo préstamo'
+            : view === 'plan'
+              ? 'Leer a tiempo'
+              : view === 'shop'
+                ? 'Sellos de Lúa'
+                : 'Libros viajeros';
   const row = preview?.rows[0];
   return createPortal(
     <dialog
@@ -196,8 +234,8 @@ export default function Viajeros({ initial, close, mail }) {
       onKeyDown={(e) => e.stopPropagation()}
     >
       <div className={night ? 'night' : 'day'}>
-        <header>
-          <span>Mi biblioteca</span>
+        <header className={view === 'history' || view === 'receive' ? 'viaje304' : ''}>
+          <span>{view === 'history' || view === 'receive' ? 'Libros viajeros' : 'Mi biblioteca'}</span>
           <h1 tabIndex={-1}>{title}</h1>
           <button aria-label={night ? 'Ver de día' : 'Ver de noche'} onClick={() => toggle(!night)}>
             {night ? <Sun /> : <Moon />}
@@ -231,6 +269,55 @@ export default function Viajeros({ initial, close, mail }) {
           </article>
         ) : status === 'saving' ? (
           <article className="hero">Guardando…</article>
+        ) : view === 'archive' ? (
+          <div className="archivo304">
+            {archivedIds
+              .filter((id) => byId.has(id))
+              .map((id) => {
+                const b = byId.get(id);
+                return (
+                  <button key={id} onClick={() => open(available.find((v) => v.bookId === id) ?? borrador(b, side, today), 'history')}>
+                    <section>
+                      <Tapa book={b} />
+                      <div>
+                        {b.title}
+                        <small>{b.author}</small>
+                      </div>
+                      ›
+                    </section>
+                  </button>
+                );
+              })}
+            <button className="back" onClick={() => returnList()}>
+              Volver
+            </button>
+          </div>
+        ) : view === 'receive' || view === 'history' ? (
+          !book || conflict || draft.from > today ? (
+            <article>
+              Revisa la fecha o vuelve a abrir la ficha.
+              <button className="back" onClick={() => returnList()}>
+                Volver
+              </button>
+            </article>
+          ) : (
+            <Recorrido
+              book={book}
+              loan={draft}
+              rows={archive}
+              receive={view === 'receive'}
+              today={today}
+              memory={memory}
+              keep={keep}
+              setMemory={setMemory}
+              setKeep={setKeep}
+              finish={finish}
+              back={() => back()}
+              action={draft.id ? receive : () => setView('edit')}
+            >
+              <Tapa book={book} />
+            </Recorrido>
+          )
         ) : view === 'shop' ? (
           <Tienda store={store} selected={selected} select={select} back={() => returnList()} />
         ) : view === 'list' ? (
@@ -238,14 +325,21 @@ export default function Viajeros({ initial, close, mail }) {
             <nav>{tabs(false)}</nav>
             {note && (
               <output>
-                {undo && byId.has(undo.removed.bookId) && (
-                  <span className="regreso">
-                    <Tapa book={byId.get(undo.removed.bookId)} />
+                {undo?.entry ? (
+                  <span className="marca304">
+                    <Sello mini id={undo.entry.seal} />
                   </span>
+                ) : (
+                  undo &&
+                  byId.has(undo.removed.bookId) && (
+                    <span className="regreso">
+                      <Tapa book={byId.get(undo.removed.bookId)} />
+                    </span>
+                  )
                 )}
                 {note}
-                {undo && loans === undo.after && byId.has(undo.removed.bookId) && (
-                  <button onClick={() => persist([...loans, undo.removed], side, 'Préstamo recuperado')}>Deshacer</button>
+                {undo && loans === undo.after && archive === undo.history && byId.has(undo.removed.bookId) && (
+                  <button onClick={() => persist([...loans, undo.removed], side, 'Préstamo recuperado', null, undo.previous)}>Deshacer</button>
                 )}
               </output>
             )}
@@ -308,6 +402,11 @@ export default function Viajeros({ initial, close, mail }) {
                 ✦ Sellos de Lúa
               </button>
             </div>
+            {archivedIds.length > 0 && (
+              <button className="back" onClick={() => setView('archive')}>
+                Historial de viajes ›
+              </button>
+            )}
             <div className="lock">Solo tú ves los nombres y las fechas</div>
           </>
         ) : view === 'plan' ? (
@@ -375,6 +474,18 @@ export default function Viajeros({ initial, close, mail }) {
           <form onSubmit={submit}>
             <article>
               <fieldset>{tabs(true)}</fieldset>
+              {book && !dirty && archivedIds.includes(book.id) && (
+                <button
+                  type="button"
+                  className="back"
+                  onClick={() => {
+                    historyFrom.current = view;
+                    setView('history');
+                  }}
+                >
+                  El viaje de este libro ›
+                </button>
+              )}
               {book ? (
                 <section>
                   <Tapa book={book} />
@@ -417,10 +528,7 @@ export default function Viajeros({ initial, close, mail }) {
                   </div>
                 </>
               )}
-              <label>
-                {draft.side === 'in' ? '¿Quién te lo prestó?' : '¿A quién se lo prestaste?'}
-                <input required maxLength={60} value={draft.who} onChange={(e) => change({ who: e.target.value })} placeholder="Nombre o biblioteca" />
-              </label>
+              <Persona draft={draft} change={change} uid={store.uid} />
               <label>
                 Fecha de préstamo
                 <input type="date" required max={today} value={draft.from} onChange={(e) => change({ from: e.target.value })} />
@@ -435,23 +543,11 @@ export default function Viajeros({ initial, close, mail }) {
                 </button>
               )}
               {(conflict || note) && <p role="alert">{conflict ? 'La biblioteca ha cambiado. Vuelve a abrir la ficha.' : note}</p>}
-              <button type="submit" className="go" disabled={!book || conflict}>
+              <button type="submit" className="go" disabled={!book || conflict || (!!draft.source && draft.source !== 'outside' && !draft.personId)}>
                 {draft.id ? 'Guardar cambios' : 'Guardar préstamo'}
               </button>
               {draft.id && (
-                <button
-                  className="back"
-                  disabled={dirty || conflict}
-                  type="button"
-                  onClick={() =>
-                    persist(
-                      loans.filter((v) => v.id !== draft.id),
-                      draft.side,
-                      '✓ Devuelto · ' + book?.title,
-                      draft,
-                    )
-                  }
-                >
+                <button className="back" disabled={dirty || conflict} type="button" onClick={receive}>
                   Marcar como devuelto
                 </button>
               )}

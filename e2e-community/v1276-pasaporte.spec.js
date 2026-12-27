@@ -55,7 +55,7 @@ test('Pasaporte en Hoy, trayectoria, seis sellos y vuelta al diario', async ({ p
   await expect(d.locator('.id')).toContainText('Ana lectora');
   await foto('viaje');
   const compartir = d.getByRole('button', { name: 'Compartir sellos en mi perfil' });
-  if (process.env.VITE_PASAPORTE_SOCIAL === 'true') {
+  if (process.env.VITE_PASAPORTE_SOCIAL !== 'false') {
     await compartir.click();
     await expect(d.getByRole('status')).toContainText('Sellos en tu perfil');
     expect(mock.db.pasaportes_lectores).toEqual([{ user_id: mock.db.profiles[0].user_id, sellos: 15 }]);

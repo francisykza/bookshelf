@@ -50,7 +50,7 @@ test('Viajeros, plan, tienda, devolución y deshacer', async ({ page }) => {
     await page.screenshot({ path: 'qa-report/v1303-prestamos/app-' + n + '-' + page.viewportSize().width + '.png' });
     expect(await d.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
   };
-  await page.getByRole('button', { name: 'Libros viajeros' }).first().click();
+  await page.getByRole('button', { name: 'Préstamos' }).first().click();
   await expect(d).toContainText('Vuelve mañana');
   if (await d.locator('.night').count()) await click('Ver de día');
   await click('Me han prestado · 1');
@@ -86,6 +86,7 @@ test('Viajeros, plan, tienda, devolución y deshacer', async ({ page }) => {
   expect(await d.locator('.lua.banner').evaluate((el) => getComputedStyle(el, '::before').animationName)).toBe('vj-lua');
   await d.locator('.lua.banner').click();
   await click('Marcar como devuelto');
+  await d.getByText('Devolver sin guardar historial', { exact: true }).click();
   await expect(d).toContainText('Devuelto');
   await expect(d.locator('.regreso .cover')).toHaveCSS('animation-name', 'vj-return');
   expect((await read(page)).settings.viajes).toHaveLength(2);
@@ -124,6 +125,7 @@ test('Lúa abre los avisos sin tienda y la ficha funciona sin conexión al moned
   await expect(d).toContainText('Marta');
   await d.locator('.lua.banner').click();
   await d.getByText('Marcar como devuelto').click();
+  await d.getByText('Devolver sin guardar historial', { exact: true }).click();
   await d.getByText('Deshacer').click();
   await expect(d).toContainText('Marta');
 });

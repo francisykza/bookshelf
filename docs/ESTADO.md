@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.304.0 aprobada para publicar.** El viaje de este libro (§304) y opción de compartir sellos del Pasaporte (§281). Migración del Pasaporte ya aplicada y verificada.
+
 - **1.303.0 aprobada y publicada el 27-12-2026, sellos aplicados y permisos verificados.** Libros viajeros (§303).
 
 - **1.302.0 aprobada y publicada el 27-12-2026.** Lecturas en pausa (§302).
@@ -941,7 +943,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Revisar con Francisco la propuesta El viaje de este libro para la 1.304.0. La migración del Pasaporte sigue aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Verificar despliegue de 1.304.0 y preparar la propuesta de préstamos por carta con Lúa. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1445,6 +1447,21 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 27-12-2026 · 1.304.0 aprobada (ChatGPT)
+
+- Francisco autoriza publicar §304 con el acceso directo, el selector, el historial y el Pasaporte. SQL de Pasaporte ya verificado y aplicado, incluido sin volver a ejecutarlo. Pruebas y compilación en verde en las entradas anteriores. Sigue comprobar producción y proponer la 1.305.0.
+
+### 27-12-2026 · Ajustes de préstamos en 1.304.0 local (ChatGPT)
+
+- Francisco pidió destacar el acceso y elegir entre amigos, seguidos o personas externas antes de publicar. Menú bajo el perfil con Lúa y contadores, Mi biblioteca y ficha. Selector privado para ambas direcciones (§304), sin envíos ni cambios de Supabase. Conservar nombre sigue siendo opcional.
+- 354 pruebas, lint y build correctos. Ocho casos de viajeros pasaron, dos nuevos pasaron al configurar amigos y monedero simulados y subir la tarjeta. Capturas app-menu y app-personas en qa-report/v1304-viaje. Sin cuentas reales. Esperar aprobación de publicación.
+
+### 27-12-2026 · Pasaporte verificado y 1.304.0 local (ChatGPT)
+
+- Francisco autorizó Run y pidió comprobar permisos y continuar con la 1.304.0. El editor ya mostraba Success para 20270218120000_pasaporte_lector.sql (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE). La tabla ya existía. Run sobre consulta de catálogo, sin repetir CREATE TABLE. GET anónimo denegado 401/42501. RLS activa y cuatro políticas verificadas. Lectura propia o entre miembros sin bloqueo, alta y edición propias como miembro, retirada propia. Sin datos reales de cuentas. Compartir voluntario disponible en cliente local (§281).
+- §304 implementado con historial por ejemplar, devolución opcional sin historial, nombre desmarcado, recuerdos, sello y deshacer. Capturas en qa-report/v1304-viaje. Oxlint y build correctos, 354 pruebas de dominio y estado, 14 Playwright en Edge 360 y 390 con cuentas simuladas y dos repeticiones correctas tras pulir fechas y navegación. Sin móvil físico ni prueba entre dos usuarios reales.
+- Producción sigue en 1.303.0. Pendiente aprobación para commit y publicación, incluir SQL de Pasaporte sin volver a ejecutarlo y excluir .claude/ y _probe-*.
 
 ### 27-12-2026 · 1.303.0 publicada y propuesta 1.304.0 (ChatGPT)
 

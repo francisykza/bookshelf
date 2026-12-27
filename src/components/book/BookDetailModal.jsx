@@ -659,6 +659,9 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
                 </button>}
               </div>
             </header>
+            {!registering && <AccesoViajes book={book} className="billete304">
+              <span><b>{settings.viajes?.some(v => v.bookId === book.id) ? 'Ver préstamo' : settings.viajesCerrados?.some(v=>v.bookId===book.id) ? 'El viaje de este libro' : 'Prestar este libro'}</b><small>Libros viajeros · Préstamos</small></span>
+            </AccesoViajes>}
             <div className="mar-avance">
               <select aria-label="Estado de lectura" value={book.status} onChange={e=>update({status:e.target.value})}>
                 {Object.entries(STATUS).map(([k,v])=><option key={k} value={k}>{v}</option>)}
@@ -676,9 +679,6 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
             )}
             {!registering && !book.pausedAt && book.status === 'reading' && <PlanLectura key={book.id} book={book} luz={luz} save={(readingPlan) => update({ readingPlan })} />}
             {!registering && !book.pausedAt && book.status === 'reading' && <MarcaLectura book={book} />}
-            {!registering && <AccesoViajes book={book} className="mar-expuesto">
-              {settings.viajes?.some(v => v.bookId === book.id) ? 'Ver préstamo' : 'Libros viajeros'}
-            </AccesoViajes>}
             <div className="mar-opinion">
               <span id={uid+'-nota'}>Mi valoración</span>
               <RatingInput labelledBy={uid+'-nota'} value={book.rating} onChange={rating=>update({rating})}/>

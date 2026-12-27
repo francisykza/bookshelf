@@ -61,7 +61,7 @@ test('Otro lector solo muestra los sellos publicados al abrir su perfil', async 
   page.on('request', (r) => { if (r.url().includes('/pasaportes_lectores')) solicitudes.push(r.url()); });
   await abrir(page, { type: 'reader', id });
   await expect(page.locator('.reader-profile')).toContainText('Bruno');
-  if (process.env.VITE_PASAPORTE_SOCIAL !== 'true') {
+  if (process.env.VITE_PASAPORTE_SOCIAL === 'false') {
     await expect(page.locator('.pas-publico')).toHaveCount(0);
     expect(solicitudes).toEqual([]);
     return;

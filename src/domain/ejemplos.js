@@ -20,6 +20,7 @@ export function sinEjemplos(state) {
     progress: { ...state.progress, readingLog: log.filter((e) => !fuera.has(e.bookId)) },
     settings: {
       ...s,
+      ...(s.viajesCerrados ? { viajesCerrados: s.viajesCerrados.filter(v => !fuera.has(v.bookId)) } : null),
       ...(s.viajes ? { viajes: s.viajes.filter(v => !fuera.has(v.bookId)) } : null),
       ...(fuera.has(s.currentBookId) ? { currentBookId: null } : null),
       ...(fuera.has(s.roomFeaturedId) ? { roomFeaturedId: null } : null),

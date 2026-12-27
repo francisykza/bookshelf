@@ -374,7 +374,7 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
         <p className="plab-library__count" role="status">
           {notice || (found.length ? `${found.length.toLocaleString('es-ES')} ${found.length === 1 ? 'libro' : 'libros'}${!disponible && shown < found.length ? `, ${shown.toLocaleString('es-ES')} cargados` : ''}` : sorted.length ? 'Ningún libro coincide' : (visit?.empty ?? 'Aún no hay libros'))}
         </p>
-        {!visit && <AccesoViajes className="pc-btn">Libros viajeros</AccesoViajes>}
+        {!visit && <AccesoViajes className="billete304">Préstamos</AccesoViajes>}
         {!visit && onSagas && <button className="pc-btn" type="button" aria-haspopup="dialog" onClick={onSagas}>Sagas</button>}
         {disponible && <button className="pc-btn" type="button" aria-haspopup="dialog" onClick={() => mostrar(true)}>Colecciones</button>}
         <span className="lit-segmento">
