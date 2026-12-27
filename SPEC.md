@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.298.0 · 2026-12-26 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.299.0 · 2026-12-27 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12748,3 +12748,10 @@ persona tenga que empezar de cero la habitación». Maqueta en `qa-report/mudanz
 - En el registro de hoy, dos accesos bajo el selector de libro. Mi semana cuenta las metas pendientes de hoy y abre directamente la agenda. Mi plan de lectura muestra el destino diario por páginas con su porcentaje o solo el porcentaje según el seguimiento. Indica si la meta se cumplió, toca descansar, hay que revisar fechas o se puede crear un plan. Si falta una lectura en curso, permite elegirla.
 - Reutiliza el editor del libro y la agenda. Los formularios conservan los borradores. Entrada escalonada, aparición del contador y destello dorado en el aviso de guardado al alcanzar la meta, con movimiento reducido. Se conserva Deshacer. Sin migraciones.
 - Registrar lectura muestra la portada del libro actual o su cubierta del puerto, con cinta, giro al cambiar de libro y reflejo. Sin lectura activa, un + animado invita a elegir lectura en la biblioteca o a añadir el primer libro si está vacía. Respeta movimiento reducido.
+
+## 299. Mis próximas lecturas (1.299.0)
+
+- En la biblioteca propia, junto a ¿Qué leo ahora? en Pendientes. Si hay pendientes y ninguna lectura en curso, también se ofrece al entrar en la biblioteca con Elegir lectura. No se ofrece durante visitas.
+- Hasta tres identificadores de pendientes en settings.nextReadingIds. El buscador recorre todos los pendientes por título y autor, sin distinguir acentos o mayúsculas, y ofrece resultados en tandas de quince. Ordenar o retirar un libro mantiene su estado y no actualiza la próxima lectura pública del rincón.
+- La portada, el título o Empezar el primero llevan a una confirmación. Al aceptar, el libro pasa a Leyendo y ocupa el botón del piso. Se mantienen las otras lecturas y el historial. Se retiran de la lista los libros que dejan de estar pendientes. Deshacer en la propia lista comprueba que no se hayan sustituido el libro, el orden ni la selección actual.
+- Día y noche. Entrada escalonada, desplazamiento de cubiertas y sello Primero, con movimiento reducido. Sin migración.

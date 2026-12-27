@@ -1,0 +1,437 @@
+.proximas * {
+  box-sizing: border-box;
+}
+dialog.proximas {
+  --bg: #fff1d7;
+  --paper: #fffaf0;
+  --ink: #462b17;
+  --muted: #735038;
+  --accent: #205445;
+  --edge: #dbb87d;
+  --sky: url(/assets/library/mar-254/barrio-dia.webp);
+
+  margin: auto;
+  color: var(--ink);
+  background: var(--bg);
+  border: 2px solid #633f29;
+  border-radius: 18px;
+  box-shadow: 0 6px #482720;
+}
+dialog.proximas.night {
+  --sky: url(/assets/library/ficha-255/barrio.webp);
+  --bg: #241e2a;
+  --ink: #ffebc6;
+  --accent: #bfe3d1;
+  --paper: #372c3a;
+  --edge: #896548;
+  --muted: #e2c29c;
+}
+.proximas button,
+.proximas input {
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  min-height: 44px;
+  min-width: 44px;
+  touch-action: manipulation;
+}
+.proximas button:focus-visible,
+.proximas input:focus-visible {
+  outline: 3px solid #e99939;
+  outline-offset: 1px;
+}
+.proximas button:disabled {
+  opacity: 0.23;
+  cursor: default;
+}
+.proximas button:active:not(:disabled) {
+  scale: 0.97;
+}
+.proximas svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.proximas header {
+  height: 184px;
+  position: relative;
+  background:
+    linear-gradient(90deg, #082233f5, transparent 95%),
+    var(--sky) 64% center/cover;
+  padding: 24px 17px;
+  color: #ffefce;
+  text-shadow: 0 2px 6px #101321;
+}
+.proximas header button {
+  background: #102539eb;
+  border: 1px solid #f8d68e;
+  position: absolute;
+  right: 13px;
+  top: 13px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.proximas .eyebrow {
+  font: 800 11px system-ui;
+  letter-spacing: 1.55px;
+  color: #ffda8b;
+  text-transform: uppercase;
+}
+.proximas h1 {
+  font-size: clamp(31px, 9vw, 38px);
+  letter-spacing: -0.7px;
+  line-height: 1.02;
+  margin: 8px 0;
+}
+.proximas .pr-shelf {
+  position: relative;
+  margin-top: -41px;
+  background: linear-gradient(transparent, #452618a1 48%, #26160f 95%);
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: 6%;
+  padding: 0 0 11px;
+}
+.proximas .pr-shelf:after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 14px;
+  background: linear-gradient(#ffda8f, #ae6534 24%, #764022 40%, #4f2c1a 80%, #c88a50);
+  box-shadow:
+    0 4px 8px #62341260,
+    inset 0 -2px #4e2918;
+  border-top: 1px solid #371b0a;
+}
+.proximas .pr-shelf button {
+  width: 24%;
+  position: relative;
+  max-width: 97px;
+  animation: proximasEntrada 0.48s both;
+}
+.proximas .pr-shelf button:first-child {
+  width: 27%;
+  max-width: 109px;
+}
+.proximas .pr-tapa {
+  display: block;
+  width: 100%;
+  aspect-ratio: 0.69;
+  border-radius: 3px 6px 6px 3px;
+  background: var(--paper);
+  position: relative;
+  color: #fff4d2;
+  box-shadow:
+    inset 4px 0 2px #11080578,
+    inset 6px 0 #ffffff35,
+    2px 1px #e4ce9d,
+    4px 3px #502613,
+    6px 3px 8px #09061594;
+  text-align: center;
+  text-shadow: 0 1px 3px #100907;
+  container-type: inline-size;
+}
+
+.proximas .tag {
+  position: absolute;
+  top: -13px;
+  width: max-content;
+  white-space: nowrap;
+  left: 50%;
+  translate: -50% 0;
+  background: #ffda87;
+  box-shadow: 0 2px 4px #160a08aa;
+  color: #4b2513;
+  font: 800 10px system-ui;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  letter-spacing: 1px;
+  border-radius: 4px;
+  animation: proximasSello 0.4s both;
+}
+.proximas .empty {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 5px;
+  aspect-ratio: 0.69;
+  background: #193535db;
+  border: 1px dashed #fcd47f;
+  border-radius: 5px;
+  color: #ffe4ae;
+  font-size: 14px;
+}
+.proximas .content,
+.proximas .inner {
+  padding: 0 13px;
+}
+.proximas .line,
+.proximas .notice,
+.proximas .pr-result,
+.proximas .pr-book,
+.proximas article,
+.proximas .primary,
+.proximas .privacy,
+.proximas .add,
+.proximas .search,
+.proximas .notice button {
+  display: flex;
+  align-items: center;
+}
+.proximas .line {
+  justify-content: space-between;
+  margin: 21px 2px 10px;
+}
+.proximas h2 {
+  font-size: 21px;
+  color: var(--accent);
+  margin: 0;
+}
+.proximas .line strong {
+  font: 700 14px system-ui;
+  color: var(--muted);
+}
+.proximas article,
+.proximas .pr-result {
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  margin-top: 7px;
+  border-radius: 12px;
+  padding: 8px 3px 8px 9px;
+  box-shadow: 0 2px #81482417;
+}
+.proximas article button:not(.pr-book) {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  min-width: 44px;
+}
+.proximas article button:last-child {
+  color: var(--muted);
+}
+.proximas .pr-book,
+.proximas .pr-result {
+  text-align: left;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+}
+.proximas .pr-book em {
+  font: bold 16px Georgia;
+  background: var(--accent);
+  color: var(--paper);
+  border-radius: 50%;
+  width: 24px;
+  line-height: 24px;
+  text-align: center;
+  flex: none;
+}
+.proximas .pr-book b,
+.proximas .pr-result b {
+  font: bold 16px Georgia;
+  overflow-wrap: anywhere;
+}
+.proximas small,
+.proximas p,
+.proximas footer,
+.proximas .notice {
+  display: block;
+  font: 13px/1.45 system-ui;
+  color: var(--muted);
+}
+.proximas .pr-book small {
+  font-size: 12px;
+  margin-top: 3px;
+}
+.proximas .primary,
+.proximas .add {
+  width: 100%;
+  justify-content: center;
+  gap: 8px;
+  font: bold 17px Georgia;
+  border-radius: 11px;
+  margin-top: 14px;
+  min-height: 49px;
+}
+.proximas .primary {
+  color: #fff3d4;
+  background: linear-gradient(#346b57, #154434);
+  box-shadow: 0 3px #38200e36;
+}
+.proximas .add {
+  color: var(--accent);
+  border: 1px dashed var(--edge);
+}
+.proximas .privacy {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 17px 0 10px;
+  font-size: 12px;
+}
+.proximas .privacy svg {
+  width: 14px;
+}
+.proximas footer {
+  padding: 10px 0 14px;
+  border-top: 1px solid var(--edge);
+  text-align: center;
+  font-size: 11px;
+}
+.proximas .notice {
+  display: flex;
+  justify-content: space-between;
+  color: var(--accent);
+  gap: 8px;
+  animation: proximasEntrada 0.3s;
+}
+.proximas .notice button {
+  gap: 4px;
+  font-weight: bold;
+}
+.proximas .inner {
+  padding-bottom: 18px;
+}
+.proximas .inner .back {
+  color: var(--accent);
+  font-weight: bold;
+}
+.proximas .inner .pr-tapa {
+  width: 48px;
+  flex: none;
+}
+.proximas .pr-result {
+  width: 100%;
+  padding: 11px 15px;
+  gap: 15px;
+}
+.proximas .pr-result span:nth-child(2) {
+  flex: 1;
+}
+.proximas .search {
+  gap: 10px;
+  background: var(--paper);
+  border-radius: 10px;
+  padding: 2px 12px;
+  border: 1px solid var(--edge);
+}
+.proximas input {
+  width: 100%;
+}
+.proximas .confirm {
+  text-align: center;
+}
+.proximas .confirm .pr-tapa {
+  width: 116px;
+  margin: -36px auto 22px;
+  animation: proximasEntrada 0.4s;
+}
+.proximas .confirm p {
+  font-size: 15px;
+}
+@keyframes proximasEntrada {
+  from {
+    opacity: 0;
+    transform: translateY(8px) rotate(-3deg);
+  }
+}
+@keyframes proximasSello {
+  from {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .proximas * {
+    animation: none !important;
+  }
+}
+
+.proximas .confirm {
+  display: flow-root;
+}
+.proximas .pr-shelf button:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.proximas .pr-shelf button:nth-child(3) {
+  animation-delay: 0.12s;
+}
+.proximas .pr-shelf button:active .pr-tapa {
+  transform: translateY(-4px);
+}
+dialog.proximas {
+  width: min(440px, calc(100% - 14px));
+  max-width: 100%;
+  max-height: 94dvh;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font: 16px Georgia;
+  overflow-wrap: anywhere;
+}
+dialog.proximas::backdrop {
+  background: #160e19b8;
+  backdrop-filter: blur(3px);
+}
+.proximas header {
+  padding: 53px 14px 0;
+}
+.proximas .eyebrow {
+  position: absolute;
+  top: 21px;
+  left: 14px;
+  max-width: calc(100% - 126px);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+.proximas header .light {
+  right: 64px;
+}
+.proximas h1 {
+  font: bold clamp(26px, 8vw, 33px)/1.02 Georgia;
+  outline: none;
+}
+.proximas .pr-tapa {
+  overflow: hidden;
+}
+.proximas .pr-tapa > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.proximas .pr-tapa .mar-tela .gen-cover__title {
+  font: bold 13cqw/1 Georgia;
+  inset: 10% 8% auto;
+}
+.proximas .pr-tapa .mar-tela .gen-cover__author {
+  font: bold 8cqw Georgia;
+}
+.proximas .pr-book span,
+.proximas .pr-result span:nth-child(2),
+.proximas .notice span {
+  min-width: 0;
+}
+.proximas .pr-shelf button {
+  flex: none;
+}
+.proximas .notice button {
+  flex: none;
+}
+.proximas .notice {
+  display: flex;
+}
+.proximas .search input {
+  flex: 1;
+}
+
+.proximas .inner {
+  padding-bottom: 10px;
+}
+.proximas .privacy {
+  display: flex;
+}

@@ -17,6 +17,7 @@ import { uniqueBooks } from '../../domain/roomShelf';
 import { chosenIds } from './roomSelection';
 import { poseUrl } from '../libo/poses';
 
+const Proximas = lazy(() => import('./Proximas'));
 const QueLeo = lazy(() => import('./QueLeo'));
 export const ROW_H = 76;
 export const BLOCK = 40;
@@ -145,6 +146,8 @@ const Row = memo(function Row({ book, index, total, placed, chosen, onOpen, onTo
 export function PisoLibrary({ llegada, books, settings, placed, memory, notice, onBack, onOpen, onToggle, onAdd, onSagas = null, onImport = null, visit = null }) {
   const luz = useLuzBarrio();
   const { userId, status: cuenta } = useCommunity();
+  const [lista, verLista] = useState(false);
+  const eligiendoDesdePiso = useMemo(() => !visit && !books.some(b => b.status === 'reading') && books.some(b => b.status === 'want'), [books, visit]);
   const [eligiendo, elegir] = useState(false);
   const [abierto, mostrar] = useState(false);
   const [seleccion, seleccionar] = useState(memory.coleccion ?? null);
@@ -384,8 +387,11 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
           {activos > 0 && <b>{activos}</b>}<Filter aria-hidden="true" width="20" height="20" />
         </button>
         </div>
-        {!visit && status === 'want' && !optionsOpen && found.length > 0 && (
-          <button type="button" className="ql-launch" aria-haspopup="dialog" onClick={() => elegir(true)}>¿Qué leo ahora?<span aria-hidden="true">›</span></button>
+        {!visit && !optionsOpen && (status === 'want' || eligiendoDesdePiso) && (
+          <div className="plab-proximas">
+            {status === 'want' && found.length > 0 && <button type="button" className="ql-launch" aria-haspopup="dialog" onClick={() => elegir(true)}>¿Qué leo ahora?<span aria-hidden="true">›</span></button>}
+            <button type="button" className="pr-launch" aria-haspopup="dialog" onClick={() => verLista(true)}>Mis próximas lecturas<span aria-hidden="true">›</span></button>
+          </div>
         )}
         {coleccion && <button className="lit-boton pc-quitar" type="button" onClick={()=>seleccionar(null)} aria-label={'Quitar colección '+coleccion.title}>
           <span>{coleccion.title}</span><X aria-hidden="true" width="16" height="16" />
@@ -417,6 +423,9 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
           </button>
         )}
       </header>
+      {!visit && lista && <Suspense fallback={<p role="status">Abriendo la lista…</p>}>
+        <Proximas light={luz} close={() => verLista(false)} />
+      </Suspense>}
       {!visit && eligiendo && <Suspense fallback={<p role="status">Buscando lecturas…</p>}>
         <QueLeo books={books} candidates={found} custom={settings.customSagas} light={luz} close={() => elegir(false)}
           open={(book) => {

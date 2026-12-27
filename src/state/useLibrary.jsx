@@ -1,3 +1,4 @@
+import { aplicarLista, limpiarProximas } from '../domain/proximas';
 import { validarCopia } from './validarCopia';
 // Estado de la biblioteca (SPEC §5.1): reducer puro + persistencia en localStorage + acciones.
 import { cleanNote } from '../domain/monthSummary';
@@ -180,7 +181,8 @@ function withoutMark(settings, id) {
 // todas partes (la barra de tu piso, la mesita de la sala, «¡Sesión completada!»). Reordenar o valorar no lo cambia.
 const TOCAN_LIBRO = new Set(['setPage', 'logReading', 'updateBook', 'moveBook', 'startReread']);
 export function reducer(state, action) {
-  const next = reducerBase(state, action);
+  const result = reducerBase(state, action);
+  const next = result.books !== state.books ? limpiarProximas(result) : result;
   if (next === state || !TOCAN_LIBRO.has(action.type)) return next;
   const id = action.type === 'logReading' ? action.entry?.bookId : action.id;
   const ahora = next.books.find((b) => b.id === id);
@@ -198,6 +200,8 @@ export function lecturaIntacta(state, control) {
 
 function reducerBase(state, action) {
   switch (action.type) {
+    case 'proximas':
+      return aplicarLista(state, action.change);
     case 'addBook': {
       // 1.54 (SPEC §52.1): un libro nuevo no puede estrenar la edición visual retirada
       const book = createBook({ ...action.book, ...(action.book.editionType === 'kindle' ? { editionType: 'paperback' } : null), addedAt: new Date().toISOString() });
@@ -579,6 +583,7 @@ function BibliotecaLocal({ inicio, children }) {
       addQuote: (id, quote) => dispatch({ type: 'addQuote', id, quote }),
       updateQuote: (id, quoteId, patch) => dispatch({ type: 'updateQuote', id, quoteId, patch }),
       removeQuote: (id, quoteId) => dispatch({ type: 'removeQuote', id, quoteId }),
+      proximas: (change) => dispatch({ type: 'proximas', change }),
       setSettings: (patch) => dispatch({ type: 'settings', patch }),
       logPomodoro: (minutes, drink) => dispatch({ type: 'pomodoro', minutes, drink }),
       claimMission: (id) => dispatch({ type: 'claimMission', id }),

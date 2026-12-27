@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.299.0 aprobada, en publicación.** Mis próximas lecturas (§299).
+
 - **1.298.0 aprobada y publicada el 27-12-2026.** Accesos en el registro rápido y portada integrada en el botón del piso (§298).
 
 - **1.297.0 aprobada y publicada el 26-12-2026.** ¿Cuánto me queda? (§297).
@@ -931,7 +933,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Revisar con Francisco la maqueta de Mis próximas lecturas para la 1.299.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Verificar la publicación de la 1.299.0 y preparar la propuesta especial 1.300.0. Migración aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1435,6 +1437,16 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 27-12-2026 · 1.299.0 (ChatGPT, aprobada)
+
+- Francisco aprueba publicar Mis próximas lecturas (§299) con las pruebas indicadas abajo y preparar algo especial para la 1.300.0. Sin migraciones. Pendiente verificar producción.
+
+### 27-12-2026 · 1.299.0 (ChatGPT, esperando aprobación)
+
+- Francisco aprobó construir Mis próximas lecturas (§299). PisoLibrary, Proximas y CSS, dominio proximas, useLibrary, pruebas y versión en package, sw, diag y SPEC. Lista privada, confirmación y deshacer con control de cambios.
+- 337 pruebas de dominio y estado y 10 casos en Edge simulado a 360 y 390 (v1293, v1298-portada, v1299). Se corrigieron la prueba de recarga que ignoraba la biblioteca restaurada y el sello que se partía a 360. Capturas app-* y acceso-* en qa-report/v1299-proximas. Build correcto, aviso de tamaño y avisos previos de Fast Refresh en oxlint. Sin prueba en móvil físico ni sincronización entre dispositivos.
+- Esperar autorización antes de commit y publicación. Producción 1.298.0. Migración aplazada del pasaporte sin modificar (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
 
 ### 27-12-2026 · 1.298.0 publicada y propuesta 1.299.0 (ChatGPT)
 
