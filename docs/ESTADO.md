@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.303.0 aprobada, sellos aplicados y permisos verificados.** Libros viajeros (§303).
+- **1.303.0 aprobada y publicada el 27-12-2026, sellos aplicados y permisos verificados.** Libros viajeros (§303).
 
 - **1.302.0 aprobada y publicada el 27-12-2026.** Lecturas en pausa (§302).
 
@@ -941,7 +941,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Verificar despliegue 1.303.0 y preparar propuesta 1.304.0. La migración del Pasaporte sigue aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Revisar con Francisco la propuesta El viaje de este libro para la 1.304.0. La migración del Pasaporte sigue aplazada por Francisco. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1445,6 +1445,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 27-12-2026 · 1.303.0 publicada y propuesta 1.304.0 (ChatGPT)
+
+- Publicado f74f416 en 1.90-escritorio-puerto y main. Tras el despliegue https://libotown.es/sw.js respondió con HTTP 200 y v1.303.0. Migración de sellos aplicada y permisos comprobados en la entrada anterior. Sin gastos de Libocoins en producción.
+- Maqueta local «El viaje de este libro» en qa-report/v1304-viaje/viaje.html. En Edge a 360×800 y 390×844 se comprobó el cambio de luz, registrar una devolución sin conservar el nombre, deshacer y devolver sin historial. Capturas historial, regreso y recuerdo. Datos ficticios, sin persistencia ni pruebas en móvil físico.
+- Esperar visto bueno para construir la 1.304.0. Sin código de producto pendiente. Fuera de git .claude/, _probe-* y supabase/migrations/20270218120000_pasaporte_lector.sql aplazada (SHA-256 7CB6D0F83C4F1DF51216BA293F794E9005E1D0F3EE4B4C6164FF90FA5FE879BE).
 
 ### 27-12-2026 · Migración de sellos aplicada y 1.303.0 aprobada (ChatGPT)
 
