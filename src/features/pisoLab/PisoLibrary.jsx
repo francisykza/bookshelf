@@ -1,3 +1,4 @@
+import { AccesoPausa } from '../../features/pausa/AccesoPausa';
 // Toda la biblioteca, desde la estantería: búsqueda y filtros sobre todos los ejemplares, resultados por bloques y solo unas
 // pocas filas montadas a la vez. Las filas miden siempre lo mismo, así que saber cuáles se ven no obliga a medir nada. Una
 // portada solo se pide si su fila sigue montada un momento: pasar de largo no descarga nada.
@@ -107,7 +108,7 @@ const CoverRow = memo(function CoverRow({ books, first, shown, top, height, cols
   return (
     <li className="lit-fila" style={{ top, height, gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
       {books.slice(first, Math.min(shown, first + cols)).map((book) => (
-        <button key={book.id} type="button" className="lit-libro" data-book={book.id} aria-label={`${book.title}${book.author ? ` ${book.author}` : ''}. ${book.origin ?? STATUS[book.status]}${chosen.has(book.id) ? '. Expuesto en la habitación' : ''}`} onClick={() => onOpen(book)}>
+        <button key={book.id} type="button" className="lit-libro" data-book={book.id} aria-label={`${book.title}${book.author ? ` ${book.author}` : ''}. ${book.pausedAt ? 'En pausa' : book.origin ?? STATUS[book.status]}${chosen.has(book.id) ? '. Expuesto en la habitación' : ''}`} onClick={() => onOpen(book)}>
           <RowCover book={book} />
           {book.status === 'reading' && <i className="lit-libro__marca" aria-hidden="true" />}
         </button>
@@ -147,7 +148,7 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
   const luz = useLuzBarrio();
   const { userId, status: cuenta } = useCommunity();
   const [lista, verLista] = useState(false);
-  const eligiendoDesdePiso = useMemo(() => !visit && !books.some(b => b.status === 'reading') && books.some(b => b.status === 'want'), [books, visit]);
+  const eligiendoDesdePiso = useMemo(() => !visit && !books.some(b => b.status === 'reading' && !b.pausedAt) && books.some(b => b.status === 'want'), [books, visit]);
   const [eligiendo, elegir] = useState(false);
   const [abierto, mostrar] = useState(false);
   const [seleccion, seleccionar] = useState(memory.coleccion ?? null);
@@ -387,6 +388,10 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
           {activos > 0 && <b>{activos}</b>}<Filter aria-hidden="true" width="20" height="20" />
         </button>
         </div>
+        {!visit && <AccesoPausa className="ql-launch"
+          hidden={optionsOpen || !books.some(b => b.pausedAt) || (status !== 'reading' && books.some(b => b.status === 'reading' && !b.pausedAt))}>
+          Lecturas en pausa · {books.filter(b=>b.pausedAt).length}
+        </AccesoPausa>}
         {!visit && !optionsOpen && (status === 'want' || eligiendoDesdePiso) && (
           <div className="plab-proximas">
             {status === 'want' && found.length > 0 && <button type="button" className="ql-launch" aria-haspopup="dialog" onClick={() => elegir(true)}>¿Qué leo ahora?<span aria-hidden="true">›</span></button>}

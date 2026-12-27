@@ -1,3 +1,4 @@
+import { AccesoPausa } from '../../features/pausa/AccesoPausa';
 // Ficha del libro (SPEC §27.6–27.8, §28.5–28.8): un cuaderno de una página con tres pestañas. Ficha: ex-libris compacto,
 // portada y título, estado, progreso, «Registrar lectura», valoración y favorito, y los detalles de la edición
 // plegados. Diario (1.53, SPEC §51): «Mi diario» con tres secciones independientes —Reseña (valoración y opinión, con
@@ -393,7 +394,7 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
   const { settings } = state;
   // `mainPlace`: el piloto del piso lo deja sobre la mesa, donde ya hay un libro aunque nadie lo haya elegido
   const isMain = mainPlace ? currentBook(state.books, settings)?.id === book.id : settings.currentBookId === book.id;
-  const readingNow = state.books.filter((b) => b.status === 'reading');
+  const readingNow = state.books.filter((b) => b.status === 'reading' && !b.pausedAt);
   const update = (patch) => actions.updateBook(book.id, patch);
   const goTo = (id) => {
     setMenuOpen(false);
@@ -518,7 +519,7 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
   const epubBlock = (
     <EpubSection book={book} autoRead={initialPage === 'epub'} onOpenBook={(id) => onSwitch?.(id, 'epub')} onComplete={onComplete} timer={timer} soundOn={soundOn} onToggleSound={onToggleSound} />
   );
-  const othersBlock = book.status === 'reading' && readingNow.length > 1 && onSwitch && (
+  const othersBlock = book.status === 'reading' && !book.pausedAt && readingNow.length > 1 && onSwitch && (
     <nav className="reading-switch" aria-label="Libros que estás leyendo">
       <span className="reading-switch__label">Otras lecturas abiertas</span>
       {readingNow.map((b) => (
@@ -564,7 +565,7 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
     setExhibitNote(patch ? '' : `Ya hay ${limit - 1} elegidos: retira alguno para exponer otro`);
   };
 
-  const registering = logging && book.status !== 'read';
+  const registering = logging && !book.pausedAt && book.status !== 'read';
   return (
     <PanelShell onClose={onClose} label={`${book.title}, de ${book.author}`} variant="sheet">
       <div className={`book-sheet lt-modal--hoja ficha-mar${mainPlace ? ' lit-ficha' : ''}`} data-luz={luz} data-page={page} data-edition={visualEdition(book)}>
@@ -666,16 +667,21 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
               {unit==='pages' && book.pageCount>0 && <span>Página {book.currentPage} de {book.pageCount}</span>}
             </div>
             {registering && <h3 className="mar-registro" tabIndex={-1}>Registrar lectura</h3>}
-            {logBlock}
-            {!registering && book.status === 'reading' && <PlanLectura key={book.id} book={book} luz={luz} save={(readingPlan) => update({ readingPlan })} />}
-            {!registering && book.status === 'reading' && <MarcaLectura book={book} />}
+            {!book.pausedAt && logBlock}
+            {!registering && book.status === 'reading' && (
+              <AccesoPausa book={book} className="mar-expuesto">
+                {book.pausedAt ? 'En pausa · Retomar lectura' : 'Pausar lectura'}
+              </AccesoPausa>
+            )}
+            {!registering && !book.pausedAt && book.status === 'reading' && <PlanLectura key={book.id} book={book} luz={luz} save={(readingPlan) => update({ readingPlan })} />}
+            {!registering && !book.pausedAt && book.status === 'reading' && <MarcaLectura book={book} />}
             <div className="mar-opinion">
               <span id={uid+'-nota'}>Mi valoración</span>
               <RatingInput labelledBy={uid+'-nota'} value={book.rating} onChange={rating=>update({rating})}/>
             </div>
             <EditionDetails title="Detalles de la edición" detailsRef={editionRef} book={book} pagesPerHour={settings.pagesPerHour} onUpdate={update} onTracking={(u) => actions.setTracking(book.id, u)} onSpeed={(pagesPerHour) => actions.setSettings({ pagesPerHour })} />
             {mainPlace ? <>
-            {book.status === 'reading' ? (
+            {book.pausedAt ? null : book.status === 'reading' ? (
               <button type="button" className="mar-expuesto" aria-pressed={isMain} onClick={() => actions.setSettings({ currentBookId: book.id })}>
                 <img src="/assets/puerto/acabado/book.svg" alt="" />
                 <span>{isMain ? mainPlace.on : mainPlace.off}</span>
@@ -697,7 +703,7 @@ export function BookDetailModal({ bookId, initialPage, onClose, onSwitch, onOpen
               <button type="button" className="mar-portada" onClick={()=>setPortadaAbierta(true)}>
                 {ICONO_LUPA} {sinPortada ? 'Buscar portada' : 'Cambiar portada'} <span className="mar-origen">{ETIQUETA_PORTADA[book.coverOrigen]}</span>
               </button>
-            </> : book.status === 'reading' && <button type="button" className="link-btn sheet-main" aria-pressed={isMain} onClick={() => actions.setSettings({currentBookId:book.id})}>
+            </> : !book.pausedAt && book.status === 'reading' && <button type="button" className="link-btn sheet-main" aria-pressed={isMain} onClick={() => actions.setSettings({currentBookId:book.id})}>
               <BookMarked aria-hidden="true" />{isMain ? 'Es el libro abierto sobre tu cama' : 'Dejarlo abierto sobre la cama'}
             </button>}
             <details className="sheet-details"><summary>Ajustar posición <ChevronDown aria-hidden="true" /></summary>{progressBlock}</details>

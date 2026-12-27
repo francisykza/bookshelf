@@ -1,0 +1,275 @@
+dialog.pa302 {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-height: 94dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  width: min(440px, 96vw);
+  padding: 0;
+  border: 2px solid #633f29;
+  border-radius: 18px;
+  box-shadow: 0 6px #482720;
+  font: 16px Georgia;
+  overflow-wrap: anywhere;
+}
+.pa302::backdrop {
+  background: #180f1ac9;
+  backdrop-filter: blur(4px);
+}
+.pa302 {
+  & * {
+    box-sizing: border-box;
+  }
+  & > div {
+    --bg: #fff1d7;
+    --paper: #fffaf0;
+    --ink: #462b17;
+    --muted: #735038;
+    --accent: #205445;
+    --edge: #dbb87d;
+    --sky: url('/assets/library/notas-263/dia.webp');
+    color: var(--ink);
+    background: var(--bg);
+    display: flow-root;
+  }
+  & > .night {
+    --sky: url('/assets/library/notas-263/noche.webp');
+    --bg: #241e2a;
+    --ink: #ffebc6;
+    --accent: #bfe3d1;
+    --paper: #372c3a;
+    --edge: #896548;
+    --muted: #e2c29c;
+  }
+  & button {
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  & button:disabled {
+    opacity: 0.55;
+  }
+  & header {
+    position: relative;
+    color: #ffefce;
+    text-shadow: 0 2px 6px #101321;
+  }
+  & header button {
+    background: #102539eb;
+    border: 1px solid #f8d68e;
+    position: absolute;
+    right: 60px;
+    top: 10px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+  }
+  & header button:last-child {
+    right: 10px;
+  }
+  & header span,
+  & aside span {
+    font: 800 11px system-ui;
+    letter-spacing: 1.55px;
+    color: #ffda8b;
+    text-transform: uppercase;
+  }
+  & h1 {
+    outline: none;
+  }
+  & .pa-cover {
+    position: relative;
+    height: 100px;
+    container-type: inline-size;
+    box-shadow: 3px 4px 7px #27151477;
+  }
+  & .pa-cover > * {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  & .mar-tela .gen-cover__title {
+    font: bold 13cqw/1 Georgia;
+    inset: 10% 8% auto;
+  }
+  & .mar-tela .gen-cover__author {
+    font: bold 8cqw Georgia;
+  }
+
+  & header {
+    height: 170px;
+    padding: 22px 16px;
+    background:
+      linear-gradient(100deg, #051d32e6, transparent 90%),
+      var(--sky) center 56% / cover;
+  }
+  & header button {
+    font: 24px Georgia;
+  }
+  & h1 {
+    font: bold 30px/0.99 Georgia;
+    letter-spacing: -0.7px;
+    margin: 9px 0;
+  }
+  & article {
+    position: relative;
+    margin: 12px;
+    background: var(--paper);
+    border: 1px solid var(--edge);
+    border-radius: 14px;
+    padding: 15px 13px 10px;
+    box-shadow: 0 3px #8f522029;
+  }
+  & article:first-child {
+    margin-top: -26px;
+  }
+  & section {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  & .pa-cover {
+    flex: none;
+    width: 69px;
+    transform: rotate(-4deg);
+    margin-left: 2px;
+  }
+  & section > div:last-child {
+    flex: 1;
+    min-width: 0;
+  }
+  & h2 {
+    font: bold 20px/1 Georgia;
+    letter-spacing: -0.3px;
+    margin: 0 0 3px;
+  }
+  & small,
+  & p {
+    font: 13px system-ui;
+    color: var(--muted);
+  }
+  & section strong {
+    font: bold 13px system-ui;
+    color: var(--accent);
+    display: block;
+  }
+  & meter {
+    background: linear-gradient(to right, #cf923e var(--progress), #d7ba8655 var(--progress));
+    width: 100%;
+    height: 7px;
+    display: block;
+    margin: 10px 0 6px;
+    appearance: none;
+    border: 0;
+    border-radius: 6px;
+  }
+  & meter::-webkit-meter-bar {
+    background: transparent;
+    border: 0;
+  }
+  & meter::-webkit-meter-optimum-value {
+    background: linear-gradient(90deg, #ac6324, #e5af53);
+    border-radius: 6px;
+  }
+  & footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--edge);
+  }
+  & footer small {
+    font-size: 12px;
+  }
+  & .go {
+    border-radius: 10px;
+    color: #ffefcc;
+    background: linear-gradient(#326654, #174837);
+    padding: 0 16px;
+    border: 1px solid #bc965e;
+    box-shadow: 0 2px #112c22;
+    font-weight: bold;
+  }
+  & nav {
+    display: grid;
+    place-items: center;
+    margin-bottom: 9px;
+  }
+  & nav button {
+    color: var(--accent);
+    font-weight: bold;
+  }
+  & aside {
+    margin: 19px 0 10px;
+    padding: 16px;
+    background: var(--bg);
+    border: 1px solid var(--edge);
+    border-radius: 8px;
+    position: relative;
+  }
+  & aside:after {
+    content: '';
+    position: absolute;
+    top: -5px;
+    right: 16px;
+    width: 19px;
+    height: 36px;
+    background: linear-gradient(90deg, #872833, #c14a42, #872833);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 77%, 0 100%);
+  }
+  & aside span {
+    color: var(--muted);
+    font-size: 10px;
+  }
+  & aside b {
+    display: block;
+    margin: 8px 0;
+  }
+  & aside em {
+    font-size: 17px;
+    line-height: 1.35;
+  }
+  & p {
+    line-height: 1.5;
+  }
+  & article > .go {
+    width: 100%;
+    margin: 5px 0 4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pa302 aside:after {
+    animation: pa-mark 0.45s;
+  }
+  .pa302 section .pa-cover {
+    animation: pa-book 0.35s;
+  }
+  .pa302 meter {
+    animation: pa-grow 0.6s;
+    transform-origin: left;
+  }
+}
+@keyframes pa-mark {
+  from {
+    transform: translateY(-15px);
+    opacity: 0;
+  }
+}
+@keyframes pa-book {
+  from {
+    transform: rotate(0) translateY(9px);
+    opacity: 0;
+  }
+}
+@keyframes pa-grow {
+  from {
+    transform: scaleX(0);
+  }
+}

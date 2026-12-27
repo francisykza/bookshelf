@@ -49,7 +49,7 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
   const weekRef = useRef(null);
   const triggerRef = useRef(null);
 
-  const book = state.books.find((b) => b.id === selectedId) ?? null;
+  const book = state.books.find((b) => b.id === selectedId && !b.pausedAt) ?? null;
 
   // Teclado del móvil: el campo enfocado se coloca en la parte visible del visor
   useEffect(() => {
@@ -159,7 +159,10 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
         <h2 className="log-sheet__heading"><span>{open ? 'Mis lecturas' : 'Mi lectura'}</span></h2>
 
         {ultimo && undo?.entry.id === ultimo && <LogUndoToast item={undo} onUndo={onUndo} className="log-toast--inline" />}
-        {open && <MisLecturas books={state.books} log={state.progress.readingLog} selectedId={selectedId} drafts={dirtyMap} onPick={pick} canPlan={date === today} initialWeek={directWeek || fromWeek} />}
+        {open && <MisLecturas books={state.books} log={state.progress.readingLog} selectedId={selectedId} drafts={dirtyMap} onPick={pick} onPause={(id, resumed) => {
+          if (resumed) pick(id);
+          else if (selectedId === id) setSelectedId(null);
+        }} canPlan={date === today} initialWeek={directWeek || fromWeek} />}
         {!open && (
         <div className="log-book">
         <div className="log-pick" >

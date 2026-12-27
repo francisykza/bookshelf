@@ -22,7 +22,7 @@ export function AccesosLectura({ book, today, luz, onWeek, onChoose, weekRef }) 
   const { state, actions } = useLibrary();
   const items = useMemo(() => semanaLectora(state.books, today).days[0].items, [state.books, today]);
   const pending = items.filter((x) => !x.done).length;
-  const active = book?.status === 'reading' ? book : null;
+  const active = book?.status === 'reading' && !book.pausedAt ? book : null;
   const label = aviso(active, today);
   const content = (
     <>

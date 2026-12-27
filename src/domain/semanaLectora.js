@@ -10,7 +10,7 @@ export function semanaLectora(books, today = dayKey()) {
     expired = 0;
   for (const book of books) {
     const plan = book.readingPlan;
-    if (!planValido(plan)) continue;
+    if (book.pausedAt || !planValido(plan)) continue;
     const finished =
       book.status === 'read' && plan.day === today && finishDay(book.finishedAt) === today && plan.days[(start.getDay() + 6) % 7] && plan.end >= today;
     if (book.status !== 'reading' && !finished) continue;

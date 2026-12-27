@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.301.0 · 2026-12-27 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.302.0 · 2026-12-27 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12770,3 +12770,10 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Último ciclo terminado del libro en estado leído. Muestra las fechas disponibles, la extensión de la edición, las sesiones activas y la suma de minutos registrados. Se descartan correcciones, fechas futuras, sesiones ajenas al intervalo y registros ambiguos al comenzar una relectura. Se omiten datos ausentes. La valoración y las citas pertenecen al libro. Otra cita recorre los fragmentos guardados sin persistir la selección ni modificar notas.
 - Acceso a Mis próximas lecturas y a Mi constelación con sugerencia del libro o su estrella si ya la tiene. No se asigna sin guardar. Sin campos ni tablas nuevas.
 - Iluminación inicial del barrio y conmutador local. Ilustraciones de §261 y §300. Entrada de cubierta, trazo de fechas y aparición de cita respetan la preferencia de movimiento reducido.
+
+## 302. Lecturas en pausa (1.302.0)
+
+- En Registro rápido → Cambiar de libro → Mis lecturas y en la ficha. En la biblioteca propia también se ofrece en Leyendo o cuando todas las lecturas están pausadas. Los borradores pendientes del registro rápido impiden pausar el libro hasta resolverlos.
+- El libro permanece en la biblioteca con estado reading y fecha local pausedAt. Pausarlo lo aparta de las lecturas activas y ofrece otra en el piso si existe. Retomarlo lo selecciona sin reiniciar la lectura. Se conservan posición, sesiones, notas y marcapáginas. La confirmación muestra el progreso en páginas o porcentaje y, si existe, la pista guardada en ¿Por dónde iba?
+- Mientras esté en pausa se suspenden las metas del libro, incluidas las de Mi semana. Los planes vigentes se amplían al retomar tantos días naturales como duró la pausa. Si no queda ningún día de lectura seleccionado en el plazo, se extiende hasta el siguiente permitido. Al volver el mismo día se respeta el objetivo acumulado. Los planes ya vencidos requieren revisar la fecha.
+- Portada, barra y cinta animadas con movimiento reducido y luz de día o noche. Fondos de Notas y citas. Guardado en la biblioteca existente, sin migración.

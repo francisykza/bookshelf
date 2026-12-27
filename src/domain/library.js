@@ -11,7 +11,7 @@ export const LIBRARY_STATUSES = ['reading', 'want', 'read', 'abandoned'];
 /** Biblioteca completa: todos los ejemplares guardados. */
 export const libraryBooks = (books) => books ?? [];
 /** Lecturas activas: solo los ejemplares cuyo estado real es «leyendo». */
-export const activeReadings = (books) => libraryBooks(books).filter((b) => b.status === 'reading');
+export const activeReadings = (books) => libraryBooks(books).filter((b) => b.status === 'reading' && !b.pausedAt);
 export const pendingBooks = (books) => libraryBooks(books).filter((b) => b.status === 'want');
 export const finishedBooks = (books) => libraryBooks(books).filter((b) => b.status === 'read');
 export const abandonedBooks = (books) => libraryBooks(books).filter((b) => b.status === 'abandoned');

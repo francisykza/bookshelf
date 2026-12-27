@@ -35,7 +35,7 @@ function Book({ book }) {
 
 function Marker({ initial, close }) {
   const { state, actions } = useLibrary();
-  const books = state.books.filter((b) => b.status === 'reading');
+  const books = state.books.filter((b) => b.status === 'reading' && !b.pausedAt);
   const [id, select] = useState(initial);
   const book = books.find((b) => b.id === id);
   const marks = state.settings.readingMarks || {};

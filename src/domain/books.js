@@ -228,10 +228,10 @@ export function sprayedEdge(book) {
 export const EDGE_NAMES = { ...EDGE_STYLES, gilded: 'Pan de oro' };
 
 export function currentBook(books, settings) {
-  const chosen = books.find((b) => b.id === settings.currentBookId && b.status === 'reading');
+  const chosen = books.find((b) => b.id === settings.currentBookId && b.status === 'reading' && !b.pausedAt);
   if (chosen) return chosen;
   return [...books]
-    .filter((b) => b.status === 'reading')
+    .filter((b) => b.status === 'reading' && !b.pausedAt)
     .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''))[0];
 }
 

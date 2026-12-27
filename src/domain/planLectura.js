@@ -30,6 +30,7 @@ export function repartoPlan(book, plan, today = dayKey()) {
   const total = percent ? 1000 : book.pageCount;
   const current = Math.round(positionOf(book) * scale);
   const base = { percent, current, total, rows: [], completed: false };
+  if (book.pausedAt) return { ...base, error: 'Metas suspendidas mientras la lectura está en pausa.' };
   if (current >= total) return { ...base, error: 'Ya has llegado al final de este libro.' };
   if (!planValido(plan) || plan.end > fechaPlan(today, 365)) return { ...base, error: 'Elige una fecha dentro de los próximos 365 días.' };
   if (plan.end < today) return { ...base, error: 'La fecha ya pasó. Elige otra para continuar.' };

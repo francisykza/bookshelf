@@ -15,7 +15,7 @@ export const normalize = (text) =>
  * la biblioteca. Se calcula una vez al abrir el formulario.
  */
 export function initialReadingOrder(books, currentId) {
-  const reading = books.filter((b) => b.status === 'reading').map((b) => b.id);
+  const reading = books.filter((b) => b.status === 'reading' && !b.pausedAt).map((b) => b.id);
   return reading.includes(currentId) ? [currentId, ...reading.filter((id) => id !== currentId)] : reading;
 }
 
@@ -25,8 +25,8 @@ export function initialReadingOrder(books, currentId) {
  */
 export function readingChoices(books, order) {
   const byId = new Map(books.map((b) => [b.id, b]));
-  const kept = order.map((id) => byId.get(id)).filter((b) => b && b.status === 'reading');
-  const extra = books.filter((b) => b.status === 'reading' && !order.includes(b.id));
+  const kept = order.map((id) => byId.get(id)).filter((b) => b && b.status === 'reading' && !b.pausedAt);
+  const extra = books.filter((b) => b.status === 'reading' && !b.pausedAt && !order.includes(b.id));
   return [...kept, ...extra];
 }
 

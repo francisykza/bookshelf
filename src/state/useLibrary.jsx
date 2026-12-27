@@ -1,3 +1,4 @@
+import { cambiarPausa } from '../domain/pausa';
 import { sinEstrella } from '../domain/constelacion';
 import { aplicarLista, limpiarProximas } from '../domain/proximas';
 import { validarCopia } from './validarCopia';
@@ -187,6 +188,12 @@ export function reducer(state, action) {
   if (next === state || !TOCAN_LIBRO.has(action.type)) return next;
   const id = action.type === 'logReading' ? action.entry?.bookId : action.id;
   const ahora = next.books.find((b) => b.id === id);
+  if (ahora?.pausedAt) {
+    if (ahora.status === 'reading') return next;
+    const clean = { ...ahora };
+    delete clean.pausedAt;
+    return { ...next, books: next.books.map(b => b === ahora ? clean : b) };
+  }
   if (!ahora || ahora.status !== 'reading' || next.settings?.currentBookId === id) return next;
   const antes = state.books.find((b) => b.id === id);
   if ((action.type === 'updateBook' || action.type === 'moveBook') && antes?.status === 'reading') return next;
@@ -201,6 +208,8 @@ export function lecturaIntacta(state, control) {
 
 function reducerBase(state, action) {
   switch (action.type) {
+    case 'pausa':
+      return cambiarPausa(state, action.book);
     case 'proximas':
       return aplicarLista(state, action.change);
     case 'addBook': {
@@ -584,6 +593,7 @@ function BibliotecaLocal({ inicio, children }) {
       addQuote: (id, quote) => dispatch({ type: 'addQuote', id, quote }),
       updateQuote: (id, quoteId, patch) => dispatch({ type: 'updateQuote', id, quoteId, patch }),
       removeQuote: (id, quoteId) => dispatch({ type: 'removeQuote', id, quoteId }),
+      pausa: (book) => dispatch({ type: 'pausa', book }),
       proximas: (change) => dispatch({ type: 'proximas', change }),
       setSettings: (patch) => dispatch({ type: 'settings', patch }),
       logPomodoro: (minutes, drink) => dispatch({ type: 'pomodoro', minutes, drink }),

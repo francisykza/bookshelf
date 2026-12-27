@@ -21,7 +21,7 @@ const conComa = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
  */
 export function SessionReport({ book, onDone, onOpenCalendar }) {
   const { state, actions } = useLibrary();
-  const reading = state.books.filter((b) => b.status === 'reading');
+  const reading = state.books.filter((b) => b.status === 'reading' && !b.pausedAt);
   const [bookId, setBookId] = useState(book?.id ?? reading[0]?.id ?? '');
   const chosen = state.books.find((b) => b.id === bookId);
   const estimate = chosen

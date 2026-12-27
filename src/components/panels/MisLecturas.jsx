@@ -1,3 +1,4 @@
+import { AccesoPausa } from '../../features/pausa/AccesoPausa';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, Check } from 'lucide-react';
 import { formatPercent, percentRead, progressLabel, shelfSort, trackUnit } from '../../domain/books';
@@ -73,7 +74,7 @@ function Tarjeta({ book, selected, fecha, borrador, onPick, indice, hoy, tabulab
   );
 }
 
-export function MisLecturas({ books, log, selectedId, drafts, onPick, canPlan, initialWeek }) {
+export function MisLecturas({ books, log, selectedId, drafts, onPick, canPlan, initialWeek, onPause }) {
   const hoy = dayKey();
   const { fechas, lecturas, otros } = useMemo(() => {
     const fechas = new Map();
@@ -83,7 +84,7 @@ export function MisLecturas({ books, log, selectedId, drafts, onPick, canPlan, i
     }
     const desempate = shelfSort('reading');
     const lecturas = books
-      .filter((b) => b.status === 'reading')
+      .filter((b) => b.status === 'reading' && !b.pausedAt)
       .sort((a, b) => {
         const x = fechas.get(a.id),
           y = fechas.get(b.id);
@@ -148,6 +149,11 @@ export function MisLecturas({ books, log, selectedId, drafts, onPick, canPlan, i
         </button>
       </div>
       {agenda ? <MiSemana books={books} drafts={drafts} onPick={onPick} /> : <>
+      {(lecturas.length>0 || books.some(b=>b.pausedAt)) && (
+        <AccesoPausa className="ml-more" drafts={drafts} onChange={onPause}>
+          Lecturas en pausa · {books.filter(b=>b.pausedAt).length}
+        </AccesoPausa>
+      )}
       {(resto || grupo.length > 6) && (
         <input
           type="search"

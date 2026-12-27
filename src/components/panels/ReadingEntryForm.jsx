@@ -96,7 +96,7 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
 
   // Si el libro elegido deja de estar activo (p. ej. se acaba de terminar), la selección pasa a otra lectura
   // activa DESPUÉS de la operación en curso; nunca mientras se guarda
-  const stale = !fixedId && !saving && book && book.status !== 'reading';
+  const stale = !fixedId && !saving && book && (book.status !== 'reading' || book.pausedAt);
   const nextActive = choices[0]?.id ?? '';
   useEffect(() => {
     if (!stale) return;
@@ -201,6 +201,7 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
     </div>
   );
 
+  if (book?.pausedAt) return <p>Lectura en pausa. Retómala desde Mis lecturas o desde su ficha.</p>;
   if (!book || (!fixedId && book.status !== 'reading')) {
     return (
       <form className="reading-form" onSubmit={(e) => e.preventDefault()} noValidate>
