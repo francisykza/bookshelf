@@ -20,7 +20,17 @@ export function AvisosCartas({ service, open }) {
         .map((c) => (
           <button key={c.id} className="banner lua" onClick={() => open(c)}>
             <span>
-              <b>{c.estado === 'devolucion' ? '¿Ya ha vuelto?' : c.out ? 'Carta en camino' : 'Lúa · Carta de préstamo'}</b>
+              <b>
+                {c.prorroga
+                  ? c.out
+                    ? 'Lúa · Petición de prórroga'
+                    : 'Lúa · Respuesta a tu petición'
+                  : c.estado === 'devolucion'
+                    ? '¿Ya ha vuelto?'
+                    : c.out
+                      ? 'Carta en camino'
+                      : 'Lúa · Carta de préstamo'}
+              </b>
               {c.titulo} · {c.alias || 'Lector'}
             </span>
           </button>
@@ -30,6 +40,10 @@ export function AvisosCartas({ service, open }) {
 }
 export function Resultado({ effect, back }) {
   const [title, body] = {
+    pedir_plazo: ['Petición en camino', 'Lúa lleva tu carta. Se mantiene la fecha hasta que respondan.'],
+    retirar_plazo: ['Petición retirada', 'No se ha cambiado la fecha de devolución.'],
+    ampliar: ['Prórroga aceptada', 'La nueva fecha se ha guardado para ambos lectores.'],
+    mantener: ['Fecha mantenida', 'Lúa llevará tu respuesta.'],
     enviar: ['Carta en camino', 'El préstamo empezará cuando acepte.'],
     aceptar: ['Un libro de visita', 'Ya está en Mi biblioteca. Tus lecturas y notas son privadas.'],
     confirmar: ['De vuelta en casa', 'El viaje se ha cerrado en ambas bibliotecas.'],
@@ -57,7 +71,7 @@ export function Resultado({ effect, back }) {
     </article>
   );
 }
-export function Carta({ service, c, books, loans, cover, send, message, write, back, plan, missing }) {
+export function Carta({ service, c, books, loans, cover, send, message, write, back, plan, extend, missing }) {
   if (!c && !service.ready && !service.error && service.uid) return <article role="status">Buscando la carta…</article>;
   if (!c || missing)
     return (
@@ -143,6 +157,17 @@ export function Carta({ service, c, books, loans, cover, send, message, write, b
                 ? 'Cuando te lo devuelvan, recibirás una carta para confirmar la entrega.'
                 : 'Solicita la devolución cuando hayas entregado el libro. Conservarás tus notas y tus lecturas.'}
             </p>
+            {extend && (
+              <button className="enviar305" onClick={extend}>
+                {c.prorroga === 'pedida'
+                  ? c.out
+                    ? 'Responder a la petición'
+                    : 'Ver petición de prórroga'
+                  : c.prorroga
+                    ? 'Ver respuesta de Lúa'
+                    : 'Pedir más tiempo con Lúa'}
+              </button>
+            )}
             {!c.out && button('devolver', 'Solicitar devolución')}
             {plan && (
               <button className="back" onClick={plan}>

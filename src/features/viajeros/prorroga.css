@@ -1,0 +1,129 @@
+.viajeros303 header.plazoCab306 {
+  height: 180px;
+  background:
+    linear-gradient(95deg, #071d34e8 0%, #071d3470 58%, transparent),
+    var(--sky) 61% 58% / cover;
+}
+.viajeros303 .plazoCab306 h1 {
+  max-width: 65%;
+  line-height: 1.04;
+  font-size: clamp(23px, 7vw, 30px);
+}
+.viajeros303 .plazoCab306 img {
+  position: absolute;
+  right: 10px;
+  bottom: 15px;
+  width: 29%;
+  max-height: 108px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px #150c20a0);
+}
+.viajeros303 .plazo306 h3 {
+  margin: 13px 0 6px;
+  font: bold 17px Georgia;
+}
+.viajeros303 .plazo306 blockquote {
+  margin: 15px 0;
+  padding: 14px 3px;
+  border-block: 1px dashed var(--edge);
+  font: italic 17px/1.35 Georgia;
+}
+.viajeros303 .plazo306 blockquote b {
+  display: block;
+  color: var(--accent);
+  text-align: right;
+}
+.viajeros303 .elegir306,
+.viajeros303 .semana306 {
+  display: flex;
+  gap: 6px;
+  margin: 9px 0 13px;
+}
+.viajeros303 .elegir306 button,
+.viajeros303 .semana306 span {
+  flex: 1;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+  font: bold 15px Georgia;
+  min-height: 56px;
+  padding: 5px 0;
+  margin: 0;
+  width: auto;
+}
+.viajeros303 .elegir306 small {
+  display: block;
+  color: inherit;
+  font: 12px system-ui;
+}
+.viajeros303 .elegir306 [aria-pressed='true'],
+.viajeros303 .semana306 [data-lectura='true'] {
+  background: #205445;
+  color: #ffefcf;
+  box-shadow: 0 3px #be8743;
+}
+.viajeros303 .semana306 {
+  gap: 3px;
+}
+.viajeros303 .semana306 span {
+  font: 11px system-ui;
+  text-align: center;
+  min-height: 42px;
+}
+.viajeros303 .semana306 b {
+  display: block;
+  font: bold 12px Georgia;
+  margin-top: 3px;
+}
+.viajeros303 .comparar306 {
+  color: #fff3dc;
+  display: flex;
+  align-items: center;
+  text-align: center;
+  padding: 13px 5px;
+  border: 1px solid #ca9545;
+  border-radius: 12px;
+  background:
+    linear-gradient(90deg, #061e38dc, #17223ab3),
+    url('/assets/library/constelacion-300/puerto.webp') center 65% / cover;
+}
+.viajeros303 .comparar306 div {
+  flex: 1;
+}
+.viajeros303 .comparar306 b {
+  display: block;
+  font: bold 22px Georgia;
+  margin: 5px 0;
+}
+.viajeros303 .comparar306 small {
+  color: #ffdc95;
+  font: 600 12px system-ui;
+}
+.viajeros303 .comparar306 span {
+  font-size: 24px;
+  color: #ffcd79;
+}
+.viajeros303 .plazo306 p strong {
+  display: block;
+  color: var(--accent);
+  font: bold 17px Georgia;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .viajeros303 .comparar306 b {
+    animation: meta306 0.32s ease both;
+  }
+  .viajeros303 .pedir_plazo > img,
+  .viajeros303 .plazoCab306 .lua306 {
+    animation: vuelo305 0.85s both;
+  }
+  .viajeros303 .semana306 span {
+    animation: meta306 0.34s ease calc(70ms * var(--i)) both;
+  }
+}
+@keyframes meta306 {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}

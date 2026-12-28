@@ -15,13 +15,14 @@ create function auth.uid() returns uuid language sql as $$select current_setting
 create function public.community_member(uuid) returns boolean language sql as $$select true$$;
 create function public.is_blocked_pair(uuid) returns boolean language sql as $$select current_setting('app.blocked')::boolean$$;`);
     await pg.exec(readFileSync('supabase/migrations/20270220120000_cartas_prestamo.sql', 'utf8'));
+    await pg.exec(readFileSync('supabase/migrations/20270221120000_prorrogas_lectura.sql', 'utf8'));
     const as = (id) => pg.exec("set app.uid='" + id + "'");
-    const run = async (action = 'lista', id = null, para = b) =>
+    const run = async (action = 'lista', id = null, para = b, extra = {}) =>
       (
         await pg.query('select public.viajeros_cartas($1,$2,$3) as data', [
           action,
           id,
-          JSON.stringify({ para, ejemplar: 'b0', titulo: 'El faro', mensaje: 'Para ti' }),
+          JSON.stringify({ para, ejemplar: 'b0', titulo: 'El faro', mensaje: 'Para ti', vence: '2099-01-18', ...extra }),
         ])
       ).rows[0].data.cartas;
     await pg.exec("set app.blocked='false'; set role anon");
@@ -44,6 +45,34 @@ create function public.is_blocked_pair(uuid) returns boolean language sql as $$s
     expect((await run())[0]).toMatchObject({ ejemplar: null, mensaje: 'Para ti' });
     expect((await run('aceptar', id))[0].estado).toBe('activo');
     await expect(run('aceptar', id)).rejects.toThrow();
+    const step = (name, row, dias = 7) => run(name, id, b, { revision: row.revision, turno: row.turno, dias });
+    const [active] = await run();
+    await expect(step('pedir_plazo', active, 5)).rejects.toThrow();
+    await pg.exec("set app.blocked='true'");
+    await expect(step('pedir_plazo', active)).rejects.toThrow();
+    await pg.exec("set app.blocked='false'");
+    const [first] = await step('pedir_plazo', active);
+    expect(first.vence).toBe('2099-01-18');
+    await expect(step('ampliar', first)).rejects.toThrow();
+    await expect(step('pedir_plazo', first)).rejects.toThrow();
+    const [withdrawn] = await step('retirar_plazo', first);
+    const [secondRequest] = await step('pedir_plazo', withdrawn, 3);
+    await as(c);
+    await expect(step('ampliar', secondRequest)).rejects.toThrow();
+    await as(a);
+    await expect(step('ampliar', first)).rejects.toThrow();
+    const [denied] = await step('mantener', secondRequest);
+    expect(denied.vence).toBe('2099-01-18');
+    await as(b);
+    const [read] = await step('leer_plazo', denied);
+    const [thirdRequest] = await step('pedir_plazo', read, 14);
+    await as(a);
+    const [approved] = await step('ampliar', thirdRequest);
+    expect(approved.vence).toBe('2099-02-01');
+    await expect(step('ampliar', thirdRequest)).rejects.toThrow();
+    await as(b);
+    expect((await run())[0].vence).toBe('2099-02-01');
+    await step('leer_plazo', approved);
     await as(a);
     await expect(run('confirmar', id)).rejects.toThrow();
     await expect(run('devolver', id)).rejects.toThrow();

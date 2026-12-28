@@ -27,3 +27,15 @@ it('El ejemplar propio queda intacto si coinciden título y autor', () => {
   expect(s.books).toEqual([b]);
   expect(conciliarCartas(s, [close]).books[0]).toBe(b);
 });
+
+it('La fecha confirmada actualiza ambos lados sin cambiar el plan ni aceptar versiones antiguas', () => {
+  for (const out of [true, false]) {
+    const b = { id: 'mio', title: 'La luna', author: 'Inés', readingPlan: { end: '2027-01-17' } };
+    const original = { ...c, out, ejemplar: 'mio', vence: '2027-01-18', revision: 1 };
+    const active = conciliarCartas({ ...base, books: [b] }, [original]);
+    const next = conciliarCartas(active, [{ ...original, vence: '2027-01-25', revision: 2 }]);
+    expect(next.settings.viajes[0].due).toBe('2027-01-25');
+    expect(next.books[0]).toBe(b);
+    expect(conciliarCartas(next, [original])).toBe(next);
+  }
+});

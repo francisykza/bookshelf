@@ -1,6 +1,7 @@
+import { Prorroga } from './Prorroga';
 import { useCartas } from './useCartas';
 import { Carta, AvisosCartas, Resultado, Devueltos } from './Carta';
-import { datosCarta } from '../../domain/cartasPrestamo';
+import { avisoPlazo, datosCarta } from '../../domain/cartasPrestamo';
 import { Persona } from './Persona';
 import { useLayoutEffect, useState, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
@@ -242,11 +243,11 @@ export default function Viajeros({ initial, close, mail }) {
   const pending = service.rows.find((c) => c.out && c.estado === 'pendiente' && c.ejemplar === draft.bookId);
   const linked = service.rows.find((c) => c.id === (letter || draft.carta));
   const compose = view === 'compose';
-  const remote = view === 'letter' || (view === 'edit' && (draft.carta || pending));
+  const remote = view === 'extend' || view === 'letter' || (view === 'edit' && (draft.carta || pending));
   const current =
     compose && book
       ? { ...datosCarta(book, draft, message), estado: 'borrador', out: true, alias: draft.who }
-      : view === 'letter'
+      : view === 'letter' || view === 'extend'
         ? linked
         : draft.carta
           ? linked
@@ -270,11 +271,40 @@ export default function Viajeros({ initial, close, mail }) {
     setUndo(null);
     notify('');
   }
-  async function send(action, c) {
+  const plazo = current?.estado === 'activo' && (view === 'extend' || (view === 'letter' && avisoPlazo(current)));
+  const loan306 = plazo && loans.find((v) => v.carta === current.id);
+  const title306 =
+    plazo &&
+    (current.out
+      ? 'Una petición de ' + (current.alias || 'prórroga')
+      : current.prorroga === 'aceptada'
+        ? 'Más tiempo para leer'
+        : current.prorroga === 'denegada'
+          ? 'Seguimos igual'
+          : current.prorroga
+            ? 'Carta en camino'
+            : '¿Me das unos días más?');
+  function savePlan(c, b, plan) {
+    if (busy) return;
+    save(
+      () => actions.updateBook(b.id, { readingPlan: plan, ...(b.status === 'want' ? { status: 'reading' } : {}) }),
+      { id: b.id, plan },
+      () => send('leer_plazo', c, {}, true),
+    );
+  }
+  async function send(action, c, data, updated = false) {
     if (busy || !service.uid || (compose && (conflict || pending || !book || (draft.due && draft.due < today)))) return;
-    const ok = await service.run(action, c.id ?? null, compose ? datosCarta(book, draft, message) : {});
+    const ok = await service.run(
+      action,
+      c.id ?? null,
+      compose ? datosCarta(book, draft, message) : data ? { ...data, revision: c.revision, turno: c.turno } : {},
+    );
     if (!ok) return;
     tab(c.out ? 'out' : 'in');
+    if (action === 'leer_plazo') {
+      returnList(updated ? 'Mi semana actualizada' : 'Plan de lectura sin cambios');
+      return;
+    }
     showEffect({ action, title: c.titulo, cover: <Tapa book={{ id: c.id || draft.bookId, title: c.titulo, author: c.autor }} /> });
     write('');
     setUndo(null);
@@ -294,9 +324,20 @@ export default function Viajeros({ initial, close, mail }) {
       onKeyDown={(e) => e.stopPropagation()}
     >
       <div className={night ? 'night' : 'day'}>
-        <header className={!discard && (compose || remote || view === 'result') ? 'cab305' : view === 'history' || view === 'receive' ? 'viaje304' : ''}>
+        <header
+          className={
+            plazo
+              ? 'plazoCab306'
+              : !discard && (compose || remote || view === 'result')
+                ? 'cab305'
+                : view === 'history' || view === 'receive'
+                  ? 'viaje304'
+                  : ''
+          }
+        >
           <span>{view === 'history' || view === 'receive' ? 'Libros viajeros' : 'Mi biblioteca'}</span>
-          <h1 tabIndex={-1}>{discard ? title : view === 'result' ? 'Correo de Lúa' : heading}</h1>
+          {plazo && <img alt="" className={current.out ? 'lua306' : ''} src={current.out ? '/assets/correo/lua.webp' : '/assets/libo/poses/lee.webp'} />}
+          <h1 tabIndex={-1}>{title306 || (discard ? title : view === 'result' ? 'Correo de Lúa' : heading)}</h1>
           <button aria-label={night ? 'Ver de día' : 'Ver de noche'} onClick={() => toggle(!night)}>
             {night ? <Sun /> : <Moon />}
           </button>
@@ -331,6 +372,19 @@ export default function Viajeros({ initial, close, mail }) {
           <article className="hero">Guardando…</article>
         ) : view === 'result' ? (
           <Resultado effect={effect} back={() => returnList()} />
+        ) : plazo ? (
+          <Prorroga
+            key={current.id + current.revision}
+            c={current}
+            service={service}
+            loan={loan306}
+            book={byId.get(loan306?.bookId)}
+            today={today}
+            cover={<Tapa book={byId.get(loan306?.bookId) ?? { id: current.id, title: current.titulo, author: current.autor }} />}
+            send={send}
+            savePlan={savePlan}
+            back={() => (view === 'extend' ? setView('edit') : returnList())}
+          />
         ) : compose || remote ? (
           <Carta
             service={service}
@@ -339,6 +393,11 @@ export default function Viajeros({ initial, close, mail }) {
             books={books}
             loans={loans}
             cover={current && <Tapa book={{ id: current.id || draft.bookId, title: current.titulo, author: current.autor }} />}
+            extend={
+              current?.vence && (!current.out || current.prorroga === 'pedida') && current.revision != null && (current.alias || current.prorroga)
+                ? () => setView('extend')
+                : null
+            }
             send={send}
             message={message}
             write={write}

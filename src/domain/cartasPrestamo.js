@@ -3,7 +3,8 @@ import { normalize } from './bookPicker';
 import { cerrarViaje } from './viajeros';
 
 export const abierta = (c) => ['activo', 'devolucion'].includes(c.estado);
-export const avisoCarta = (c) => (c.out ? c.estado === 'devolucion' : c.estado === 'pendiente');
+export const avisoPlazo = (c) => c.estado === 'activo' && (c.out ? c.prorroga === 'pedida' : ['aceptada', 'denegada'].includes(c.prorroga));
+export const avisoCarta = (c) => avisoPlazo(c) || (c.out ? c.estado === 'devolucion' : c.estado === 'pendiente');
 export const mismoLibro = (b, c) => normalize(b.title) === normalize(c.titulo) && normalize(b.author) === normalize(c.autor);
 export function datosCarta(book, draft, mensaje) {
   return {
@@ -26,6 +27,10 @@ export function conciliarCartas(state, cartas) {
   let changed = false;
   for (const c of cartas) {
     const v = loans.find((l) => l.carta === c.id);
+    if (v && abierta(c) && c.vence && v.due !== c.vence && (v.revision ?? 0) <= (c.revision ?? 0)) {
+      loans = loans.map((l) => (l === v ? { ...l, due: c.vence, revision: c.revision } : l));
+      changed = true;
+    }
     if (!v || c.estado !== 'cerrado') continue;
     const book = books.find((b) => b.id === v.bookId);
     loans = loans.filter((l) => l !== v);
@@ -46,7 +51,16 @@ export function conciliarCartas(state, cartas) {
     }
     if (!b || loans.some((l) => l.bookId === b.id)) continue;
     loans = [
-      { id: 'lua-' + c.id, carta: c.id, bookId: b.id, from: c.inicio, due: c.vence || '', side: c.out ? 'out' : 'in', who: c.alias || 'Lector' },
+      {
+        id: 'lua-' + c.id,
+        carta: c.id,
+        revision: c.revision,
+        bookId: b.id,
+        from: c.inicio,
+        due: c.vence || '',
+        side: c.out ? 'out' : 'in',
+        who: c.alias || 'Lector',
+      },
       ...loans,
     ];
     changed = true;

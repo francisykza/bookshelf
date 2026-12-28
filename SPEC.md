@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.305.0 · 2026-12-27 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.306.0 · 2026-12-27 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12802,3 +12802,10 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Solo el receptor solicita la devolución. Solo el propietario confirma o devuelve a activo. Al confirmar, se conserva el historial sin alias. El ejemplar propio queda intacto. La ficha temporal pasa a settings.devueltosLua, accesible desde Préstamos → Libros devueltos. Se puede recuperar como libro propio si no hay ya uno coincidente. Se conserva el identificador de las sesiones. Guardado inmediato al cambiar el préstamo compartido.
 - Vuelo de Lúa, apertura con lacre, llegada de portada y regreso con estampado. Movimiento reducido. Sin cambios en la economía.
 - Migración 20270220120000_cartas_prestamo.sql. Tabla privada con RLS sin acceso directo. RPC viajeros_cartas autenticada. Verifica participantes, comunidad, seguimiento y bloqueos para enviar y aceptar, limita a 20 envíos por 24 horas y bloquea la fila en cada transición. El cierre de un préstamo activo sigue disponible tras un bloqueo sin mostrar el alias de la otra persona. Datos de la relación y ficha básica permanecen en la tabla tras el cierre.
+
+## 306. ¿Me das unos días más? (1.306.0)
+
+- Préstamos → Me han prestado → Ver préstamo → Pedir más tiempo con Lúa. Solo préstamos activos enviados por carta con fecha acordada. El receptor puede solicitar 3, 7 o 14 días adicionales o retirar la petición. El propietario puede aceptar o mantener la fecha. Los avisos llegan al Correo del barrio y a Préstamos. Se mantiene la fecha original hasta aceptar.
+- Prórroga y plan son independientes. El lector ve la próxima meta en páginas y porcentaje o el avance en puntos porcentuales. Libo permite actualizar Mi semana voluntariamente, con vista previa de siete días y fin previsto la víspera de la devolución. Respeta los días elegidos, las pausas y el progreso. El propietario no recibe el plan ni el progreso. Lecturas sin plan pueden crear uno. La actualización del plan de un pendiente lo pasa a Leyendo.
+- Transición al cambiar de meta, entrega animada con Lúa y aparición progresiva de los días. Respeta movimiento reducido. Recursos existentes sin vídeos.
+- Migración 20270221120000_prorrogas_lectura.sql sobre §305. Conserva RLS y permisos restringidos de viajeros_cartas. Bloqueo de fila y comprobación de revisión y turno. Solo se acepta una petición vigente. Al iniciar una devolución se cancela la petición pendiente. La fecha se concilia en ambas bibliotecas al sincronizar.

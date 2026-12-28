@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.306.0 aprobada para publicar.** Prórrogas con Lúa y ajuste voluntario de Mi semana (§306). SQL de prórrogas aplicado y verificado.
+
 - **1.305.0 aprobada y publicada el 27-12-2026.** Una carta de Lúa (§305). Migración de cartas aplicada y verificada.
 
 - **1.304.0 aprobada y publicada el 27-12-2026.** El viaje de este libro (§304) y opción de compartir sellos del Pasaporte (§281). Migración del Pasaporte ya aplicada y verificada.
@@ -945,7 +947,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Esperar aprobación de la propuesta de prórrogas de lectura 1.306.0. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Verificar publicación de 1.306.0 e iniciar la auditoría de estabilidad para 1.307.0. Propuesta posterior sin aprobar, validar sincronización entre dispositivos y mejorar la planificación semanal de varias lecturas. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1449,6 +1451,16 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 27-12-2026 · Migración de prórrogas aplicada y 1.306.0 aprobada (ChatGPT)
+
+- Francisco autorizó migración, verificación, publicación y auditoría 1.307.0. SHA-256 del editor idéntico al de la entrada anterior. Supabase confirmó éxito, cuatro columnas y función actualizada. RLS activa, tabla sin acceso directo para anon o authenticated, función ejecutable por authenticated y denegada para anon. API pública HTTP 401 y PostgreSQL 42501 para tabla y función. Sin préstamos reales de prueba.
+
+### 27-12-2026 · Prórrogas 1.306.0 (ChatGPT, esperando aprobación)
+
+- Francisco pidió construir §306 con tres animaciones, reorganización opcional y explicar los siguientes pasos. Implementado en local sin commit. Comparativa, correo, respuesta del propietario, fecha sincronizada y plan privado.
+- Compilación, oxlint y 358 pruebas de dominio y estado correctos, incluida la migración en PGlite. Seis casos de regresión §305 y seis de §306 en Edge a 360 y 390 px correctos. En §306 se corrigió el reloj de las pruebas porque el original caducaba la sesión simulada. Capturas qa-report/v1306-dias/app-*. Sin móviles físicos ni cuentas reales.
+- Producción en 1.305.0. Pendiente autorización para aplicar supabase/migrations/20270221120000_prorrogas_lectura.sql SHA-256 D2BDEE447628EFF2320A33B068DEFB8E39FD64FFBF37F651B18EB4F65EF3DA76, verificar permisos y publicar. Excluir .claude/ y _probe-* del commit. Sin versiones posteriores aprobadas.
 
 ### 27-12-2026 · 1.305.0 aprobada y publicada, propuesta de la 1.306.0 (ChatGPT)
 

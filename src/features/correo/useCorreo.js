@@ -63,7 +63,7 @@ export function useCorreo(uid) {
   const cartas = useCartas(disponible).rows.filter(avisoCarta);
   const viajes = avisosViajes(state.settings.viajes, hoy);
   const claveViajes = clave + ':viajes';
-  const firma = [...viajes.map(v=>[v.id,v.due,avisoViaje(v,hoy)].join('/')), ...cartas.map(c=>c.id+c.estado)].join('|');
+  const firma = [...viajes.map(v=>[v.id,v.due,avisoViaje(v,hoy)].join('/')), ...cartas.map(c=>c.id+c.estado+(c.turno||"")+(c.prorroga||""))].join('|');
   const [leidos, ver] = useState('');
   const nuevo = Boolean(disponible && firma && leidos !== claveViajes + firma && !leida(claveViajes, firma));
   const verViajes = () => {
