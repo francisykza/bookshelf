@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.307.0 aprobada para publicar.** Estabilidad de préstamos y recursos visuales (§307).
+- **1.307.0 aprobada y publicada el 28-12-2026.** Estabilidad de préstamos y recursos visuales (§307).
 
 - **1.306.0 aprobada y publicada el 28-12-2026.** Prórrogas con Lúa y ajuste voluntario de Mi semana (§306). SQL de prórrogas aplicado y verificado.
 
@@ -949,7 +949,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Verificar publicación de la 1.307.0 y presentar maqueta de la 1.308.0. Propuesta posterior sin aprobar, validar sincronización entre dispositivos y mejorar la planificación semanal de varias lecturas. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobación de la propuesta visual de la 1.308.0 para planificar varias lecturas. Validar también la sincronización entre dispositivos. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1453,6 +1453,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 28-12-2026 · 1.307.0 publicada y propuesta de 1.308.0 (ChatGPT)
+
+- 2e11b11 en ambas ramas, Vercel correcto y libotown.es/sw.js comprobado en 1.307.0 tras el despliegue. §307 sin SQL pendiente.
+- Propuesta de Francisco para varias lecturas. Registro rápido → Mi semana → Organizar. Siete días alineados por libro, páginas por día y porcentaje objetivo del eBook. Vista previa para repartir una meta pendiente entre los días restantes de ese libro, respetando descansos, fecha de fin, pausas, préstamos y las demás lecturas. Cambio voluntario, con confirmación y posibilidad de deshacer.
+- Maquetas locales hoy, semana y organizar a 360 y 390 en qa-report/v1308-semana, Edge con datos simulados. Tres animaciones propuestas para desplegar la semana, redistribuir las metas y confirmar el reparto. Sin vídeo. Sin cambios de producto para 1.308.0.
+- Sigue esperar aprobación del diseño antes de implementar. Sin cambios de producto pendientes de commit.
 
 ### 28-12-2026 · Validación final de la 1.307.0 (ChatGPT, aprobada)
 
