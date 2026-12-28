@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.306.0 aprobada para publicar.** Prórrogas con Lúa y ajuste voluntario de Mi semana (§306). SQL de prórrogas aplicado y verificado.
+- **1.306.0 aprobada y publicada el 28-12-2026.** Prórrogas con Lúa y ajuste voluntario de Mi semana (§306). SQL de prórrogas aplicado y verificado.
 
 - **1.305.0 aprobada y publicada el 27-12-2026.** Una carta de Lúa (§305). Migración de cartas aplicada y verificada.
 
@@ -947,7 +947,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Verificar publicación de 1.306.0 e iniciar la auditoría de estabilidad para 1.307.0. Propuesta posterior sin aprobar, validar sincronización entre dispositivos y mejorar la planificación semanal de varias lecturas. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobación de las correcciones de préstamos y consultas para la 1.307.0. Propuesta posterior sin aprobar, validar sincronización entre dispositivos y mejorar la planificación semanal de varias lecturas. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1451,6 +1451,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 28-12-2026 · 1.306.0 publicada y auditoría inicial de la 1.307.0 (ChatGPT)
+
+- 413e8b0 en ambas ramas, despliegue correcto y libotown.es/sw.js verificado en 1.306.0. Migración y permisos comprobados.
+- Ocho pruebas adicionales de recuperación, conflictos y búsqueda con 5.000 libros superadas en Edge. Con datos simulados, un préstamo privado puede ocultar una carta activa del mismo libro, una ausencia permanente puede dejar un bloqueo y un cierre recibido sin viaje previo no se archiva.
+- Al recuperar el foco se midió una llamada a viajeros_cartas en el piso y dos con Préstamos abierto. Priorizar la recuperación sin sobrescribir datos y unificar consultas por cuenta. Vercel pidió iniciar sesión para consultar la cuota.
+- Informe local en qa-report/v1307-auditoria/auditoria.md. Sin cambios de producto para la 1.307.0. Pendiente aprobación.
 
 ### 27-12-2026 · Migración de prórrogas aplicada y 1.306.0 aprobada (ChatGPT)
 
