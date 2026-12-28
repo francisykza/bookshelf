@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.308.0 aprobada para publicar.** Organizar mi semana y deshacer los repartos.
+- **1.308.0 aprobada y publicada el 28-12-2026.** Organizar mi semana y deshacer los repartos.
 
 - **1.307.0 aprobada y publicada el 28-12-2026.** Estabilidad de préstamos y recursos visuales (§307).
 
@@ -951,7 +951,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Verificar publicación de la 1.308.0 y preparar la propuesta visual de la 1.309.0. Validar también la sincronización entre dispositivos. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobación de la propuesta visual de la 1.309.0 para comparar versiones de la biblioteca. Validar sincronización entre dispositivos. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1455,6 +1455,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 28-12-2026 · 1.308.0 publicada y propuesta de 1.309.0 (ChatGPT)
+
+- Publicada §308 en ambas ramas con c8316a0. Vercel correcto y libotown.es/sw.js verificado en 1.308.0 tras el despliegue. Sin migraciones.
+- Francisco pidió la siguiente propuesta visual. Mi biblioteca en la nube, dentro de Mi cuenta cuando hay conflicto. Comparación de avance, plan de hoy y citas, elección explícita de una biblioteca completa con vista previa y copia local de la otra versión, o decidir más tarde. Sin fusión automática. Se proponen animaciones de barras, selección y confirmación de Lúa.
+- Maqueta interactiva local en qa-report/v1309-nube/maqueta.html con datos ficticios. Recorridos de las dos elecciones y aplazamiento en Edge a 360 y 390. Sin pruebas de sincronización real, cambios de producto ni vídeos para la propuesta.
+- Sigue esperar aprobación antes de implementar la 1.309.0.
 
 ### 28-12-2026 · 1.308.0 aprobada (ChatGPT)
 
