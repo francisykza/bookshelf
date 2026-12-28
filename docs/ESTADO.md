@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.312.0 aprobada, en publicación.** Mi día lector (§312).
+- **1.312.0 aprobada y publicada el 28-12-2026.** Mi día lector (§312).
 
 - **1.311.0 aprobada y publicada el 28-12-2026.** Tengo un rato (§311).
 
@@ -959,7 +959,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente verificar publicación de la 1.312.0. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobación de Mi rato de lectura (propuesta 1.313.0). Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1463,6 +1463,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 28-12-2026 · 1.312.0 publicada y propuesta de 1.313.0 (ChatGPT)
+
+- Francisco aprobó publicar la 1.312.0 y preparar la propuesta visual siguiente.
+- Publicado dc95893 (§312) en ambas ramas. Vercel correcto y https://libotown.es/sw.js verificado con v1.312.0 tras actualizarse la caché. Sin migraciones.
+- Maqueta local qa-report/v1313-sesion/maqueta.html. Desde Tengo un rato, empezar a leer con el temporizador existente y el libro elegido, pausar, terminar antes y confirmar los minutos y el avance manual. Conservar registro directo. Evitar sesiones duplicadas, respetar el temporizador activo y los borradores.
+- Probado el prototipo en Edge a 360 y 390 con un libro en páginas, pausa, reanudación, salto simulado y confirmación sin guardar. Sin móvil real ni integración todavía. Sigue esperar aprobación antes de implementar. Sin cambios en la app para la 1.313.0.
 
 ### 28-12-2026 · 1.312.0 aprobada (ChatGPT)
 
