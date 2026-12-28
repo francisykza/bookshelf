@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.311.0 aprobada, en publicación.** Tengo un rato (§311).
+
 - **1.310.0 aprobada y publicada el 28-12-2026.** Recuperar un libro (§310).
 
 - **1.309.0 aprobada y publicada el 28-12-2026.** Mi biblioteca en la nube (§309).
@@ -955,7 +957,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobación de Tengo un rato (propuesta 1.311.0). Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente verificar publicación de la 1.311.0. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1459,6 +1461,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 28-12-2026 · 1.311.0 aprobada (ChatGPT)
+
+- Francisco aprobó construir Tengo un rato con las tres animaciones.
+- Hecho MisLecturas, ReadingLogSheet, TengoUnRato, cálculo en domain, pruebas, versiones y SPEC §311.
+- Pruebas iniciales 4/4. Ajustados el contraste de la cubierta y el espacio para la segunda lectura. Build correcto con aviso de paquetes de más de 500 kB. Vitest 1818/1818. Playwright Edge 12/12 en 360 y 390 con Supabase simulado (v1297, v1298, v1308 y v1311). Capturas en qa-report/v1311-app. Sin comprobar en móvil físico, Safari o cuentas reales.
+- Francisco aprueba publicar la 1.311.0 y preparar la propuesta de la 1.312.0. Sin migraciones.
 
 ### 28-12-2026 · 1.310.0 publicada y propuesta de 1.311.0 (ChatGPT)
 

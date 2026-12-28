@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.310.0 · 2026-12-28 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.311.0 · 2026-12-28 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12840,3 +12840,9 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Mostrar portada, fecha de copia, progreso, citas y recuento final. Volver sin cambios o confirmar un solo libro. Mantener el resto de la biblioteca, sesiones y ajustes. Los archivos EPUB se almacenan aparte.
 - Verificar antes una copia local y cancelar si cambia la biblioteca o la cuenta. Guardar y seguir la sincronización habitual. Mantener disponible la restauración completa por separado.
 - Entrada de portadas, elevación y avance de barra al elegir, destello dorado y Lúa tras el guardado. Respetar movimiento reducido.
+
+## 311. Tengo un rato (1.311.0)
+
+- Registro rápido de hoy → Mis lecturas → En curso → Tengo un rato. Duraciones de 10, 20, 30 y 45 min, 20 de inicio. Solo planes con meta pendiente hoy. Excluir descansos, pausas, metas cumplidas, fechas vencidas y lecturas terminadas.
+- Aplicar §297 a cada libro con al menos dos sesiones válidas. De las metas que caben se sugiere la de mayor duración. Si ninguna cabe, mostrar un avance parcial hacia la más cercana. Empates según Mis lecturas. Vista previa limitada a la meta en páginas con porcentaje equivalente o en décimas de punto porcentual.
+- Se puede elegir otra lectura o abrir su registro habitual, también si falta ritmo. Nunca rellenar el formulario con la previsión ni cambiar el historial, los borradores o los planes. Agujas, avance dorado y aparición de cubierta respetan movimiento reducido.

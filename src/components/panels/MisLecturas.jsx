@@ -1,11 +1,12 @@
 import { AccesoPausa } from '../../features/pausa/AccesoPausa';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronRight, Check } from 'lucide-react';
+import { ChevronRight, Check, Clock3 } from 'lucide-react';
 import { formatPercent, percentRead, progressLabel, shelfSort, trackUnit } from '../../domain/books';
 import { dayKey, parseDay } from '../../domain/dates';
 import { sesionesVigentes } from '../../domain/reading';
 import { normalizeText } from '../../domain/bookSearch';
 import { Cover } from '../shelf/BookItem';
+import { TengoUnRato } from './TengoUnRato';
 import { MiSemana } from './MiSemana';
 import './misLecturas.css';
 
@@ -74,7 +75,7 @@ function Tarjeta({ book, selected, fecha, borrador, onPick, indice, hoy, tabulab
   );
 }
 
-export function MisLecturas({ books, log, selectedId, drafts, onPick, canPlan, initialWeek, onPause }) {
+export function MisLecturas({ rato, setRato, books, log, selectedId, drafts, onPick, canPlan, initialWeek, onPause }) {
   const hoy = dayKey();
   const { fechas, lecturas, otros } = useMemo(() => {
     const fechas = new Map();
@@ -94,6 +95,12 @@ export function MisLecturas({ books, log, selectedId, drafts, onPick, canPlan, i
     return { fechas, lecturas, otros };
   }, [books, log, hoy]);
   const [resto, elegir] = useState(() => !lecturas.length || otros.some((b) => b.id === selectedId));
+  const entradaRato = useRef(null);
+  const regresar = useRef(false);
+  useEffect(() => {
+    if (!rato && regresar.current) entradaRato.current?.focus({preventScroll:true});
+    regresar.current = rato;
+  }, [rato]);
   const [week, setWeek] = useState(initialWeek);
   const agenda = canPlan && week;
   const [filtro, filtrar] = useState('');
@@ -137,6 +144,7 @@ export function MisLecturas({ books, log, selectedId, drafts, onPick, canPlan, i
     const i = opciones.indexOf(e.target);
     opciones[Math.max(0, i + (e.key === 'ArrowDown' ? 1 : -1))]?.focus();
   }
+  if (rato) return <TengoUnRato books={lecturas} log={log} today={hoy} onPick={onPick} volver={()=>setRato(false)} />;
   return (
     <div className="ml-picker">
       <div className="ml-tabs" ref={tabs}>
@@ -149,6 +157,7 @@ export function MisLecturas({ books, log, selectedId, drafts, onPick, canPlan, i
         </button>
       </div>
       {agenda ? <MiSemana books={books} drafts={drafts} onPick={onPick} /> : <>
+      {canPlan && !resto && lecturas.length>0 && <button className="tr-open" type="button" ref={entradaRato} onClick={()=>setRato(true)}><Clock3 size={19} aria-hidden="true"/>Tengo un rato<ChevronRight size={17} aria-hidden="true"/></button>}
       {(lecturas.length>0 || books.some(b=>b.pausedAt)) && (
         <AccesoPausa className="ml-more" drafts={drafts} onChange={onPause}>
           Lecturas en pausa · {books.filter(b=>b.pausedAt).length}

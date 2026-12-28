@@ -38,6 +38,7 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
   const [open, setOpen] = useState(false);
+  const [rato, setRato] = useState(false);
   const [fromWeek, setFromWeek] = useState(false);
   const [formVersion, setFormVersion] = useState(0);
   const [ultimo, setUltimo] = useState(null);
@@ -85,19 +86,22 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
   }, [resena, state.books, onComplete, onClose]);
   const closeList = useCallback(() => {
     volver.current = true;
+    setRato(false);
     setOpen(false);
   }, []);
   useAtras(open, closeList);
+  useAtras(rato, () => setRato(false));
   // Todas las salidas (×, «Cancelar», Escape, tocar fuera) pasan por aquí
   const requestClose = useCallback(() => {
     if (busy) return;
+    if (rato) return setRato(false);
     if (open) return closeList();
     if (dirty) setAsking(true);
     else {
       playUiSound('panel-close');
       salir();
     }
-  }, [busy, dirty, salir, open, closeList]);
+  }, [busy, dirty, salir, open, closeList, rato]);
   useEffect(() => {
     if (asking) keepRef.current?.focus();
   }, [asking]);
@@ -108,7 +112,7 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
       (directWeek ? weekRef.current : triggerRef.current)?.focus({ preventScroll: true });
       volver.current = false;
     }
-  }, [open, directWeek]);
+  }, [open, directWeek, rato]);
   const pick = (id, week = false) => {
     if (busy) return;
     setDirectWeek(false);
@@ -147,19 +151,19 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
   };
 
   return (
-    <PanelShell onClose={requestClose} label={open ? 'Mis lecturas' : book ? `Registrar lectura de ${book.title}` : 'Registrar lectura'} variant="log" luz={luz}>
+    <PanelShell onClose={requestClose} label={rato ? 'Tengo un rato' : open ? 'Mis lecturas' : book ? `Registrar lectura de ${book.title}` : 'Registrar lectura'} variant="log" luz={luz}>
       <span className="log-binding" aria-hidden="true">
         <i />
         <i />
       </span>
-      <div className="log-sheet" ref={bodyRef}>
-        <button type="button" className="log-sheet__close" onClick={requestClose} aria-label={open ? 'Volver al registro' : 'Cerrar'} disabled={busy}>
+      <div className={rato ? 'log-sheet log-rato' : 'log-sheet'} ref={bodyRef}>
+        <button type="button" className="log-sheet__close" onClick={requestClose} aria-label={rato ? 'Volver a mis lecturas' : open ? 'Volver al registro' : 'Cerrar'} disabled={busy}>
           <PortIcon name="cerrar" />
         </button>
-        <h2 className="log-sheet__heading"><span>{open ? 'Mis lecturas' : 'Mi lectura'}</span></h2>
+        <h2 className="log-sheet__heading"><span>{rato ? 'Tengo un rato' : open ? 'Mis lecturas' : 'Mi lectura'}</span></h2>
 
         {ultimo && undo?.entry.id === ultimo && <LogUndoToast item={undo} onUndo={onUndo} className="log-toast--inline" />}
-        {open && <MisLecturas books={state.books} log={state.progress.readingLog} selectedId={selectedId} drafts={dirtyMap} onPick={pick} onPause={(id, resumed) => {
+        {open && <MisLecturas rato={rato} setRato={setRato} books={state.books} log={state.progress.readingLog} selectedId={selectedId} drafts={dirtyMap} onPick={pick} onPause={(id, resumed) => {
           if (resumed) pick(id);
           else if (selectedId === id) setSelectedId(null);
         }} canPlan={date === today} initialWeek={directWeek || fromWeek} />}

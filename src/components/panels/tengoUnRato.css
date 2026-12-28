@@ -1,0 +1,263 @@
+.panel.panel--log[data-luz] {
+  & .log-rato .log-sheet__heading {
+    background:
+      linear-gradient(90deg, #051f36ee, #0b284367 65%, transparent),
+      url(/assets/library/ficha-255/barrio.webp) center/cover;
+  }
+  & .log-rato .log-sheet__heading span:before {
+    content: 'Mis lecturas · Hoy';
+  }
+  & .tr-open,
+  & .tr-body button {
+    min-height: 44px;
+    width: 100%;
+    border-radius: 11px;
+    cursor: pointer;
+    font: bold 15px Georgia;
+    box-shadow: none;
+    padding: 6px;
+    border: 1px solid #bc8e52;
+    background: #fffaef;
+    color: #472b1a;
+  }
+  & .tr-open,
+  & .tr-body .tr-note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #b7792b;
+    background: linear-gradient(130deg, #0d324c, #255663);
+    color: #fff5da;
+    padding: 9px 12px;
+    border-radius: 12px;
+    margin: 9px 0;
+  }
+  & .tr-open svg {
+    color: #ffdc91;
+  }
+  & .tr-open svg:last-child {
+    margin-left: auto;
+  }
+  & .tr-body {
+    font: 14px/1.35 system-ui;
+    color: var(--tinta);
+    overflow-wrap: anywhere;
+    padding-block: 12px 4px;
+  }
+  & .tr-body h3 {
+    font: bold 21px Georgia;
+    color: inherit;
+    margin: 0;
+    outline: none;
+  }
+  & .tr-times {
+    display: flex;
+    gap: 5px;
+    margin: 10px 0 14px;
+  }
+  & .tr-times button {
+    font: bold 13px system-ui;
+    padding: 2px;
+  }
+  & .tr-times button[aria-pressed='true'],
+  & .tr-body .tr-go {
+    background: #215949;
+    color: #fff6da;
+    box-shadow: 0 3px #12382d;
+    border: 1px solid #184334;
+  }
+  & .tr-body article,
+  & .tr-body .tr-alt {
+    display: block;
+    background: #fffaf0;
+    color: #472b1a;
+    border: 1px solid #d6aa70;
+    border-radius: 15px;
+    box-shadow: 0 3px #e7cd9e;
+    padding: 12px;
+    text-align: left;
+  }
+  & .tr-body > small {
+    margin-top: 14px;
+  }
+  & .tr-body small {
+    display: block;
+    font: 800 10px system-ui;
+    text-transform: uppercase;
+    letter-spacing: 1.35px;
+    margin-bottom: 8px;
+  }
+  & .tr-body article small {
+    color: #8f531c;
+  }
+  & .tr-book,
+  & .tr-body .tr-alt {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+  & .tr-book h4 {
+    font: bold 20px/1.08 Georgia;
+    color: #462916;
+    margin: 0;
+  }
+  & .tr-book > div > span,
+  & .tr-body .tr-alt {
+    font: 13px system-ui;
+    color: #775138;
+  }
+  & .tr-book > div > span {
+    display: block;
+    margin: 4px 0;
+  }
+  & .tr-body strong {
+    color: #215c4a;
+  }
+  & .tr-body .log-pick__cover {
+    display: block;
+    width: 66px;
+    height: 95px;
+    flex: none;
+    transform: rotate(-5deg);
+    box-shadow: 0 3px 5px #361f1466;
+    overflow: hidden;
+  }
+  & .tr-body .log-pick__cover > * {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  & .tr-bar {
+    height: 8px;
+    background: #eadcc7;
+    position: relative;
+    margin: 14px 0 6px;
+    border-radius: 6px;
+  }
+  & .tr-bar i {
+    display: block;
+    background: #2c7965;
+    height: 100%;
+    border-radius: 6px;
+  }
+  & .tr-bar b {
+    position: absolute;
+    background: #d89030;
+    height: 100%;
+    top: 0;
+    transform-origin: left;
+  }
+  & .tr-bar:after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: -4px;
+    height: 16px;
+    border: 2px solid #5b3324;
+    border-radius: 4px;
+  }
+  & .tr-ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  & .tr-note b {
+    display: block;
+    color: #ffdc91;
+    margin-bottom: 4px;
+    font: bold 17px Georgia;
+  }
+  & .tr-clock {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid #ffdb88;
+    position: relative;
+    flex: none;
+    background: #132f43;
+    box-shadow: inset 0 0 0 3px #304957;
+  }
+  & .tr-clock:before,
+  & .tr-clock:after {
+    content: '';
+    position: absolute;
+    width: 2px;
+    height: 15px;
+    left: 19px;
+    top: 5px;
+    background: #ffda8f;
+    transform-origin: bottom;
+    transform: rotate(var(--giro));
+  }
+  & .tr-clock:before {
+    height: 10px;
+    top: 10px;
+    transform: rotate(-65deg);
+  }
+  & .tr-body .tr-go {
+    font-size: 17px;
+    margin: 3px 0;
+  }
+  & .tr-body .tr-alt {
+    margin: 8px 0;
+    gap: 11px;
+    padding: 8px 12px;
+  }
+  & .tr-alt b {
+    display: block;
+    font: bold 16px Georgia;
+    color: #472b1a;
+    margin-bottom: 3px;
+  }
+  & .tr-alt svg {
+    margin-left: auto;
+    flex: none;
+  }
+  & .tr-alt .log-pick__cover {
+    width: 37px;
+    height: 53px;
+  }
+  & .tr-alt .gen-cover__title {
+    font-size: 7px;
+  }
+  & .tr-body p {
+    font: 13px/1.35 system-ui;
+    margin: 9px 0 2px;
+    text-align: center;
+    color: inherit;
+  }
+  & .tr-body .tr-back {
+    background: none;
+    color: inherit;
+    border: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .tr-clock:after {
+      animation: trTick 0.6s;
+    }
+    & .tr-bar b {
+      animation: trFill 0.55s;
+    }
+    & .tr-book .log-pick__cover {
+      animation: trEnter 0.35s;
+    }
+  }
+}
+@keyframes trTick {
+  from {
+    transform: rotate(0);
+  }
+}
+@keyframes trFill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes trEnter {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
