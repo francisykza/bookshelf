@@ -23,7 +23,10 @@ function seed() {
   mock.db.profiles.push({ user_id: ANA.id, alias: 'Ana lectora', avatar_id: 'gato-lector', community_enabled: true }, { user_id: BRUNO.id, alias: 'Bruno', avatar_id: 'lector-farol', community_enabled: true });
   mock.db.edificio_vecinos.push({ user_id: BRUNO.id, edificio: 'edificio-1', puerta: '1A' }, { user_id: ANA.id, edificio: 'edificio-1', puerta: '2B' });
   mock.db.pisos.push({ user_id: ANA.id, layout: NEIGHBOURS.find((n) => n.id === '3b').room() }, { user_id: BRUNO.id, layout: NEIGHBOURS.find((n) => n.id === '1a').room() });
-  mock.db.libraries.push({ user_id: BRUNO.id, data: { books: [{ id: 'b1', title: 'Biblioteca privada de Bruno' }] }, updated_at: new Date().toISOString() });
+  mock.db.libraries.push({ user_id: BRUNO.id, data: {
+    version: 6, books: [{ id: 'b1', title: 'Biblioteca privada de Bruno', status: 'reading', quotes: [] }],
+    settings: { onboardingDone: true, sound: false, sfx: false }, progress: { readingLog: [], pomodoros: [], claimed: {} },
+  }, updated_at: new Date().toISOString() });
   return mock;
 }
 
@@ -156,7 +159,9 @@ test('cambio de cuenta: fuera el piso de Ana; Bruno ve el suyo y su biblioteca',
   await page.getByLabel('Contraseña').fill('clave-de-prueba');
   await page.getByRole('button', { name: 'Entrar' }).click();
   // Su biblioteca: la de su cuenta
-  await page.getByRole('button', { name: 'Usar estos' }).click();
+  await page.getByRole('button', { name: /Revisar las opciones/ }).click();
+  await page.locator('.bn-pick').last().click();
+  await page.getByRole('button', { name: 'Usar la versión de mi cuenta' }).click();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('bookshelf:v1') ?? '')).toContain('Biblioteca privada de Bruno');
   await page.getByRole('button', { name: 'Cerrar' }).first().click();
   // Y el ordenador, que seguía abierto debajo

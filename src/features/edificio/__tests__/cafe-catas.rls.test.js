@@ -135,6 +135,8 @@ describe('el café-librería del bajo, bloque 6c: la sala de catas', () => {
 
   it('subir al nivel 8 en un servicio: 100 tickets una vez y sus hitos', async () => {
     await alNivel(A, 7, 20990);
+    // El primer cliente del día puede pedir el tueste de la casa.
+    await db.query('update cafe_locales set tazas = 1 where user_id = $1', [A]);
     await despedido(A, 8);
     const t0 = (await db.query('select tickets from piso_cuentas where user_id = $1', [A])).rows[0].tickets;
     const d = await dia(A, hoy);

@@ -1,3 +1,4 @@
+import { BibliotecaNube, LuaCopia } from './BibliotecaNube';
 // «Tu cuenta» (SPEC §9ter, 1.16.0): entrar con correo y contraseña, estado de la sincronización, elección
 // cuando hay dos versiones y copias en archivo (exportar / importar). Ficha de papel algodón como los menús.
 import { playUiSound } from '../../audio/uiSounds';
@@ -29,21 +30,6 @@ const when = (iso) => {
   const d = new Date(iso);
   return d.toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 };
-
-function Version({ title, s, onPick, label }) {
-  return (
-    <div className="account-version">
-      <h4>{title}</h4>
-      <p>
-        {cantidades(s)}
-      </p>
-      {s.updatedAt && <p className="account-version__when">Guardada el {when(s.updatedAt)}</p>}
-      <button type="button" className="account-btn" disabled={!onPick} onClick={onPick}>
-        {label}
-      </button>
-    </div>
-  );
-}
 
 const authError = (text) => {
   if (/invalid login credentials/i.test(text)) return 'Correo o contraseña incorrectos.';
@@ -423,6 +409,17 @@ function LiboAjustes({ foco = false }) {
 export function AccountPanel({ onClose, onOpenProfile, foco = null }) {
   const cloud = useCloud();
   const [borrada, setBorrada] = useState(false);
+  const [later,setLater] = useState(null);
+  const [receipt,setReceipt] = useState(null);
+  const owner=cloud.user?.id;
+  const comparing=cloud.conflict && later!==cloud.conflict;
+  const close=()=>{if(!comparing || cloud.status!=='syncing')onClose();};
+  if(comparing) return (
+    <PanelShell onClose={close} label="Mi biblioteca en la nube" variant="account">
+      <BibliotecaNube key={owner} cloud={cloud} later={()=>setLater(cloud.conflict)} done={choice=>setReceipt({owner,choice})}/>
+    </PanelShell>
+  );
+
 
   return (
     <PanelShell onClose={onClose} label="Tu cuenta" variant="account">
@@ -434,6 +431,7 @@ export function AccountPanel({ onClose, onOpenProfile, foco = null }) {
           </button>
         </div>
 
+        {receipt && receipt.owner===owner && !cloud.conflict && <LuaCopia success={receipt.choice}/>}
         {!cloud.enabled ? (
           <p className="account-status" data-status="off">
             <CloudOff aria-hidden="true" /> Esta versión no tiene la nube configurada: tus datos viven solo en este dispositivo. Usa las copias para pasarlos a otro.
@@ -459,24 +457,7 @@ export function AccountPanel({ onClose, onOpenProfile, foco = null }) {
                   Última sincronización: {when(cloud.lastSync)}
                 </p>
                 {cloud.conflict && (
-                  <div className="account-conflict">
-                    <p>
-                      {cloud.conflict.reason === 'first'
-                        ? 'Tu cuenta ya tiene datos guardados y este dispositivo tiene los suyos. ¿Con cuáles te quedas?'
-                        : 'Otro dispositivo guardó cambios mientras este también cambiaba. ¿Con cuáles te quedas?'}
-                    </p>
-                    <details className="copias-lista">
-                      <summary>Comparar libros ({cloud.conflict.diferencias.length})</summary>
-                      <p>Primero tu cuenta y después este dispositivo. Se comparan libros, sesiones, relecturas, notas y cartas. Los textos privados no se muestran.</p>
-                      {cloud.conflict.diferencias.map((d,i)=><p key={i}><strong>{d.titulo}</strong><br />{d.detalle}</p>)}
-                    </details>
-                    <div className="account-versions">
-                      <Version title="En tu cuenta" s={cloud.conflict.cloud} label="Usar estos" onPick={cloud.status === 'syncing' ? null : () => cloud.resolve('cloud')} />
-                      <Version title="En este dispositivo" s={cloud.conflict.device} label="Subir estos" onPick={cloud.status === 'syncing' ? null : () => cloud.resolve('device')} />
-                    </div>
-                    {cloud.error && <p className="account-error" role="alert">{cloud.error}</p>}
-                    <p className="account-hint">Antes de sustituir una versión, guardaremos una copia en el historial de este dispositivo.</p>
-                  </div>
+                  <button type="button" className="account-btn account-btn--primary" onClick={()=>setLater(null)}>Comparar versiones</button>
                 )}
                 <div className="account-row">
                   <button type="button" className="account-btn" onClick={cloud.syncNow} disabled={cloud.status === 'syncing' || Boolean(cloud.conflict)}>

@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.309.0 aprobada, en publicación.** Mi biblioteca en la nube (§309).
+
 - **1.308.0 aprobada y publicada el 28-12-2026.** Organizar mi semana y deshacer los repartos.
 
 - **1.307.0 aprobada y publicada el 28-12-2026.** Estabilidad de préstamos y recursos visuales (§307).
@@ -951,7 +953,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobación de la propuesta visual de la 1.309.0 para comparar versiones de la biblioteca. Validar sincronización entre dispositivos. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente verificar publicación de la 1.309.0. Validar sincronización entre dispositivos. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1455,6 +1457,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 28-12-2026 · 1.309.0 aprobada (ChatGPT)
+
+- Pedido implementar la comparación aprobada con las tres animaciones.
+- Hecho BibliotecaNube, AccountPanel, cloudSync, copias, aviso de dirección, versión, pruebas y SPEC §309.
+- Build correcto con aviso de tamaño. Vitest 1810/1810 tras dar una taza al café de prueba en cafe-catas.rls.test.js (el pedido diario podía exigir tueste). Playwright Edge 16/16 en 360 y 390 para v1252, v1278 y v1309, más cambio de cuenta v188 en 390. Corregidas bibliotecas simuladas sin versión válida en v1309 y v188. Capturas en qa-report/v1309-app. Sin probar en móvil físico, Safari ni con cuentas reales.
+- Francisco aprueba publicar la 1.309.0 y preparar la propuesta de la 1.310.0. Sin migraciones.
 
 ### 28-12-2026 · 1.308.0 publicada y propuesta de 1.309.0 (ChatGPT)
 

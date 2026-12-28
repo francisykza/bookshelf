@@ -281,9 +281,18 @@ export function CloudProvider({ children }) {
     navigator.storage?.persist?.().catch(() => {});
   }, []);
 
+  // La selección caduca si cambia cualquiera de las versiones, no al empezar la petición.
+  const comparison = useMemo(() => conflict && ({
+    reason: conflict.reason,
+    cloud: summarize(conflict.remote.data, conflict.remote.updated_at),
+    device: summarize(state, null),
+    diferencias: comparar(hydrate(conflict.remote.data), state, false, true),
+  }), [conflict, state]);
+
   // Solo aplicar la decisión sobre las dos versiones que el lector acaba de comparar.
   const resolve = useCallback(
-    async (choice) => {
+    async (choice, reviewed) => {
+      if (!['device', 'cloud'].includes(choice) || reviewed !== comparison || stateRef.current !== state) return false;
       if (!user || !conflict || busyRef.current || conflict.owner !== user.id) return;
       const { remote } = conflict;
       const local = stateRef.current;
@@ -328,6 +337,7 @@ export function CloudProvider({ children }) {
           markSynced(user.id, syncedAt, snap);
         }
         setConflict(null);
+        return true;
       } catch (err) {
         if (vigente()) {
           setError(errorText(err));
@@ -337,7 +347,7 @@ export function CloudProvider({ children }) {
         busyRef.current = false;
       }
     },
-    [user, conflict, applyRemote, markSynced],
+    [user, conflict, applyRemote, markSynced, comparison, state],
   );
 
   const restaurar = useCallback(async (datos) => {
@@ -372,18 +382,13 @@ export function CloudProvider({ children }) {
       status,
       error,
       lastSync,
-      conflict: conflict && {
-        reason: conflict.reason,
-        cloud: summarize(conflict.remote?.data, conflict.remote?.updated_at),
-        device: summarize(state, null),
-        diferencias: comparar(hydrate(conflict.remote.data), state),
-      },
+      conflict: comparison,
       syncNow: () => sync(user),
       resolve,
       restaurar,
       signOut,
     }),
-    [syncEnabled, user, status, error, lastSync, conflict, state, sync, resolve, restaurar, signOut],
+    [syncEnabled, user, status, error, lastSync, comparison, sync, resolve, restaurar, signOut],
   );
 
   return <CloudContext.Provider value={value}>{children}</CloudContext.Provider>;

@@ -65,7 +65,7 @@ export function AvisoDireccion({ lugar }) {
             <li>Abre {DOMINIO} y, si usas la app instalada, añádela a la pantalla de inicio desde allí.</li>
             <li>Ábrela y entra con tu cuenta, la misma de aquí.</li>
             <li>
-              Si te pregunta con qué datos te quedas, pulsa <b>«Usar estos»</b> en «En tu cuenta» (no «Subir estos»).
+              Si te pregunta con qué datos te quedas, revisa las opciones, elige <b>«Mi cuenta»</b> y confirma «Usar la versión de mi cuenta».
             </li>
             <li>Los EPUB se guardan en cada dirección: vuelve a vincularlos allí.</li>
           </ol>

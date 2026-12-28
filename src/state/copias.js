@@ -26,18 +26,42 @@ function sesiones(datos) {
   return grupos;
 }
 
-export function comparar(cuenta, local, restauracion = false) {
+// Solo los campos visibles de cada versión, sin textos de notas, reseñas ni sesiones.
+function fichaVisible(libro, lista) {
+  if (!libro) return null;
+  return {
+    id: libro.id, title: libro.title, author: libro.author, cover: libro.cover,
+    pageCount: libro.pageCount, currentPage: libro.currentPage, currentPercent: libro.currentPercent,
+    trackBy: libro.trackBy, status: libro.status, pausedAt: libro.pausedAt, readingPlan: libro.readingPlan,
+    citas: citas(libro), sesiones: lista?.length ?? 0, estado: estados[libro.status ?? 'want'],
+  };
+}
+
+export function comparar(cuenta, local, restauracion = false, visual = false) {
   const izquierda = sesiones(cuenta), derecha = sesiones(local);
   const diferencias = [];
+  function agregar(a, b, detalle, tipos = []) {
+    const fila = { titulo: (a ?? b).title, detalle };
+    if (visual) Object.assign(fila, { tipos, cloud: fichaVisible(a, izquierda.get(a?.id)), device: fichaVisible(b, derecha.get(b?.id)) });
+    diferencias.push(fila);
+  }
   const pendientes = new Map(local.books.map(b => [b.id, b]));
   for (const libro of cuenta.books) {
     const otro = pendientes.get(libro.id);
     pendientes.delete(libro.id);
     if (!otro) {
-      diferencias.push({ titulo: libro.title, detalle: restauracion ? 'Se quitará de la biblioteca' : 'Solo en tu cuenta' });
+      agregar(libro, null, restauracion ? 'Se quitará de la biblioteca' : 'Solo en tu cuenta');
       continue;
     }
     const cambios = [];
+    const tipos = [];
+    if (posicion(libro) !== posicion(otro) || libro.pageCount !== otro.pageCount) tipos.push('Progreso');
+    if (!iguales(libro.readingPlan ?? null, otro.readingPlan ?? null) || (libro.pausedAt ?? null) !== (otro.pausedAt ?? null)) {
+      cambios.push('plan de lectura o pausa diferente');
+      tipos.push('Plan de lectura');
+    }
+    if (!iguales(libro.quotes ?? [], otro.quotes ?? [])) tipos.push('Citas');
+    if ((libro.status ?? 'want') !== (otro.status ?? 'want')) tipos.push('Estado');
     if (posicion(libro) !== posicion(otro)) cambios.push(posicion(libro) + ' / ' + posicion(otro));
     if ((libro.status ?? 'want') !== (otro.status ?? 'want')) cambios.push((estados[libro.status] ?? 'sin estado') + ' / ' + (estados[otro.status] ?? 'sin estado'));
     if ((libro.review ?? '') !== (otro.review ?? '')) cambios.push('reseña distinta');
@@ -50,9 +74,10 @@ export function comparar(cuenta, local, restauracion = false) {
     if (['startedAt','finishedAt','abandonedAt'].some(k => (libro[k] || null) !== (otro[k] || null))) cambios.push('fechas de lectura distintas');
     if (['author','isbn','pageCount','editionType','cover','series','seriesIndex'].some(k => !iguales(libro[k] || null, otro[k] || null))) cambios.push('ficha distinta');
     if (!!libro.favorite !== !!otro.favorite) cambios.push('favorito distinto');
-    if (cambios.length) diferencias.push({ titulo: libro.title, detalle: cambios.join(' · ') });
+    if (!iguales(a, b)) tipos.push('Sesiones');
+    if (cambios.length) agregar(libro, otro, cambios.join(' · '), tipos);
   }
-  for (const libro of pendientes.values()) diferencias.push({ titulo: libro.title, detalle: restauracion ? 'Se añadirá a la biblioteca' : 'Solo en este dispositivo' });
+  for (const libro of pendientes.values()) agregar(null, libro, restauracion ? 'Se añadirá a la biblioteca' : 'Solo en este dispositivo');
   for (const libro of [...cuenta.books, ...local.books]) {
     izquierda.delete(libro.id);
     derecha.delete(libro.id);

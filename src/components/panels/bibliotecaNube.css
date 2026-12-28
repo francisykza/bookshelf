@@ -1,0 +1,333 @@
+.panel--account:has(.bn-pane) {
+  max-width: 100%;
+  width: min(390px, 100%);
+  padding: 0;
+  background: none;
+}
+.bn-pane {
+  background: #fff2d6;
+  color: #432919;
+  border: 3px solid #6c3931;
+  box-shadow:
+    0 6px #421e22,
+    0 12px 30px #17081099,
+    inset 0 0 0 2px #dfb16c;
+  border-radius: 22px;
+  overflow: hidden;
+  font: 14px/1.36 system-ui;
+  overflow-wrap: anywhere;
+}
+.bn-pane header {
+  background:
+    linear-gradient(90deg, #0b2338ef, #102c4280 55%, transparent),
+    url(/assets/library/pasaporte-276/puerto.webp) center 55% / cover;
+  color: #ffefc9;
+  padding: 14px 17px;
+  border-bottom: 3px double #f5c168;
+  position: relative;
+}
+.bn-pane header small,
+.bn-pane h5 {
+  font: bold 11px system-ui;
+  letter-spacing: 1.35px;
+  text-transform: uppercase;
+  color: #ffd685;
+}
+.bn-pane header h2 {
+  color: #ffefc9;
+  font: bold 29px/1.07 Georgia;
+  margin: 5px 0 0;
+  text-shadow: 0 2px 3px #081122;
+}
+.bn-pane section {
+  padding: 12px 15px 9px;
+}
+.bn-pane h3 {
+  font: bold 21px Georgia;
+  color: #205345;
+  margin: 0;
+  outline: none;
+}
+.bn-pane h5 {
+  margin: 12px 0 7px;
+  color: #88542a;
+}
+.bn-pane p {
+  margin: 6px 0 10px;
+  color: #694630;
+}
+.bn-pane [role='alert'] {
+  padding: 10px;
+  background: #ffe0bf;
+  border-radius: 9px;
+  color: #7a2918;
+}
+.bn-pane button {
+  cursor: pointer;
+  min-height: 44px;
+  font: 700 15px Georgia;
+  border: none;
+  color: #205345;
+  background: none;
+  border-radius: 12px;
+  width: 100%;
+}
+.bn-pane button:focus-visible {
+  outline: 3px solid #aa5a15;
+  outline-offset: 2px;
+}
+.bn-pane header button {
+  width: 44px;
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  border-radius: 50%;
+  background: #ffefcd;
+  color: #4a2d24;
+  box-shadow: 0 2px 4px #20112266;
+  display: grid;
+  place-items: center;
+}
+.bn-pane .bn-go {
+  background: linear-gradient(#31654f, #194638);
+  color: #fff3d4;
+  border: 1px solid #133c31;
+  box-shadow: 0 3px #102f26;
+  font-size: 17px;
+  padding: 12px 6px;
+}
+.bn-pane button:disabled {
+  background: #e2d4b8;
+  color: #705d49;
+  border-color: #bc9b72;
+  box-shadow: none;
+  cursor: default;
+}
+.bn-pane article,
+.bn-pane .bn-pick {
+  border: 1px solid #d5aa6e;
+  box-shadow: 0 2px #844b2020;
+  border-radius: 14px;
+  background: #fffaf0;
+  margin: 8px 0;
+  overflow: hidden;
+  padding: 10px;
+}
+.bn-lead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bn-cover {
+  display: block;
+  width: 37px;
+  height: 53px;
+  overflow: hidden;
+  flex: none;
+  transform: rotate(-5deg);
+  box-shadow: 0 2px 4px #3a17098a;
+}
+.bn-cover > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bn-cover .gen-cover__title {
+  font-size: 7px;
+}
+.bn-cover .gen-cover__author {
+  font-size: 5px;
+}
+.bn-pane h4 {
+  font: bold 17px Georgia;
+  margin: 0;
+  color: #432919;
+}
+.bn-pane small {
+  display: block;
+  font: 12px system-ui;
+  color: #795336;
+}
+.bn-bar {
+  height: 5px;
+  border-radius: 6px;
+  margin: 6px 0;
+  background: #eadbc4;
+  overflow: hidden;
+  display: block;
+}
+.bn-bar i {
+  display: block;
+  height: 100%;
+  background: #bb7523;
+  animation: bn-fill 0.55s both;
+  transform-origin: left;
+}
+.bn-data > div + div .bn-bar i {
+  background: #367960;
+}
+.bn-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  text-align: center;
+}
+.bn-pair > div {
+  padding: 8px 4px;
+  border-radius: 10px;
+  background: #f3e5cb;
+}
+.bn-pair > div:last-child {
+  background: #e0ede6;
+  color: #184d40;
+}
+.bn-pair b {
+  display: block;
+  font: bold 15px Georgia;
+  margin: 3px 0;
+}
+.bn-pair small,
+.bn-pair span {
+  font-size: 12px;
+  color: inherit;
+}
+.bn-info {
+  position: relative;
+  background: linear-gradient(118deg, #112c41, #255369);
+  color: #ffebc5;
+  border-radius: 13px;
+  padding: 11px 76px 11px 13px;
+  margin: 11px 0;
+  border: 1px solid #c78d42;
+  font: 13px/1.4 system-ui;
+  overflow: hidden;
+  min-height: 82px;
+}
+.bn-info b {
+  display: block;
+  color: #ffda8b;
+  font: bold 17px Georgia;
+  margin-bottom: 3px;
+}
+.bn-info img {
+  position: absolute;
+  width: 68px;
+  height: 75px;
+  object-fit: contain;
+  right: 4px;
+  bottom: 2px;
+}
+.bn-pane .bn-pick {
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #482d1f;
+  transition: background 0.22s;
+}
+.bn-pick svg {
+  color: #206054;
+}
+.bn-pick span {
+  flex: 1;
+}
+.bn-pick small {
+  margin-top: 3px;
+}
+.bn-pick i {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  border: 1px solid #b59465;
+  display: grid;
+  place-items: center;
+}
+.bn-pane .bn-pick[aria-pressed='true'] {
+  background: #e1f0df;
+  border-color: #235341;
+  box-shadow: inset 0 0 0 1px #235341;
+}
+.bn-pick[aria-pressed='true'] i {
+  background: #235341;
+  border-color: #235341;
+}
+.bn-pick i svg {
+  color: white;
+}
+.bn-data {
+  display: flex;
+  border-top: 1px solid #e4c9a1;
+  margin-top: 8px;
+  padding-top: 7px;
+  font: 12px system-ui;
+}
+.bn-data > div {
+  flex: 1;
+  min-width: 0;
+  padding: 0 8px 0 0;
+}
+.bn-data > div + div {
+  border-left: 1px solid #e4c9a1;
+  padding: 0 0 0 10px;
+}
+.bn-data b {
+  font-size: 13px;
+  display: block;
+}
+.bn-data mark {
+  color: #215344;
+  background: #dfeedd;
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+.bn-data .bn-warning {
+  font-weight: bold;
+  margin-top: 5px;
+  color: #8f441c;
+}
+.bn-result {
+  animation: bn-pick 0.29s ease-out both;
+}
+.bn-ok img {
+  animation: bn-lua 0.8s ease-out both;
+}
+@keyframes bn-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes bn-pick {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+@keyframes bn-lua {
+  from {
+    transform: translate(24px, 48px) rotate(12deg);
+  }
+  65% {
+    transform: translateY(-5px) rotate(-5deg);
+  }
+}
+@media (max-width: 370px) {
+  .bn-pane section {
+    padding: 10px 12px 6px;
+  }
+  .bn-pane header {
+    padding: 10px 14px;
+  }
+  .bn-pane header h2 {
+    font-size: 26px;
+  }
+  .bn-data b {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bn-pane *,
+  .bn-ok img {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -26,15 +26,21 @@ async function abrir(page) {
   await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({timeout:30000});
   await boton(page,'Menú de accesos').click();
   await boton(page,'Ajustes').click();
-  await page.getByText(/Comparar libros/).click();
-  await expect(page.getByText('pág. 74 / pág. 84',{exact:false})).toBeVisible();
+  await expect(page.locator('.bn-data')).toContainText('Pág. 74');
+  await expect(page.locator('.bn-data')).toContainText('Pág. 84');
   return mock;
+}
+async function confirmar(page,nube){
+  const pane=page.locator('.bn-pane');
+  if(await pane.locator('.bn-pick').count()===0)await boton(page,'Revisar las opciones ›').click();
+  await pane.locator('.bn-pick').nth(nube?1:0).click();
+  await boton(page,nube?'Usar la versión de mi cuenta':'Usar la versión local').click();
 }
 const local = page => page.evaluate(()=>JSON.parse(localStorage.getItem('bookshelf:v1')).books[0].currentPage);
 test('Recuperar la lectura local tras elegir la nube',async ({page})=>{
   const mock = await abrir(page);
   await foto(page,'comparar');
-  await boton(page,'Usar estos').click();
+  await confirmar(page,true);
   await expect.poll(()=>local(page)).toBe(74);
   await page.getByText('Historial de copias (1)').click();
   await boton(page,'Restaurar').scrollIntoViewIfNeeded();
@@ -58,12 +64,13 @@ test('Recuperar la lectura local tras elegir la nube',async ({page})=>{
 test('Si otro dispositivo guarda, se actualiza la comparación antes de subir',async ({page})=>{
   const mock = await abrir(page);
   Object.assign(mock.db.libraries[0],{data:biblioteca(95),updated_at:'2026-12-15T11:00:00.000Z'});
-  await boton(page,'Subir estos').click();
-  await expect(page.getByText(/pág. 95 \/ pág. 84/)).toBeVisible();
+  await confirmar(page,false);
+  await expect(page.locator('.bn-data')).toContainText('Pág. 95');
+  await expect(page.locator('.bn-data')).toContainText('Pág. 84');
   await page.getByText(/La cuenta ha cambiado/).scrollIntoViewIfNeeded();
   await foto(page,'cambio');
   expect(mock.db.libraries[0].data.books[0].currentPage).toBe(95);
-  await boton(page,'Subir estos').click();
+  await confirmar(page,false);
   await expect.poll(()=>mock.db.libraries[0].data.books[0].currentPage).toBe(84);
   await page.getByText('Historial de copias (1)').click();
   const descarga = page.waitForEvent('download');
@@ -79,10 +86,10 @@ test('Sin copia verificable no se sustituye ninguna versión', async ({page})=>{
       return abrir.call(this,nombre,...args);
     };
   });
-  for (const opcion of ['Usar estos','Subir estos']){
-    await boton(page,opcion).click();
+  for (const nube of [true,false]){
+    await confirmar(page,nube);
     await expect(page.getByText(/No pudimos verificar/)).toBeVisible();
-    await expect(boton(page,opcion)).toBeEnabled();
+    await expect(page.locator('.bn-go')).toBeEnabled();
     expect(await local(page)).toBe(84);
     expect(mock.db.libraries[0].data.books[0].currentPage).toBe(74);
   }
@@ -92,7 +99,7 @@ test('Sin copia verificable no se sustituye ninguna versión', async ({page})=>{
 
 test('Importar exige confirmar, conserva la anterior y separa el historial por cuenta',async ({page})=>{
   await abrir(page);
-  await boton(page,'Usar estos').click();
+  await confirmar(page,true);
   await expect.poll(()=>local(page)).toBe(74);
   const importar = texto => page.locator('.account input[type=file]').setInputFiles({name:'copia.json',mimeType:'application/json',buffer:Buffer.from(texto)});
   await importar('{"books":[]}');
