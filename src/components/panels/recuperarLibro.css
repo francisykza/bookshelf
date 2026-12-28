@@ -1,0 +1,104 @@
+.bn-pane.rl-pane header {
+  background-image: linear-gradient(90deg, #051f36ed, transparent 98%), url(/assets/library/mar-254/puerto.webp);
+}
+.rl-date {
+  display: inline-block;
+  background: #dfebd7;
+  border-radius: 7px;
+  padding: 4px 8px;
+  color: #225044;
+  font-weight: 700;
+  margin: 7px 0 3px;
+  font-size: 13px;
+}
+.rl-pane .rl-card {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  background: #fffaf0;
+  color: #482a1a;
+  border: 1px solid #d6aa70;
+  border-radius: 14px;
+  box-shadow: 0 2px #e7cd9e;
+  padding: 12px;
+  gap: 12px;
+  margin: 12px 0;
+  font: 13px/1.35 system-ui;
+}
+.rl-text {
+  flex: 1;
+  min-width: 0;
+  color: #724c34;
+}
+.rl-text b {
+  display: block;
+  color: #482a1a;
+  font: bold 19px Georgia;
+}
+.rl-text strong {
+  display: block;
+  margin-top: 6px;
+  color: #225946;
+}
+.rl-pane .bn-cover {
+  width: 60px;
+  height: 87px;
+  position: relative;
+}
+.rl-pane .gen-cover__title {
+  font-size: 11px;
+}
+.rl-pane .bn-bar i {
+  background: #216351;
+}
+.rl-row {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #dcb987;
+  padding: 9px 0;
+}
+.rl-row strong,
+.rl-card svg {
+  color: #215c4a;
+}
+.rl-pane button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rl-list .rl-card {
+    animation: rl-appear 0.34s both;
+  }
+  .rl-list .rl-card:nth-of-type(2) {
+    animation-delay: 0.08s;
+  }
+  .rl-review .bn-cover {
+    animation: rl-lift 0.5s ease-out both;
+  }
+  .rl-done .bn-cover:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 30%, #ffde82d9, transparent 70%);
+    animation: rl-shine 1s ease-in-out both;
+  }
+}
+@keyframes rl-appear {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+@keyframes rl-lift {
+  50% {
+    transform: translateY(-5px) rotate(-8deg) scale(1.05);
+  }
+}
+@keyframes rl-shine {
+  from {
+    transform: translateX(-140%);
+  }
+  to {
+    transform: translateX(140%);
+  }
+}

@@ -1,3 +1,4 @@
+import { RecuperarLibro } from './RecuperarLibro';
 import { BibliotecaNube, LuaCopia } from './BibliotecaNube';
 // «Tu cuenta» (SPEC §9ter, 1.16.0): entrar con correo y contraseña, estado de la sincronización, elección
 // cuando hay dos versiones y copias en archivo (exportar / importar). Ficha de papel algodón como los menús.
@@ -6,10 +7,10 @@ import { CloudCheck, CloudOff, Download, KeyRound, LogOut, RefreshCw, Trash2, Up
 import { useEffect, useRef, useState } from 'react';
 import { deleteAccount, signIn, signUp } from '../../services/cloud';
 import { EDAD_MINIMA, LEGAL, PALABRA_BORRAR } from '../../domain/legal';
-import { ErrorCopia } from '../../state/validarCopia';
+import { ErrorCopia, validarCopia } from '../../state/validarCopia';
 import { cantidades, comparar, listarCopias, proteger, resumen, textoCopia } from '../../state/copias';
 import { useCloud } from '../../state/cloudSync';
-import { leerBiblioteca, useLibrary } from '../../state/useLibrary';
+import { hydrate, leerBiblioteca, useLibrary } from '../../state/useLibrary';
 import { MODOS, cambiarModo, liboDe } from '../../features/libo/libo';
 import { poseUrl } from '../../features/libo/poses';
 import { PanelShell } from './PanelShell';
@@ -123,7 +124,7 @@ function SignIn() {
   );
 }
 
-function Backups() {
+function Backups({ recuperar, volver }) {
   const { state } = useLibrary();
   const cloud = useCloud();
   const cuenta = cloud.user?.id ?? 'local';
@@ -131,6 +132,14 @@ function Backups() {
   const [msg, setMsg] = useState('');
   const [ocupado, trabajar] = useState(false);
   const [historial, mostrar] = useState([]);
+  const lista = useRef(null);
+  useEffect(() => {
+    if (volver && lista.current) {
+      lista.current.open = true;
+      lista.current.querySelector('summary').focus();
+      lista.current.scrollIntoView({block:'start'});
+    }
+  }, [volver, historial.length]);
   const [seleccion, elegir] = useState(null);
   const seleccionActual = seleccion?.cuenta === cuenta && seleccion?.estado === state;
   const [revision, refrescar] = useState(0);
@@ -225,11 +234,21 @@ function Backups() {
           })}>Confirmar restauración</button>
         </div>
       </div>}
-      {historial.length > 0 && !seleccionActual && <details className="copias-lista">
+      {historial.length > 0 && !seleccionActual && <details className="copias-lista" ref={lista}>
         <summary>Historial de copias ({historial.length})</summary>
         {historial.map(f => <div key={f.id} className="account-version">
           <strong>{f.origen} · {when(f.fecha)}</strong>
           <p>{cantidades(f)}</p>
+          <button type="button" className="account-btn account-btn--primary" disabled={bloqueo} onClick={()=>tarea(async ()=>{
+            const texto = await textoCopia(cuenta, f.id);
+            if (!texto) throw new Error('Esta copia ya no está disponible en este dispositivo.');
+            const datos = JSON.parse(texto);
+            validarCopia(datos);
+            const copia = hydrate(datos);
+            // Las migraciones antiguas pueden añadir ejemplos que no figuraban en la copia.
+            const ids = new Set(datos.books.map(b=>b.id));
+            recuperar({cuenta, fecha:when(f.fecha), libros:copia.books.filter(b=>ids.has(b.id))});
+          })}>Recuperar un libro</button>
           <div className="account-row">
             <button type="button" className="account-btn" disabled={ocupado} onClick={()=>preparar(textoCopia(cuenta,f.id),f.origen,true)}>Descargar</button>
             <button type="button" className="account-btn" disabled={bloqueo} onClick={()=>preparar(textoCopia(cuenta,f.id),f.origen+' · '+when(f.fecha))}>Restaurar</button>
@@ -412,6 +431,10 @@ export function AccountPanel({ onClose, onOpenProfile, foco = null }) {
   const [later,setLater] = useState(null);
   const [receipt,setReceipt] = useState(null);
   const owner=cloud.user?.id;
+  const [recuperacion, recuperar] = useState(null);
+  useEffect(() => {
+    if (recuperacion && (cloud.conflict || recuperacion.cuenta !== (owner ?? 'local'))) recuperar(null);
+  }, [recuperacion, cloud.conflict, owner]);
   const comparing=cloud.conflict && later!==cloud.conflict;
   const close=()=>{if(!comparing || cloud.status!=='syncing')onClose();};
   if(comparing) return (
@@ -421,6 +444,9 @@ export function AccountPanel({ onClose, onOpenProfile, foco = null }) {
   );
 
 
+  if (recuperacion?.cuenta === (owner ?? 'local') && !cloud.conflict) {
+    return <RecuperarLibro copia={recuperacion} cloud={cloud} volver={()=>recuperar(false)} />;
+  }
   return (
     <PanelShell onClose={onClose} label="Tu cuenta" variant="account">
       <div className="account paper-sheet">
@@ -490,7 +516,7 @@ export function AccountPanel({ onClose, onOpenProfile, foco = null }) {
             </button>
           </section>
         )}
-        <Backups key={cloud.user?.id ?? 'local'} />
+        <Backups key={cloud.user?.id ?? 'local'} recuperar={recuperar} volver={recuperacion === false} />
         <UiSound />
         <LiboAjustes foco={foco === 'libo'} />
         <Legal />

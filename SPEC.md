@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.309.0 · 2026-12-28 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.310.0 · 2026-12-28 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12833,3 +12833,10 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Comparar totales, progreso, metas del día, pausas, descansos y número de citas. Omitir el contenido privado de notas y citas. Permitir aplazar y volver desde Comparar versiones.
 - Sin selección inicial. Previsualizar la biblioteca elegida completa, sin combinar cambios. Confirmar expresamente, comprobar la revisión y proteger la versión sustituida en el historial local. Si falla la verificación, impedir la sustitución.
 - Animar las barras, la transición de selección y la confirmación de Lúa tras el éxito. Respetar movimiento reducido.
+
+## 310. Recuperar un libro (1.310.0)
+
+- Mi cuenta → Copias de seguridad → Historial de copias → Recuperar un libro en la copia elegida. Validar la copia de la cuenta activa y mostrar solo las fichas ausentes. Omitir préstamos temporales y posibles duplicados por ID, ISBN, edición o título y autor normalizados.
+- Mostrar portada, fecha de copia, progreso, citas y recuento final. Volver sin cambios o confirmar un solo libro. Mantener el resto de la biblioteca, sesiones y ajustes. Los archivos EPUB se almacenan aparte.
+- Verificar antes una copia local y cancelar si cambia la biblioteca o la cuenta. Guardar y seguir la sincronización habitual. Mantener disponible la restauración completa por separado.
+- Entrada de portadas, elevación y avance de barra al elegir, destello dorado y Lúa tras el guardado. Respetar movimiento reducido.

@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.310.0 aprobada, en publicación.** Recuperar un libro (§310).
+
 - **1.309.0 aprobada y publicada el 28-12-2026.** Mi biblioteca en la nube (§309).
 
 - **1.308.0 aprobada y publicada el 28-12-2026.** Organizar mi semana y deshacer los repartos.
@@ -953,7 +955,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobación de la propuesta 1.310.0 para recuperar un libro suelto desde una copia. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente verificar publicación de la 1.310.0. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1457,6 +1459,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 28-12-2026 · 1.310.0 aprobada (ChatGPT)
+
+- Francisco aprobó construir Recuperar un libro con las tres animaciones.
+- Hecho AccountPanel, RecuperarLibro, recuperarLibro.js, cloudSync, versiones y SPEC §310. Solo desde el historial local de la cuenta.
+- Cabecera diurna corregida tras revisar capturas. Build correcto con aviso de tamaño. Vitest 1813/1813 y Playwright Edge 20/20 en 360 y 390 con Supabase simulado (v1252, v1278, v1309 y v1310). Capturas en qa-report/v1310-app. Sin verificar en móvil físico, Safari o cuentas reales.
+- Francisco aprueba publicar la 1.310.0 y preparar la propuesta de lectura diaria de la 1.311.0. Sin migraciones.
 
 ### 28-12-2026 · 1.309.0 publicada y propuesta de 1.310.0 (ChatGPT)
 

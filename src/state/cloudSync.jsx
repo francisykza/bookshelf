@@ -350,13 +350,14 @@ export function CloudProvider({ children }) {
     [user, conflict, applyRemote, markSynced, comparison, state],
   );
 
-  const restaurar = useCallback(async (datos) => {
+  const restaurar = useCallback(async (datos, revisado) => {
+    if (revisado && revisado !== stateRef.current) throw new Error('La biblioteca ha cambiado. Vuelve al historial para revisar la copia.');
     if (busyRef.current || conflict || status === 'loading') throw new Error('Espera a que termine la sincronización o resuelve las dos versiones.');
     const local = stateRef.current;
     const cuenta = user?.id;
     busyRef.current = true;
     try {
-      await proteger(cuenta ?? 'local', 'Antes de restaurar', local);
+      await proteger(cuenta ?? 'local', revisado ? 'Antes de recuperar un libro' : 'Antes de restaurar', local);
       if (cuenta !== cuentaRef.current || local !== stateRef.current) throw new Error('La biblioteca ha cambiado. Revisa la copia y vuelve a intentarlo.');
       const siguiente = actions.reemplazarGuardado(datos);
       stateRef.current = siguiente;
