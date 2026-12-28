@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.309.0 aprobada, en publicación.** Mi biblioteca en la nube (§309).
+- **1.309.0 aprobada y publicada el 28-12-2026.** Mi biblioteca en la nube (§309).
 
 - **1.308.0 aprobada y publicada el 28-12-2026.** Organizar mi semana y deshacer los repartos.
 
@@ -953,7 +953,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente verificar publicación de la 1.309.0. Validar sincronización entre dispositivos. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobación de la propuesta 1.310.0 para recuperar un libro suelto desde una copia. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1457,6 +1457,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 28-12-2026 · 1.309.0 publicada y propuesta de 1.310.0 (ChatGPT)
+
+- Francisco aprobó publicar la 1.309.0 y preparar la propuesta visual siguiente.
+- Publicado 319b3ac (§309) en las dos ramas. Verificado el cambio de v1.308.0 a v1.309.0 en https://libotown.es/sw.js. Sin migraciones.
+- Propuesta local en qa-report/v1310-recuperar/maqueta.html con capturas de selección, revisión y confirmación. Edge a 360 y 390, datos ficticios. Sin cambios en la app para la 1.310.0.
+- Sigue esperar aprobación. Recuperar desde Historial de copias una ficha ausente, progreso y citas, con copia previa y sin sustituir el resto. Revisar duplicados y excluir préstamos temporales y archivos EPUB. Sin verificar en móvil real.
 
 ### 28-12-2026 · 1.309.0 aprobada (ChatGPT)
 
