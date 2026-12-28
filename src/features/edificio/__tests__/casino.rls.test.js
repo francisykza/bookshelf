@@ -110,7 +110,9 @@ describe('las 21 páginas', () => {
     await colocar(B, n, { tuyas: [9, 8], crupier: [9, 5], mazo: [12] });
     const s = await jugar(B, 'plantarse');
     expect(s.semana).toBe(150);
-    expect(s.manos.at(-1)).toMatchObject({ estado: 'ganada', fichas: 4 });
+    // El lunes la mano 3 de la preparación también aparece en la lista de hoy.
+    expect(s.manos.find((m) => m.mano === n)).toMatchObject({ estado: 'ganada', fichas: 4 });
+    expect(await fichas(B)).toBe(4);
   });
 
   it('el tope es de cada semana: lo ganado la semana pasada no cuenta', async () => {

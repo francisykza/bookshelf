@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { parseDay } from '../../domain/dates';
 import { progressLabel } from '../../domain/books';
-import { avisoCarta, mismoLibro } from '../../domain/cartasPrestamo';
+import { abierta, avisoCarta, mismoLibro } from '../../domain/cartasPrestamo';
 import { Sello } from './Sellos';
 import './carta.css';
 
 const fecha = (d) => (d ? parseDay(d).toLocaleDateString('es-ES', { dateStyle: 'medium' }) : 'Sin fecha acordada');
-export function AvisosCartas({ service, open }) {
+export function AvisosCartas({ service, open, available, archive }) {
+  const pendiente = (c) => abierta(c) && !available.some(v => v.carta === c.id) && !archive.some(v => v.id === 'lua-' + c.id);
   const { rows, error, run } = service;
   return (
     <>
@@ -16,12 +17,12 @@ export function AvisosCartas({ service, open }) {
         </button>
       )}
       {rows
-        .filter((c) => avisoCarta(c) || c.estado === 'pendiente')
+        .filter((c) => avisoCarta(c) || c.estado === 'pendiente' || pendiente(c))
         .map((c) => (
           <button key={c.id} className="banner lua" onClick={() => open(c)}>
             <span>
               <b>
-                {c.prorroga
+                {pendiente(c) && !avisoCarta(c) ? 'Préstamo sin vincular' : c.prorroga
                   ? c.out
                     ? 'Lúa · Petición de prórroga'
                     : 'Lúa · Respuesta a tu petición'
@@ -71,12 +72,22 @@ export function Resultado({ effect, back }) {
     </article>
   );
 }
-export function Carta({ service, c, books, loans, cover, send, message, write, back, plan, extend, missing }) {
+export function Carta({ loan, service, c, books, loans, cover, send, message, write, back, plan, extend, missing }) {
   if (!c && !service.ready && !service.error && service.uid) return <article role="status">Buscando la carta…</article>;
   if (!c || missing)
     return (
       <article>
-        <p>{service.error || 'Esta carta ya no está disponible.'}</p>
+        {loan && service.ready && !service.error ? (
+          <>
+            <h2>{books.find(b => b.id === loan.bookId)?.title || 'Préstamo sin carta'}</h2>
+            <p>Lúa no encuentra esta carta. Volveremos a comprobarlo antes de quitar el bloqueo local. Conservarás el libro, las notas y el progreso. No se marcará como devuelto.</p>
+            <button className="go" disabled={service.busy} onClick={async () => {
+              if (await service.run('lista', null, {}, loan)) back();
+            }}>Comprobar y desvincular</button>
+          </>
+        ) : service.error ? (
+          <button className="back" disabled={service.busy} onClick={() => service.run()}>{service.error} Actualizar</button>
+        ) : <p>Esta carta ya no está disponible.</p>}
         <button className="back" onClick={back}>
           Volver
         </button>
@@ -149,6 +160,9 @@ export function Carta({ service, c, books, loans, cover, send, message, write, b
             <p>Esperando respuesta. Hasta entonces puedes retirar la carta.</p>
             {button('retirar', 'Retirar invitación')}
           </>
+        )}
+        {(active || requested) && !loans.some(v => v.carta === c.id) && (
+          <p>Esta carta sigue activa sin vincularse a tu biblioteca. Puedes gestionar la devolución desde aquí sin cambiar otros préstamos.</p>
         )}
         {active && (
           <>

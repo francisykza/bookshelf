@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.307.0 aprobada para publicar.** Estabilidad de préstamos y recursos visuales (§307).
+
 - **1.306.0 aprobada y publicada el 28-12-2026.** Prórrogas con Lúa y ajuste voluntario de Mi semana (§306). SQL de prórrogas aplicado y verificado.
 
 - **1.305.0 aprobada y publicada el 27-12-2026.** Una carta de Lúa (§305). Migración de cartas aplicada y verificada.
@@ -947,7 +949,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobación de las correcciones de préstamos y consultas para la 1.307.0. Propuesta posterior sin aprobar, validar sincronización entre dispositivos y mejorar la planificación semanal de varias lecturas. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Verificar publicación de la 1.307.0 y presentar maqueta de la 1.308.0. Propuesta posterior sin aprobar, validar sincronización entre dispositivos y mejorar la planificación semanal de varias lecturas. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1451,6 +1453,20 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 28-12-2026 · Validación final de la 1.307.0 (ChatGPT, aprobada)
+
+- Francisco pidió corregir los cuatro fallos, publicar y proponer la planificación semanal de varias lecturas.
+- §307. Corregidas las pruebas de Goodreads (CRLF), casino (identificar la mano los lunes), café (reparto de Pilar) y estiba (núcleo conectado y huecos aislados). Sin cambios de economía, datos ni migraciones.
+- Vitest 1802/1802 con seis procesos y tiempos ampliados. Build correcto. Siguen vigentes las 20 pruebas de navegador del bloque anterior.
+- Sigue verificar producción y preparar la maqueta de la 1.308.0 fuera del producto.
+
+### 28-12-2026 · 1.307.0 (ChatGPT, esperando aprobación, sin commit)
+
+- Pedido de Francisco. Construir las cuatro correcciones detectadas y optimizar los recursos visuales.
+- Hecho. §307, cartasPrestamo, useLibrary, useCartas, Carta y Viajeros. Recuperación explícita, cierres sin viaje local, cartas sin vincular y consulta compartida. Vite excluye cuatro originales sin alterar public.
+- Pruebas. Build correcto de 37,40 a 28,24 MiB. Comparados los archivos de public por SHA-256, solo faltan en dist los cuatro PNG previstos. Playwright con Edge, Supabase simulado y sin vídeo, 20/20 de v1305 a v1307 a 360 y 390. Una consulta por foco con o sin Préstamos. Evidencia local en qa-report/v1307-estabilidad. Vitest inicial 1796/1802. Con seis procesos y plazos ampliados 1798/1802, incluidas las tres pruebas nuevas. Los cuatro fallos restantes (Goodreads, casino, café-librería y estiba) se reprodujeron cargando el código anterior de c3a3d2b. Sin verificar en Safari, móviles físicos, cuentas reales o cuota de Vercel.
+- Sigue. Revisar los cuatro fallos previos antes de publicar y esperar aprobación de Francisco. Todo el bloque sin commit. Sin migración nueva.
 
 ### 28-12-2026 · 1.306.0 publicada y auditoría inicial de la 1.307.0 (ChatGPT)
 

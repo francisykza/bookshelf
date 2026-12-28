@@ -7,7 +7,7 @@ import { as, createDatabase, createUsers, rejects, LONJA_CERRADA } from '../../s
 import { ACABADOS } from '../acabados';
 import { ROPA_ESTIBA } from '../actor';
 import { CATALOG } from '../catalog';
-import { PARED, cabe, girar, huecosLlenos, nivelDe } from '../hotel/estiba';
+import { PARED, bultoDe, cabe, girar, huecosLlenos, nivelDe } from '../hotel/estiba';
 import { createRoom } from '../room';
 
 const DIR = join(import.meta.dirname, '..', '..', '..', '..', 'supabase', 'migrations');
@@ -23,6 +23,20 @@ const zarpar = (u, carga) => call(u, 'select piso_estiba_zarpar($1::jsonb)', [JS
 const canjear = (u, que) => call(u, 'select piso_lonja_canjear($1)', [que]);
 const sellos = (u, n) => db.query('update piso_lonja_cuenta set sellos = $2 where user_id = $1', [u, n]);
 const dar = (u, m, n) => db.query('insert into piso_inventario (user_id, mueble, copias) values ($1, $2, $3) on conflict (user_id, mueble) do update set copias = $3', [u, m, n]);
+
+// piso_estiba_bodega forma un núcleo conectado de hasta cinco celdas y le añade
+// huecos aislados. Dos huecos contiguos habrían formado su propio bulto.
+function formaValida(celdas) {
+  const vecinas = ([x, y], [a, b]) => Math.abs(x - a) + Math.abs(y - b) === 1;
+  function ampliar(nucleo) {
+    const fuera = celdas.filter((c) => !nucleo.includes(c));
+    const borde = fuera.filter((c) => nucleo.some((v) => vecinas(c, v)));
+    if (nucleo.length === 5 || !fuera.length)
+      return borde.length === fuera.length && fuera.every((c) => !fuera.some((v) => vecinas(c, v)));
+    return borde.some((c) => ampliar([...nucleo, c]));
+  }
+  return celdas.length >= 2 && celdas.some((c) => ampliar([c]));
+}
 
 /** Resuelve la bodega con las reglas de la pantalla: si hay solución, también la acepta el juego. Cada colocación, un bit por hueco. */
 function resolver(b) {
@@ -100,7 +114,10 @@ describe('la bodega del día', () => {
       expect(b.total + b.bloqueadas.length).toBe(b.w * b.h);
       expect(b.piezas.length).toBeGreaterThanOrEqual(7);
       expect(b.piezas.length).toBeLessThanOrEqual(15);
-      expect(Math.max(...b.piezas.map((p) => p.celdas.length))).toBeLessThanOrEqual(7);
+      for (const pieza of b.piezas) {
+        expect(formaValida(pieza.celdas), `día +${d}, pieza ${pieza.id}`).toBe(true);
+        expect(bultoDe(pieza).nombre).toBeTruthy();
+      }
       const carga = resolver(b);
       expect(carga, `día +${d}`).not.toBeNull();
       expect(huecosLlenos(b, carga)).toBe(b.total);

@@ -1,4 +1,4 @@
-import { conciliarCartas, recuperarDevuelto } from '../domain/cartasPrestamo';
+import { conciliarCartas, recuperarDevuelto, desvincularCarta } from '../domain/cartasPrestamo';
 import { sinViaje, viajesGuardados, historialValido } from '../domain/viajeros';
 import { cambiarPausa } from '../domain/pausa';
 import { sinEstrella } from '../domain/constelacion';
@@ -216,6 +216,7 @@ function reducerBase(state, action) {
       return cambiarPausa(state, action.book);
     case 'proximas':
       return aplicarLista(state, action.change);
+    case 'desvincularCarta': return desvincularCarta(state, action.loan, action.cartas);
     case 'conciliarCartas': return conciliarCartas(state, action.cartas);
     case 'recuperarDevuelto': return recuperarDevuelto(state, action.id);
     case 'addBook': {
@@ -560,6 +561,7 @@ function BibliotecaLocal({ inicio, children }) {
 
   const actions = useMemo(
     () => ({
+      desvincularCarta: (loan,cartas) => dispatch({type:'desvincularCarta',loan,cartas}),
       conciliarCartas: (cartas) => dispatch({type:'conciliarCartas',cartas}),
       recuperarDevuelto: (id) => dispatch({type:'recuperarDevuelto',id}),
       addBook: (book) => dispatch({ type: 'addBook', book }),

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.306.0 · 2026-12-27 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.307.0 · 2026-12-28 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12809,3 +12809,11 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Prórroga y plan son independientes. El lector ve la próxima meta en páginas y porcentaje o el avance en puntos porcentuales. Libo permite actualizar Mi semana voluntariamente, con vista previa de siete días y fin previsto la víspera de la devolución. Respeta los días elegidos, las pausas y el progreso. El propietario no recibe el plan ni el progreso. Lecturas sin plan pueden crear uno. La actualización del plan de un pendiente lo pasa a Leyendo.
 - Transición al cambiar de meta, entrega animada con Lúa y aparición progresiva de los días. Respeta movimiento reducido. Recursos existentes sin vídeos.
 - Migración 20270221120000_prorrogas_lectura.sql sobre §305. Conserva RLS y permisos restringidos de viajeros_cartas. Bloqueo de fila y comprobación de revisión y turno. Solo se acepta una petición vigente. Al iniciar una devolución se cancela la petición pendiente. La fecha se concilia en ambas bibliotecas al sincronizar.
+
+## 307. Estabilidad de préstamos y recursos visuales (1.307.0)
+
+- Préstamos muestra las cartas activas sin ficha disponible, incluso si el mismo ejemplar ya tiene un préstamo privado. La devolución se gestiona desde la carta sin sustituir el registro privado.
+- Ante una carta ausente, el lector puede solicitar una nueva consulta completa para desvincular la ficha. Solo se libera si la consulta autenticada vuelve a confirmar la ausencia y el préstamo local no ha cambiado. Conserva notas, progreso y un registro local sin alias. No se simula una devolución.
+- Los cierres confirmados se incorporan una sola vez por carta aunque no se hubiera recibido la aceptación. Sin ficha se pueden consultar en Historial de viajes mientras el servidor facilite el título.
+- Correo y Préstamos comparten una consulta y un temporizador por cuenta. Se descartan respuestas obsoletas. Sin cambios en Supabase ni en los permisos.
+- Se omiten del paquete de producción los tres PNG originales del rincón y la lámina original de retratos. Se mantienen los WebP y los retratos individuales. Los originales permanecen en public.

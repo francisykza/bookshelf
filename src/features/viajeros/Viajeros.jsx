@@ -57,6 +57,10 @@ export default function Viajeros({ initial, close, mail }) {
   const archivedIds = useMemo(() => [...new Set(archive.map((v) => v.bookId))], [archive]);
   const byId = useMemo(() => new Map(books.map((b) => [b.id, b])), [books]);
   const available = useMemo(() => loans.filter((v) => byId.has(v.bookId)), [loans, byId]);
+  const sinFicha = useMemo(() => {
+    const titles = new Map(service.rows.filter(c => c.estado === 'cerrado').map(c => ['lua-' + c.id, c.titulo]));
+    return archive.filter(v => !byId.has(v.bookId) && titles.has(v.id)).map(v => ({ ...v, title: titles.get(v.id) }));
+  }, [archive, byId, service.rows]);
   const alerts = avisosViajes(available, today);
   const first = initial ? available.find((v) => v.bookId === initial.id) : null;
   const [side, tab] = useState(first?.side ?? (mail ? alerts[0]?.side : null) ?? 'out');
@@ -389,6 +393,7 @@ export default function Viajeros({ initial, close, mail }) {
           <Carta
             service={service}
             c={current}
+            loan={!current && !compose && loans.find(v => v.carta && v.carta === (letter || draft.carta))}
             missing={compose && (conflict || !!pending)}
             books={books}
             loans={loans}
@@ -406,6 +411,12 @@ export default function Viajeros({ initial, close, mail }) {
           />
         ) : view === 'archive' ? (
           <div className="archivo304">
+            {sinFicha.map(v => (
+              <article key={v.id}>
+                <h2>{v.title}</h2>
+                <small>{v.side === 'in' ? 'Me lo prestaron' : 'Lo presté'} · {fecha(v.from)} – {fecha(v.returned)}</small>
+              </article>
+            ))}
             {archivedIds
               .filter((id) => byId.has(id))
               .map((id) => {
@@ -458,7 +469,12 @@ export default function Viajeros({ initial, close, mail }) {
         ) : view === 'list' ? (
           <>
             <nav>{tabs(false)}</nav>
-            <AvisosCartas service={service} open={showLetter} />
+            <AvisosCartas service={service} open={showLetter} available={available} archive={archive} />
+            {service.ready && !service.error && loans.filter(v => v.carta && !service.rows.some(c => c.id === v.carta)).map(v => (
+              <button key={v.id} className="banner lua" onClick={() => showLetter({ id: v.carta })}>
+                <span><b>Revisar préstamo sin carta</b>{byId.get(v.bookId)?.title || 'Ficha no disponible'}</span>
+              </button>
+            ))}
             {note && (
               <output>
                 {undo?.entry ? (
@@ -539,7 +555,7 @@ export default function Viajeros({ initial, close, mail }) {
               </button>
             </div>
             <Devueltos rows={settings.devueltosLua} books={books} restore={actions.recuperarDevuelto} />
-            {archivedIds.some((id) => byId.has(id)) && (
+            {(sinFicha.length > 0 || archivedIds.some((id) => byId.has(id))) && (
               <button className="back" onClick={() => setView('archive')}>
                 Historial de viajes ›
               </button>

@@ -106,7 +106,7 @@ describe('el café-librería del bajo, 1.130: el libro en tres partes, el repart
     const antes = await granos(B);
     const r = await dia(B, hoy);
     // Quedan dos huecos (6 en la balda y 4 en la caja): llegan justo los dos vendidos
-    expect(r.dia.reparto).toEqual({ claves: ['b1', 'b3'], granos: 0, gratis: true, repuestos: 2, faltan: 0 });
+    expect(r.dia.reparto).toEqual({ claves: ['b1', 'b3'], granos: 0, gratis: true, repuestos: 2, faltan: 0, pilar: 0 });
     expect(await granos(B)).toBe(antes);
     // Volver a entrar no lo repite
     const otra = await dia(B, hoy);

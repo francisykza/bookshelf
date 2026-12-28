@@ -36,7 +36,7 @@ function importAll(state, text, { choose = (it) => it, id = 'imp-1', userId = 'u
 
 describe('lector CSV de Goodreads', () => {
   it('1 · BOM y saltos de línea de Windows dan lo mismo que el archivo limpio', () => {
-    const text = fixture('goodreads-basico.csv');
+    const text = fixture('goodreads-basico.csv').replaceAll(CRLF, LF);
     const windows = BOM + text.split(LF).join(CRLF);
     expect(parse(windows)).toEqual(parse(text));
     expect(parse(windows)).toHaveLength(8);
