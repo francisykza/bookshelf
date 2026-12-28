@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.311.0 aprobada, en publicación.** Tengo un rato (§311).
+- **1.311.0 aprobada y publicada el 28-12-2026.** Tengo un rato (§311).
 
 - **1.310.0 aprobada y publicada el 28-12-2026.** Recuperar un libro (§310).
 
@@ -957,7 +957,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente verificar publicación de la 1.311.0. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobación de Mi día lector (propuesta 1.312.0). Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1461,6 +1461,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 28-12-2026 · 1.311.0 publicada y propuesta de 1.312.0 (ChatGPT)
+
+- Francisco aprobó publicar la 1.311.0 y preparar la propuesta visual siguiente.
+- Publicado 0901f5c (§311) en ambas ramas. Vercel correcto y https://libotown.es/sw.js verificado con v1.311.0. Sin migraciones.
+- Maqueta local qa-report/v1312-hoy/maqueta.html. Mi día lector desde el resumen de hoy de Mi semana, con minutos registrados, sesiones y libros, metas y desglose por libro. Estimación de tiempo restante según §297. Conservar Deshacer y el registro manual sin abrir nada al guardar.
+- Probado en Edge a 360 y 390 con datos ficticios. Desglose, acceso y apertura del registro simulado. Sin móvil físico. Sigue esperar aprobación antes de implementar. Sin cambios en la app para la 1.312.0.
 
 ### 28-12-2026 · 1.311.0 aprobada (ChatGPT)
 
