@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.312.0 aprobada, en publicación.** Mi día lector (§312).
+
 - **1.311.0 aprobada y publicada el 28-12-2026.** Tengo un rato (§311).
 
 - **1.310.0 aprobada y publicada el 28-12-2026.** Recuperar un libro (§310).
@@ -957,7 +959,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobación de Mi día lector (propuesta 1.312.0). Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente verificar publicación de la 1.312.0. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1461,6 +1463,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 28-12-2026 · 1.312.0 aprobada (ChatGPT)
+
+- Francisco aprobó Mi día lector con tres animaciones y las ocho ilustraciones estacionales.
+- Hecho MiSemana, MisLecturas, ReadingLogSheet, MiDiaLector, cálculo en domain, pruebas, versiones y SPEC §312.
+- Build correcto con aviso de paquetes de más de 500 kB. Vitest 1823/1823 tras corregir un ejemplo sin total de páginas. Verificadas las ocho rutas estacionales. Playwright Edge 14/14 en 360 y 390 con Supabase simulado (v1298, v1308, v1311 y v1312). Ajustados el contraste de la meta y el espacio en móvil. Capturas de invierno día y noche en qa-report/v1312-app. Sin móvil físico, Safari ni cuentas reales.
+- Francisco aprueba publicar la 1.312.0 y preparar la propuesta de la 1.313.0. Sin migraciones.
 
 ### 28-12-2026 · 1.311.0 publicada y propuesta de 1.312.0 (ChatGPT)
 

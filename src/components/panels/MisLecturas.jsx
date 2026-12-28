@@ -75,7 +75,7 @@ function Tarjeta({ book, selected, fecha, borrador, onPick, indice, hoy, tabulab
   );
 }
 
-export function MisLecturas({ rato, setRato, books, log, selectedId, drafts, onPick, canPlan, initialWeek, onPause }) {
+export function MisLecturas({ dia, setDia, rato, setRato, books, log, selectedId, drafts, onPick, canPlan, initialWeek, onPause }) {
   const hoy = dayKey();
   const { fechas, lecturas, otros } = useMemo(() => {
     const fechas = new Map();
@@ -156,7 +156,7 @@ export function MisLecturas({ rato, setRato, books, log, selectedId, drafts, onP
           Otros libros
         </button>
       </div>
-      {agenda ? <MiSemana books={books} drafts={drafts} onPick={onPick} /> : <>
+      {agenda ? <MiSemana dia={dia} setDia={setDia} log={log} books={books} drafts={drafts} onPick={onPick} /> : <>
       {canPlan && !resto && lecturas.length>0 && <button className="tr-open" type="button" ref={entradaRato} onClick={()=>setRato(true)}><Clock3 size={19} aria-hidden="true"/>Tengo un rato<ChevronRight size={17} aria-hidden="true"/></button>}
       {(lecturas.length>0 || books.some(b=>b.pausedAt)) && (
         <AccesoPausa className="ml-more" drafts={drafts} onChange={onPause}>

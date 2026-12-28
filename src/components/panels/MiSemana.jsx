@@ -1,3 +1,6 @@
+import { MiDiaLector } from './MiDiaLector';
+import { diaLector } from '../../domain/miDiaLector';
+import { sesionesTexto } from '../../domain/calendario';
 import { OrganizarSemana } from './OrganizarSemana';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
@@ -53,7 +56,13 @@ function Meta({ item, today, draft, onPick, index }) {
   );
 }
 
-export function MiSemana({ books, drafts, onPick }) {
+export function MiSemana({ books, drafts, onPick, log, dia, setDia }) {
+  const entrada = useRef(null);
+  const anterior = useRef(null);
+  useEffect(()=>{
+    if (anterior.current && !dia) entrada.current?.focus({preventScroll:true});
+    anterior.current=dia;
+  },[dia]);
   const [today, setToday] = useState(() => dayKey());
   const [index, select] = useState(0);
   const [organizing, organize] = useState(false);
@@ -63,6 +72,7 @@ export function MiSemana({ books, drafts, onPick }) {
       const next = dayKey();
       if (next !== today) {
         organize(false);
+        setDia(null);
         setToday(next);
         select(0);
       }
@@ -73,7 +83,8 @@ export function MiSemana({ books, drafts, onPick }) {
       clearInterval(timer);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [today]);
+  }, [today,setDia]);
+  const diario=useMemo(()=>diaLector(books,log,today),[books,log,today]);
   const { days, planned, expired } = useMemo(() => semanaLectora(books, today), [books, today]);
   const { date, items } = days[index];
   const canOrganize = planned > expired && (days.some((day) => day.items.some((x) => x.book.status === 'reading')) ||
@@ -90,6 +101,8 @@ export function MiSemana({ books, drafts, onPick }) {
     requestAnimationFrame(() => opener.current?.focus({ preventScroll: true }));
   }} />;
   const done = items.filter((item) => item.done).length;
+  if(dia) return <MiDiaLector key={today} today={today} diario={diario} items={items} log={log} onPick={onPick} volver={()=>setDia(null)}/>;
+  const Balance=index?'div':'button';
   const summary = !items.length
     ? 'Sin metas para este día'
     : index
@@ -122,15 +135,16 @@ export function MiSemana({ books, drafts, onPick }) {
           );
         })}
       </div>
-      <div className="ms-balance" role="status">
+      <Balance className="ms-balance" {...(index?{role:'status'}:{type:'button',ref:entrada,onClick:()=>setDia(today)})}>
         <small>
           {!index && 'Hoy · '}
           {label(date, true)}
         </small>
         <b>{summary}</b>
         {detail && <span className="ms-detail">{detail}</span>}
+        {!index && <span className="md-entry">Ver mi día lector{diario.minutos>0?' · '+diario.minutos+' min':''} · {sesionesTexto(diario.sesiones)} ›</span>}
         <Velero key={date} />
-      </div>
+      </Balance>
       <div key={date}>
         {items.map((item, k) => (
           <Meta key={item.book.id} item={item} index={k} today={!index} draft={drafts[item.book.id]} onPick={onPick} />

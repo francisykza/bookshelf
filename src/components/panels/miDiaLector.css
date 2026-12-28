@@ -1,0 +1,249 @@
+.panel.panel--log[data-luz] {
+  & .mi-semana button.ms-balance {
+    display: block;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    font-family: Georgia;
+    padding-right: 19%;
+  }
+  & .md-entry {
+    display: block;
+    font: 700 12px/1.35 system-ui;
+    color: #fff4d7;
+    margin-top: 6px;
+  }
+  & .log-dia .ml-tabs {
+    display: none;
+  }
+  & .log-dia .log-sheet__heading {
+    background:
+      linear-gradient(90deg, #051f36ec, #0b284367 60%, transparent),
+      var(--md-vista) center 55% / cover;
+  }
+  & .log-dia .log-sheet__heading span:before {
+    content: attr(data-fecha);
+  }
+  & .md-panel {
+    font: 14px/1.35 system-ui;
+    color: var(--tinta);
+    overflow-wrap: anywhere;
+    padding-top: 0;
+  }
+  & .mi-semana button.ms-balance b {
+    max-width: 100%;
+  }
+  & .md-panel:focus {
+    outline: none;
+  }
+  & .md-totals {
+    display: flex;
+    background: linear-gradient(125deg, #0d324c, #255663);
+    margin: 0 0 13px;
+    color: #ffefcf;
+    padding: 10px 2px;
+    border-radius: 14px;
+    border: 1px solid #dda752;
+    box-shadow: 0 3px #c58f4b;
+  }
+  & .md-totals div {
+    flex: 1;
+    text-align: center;
+    font-size: 12px;
+  }
+  & .md-totals div + div {
+    border-left: 1px solid #f7d89355;
+  }
+  & .md-totals b {
+    display: block;
+    font: bold clamp(18px, 5.6vw, 24px) Georgia;
+    color: #ffdc91;
+    margin-bottom: 2px;
+  }
+  & .md-line,
+  & .md-detail > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 12px;
+  }
+  & .md-panel h4 {
+    font: bold 20px/1.1 Georgia;
+    color: inherit;
+    margin: 0;
+  }
+  & .md-card {
+    background: #fffbf1;
+    color: #472b1a;
+    border-radius: 14px;
+    border: 1px solid #d6aa70;
+    box-shadow: 0 2px #e7cd9e;
+    margin: 8px 0;
+  }
+  & .md-card summary {
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    text-align: left;
+    gap: 10px;
+    cursor: pointer;
+    list-style: none;
+  }
+  & .md-card summary::-webkit-details-marker {
+    display: none;
+  }
+  & .md-card .log-pick__cover {
+    display: block;
+    flex: none;
+    width: 56px;
+    height: 82px;
+    overflow: hidden;
+    transform: rotate(-5deg);
+    box-shadow: 0 3px 5px #361f1466;
+  }
+  & .md-card .log-pick__cover > * {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  & .md-card .gen-cover__title {
+    font-size: 10px;
+  }
+  & .md-data {
+    flex: 1;
+    font-size: 13px;
+    min-width: 0;
+  }
+  & .md-data b {
+    font: bold 18px Georgia;
+  }
+  & .md-data > b + span {
+    display: block;
+    color: #764729;
+    margin: 4px 0;
+  }
+  & .md-data strong,
+  & .md-card svg {
+    color: #205449;
+  }
+  & .md-card[open] svg {
+    transform: rotate(180deg);
+  }
+  & .md-meta {
+    display: block;
+    font-size: 12px;
+    color: #874910;
+    font-weight: bold;
+  }
+  & .md-done {
+    color: #225b49;
+  }
+  & .md-bar {
+    display: block;
+    height: 6px;
+    border-radius: 5px;
+    background: #eddcc2;
+    margin: 7px 0;
+    overflow: hidden;
+  }
+  & .md-bar i {
+    display: block;
+    height: 100%;
+    background: #c1792d;
+    border-radius: 6px;
+    transform-origin: left;
+  }
+  & .md-done i {
+    background: #297563;
+  }
+  & .md-detail {
+    border-top: 1px dashed #ca9f68;
+    margin: 0 10px;
+    padding: 8px 1px;
+    transform-origin: top;
+  }
+  & .md-detail > div {
+    font-size: 13px;
+    padding: 5px 0;
+  }
+  & .md-detail b {
+    color: #24584b;
+  }
+  & .md-next {
+    padding: 11px;
+    border: 1px solid #c39250;
+    background: #f6e5bb;
+    color: #472b1a;
+    border-radius: 14px;
+    margin-top: 12px;
+  }
+  & .md-next small {
+    display: block;
+    color: #84512b;
+    font: 800 10px system-ui;
+    letter-spacing: 1.35px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  & .md-next h4 {
+    font-size: 19px;
+    color: #16483d;
+  }
+  & .md-panel .md-next p {
+    margin: 5px 0 10px;
+    color: #472b1a;
+    text-align: left;
+  }
+  & .md-panel button {
+    cursor: pointer;
+    min-height: 44px;
+    width: 100%;
+    background: none;
+    color: inherit;
+    border: 0;
+    box-shadow: none;
+    border-radius: 11px;
+    font: bold 15px Georgia;
+  }
+  & .md-next button {
+    background: #215949;
+    color: #fff6da;
+    box-shadow: 0 3px #12382d;
+    font-size: 16px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .md-totals b {
+      animation: md-count 0.4s both;
+    }
+    & .md-totals div:nth-child(2) b {
+      animation-delay: 0.09s;
+    }
+    & .md-totals div:nth-child(3) b {
+      animation-delay: 0.18s;
+    }
+    & .md-bar i {
+      animation: md-fill 0.6s both;
+    }
+    & .md-card[open] .md-detail {
+      animation: md-page 0.32s ease-out;
+    }
+  }
+}
+@keyframes md-count {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes md-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes md-page {
+  from {
+    opacity: 0;
+    transform: perspective(380px) rotateX(-45deg);
+  }
+}

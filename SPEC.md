@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.311.0 · 2026-12-28 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.312.0 · 2026-12-28 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12846,3 +12846,9 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Registro rápido de hoy → Mis lecturas → En curso → Tengo un rato. Duraciones de 10, 20, 30 y 45 min, 20 de inicio. Solo planes con meta pendiente hoy. Excluir descansos, pausas, metas cumplidas, fechas vencidas y lecturas terminadas.
 - Aplicar §297 a cada libro con al menos dos sesiones válidas. De las metas que caben se sugiere la de mayor duración. Si ninguna cabe, mostrar un avance parcial hacia la más cercana. Empates según Mis lecturas. Vista previa limitada a la meta en páginas con porcentaje equivalente o en décimas de punto porcentual.
 - Se puede elegir otra lectura o abrir su registro habitual, también si falta ritmo. Nunca rellenar el formulario con la previsión ni cambiar el historial, los borradores o los planes. Agujas, avance dorado y aparición de cubierta respetan movimiento reducido.
+
+## 312. Mi día lector (1.312.0)
+
+- Registro rápido → Mi semana → resumen de hoy. Solo hoy abre el desglose. Agrupar sesiones activas por libro y fecha local. Omitir correcciones y registros de libros ausentes. Mostrar minutos anotados e indicar tiempos ausentes. Mantener por separado páginas y avance porcentual de cada libro. No inventar posiciones cuando falten o no sean continuas.
+- Usar las mismas metas que Mi semana, con progreso desde el comienzo de la meta diaria. Sugerir la pendiente con menor duración estimada por §297. Si falta ritmo, no estimar. Registro habitual con borradores y Deshacer, sin escribir al consultar.
+- Ocho ilustraciones de §266 según estación y luz del barrio. Contadores escalonados, barras y despliegue de las sesiones respetan la preferencia de movimiento reducido.

@@ -14,10 +14,11 @@ import { useLuzBarrio } from '../book/useLuzBarrio';
 import { playUiSound } from '../../audio/uiSounds';
 import { formatPercent, percentRead, progressLabel } from '../../domain/books';
 import { PortIcon } from '../../ui/PortIcon';
-import { dayKey } from '../../domain/dates';
+import { dayKey, parseDay } from '../../domain/dates';
 import { useAtras } from '../../hooks/useAtras';
 import { AccesosLectura } from './AccesosLectura';
 import { repartoPlan } from '../../domain/planLectura';
+import { paisajeDia } from '../../domain/miDiaLector';
 import { MisLecturas } from './MisLecturas';
 import { lecturaIntacta, useLibrary } from '../../state/useLibrary';
 import { Cover } from '../shelf/BookItem';
@@ -38,6 +39,7 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
   const [open, setOpen] = useState(false);
+  const [dia, setDia] = useState(null);
   const [rato, setRato] = useState(false);
   const [fromWeek, setFromWeek] = useState(false);
   const [formVersion, setFormVersion] = useState(0);
@@ -87,13 +89,16 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
   const closeList = useCallback(() => {
     volver.current = true;
     setRato(false);
+    setDia(null);
     setOpen(false);
   }, []);
   useAtras(open, closeList);
+  useAtras(Boolean(dia), () => setDia(null));
   useAtras(rato, () => setRato(false));
   // Todas las salidas (×, «Cancelar», Escape, tocar fuera) pasan por aquí
   const requestClose = useCallback(() => {
     if (busy) return;
+    if (dia) return setDia(null);
     if (rato) return setRato(false);
     if (open) return closeList();
     if (dirty) setAsking(true);
@@ -101,7 +106,7 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
       playUiSound('panel-close');
       salir();
     }
-  }, [busy, dirty, salir, open, closeList, rato]);
+  }, [busy, dirty, salir, open, closeList, rato, dia]);
   useEffect(() => {
     if (asking) keepRef.current?.focus();
   }, [asking]);
@@ -112,7 +117,7 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
       (directWeek ? weekRef.current : triggerRef.current)?.focus({ preventScroll: true });
       volver.current = false;
     }
-  }, [open, directWeek, rato]);
+  }, [open, directWeek, rato, dia]);
   const pick = (id, week = false) => {
     if (busy) return;
     setDirectWeek(false);
@@ -151,19 +156,19 @@ export function ReadingLogSheet({ bookId, initialDate, onClose, onSaved, onCompl
   };
 
   return (
-    <PanelShell onClose={requestClose} label={rato ? 'Tengo un rato' : open ? 'Mis lecturas' : book ? `Registrar lectura de ${book.title}` : 'Registrar lectura'} variant="log" luz={luz}>
+    <PanelShell onClose={requestClose} label={dia ? 'Mi día lector' : rato ? 'Tengo un rato' : open ? 'Mis lecturas' : book ? `Registrar lectura de ${book.title}` : 'Registrar lectura'} variant="log" luz={luz}>
       <span className="log-binding" aria-hidden="true">
         <i />
         <i />
       </span>
-      <div className={rato ? 'log-sheet log-rato' : 'log-sheet'} ref={bodyRef}>
-        <button type="button" className="log-sheet__close" onClick={requestClose} aria-label={rato ? 'Volver a mis lecturas' : open ? 'Volver al registro' : 'Cerrar'} disabled={busy}>
+      <div style={dia ? {'--md-vista':'url('+paisajeDia(dia,luz)+')'} : undefined} className={dia ? 'log-sheet log-dia' : rato ? 'log-sheet log-rato' : 'log-sheet'} ref={bodyRef}>
+        <button type="button" className="log-sheet__close" onClick={requestClose} aria-label={dia ? 'Volver a Mi semana' : rato ? 'Volver a mis lecturas' : open ? 'Volver al registro' : 'Cerrar'} disabled={busy}>
           <PortIcon name="cerrar" />
         </button>
-        <h2 className="log-sheet__heading"><span>{rato ? 'Tengo un rato' : open ? 'Mis lecturas' : 'Mi lectura'}</span></h2>
+        <h2 className="log-sheet__heading"><span data-fecha={dia ? 'Mi semana · '+parseDay(dia).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}) : undefined}>{dia ? 'Mi día lector' : rato ? 'Tengo un rato' : open ? 'Mis lecturas' : 'Mi lectura'}</span></h2>
 
         {ultimo && undo?.entry.id === ultimo && <LogUndoToast item={undo} onUndo={onUndo} className="log-toast--inline" />}
-        {open && <MisLecturas rato={rato} setRato={setRato} books={state.books} log={state.progress.readingLog} selectedId={selectedId} drafts={dirtyMap} onPick={pick} onPause={(id, resumed) => {
+        {open && <MisLecturas dia={dia} setDia={setDia} rato={rato} setRato={setRato} books={state.books} log={state.progress.readingLog} selectedId={selectedId} drafts={dirtyMap} onPick={pick} onPause={(id, resumed) => {
           if (resumed) pick(id);
           else if (selectedId === id) setSelectedId(null);
         }} canPlan={date === today} initialWeek={directWeek || fromWeek} />}
