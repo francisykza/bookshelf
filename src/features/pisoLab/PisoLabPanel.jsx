@@ -2016,7 +2016,7 @@ export function PisoLabPanel({ llegada, onAlta, onTraer, pisoId, select, onOpen,
   return (
     // Con el registro encima, Escape es suyo
     // Con el registro encima, Escape es suyo; en la habitación de inicio, Escape no la cierra (es la pantalla de inicio)
-    <PanelShell onClose={/^registro/.test(select ?? '') || /^(ficha:|ordenador|tablon|abrir:)/.test(select ?? '') || (home && !select) ? () => {} : select === 'toda' ? onBack : onClose} label={piso || isHome ? 'Interior del piso' : 'El edificio del puerto · piloto'} variant="edificio">
+    <PanelShell behindLog={/^registro/.test(select ?? '')} onClose={/^registro/.test(select ?? '') || /^(ficha:|ordenador|tablon|abrir:)/.test(select ?? '') || (home && !select) ? () => {} : select === 'toda' ? onBack : onClose} label={piso || isHome ? 'Interior del piso' : 'El edificio del puerto · piloto'} variant="edificio">
       {isHome ? (
         <HomePiso llegada={llegada} onAlta={onAlta} onTraer={onTraer} select={select} onSelect={onSelect} onBack={onBack} onExit={onExit} onOpenBook={onOpenBook} onRegister={onRegister} libroAntes={libroAntes} onOpenLibrary={onOpenLibrary} onAddBook={onAddBook} home={home} onEdificio={onEdificio} onOpenAccount={onOpenAccount} onOpenProfile={onOpenProfile} onLibo={onLibo} />
       ) : piso ? (

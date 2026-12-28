@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.308.0 aprobada para publicar.** Organizar mi semana y deshacer los repartos.
+
 - **1.307.0 aprobada y publicada el 28-12-2026.** Estabilidad de préstamos y recursos visuales (§307).
 
 - **1.306.0 aprobada y publicada el 28-12-2026.** Prórrogas con Lúa y ajuste voluntario de Mi semana (§306). SQL de prórrogas aplicado y verificado.
@@ -949,7 +951,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobación de la propuesta visual de la 1.308.0 para planificar varias lecturas. Validar también la sincronización entre dispositivos. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Verificar publicación de la 1.308.0 y preparar la propuesta visual de la 1.309.0. Validar también la sincronización entre dispositivos. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1453,6 +1455,19 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 28-12-2026 · 1.308.0 aprobada (ChatGPT)
+
+- Francisco aprueba publicar §308 y pide la propuesta visual de la 1.309.0. Se conserva el bloque validado, 1807 pruebas internas y 16 recorridos en navegador. Sin migración.
+- Sigue comprobar producción y presentar una maqueta local.
+
+### 28-12-2026 · 1.308.0 (ChatGPT, esperando aprobación, sin commit)
+
+- Pedido de Francisco. Construir la planificación semanal de varias lecturas con las tres animaciones y Deshacer.
+- Hecho. OrganizarSemana, MiSemana, planLectura, semanaLectora y pruebas. Excepción restDate para hoy, sin modificar los días habituales. Sin migración.
+- §308. Deshacer durante el día incluso después de recargar. Temas día y noche y movimiento reducido. PanelShell y PisoLabPanel mantienen el piso inerte debajo del registro restaurado. En la prueba local huerto.rls se fija la suerte para evitar que una cosecha normal reciba premio aleatorio doble. Sin cambios en la economía real.
+- Pruebas. Build correcto con aviso de paquetes grandes. Vitest 1807/1807. Edge 360 y 390 con Supabase simulado, 16/16 en v1295, v1298, v1302, v1306 y v1308. Corregidos errores iniciales de sintaxis, iniciales del calendario, precedencia CSS del velero, recarga y delimitador SQL en la prueba del huerto. Capturas en qa-report/v1308-plan. Sin vídeo. Sin verificar en Safari, dispositivos físicos ni con cuentas reales.
+- Sigue. Esperar aprobación para publicar. Todo el bloque sin commit. No requiere migraciones.
 
 ### 28-12-2026 · 1.307.0 publicada y propuesta de 1.308.0 (ChatGPT)
 

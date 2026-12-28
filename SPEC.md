@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.307.0 · 2026-12-28 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.308.0 · 2026-12-28 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12817,3 +12817,12 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Los cierres confirmados se incorporan una sola vez por carta aunque no se hubiera recibido la aceptación. Sin ficha se pueden consultar en Historial de viajes mientras el servidor facilite el título.
 - Correo y Préstamos comparten una consulta y un temporizador por cuenta. Se descartan respuestas obsoletas. Sin cambios en Supabase ni en los permisos.
 - Se omiten del paquete de producción los tres PNG originales del rincón y la lámina original de retratos. Se mantienen los WebP y los retratos individuales. Los originales permanecen en public.
+
+## 308. Organizar mi semana (1.308.0)
+
+- Registro rápido → Mi semana → Organizar. Siete días locales alineados por lectura con portada, color, páginas pendientes por día o porcentaje acumulado objetivo. Se distinguen descanso y meta cumplida. El resumen diario separa las páginas de los eBooks.
+- Elegir una lectura con meta pendiente permite repartir solo lo que falta de hoy entre los días restantes de su plan. Vista previa de las cantidades, la próxima meta en páginas con porcentaje equivalente o en porcentaje, el plazo y las demás metas de hoy. Cancelar no escribe. Sin tocar los otros libros, la posición, el registro de sesiones ni los días semanales.
+- Al confirmar se guarda readingPlan.restDate para la fecha local de hoy. La ficha y los accesos rápidos comparten repartoPlan. Deshacer restaura la distribución según el progreso actual, incluso al volver a abrir el libro desde Organizar durante el día. Reemplazar el plan elimina la excepción. Sin migración.
+- Se respetan las pausas, los borradores, las metas cumplidas, los conflictos de sincronización y el préstamo recibido. No se ofrece un reparto sin fechas disponibles o si se terminaría el día de devolución o después.
+- Recarga con el registro abierto. El piso 3D queda inerte por debajo aunque termine de cargar más tarde.
+- Despliegue de tarjetas, redistribución animada de casillas y velero de confirmación. Compatibilidad con movimiento reducido y los temas día/noche.

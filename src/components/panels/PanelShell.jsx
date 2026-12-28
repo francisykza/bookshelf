@@ -33,7 +33,7 @@ function useVisualViewportVars(veilRef, enabled) {
   }, [veilRef, enabled]);
 }
 
-export function PanelShell({ onClose, label, variant, luz, children }) {
+export function PanelShell({ onClose, label, variant, luz, children, behindLog = false }) {
   const ref = useRef(null);
   const veilRef = useRef(null);
   // 1.62 (§62.4): también la comunidad, para que el redactor del club quede por encima del teclado
@@ -90,6 +90,8 @@ export function PanelShell({ onClose, label, variant, luz, children }) {
   return createPortal(
     <div
       ref={veilRef}
+      inert={behindLog || undefined}
+      style={behindLog ? { zIndex: 999 } : undefined}
       className="panel-veil"
       data-variant={variant}
       onPointerDown={(event) => {

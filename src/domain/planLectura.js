@@ -36,7 +36,8 @@ export function repartoPlan(book, plan, today = dayKey()) {
   if (plan.end < today) return { ...base, error: 'La fecha ya pasó. Elige otra para continuar.' };
   const dates = [];
   for (let d = parseDay(today); dayKey(d) <= plan.end; d = addDays(d, 1)) {
-    if (plan.days[(d.getDay() + 6) % 7]) dates.push(dayKey(d));
+    const date = dayKey(d);
+    if (date !== plan.restDate && plan.days[(d.getDay() + 6) % 7]) dates.push(date);
   }
   if (!dates.length) return { ...base, error: 'Selecciona algún día de lectura dentro del plazo.' };
   const rows = [];
@@ -66,4 +67,27 @@ export function repartoPlan(book, plan, today = dayKey()) {
     rows.push({ date: dates[i], amount: target - previous, target });
   }
   return { ...base, completed, rows };
+}
+
+// Una excepción de calendario, sin cambiar el patrón semanal, la posición ni el vencimiento.
+export function repartirHoy(book, today, loan) {
+  const plan = book?.readingPlan;
+  if (!planValido(plan) || book.status !== 'reading' || book.pausedAt) return { error: 'Esta lectura no tiene un plan activo.' };
+  const undo = plan.restDate === today;
+  if (undo) {
+    const next = { ...plan };
+    delete next.restDate;
+    return { plan: next, undo: true };
+  }
+  const route = repartoPlan(book, plan, today);
+  const first = route.rows[0];
+  if (route.error) return { error: route.error };
+  if (route.completed) return { error: 'Ya has cumplido la meta de hoy.' };
+  if (first?.date !== today) return { error: 'Hoy descansas de esta lectura.' };
+  const next = { ...plan, restDate: today };
+  const preview = repartoPlan(book, next, today);
+  if (!preview.rows.length) return { error: 'No quedan otros días de lectura antes del fin del plan. Revisa la fecha en Mi plan de lectura.' };
+  if (loan?.side === 'in' && loan.bookId === book.id && loan.due && preview.rows.at(-1).date >= loan.due)
+    return { error: 'La lectura debe terminar antes de la devolución. Revisa el plazo del préstamo.' };
+  return { plan: next, preview, amount: first.amount, undo: false };
 }

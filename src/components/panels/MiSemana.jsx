@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { OrganizarSemana } from './OrganizarSemana';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { dayKey, parseDay } from '../../domain/dates';
 import { fmtNum, formatPercent } from '../../domain/books';
@@ -7,6 +8,7 @@ import { semanaLectora } from '../../domain/semanaLectora';
 import { Cover } from '../shelf/BookItem';
 import { Velero } from '../book/PlanLectura';
 import './miSemana.css';
+import './organizarSemana.css';
 
 const colors = ['#d78b37', '#809bda', '#52a48b', '#bd738d', '#9580bc', '#699294'];
 const styleFor = (item) => ({ '--dot': colors[item.color % colors.length] });
@@ -54,10 +56,13 @@ function Meta({ item, today, draft, onPick, index }) {
 export function MiSemana({ books, drafts, onPick }) {
   const [today, setToday] = useState(() => dayKey());
   const [index, select] = useState(0);
+  const [organizing, organize] = useState(false);
+  const opener = useRef(null);
   useEffect(() => {
     const refresh = () => {
       const next = dayKey();
       if (next !== today) {
+        organize(false);
         setToday(next);
         select(0);
       }
@@ -71,6 +76,19 @@ export function MiSemana({ books, drafts, onPick }) {
   }, [today]);
   const { days, planned, expired } = useMemo(() => semanaLectora(books, today), [books, today]);
   const { date, items } = days[index];
+  const canOrganize = planned > expired && (days.some((day) => day.items.some((x) => x.book.status === 'reading')) ||
+    books.some((b) => b.status === 'reading' && !b.pausedAt && b.readingPlan?.restDate === today));
+  const pending = items.filter((item) => !item.done);
+  const pages = pending.reduce((n, item) => n + (item.percent ? 0 : item.amount), 0);
+  const ebooks = pending.filter((item) => item.percent);
+  const detail = [
+    pages ? fmtNum(pages) + ' pág.' : '',
+    ebooks.length === 1 ? 'eBook hasta el ' + formatPercent(ebooks[0].target / 10) : ebooks.length ? ebooks.length + ' eBooks' : '',
+  ].filter(Boolean).join(' · ');
+  if (organizing) return <OrganizarSemana days={days} today={today} drafts={drafts} close={() => {
+    organize(false);
+    requestAnimationFrame(() => opener.current?.focus({ preventScroll: true }));
+  }} />;
   const done = items.filter((item) => item.done).length;
   const summary = !items.length
     ? 'Sin metas para este día'
@@ -84,10 +102,8 @@ export function MiSemana({ books, drafts, onPick }) {
   return (
     <section className="mi-semana" aria-label="Mi semana">
       <div className="ms-row">
-        <h3>Próximos 7 días</h3>
-        <small>
-          {label(today)} – {label(days[6].date)}
-        </small>
+        <h3>{label(today)} – {label(days[6].date)}</h3>
+        {canOrganize && <button className="ms-organize" type="button" ref={opener} onClick={() => organize(true)}>Organizar ›</button>}
       </div>
       <div className="ms-days" role="group" aria-label="Elegir día">
         {days.map((day, k) => {
@@ -112,6 +128,7 @@ export function MiSemana({ books, drafts, onPick }) {
           {label(date, true)}
         </small>
         <b>{summary}</b>
+        {detail && <span className="ms-detail">{detail}</span>}
         <Velero key={date} />
       </div>
       <div key={date}>

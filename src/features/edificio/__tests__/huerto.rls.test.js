@@ -19,6 +19,8 @@ const recoger = (u, m, dia) => call(u, 'select piso_huerto_recoger($1, $2::date)
 // Como si el último riego fuera de ayer (para pasar de día sin esperar)
 const ayerRegada = (u) => db.query('update piso_huerto set regada = current_date - 1 where user_id = $1', [u]);
 
+const suerte = (v) => db.query(`create or replace function piso_huerto_suerte() returns double precision language sql volatile set search_path = '' as $$ select ${v}::float8 $$`);
+
 beforeAll(async () => {
   db = await createDatabase();
   [A, B] = await createUsers(db, 2);
@@ -72,6 +74,8 @@ describe('con la terracita', () => {
   it('se riega una vez al día y crece una fase; madura, no pasa de la suya', async () => {
     const d = await hoy();
     expect(await rejects(as(db, A, (q) => q('select piso_huerto_regar(1, $1::date, 3)', [d])))).toMatch(/ya la has regado/);
+    // Esta cosecha mide el premio normal. El doble se comprueba por separado.
+    await suerte(0.9);
     for (const fase of [2, 3, 4]) {
       await ayerRegada(A);
       expect(huertoDe(await regar(A, 1, d, 3)).macetas[0]).toMatchObject({ fase, regada: true });
@@ -140,7 +144,6 @@ describe('nadie de fuera', () => {
 // 1.212 · La planta perfecta (20270123120000_huerto_perfecta_y_visitas.sql): con tres estrellas, 1 de cada 5 al madurar (la suerte
 // se fija aquí); el doble en cada cosecha, dentro del tope; se lleva a tu piso y ese día leer da 20 (o los 10 que faltan)
 describe('la planta perfecta', () => {
-  const suerte = (v) => db.query(`create or replace function piso_huerto_suerte() returns double precision language sql volatile set search_path = '' as $$ select ${v}::float8 $$`);
   const llevar = (u, m, dia) => call(u, 'select piso_huerto_llevar($1, $2::date) as r', [m, dia]);
   const inv = (u, id) => db.query('select copias from piso_inventario where user_id = $1 and mueble = $2', [u, id]).then((r) => r.rows[0]?.copias ?? 0);
 

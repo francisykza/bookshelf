@@ -12,7 +12,7 @@ export function semanaLectora(books, today = dayKey()) {
     const plan = book.readingPlan;
     if (book.pausedAt || !planValido(plan)) continue;
     const finished =
-      book.status === 'read' && plan.day === today && finishDay(book.finishedAt) === today && plan.days[(start.getDay() + 6) % 7] && plan.end >= today;
+      book.status === 'read' && plan.restDate !== today && plan.day === today && finishDay(book.finishedAt) === today && plan.days[(start.getDay() + 6) % 7] && plan.end >= today;
     if (book.status !== 'reading' && !finished) continue;
     const { rows, completed, current, total, percent, error } = repartoPlan(book, plan, today);
     const base = { book, percent, current, total, color: planned++ };
