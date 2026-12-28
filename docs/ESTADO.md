@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.310.0 aprobada, en publicación.** Recuperar un libro (§310).
+- **1.310.0 aprobada y publicada el 28-12-2026.** Recuperar un libro (§310).
 
 - **1.309.0 aprobada y publicada el 28-12-2026.** Mi biblioteca en la nube (§309).
 
@@ -955,7 +955,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente verificar publicación de la 1.310.0. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobación de Tengo un rato (propuesta 1.311.0). Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1459,6 +1459,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 28-12-2026 · 1.310.0 publicada y propuesta de 1.311.0 (ChatGPT)
+
+- Francisco aprobó publicar la 1.310.0 y volver a centrarnos en la lectura diaria.
+- Publicado 158b339 (§310) en ambas ramas. Vercel correcto y https://libotown.es/sw.js verificado con v1.310.0. Sin migraciones.
+- Maqueta local qa-report/v1311-rato/maqueta.html. Desde Mis lecturas, Tengo un rato compara las metas de hoy de varios libros con los minutos disponibles según §297. Agujas, barra de previsión y cambio de portada. Registro real separado.
+- Probadas selección de tiempo, alternativa, progreso parcial y apertura del registro en Edge a 360 y 390 con datos ficticios. Sin móvil real. Sigue esperar aprobación antes de implementar. Sin cambios de aplicación para la 1.311.0.
 
 ### 28-12-2026 · 1.310.0 aprobada (ChatGPT)
 
