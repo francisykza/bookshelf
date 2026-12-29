@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.317.0 · 2026-12-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.318.0 · 2026-12-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12886,3 +12886,9 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Registro rápido → Mi semana → Hoy → Ver mi día lector. Se abre hoy y se permiten las seis fechas locales anteriores. Barras de minutos, suma de minutos registrados y días con actividad. ◆ distingue un día con sesiones sin tiempo de un día sin lecturas (–).
 - Al seleccionar una fecha se recuperan los libros y las sesiones vigentes del historial de ese día. Los detalles muestran la fecha del registro y los tramos en su unidad original. Solo hoy muestra las metas y sugerencias actuales. Sin actividad se muestra Lúa. «Volver a hoy» devuelve el foco al día actual.
 - Sin escrituras adicionales, sin reactivar Deshacer ni alterar borradores. Se agrupan las fechas en una sola pasada por el intervalo. Animación de barras, selección dorada y cambio de página opcionales según la preferencia de movimiento reducido.
+
+## 318. Tiempo de lectura · 1.318.0
+
+- Mi día lector → últimos siete días → libro → resumen. Añadir o editar minutos de una sesión con identificador único. Selector de 5, 10, 15, 20 o 30 minutos, botones ±1 y entrada de enteros entre 1 y 1440. Previsualizar el cambio en el día y en los últimos siete días. Confirmar antes de quitar únicamente los minutos.
+- Se actualiza solo minutes en la sesión original mediante guardarHistorial. Se mantiene la fecha, la posición, el libro, el plan, los sellos y el resto de sesiones. Fallo de escritura recuperable sin perder la entrada. Deshacer el último cambio en el mismo resumen mientras el historial y el libro sigan intactos.
+- Arco dorado, realce de la duración y sello de confirmación con movimiento reducido. Sin migraciones.

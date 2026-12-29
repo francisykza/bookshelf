@@ -4,6 +4,7 @@ import { fmtNum, formatPercent } from '../../domain/books';
 import { minutosSesion, progresoMeta } from '../../domain/miDiaLector';
 import { equivalentePagina } from '../../domain/planLectura';
 import { Cover } from '../shelf/BookItem';
+import { TiempoSesion } from './TiempoSesion';
 import { DialogoBalance } from './BalanceLectura';
 import './sesionesDia.css';
 
@@ -47,7 +48,7 @@ function MetaHoy({ meta }) {
   );
 }
 
-function Detalle({ grupo, meta, today, index, choose, close }) {
+function Detalle({ recientes, grupo, meta, today, index, choose, close }) {
   const { entries, book, pages, puntos } = grupo;
   const e = entries[index],
     pct = e.unit === 'percent';
@@ -118,11 +119,12 @@ function Detalle({ grupo, meta, today, index, choose, close }) {
         )}
       </div>
       <MetaHoy meta={meta} />
+      {e.id && <TiempoSesion key={e.id} entry={e} book={book} recientes={recientes} />}
     </DialogoBalance>
   );
 }
 
-export function SesionesDia({ grupo, meta, today }) {
+export function SesionesDia({ recientes, grupo, meta, today }) {
   const [selected, choose] = useState(null);
   const index = selected ? grupo.entries.findIndex((e) => (selected.id != null ? e.id === selected.id : e === selected)) : -1;
   return (
@@ -145,7 +147,7 @@ export function SesionesDia({ grupo, meta, today }) {
           );
         })}
       </div>
-      {index >= 0 && <Detalle grupo={grupo} meta={meta} today={today} index={index} choose={choose} close={() => choose(null)} />}
+      {index >= 0 && <Detalle recientes={recientes} grupo={grupo} meta={meta} today={today} index={index} choose={choose} close={() => choose(null)} />}
     </>
   );
 }

@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.318.0 aprobada para publicar.** Tiempo de lectura (§318).
+
 - **1.317.0 aprobada y publicada el 29-12-2026.** Últimos siete días (§317).
 
 - **1.316.0 aprobada y publicada el 29-12-2026.** Mis sesiones de hoy (§316).
@@ -969,7 +971,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobación de Tiempo de lectura (propuesta 1.318.0). Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente verificar publicación de la 1.318.0. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1473,6 +1475,19 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 29-12-2026 · Hoja de ruta del barrio (ChatGPT, sin commit)
+
+- Francisco aprueba la dirección del plan de lectura, 3D, personajes, economía y comunidad. Sin autorización nueva de publicación.
+- docs/PLAN-MUNDO-3D.md recoge la primera auditoría. Sin cambios en la app en este bloque. Edge y nube simulada, dos recorridos a 360 y 390 px con tres luces. El contador tapa el centro del cierre de Tu rincón en ambos tamaños. Evidencias locales en qa-report/mundo-318.
+- Sigue completar auditoría y priorizar el solapamiento. Pendientes móviles reales, locales, permisos entre cuentas y costes. La 1.318.0 y estos documentos quedan sin commit. Sin migraciones.
+
+### 29-12-2026 · 1.318.0 aprobada (ChatGPT)
+
+- Francisco aprobó la edición de minutos con tres animaciones y Deshacer.
+- Hecho. TiempoSesion, BalanceLectura, MiDiaLector, SesionesDia, useLibrary, pruebas y SPEC §318. Edición y retirada de minutos con confirmación de escritura, totales previstos y Deshacer en el mismo resumen.
+- Vitest 1840/1840 y build correcto con aviso de paquetes de más de 500 kB. Playwright Edge a 360 y 390 con nube simulada. Tras desactivar explícitamente la transición del arco al reducir movimiento, v1318 4/4 (incluye fallo de guardado y reintento). v1316 y v1317 6/6. Capturas qa-report/v1318-app. Sin móvil físico.
+- Francisco aprueba publicar la 1.318.0 y comenzar la auditoría integral de la 1.319.0. Sin migraciones.
 
 ### 29-12-2026 · 1.317.0 publicada y propuesta de 1.318.0 (ChatGPT)
 

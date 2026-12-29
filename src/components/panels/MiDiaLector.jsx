@@ -8,7 +8,7 @@ import { progresoMeta, siguienteMeta } from '../../domain/miDiaLector';
 import './miDiaLector.css';
 import { DiasRecientes } from './DiasRecientes';
 
-function LibroDia({ grupo, meta, today }) {
+function LibroDia({ grupo, meta, today, recientes }) {
   const { book, entries, pages, puntos, minutos } = grupo;
   const recorrido = tramo(entries);
   const dato = [recorrido ? sesionesTexto(entries.length) : avance(pages, puntos), minutos ? minutos + ' min' : ''].filter(Boolean).join(' · ');
@@ -33,7 +33,7 @@ function LibroDia({ grupo, meta, today }) {
         </span>
         <ChevronDown size={17} aria-hidden="true" />
       </summary>
-      <SesionesDia grupo={grupo} meta={meta} today={today} />
+      <SesionesDia recientes={recientes} grupo={grupo} meta={meta} today={today} />
     </details>
   );
 }
@@ -83,7 +83,7 @@ export function MiDiaLector({ today, recientes, dia, setDia, items, log, onPick,
         <span>Puedes consultar otro día en la barra superior.</span>
       </div>}
       {grupos.map((g) => (
-        <LibroDia key={g.book.id} grupo={g} meta={hoy ? metas.get(g.book.id) : null} today={today} />
+        <LibroDia recientes={recientes} key={g.book.id} grupo={g} meta={hoy ? metas.get(g.book.id) : null} today={today} />
       ))}
       {hoy && (siguiente ? (
         <div className="md-next">

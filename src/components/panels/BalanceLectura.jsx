@@ -41,7 +41,7 @@ function Ruta({ goal, entry, pos }) {
     </div>
   );
 }
-export function DialogoBalance({ close, label, back, children }) {
+export function DialogoBalance({ close, label, back, children, title = 'Tu rato de lectura', headingId = 'bl-title' }) {
   const ref = useRef(null);
   useAtras(true, close);
   useLayoutEffect(() => {
@@ -57,18 +57,19 @@ export function DialogoBalance({ close, label, back, children }) {
   return createPortal(
     <dialog
       className="bl-dialog"
-      aria-labelledby="bl-title"
+      aria-labelledby={headingId}
       ref={ref}
       onCancel={(e) => {
         e.preventDefault();
+        e.stopPropagation();
         close();
       }}
       onKeyDown={(e) => e.stopPropagation()}
     >
       <header>
         <small>{label}</small>
-        <h1 tabIndex={-1} id="bl-title">
-          Tu rato de lectura
+        <h1 tabIndex={-1} id={headingId}>
+          {title}
         </h1>
       </header>
       <section>

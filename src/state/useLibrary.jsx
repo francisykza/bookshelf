@@ -304,6 +304,17 @@ function reducerBase(state, action) {
         progress: { ...state.progress, readingLog: log },
       };
     }
+    case 'minutosSesion': {
+      const { entry, minutes } = action;
+      const log = state.progress.readingLog;
+      if (!entry?.id || entry.kind === 'correction' || !log.includes(entry) || log.filter(e => e.id === entry.id).length !== 1) return state;
+      if (minutes !== null && (!Number.isInteger(minutes) || minutes < 1 || minutes > 1440)) return state;
+      if ((entry.minutes ?? null) === minutes) return state;
+      const updated = { ...entry };
+      if (minutes === null) delete updated.minutes;
+      else updated.minutes = minutes;
+      return { ...state, progress: { ...state.progress, readingLog: log.map(e => e === entry ? updated : e) } };
+    }
     case 'editSession':
     case 'removeSession': {
       const log = state.progress.readingLog;

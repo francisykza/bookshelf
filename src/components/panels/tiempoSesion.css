@@ -1,0 +1,203 @@
+.bl-dialog {
+  & .ts-clock {
+    position: relative;
+    margin: -27px 0 14px;
+    color: #fff4d8;
+    background: linear-gradient(125deg, #0d324c, #255663);
+    border-radius: 15px;
+    box-shadow: 0 3px #d5984c;
+    border: 1px solid #ddaf6b;
+    padding: 12px 10px 10px;
+  }
+  & .ts-clock label {
+    display: block;
+    text-align: center;
+    color: #ffdd98;
+    font: bold 17px Georgia;
+  }
+  & .ts-dial {
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+    margin: 8px 0;
+  }
+  & .ts-dial button {
+    background: #ffffff10;
+    color: #fff2c7;
+    font: bold 24px Georgia;
+    border: 1px solid #dcb06e;
+    border-radius: 50%;
+    width: 46px;
+    height: 46px;
+    min-height: 46px;
+    padding: 0;
+  }
+  & .ts-dial div {
+    position: relative;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    width: 122px;
+    height: 122px;
+    background: #102e42;
+    border-radius: 50%;
+  }
+  & .ts-dial svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    pointer-events: none;
+  }
+  & .ts-dial input {
+    position: relative;
+    width: 100px;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    border: none;
+    color: #fff1ce;
+    background: transparent;
+    font: bold 36px Georgia;
+    font-variant-numeric: tabular-nums;
+  }
+  & .ts-dial input:focus {
+    outline: 2px solid #facc71;
+  }
+  & .ts-dial span {
+    font-size: 12px;
+  }
+  & .ts-quick {
+    display: flex;
+    gap: 6px;
+  }
+  & .ts-quick button {
+    min-width: 0;
+    padding: 0;
+    background: #ffffff0b;
+    border: 1px solid #ffffff50;
+    font: bold 14px system-ui;
+    color: #fff1cd;
+  }
+  & .ts-quick span {
+    display: block;
+    font-size: 11px;
+  }
+  & .ts-quick button[aria-pressed='true'] {
+    background: #ffda8b;
+    color: #422817;
+  }
+  & .ts-totals {
+    padding: 10px 12px;
+    border: 1px solid #d2a569;
+    background: #f8e6bf;
+    border-radius: 13px;
+    margin: 12px 0;
+  }
+  & .ts-totals div {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    gap: 4px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  & .ts-totals div span:first-letter {
+    text-transform: uppercase;
+  }
+  & .ts-totals b {
+    font: bold 16px Georgia;
+    color: #18554b;
+  }
+  & .ts-totals div + div {
+    border-top: 1px dashed #cda36b;
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+  & .ts-editor > p {
+    font: 13px/1.35 system-ui;
+    color: #654326;
+    text-align: center;
+    margin: 11px 0;
+  }
+  & .ts-editor button:disabled {
+    opacity: 0.55;
+  }
+  & .ts-editor + .bl-close,
+  & .ts-remove {
+    background: none;
+    color: #482f1d;
+    box-shadow: none;
+    border: 0;
+    font: 700 14px system-ui;
+  }
+  & .ts-editor + .bl-close {
+    margin-top: 5px;
+  }
+  & .ts-remove {
+    color: #933e26;
+    margin-top: 6px;
+  }
+  & .ts-remove + .bl-close {
+    margin-top: 0;
+  }
+  & .ts-editor [role='alert'] {
+    color: #8f301f;
+    text-align: center;
+    font-weight: bold;
+  }
+  & .ts-saved {
+    background: #dce9d0;
+    border: 1px solid #97ac82;
+    padding: 4px 8px;
+    border-radius: 11px;
+    text-align: center;
+    color: #194938;
+    font-weight: bold;
+    margin: 10px 0;
+  }
+  & .ts-saved button {
+    background: none;
+    color: inherit;
+    border: 0;
+    width: auto;
+    text-decoration: underline;
+    min-height: 44px;
+    font: inherit;
+  }
+  & .ts-open {
+    background: #f8e6bf;
+    color: #18554b;
+    border: 1px solid #ad7a40;
+    margin: 0 0 10px;
+    font: bold 16px Georgia;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & .ts-arc {
+      transition-property: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .ts-arc {
+      transition: stroke-dashoffset 0.45s;
+    }
+    & .ts-quick button[aria-pressed='true'] {
+      animation: tsPress 0.3s ease-out;
+    }
+    & .ts-saved {
+      animation: tsSeal 0.42s ease-out;
+    }
+  }
+}
+@keyframes tsPress {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes tsSeal {
+  from {
+    transform: scale(1.06);
+    opacity: 0;
+  }
+}
