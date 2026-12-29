@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.315.0 aprobada para publicar.** Tu rato de lectura (§315).
+
 - **1.314.0 aprobada y publicada el 29-12-2026.** Retomar mi lectura (§314).
 
 - **1.313.0 aprobada y publicada el 29-12-2026.** Mi rato de lectura (§313).
@@ -963,7 +965,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobación de Tu rato de lectura (propuesta 1.315.0). Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente verificar publicación de la 1.315.0. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1467,6 +1469,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 29-12-2026 · 1.315.0 aprobada (ChatGPT)
+
+- Francisco aprobó construir Tu rato de lectura con tres animaciones y marcapáginas existentes.
+- Hecho. App, ReadingLogSheet, BalanceLectura, MarcaLectura, dominio balanceLectura y SPEC §315. Resumen opcional al guardar en registro rápido. Pausa el plazo de Deshacer durante la consulta. Marcapáginas privado independiente.
+- Vitest 1833/1833 y build correcto con aviso de paquetes de más de 500 kB. Playwright Edge en 360 y 390 con nube simulada. v1315 4/4. v1296 inicialmente falló en ambos tamaños porque la recarga recuperaba el registro rápido sobre el menú. Prueba actualizada para cerrar el registro y repetida 2/2. Capturas qa-report/v1315-app. Sin móvil físico.
+- Francisco aprueba publicar la 1.315.0 y preparar la propuesta visual de la 1.316.0. Sin migraciones.
 
 ### 29-12-2026 · 1.314.0 publicada y propuesta de 1.315.0 (ChatGPT)
 

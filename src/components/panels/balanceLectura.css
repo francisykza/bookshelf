@@ -1,0 +1,253 @@
+.log-toast:has(.balance-open),
+#modal-root .log-toast:has(.balance-open) {
+  display: grid !important;
+  grid-template-columns: auto 1fr 1fr;
+  gap: 2px 8px;
+  min-width: min(280px, 88vw);
+  & > span {
+    grid-column: 2/-1;
+  }
+  & > .balance-open {
+    grid-column: 2;
+  }
+  & > button {
+    margin: 0;
+    width: 100%;
+    padding: 0;
+    min-height: 44px;
+    font-size: 15px;
+  }
+}
+.bl-dialog {
+  width: min(400px, 94vw);
+  max-width: 96vw;
+  max-height: 93dvh;
+  margin: auto;
+  padding: 0;
+  background: #fff2d6;
+  color: #472b1a;
+  font: 14px/1.35 system-ui;
+  border: 3px solid #63362b;
+  border-radius: 22px;
+  overscroll-behavior: contain;
+  box-shadow:
+    0 6px #371c18,
+    0 12px 30px #1e0e0b80;
+  overflow-wrap: anywhere;
+  &::backdrop {
+    background: #21150fba;
+    backdrop-filter: blur(4px);
+  }
+  & header {
+    background:
+      linear-gradient(90deg, #051f36ec, #0b284367 60%, transparent),
+      url(/assets/library/ficha-255/barrio.webp) center 55% / cover;
+    padding: 26px 15px 48px;
+    color: #fff4d9;
+    border-bottom: 3px double #c98e38;
+  }
+  & h1,
+  & h2 {
+    font: bold 20px/1.12 Georgia;
+    margin: 0;
+    color: inherit;
+  }
+  & h1 {
+    font-size: clamp(23px, 7vw, 28px);
+    text-shadow: 0 2px 6px #251409;
+    outline: none;
+  }
+  & small {
+    display: block;
+    color: #ffda8f;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  & section {
+    padding: 0 13px 15px;
+  }
+  & button {
+    cursor: pointer;
+    width: 100%;
+    border-radius: 11px;
+    min-height: 48px;
+  }
+  & .bl-stats {
+    background: linear-gradient(125deg, #0d324c, #255663);
+    display: flex;
+    position: relative;
+    margin: -27px 0 15px;
+    color: #ffefcf;
+    padding: 12px 2px;
+    border-radius: 14px;
+    border: 1px solid #dda752;
+    box-shadow: 0 3px #c58f4b;
+  }
+  & .bl-stats div {
+    flex: 1;
+    text-align: center;
+    font-size: 12px;
+    min-width: 0;
+  }
+  & .bl-stats div + div {
+    border-left: 1px solid #f7d89355;
+  }
+  & .bl-stats b {
+    display: block;
+    font: bold clamp(19px, 6vw, 24px) Georgia;
+    color: #ffdc91;
+    margin-bottom: 2px;
+  }
+  & article {
+    background: #fffbf1;
+    border-radius: 14px;
+    border: 1px solid #d6aa70;
+    box-shadow: 0 2px #e7cd9e;
+    margin: 11px 0;
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    gap: 14px;
+  }
+  & article p {
+    margin: 4px 0;
+    font-size: 13px;
+  }
+  & article strong {
+    color: #1b594b;
+    font-size: 13px;
+  }
+  & .bl-cover {
+    flex: none;
+    width: 56px;
+    height: 82px;
+    transform: rotate(-5deg);
+    overflow: hidden;
+    box-shadow: 0 3px 6px #361f1466;
+  }
+  & .bl-cover > * {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  & .gen-cover__title {
+    font-size: 11px;
+  }
+  & .bl-route {
+    background: linear-gradient(145deg, #102b47, #145064);
+    border: 1px solid #d59b44;
+    box-shadow: 0 3px #bf8c50;
+    padding: 13px 15px;
+    border-radius: 14px;
+    color: #fff4d8;
+    margin: 14px 0 16px;
+  }
+  & .bl-route h2 {
+    color: #ffe09b;
+    font-size: 19px;
+  }
+  & .bl-route p {
+    margin: 7px 0 0;
+    font-size: 13px;
+  }
+  & .bl-track {
+    margin: 34px 0 6px;
+    border-radius: 6px;
+    background: #ffffff42;
+    height: 7px;
+  }
+  & .bl-track i {
+    display: block;
+    position: relative;
+    background: linear-gradient(90deg, #e59836, #ffe290);
+    height: 100%;
+    border-radius: 6px;
+  }
+  & .bl-track svg {
+    position: absolute;
+    right: -16px;
+    bottom: 7px;
+  }
+  & .bl-end {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #ffebbe;
+  }
+  & .balance-mark {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    background: #f7e5be;
+    color: #633621;
+    border: 1px solid #dbaf71;
+    padding: 12px;
+    margin: 12px 0;
+  }
+  & .balance-mark span:first-child {
+    align-self: flex-start;
+    background: #a0392c;
+    color: #ffe4a0;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 77%, 0 100%);
+    height: 39px;
+    width: 26px;
+    text-align: center;
+    padding-top: 5px;
+    flex: none;
+  }
+  & .balance-mark strong {
+    font: bold 17px Georgia;
+  }
+  & .balance-mark em {
+    font: 13px system-ui;
+    display: block;
+    margin-top: 3px;
+    overflow-wrap: anywhere;
+  }
+  & .balance-mark span:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+  }
+  & .balance-mark b {
+    font-size: 22px;
+  }
+  & .bl-close {
+    background: #1b5549;
+    color: #fff7dc;
+    font: bold 17px Georgia;
+    box-shadow: 0 3px #11392f;
+    border: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .bl-track i {
+      animation: blViaje 1s ease-out;
+    }
+    & .balance-mark span:first-child {
+      animation: blCinta 0.55s ease-out;
+    }
+    & .bl-stats {
+      animation: blSube 0.42s ease-out;
+    }
+  }
+}
+@keyframes blViaje {
+  from {
+    width: 0;
+  }
+}
+@keyframes blCinta {
+  from {
+    transform: translateY(-9px);
+    opacity: 0;
+  }
+}
+@keyframes blSube {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

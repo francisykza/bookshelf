@@ -33,14 +33,14 @@ function Book({ book }) {
   );
 }
 
-function Marker({ initial, close }) {
+function Marker({ initial, close, edit }) {
   const { state, actions } = useLibrary();
   const books = state.books.filter((b) => b.status === 'reading' && !b.pausedAt);
   const [id, select] = useState(initial);
   const book = books.find((b) => b.id === id);
   const marks = state.settings.readingMarks || {};
   const mark = marks[id];
-  const [drafts, setDrafts] = useState({});
+  const [drafts, setDrafts] = useState(() => edit ? { [initial]: { chapter: mark?.chapter || '', note: mark?.note || '' } } : {});
   const draft = drafts[id];
   const [picker, pick] = useState(false);
   const [confirm, setConfirm] = useState('');
@@ -251,15 +251,16 @@ function Marker({ initial, close }) {
   );
 }
 
-export function MarcaLectura({ book, compact }) {
+export function MarcaLectura({ book, compact, children }) {
   const [open, setOpen] = useState(false);
   return (
     <>
+      {children ? <button type="button" className="balance-mark" onClick={() => setOpen(true)}>{children}</button> :
       <button type="button" className={'marca-link' + (compact ? ' compact' : '')} onClick={() => setOpen(true)}>
         <Bookmark size={18} />
         ¿Por dónde iba?
-      </button>
-      {open && <Marker initial={book.id} close={() => setOpen(false)} />}
+      </button>}
+      {open && <Marker edit={Boolean(children)} initial={book.id} close={() => setOpen(false)} />}
     </>
   );
 }

@@ -50,7 +50,8 @@ import { AmigoHandler } from './features/social/amigos/AmigoHandler';
 import { AmigosSync } from './features/social/amigos/AmigosSync';
 import { MisionesSync } from './features/edificio/MisionesSync';
 import { AvisoCelestino } from './features/celestino/AvisoCelestino';
-import { LibraryProvider, useLibrary } from './state/useLibrary';
+import { BalanceLectura } from './components/panels/BalanceLectura';
+import { LibraryProvider, useLibrary, lecturaIntacta } from './state/useLibrary';
 
 // La comunidad se descarga solo al abrirla (SPEC §25.13)
 const SocialHub = lazy(() => import('./features/social/components/SocialHub').then((m) => ({ default: m.SocialHub })));
@@ -182,10 +183,19 @@ function Sanctuary() {
   // 1.59 (SPEC §59.7): la caducidad cuenta desde el registro (`at`), no desde que el aviso se monta: abrir y cerrar un
   // panel (que lo oculta) ya no lo hace reaparecer ni reinicia sus 8 s
   useEffect(() => {
-    if (!undoLog) return undefined;
+    if (!undoLog || undoLog.pausedAt != null) return undefined;
     const id = setTimeout(() => setUndoLog((u) => (u === undoLog ? null : u)), Math.max(0, undoLog.at + UNDO_MS - Date.now()));
     return () => clearTimeout(id);
   }, [undoLog]);
+  // Solo el resumen de este aviso suspende el plazo, sin regalar otros ocho segundos.
+  const verResumen = () => {
+    const now = Date.now();
+    setUndoLog(u => u && now < u.at + UNDO_MS && u.pausedAt == null ? {...u, pausedAt:now} : u);
+  };
+  const cerrarResumen = () => {
+    const now = Date.now();
+    setUndoLog(u => u?.pausedAt != null ? {...u, at:u.at + Math.max(0, now-u.pausedAt), pausedAt:null} : u);
+  };
   const undoLastLog = () => {
     if (!undoLog) return;
     actions.revertLog(undoLog.entry.id, undoLog.before, undoLog.figuresBefore, undoLog.original, undoLog.previo, undoLog.control);
@@ -335,6 +345,7 @@ function Sanctuary() {
           bookId={panel.type === 'log' ? panel.id : currentBook(state.books, settings)?.id}
           initialDate={panel.type === 'pisoLab' ? panel.select.split(':')[1] : undefined}
           onClose={close}
+          onSummary={verResumen}
           undo={undoLog}
           onUndo={undoLastLog}
           onSaved={(entry, meta) => {
@@ -363,11 +374,13 @@ function Sanctuary() {
         <div key={efectoLectura.id} className={efectoLectura.tinta ? 'resena-tinta' : 'lectura-efecto'} data-fin={efectoLectura.fin || undefined} aria-hidden="true" />,
         modalRoot(),
       )}
-      {!panel && <LogUndoToast item={undoLog} onUndo={undoLastLog} />}
+      {undoLog?.pausedAt != null && <BalanceLectura item={undoLog} close={cerrarResumen}
+        valid={lecturaIntacta(state, undoLog.control)} />}
+      {!panel && <LogUndoToast onSummary={verResumen} item={undoLog} onUndo={undoLastLog} />}
       {/* 1.136 (SPEC §136.6): en la dirección de antes, el aviso de la mudanza a libotown.es, solo en tu piso */}
       <AvisoDireccion lugar={panel?.type === 'pisoLab' && panel.id === HOME_PISO && !panel.select ? 'piso' : null} />
       {/* Piloto: al volver a la habitación tras registrar, el mismo aviso, por encima del panel del piso */}
-      {panel?.type === 'pisoLab' && panel.id && (!panel.select || panel.select.startsWith('ordenador')) && createPortal(<LogUndoToast item={undoLog} onUndo={undoLastLog} />, modalRoot())}
+      {panel?.type === 'pisoLab' && panel.id && (!panel.select || panel.select.startsWith('ordenador')) && createPortal(<LogUndoToast onSummary={verResumen} item={undoLog} onUndo={undoLastLog} />, modalRoot())}
       {panel?.type === 'review' && <ReviewSheet openBook={(id) => switchPanel({ type: 'book', id })} key={panel.id} bookId={panel.id}
         onSaved={(id) => { if (!reducedMotion) setEfectoLectura({ id, tinta: true }); }}
         onClose={() => switchPanel(panel.tab === 'piso' ? { type: 'pisoLab', id: panel.select } : panel.tab === 'book' ? { type: 'book', id: panel.id } : { type: 'laptop', tab: 'calendar', select: panel.select })} />}

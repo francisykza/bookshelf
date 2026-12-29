@@ -33,7 +33,7 @@ export function ReadingLogSheet(props) {
   const account=useCuentaOpcional();
   return <Registro key={account?.id ?? 'local'} {...props} owner={account?.id}/>;
 }
-function Registro({ owner, timer, pendingReport, bookId, initialDate, onClose, onSaved, onComplete, undo, onUndo }) {
+function Registro({ owner, onSummary, timer, pendingReport, bookId, initialDate, onClose, onSaved, onComplete, undo, onUndo }) {
   const { state } = useLibrary();
   const luz = useLuzBarrio();
   const guide=timer?.guide;
@@ -209,7 +209,7 @@ function Registro({ owner, timer, pendingReport, bookId, initialDate, onClose, o
           restore={finish=>{setOpen(true);setRato(true);recovery.restore(finish);}}/>}
         {!recovering && savedBook && !open && !busy && !asking && <button className="rr-return" onClick={()=>{bodyRef.current?.scrollTo(0,0);recovery.show(true);}}>
           <img alt="" src="/assets/correo/lua.webp"/><span>Retomar mi rato de lectura<small>{savedBook.title}</small></span>›</button>}
-        {ultimo && undo?.entry.id === ultimo && <LogUndoToast item={undo} onUndo={onUndo} className="log-toast--inline" />}
+        {ultimo && undo?.entry.id === ultimo && <LogUndoToast onSummary={onSummary} item={undo} onUndo={onUndo} className="log-toast--inline" />}
         {guide && <MiRato timer={timer} book={guidedBook} luz={luz} cancel={cancel} continuar={()=>setCancel(false)} salir={()=>{recovery.discard(guide);setCancel(false);clear();}}/>}
         {open && !guide && <MisLecturas sesion={{available:timer?.available && !pendingReport && !savedBook && !Object.keys(timed).length,start:({book,goal,percent},time)=>timer.startGuided({owner,sessionId:newId('s'),cycle:book.startedAt ?? null,id:book.id,goal,percent,time,day:today})}} dia={dia} setDia={setDia} rato={rato} setRato={setRato} books={state.books} log={state.progress.readingLog} selectedId={selectedId} drafts={dirtyMap} onPick={pick} onPause={(id, resumed) => {
           if (resumed) pick(id);
@@ -304,10 +304,11 @@ export const UNDO_MS = 8000;
  * Aviso tras guardar con «Deshacer» de la operación completa (registro, posición del libro y sellos). Su caducidad la
  * lleva quien lo crea (App, con la hora del registro): aquí solo se pinta, y nunca después de caducar.
  */
-export function LogUndoToast({ item, onUndo, className = '' }) {
+export function LogUndoToast({ item, onUndo, onSummary, className = '' }) {
   const { state } = useLibrary();
-  if (!item || !lecturaIntacta(state, item.control) || Date.now() >= item.at + UNDO_MS) return null;
+  if (!item || !lecturaIntacta(state, item.control) || (item.pausedAt ?? Date.now()) >= item.at + UNDO_MS) return null;
   const { before, entry } = item;
+  const summary = onSummary && entry.kind === 'read' && !item.completes && item.control?.book;
   const goal = before?.readingPlan && entry.date === dayKey() && entry.unit === before.readingPlan.unit
     ? repartoPlan(before, before.readingPlan, entry.date).rows[0] : null;
   const reached = goal?.date === entry.date && entry.kind !== 'correction' && entry.to != null &&
@@ -320,6 +321,7 @@ export function LogUndoToast({ item, onUndo, className = '' }) {
         <b>{item.text}{item.entry.unit === 'pages' && item.entry.delta > 0 && item.entry.to != null && item.entry.total
           ? ' · ' + formatPercent(100 * item.entry.to / item.entry.total) + ' leído' : ''}</b>
       </span>
+      {summary && <button className="balance-open" type="button" onClick={onSummary}>Ver resumen</button>}
       <button type="button" onClick={onUndo}>
         Deshacer
       </button>

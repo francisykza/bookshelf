@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.314.0 · 2026-12-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.315.0 · 2026-12-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12866,3 +12866,10 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Una sesión local por cuenta y navegador. Se conserva el tiempo restante al iniciar, pausar, reanudar, terminar, ocultar la página, salir y cada tres segundos en primer plano. Una recarga nunca suma el intervalo cerrado. Se conserva el funcionamiento normal del reloj en segundo plano si la página sigue viva.
 - Solo se recupera la misma lectura activa sin registro previo con ese identificador. Se reutiliza el identificador de sesión al guardar. El reloj no guarda páginas, porcentajes ni borradores de texto. Se revisan minutos y avance en el formulario habitual.
 - Movimiento opcional de alas, llenado dorado y transición al reloj. Sin migraciones ni recursos remotos nuevos.
+
+## 315. Tu rato de lectura · 1.315.0
+
+- Tras un avance confirmado desde el registro rápido, «Ver resumen» junto a «Deshacer» abre un diálogo opcional. Conserva los segundos restantes del aviso mientras el resumen o su marcapáginas estén abiertos. Las correcciones y el flujo de reseña al terminar un libro conservan su comportamiento.
+- Minutos si se declararon, avance del registro y posiciones conocidas en páginas o porcentaje. El velero indica el progreso acumulado hacia la meta de hoy con las décimas de repartoPlan. Se omite la meta para registros históricos, descanso, pausa o sin plan.
+- En lecturas activas de hoy se abre directamente el editor del marcapáginas privado del libro. Una nota guardada es independiente de Deshacer lectura. Sin datos nuevos en Supabase.
+- Entrada de indicadores, recorrido del velero y despliegue de cinta respetan movimiento reducido.

@@ -50,7 +50,10 @@ test('Marcapáginas privado y borradores independientes', async ({ page }) => {
   const data = await page.evaluate(() => JSON.parse(localStorage.getItem('bookshelf:v1')));
   expect(data.settings.readingMarks.a.note).toContain('Alba');
   expect(data.progress.readingLog).toHaveLength(0);
+  // La recarga restaura el registro rápido. Cerrarlo para volver al menú del piso.
   await page.reload();
+  await page.locator('.log-sheet__close').click();
+  await expect(page.locator('.log-sheet')).toHaveCount(0);
   for (const name of ['Menú de accesos', 'Mi biblioteca']) await page.getByRole('button', { name, exact: true }).first().click();
   await page.locator('[data-book="a"]').first().click();
   await page.locator('.marca-link').click();
