@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.322.0 en local, sin publicar.** Tu rincón (§322). Publicada la 1.321.0. Pruebas superadas, aprobada para publicar.
+- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). Propuesta local 1.323.0 de cambio de lectura desde la portada.
 
 - **1.321.0 publicada y verificada en libotown.es/sw.js (9868879).** Sincronización entre dispositivos (§321).
 
@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente verificar publicación de la 1.322.0, Tu rincón. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobación de la propuesta 1.323.0, Cambiar de libro. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 29-12-2026 · Publicación 1.322.0 y propuesta 1.323.0 (ChatGPT)
+
+- Francisco aprobó publicar Tu rincón y pidió la propuesta visual siguiente. Commit 33dc91c en 1.90-escritorio-puerto y main. Comprobada VERSION v1.322.0 en https://libotown.es/sw.js. Sin migraciones.
+- Propuesta de navegación para varias lecturas. Una pestaña con el recuento en la portada abre una balda de libros. El texto mantiene el registro directo. Con una lectura se conserva el botón entero. Entrada de balda, elevación del libro elegido y giro de cubierta con actualización de progreso.
+- Maqueta autónoma en qa-report/v1323-balda/maqueta.html, con una captura del piso, arte existente y tres lecturas de ejemplo. Edge local 320, 360 y 390, capturas inicio, balda y cambio. Corregidos el desborde de la cubierta y la posición de la cinta. Probados selección, porcentaje, Escape y movimiento reducido. Registro simulado. Sin vídeo ni dispositivos físicos.
+- Pendiente visto bueno antes de implementar. Sin código de 1.323.0 ni cambios en bibliotecas. El prototipo se queda local, fuera de git.
 
 ### 29-12-2026 · 1.322.0 (ChatGPT, aprobada)
 
