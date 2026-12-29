@@ -57,7 +57,7 @@ export function ReadingEntryForm({ timed, date: initialDate, ficha = false, book
   const [failure, setFailure] = useState('');
   const [touched, setTouched] = useState(false);
   // Un id por intento de guardado: el doble toque y el reintento repiten el mismo
-  const [attemptId, setAttemptId] = useState(() => newId('s'));
+  const [attemptId, setAttemptId] = useState(() => timed?.sessionId ?? newId('s'));
   const lock = useRef(false);
 
   const modes = book ? modesFor(book) : [];

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.313.0 · 2026-12-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.314.0 · 2026-12-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12859,3 +12859,10 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Reloj compartido con useReadingTimer, sin cambiar preferencias. Pausar, reanudar y terminar antes. Cerrar pausa y permite salir sin registrar. Sesión en memoria. Al agotarse el tiempo o terminar antes vuelve al registro rápido del ejemplar en vez de abrir el informe de la bandeja. No sumar un Pomodoro aparte.
 - Mostrar minutos completos efectivos editables (vacío si menos de uno) y dejar sin rellenar la posición en páginas o porcentaje. El avance y los minutos solo se guardan al confirmar. Reutilizar correcciones, borradores, Deshacer y reseña del registro normal.
 - Paisaje estacional por fecha local y luz, anillo dorado, destellos y reflejos, iluminación de portada y aparición del resumen con movimiento reducido.
+
+## 314. Retomar mi lectura · 1.314.0
+
+- Registro rápido de hoy. Si se interrumpe «Mi rato de lectura», Lúa ofrece reanudar, revisar el avance, aplazar o descartar con confirmación. Al aplazar queda un acceso en el registro. Si el reloj terminó solo queda revisar, aplazar o descartar.
+- Una sesión local por cuenta y navegador. Se conserva el tiempo restante al iniciar, pausar, reanudar, terminar, ocultar la página, salir y cada tres segundos en primer plano. Una recarga nunca suma el intervalo cerrado. Se conserva el funcionamiento normal del reloj en segundo plano si la página sigue viva.
+- Solo se recupera la misma lectura activa sin registro previo con ese identificador. Se reutiliza el identificador de sesión al guardar. El reloj no guarda páginas, porcentajes ni borradores de texto. Se revisan minutos y avance en el formulario habitual.
+- Movimiento opcional de alas, llenado dorado y transición al reloj. Sin migraciones ni recursos remotos nuevos.

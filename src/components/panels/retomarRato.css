@@ -1,0 +1,173 @@
+.panel.panel--log[data-luz] {
+  & .log-rato.rr-sheet .log-sheet__heading span:before {
+    content: 'Registro rápido · Mi sesión';
+  }
+  & .rr-panel {
+    color: #145853;
+    font-size: 13px;
+    margin-top: 12px;
+  }
+  & .rr-panel .mr-card {
+    padding: 9px;
+    margin: 9px 0 12px;
+  }
+  & .rr-time {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid #dca453;
+    background: linear-gradient(120deg, #0b2f48, #22555e);
+    color: #fff;
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: 0 3px #dca453;
+    font-size: 14px;
+  }
+  & .rr-time b {
+    display: block;
+    color: #ffda8b;
+    font: bold 22px Georgia;
+  }
+  & .rr-time span + span {
+    text-align: right;
+  }
+  & .rr-time div {
+    grid-column: span 2;
+    background: #ffffff42;
+    border-radius: 6px;
+    margin: 12px 0 8px;
+  }
+  & .rr-time i {
+    display: block;
+    background: #ffcd69;
+    height: 9px;
+    border-radius: inherit;
+    transform-origin: left;
+  }
+  & .rr-time small {
+    grid-column: span 2;
+    text-align: center;
+    font-size: 12px;
+  }
+  & .rr-note {
+    background: #f5e4bd;
+    color: #462615;
+    border: 1px solid #dfb26c;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    gap: 12px;
+    margin: 13px 0 8px;
+  }
+  & .rr-note b {
+    display: block;
+    color: #145853;
+    font: bold 17px Georgia;
+    margin-bottom: 4px;
+  }
+  & .rr-lua {
+    position: relative;
+    flex: none;
+    width: 52px;
+  }
+  & .rr-lua img {
+    display: block;
+    width: 100%;
+    position: relative;
+  }
+  & .rr-actions {
+    display: flex;
+  }
+  & .rr-panel .rr-actions button {
+    background: transparent;
+    color: #145853;
+    border: 0;
+    margin: 0;
+    font: 700 14px system-ui;
+  }
+  & .rr-panel .rr-actions button + button {
+    color: #973921;
+  }
+  & .rr-return {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    color: #ffdf97;
+    background: linear-gradient(110deg, #102c48, #1d5556);
+    border: 1px solid #dda653;
+    border-radius: 12px;
+    padding: 8px 10px;
+    margin: 10px 0;
+    font: bold 16px Georgia;
+  }
+  & .rr-return img {
+    width: 38px;
+  }
+  & .rr-return span {
+    flex: 1;
+    min-width: 0;
+  }
+  & .rr-return small {
+    display: block;
+    color: white;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: 13px system-ui;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .rr-lua img {
+      z-index: 1;
+    }
+    & .rr-lua:before,
+    & .rr-lua:after {
+      content: '';
+      position: absolute;
+      top: 48%;
+      left: 10%;
+      width: 40%;
+      height: 28%;
+      border-radius: 90% 0 80% 10%;
+      background: repeating-linear-gradient(45deg, #e1a667 0 2px, #ffefbf 2px 6px);
+      border: 1px solid #753a22;
+      transform-origin: right center;
+      opacity: 0;
+      animation: rrWing 0.42s ease-in-out 2;
+    }
+    & .rr-lua:after {
+      left: auto;
+      right: 10%;
+      scale: -1 1;
+      transform-origin: center;
+    }
+    & .rr-time i {
+      animation: rrFill 0.75s ease-out;
+    }
+    & .mr-face[data-resumed] {
+      animation: rrRing 0.6s ease-out;
+    }
+  }
+}
+@keyframes rrWing {
+  50% {
+    opacity: 1;
+    transform: translateX(-65%) rotate(32deg);
+  }
+}
+@keyframes rrFill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes rrRing {
+  from {
+    clip-path: inset(48% 0 round 12px);
+    background: #ffcf77;
+  }
+  to {
+    clip-path: inset(0 round 50%);
+  }
+}

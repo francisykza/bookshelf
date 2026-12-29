@@ -9,12 +9,14 @@
 // abierta, así que cambiar de libro no arrastra ni pierde lo escrito; el guardado usa siempre el libro de su
 // formulario. Elegir aquí no cambia el libro de la cama ni el estado de ninguno.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSesionPendiente } from '../../hooks/useSesionPendiente';
+import { RetomarRato } from './RetomarRato';
 import { MiRato, ResumenRato } from './MiRato';
 import { useCuentaOpcional } from '../../state/cloudSync';
 import { MarcaLectura } from '../book/MarcaLectura';
 import { useLuzBarrio } from '../book/useLuzBarrio';
 import { playUiSound } from '../../audio/uiSounds';
-import { formatPercent, percentRead, progressLabel } from '../../domain/books';
+import { newId, formatPercent, percentRead, progressLabel } from '../../domain/books';
 import { PortIcon } from '../../ui/PortIcon';
 import { dayKey, parseDay } from '../../domain/dates';
 import { useAtras } from '../../hooks/useAtras';
@@ -27,14 +29,17 @@ import { Cover } from '../shelf/BookItem';
 import { PanelShell } from './PanelShell';
 import { ReadingEntryForm } from './ReadingEntryForm';
 
-export function ReadingLogSheet({ timer, pendingReport, bookId, initialDate, onClose, onSaved, onComplete, undo, onUndo }) {
+export function ReadingLogSheet(props) {
+  const account=useCuentaOpcional();
+  return <Registro key={account?.id ?? 'local'} {...props} owner={account?.id}/>;
+}
+function Registro({ owner, timer, pendingReport, bookId, initialDate, onClose, onSaved, onComplete, undo, onUndo }) {
   const { state } = useLibrary();
   const luz = useLuzBarrio();
-  const owner=useCuentaOpcional()?.id;
   const guide=timer?.guide;
   const [timed,setTimed]=useState({});
   const [cancel,setCancel]=useState(false);
-  const guidedBook=guide && owner===guide.owner && state.books.find(b=>b.id===guide.id && b.status==='reading' && !b.pausedAt);
+  const guidedBook=guide && owner===guide.owner && state.books.find(b=>b.id===guide.id && (b.startedAt ?? null)===(guide.cycle ?? null) && b.status==='reading' && !b.pausedAt);
   const clear=timer?.clearGuided;
   useEffect(()=>()=>clear?.(),[clear]);
   const askStop=useCallback(()=>{
@@ -44,6 +49,10 @@ export function ReadingLogSheet({ timer, pendingReport, bookId, initialDate, onC
   const [cambio, setCambio] = useState(false);
   const today = dayKey();
   const date = initialDate && initialDate <= today ? initialDate : today;
+  const recovery=useSesionPendiente(timer,owner,state,date===today);
+  const saved=recovery.pending;
+  const savedBook=saved && state.books.find(b=>b.id===saved.id && (b.startedAt ?? null)===saved.cycle && b.status==='reading' && !b.pausedAt);
+  const recovering=Boolean(savedBook && recovery.visible && !guide);
   // Libro elegido en el formulario (no el de la cama: cambiarlo aquí no toca nada fuera)
   const [selectedId, setSelectedId] = useState(() => (state.books.some((b) => b.id === bookId) ? bookId : null));
   // Formularios ya abiertos en esta vista: cada uno guarda su borrador
@@ -110,9 +119,11 @@ export function ReadingLogSheet({ timer, pendingReport, bookId, initialDate, onC
   useAtras(Boolean(dia), () => setDia(null));
   useAtras(rato, () => setRato(false));
   useAtras(Boolean(guide),askStop);
+  useAtras(recovering,recovery.later);
   // Todas las salidas (×, «Cancelar», Escape, tocar fuera) pasan por aquí
   const requestClose = useCallback(() => {
     if (busy) return;
+    if (recovering) return recovery.later();
     if (guide) return askStop();
     if (dia) return setDia(null);
     if (rato) return setRato(false);
@@ -122,7 +133,7 @@ export function ReadingLogSheet({ timer, pendingReport, bookId, initialDate, onC
       playUiSound('panel-close');
       salir();
     }
-  }, [busy, dirty, salir, open, closeList, rato, dia, guide, askStop]);
+  }, [busy, dirty, salir, open, closeList, rato, dia, guide, askStop, recovering, recovery]);
   useEffect(() => {
     if (asking) keepRef.current?.focus();
   }, [asking]);
@@ -133,7 +144,7 @@ export function ReadingLogSheet({ timer, pendingReport, bookId, initialDate, onC
       (directWeek ? weekRef.current : triggerRef.current)?.focus({ preventScroll: true });
       volver.current = false;
     }
-  }, [open, directWeek, rato, dia, Boolean(guide)]);
+  }, [open, directWeek, rato, dia, Boolean(guide), recovering]);
   const pick = (id, week = false) => {
     if (busy) return;
     setDirectWeek(false);
@@ -154,6 +165,7 @@ export function ReadingLogSheet({ timer, pendingReport, bookId, initialDate, onC
   const setDirtyFor = useCallback((id, value) => setDirtyMap(m => m[id] === value ? m : { ...m, [id]: value }), []);
   const pendiente = visited.find(id => id !== selectedId && dirtyMap[id]);
   const guardado = (entry, meta) => {
+    if(timed[entry.bookId]) recovery.discard(timed[entry.bookId]);
     setTimed(prev=>{const next={...prev}; delete next[entry.bookId];return next;});
     const returnWeek = fromWeek && !meta.completes && !pendiente;
     if (returnWeek) {
@@ -180,23 +192,30 @@ export function ReadingLogSheet({ timer, pendingReport, bookId, initialDate, onC
   };
 
   return (
-    <PanelShell onClose={requestClose} label={guide ? 'Mi rato de lectura' : dia ? 'Mi día lector' : rato ? 'Tengo un rato' : open ? 'Mis lecturas' : book ? `Registrar lectura de ${book.title}` : 'Registrar lectura'} variant="log" luz={luz}>
+    <PanelShell onClose={requestClose} label={recovering ? 'Retomar mi lectura' : guide ? 'Mi rato de lectura' : dia ? 'Mi día lector' : rato ? 'Tengo un rato' : open ? 'Mis lecturas' : book ? `Registrar lectura de ${book.title}` : 'Registrar lectura'} variant="log" luz={luz}>
       <span className="log-binding" aria-hidden="true">
         <i />
         <i />
       </span>
-      <div style={dia ? {'--md-vista':'url('+paisajeDia(dia,luz)+')'} : undefined} className={guide ? 'log-sheet log-rato' : dia ? 'log-sheet log-dia' : rato ? 'log-sheet log-rato' : 'log-sheet'} ref={bodyRef}>
-        <button type="button" className="log-sheet__close" onClick={requestClose} aria-label={guide ? 'Detener la sesión' : dia ? 'Volver a Mi semana' : rato ? 'Volver a mis lecturas' : open ? 'Volver al registro' : 'Cerrar'} disabled={busy}>
+      <div style={dia ? {'--md-vista':'url('+paisajeDia(dia,luz)+')'} : undefined} className={recovering ? 'log-sheet log-rato rr-sheet' : guide ? 'log-sheet log-rato' : dia ? 'log-sheet log-dia' : rato ? 'log-sheet log-rato' : 'log-sheet'} ref={bodyRef}>
+        <button type="button" className="log-sheet__close" onClick={requestClose} aria-label={recovering ? 'Dejar para más tarde' : guide ? 'Detener la sesión' : dia ? 'Volver a Mi semana' : rato ? 'Volver a mis lecturas' : open ? 'Volver al registro' : 'Cerrar'} disabled={busy}>
           <PortIcon name="cerrar" />
         </button>
-        <h2 className="log-sheet__heading"><span data-fecha={dia ? 'Mi semana · '+parseDay(dia).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}) : undefined}>{guide ? 'Mi rato de lectura' : dia ? 'Mi día lector' : rato ? 'Tengo un rato' : open ? 'Mis lecturas' : informe ? 'Tu sesión' : 'Mi lectura'}</span></h2>
+        <h2 className="log-sheet__heading"><span data-fecha={dia ? 'Mi semana · '+parseDay(dia).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}) : undefined}>{recovering ? '¿Retomamos la lectura?' : guide ? 'Mi rato de lectura' : dia ? 'Mi día lector' : rato ? 'Tengo un rato' : open ? 'Mis lecturas' : informe ? 'Tu sesión' : 'Mi lectura'}</span></h2>
 
+        {recovery.error && <p role="alert">No se pudo actualizar la sesión en este dispositivo.</p>}
+        {recovering && <RetomarRato book={savedBook} data={saved} later={recovery.later}
+          discard={()=>recovery.discard(saved)} available={timer?.available && !pendingReport} dirty={dirtyMap[saved.id]}
+          restore={finish=>{setOpen(true);setRato(true);recovery.restore(finish);}}/>}
+        {!recovering && savedBook && !open && !busy && !asking && <button className="rr-return" onClick={()=>{bodyRef.current?.scrollTo(0,0);recovery.show(true);}}>
+          <img alt="" src="/assets/correo/lua.webp"/><span>Retomar mi rato de lectura<small>{savedBook.title}</small></span>›</button>}
         {ultimo && undo?.entry.id === ultimo && <LogUndoToast item={undo} onUndo={onUndo} className="log-toast--inline" />}
-        {guide && <MiRato timer={timer} book={guidedBook} luz={luz} cancel={cancel} continuar={()=>setCancel(false)} salir={()=>{setCancel(false);clear();}}/>}
-        {open && !guide && <MisLecturas sesion={{available:timer?.available && !pendingReport,start:({book,goal,percent},time)=>timer.startGuided({owner,id:book.id,goal,percent,time,day:today})}} dia={dia} setDia={setDia} rato={rato} setRato={setRato} books={state.books} log={state.progress.readingLog} selectedId={selectedId} drafts={dirtyMap} onPick={pick} onPause={(id, resumed) => {
+        {guide && <MiRato timer={timer} book={guidedBook} luz={luz} cancel={cancel} continuar={()=>setCancel(false)} salir={()=>{recovery.discard(guide);setCancel(false);clear();}}/>}
+        {open && !guide && <MisLecturas sesion={{available:timer?.available && !pendingReport && !savedBook && !Object.keys(timed).length,start:({book,goal,percent},time)=>timer.startGuided({owner,sessionId:newId('s'),cycle:book.startedAt ?? null,id:book.id,goal,percent,time,day:today})}} dia={dia} setDia={setDia} rato={rato} setRato={setRato} books={state.books} log={state.progress.readingLog} selectedId={selectedId} drafts={dirtyMap} onPick={pick} onPause={(id, resumed) => {
           if (resumed) pick(id);
           else if (selectedId === id) setSelectedId(null);
         }} canPlan={date === today} initialWeek={directWeek || fromWeek} />}
+        {!recovering && <>
         {!open && (
         <div className="log-book">
         <div className="log-pick" >
@@ -248,7 +267,7 @@ export function ReadingLogSheet({ timer, pendingReport, bookId, initialDate, onC
               <button ref={keepRef} type="button" className="link-btn" onClick={() => setAsking(false)}>
                 Seguir editando
               </button>
-              <button type="button" className="link-btn log-sheet__discard" onClick={salir}>
+              <button type="button" className="link-btn log-sheet__discard" onClick={()=>{Object.values(timed).forEach(recovery.discard);salir();}}>
                 Descartar
               </button>
             </div>
@@ -258,8 +277,9 @@ export function ReadingLogSheet({ timer, pendingReport, bookId, initialDate, onC
         {/* Un formulario por libro visitado: solo se ve el elegido; los demás guardan su borrador. Cambiar la fecha no
             los recrea (cada uno recalcula su vista previa con ella), así que tampoco se pierde lo escrito */}
         {!open && pendiente && <p className="ml-pending">Hay otro borrador en «Mis lecturas».</p>}
+        </>}
         {visited.map((id) => (
-          <div key={formVersion + '-' + id + '-' + (timed[id]?.started ?? '')} hidden={open || id !== selectedId}>
+          <div key={formVersion + '-' + id + '-' + (timed[id]?.started ?? '')} hidden={recovering || open || id !== selectedId}>
             <ReadingEntryForm
               timed={timed[id]}
               date={date}

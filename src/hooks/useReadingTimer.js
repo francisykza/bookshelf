@@ -2,6 +2,7 @@
 // aunque se cierre la bandeja o la pestaña pase a segundo plano.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { disponible, iniciarRato, restante, terminarRato } from '../domain/ratoCronometrado';
+import { restaurar } from '../domain/sesionPendiente';
 import { useNow } from './useReducedMotion';
 
 export function useReadingTimer({ focusMinutes, breakMinutes, onFocusDone, onBreakDone }) {
@@ -18,6 +19,10 @@ export function useReadingTimer({ focusMinutes, breakMinutes, onFocusDone, onBre
   const startGuided = useCallback((detail) => {
     const at = Date.now();
     setTimer(t=>iniciarRato(t,detail,at));
+  },[]);
+  const restoreGuided = useCallback((data,finish)=>{
+    const at = Date.now();
+    setTimer(t=>restaurar(t,data,at,finish));
   },[]);
   const finishGuided = useCallback(()=>{
     const at = Date.now();
@@ -52,5 +57,5 @@ export function useReadingTimer({ focusMinutes, breakMinutes, onFocusDone, onBre
   const reset = useCallback(() => setTimer({ phase: 'focus', running: false, endAt: 0, left: focusMinutes * 60000 }), [focusMinutes]);
   const skipBreak = useCallback(() => setTimer({ phase: 'focus', running: false, endAt: 0, left: focusMinutes * 60000 }), [focusMinutes]);
 
-  return { ...timer, available: disponible(timer), startGuided, finishGuided, clearGuided, remaining, total, start, startFor, pause, reset, skipBreak };
+  return { ...timer, available: disponible(timer), startGuided, restoreGuided, finishGuided, clearGuided, remaining, total, start, startFor, pause, reset, skipBreak };
 }

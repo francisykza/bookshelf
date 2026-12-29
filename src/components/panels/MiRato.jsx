@@ -18,6 +18,26 @@ export function ResumenRato({ data, book }) {
     </div>
   );
 }
+export function TarjetaRato({ book }) {
+  return (
+    <div className="mr-card">
+      <span aria-hidden="true" className="log-pick__cover">
+        <Cover book={book} steady />
+      </span>
+      <div>
+        <h3>{book.title}</h3>
+        {book.author}
+        <b>
+          {progressLabel(book)}
+          {book.pageCount && book.trackBy !== 'percent' ? ' · ' + formatPercent(percentRead(book)) : ''}
+        </b>
+        <div className="mr-progress">
+          <i style={{ width: percentRead(book) + '%' }} />
+        </div>
+      </div>
+    </div>
+  );
+}
 export function MiRato({ timer, book, luz, cancel, continuar, salir }) {
   const ref = useRef(null);
   useEffect(() => {
@@ -34,21 +54,9 @@ export function MiRato({ timer, book, luz, cancel, continuar, salir }) {
     );
   return (
     <div className="mr-panel">
-      <div className="mr-card">
-        <span aria-hidden="true" className="log-pick__cover">
-          <Cover book={book} steady />
-        </span>
-        <div>
-          <h3>{book.title}</h3>
-          {book.author}
-          <b>{progressLabel(book)}</b>
-          <div className="mr-progress">
-            <i style={{ width: percentRead(book) + '%' }} />
-          </div>
-        </div>
-      </div>
+      <TarjetaRato book={book} />
       <div className="mr-scene" style={{ '--vista-reloj': 'url(' + paisajeDia(dayKey(), luz) + ')' }}>
-        <div className="mr-face">
+        <div className="mr-face" data-resumed={timer.guide.resumed}>
           <svg viewBox="0 0 200 200" aria-hidden="true">
             <circle cx="100" cy="100" r="94" fill="none" stroke="#688092" strokeWidth="5" />
             <circle

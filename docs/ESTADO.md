@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.314.0 aprobada para publicar.** Retomar mi lectura (§314).
+
 - **1.313.0 aprobada y publicada el 29-12-2026.** Mi rato de lectura (§313).
 
 - **1.312.0 aprobada y publicada el 28-12-2026.** Mi día lector (§312).
@@ -961,7 +963,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobación de Retomar mi lectura (propuesta 1.314.0). Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente verificar publicación de la 1.314.0. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1465,6 +1467,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 29-12-2026 · 1.314.0 aprobada (ChatGPT)
+
+- Pedido de Francisco. Recuperación automática de sesiones interrumpidas y tres animaciones.
+- Hecho. SPEC §314, ReadingLogSheet, MiRato, RetomarRato, ReadingEntryForm, useReadingTimer, useSesionPendiente y dominio sesionPendiente. Recuperación del reloj en el registro rápido de hoy por cuenta y navegador, con revisión manual, aplazamiento y descarte confirmado. Sin migraciones.
+- Validación local. Vitest 1829/1829. Playwright v1313 + v1314 en Edge 360×800 y 390×844 con nube simulada, 10/10. Capturas qa-report/v1314-app. Build correcto con aviso de chunks de más de 500 kB. Sin pruebas en dispositivos físicos.
+- Francisco aprueba publicar la 1.314.0 y preparar la propuesta visual de la 1.315.0.
 
 ### 29-12-2026 · 1.313.0 publicada y propuesta de 1.314.0 (ChatGPT)
 
