@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.316.0 aprobada para publicar.** Mis sesiones de hoy (§316).
+
 - **1.315.0 aprobada y publicada el 29-12-2026.** Tu rato de lectura (§315).
 
 - **1.314.0 aprobada y publicada el 29-12-2026.** Retomar mi lectura (§314).
@@ -965,7 +967,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobación de Mis sesiones de hoy (propuesta 1.316.0). Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente verificar publicación de la 1.316.0. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1469,6 +1471,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 29-12-2026 · 1.316.0 aprobada (ChatGPT)
+
+- Francisco aprobó construir Mis sesiones de hoy con tres animaciones y recuperación de resúmenes.
+- Hecho. MiDiaLector, SesionesDia, CSS y diálogo compartido con BalanceLectura. SPEC §316. Recuperación desde los registros de hoy, sin nuevas escrituras ni reactivar Deshacer. Tramo dorado solo con posiciones conocidas y continuas.
+- Vitest 1833/1833 y build correcto con aviso de paquetes de más de 500 kB. Playwright v1312, v1315 y v1316 en Edge a 360 y 390 con nube simulada, 12/12. Capturas qa-report/v1316-app. Sin móvil físico.
+- Francisco aprueba publicar la 1.316.0 y preparar la propuesta visual de la 1.317.0. Sin migraciones.
 
 ### 29-12-2026 · 1.315.0 publicada y propuesta de 1.316.0 (ChatGPT)
 

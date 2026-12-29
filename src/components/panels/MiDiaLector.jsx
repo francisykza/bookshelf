@@ -1,30 +1,16 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Cover } from '../shelf/BookItem';
-import { formatPercent, fmtNum } from '../../domain/books';
+import { SesionesDia, posicion, rango, avance, tramo } from './SesionesDia';
 import { sesionesTexto } from '../../domain/calendario';
 import { parseDay } from '../../domain/dates';
-import { minutosSesion, progresoMeta, siguienteMeta } from '../../domain/miDiaLector';
+import { progresoMeta, siguienteMeta } from '../../domain/miDiaLector';
 import './miDiaLector.css';
-
-const posicion = (n, pct) => (pct ? formatPercent(n) : 'Pág. ' + n);
-const rango = (a, b, pct) => posicion(a, pct) + ' → ' + (pct ? formatPercent(b) : b);
-const avance = (pag, puntos) =>
-  [pag > 0 ? pag + (pag === 1 ? ' página' : ' páginas') : '', puntos > 0 ? fmtNum(puntos / 10) + (puntos === 10 ? ' punto' : ' puntos') : '']
-    .filter(Boolean)
-    .join(' · ');
-function tramo(entries) {
-  const primero = entries[0],
-    ultimo = entries.at(-1),
-    pct = primero.unit === 'percent';
-  if (primero.from == null || !entries.every((e, i) => e.to != null && e.unit === primero.unit && (!i || entries[i - 1].to === e.from))) return '';
-  return rango(primero.from, ultimo.to, pct);
-}
 
 function LibroDia({ grupo, meta, today }) {
   const { book, entries, pages, puntos, minutos } = grupo;
   const recorrido = tramo(entries);
-  const dato = [avance(pages, puntos), minutos ? minutos + ' min' : ''].filter(Boolean).join(' · ');
+  const dato = [recorrido ? sesionesTexto(entries.length) : avance(pages, puntos), minutos ? minutos + ' min' : ''].filter(Boolean).join(' · ');
   return (
     <details className="md-card">
       <summary>
@@ -46,19 +32,7 @@ function LibroDia({ grupo, meta, today }) {
         </span>
         <ChevronDown size={17} aria-hidden="true" />
       </summary>
-      <div className="md-detail">
-        <strong>{sesionesTexto(entries.length)}</strong>
-        {entries.map((e, i) => (
-          <div key={e.id ?? i}>
-            <span>
-              {tramo([e]) ||
-                avance(e.pages, e.unit === 'percent' ? Math.round(e.delta * 10) : 0) ||
-                (e.to != null ? posicion(e.to, e.unit === 'percent') : 'Sesión ' + (i + 1))}
-            </span>
-            <b>{minutosSesion(e) ? e.minutes + ' min' : 'Sin tiempo'}</b>
-          </div>
-        ))}
-      </div>
+      <SesionesDia grupo={grupo} meta={meta} today={today} />
     </details>
   );
 }

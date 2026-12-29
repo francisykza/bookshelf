@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.315.0 · 2026-12-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.316.0 · 2026-12-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12873,3 +12873,10 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Minutos si se declararon, avance del registro y posiciones conocidas en páginas o porcentaje. El velero indica el progreso acumulado hacia la meta de hoy con las décimas de repartoPlan. Se omite la meta para registros históricos, descanso, pausa o sin plan.
 - En lecturas activas de hoy se abre directamente el editor del marcapáginas privado del libro. Una nota guardada es independiente de Deshacer lectura. Sin datos nuevos en Supabase.
 - Entrada de indicadores, recorrido del velero y despliegue de cinta respetan movimiento reducido.
+
+## 316. Mis sesiones de hoy · 1.316.0
+
+- Registro rápido → Mi semana → Hoy → Ver mi día lector. Cada libro despliega sus sesiones numeradas. «Resumen» permite recuperar el detalle aunque haya caducado el aviso de guardado, cambiar de sesión y volver al libro desplegado.
+- Consulta de solo lectura a partir de las sesiones vigentes del diario, sin recrear el registro, el marcapáginas ni Deshacer. El detalle separa el avance de esa sesión, el total del libro en el día y la meta actual cuando existe. Sin tiempo registrado se indica su ausencia.
+- La franja dorada representa la proporción del avance seleccionado en el recorrido continuo de hoy, en páginas o décimas de punto. Se omite si faltan posiciones, hay saltos, cambian las unidades o no hay avance medible.
+- Despliegue de la lista, sellos numerados y realce del tramo respetan la preferencia de movimiento reducido. Se conserva el borrador del registro rápido.

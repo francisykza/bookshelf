@@ -41,8 +41,7 @@ function Ruta({ goal, entry, pos }) {
     </div>
   );
 }
-export function BalanceLectura({ item, close, valid }) {
-  const { state } = useLibrary();
+export function DialogoBalance({ close, label, back, children }) {
   const ref = useRef(null);
   useAtras(true, close);
   useLayoutEffect(() => {
@@ -55,13 +54,6 @@ export function BalanceLectura({ item, close, valid }) {
       release();
     };
   }, []);
-  const { entry, before, control } = item;
-  const book = control.book;
-  const mark = state.settings.readingMarks?.[book.id];
-  const today = dayKey();
-  const goal = metaBalance(before, entry, today);
-  const pages = entry.unit === 'pages';
-  const pos = (n) => (pages ? 'Pág. ' + n : formatPercent(n));
   return createPortal(
     <dialog
       className="bl-dialog"
@@ -74,75 +66,91 @@ export function BalanceLectura({ item, close, valid }) {
       onKeyDown={(e) => e.stopPropagation()}
     >
       <header>
-        <small>Registro rápido · {entry.date === today ? 'Hoy' : parseDay(entry.date).toLocaleDateString('es-ES')}</small>
+        <small>{label}</small>
         <h1 tabIndex={-1} id="bl-title">
           Tu rato de lectura
         </h1>
       </header>
       <section>
-        {!valid ? (
-          <p>La lectura ha cambiado. Consulta el historial para ver el registro actualizado.</p>
-        ) : (
-          <>
-            <div className="bl-stats">
-              {entry.minutes > 0 && (
-                <div>
-                  <b>{entry.minutes}</b>
-                  {entry.minutes === 1 ? 'minuto' : 'minutos'}
-                </div>
-              )}
-              {entry.delta != null && (
-                <div>
-                  <b>+{fmtNum(entry.delta)}</b>
-                  {pages ? (entry.delta === 1 ? 'página' : 'páginas') : entry.delta === 1 ? 'punto' : 'puntos'}
-                </div>
-              )}
-              {goal && (
-                <div>
-                  <b>{goal.progress} %</b>de la meta
-                </div>
-              )}
-              {!goal && (
-                <div>
-                  <b>✓</b>Guardado
-                </div>
-              )}
-            </div>
-            <article>
-              <span aria-hidden="true" className="bl-cover">
-                <Cover book={book} steady />
-              </span>
-              <div>
-                <h2>{book.title}</h2>
-                <p>{book.author}</p>
-                {entry.to != null && (
-                  <strong>
-                    {entry.from != null && pos(entry.from) + ' → '}
-                    {pos(entry.to)}
-                    {pages && entry.total ? ' de ' + entry.total : ''}
-                  </strong>
-                )}
-                {pages && entry.to != null && entry.total > 0 && <p>{equivalentePagina(entry.to, entry.total)} del libro</p>}
-              </div>
-            </article>
-            {goal && <Ruta goal={goal} entry={entry} pos={pos} />}
-            {book.status === 'reading' && !book.pausedAt && entry.date === today && (
-              <MarcaLectura book={book}>
-                <span aria-hidden="true">✦</span>
-                <span>
-                  <strong>{mark ? 'Editar marcapáginas' : 'Dejar un marcapáginas'}</strong>
-                  <em>{mark?.chapter || mark?.position || 'Apunta dónde seguir la próxima vez.'}</em>
-                </span>
-                <b aria-hidden="true">›</b>
-              </MarcaLectura>
-            )}
-          </>
-        )}
+        {children}
         <button type="button" className="bl-close" onClick={close}>
-          Cerrar resumen
+          {back}
         </button>
       </section>
     </dialog>,
     document.body,
+  );
+}
+
+export function BalanceLectura({ item, close, valid }) {
+  const { state } = useLibrary();
+  const { entry, before, control } = item;
+  const book = control.book;
+  const mark = state.settings.readingMarks?.[book.id];
+  const today = dayKey();
+  const goal = metaBalance(before, entry, today);
+  const pages = entry.unit === 'pages';
+  const pos = (n) => (pages ? 'Pág. ' + n : formatPercent(n));
+  return (
+    <DialogoBalance close={close} label={'Registro rápido · '+(entry.date === today ? 'Hoy' : parseDay(entry.date).toLocaleDateString('es-ES'))} back="Cerrar resumen">
+      {!valid ? (
+        <p>La lectura ha cambiado. Consulta el historial para ver el registro actualizado.</p>
+      ) : (
+        <>
+          <div className="bl-stats">
+            {entry.minutes > 0 && (
+              <div>
+                <b>{entry.minutes}</b>
+                {entry.minutes === 1 ? 'minuto' : 'minutos'}
+              </div>
+            )}
+            {entry.delta != null && (
+              <div>
+                <b>+{fmtNum(entry.delta)}</b>
+                {pages ? (entry.delta === 1 ? 'página' : 'páginas') : entry.delta === 1 ? 'punto' : 'puntos'}
+              </div>
+            )}
+            {goal && (
+              <div>
+                <b>{goal.progress} %</b>de la meta
+              </div>
+            )}
+            {!goal && (
+              <div>
+                <b>✓</b>Guardado
+              </div>
+            )}
+          </div>
+          <article>
+            <span aria-hidden="true" className="bl-cover">
+              <Cover book={book} steady />
+            </span>
+            <div>
+              <h2>{book.title}</h2>
+              <p>{book.author}</p>
+              {entry.to != null && (
+                <strong>
+                  {entry.from != null && pos(entry.from) + ' → '}
+                  {pos(entry.to)}
+                  {pages && entry.total ? ' de ' + entry.total : ''}
+                </strong>
+              )}
+              {pages && entry.to != null && entry.total > 0 && <p>{equivalentePagina(entry.to, entry.total)} del libro</p>}
+            </div>
+          </article>
+          {goal && <Ruta goal={goal} entry={entry} pos={pos} />}
+          {book.status === 'reading' && !book.pausedAt && entry.date === today && (
+            <MarcaLectura book={book}>
+              <span aria-hidden="true">✦</span>
+              <span>
+                <strong>{mark ? 'Editar marcapáginas' : 'Dejar un marcapáginas'}</strong>
+                <em>{mark?.chapter || mark?.position || 'Apunta dónde seguir la próxima vez.'}</em>
+              </span>
+              <b aria-hidden="true">›</b>
+            </MarcaLectura>
+          )}
+        </>
+      )}
+    </DialogoBalance>
   );
 }
