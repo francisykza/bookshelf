@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.318.0 aprobada para publicar.** Tiempo de lectura (§318).
+- **1.318.0 aprobada y publicada el 29-12-2026.** Tiempo de lectura (§318).
 
 - **1.317.0 aprobada y publicada el 29-12-2026.** Últimos siete días (§317).
 
@@ -971,7 +971,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente verificar publicación de la 1.318.0. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente priorizar la 1.319.0 según docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1475,6 +1475,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 29-12-2026 · 1.318.0 publicada y primera ronda de auditoría 1.319.0 (ChatGPT)
+
+- Francisco aprobó publicar la 1.318.0 y comenzar la auditoría integral del 3D y funciones ajenas a la lectura.
+- Publicado 65337f3 (§318) en ambas ramas. Vercel success en GitHub y https://libotown.es/sw.js con HTTP 200 y v1.318.0. Sin migraciones.
+- docs/qa/auditoria-mundo-319.md y capturas locales qa-report/v1319-auditoria. La hucha intercepta el cierre de Tu rincón en 360 y 390. Regreso desde el edificio correcto en ambos. v1161 espera un control antiguo. Tanda histórica detenida por video explícito en los specs, archivos temporales retirados. Revisar test.use antes de repetir. Sin cambios en la app para la 1.319.0.
 
 ### 29-12-2026 · Hoja de ruta del barrio (ChatGPT, sin commit)
 
