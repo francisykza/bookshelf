@@ -14,7 +14,7 @@ function Portada({ book }) {
   );
 }
 
-function Recomendacion({ meta, time, onPick }) {
+function Recomendacion({ meta, time, onPick, sesion, borrador }) {
   const { book, current, target, percent, goal, goalTime, fits } = meta;
   const pos = (n) => (percent ? formatPercent(n / 10) : 'Pág. ' + n);
   const avance = (n) => (percent ? (n / 10).toLocaleString('es-ES') + (n === 10 ? ' punto' : ' puntos') : n + (n === 1 ? ' página' : ' páginas'));
@@ -55,6 +55,9 @@ function Recomendacion({ meta, time, onPick }) {
                 : 'Te faltarían ' + avance(goal - target) + ' para hoy.'}
           </div>
         </div>
+        {borrador ? <p className="mr-warning">Guarda o descarta el borrador de este libro antes de iniciar el reloj.</p> :
+          sesion?.available ? <button type="button" className="mr-start" onClick={()=>sesion.start(meta,time)}>Empezar a leer · {time} min</button> :
+          <p className="mr-warning">Ya hay un temporizador o una sesión pendiente. Termínala antes de iniciar otra.</p>}
         <button type="button" className="tr-go" onClick={() => onPick(book.id)}>
           Registrar lo que he leído
         </button>
@@ -63,7 +66,7 @@ function Recomendacion({ meta, time, onPick }) {
   );
 }
 
-export function TengoUnRato({ books, log, today, onPick, volver }) {
+export function TengoUnRato({ sesion, drafts, books, log, today, onPick, volver }) {
   const [time, elegir] = useState(20);
   const [id, cambiar] = useState(null);
   const inicio = useRef(null);
@@ -103,7 +106,7 @@ export function TengoUnRato({ books, log, today, onPick, volver }) {
             ))}
           </div>
           <div aria-live="polite" aria-atomic="true">
-            <Recomendacion key={time + '-' + elegida.book.id} meta={elegida} time={time} onPick={onPick} />
+            <Recomendacion sesion={sesion} borrador={drafts[elegida.book.id]} key={time + '-' + elegida.book.id} meta={elegida} time={time} onPick={onPick} />
           </div>
           {otras.length > 0 && <small>También estás leyendo</small>}
           {otras.map((m) => (

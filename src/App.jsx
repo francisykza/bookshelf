@@ -329,6 +329,8 @@ function Sanctuary() {
       )}
       {(panel?.type === 'log' || (panel?.type === 'pisoLab' && panel.select?.startsWith('registro'))) && (
         <ReadingLogSheet
+          timer={timer}
+          pendingReport={askPages}
           key={panel.type === 'log' ? panel.id : 'piso-lab'}
           bookId={panel.type === 'log' ? panel.id : currentBook(state.books, settings)?.id}
           initialDate={panel.type === 'pisoLab' ? panel.select.split(':')[1] : undefined}

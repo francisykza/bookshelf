@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.313.0 aprobada, en publicación.** Mi rato de lectura (§313).
+
 - **1.312.0 aprobada y publicada el 28-12-2026.** Mi día lector (§312).
 
 - **1.311.0 aprobada y publicada el 28-12-2026.** Tengo un rato (§311).
@@ -959,7 +961,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobación de Mi rato de lectura (propuesta 1.313.0). Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente verificar publicación de la 1.313.0. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1463,6 +1465,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 29-12-2026 · 1.313.0 aprobada (ChatGPT)
+
+- Francisco aprobó Mi rato de lectura con tres animaciones y el temporizador existente.
+- Hecho App, useReadingTimer, ReadingLogSheet, ReadingEntryForm, MisLecturas, TengoUnRato, MiRato, ratoCronometrado, pruebas y SPEC §313.
+- Build correcto con aviso de paquetes de más de 500 kB. Vitest 1826/1826. Playwright Edge 18/18 en 360 y 390 con Supabase simulado (v1298, v1311, v1312 y v1313), más 1/1 de fin de sesión del hotel v183 en 390 sin WebGL. Compactado el registro para ver los minutos editables. Capturas en qa-report/v1313-app. No probado en móviles físicos, Safari ni con cuentas reales. El reloj guiado se conserva en memoria mientras está abierta la sesión y no tras recargar.
+- Francisco aprueba publicar la 1.313.0 y preparar la propuesta de la 1.314.0. Sin migraciones.
 
 ### 28-12-2026 · 1.312.0 publicada y propuesta de 1.313.0 (ChatGPT)
 

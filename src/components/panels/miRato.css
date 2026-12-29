@@ -1,0 +1,217 @@
+.panel.panel--log[data-luz] {
+  & .tr-body .mr-start,
+  & .mr-panel button {
+    cursor: pointer;
+    min-height: 46px;
+    font: bold 16px Georgia;
+    border-radius: 11px;
+    width: 100%;
+    margin: 5px 0;
+    padding: 7px;
+    background: #fffaef;
+    border: 1px solid #ba8f56;
+    color: #472b1a;
+  }
+  & .tr-body .mr-start,
+  & .mr-panel .mr-end {
+    background: #215949;
+    color: #fff6da;
+    box-shadow: 0 3px #12382d;
+  }
+  & .tr-body .mr-start + .tr-go {
+    background: transparent;
+    color: #215949;
+    box-shadow: none;
+    border: 0;
+    font-size: 15px;
+  }
+  & .tr-body .mr-warning {
+    color: #754221;
+  }
+  & .mr-panel {
+    font: 14px/1.35 system-ui;
+    color: var(--tinta);
+    overflow-wrap: anywhere;
+  }
+  & .mr-card {
+    border: 1px solid #d6aa70;
+    border-radius: 14px;
+    box-shadow: 0 2px #e7cd9e;
+    margin: 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #fffbf1;
+    color: #744624;
+    padding: 12px;
+  }
+  & .mr-card .log-pick__cover {
+    flex: none;
+    width: 60px;
+    height: 87px;
+    transform: rotate(-5deg);
+    box-shadow: 0 3px 5px #361f1466;
+    overflow: hidden;
+  }
+  & .mr-card .log-pick__cover > * {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  & .mr-card .gen-cover__title {
+    font-size: 11px;
+  }
+  & .mr-card > div {
+    flex: 1;
+  }
+  & .mr-card h3 {
+    margin: 0 0 3px;
+    font: bold 20px Georgia;
+    color: #472b1a;
+  }
+  & .mr-card b {
+    display: block;
+    color: #175246;
+    margin: 4px 0;
+  }
+  & .mr-progress {
+    height: 6px;
+    border-radius: 6px;
+    background: #eadcc7;
+    overflow: hidden;
+  }
+  & .mr-progress i {
+    display: block;
+    height: 100%;
+    background: #246251;
+  }
+  & .mr-scene {
+    position: relative;
+    background:
+      linear-gradient(#02192d33, #071c30dd),
+      var(--vista-reloj) center 62% / cover;
+    border-radius: 16px;
+    text-align: center;
+    padding: 15px 0 11px;
+    color: #ffefcf;
+    border: 2px solid #ca954b;
+    margin: 10px 0;
+  }
+  & .mr-face {
+    width: min(184px, 75%);
+    aspect-ratio: 1;
+    margin: auto;
+    display: grid;
+    place-content: center;
+    background: radial-gradient(circle, #0c283efc 52%, #0b2137df 69%, transparent 70%);
+    position: relative;
+  }
+  & .mr-face svg {
+    position: absolute;
+    inset: 0;
+    transform: rotate(-90deg);
+    width: 100%;
+    height: 100%;
+    stroke: none;
+  }
+  & .mr-face b {
+    font: bold 39px Georgia;
+    letter-spacing: 1px;
+    color: #fff4db;
+    font-variant-numeric: tabular-nums;
+  }
+  & .mr-face small {
+    font: bold 11px system-ui;
+    color: #ffda8f;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  & .mr-scene strong {
+    display: block;
+    margin: 7px 0 0;
+    font: bold 15px Georgia;
+  }
+  & .mr-buttons {
+    display: flex;
+    gap: 8px;
+  }
+  & .mr-panel p {
+    font: 13px/1.4 system-ui;
+    text-align: center;
+    color: inherit;
+    margin: 8px 0;
+  }
+  & .log-sheet:has(.mr-summary) .log-pick__trigger {
+    grid-template-columns: 52px minmax(0, 1fr);
+    margin: 7px 0;
+  }
+  & .log-sheet:has(.mr-summary) .log-pick__trigger .log-pick__cover {
+    width: 52px;
+    height: 76px;
+  }
+  & .log-sheet:has(.mr-summary) .reading-form__actions {
+    position: static;
+  }
+  & .mr-summary {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #113953;
+    color: #fff1cf;
+    font: 13px/1.4 system-ui;
+    margin: 9px 0;
+  }
+  & .mr-summary b {
+    display: block;
+    font: bold 18px Georgia;
+    color: #ffdc91;
+  }
+  & .mr-summary span {
+    display: block;
+    font-weight: bold;
+    margin: 4px 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .mr-face circle:last-child {
+      transition: stroke-dashoffset 0.48s linear;
+    }
+    & .mr-scene:before,
+    & .mr-scene:after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 91% 36%, #fff5b4 1px, #ffbb3655 3px, transparent 9px), radial-gradient(circle at 9% 51%, #ffea97 1px, transparent 6px);
+      animation: mrLights 4s infinite alternate;
+    }
+    & .mr-scene:after {
+      background: radial-gradient(ellipse 20px 2px at 88% 80%, #ffc755cf, transparent), radial-gradient(ellipse 14px 2px at 10% 78%, #ffdd77bf, transparent);
+      animation-delay: -2s;
+    }
+    & .mr-summary {
+      animation: mrSummary 0.45s ease-out;
+    }
+    & .log-sheet:has(.mr-summary) .log-book .log-pick__cover {
+      animation: mrGlow 1.2s ease-out;
+    }
+  }
+}
+@keyframes mrLights {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 0.95;
+  }
+}
+@keyframes mrSummary {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+@keyframes mrGlow {
+  45% {
+    filter: brightness(1.3) drop-shadow(0 0 7px #ffc949);
+  }
+}

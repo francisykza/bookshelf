@@ -75,7 +75,7 @@ function Tarjeta({ book, selected, fecha, borrador, onPick, indice, hoy, tabulab
   );
 }
 
-export function MisLecturas({ dia, setDia, rato, setRato, books, log, selectedId, drafts, onPick, canPlan, initialWeek, onPause }) {
+export function MisLecturas({ sesion, dia, setDia, rato, setRato, books, log, selectedId, drafts, onPick, canPlan, initialWeek, onPause }) {
   const hoy = dayKey();
   const { fechas, lecturas, otros } = useMemo(() => {
     const fechas = new Map();
@@ -144,7 +144,7 @@ export function MisLecturas({ dia, setDia, rato, setRato, books, log, selectedId
     const i = opciones.indexOf(e.target);
     opciones[Math.max(0, i + (e.key === 'ArrowDown' ? 1 : -1))]?.focus();
   }
-  if (rato) return <TengoUnRato books={lecturas} log={log} today={hoy} onPick={onPick} volver={()=>setRato(false)} />;
+  if (rato) return <TengoUnRato sesion={sesion} drafts={drafts} books={lecturas} log={log} today={hoy} onPick={onPick} volver={()=>setRato(false)} />;
   return (
     <div className="ml-picker">
       <div className="ml-tabs" ref={tabs}>

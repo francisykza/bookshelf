@@ -27,7 +27,7 @@ const modoInicial = (b, log) => (apuntarEn() === 'percent' && trackUnit(b) === '
 
 const fmtDate = (key) => parseDay(key).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
 
-export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fixedId, source = 'form', onDone, onCancel, keepOpen = false, onComplete, onOpenLibrary, onDirtyChange, onBusyChange }) {
+export function ReadingEntryForm({ timed, date: initialDate, ficha = false, bookId: fixedId, source = 'form', onDone, onCancel, keepOpen = false, onComplete, onOpenLibrary, onDirtyChange, onBusyChange }) {
   const { state, actions } = useLibrary();
   const uid = useId();
   const log = state.progress.readingLog;
@@ -41,14 +41,14 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
   const room = source === 'room';
   const limiteFecha = room ? dayKey() : initialDate;
   const date = (ficha || room) && chosenDate ? chosenDate : initialDate;
-  const [detalles, desplegar] = useState(false);
+  const [detalles, desplegar] = useState(Boolean(timed));
   const [atajo, marcarAtajo] = useState(null);
-  const [minutes, setMinutes] = useState('');
+  const [minutes, setMinutes] = useState(timed?.minutes ? String(timed.minutes) : '');
   const invalidMinutes = minutes !== '' && (!/^\d+$/.test(minutes) || !Number.isInteger(Number(minutes)) || Number(minutes) < 1 || Number(minutes) > 1440);
   const [savedAt, setSavedAt] = useState(0);
   const book = state.books.find((b) => b.id === (fixedId ?? bookId));
   const missing = Boolean(bookId) && !book;
-  const [mode, setMode] = useState(() => (book ? modoInicial(book, log) : 'added'));
+  const [mode, setMode] = useState(() => (book ? (timed ? (trackUnit(book)==='pages' ? 'page' : 'percent') : modoInicial(book, log)) : 'added'));
   // Un valor por modalidad: cambiar entre página y porcentaje no borra lo escrito en la otra
   const [texts, setTexts] = useState({});
   const [declared, setDeclared] = useState(true);
@@ -312,7 +312,7 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
           )}
           <span className="reading-form__suffix">{suffix}</span>
         </span>
-        {room && (
+        {room && !timed && (
           <span className="reading-form__chips" role="group" aria-label="Sumar avance de un toque">
             {(activeMode === 'percent' ? [1, 5, 10] : CHIPS).map((n) => (
               <button key={n} type="button" className="reading-form__chip" data-elegido={atajo === n || undefined}
@@ -377,10 +377,10 @@ export function ReadingEntryForm({ date: initialDate, ficha = false, bookId: fix
       )}
       {draft?.avisoAjuste && <p className="reading-form__warn" role="status">{draft.avisoAjuste}</p>}
       {room && <div className="rapido-opciones">
-        <button type="button" aria-expanded={detalles} disabled={saving} onClick={() => desplegar(!detalles)}>
+        {!timed && <button type="button" aria-expanded={detalles} disabled={saving} onClick={() => desplegar(!detalles)}>
           <PortIcon name="calendario" />
           {date === limiteFecha ? 'Hoy' : fmtDate(date)} · {draft?.correction ? 'Cambiar fecha' : minutes ? minutes + ' min' : 'Añadir tiempo o cambiar fecha'} {detalles ? '⌃' : '›'}
-        </button>
+        </button>}
         {detalles && <div>
           <label>Fecha<input type="date" value={date} max={limiteFecha} disabled={saving} onChange={e => { if (e.target.value) setChosenDate(e.target.value); setConfirmCorrection(false); }} /></label>
           {!draft?.correction && <label>Minutos<input inputMode="numeric" placeholder="Opcional" value={minutes} disabled={saving} onChange={e => setMinutes(e.target.value)} /></label>}
