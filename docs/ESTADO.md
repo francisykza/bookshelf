@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.316.0 aprobada para publicar.** Mis sesiones de hoy (§316).
+- **1.316.0 aprobada y publicada el 29-12-2026.** Mis sesiones de hoy (§316).
 
 - **1.315.0 aprobada y publicada el 29-12-2026.** Tu rato de lectura (§315).
 
@@ -967,7 +967,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente verificar publicación de la 1.316.0. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobación de Últimos siete días (propuesta 1.317.0). Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1471,6 +1471,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 29-12-2026 · 1.316.0 publicada y propuesta de 1.317.0 (ChatGPT)
+
+- Francisco aprobó publicar la 1.316.0 y preparar la propuesta siguiente.
+- Publicado a24a32a (§316) en ambas ramas. Vercel success en GitHub y https://libotown.es/sw.js con HTTP 200 y v1.316.0. Sin migraciones.
+- Propuesta local qa-report/v1317-diario/maqueta.html. Selector de los últimos 7 días en Mi día lector con minutos por fecha, acceso al resumen de sesiones anteriores sin proyectar metas actuales, día vacío con Lúa y vuelta a hoy. Animaciones de barras, selección y cambio de página.
+- Maqueta con datos ficticios probada en Edge a 360 y 390 px, en páginas y porcentajes. Sin móvil físico ni conexión a la biblioteca real. Esperar aprobación antes de implementar. Sin cambios en la app para la 1.317.0.
 
 ### 29-12-2026 · 1.316.0 aprobada (ChatGPT)
 
