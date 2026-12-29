@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.319.0 aprobada para publicar.** Cuentas, Libocoins y Tu rincón (§319).
+- **1.319.0 aprobada y publicada el 29-12-2026.** Cuentas, Libocoins y Tu rincón (§319).
 
 - **1.318.0 aprobada y publicada el 29-12-2026.** Tiempo de lectura (§318).
 
@@ -973,7 +973,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente verificar publicación de la 1.319.0. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente concretar la 1.320.0 tras la medición de docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1477,6 +1477,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 29-12-2026 · Publicación de 1.319.0 e inicio de 1.320.0 (ChatGPT)
+
+- Publicado 3dcb1a0 en ambas ramas con aprobación de Francisco. Vercel success en GitHub y https://libotown.es/sw.js devuelve HTTP 200 y v1.319.0. Sin migraciones.
+- Primera medición para 1.320.0 en docs/qa/bibliotecas-320.md. Seis recorridos correctos a 360 y 390, de 500 a 10.000 libros con nube simulada. Serialización verificada con 90 cambios locales. Evidencias en qa-report/v1320-base. Sin cambios en la aplicación para la 1.320.0.
 
 ### 29-12-2026 · 1.319.0 aprobada (ChatGPT)
 
