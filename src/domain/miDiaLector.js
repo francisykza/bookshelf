@@ -1,6 +1,6 @@
 import { groupByDay, sesionesVigentes } from './reading';
 import { estacionDelMes } from './calendario';
-import { parseDay } from './dates';
+import { addDays, dayKey, parseDay } from './dates';
 import { ritmoLibro, prevision } from './tiempoLectura';
 
 export const paisajeDia = (today, luz) => '/assets/library/calendario-266/' + estacionDelMes(parseDay(today).getMonth()) + '-' + luz + '.webp';
@@ -12,7 +12,22 @@ export function diaLector(books, log, today) {
     log.filter((e) => e.date === today),
     today,
   );
-  const grupos = groupByDay(validas, books)[today] ?? [];
+  return resumenDia(groupByDay(validas, books)[today] ?? []);
+}
+
+// Siete fechas locales, incluso cuando cambia la hora. Agrupar una sola vez para toda la semana.
+export function ultimosSieteDias(books, log, today) {
+  const inicio = addDays(parseDay(today), -6);
+  const desde = dayKey(inicio);
+  const validas = sesionesVigentes(books, log.filter(e => e.date >= desde && e.date <= today), today);
+  const grupos = groupByDay(validas, books);
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = dayKey(addDays(inicio, i));
+    return { date, ...resumenDia(grupos[date] ?? []) };
+  });
+}
+
+function resumenDia(grupos) {
   let minutos = 0,
     sinTiempo = 0;
   for (const g of grupos) {
@@ -26,7 +41,7 @@ export function diaLector(books, log, today) {
       if (e.unit === 'percent' && e.delta > 0) g.puntos += Math.round(e.delta * 10);
     }
   }
-  return { grupos, minutos, sinTiempo, sesiones: validas.length };
+  return { grupos, minutos, sinTiempo, sesiones: grupos.reduce((n, g) => n + g.entries.length, 0) };
 }
 
 export function progresoMeta(meta, today) {

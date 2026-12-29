@@ -1,5 +1,5 @@
 import { MiDiaLector } from './MiDiaLector';
-import { diaLector } from '../../domain/miDiaLector';
+import { ultimosSieteDias } from '../../domain/miDiaLector';
 import { sesionesTexto } from '../../domain/calendario';
 import { OrganizarSemana } from './OrganizarSemana';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -84,7 +84,8 @@ export function MiSemana({ books, drafts, onPick, log, dia, setDia }) {
       document.removeEventListener('visibilitychange', refresh);
     };
   }, [today,setDia]);
-  const diario=useMemo(()=>diaLector(books,log,today),[books,log,today]);
+  const recientes = useMemo(() => ultimosSieteDias(books, log, today), [books, log, today]);
+  const diario = recientes.at(-1);
   const { days, planned, expired } = useMemo(() => semanaLectora(books, today), [books, today]);
   const { date, items } = days[index];
   const canOrganize = planned > expired && (days.some((day) => day.items.some((x) => x.book.status === 'reading')) ||
@@ -101,7 +102,7 @@ export function MiSemana({ books, drafts, onPick, log, dia, setDia }) {
     requestAnimationFrame(() => opener.current?.focus({ preventScroll: true }));
   }} />;
   const done = items.filter((item) => item.done).length;
-  if(dia) return <MiDiaLector key={today} today={today} diario={diario} items={items} log={log} onPick={onPick} volver={()=>setDia(null)}/>;
+  if(dia) return <MiDiaLector key={today} today={today} recientes={recientes} dia={dia} setDia={setDia} items={items} log={log} onPick={onPick} volver={()=>setDia(null)}/>;
   const Balance=index?'div':'button';
   const summary = !items.length
     ? 'Sin metas para este día'

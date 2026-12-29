@@ -1,3 +1,4 @@
+import { parseDay } from '../../domain/dates';
 import { useState } from 'react';
 import { fmtNum, formatPercent } from '../../domain/books';
 import { minutosSesion, progresoMeta } from '../../domain/miDiaLector';
@@ -52,9 +53,10 @@ function Detalle({ grupo, meta, today, index, choose, close }) {
     pct = e.unit === 'percent';
   const { cantidad, rangoSesion, tiempo } = resumen(e);
   const recorrido = tramo(entries);
+  const fecha = e.date === today ? 'Hoy' : parseDay(e.date).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
   const grafico = recorrido && entries.every((x) => distancia(x) > 0);
   return (
-    <DialogoBalance close={close} label="Mi semana · Hoy" back="← Volver a Mi día lector">
+    <DialogoBalance close={close} label={'Mi semana · ' + fecha} back="← Volver a Mi día lector">
       <div aria-live="polite" aria-atomic="true" className="bl-stats">
         <div>
           <b>{minutosSesion(e) ? tiempo : '—'}</b>
@@ -80,7 +82,7 @@ function Detalle({ grupo, meta, today, index, choose, close }) {
         <div className="sd-info">
           <h2>{book.title}</h2>
           <p>{book.author}</p>
-          <strong>Hoy · {avance(pages, puntos) || 'Sin avance indicado'}</strong>
+          <strong>{fecha} · {avance(pages, puntos) || 'Sin avance indicado'}</strong>
           {meta && (
             <div className="sd-bar" aria-hidden="true">
               <i style={{ width: progresoMeta(meta, today) + '%' }} />

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.316.0 · 2026-12-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.317.0 · 2026-12-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12880,3 +12880,9 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Consulta de solo lectura a partir de las sesiones vigentes del diario, sin recrear el registro, el marcapáginas ni Deshacer. El detalle separa el avance de esa sesión, el total del libro en el día y la meta actual cuando existe. Sin tiempo registrado se indica su ausencia.
 - La franja dorada representa la proporción del avance seleccionado en el recorrido continuo de hoy, en páginas o décimas de punto. Se omite si faltan posiciones, hay saltos, cambian las unidades o no hay avance medible.
 - Despliegue de la lista, sellos numerados y realce del tramo respetan la preferencia de movimiento reducido. Se conserva el borrador del registro rápido.
+
+## 317. Últimos siete días · 1.317.0
+
+- Registro rápido → Mi semana → Hoy → Ver mi día lector. Se abre hoy y se permiten las seis fechas locales anteriores. Barras de minutos, suma de minutos registrados y días con actividad. ◆ distingue un día con sesiones sin tiempo de un día sin lecturas (–).
+- Al seleccionar una fecha se recuperan los libros y las sesiones vigentes del historial de ese día. Los detalles muestran la fecha del registro y los tramos en su unidad original. Solo hoy muestra las metas y sugerencias actuales. Sin actividad se muestra Lúa. «Volver a hoy» devuelve el foco al día actual.
+- Sin escrituras adicionales, sin reactivar Deshacer ni alterar borradores. Se agrupan las fechas en una sola pasada por el intervalo. Animación de barras, selección dorada y cambio de página opcionales según la preferencia de movimiento reducido.

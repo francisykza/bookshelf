@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.317.0 aprobada para publicar.** Últimos siete días (§317).
+
 - **1.316.0 aprobada y publicada el 29-12-2026.** Mis sesiones de hoy (§316).
 
 - **1.315.0 aprobada y publicada el 29-12-2026.** Tu rato de lectura (§315).
@@ -967,7 +969,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobación de Últimos siete días (propuesta 1.317.0). Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente verificar publicación de la 1.317.0. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1471,6 +1473,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 29-12-2026 · 1.317.0 aprobada (ChatGPT)
+
+- Francisco aprobó construir Últimos siete días con tres animaciones y recuperación de resúmenes.
+- Hecho. MiSemana, MiDiaLector, DiasRecientes, SesionesDia y dominio miDiaLector. SPEC §317. Consulta de siete días locales sin nuevas escrituras. Se distinguen sesiones sin minutos y días sin actividad.
+- Vitest 1837/1837 y build correcto con aviso de paquetes de más de 500 kB. Playwright v1312, v1316 y v1317 en Edge a 360 y 390 con nube simulada, 10/10. Tras centrar a Lúa, v1317 repetida 2/2 con comprobación del centrado. Capturas qa-report/v1317-app. Sin móvil físico.
+- Francisco aprueba publicar la 1.317.0 y preparar la propuesta visual de la 1.318.0. Sin migraciones.
 
 ### 29-12-2026 · 1.316.0 publicada y propuesta de 1.317.0 (ChatGPT)
 
