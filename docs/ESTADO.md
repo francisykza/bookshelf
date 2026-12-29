@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.317.0 aprobada para publicar.** Últimos siete días (§317).
+- **1.317.0 aprobada y publicada el 29-12-2026.** Últimos siete días (§317).
 
 - **1.316.0 aprobada y publicada el 29-12-2026.** Mis sesiones de hoy (§316).
 
@@ -969,7 +969,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente verificar publicación de la 1.317.0. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobación de Tiempo de lectura (propuesta 1.318.0). Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1473,6 +1473,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 29-12-2026 · 1.317.0 publicada y propuesta de 1.318.0 (ChatGPT)
+
+- Francisco aprobó publicar la 1.317.0 y preparar la propuesta siguiente.
+- Publicado 9fd0c38 (§317) en ambas ramas. Vercel success en GitHub y https://libotown.es/sw.js con HTTP 200 y v1.317.0. Sin migraciones.
+- Propuesta local qa-report/v1318-tiempo/maqueta.html. Desde cada resumen del diario, añadir o editar minutos, ver totales previstos, quitar solo el tiempo con confirmación y deshacer. Mantener fecha y avance. Tres animaciones de arco, selección y confirmación.
+- Maqueta con datos ficticios probada en Edge a 360 y 390 px, incluida validación, deshacer y retirada del tiempo. Sin móvil físico ni conexión a la biblioteca real. Esperar aprobación antes de implementar. Sin cambios en la app para la 1.318.0.
 
 ### 29-12-2026 · 1.317.0 aprobada (ChatGPT)
 
