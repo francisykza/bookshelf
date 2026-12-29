@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.320.0 aprobada para publicar.** Recuperación local y búsqueda en bibliotecas grandes (§320).
+- **1.320.0 aprobada y publicada el 29-12-2026.** Recuperación local y búsqueda en bibliotecas grandes (§320).
 
 - **1.319.0 aprobada y publicada el 29-12-2026.** Cuentas, Libocoins y Tu rincón (§319).
 
@@ -975,7 +975,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente verificar publicación de la 1.320.0. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- En curso la 1.321.0, sincronización entre dispositivos. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1479,6 +1479,11 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 29-12-2026 · Publicación de 1.320.0 e inicio de 1.321.0 (ChatGPT)
+
+- Publicada 7003828 en ambas ramas con aprobación de Francisco. Vercel success en GitHub y https://libotown.es/sw.js devuelve HTTP 200 y v1.320.0. Sin migraciones.
+- Se inicia la revisión de sincronización entre dispositivos con datos simulados.
 
 ### 29-12-2026 · 1.320.0 aprobada (ChatGPT)
 
