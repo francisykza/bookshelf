@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.313.0 aprobada, en publicación.** Mi rato de lectura (§313).
+- **1.313.0 aprobada y publicada el 29-12-2026.** Mi rato de lectura (§313).
 
 - **1.312.0 aprobada y publicada el 28-12-2026.** Mi día lector (§312).
 
@@ -961,7 +961,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente verificar publicación de la 1.313.0. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobación de Retomar mi lectura (propuesta 1.314.0). Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1465,6 +1465,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 29-12-2026 · 1.313.0 publicada y propuesta de 1.314.0 (ChatGPT)
+
+- Francisco aprobó publicar la 1.313.0 y preparar la propuesta visual siguiente.
+- Publicado 8cbfe52 (§313) en ambas ramas. Vercel correcto y https://libotown.es/sw.js verificado con v1.313.0 tras actualizarse la caché. Sin migraciones.
+- Propuesta local qa-report/v1314-retomar/maqueta.html. Recuperar en pausa el último tiempo guardado en el dispositivo y la cuenta correspondientes. Reanudar, terminar con minutos editables, aplazar desde registro rápido o descartar con confirmación. Sin contar automáticamente el tiempo con la app cerrada.
+- Prototipo probado en Edge a 360 y 390 con datos ficticios. No hay persistencia real en la maqueta. Sin móvil físico. Sigue esperar aprobación antes de implementar. Sin cambios en la app para la 1.314.0.
 
 ### 29-12-2026 · 1.313.0 aprobada (ChatGPT)
 
