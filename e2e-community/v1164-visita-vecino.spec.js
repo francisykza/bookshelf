@@ -16,7 +16,7 @@ const BRUNO = { id: '22222222-2222-4222-8222-222222222222', email: 'bruno@ejempl
 const DIR = join('qa-report', 'v1164-visita');
 const shot = (page, info, name) => page.screenshot({ path: join(DIR, info.project.name, `${name}.png`) });
 
-test.use({ video: 'on' });
+test.use({ video: 'off', serviceWorkers: 'block' });
 
 test.beforeEach(async ({ page }, info) => {
   test.skip(!/^chromium-(360x800|390x844)$|^webkit-390x844$/.test(info.project.name), 'móvil vertical');

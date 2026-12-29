@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.319.0 aprobada para publicar.** Cuentas, Libocoins y Tu rincón (§319).
+
 - **1.318.0 aprobada y publicada el 29-12-2026.** Tiempo de lectura (§318).
 
 - **1.317.0 aprobada y publicada el 29-12-2026.** Últimos siete días (§317).
@@ -971,7 +973,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente priorizar la 1.319.0 según docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente verificar publicación de la 1.319.0. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1475,6 +1477,18 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 29-12-2026 · 1.319.0 aprobada (ChatGPT)
+
+- Francisco aprobó construir las cinco mejoras. Se protegen el cambio de cuenta, las respuestas de saldo e inventario, miniaturas y Premium. Se apartan los carteles al abrir Tu rincón y se actualizan las pruebas sin vídeo. SPEC §319 y docs/qa/auditoria-mundo-319.md.
+- Vitest 1852/1852 en 248 archivos. Build correcto con aviso de paquetes de más de 500 kB. Edge con Supabase simulado, v1319 2/2 a 360 y 390. A 390 pasaron saldo, visita, cosecha, límite del huerto y cierre del café. Capturas qa-report/v1319-app/menu-360.png, menu-390.png, piso-360.png y piso-390.png. Sin móvil físico ni cuentas reales.
+- Sin migraciones. Francisco aprueba publicar la 1.319.0 y comenzar la 1.320.0.
+
+### 29-12-2026 · Segunda ronda de auditoría 1.319.0 (ChatGPT, local)
+
+- Continúa publicada la 1.318.0. Solo se modificó documentación y se crearon pruebas locales en qa-report/v1319-auditoria. Sin commit ni cambios en la app.
+- 2 controles correctos y 5 fallos reproducidos en servicios simulados al entregar respuestas antiguas de inventario y Premium. Afectan al saldo, la celebración, la fase de una miniatura y el plan en memoria. Sin evidencia de cambios en servidor. Detalles en docs/qa/auditoria-mundo-319.md.
+- Visita y café pasan en 390. Tras cerrar el aviso de reparto de Libo con «Luego», huerto 4/4 en 360 y 390. Sin vídeo. Pendiente aprobación para corregir los fallos y el cierre de Tu rincón.
 
 ### 29-12-2026 · 1.318.0 publicada y primera ronda de auditoría 1.319.0 (ChatGPT)
 

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.318.0 · 2026-12-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.319.0 · 2026-12-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12892,3 +12892,10 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Mi día lector → últimos siete días → libro → resumen. Añadir o editar minutos de una sesión con identificador único. Selector de 5, 10, 15, 20 o 30 minutos, botones ±1 y entrada de enteros entre 1 y 1440. Previsualizar el cambio en el día y en los últimos siete días. Confirmar antes de quitar únicamente los minutos.
 - Se actualiza solo minutes en la sesión original mediante guardarHistorial. Se mantiene la fecha, la posición, el libro, el plan, los sellos y el resto de sesiones. Fallo de escritura recuperable sin perder la entrada. Deshacer el último cambio en el mismo resumen mientras el historial y el libro sigan intactos.
 - Arco dorado, realce de la duración y sello de confirmación con movimiento reducido. Sin migraciones.
+
+## 319. Cuentas, Libocoins y Tu rincón · 1.319.0
+
+- Cada sesión identifica sus propias solicitudes. Al salir o cambiar de cuenta se limpian el saldo, las celebraciones, las miniaturas, la galería, la vitrina y los datos de socio. Una respuesta anterior tampoco es válida si la misma cuenta vuelve a entrar.
+- El inventario y el saldo conservan el orden de las solicitudes aceptadas. Libo puede iniciar la consulta de la nueva cuenta sin esperar la anterior. Se comprueba también la fase de la miniatura en el contenido que se enviaría al guardar el piso.
+- Al abrir Tu rincón se apartan los carteles de la hucha, calendario, huerto y correo. Al cerrar con la X o Escape vuelven los carteles que correspondan. Se conserva el acceso de lectura.
+- Pruebas de cambios de cuenta, respuestas invertidas y accesibilidad del cierre. Se actualizan las rutas de prueba de saldo y huerto. Sin cambios de precios, recompensas ni migraciones.

@@ -35,7 +35,7 @@ const PIDE = { 1: recetaPide({ n: 1, semilla: SEMILLAS[0] }), 2: recetaPide({ n:
 // Al primero le encantó uno de tus leídos; hay otro de su género en la balda
 const VUELVE = { clave: 'f', titulo: 'El dragón del muelle', genero: generoDe(LIBROS[0]), cara: 77123 };
 
-test.use({ video: { mode: 'on', size: { width: 390, height: 844 } } });
+test.use({ video: 'off', serviceWorkers: 'block' });
 
 async function alCafe(page, { granos = 155, reputacion = 60, equipo = {}, nivel = 1, cierre = true } = {}) {
   const mock = createMockSupabase({ edificio_vecinos: [], piso_cuentas: { [ANA.id]: { inicio_elegido: true, tickets: 120, sin_raro: 3 } }, piso_inventario: { [ANA.id]: { sillon: 1 } } });

@@ -15,7 +15,7 @@ import { fijarSuscripcion, planSocio } from '../../domain/suscripcion';
 import { clearRetratos } from '../social/retratos';
 import { inventario as inventarioDelServidor } from '../edificio/service';
 import { todayKey } from '../edificio/dailyMissions';
-import { asegurarGanado, publicarSaldo, retenerGanado } from '../edificio/saldo';
+import { asegurarGanado, publicarSaldo, retenerGanado, turnoSaldo, sesionSaldo } from '../edificio/saldo';
 import { client, fail } from '../social/services/community';
 import { esDeSocio, esMiniatura, faseDe, serieDe } from '../edificio/miniatura';
 import { llegaPieza } from '../edificio/paquetesMiniatura';
@@ -24,12 +24,12 @@ import { publicarMision } from '../edificio/misionesDia';
 // La cuenta con la que se ha entrado (para dejar en su caja la pieza de la serie de socio, aunque no estés en tu piso)
 let cuenta = null;
 /** 1.244 · Ha llegado una pieza de la serie de socio: a su caja y, si tu piso está a la vista, su aviso. */
-function llegaDeSerie(serie, inventario) {
+function llegaDeSerie(serie, inventario, turno) {
   const pieza = serie?.pieza;
   if (!esMiniatura(pieza) || !esDeSocio(serieDe(pieza))) return;
   const desde = Number.isInteger(serie.desde) && serie.desde >= 0 && serie.desde < faseDe(pieza) ? serie.desde : faseDe(pieza) - 1;
   if (cuenta) llegaPieza(cuenta, pieza, desde);
-  const anuncio = { mision: 'socio', dia: todayKey(), armario: { pieza, inventario: inventario ? inventarioDelServidor(inventario) : null, serieSocio: true } };
+  const anuncio = { mision: 'socio', dia: todayKey(), armario: { pieza, inventario: inventario ? inventarioDelServidor(inventario, turno) : null, serieSocio: true } };
   // 1.245 · Si a la vez llegan los Libocoins del mes, primero su fiesta y luego Libo con la pieza (su albarán espera a que la abras,
   // y la fiesta espera a que Libo se calle: al revés, el cofre salía tarde)
   if (porCelebrar) anunciosEnEspera.push(anuncio);
@@ -134,7 +134,14 @@ function apuntarCelebracion(c) {
 const leerMes = (m) => (m && Number.isInteger(m.pagado) && m.pagado > 0 && /^\d{4}-\d{2}-\d{2}$/.test(m.siguiente ?? '') ? { pagado: m.pagado, siguiente: m.siguiente } : null);
 const cifra = (n) => (Number.isInteger(n) && n > 0 ? n : 0);
 
-function aplicar(data) {
+let generacion = 0;
+let aplicado = 0;
+const solicitud = () => ({ ...turnoSaldo(), generacion });
+const vigente = (t) => t.generacion === generacion && t.sesion === sesionSaldo() && t.orden >= aplicado;
+
+function aplicar(data, turno = solicitud()) {
+  if (!vigente(turno)) return NINGUNO;
+  aplicado = turno.orden;
   const e = { probador: data?.probador === true, plan: data?.plan === 'plus' || data?.plan === 'premium' ? data.plan : null };
   // 1.236 · Al cambiar de plan cambia tu avatar de socio (con + se ve; sin él, el busto): los retratos vuelven a preguntar
   const antes = planSocio();
@@ -153,9 +160,9 @@ function aplicar(data) {
     const antes = porCelebrar ?? { mes: 0, dia: 0 };
     apuntarCelebracion({ mes: antes.mes + cobrado.mes, dia: antes.dia + cobrado.dia, plan: e.plan, siguiente: m?.siguiente ?? null, k: Date.now() });
   }
-  if (Number.isInteger(data?.tickets)) publicarSaldo(data.tickets);
+  if (Number.isInteger(data?.tickets)) publicarSaldo(data.tickets, turno);
   if (porCelebrar && Number.isInteger(data?.tickets)) asegurarGanado(porCelebrar.mes + porCelebrar.dia);
-  if (e.plan === 'plus' && data?.serie) llegaDeSerie(data.serie, data.inventario);
+  if (e.plan === 'plus' && data?.serie) llegaDeSerie(data.serie, data.inventario, turno);
   return { ...e, cobrado };
 }
 
@@ -164,33 +171,43 @@ function aplicar(data) {
  * de hoy. Sin la migración del bloque 3, solo el estado; sin la del 2, solo si prueba; sin red, nada.
  */
 export async function estadoSocio(dia = todayKey(), uid = null) {
+  if (uid && cuenta && uid !== cuenta) olvidarSocio();
   if (uid) cuenta = uid;
+  const turno = solicitud();
   try {
     const sb = await client();
+    if (!vigente(turno)) return NINGUNO;
     const r = await sb.rpc('socio_al_dia', { dia });
-    if (!r.error) return aplicar(r.data);
+    if (!vigente(turno)) return NINGUNO;
+    if (!r.error) return aplicar(r.data, turno);
     const { data, error } = await sb.rpc('socio_mi_estado');
-    if (error) return aplicar({ probador: await soyProbadorSocio(), plan: null });
-    return aplicar(data);
+    if (error) return aplicar({ probador: await soyProbadorSocio(), plan: null }, turno);
+    return aplicar(data, turno);
   } catch {
-    return aplicar(NINGUNO);
+    return aplicar(NINGUNO, turno);
   }
 }
 
 /** Activa un plan para probarlo (o cambia al otro). Devuelve el estado nuevo; si el servidor dice que no, lanza. */
 export async function probarPlan(plan) {
+  const turno = solicitud();
   const sb = await client();
+  if (!vigente(turno)) throw new Error('La cuenta ha cambiado.');
   const { data, error } = await sb.rpc('socio_probar', { plan });
+  if (!vigente(turno)) throw new Error('La respuesta ya no corresponde a esta sesión.');
   fail(error);
-  return aplicar(data);
+  return aplicar(data, turno);
 }
 
 /** Deja de probarlo. */
 export async function dejarDeProbar() {
+  const turno = solicitud();
   const sb = await client();
+  if (!vigente(turno)) throw new Error('La cuenta ha cambiado.');
   const { data, error } = await sb.rpc('socio_dejar_de_probar');
+  if (!vigente(turno)) throw new Error('La respuesta ya no corresponde a esta sesión.');
   fail(error);
-  return aplicar(data);
+  return aplicar(data, turno);
 }
 
 /**
@@ -198,25 +215,33 @@ export async function dejarDeProbar() {
  * { mueble, pieza, inventario }, para que llegue a tu piso en su caja. Si el servidor dice que no, lanza (con su motivo).
  */
 export async function recogerRegalo({ mueble = null, miniatura = null } = {}) {
+  const turno = solicitud();
   const sb = await client();
+  if (!vigente(turno)) throw new Error('La cuenta ha cambiado.');
   const { data, error } = await sb.rpc('socio_recoger', { mueble, miniatura });
+  if (!vigente(turno)) throw new Error('La respuesta ya no corresponde a esta sesión.');
   fail(error);
-  const e = aplicar(data);
+  const e = aplicar(data, turno);
   const rec = data?.recibido ?? {};
-  return { ...e, recibido: { mueble: texto(rec.mueble), pieza: texto(rec.pieza), inventario: inventarioDelServidor(data?.inventario) } };
+  return { ...e, recibido: { mueble: texto(rec.mueble), pieza: texto(rec.pieza), inventario: inventarioDelServidor(data?.inventario, turno) } };
 }
 
 /** Volver a empezar la prueba: se puede volver a elegir el regalo (lo recibido se queda). Solo cuentas de prueba. */
 export async function volverAEmpezar() {
+  const turno = solicitud();
   const sb = await client();
+  if (!vigente(turno)) throw new Error('La cuenta ha cambiado.');
   const { data, error } = await sb.rpc('socio_volver_a_empezar');
+  if (!vigente(turno)) throw new Error('La respuesta ya no corresponde a esta sesión.');
   fail(error);
-  return aplicar(data);
+  return aplicar(data, turno);
 }
 
 /** Al salir de la cuenta, nadie es socio. */
 export const olvidarSocio = () => {
+  generacion += 1;
   cuenta = null;
+  fijarRegalo(null);
   anunciosEnEspera = [];
   // Al cerrar sesión o cambiar de cuenta, ninguna fiesta pendiente de la otra cuenta
   if (porCelebrar || reclamada) acabarCelebracion();

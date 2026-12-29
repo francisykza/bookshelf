@@ -13,7 +13,7 @@ const ANA = { id: '11111111-1111-4111-8111-111111111111', email: 'ana@ejemplo.te
 const BRUNO = { id: '22222222-2222-4222-8222-222222222222' };
 const DIR = join('qa-report', 'v1161-libocoins');
 
-test.use({ video: 'on' });
+test.use({ video: 'off', serviceWorkers: 'block' });
 
 function seed() {
   const mock = createMockSupabase({ edificio_vecinos: [], piso_cuentas: {} });
@@ -116,19 +116,14 @@ test('el saldo junto a Libo en tu piso, el portal, tu piso del edificio y el caf
   await sinTapar(page, ['.ed-bar button', '.ed-buzon', '.ed-limo']);
   await shot(page, info, '3-portal');
 
-  // 4 · Tu piso del edificio, sin tapar sus esquinas; en el armario, la moneda se aparta con Libo
+  // 4 · La ventana propia vuelve al piso 3D con el registro a mano.
   await portal.locator('.ed-window--mine').click();
-  await expect(page.locator('.ep-corner--right')).toBeVisible({ timeout: 20000 });
-  await expect(moneda(page)).toBeVisible();
-  await page.waitForTimeout(600);
+  await expect(page.locator('.plab-stage[data-ready]')).toBeVisible({ timeout: 20000 });
+  await expect(page.locator('.plab-primary')).toBeVisible();
+  await expect(moneda(page)).toHaveAttribute('data-saldo', '75');
+  await sinTapar(page, ['.plab-bar button']);
   await shot(page, info, '4-tu-piso');
-  await sinTapar(page, ['.ep-corner--right', '.ep-corner--left3', '.ep-corner--left', '.ed-bar__view']);
-  await page.locator('.ep-corner--left3').click();
-  await expect(page.getByRole('button', { name: 'Al piso' })).toBeVisible();
-  await expect(moneda(page)).toHaveCount(0);
-  await page.getByRole('button', { name: 'Al piso' }).click();
-  await expect(moneda(page)).toBeVisible();
-  await page.getByRole('button', { name: 'Al edificio' }).click();
+  await page.locator('.plab-bar > .lt-volver').click();
   await expect(portal.locator('.ed-facade')).toBeVisible({ timeout: 20000 });
 
   // 5 · El café, arriba junto a Libo, sin tapar el marcador ni los granos

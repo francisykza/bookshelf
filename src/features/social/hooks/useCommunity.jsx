@@ -1,7 +1,7 @@
 // Estado de la comunidad (SPEC §25.3): un único perfil compartido por todas sus representaciones (perfil,
 // reseñas, sillones), cargado bajo demanda —no al abrir la habitación— y reiniciado al cambiar de cuenta o
 // cerrar sesión (con la caché social). Un fallo social nunca afecta a la biblioteca, el calendario o el reloj.
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useCloud } from '../../../state/cloudSync';
 import { clearSocialCache, fetchMyProfile, probeCommunity, saveMyProfile } from '../services/community';
 import { fetchFollowing, follow, unfollow } from '../services/connections';
@@ -26,7 +26,7 @@ export function CommunityProvider({ children }) {
   const seq = useRef(0);
 
   // Cambio de cuenta o cierre de sesión: fuera todo lo del usuario anterior
-  useEffect(() => {
+  useLayoutEffect(() => {
     clearSocialCache(userId);
     forgetMyPiso();
     olvidarSaldo();

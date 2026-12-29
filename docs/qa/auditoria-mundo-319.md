@@ -2,7 +2,41 @@
 
 29-12-2026 · Base 65337f3, 1.318.0. Diagnóstico y pruebas locales sin modificar la aplicación. La prioridad es poder entrar, registrar una lectura y salir de cualquier actividad sin perder el contexto.
 
-## Hallazgos por prioridad
+## Comprobación tras las correcciones locales
+
+Los fallos descritos a continuación se reprodujeron en 1.318.0. En 1.319.0 pasan los 12 casos de saldoSesion.test.js y premiumSesion.test.js, incluidos los siete originales, A → B → A, la hucha frente a una consulta más reciente y la escritura simulada del piso. Se comprueba la memoria local y el contenido del guardado con datos ficticios. Queda pendiente el contraste entre dispositivos con cuentas reales.
+
+En Edge pasaron el cierre con toque y Escape, el foco y la restauración de la hucha en 360 y 390. En 390 se verificaron también saldo, visita, dos casos del huerto y café. Capturas del menú y del piso en qa-report/v1319-app. Sin vídeo. Las mediciones y prioridades restantes de la auditoría siguen abiertas.
+
+## Segunda ronda · 29-12-2026
+
+**Prioridad alta para 1.319.0.** Proteger los datos en memoria al salir, cambiar de cuenta o recibir respuestas antiguas. Esta comprobación sustituye la hipótesis del punto 4 de la primera ronda. No se hicieron operaciones ni cambios de permisos en Supabase.
+
+Pruebas locales en qa-report/v1319-auditoria con Vitest y las llamadas a Supabase simuladas. Se controla el orden de respuesta y se llama a las funciones de limpieza que emplea la app. Se prueba el servicio directamente, sin iniciar sesión ni verificar la pantalla final. Los dos controles en orden pasan. Los cinco casos de respuestas tardías fallan.
+
+| Caso | Resultado al entregar la respuesta antigua al final |
+|---|---|
+| Inventario A después de B | B tenía 20, se muestran en memoria 90 y se computan 70 ganadas. La miniatura de librería de fase tres pasa a dos en miniaturaAlDia, transformación que usa savePiso. No se guardó ningún piso. |
+| Inventario después de salir | El saldo vuelve de vacío a 90 y reaparece una miniatura. |
+| Dos consultas de inventario en orden inverso dentro de la misma sesión | Mismo resultado que A después de B. |
+| Estado de socio A después de B | El estado local de B sin plan y con 20 pasa a Premium y 90. |
+| Estado de socio después de salir | Vuelven Premium y 90 en memoria. No demuestra una suscripción, cobro ni permiso real. |
+
+Reproducir con npx.cmd vitest run --config qa-report/v1319-auditoria/vitest.config.js --maxWorkers=1 --minWorkers=1. Casos en saldo.test.js y premium.test.js. Son pruebas exploratorias locales, independientes de las 1840 de la entrega. Revisar service.js de edificio, saldo.js, useSaldoLibo.js, miniatura.js, galeriaMuseo.js, premiumService.js y los cambios de usuario en cloudSync y useCommunity.
+
+Propuesta de aceptación para la siguiente entrega
+
+- Invalidar solicitudes de la sesión anterior antes de aplicar sus resultados, incluso tras volver a la misma cuenta. Limpiar también miniaturas, piezas únicas y celebraciones. Evitar que una petición pendiente impida la primera lectura de la cuenta nueva.
+- En la misma sesión impedir que una lectura antigua sustituya un estado más reciente. Conciliar tras operaciones simultáneas sin duplicar premios. Comprobar los siete casos y la secuencia A → B → A. Verificar el contenido que se enviaría al guardar un piso con un cliente simulado.
+- Corregir también el cierre de Tu rincón descrito en la primera ronda. Mantener el saldo y la economía intactos.
+
+### Recorridos con Edge y Supabase simulado
+
+- Visita a un vecino y estantería sin libros compartidos, y tres clientes del café con movimiento reducido y cierre del ticket mediante Escape. Los dos recorridos pasan a 390 × 844.
+- El aviso de reparto de Libo impedía localizar la cosecha en los dos casos originales del huerto. Tras pulsar «Luego» en la copia de prueba, pasaron los cuatro recorridos a 360 × 800 y 390 × 844. Se verificaron cosecha, bonificación por leer, riego, siembra y límite diario. Con 18 de 20 se suman solo 2. Puede ser útil explicar que hay que cerrar el aviso para interactuar con la jardinera.
+- Copias locales de v1164, v1210 y v1249 en qa-report/v1319-auditoria, con vídeo desactivado. Capturas en v1164-visita y v1210-huerto dentro de esa carpeta. Sin cambios en los tests originales. Quedan pendientes los otros recorridos de la tabla final, los dispositivos físicos y la autenticación real.
+
+## Hallazgos por prioridad de la primera ronda
 
 1. **Alta, reproducido en ambos tamaños.** Desde el piso de Ana con la hucha visible, abrir Menú y esperar a que termine la animación. En el centro de la X de Tu rincón, document.elementFromPoint devuelve hcp-cartel__ficha a 360 y hcp-cartel__para a 390. Ambos pertenecen a la hucha. El menú está en nivel 30 dentro de plab-controls (3), por debajo del cartel (4). Aumentar solo el nivel del menú no basta. PisoMenu gestiona la apertura internamente y PisoLabPanel.jsx, líneas 1503–1526, omite ese estado en oculto de HuchaEscena y CalendarioEscena. Propuesta para 1.319.0: comunicar la apertura y desactivar los carteles mientras haya un panel superpuesto. Comprobar centro y bordes, toque, Atrás, Escape, retorno del foco, restauración de ambos carteles y saldo intacto. La interferencia del calendario es una hipótesis.
 2. **Media, prueba desactualizada.** v1161 llega a comprobar el cambio simulado de 60 a 75 Libocoins en el portal. Al tocar la ventana propia espera .ep-corner--right y agota 20 s. El recorrido actual abre Interior del piso y devuelve el acceso lector en ambos tamaños. Actualizar la prueba con destinos vigentes, separar el café para que no quede sin evaluar por un fallo previo.

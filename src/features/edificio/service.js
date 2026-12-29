@@ -12,9 +12,10 @@ import { rarezaOf } from './economy';
 import { normalizeInventory } from './inventory';
 import { CAMBIO, esMiniatura, miniaturaActual, miniaturaAlDia, miniaturasDe, MINIATURAS, montandoDe, PIEZAS_MINIATURA, PIEZAS_TOTALES, plumasDe, recordarMiniatura } from './miniatura';
 import { cumplirMision, fijarDiarias } from './misionesDia';
-import { publicarSaldo } from './saldo';
+import { alOlvidarSaldo, publicarSaldo, sesionSaldo, turnoSaldo } from './saldo';
 import { empaquetar, leerPiso } from './retirados';
-import { recordarUnicas } from './galeriaMuseo';
+import { recordarUnicas, verGaleriaDe, galeriaALaVista } from './galeriaMuseo';
+import { verVitrinaDe, vitrinaALaVista } from './vitrinaMiniaturas';
 export { enlaceLlave, llaveBonita, llaveLimpia, mudarse, verLlave } from './llave';
 
 /**
@@ -24,10 +25,48 @@ export { enlaceLlave, llaveBonita, llaveLimpia, mudarse, verLlave } from './llav
 export const plantasDe = (vecinos, plantas = null) => Math.max(3, Math.min(5, plantas ?? Math.max(0, ...vecinos.map((v) => Number(v.puerta?.[0]) || 0))));
 export const doorLabel = (p) => `${p[0]}.º ${p[1]}`;
 
-// Libocoins, bloque 2: el inventario trae el saldo; se publica para el que se ve junto a Libo (solo si el servidor lo da)
-export function inventario(data) {
+// Los normalizadores comparten el turno de la petición, también para los datos
+// anidados. No se modifica la respuesta ni se retiene al soltarla la pantalla.
+const turnos = new WeakMap();
+// Las peticiones del edificio no deben actualizar las cachés de una sesión posterior.
+async function rpcDeCuenta(fn, args) {
+  const turno = turnoSaldo();
+  const comprobar = () => {
+    if (turno.sesion !== sesionSaldo()) throw new Error('La cuenta ha cambiado.');
+  };
+  const sb = await client();
+  comprobar();
+  const respuesta = args === undefined ? await sb.rpc(fn) : await sb.rpc(fn, args);
+  comprobar();
+  const { data } = respuesta;
+  for (const parte of [data, data?.inventario, data?.hucha]) {
+    if (parte && typeof parte === 'object') turnos.set(parte, turno);
+  }
+  return respuesta;
+}
+
+let ultimoAplicado = 0;
+let ultimoInventario = null;
+alOlvidarSaldo(() => {
+  ultimoInventario = null;
+  ultimoAplicado = 0;
+  recordarMiniatura([]);
+  recordarUnicas(null);
+  verGaleriaDe(null);
+  galeriaALaVista(null);
+  verVitrinaDe(null);
+  vitrinaALaVista(null);
+});
+
+export function inventario(data, turno = turnos.get(data) ?? turnoSaldo()) {
+  if (turno.sesion !== sesionSaldo()) return null;
+  if (turno.orden < ultimoAplicado) return ultimoInventario;
   const inv = normalizeInventory(data);
-  if (inv?.tienda) publicarSaldo(inv.tickets);
+  if (inv) {
+    ultimoAplicado = turno.orden;
+    ultimoInventario = inv;
+    if (inv.tienda) publicarSaldo(inv.tickets, turno);
+  }
   // 1.171: la fase de la librería en miniatura que tienes (savePiso pone al día la que recuerde el piso)
   if (inv) recordarMiniatura(miniaturasDe(inv));
   // 1.206: y las únicas, para su peana de la galería (galeriaMuseo.js)
@@ -198,7 +237,7 @@ export async function salaPersonajes(ids) {
 
 // ── La Lonja del Gran Hotel (1.84, supabase/migrations/20261114120000_hotel_lonja.sql) ──
 const normalizeLonja = (d) => {
-  publicarSaldo(d.tickets);
+  publicarSaldo(d.tickets, turnos.get(d));
   return lonjaDe(d);
 };
 const lonjaDe = (d) => ({
@@ -227,8 +266,7 @@ const lonjaDe = (d) => ({
   puestos: (d.puestos ?? []).map((o) => ({ ...o, personaje: validateAvatar(o.personaje) })),
 });
 async function lonjaRpc(fn, args) {
-  const sb = await client();
-  const { data, error } = await sb.rpc(fn, args);
+  const { data, error } = await rpcDeCuenta(fn, args);
   if (error) throw fail(error);
   return normalizeLonja(data);
 }
@@ -243,8 +281,7 @@ export const canjearLonja = (que) => lonjaRpc('piso_lonja_canjear', { que });
 export const toldoLonja = (cual) => lonjaRpc('piso_lonja_toldo', { cual });
 
 async function salaRpc(fn, args) {
-  const sb = await client();
-  const { data, error } = await sb.rpc(fn, args);
+  const { data, error } = await rpcDeCuenta(fn, args);
   if (error) throw fail(error);
   return data;
 }
@@ -287,12 +324,17 @@ export async function saveCompanero(userId, companero) {
  * null (y la balda ofrece todo como antes).
  */
 export async function loadInventario() {
+  const sesion = sesionSaldo();
+  const turno = turnoSaldo();
   const sb = await client();
+  if (sesion !== sesionSaldo()) return null;
   const { data, error } = await sb.rpc('piso_mi_inventario');
+  if (sesion !== sesionSaldo()) return null;
+  if (turno.orden < ultimoAplicado) return ultimoInventario;
   // Función que no existe: la migración aún no está aplicada en este servidor
   if (error && (error.code === 'PGRST202' || error.code === '42883')) return null;
   fail(error);
-  return inventario(data);
+  return inventario(data, turno);
 }
 
 // Armario del personaje y misiones del día (1.70, §70): { prendas: [«clave:valor»], hechas: [misiones del día], nueva,
@@ -381,8 +423,7 @@ export async function loadMiAspecto() {
 
 /** Mi armario y lo hecho hoy (`dia`: «AAAA-MM-DD» del dispositivo). Sin la migración de las misiones, null. */
 export async function loadArmario(dia) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_mi_armario', { dia });
+  const { data, error } = await rpcDeCuenta('piso_mi_armario', { dia });
   if (error && (error.code === 'PGRST202' || error.code === '42883')) return null;
   fail(error);
   return conDiarias(dia, normalizeArmario(data));
@@ -399,8 +440,7 @@ function conDiarias(dia, armario) {
  * con tus tres nuevas, `cambiada` y `nueva`.
  */
 export async function pedirOtroEncargo(mision, dia) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_diaria_otra', { mision, dia });
+  const { data, error } = await rpcDeCuenta('piso_diaria_otra', { mision, dia });
   if (error && (error.code === 'PGRST202' || error.code === '42883')) throw new Error('Don Celestino aún no puede cambiar encargos.');
   fail(error);
   return { ...conDiarias(dia, normalizeArmario(data)), cambiada: data?.cambiada ?? null, nuevaMision: data?.nueva ?? null };
@@ -413,14 +453,13 @@ const LINEAS_HOY = ['calendario', 'leer', 'libros', 'encargos', 'semana', 'cafe'
  * encargos, tickets, hucha, meta }, lo ganado hoy en cada sitio. Sin la migración o sin red, null (Libo no lo enseña).
  */
 export async function cargarHoy(dia) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_hoy', { dia });
+  const { data, error } = await rpcDeCuenta('piso_hoy', { dia });
   if (error && (error.code === 'PGRST202' || error.code === '42883')) return null;
   fail(error);
   if (!data || typeof data.lineas !== 'object') return null;
   const lineas = Object.fromEntries(LINEAS_HOY.map((k) => [k, Number.isInteger(data.lineas[k]) && data.lineas[k] > 0 ? data.lineas[k] : 0]));
   const meta = data.meta && ['obra', 'reforma'].includes(data.meta.tipo) ? { tipo: data.meta.tipo, n: data.meta.n, precio: data.meta.precio } : null;
-  if (Number.isInteger(data.tickets)) publicarSaldo(data.tickets);
+  if (Number.isInteger(data.tickets)) publicarSaldo(data.tickets, turnos.get(data));
   return {
     lineas,
     plumas: Number.isInteger(data.plumas) ? data.plumas : 0,
@@ -433,8 +472,7 @@ export async function cargarHoy(dia) {
 
 /** Cuenta una misión del día. Si con ella están las tres, `nueva` trae la prenda ganada (o `tickets`, sin ropa por ganar). */
 export async function contarDiaria(mision, dia) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_mision_diaria', { mision, dia });
+  const { data, error } = await rpcDeCuenta('piso_mision_diaria', { mision, dia });
   fail(error);
   return conDiarias(dia, normalizeArmario(data));
 }
@@ -444,8 +482,7 @@ export async function contarDiaria(mision, dia) {
  * armario trae `pieza` e `inventario`.
  */
 export async function elegirMiniatura(serie, dia) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_miniatura_elegir', { serie, dia });
+  const { data, error } = await rpcDeCuenta('piso_miniatura_elegir', { serie, dia });
   fail(error);
   return normalizeArmario(data);
 }
@@ -455,8 +492,7 @@ export async function elegirMiniatura(serie, dia) {
  * Devuelve { obras, layout (tu piso con `tam`), inventario (con el saldo nuevo) }.
  */
 export async function hacerObra() {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_obra');
+  const { data, error } = await rpcDeCuenta('piso_obra');
   // Sin la migración de las obras (20270112120000_obras.sql), un aviso que se entiende
   if (error && (error.code === 'PGRST202' || error.code === '42883')) throw new Error('Las obras aún no están abiertas. Prueba más adelante.');
   fail(error);
@@ -470,8 +506,7 @@ export async function hacerObra() {
  * balda), inventario (con el saldo nuevo) }.
  */
 export async function hacerReforma() {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_reforma');
+  const { data, error } = await rpcDeCuenta('piso_reforma');
   // Sin la migración de las reformas (20270117120000_casa_crece.sql), un aviso que se entiende
   if (error && (error.code === 'PGRST202' || error.code === '42883')) throw new Error('Las reformas aún no están abiertas. Prueba más adelante.');
   fail(error);
@@ -482,7 +517,7 @@ export async function hacerReforma() {
 const sinHucha = (error) => error && (error.code === 'PGRST202' || error.code === '42883');
 function huchaDe(data) {
   if (!data) return null;
-  publicarSaldo(data.tickets);
+  publicarSaldo(data.tickets, turnos.get(data));
   const meta = data.meta && ['obra', 'reforma'].includes(data.meta.tipo) ? { tipo: data.meta.tipo, n: data.meta.n, precio: data.meta.precio, acabadas: data.meta.acabadas } : null;
   // 1.217 · `engorde`: lo que Libo echó este lunes (la hucha engorda); 0 si nada
   return { hucha: Number.isInteger(data.hucha) ? data.hucha : 0, tickets: Number.isInteger(data.tickets) ? data.tickets : 0, meta, echados: data.echados ?? 0, engorde: Number.isInteger(data.engorde) && data.engorde > 0 ? data.engorde : 0 };
@@ -490,8 +525,7 @@ function huchaDe(data) {
 
 /** Lo que hay en tu hucha, tu saldo y la siguiente obra o reforma ({ hucha, tickets, meta }); sin la migración, null. */
 export async function cargarHucha() {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_hucha');
+  const { data, error } = await rpcDeCuenta('piso_hucha');
   if (sinHucha(error)) return null;
   fail(error);
   return huchaDe(data);
@@ -499,8 +533,7 @@ export async function cargarHucha() {
 
 /** Echa hasta `cuantos` Libocoins en la hucha (nunca más que el precio de la meta): { hucha, tickets, meta, echados }. */
 export async function echarEnHucha(cuantos) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_hucha_echar', { cuantos });
+  const { data, error } = await rpcDeCuenta('piso_hucha_echar', { cuantos });
   if (sinHucha(error)) throw new Error('La hucha aún no está abierta. Prueba más adelante.');
   fail(error);
   return huchaDe(data);
@@ -511,8 +544,7 @@ export async function echarEnHucha(cuantos) {
  * `hacerObra` o `hacerReforma`, con `tipo` y la hucha nueva (`hucha`, ya para la siguiente meta).
  */
 export async function romperHucha() {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_hucha_romper');
+  const { data, error } = await rpcDeCuenta('piso_hucha_romper');
   if (sinHucha(error)) throw new Error('La hucha aún no está abierta. Prueba más adelante.');
   fail(error);
   const hucha = huchaDe(data.hucha);
@@ -525,15 +557,14 @@ export async function romperHucha() {
 const sinParedes = (error) => error && (error.code === 'PGRST202' || error.code === '42883');
 function paredesDe(data) {
   if (!data) return null;
-  if (Number.isInteger(data.tickets)) publicarSaldo(data.tickets);
+  if (Number.isInteger(data.tickets)) publicarSaldo(data.tickets, turnos.get(data));
   const lista = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
   return { paredes: lista(data.paredes), envueltas: lista(data.envueltas), tickets: Number.isInteger(data.tickets) ? data.tickets : null };
 }
 
 /** Tus paredes: { paredes (abiertas), envueltas (regalos en la puerta), tickets }; sin la migración, null (nadie tiene ninguna). */
 export async function cargarParedes() {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_mis_paredes');
+  const { data, error } = await rpcDeCuenta('piso_mis_paredes');
   if (sinParedes(error)) return null;
   fail(error);
   return paredesDe(data);
@@ -541,8 +572,7 @@ export async function cargarParedes() {
 
 /** Compra una pared en el almacén (una vez, con tu saldo): lo mismo que `cargarParedes`, ya con ella. */
 export async function comprarPared(cual) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_comprar_pared', { cual });
+  const { data, error } = await rpcDeCuenta('piso_comprar_pared', { cual });
   if (sinParedes(error)) throw new Error('Las paredes aún no están a la venta. Prueba más adelante.');
   fail(error);
   return paredesDe(data);
@@ -550,8 +580,7 @@ export async function comprarPared(cual) {
 
 /** Abre un regalo de la puerta: desde ese momento se puede poner en Decorar. */
 export async function abrirPared(cual) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_abrir_pared', { cual });
+  const { data, error } = await rpcDeCuenta('piso_abrir_pared', { cual });
   fail(error);
   return paredesDe(data);
 }
@@ -565,8 +594,7 @@ const regalosObraDe = (data) => {
 
 /** Los que te esperan y los que ya has abierto: { envueltos, abiertos }; sin la migración, null. */
 export async function cargarRegalosObra() {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_mis_regalos_obra');
+  const { data, error } = await rpcDeCuenta('piso_mis_regalos_obra');
   if (error && (error.code === 'PGRST202' || error.code === '42883')) return null;
   fail(error);
   return regalosObraDe(data);
@@ -574,8 +602,7 @@ export async function cargarRegalosObra() {
 
 /** Abre uno: desde ese momento está en tu inventario. Lo mismo que `cargarRegalosObra`, con `inventario`. */
 export async function abrirRegaloObra(cual) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_abrir_regalo_obra', { cual });
+  const { data, error } = await rpcDeCuenta('piso_abrir_regalo_obra', { cual });
   fail(error);
   return { ...regalosObraDe(data), inventario: inventario(data.inventario) };
 }
@@ -585,18 +612,16 @@ const sinCalendario = (error) => error && (error.code === 'PGRST202' || error.co
 
 /** El calendario: { visitas, marcadas, vuelta, puede, tickets } (`dia`: hoy en tu aparato, AAAA-MM-DD); sin la migración, null. */
 export async function cargarCalendario(dia) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_calendario', { dia });
+  const { data, error } = await rpcDeCuenta('piso_calendario', { dia });
   if (sinCalendario(error)) return null;
   fail(error);
-  if (Number.isInteger(data?.tickets)) publicarSaldo(data.tickets);
+  if (Number.isInteger(data?.tickets)) publicarSaldo(data.tickets, turnos.get(data));
   return calendarioDe(data);
 }
 
 /** Marca la visita de hoy: { ...calendario, casilla, premio: { tickets, mueble }, inventario }. */
 export async function marcarVisita(dia) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_calendario_marcar', { dia });
+  const { data, error } = await rpcDeCuenta('piso_calendario_marcar', { dia });
   if (sinCalendario(error)) throw new Error('El calendario aún no está abierto. Prueba más adelante.');
   fail(error);
   const inv = inventario(data.inventario);
@@ -607,14 +632,13 @@ export async function marcarVisita(dia) {
 const sinHuerto = (error) => error && (error.code === 'PGRST202' || error.code === '42883');
 const huertoCerrado = () => new Error('El huerto aún no está abierto. Prueba más adelante.');
 const conSaldo = (data) => {
-  if (Number.isInteger(data?.tickets)) publicarSaldo(data.tickets);
+  if (Number.isInteger(data?.tickets)) publicarSaldo(data.tickets, turnos.get(data));
   return huertoDe(data);
 };
 
 /** El huerto de tu terracita (`dia`: hoy en tu aparato, AAAA-MM-DD); sin la migración, null. */
 export async function cargarHuerto(dia) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_huerto', { dia });
+  const { data, error } = await rpcDeCuenta('piso_huerto', { dia });
   if (sinHuerto(error)) return null;
   fail(error);
   return conSaldo(data);
@@ -622,8 +646,7 @@ export async function cargarHuerto(dia) {
 
 /** Planta una semilla en una maceta vacía, con su primer riego (`punto`, 1 a 3): el huerto nuevo. */
 export async function plantarEnHuerto(maceta, planta, dia, punto) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_huerto_plantar', { maceta, planta, dia, punto });
+  const { data, error } = await rpcDeCuenta('piso_huerto_plantar', { maceta, planta, dia, punto });
   if (sinHuerto(error)) throw huertoCerrado();
   fail(error);
   return conSaldo(data);
@@ -631,8 +654,7 @@ export async function plantarEnHuerto(maceta, planta, dia, punto) {
 
 /** Riega una maceta (una vez al día; `punto`, 1 a 3): el huerto nuevo. */
 export async function regarHuerto(maceta, dia, punto) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_huerto_regar', { maceta, dia, punto });
+  const { data, error } = await rpcDeCuenta('piso_huerto_regar', { maceta, dia, punto });
   if (sinHuerto(error)) throw huertoCerrado();
   fail(error);
   return conSaldo(data);
@@ -640,8 +662,7 @@ export async function regarHuerto(maceta, dia, punto) {
 
 /** Recoge el fruto de una maceta madura: { ...huerto, ganados, valen, estrellas, conSol }. */
 export async function recogerHuerto(maceta, dia) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_huerto_recoger', { maceta, dia });
+  const { data, error } = await rpcDeCuenta('piso_huerto_recoger', { maceta, dia });
   if (sinHuerto(error)) throw huertoCerrado();
   fail(error);
   const h = conSaldo(data);
@@ -653,8 +674,7 @@ const sinPerfecta = (error) => error && (error.code === 'PGRST202' || error.code
 
 /** Lleva la planta perfecta de una maceta a tu piso: { ...huerto, llevada, mueble, extra, inventario }. */
 export async function llevarPerfecta(maceta, dia) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_huerto_llevar', { maceta, dia });
+  const { data, error } = await rpcDeCuenta('piso_huerto_llevar', { maceta, dia });
   if (sinPerfecta(error)) throw new Error('Aún no se pueden llevar plantas a tu piso. Prueba más adelante.');
   fail(error);
   const h = conSaldo(data);
@@ -664,8 +684,7 @@ export async function llevarPerfecta(maceta, dia) {
 // 1.214 · El ramito del huerto (20270125120000_huerto_sobres_ramitos.sql)
 /** Le deja a un amigo o a un vecino un ramito de `planta` (uno al día; le llega envuelto): el huerto nuevo, con `regalado`. */
 export async function regalarRamito(para, planta, dia) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_huerto_regalar_ramito', { para, planta, dia });
+  const { data, error } = await rpcDeCuenta('piso_huerto_regalar_ramito', { para, planta, dia });
   if (sinHuerto(error)) throw new Error('Aún no se pueden regalar ramitos. Prueba más adelante.');
   fail(error);
   return { ...conSaldo(data), regalado: data?.regalado ?? null };
@@ -674,8 +693,7 @@ export async function regalarRamito(para, planta, dia) {
 // 1.213 · Cosechar entera y el herbario (20270124120000_huerto_cosecha_herbario.sql)
 /** Cosecha entera la planta madura de una maceta: { ...huerto, cosechada, semillasVuelven, estrellas, laminaNueva }. */
 export async function cosecharHuerto(maceta, dia) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_huerto_cosechar', { maceta, dia });
+  const { data, error } = await rpcDeCuenta('piso_huerto_cosechar', { maceta, dia });
   if (sinPerfecta(error)) throw new Error('Aún no se pueden cosechar enteras. Prueba más adelante.');
   fail(error);
   const h = conSaldo(data);
@@ -687,8 +705,7 @@ export async function cosecharHuerto(maceta, dia) {
  * sin la migración o sin permiso, null (y la visita sigue como antes).
  */
 export async function cargarVisitaCasa(lector) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_visita_casa', { lector });
+  const { data, error } = await rpcDeCuenta('piso_visita_casa', { lector });
   if (sinPerfecta(error)) return null;
   fail(error);
   if (!data || typeof data !== 'object') return null;
@@ -698,18 +715,16 @@ export async function cargarVisitaCasa(lector) {
 
 /** Lo ya cobrado leyendo: { leerHoy, librosSemana } (sin la migración, null). */
 export async function cargarGanadoLeyendo(dia, semana) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_ganado_leyendo', { dia, semana });
+  const { data, error } = await rpcDeCuenta('piso_ganado_leyendo', { dia, semana });
   if (sinCalendario(error)) return null;
   fail(error);
-  if (Number.isInteger(data?.tickets)) publicarSaldo(data.tickets);
+  if (Number.isInteger(data?.tickets)) publicarSaldo(data.tickets, turnos.get(data));
   return { leerHoy: Boolean(data?.leer_hoy), librosSemana: Number.isInteger(data?.libros_semana) ? data.libros_semana : 0 };
 }
 
 /** Cobra la lectura del día (una vez por día): los Libocoins ganados (0 si ya estaba). */
 export async function cobrarLectura(dia) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_cobrar_lectura', { dia });
+  const { data, error } = await rpcDeCuenta('piso_cobrar_lectura', { dia });
   if (sinCalendario(error)) {
     const e = new Error('unavailable');
     e.code = 'unavailable';
@@ -722,8 +737,7 @@ export async function cobrarLectura(dia) {
 
 /** Cobra un libro terminado (una vez por libro, hasta 3 por semana): los Libocoins ganados (0 si no tocaba). */
 export async function cobrarLibro(libro, semana) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_cobrar_libro', { libro, semana });
+  const { data, error } = await rpcDeCuenta('piso_cobrar_libro', { libro, semana });
   if (sinCalendario(error)) {
     const e = new Error('unavailable');
     e.code = 'unavailable';
@@ -736,40 +750,35 @@ export async function cobrarLibro(libro, semana) {
 
 /** 1.195 · Cambia Libocoins por Plumas (`cuantas`: 10, 20 o 30; 2 Libocoins cada una, hasta 30 por semana). Con `inventario` (tu saldo). */
 export async function cambiarPlumas(cuantas, dia) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_plumas_cambiar', { cuantas, dia });
+  const { data, error } = await rpcDeCuenta('piso_plumas_cambiar', { cuantas, dia });
   fail(error);
   return normalizeArmario(data);
 }
 
 /** Los seis muebles comunes de inicio (una sola vez). Devuelve el inventario nuevo. */
 export async function elegirInicio(ids) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_elegir_inicio', { muebles: ids });
+  const { data, error } = await rpcDeCuenta('piso_elegir_inicio', { muebles: ids });
   fail(error);
   return inventario(data);
 }
 
 /** 1.67 (§67): cobra los tickets de una misión cumplida (una vez por semana; `semana`: el lunes, AAAA-MM-DD). */
 export async function reclamarMision(mision, semana) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_reclamar_mision', { mision, semana });
+  const { data, error } = await rpcDeCuenta('piso_reclamar_mision', { mision, semana });
   fail(error);
   return inventario(data);
 }
 
 /** Compra un mueble en la tienda del bajo. Devuelve el inventario nuevo. */
 export async function comprar(mueble) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_comprar', { mueble });
+  const { data, error } = await rpcDeCuenta('piso_comprar', { mueble });
   fail(error);
   return inventario(data);
 }
 
 /** Abre un sobre de la pared, de 1 o de 5 (sorteo en el servidor): { premios: [{ mueble, rareza, nuevo }], inventario }. */
 export async function abrirSobre(sobre, cuantos) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_abrir_sobre', { sobre, cuantos });
+  const { data, error } = await rpcDeCuenta('piso_abrir_sobre', { sobre, cuantos });
   fail(error);
   const premios = (Array.isArray(data?.premios) ? data.premios : [])
     .filter((p) => catalogItem(p?.mueble))
@@ -779,8 +788,7 @@ export async function abrirSobre(sobre, cuantos) {
 
 /** Recicla una copia libre (no colocada) a cambio de tickets. */
 export async function reciclar(mueble) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_reciclar', { mueble });
+  const { data, error } = await rpcDeCuenta('piso_reciclar', { mueble });
   fail(error);
   return inventario(data);
 }
@@ -854,16 +862,14 @@ export async function regalosPorAbrir() {
 
 /** Abre (desenvuelve) uno de tus regalos. Devuelve los que quedan por abrir. */
 export async function abrirRegalo(id) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_regalo_abrir', { regalo: id });
+  const { data, error } = await rpcDeCuenta('piso_regalo_abrir', { regalo: id });
   fail(error);
   return (Array.isArray(data) ? data : []).map(normalizaEnvuelto);
 }
 
 /** Regala una copia libre de un mueble a un vecino o, desde la 1.166, a un amigo. Devuelve tu inventario nuevo. */
 export async function regalar(para, mueble, acabado = null) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_regalar', acabado ? { para, mueble, acabado } : { para, mueble });
+  const { data, error } = await rpcDeCuenta('piso_regalar', acabado ? { para, mueble, acabado } : { para, mueble });
   fail(error);
   return inventario(data);
 }
@@ -893,8 +899,7 @@ const normalizeCasino = (d) => ({
 
 /** Las fichas y las manos del día `dia` (AAAA-MM-DD). Sin la migración del casino, null. */
 export async function loadCasino(dia) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_casino', { dia });
+  const { data, error } = await rpcDeCuenta('piso_casino', { dia });
   if (error && (error.code === 'PGRST202' || error.code === '42883')) return null;
   fail(error);
   return normalizeCasino(data);
@@ -902,8 +907,7 @@ export async function loadCasino(dia) {
 
 /** Reparte la siguiente mano del día. */
 export async function repartirCasino(dia) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_casino_repartir', { dia });
+  const { data, error } = await rpcDeCuenta('piso_casino_repartir', { dia });
   fail(error);
   cumplirMision('casino'); // 1.171: misión del día
   return normalizeCasino(data);
@@ -911,32 +915,28 @@ export async function repartirCasino(dia) {
 
 /** Juega la mano abierta a solas: 'pedir' o 'plantarse'. */
 export async function jugarCasino(dia, accion) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_casino_jugar', { dia, accion });
+  const { data, error } = await rpcDeCuenta('piso_casino_jugar', { dia, accion });
   fail(error);
   return normalizeCasino(data);
 }
 
 /** Cambia fichas en la caja por `articulo` (un id de CAJA). Con el sobre, trae `premios`. */
 export async function canjearCaja(dia, articulo) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_casino_canjear', { dia, articulo });
+  const { data, error } = await rpcDeCuenta('piso_casino_canjear', { dia, articulo });
   fail(error);
   return normalizeCasino(data);
 }
 
 /** Invita a un amigo a la mesa para dos del día, con lo que se apuesta (0 si nada). */
 export async function invitarMesa(dia, amigo, fichas, garbanzos) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_casino_invitar', { dia, amigo, fichas, garbanzos });
+  const { data, error } = await rpcDeCuenta('piso_casino_invitar', { dia, amigo, fichas, garbanzos });
   fail(error);
   return normalizeCasino(data);
 }
 
 /** Invita a un amigo a una mesa de garbanzos: no gasta manos del día ni da fichas. */
 export async function invitarMesaGarbanzos(dia, amigo, garbanzos) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_casino_invitar_garbanzos', { dia, amigo, garbanzos });
+  const { data, error } = await rpcDeCuenta('piso_casino_invitar_garbanzos', { dia, amigo, garbanzos });
   fail(error);
   return normalizeCasino(data);
 }
@@ -953,8 +953,7 @@ const normalizeRuleta = (d) => ({
 
 /** La ruleta de la semana de `dia` (AAAA-MM-DD): las casillas y el giro, si ya lo has hecho. Sin la migración, null. */
 export async function loadRuleta(dia) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_casino_ruleta', { dia });
+  const { data, error } = await rpcDeCuenta('piso_casino_ruleta', { dia });
   if (error && (error.code === 'PGRST202' || error.code === '42883')) return null;
   fail(error);
   return normalizeRuleta(data);
@@ -962,8 +961,7 @@ export async function loadRuleta(dia) {
 
 /** Gira la ruleta de la semana: el premio lo decide y lo da el servidor; vuelve la ruleta con el giro hecho. */
 export async function girarRuleta(dia) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_casino_ruleta_girar', { dia });
+  const { data, error } = await rpcDeCuenta('piso_casino_ruleta_girar', { dia });
   fail(error);
   return normalizeRuleta(data);
 }
@@ -995,8 +993,7 @@ const normalizeChisteras = (d) => ({
 
 /** La partida de las chisteras de `dia` (sin empezarla). Sin la migración, null. */
 export async function loadChisteras(dia) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_casino_chisteras', { dia });
+  const { data, error } = await rpcDeCuenta('piso_casino_chisteras', { dia });
   if (error && (error.code === 'PGRST202' || error.code === '42883')) return null;
   fail(error);
   return normalizeChisteras(data);
@@ -1004,24 +1001,21 @@ export async function loadChisteras(dia) {
 
 /** Mira la ronda que toca: el servidor la baraja (de nuevo cada vez) y dice dónde empieza el conejo y los cambios. */
 export async function verChisteras(dia) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_casino_chisteras_ver', { dia });
+  const { data, error } = await rpcDeCuenta('piso_casino_chisteras_ver', { dia });
   fail(error);
   return normalizeChisteras(data);
 }
 
 /** Elige una chistera (0 izquierda, 1 medio, 2 derecha): lo comprueba el servidor. */
 export async function elegirChistera(dia, chistera) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_casino_chisteras_elegir', { dia, chistera });
+  const { data, error } = await rpcDeCuenta('piso_casino_chisteras_elegir', { dia, chistera });
   fail(error);
   return normalizeChisteras(data);
 }
 
 /** 1.112 · Cambia sellos de las chisteras por un premio (el acabado, en `mueble`, una copia lisa tuya). */
 export async function canjearChisteras(dia, premio, mueble = null) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_casino_chisteras_canjear', { dia, premio, mueble });
+  const { data, error } = await rpcDeCuenta('piso_casino_chisteras_canjear', { dia, premio, mueble });
   fail(error);
   return normalizeChisteras(data);
 }
@@ -1038,8 +1032,7 @@ const normalizeVitrina = (d) => ({
 
 /** La vitrina: la tuya o, con `otro`, la de un amigo (os seguís los dos). Sin la migración, null. */
 export async function loadVitrina(otro = null) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_casino_vitrina', { otro });
+  const { data, error } = await rpcDeCuenta('piso_casino_vitrina', { otro });
   if (error && (error.code === 'PGRST202' || error.code === '42883')) return null;
   fail(error);
   return normalizeVitrina(data);
@@ -1047,16 +1040,14 @@ export async function loadVitrina(otro = null) {
 
 /** Cambia garbanzos por un premio de la lata (un id de LATA). */
 export async function canjearLata(dia, articulo) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_casino_lata_canjear', { dia, articulo });
+  const { data, error } = await rpcDeCuenta('piso_casino_lata_canjear', { dia, articulo });
   fail(error);
   return normalizeCasino(data);
 }
 
 /** El cambio de la lata: 'a-tickets' o 'a-garbanzos', con el tope semanal del servidor. */
 export async function cambiarGarbanzos(dia, sentido) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_casino_cambiar', { dia, sentido });
+  const { data, error } = await rpcDeCuenta('piso_casino_cambiar', { dia, sentido });
   fail(error);
   return normalizeCasino(data);
 }
@@ -1110,24 +1101,21 @@ export async function avisarMesa(uid) {
 
 /** Acepta una invitación: se aparta lo apostado y se reparte. */
 export async function aceptarMesa(mesa) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_casino_aceptar', { mesa });
+  const { data, error } = await rpcDeCuenta('piso_casino_aceptar', { mesa });
   fail(error);
   return normalizeCasino(data);
 }
 
 /** No acepta una invitación (o la retira quien invitó). */
 export async function rechazarMesa(mesa) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_casino_rechazar', { mesa });
+  const { data, error } = await rpcDeCuenta('piso_casino_rechazar', { mesa });
   fail(error);
   return normalizeCasino(data);
 }
 
 /** Juega tu mano de una mesa para dos: 'pedir' o 'plantarse'. */
 export async function jugarMesa(mesa, accion) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_casino_mesa_jugar', { mesa, accion });
+  const { data, error } = await rpcDeCuenta('piso_casino_mesa_jugar', { mesa, accion });
   fail(error);
   return normalizeCasino(data);
 }
@@ -1135,11 +1123,10 @@ export async function jugarMesa(mesa, accion) {
 // ── El Almacén del Puerto (1.99, §99): caja, albarán del día y visita con un amigo ──
 /** Lo de la caja: { dia, ahora, vuelve (ms), tickets, descuento }. null si la migración aún no está aplicada. */
 export async function loadAlmacen() {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_almacen_estado');
+  const { data, error } = await rpcDeCuenta('piso_almacen_estado');
   if (error && (error.code === 'PGRST202' || error.code === '42883')) return null;
   fail(error);
-  publicarSaldo(data?.tickets);
+  publicarSaldo(data?.tickets, turnos.get(data));
   return data;
 }
 /**
@@ -1147,30 +1134,26 @@ export async function loadAlmacen() {
  * Errores: 'almacen:deseo' (no se puede seguir) y 'almacen:deseos' (ya sigues 40).
  */
 export async function almacenDesear(mueble, quiere) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_almacen_desear', { mueble, quiere });
+  const { data, error } = await rpcDeCuenta('piso_almacen_desear', { mueble, quiere });
   fail(error);
   return Array.isArray(data) ? data : [];
 }
 /** Empezar el albarán de hoy ('rapido' o 'sinprisa'): gasta el intento. */
 export async function almacenEmpezar(modo) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_almacen_empezar', { modo });
+  const { data, error } = await rpcDeCuenta('piso_almacen_empezar', { modo });
   fail(error);
   return data;
 }
 /** Sellar un plano del albarán (0, 1 o 2). */
 export async function almacenSellar(plano, acierto) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_almacen_sellar', { plano, acierto });
+  const { data, error } = await rpcDeCuenta('piso_almacen_sellar', { plano, acierto });
   fail(error);
   cumplirMision('albaran'); // 1.171: misión del día
   return data;
 }
 /** Comprar el carrito: la misma `compra` (clave) en cada reintento. Devuelve { total, pct, descuento, inventario… }. */
 export async function almacenComprar(compra, articulos, esperado, usarDescuento) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_almacen_comprar', { compra, articulos, esperado, usar_descuento: usarDescuento });
+  const { data, error } = await rpcDeCuenta('piso_almacen_comprar', { compra, articulos, esperado, usar_descuento: usarDescuento });
   fail(error);
   return { ...data, inventario: inventario(data?.inventario) };
 }
@@ -1179,8 +1162,7 @@ export async function almacenComprar(compra, articulos, esperado, usarDescuento)
  * Devuelve { compra, repetida, total, ropa, prendas } (prendas: todo tu armario).
  */
 export async function almacenRopaComprar(compra, prendas, esperado) {
-  const sb = await client();
-  const { data, error } = await sb.rpc('piso_almacen_ropa_comprar', { compra, prendas, esperado });
+  const { data, error } = await rpcDeCuenta('piso_almacen_ropa_comprar', { compra, prendas, esperado });
   fail(error);
   return { ...data, prendas: deArmario(data?.prendas), ropa: deArmario(data?.ropa) };
 }

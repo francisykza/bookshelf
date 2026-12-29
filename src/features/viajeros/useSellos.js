@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { client } from '../social/services/community';
-import { publicarSaldo } from '../edificio/saldo';
+import { publicarSaldo, turnoSaldo } from '../edificio/saldo';
 import { useCloud } from '../../state/cloudSync';
 
 export function useSellos() {
@@ -15,6 +15,7 @@ export function useSellos() {
       if (!uid || gate.locked) return;
       gate.locked = true;
       const n = ++gate.seq;
+      const turno = turnoSaldo();
       wait(true);
       fail('');
       try {
@@ -24,7 +25,7 @@ export function useSellos() {
         if (n !== gate.seq) return;
         if (error || !Number.isInteger(data?.tickets) || !Array.isArray(data.propios)) throw Error();
         set({ ...data, uid });
-        publicarSaldo(data.tickets);
+        publicarSaldo(data.tickets, turno);
         return true;
       } catch {
         if (n === gate.seq)

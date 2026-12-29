@@ -636,6 +636,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
   const [anuncioLibo, setAnuncioLibo] = useState(null);
   // 1.218 · Lo que flota en la escena (la hucha, el calendario, el huerto) se aparta solo mientras su bocadillo está abierto;
   // antes se quedaba oculto toda la visita en cuanto Libo anunciaba algo
+  const [menuAbierto, setMenuAbierto] = useState(false);
   const [liboHabla, setLiboHabla] = useState(false);
   // 1.172 · Tus miniaturas de cerca, al tocar una vitrina
   const [vitrina, setVitrina] = useState(false);
@@ -1504,7 +1505,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
               apiRef={apiRef}
               listo={boardReady > 0}
               escena={boardReady}
-              oculto={Boolean(select) || listing || vitrina || liboHabla || Boolean(mirando)}
+              oculto={Boolean(select) || listing || vitrina || menuAbierto || liboHabla || Boolean(mirando)}
               hucha={hucha}
               inventario={inventario}
               conRegalo={Boolean(regalosObra)}
@@ -1523,7 +1524,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
               apiRef={apiRef}
               listo={boardReady > 0}
               escena={boardReady}
-              oculto={Boolean(select) || listing || vitrina || liboHabla || Boolean(mirando)}
+              oculto={Boolean(select) || listing || vitrina || menuAbierto || liboHabla || Boolean(mirando)}
               cal={cal}
               onCal={setCal}
               leyendo={leyendo}
@@ -1538,7 +1539,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
           )}
           {/* 1.210 · Tu huertecito, en la barandilla de la terracita: su cartel y, al tocarlo, todo ahí mismo */}
           {recibe && huerto?.terraza && (
-            <HuertoEscena apiRef={apiRef} listo={boardReady > 0} escena={boardReady} oculto={Boolean(select) || listing || vitrina || liboHabla || Boolean(mirando)} huerto={huerto} onHuerto={setHuerto} onInventario={(inv) => inv && setInventarioNuevo(inv)} abrir={abrirHuerto} />
+            <HuertoEscena apiRef={apiRef} listo={boardReady > 0} escena={boardReady} oculto={Boolean(select) || listing || vitrina || menuAbierto || liboHabla || Boolean(mirando)} huerto={huerto} onHuerto={setHuerto} onInventario={(inv) => inv && setInventarioNuevo(inv)} abrir={abrirHuerto} />
           )}
           {/* 1.226 · Una miniatura de la galería, de cerca: se mira por todos lados y, en tu piso, se gira en su peana */}
           <MiniaturaEscena
@@ -1591,7 +1592,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
             />
           )}
           {correo.disponible && (
-            <Correo correo={correo} apiRef={apiRef} escena={boardReady} oculto={Boolean(select || listing || vitrina || liboHabla || mirando)} />
+            <Correo correo={correo} apiRef={apiRef} escena={boardReady} oculto={Boolean(select || listing || vitrina || menuAbierto || liboHabla || mirando)} />
           )}
           <div className="plab-controls" inert={listing} data-primary={reading || editable ? undefined : 'no'} style={{ '--tools': (view !== 'balda' || (editable && shelfBooks) ? 1 : 0) + (editable ? 1 : 0) + 1 }}>
             {(news.added.length > 0 || news.moved > 0 || news.stored > 0) && (
@@ -1639,6 +1640,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
               {view === 'balda' && editable && shelfBooks && <Tool icon="busqueda" name={`Buscar en toda la biblioteca, ${books.length} libros`} short="Buscar" onClick={() => onSelect('toda')} />}
               {editable && <Tool icon="pincel" name="Decorar" short="Decorar" onClick={() => onSelect('decorar')} />}
               <PisoMenu
+                onOpenChange={setMenuAbierto}
                 loans={editable ? settings.viajes ?? [] : null}
                 off={overlay || correo.abierto}
                 title={editable ? 'Tu rincón' : `Piso de ${piso.nombre}`}

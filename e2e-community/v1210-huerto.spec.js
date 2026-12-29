@@ -54,6 +54,9 @@ async function aLaTerracita(page) {
   await expect(accesos.getByRole('button', { name: 'Terracita' })).toHaveAttribute('aria-pressed', 'true', { timeout: 20000 });
   await quieto(page);
   await page.waitForTimeout(600);
+  // El reparto de Libo oculta los carteles de la terraza hasta que se cierra.
+  const luego = page.getByRole('dialog', { name: 'Libo', exact: true }).getByRole('button', { name: 'Luego' });
+  if (await luego.isVisible()) await luego.click();
 }
 /** Mantiene el botón de regar hasta que el agua llega a `hasta` (0 a 1) y lo suelta. */
 async function regar(page, hasta) {
@@ -65,7 +68,7 @@ async function regar(page, hasta) {
   await page.mouse.up();
 }
 
-test.use({ video: 'on', serviceWorkers: 'block' });
+test.use({ video: 'off', serviceWorkers: 'block' });
 test.beforeEach(async ({ page }, info) => {
   test.skip(!/chromium-(390x844|360x800)$/.test(info.project.name), '390 y 360');
   mkdirSync(dir(info), { recursive: true });

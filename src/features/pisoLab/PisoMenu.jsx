@@ -74,9 +74,13 @@ function Item({ item, onChoose }) {
  * debajo. `title`: en casa, «Tu rincón»; de visita, el nombre del piso.
  */
 // 1.239 · `perfil`: { contenido, nombre, run }, la placa de «Tu perfil» arriba del todo (solo en tu piso)
-export function PisoMenu({ loans, main, more = [], title = 'Tu rincón', off = false, perfil = null }) {
+export function PisoMenu({ onOpenChange, loans, main, more = [], title = 'Tu rincón', off = false, perfil = null }) {
   const [open, setOpen] = useState(false);
   const [travelling, travel] = useState(false);
+  useEffect(() => {
+    onOpenChange?.(open || travelling);
+    return () => onOpenChange?.(false);
+  }, [open, travelling, onOpenChange]);
   const [leaving, setLeaving] = useState(false);
   const sound = useSoundState();
   const sheet = useRef(null);
