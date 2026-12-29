@@ -10,7 +10,7 @@ export function cantidades({libros, sesiones, citas}) {
 const estados = { want: 'pendiente', reading: 'leyendo', read: 'leído', abandoned: 'abandonado' };
 
 // La cuenta puede devolver las mismas claves en otro orden.
-function iguales(a, b) {
+export function iguales(a, b) {
   if (a === b) return true;
   if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
   const claves = Object.keys(a);

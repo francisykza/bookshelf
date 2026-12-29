@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.321.0 aprobada para publicar.** Sincronización entre dispositivos (§321).
+
 - **1.320.0 aprobada y publicada el 29-12-2026.** Recuperación local y búsqueda en bibliotecas grandes (§320).
 
 - **1.319.0 aprobada y publicada el 29-12-2026.** Cuentas, Libocoins y Tu rincón (§319).
@@ -975,7 +977,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- En curso la 1.321.0, sincronización entre dispositivos. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente verificar publicación de la 1.321.0, sincronización entre dispositivos. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1479,6 +1481,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 29-12-2026 · 1.321.0 aprobada (ChatGPT)
+
+- Francisco pidió continuar con la sincronización. Reproducido en la 1.320.0 un cambio deshecho durante la subida que dejaba la cuenta en el estado intermedio. Corregido en cloudSync junto con reintentos tras errores de red, confirmaciones perdidas, vuelta al foco y respuestas tras salir de sesión. Se mantiene la comparación cuando hay diferencias. Ver SPEC §321.
+- Vitest 1862/1862 y build correcto con aviso de paquetes de más de 500 kB. Edge 360 y 390, 18/18 entre v1321 y dos regresiones de v1252-copias. Contextos de navegador independientes y Supabase simulado. No se usaron móviles físicos ni cuentas reales. Evidencias en qa-report/v1321-app, comparar-360.png, comparar-390.png, cambio-360.png y cambio-390.png. Sin vídeos.
+- Sin migraciones. Francisco aprueba publicar la 1.321.0 y preparar la propuesta visual de navegación para la 1.322.0.
 
 ### 29-12-2026 · Publicación de 1.320.0 e inicio de 1.321.0 (ChatGPT)
 

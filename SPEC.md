@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.320.0 · 2026-12-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.321.0 · 2026-12-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12906,3 +12906,11 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Ante falta de espacio, reintentar manualmente, al volver al foco, periódicamente y cuando se elimina otra clave desde una pestaña del mismo origen. Antes de reintentar comparar con la última versión confirmada. Si el contenido ha cambiado, conservar la copia local, detener el intervalo y permitir descargar los cambios en memoria. No borrar datos para liberar espacio.
 - Las consultas con prefijo de título o autor preparan solo el campo solicitado. Se conserva el índice completo para consultas generales, ISBN y sugerencias. Preparación por bloques también en navegadores sin requestIdleCallback.
 - Sin cambios en el formato de copia ni migraciones. Ver docs/qa/bibliotecas-320.md.
+
+## 321. Sincronización entre dispositivos · 1.321.0
+
+- Si se deshace una edición mientras se envía, comprobar tras la confirmación si el estado actual difiere del enviado. En ese caso repetir la sincronización con el último estado. La fecha esperada de cada escritura sigue protegiendo los cambios de otro dispositivo.
+- Al recuperar el foco o la visibilidad, agrupar las señales de la ventana durante 250 ms y consultar la fecha de la cuenta. Al recuperar la conexión, comprobarla de inmediato. Ante errores transitorios de red con el navegador en línea, reintentar a los 5, 15 y 45 segundos, sin repetir automáticamente una elección entre versiones.
+- Si se perdió una confirmación y cambió la fecha de la cuenta conocida, reconocer el guardado solo cuando coincidan los datos compartidos completos, con independencia del orden de las claves. Se excluyen los ajustes propios del dispositivo. Si hay diferencias en ambos lados se mantiene la comparación y la copia de seguridad antes de reemplazar una versión.
+- Las respuestas tardías de una sesión anterior no pueden confirmar una sincronización de la nueva. Al salir se cancelan los reintentos. Sin migraciones ni cambios de formato.
+- Pruebas en e2e-community/v1321.spec.js con Supabase simulado y dos contextos aislados. Incluyen deshacer en vuelo, conflicto sin conexión, caída transitoria, cambio durante la descarga, confirmación perdida, foco y salida de sesión. Regresión de recuperación y actualización de comparación en v1252-copias.spec.js.

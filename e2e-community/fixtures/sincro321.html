@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Prueba de persistencia</title>
+  <div id="root"></div>
+  <script type="module">
+    import { createElement as h } from 'react';
+    import { createRoot } from 'react-dom/client';
+    import { LibraryProvider, useLibrary } from '/src/state/useLibrary.jsx';
+    import { CloudProvider, useCloud } from '/src/state/cloudSync.jsx';
+    function Prueba() {
+      const { state, actions } = useLibrary();
+      const cloud = useCloud();
+      window.ensayo = { state, actions, cloud };
+      return h('output', null, cloud.status);
+    }
+    createRoot(document.querySelector('#root')).render(h(LibraryProvider, null, h(CloudProvider, null, h(Prueba))));
+  </script>
+</html>
