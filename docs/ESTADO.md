@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.315.0 aprobada para publicar.** Tu rato de lectura (§315).
+- **1.315.0 aprobada y publicada el 29-12-2026.** Tu rato de lectura (§315).
 
 - **1.314.0 aprobada y publicada el 29-12-2026.** Retomar mi lectura (§314).
 
@@ -965,7 +965,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente verificar publicación de la 1.315.0. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobación de Mis sesiones de hoy (propuesta 1.316.0). Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1469,6 +1469,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 29-12-2026 · 1.315.0 publicada y propuesta de 1.316.0 (ChatGPT)
+
+- Francisco aprobó publicar la 1.315.0 y preparar la propuesta siguiente.
+- Publicado 4c5c3c6 (§315) en ambas ramas. Comprobado https://libotown.es/sw.js con HTTP 200 y v1.315.0. Sin migraciones.
+- Propuesta local qa-report/v1316-sesiones/maqueta.html. Reabrir resúmenes desde Mi semana → Hoy → Ver mi día lector. Sesiones numeradas por libro, tramo seleccionado en dorado y meta diaria actual separada. No reactivar Deshacer. Despliegue, sellos numerados y animación de tramo.
+- Maqueta con datos ficticios probada en Edge a 360 y 390 px, en páginas y porcentajes. Sin móvil físico ni conexión a la biblioteca real. Esperar aprobación antes de implementar. Sin cambios en la app para la 1.316.0.
 
 ### 29-12-2026 · 1.315.0 aprobada (ChatGPT)
 
