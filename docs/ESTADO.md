@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.314.0 aprobada para publicar.** Retomar mi lectura (§314).
+- **1.314.0 aprobada y publicada el 29-12-2026.** Retomar mi lectura (§314).
 
 - **1.313.0 aprobada y publicada el 29-12-2026.** Mi rato de lectura (§313).
 
@@ -963,7 +963,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente verificar publicación de la 1.314.0. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobación de Tu rato de lectura (propuesta 1.315.0). Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1467,6 +1467,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 29-12-2026 · 1.314.0 publicada y propuesta de 1.315.0 (ChatGPT)
+
+- Francisco aprobó publicar la 1.314.0 y preparar la propuesta siguiente.
+- Publicado 8c7cb70 (§314) en ambas ramas. Comprobado https://libotown.es/sw.js con HTTP 200 y v1.314.0 tras el despliegue. Sin migraciones.
+- Propuesta local qa-report/v1315-balance/maqueta.html. Resumen opcional desde el aviso de lectura guardada junto a Deshacer. Minutos, avance en papel o ebook, meta de hoy con velero y acceso al marcapáginas privado existente.
+- Maqueta con datos ficticios probada en Edge a 360 y 390 px, sin persistencia real ni móvil físico. Sigue esperar aprobación para implementar la 1.315.0. Sin cambios en la app para esa versión.
 
 ### 29-12-2026 · 1.314.0 aprobada (ChatGPT)
 
