@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.321.0 · 2026-12-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.322.0 · 2026-12-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12914,3 +12914,9 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Si se perdió una confirmación y cambió la fecha de la cuenta conocida, reconocer el guardado solo cuando coincidan los datos compartidos completos, con independencia del orden de las claves. Se excluyen los ajustes propios del dispositivo. Si hay diferencias en ambos lados se mantiene la comparación y la copia de seguridad antes de reemplazar una versión.
 - Las respuestas tardías de una sesión anterior no pueden confirmar una sincronización de la nueva. Al salir se cancelan los reintentos. Sin migraciones ni cambios de formato.
 - Pruebas en e2e-community/v1321.spec.js con Supabase simulado y dos contextos aislados. Incluyen deshacer en vuelo, conflicto sin conexión, caída transitoria, cambio durante la descarga, confirmación perdida, foco y salida de sesión. Regresión de recuperación y actualización de comparación en v1252-copias.spec.js.
+
+## 322 · Tu rincón (1.322.0)
+
+- Menú del piso sobre la barra existente. Cabecera con perfil. Lectura reúne Mi biblioteca, Mi diario de hoy, Mi semana del registro rápido y el billete de Préstamos. Barrio conserva Correo y Amigos con sus avisos, Tablón si está instalado y Encargos. Mi piso reúne Ordenador, Luz, Sonido y Ajustes. Se mantienen los permisos de LiboPremium. En visita solo Luz y Salir al portal.
+- Luz sustituye la fila con Día, Atardecer y Noche. Volver o Escape recuperan la fila. Al elegir se cierra el menú. Entrada de 240 ms, rebote de avisos de 350 ms y transición de luces 3D de 450 ms en el ciclo de renderizado existente. Con movimiento reducido se omiten las tres.
+- Sin cambios de datos ni migración. Pruebas móviles en e2e-community/v1322.spec.js.

@@ -1,80 +1,37 @@
 import { PrestamosMenu } from '../viajeros/AccesoViajes';
-// Menú principal del piso: el organizador de madera de Puerto Pixel. Cada objeto del atlas es un botón real con su placa; el estado del sonido se
-// lee en la suya. Es un diálogo: el foco no sale de él, Escape lo cierra y el foco vuelve al botón. La tecla M lo abre.
 import { useEffect, useRef, useState } from 'react';
 import { useSoundState } from '../../audio/audioController';
 import { playUiSound } from '../../audio/uiSounds';
-import { PixelControl, PixelIcon } from '../../ui/PixelIcon';
-import { PortIcon } from '../../ui/PortIcon';
+import { PixelIcon } from '../../ui/PixelIcon';
+import './rincon.css';
 
 const CLOSE_MS = 120;
+const HORAS = [
+  ['dia', 'Día', '/assets/library/mar-254/barrio-dia.webp'],
+  ['tarde', 'Atardecer', '/assets/library/lectura-260/dia.webp'],
+  ['noche', 'Noche', '/assets/library/lectura-260/noche.webp'],
+];
 
-// Qué objeto del atlas corresponde a cada acceso; los que no tienen objeto se dibujan como una placa ancha
-const ART = { ordenador: 'ordenador', estanteria: 'biblioteca', edificio: 'edificio', comunidad: 'comunidad', altavoz: 'sonido', pincel: 'decorar', ajustes: 'ajustes', calendario: 'calendario', cuaderno: 'diario' };
-
-function Item({ item, onChoose }) {
-  // 1.189 · `port`: un hueco de la balda con el icono de píxel (PortIcon) en grande, para lo que no tiene objeto en el atlas («Ver
-  // de noche», con su luna; docs/qa/app-intuitiva.md §7)
-  const art = !item.plain && (item.port ? 'port' : ART[item.icon]);
-  if (item.primary)
-    return (
-      <li className="pp-menu__wide">
-        <button type="button" className="pp-btn pp-btn--primary pp-menu__primary" aria-label={item.name} onClick={() => onChoose(item)}>
-          <PixelIcon name="lectura" size={44} />
-          <span>
-            {item.label}
-            <small>{item.sub}</small>
-          </span>
-        </button>
-      </li>
-    );
-  if (!art)
-    return (
-      <li className="pp-menu__wide">
-        <button type="button" className="pp-btn pp-menu__plaque" onClick={() => onChoose(item)}>
-          {/* 1.179 · Una placa puede llevar un retrato (don Celestino) en lugar de un icono */}
-          {item.img ? <img className="pp-menu__retrato" src={item.img} alt="" width={40} height={32} draggable={false} /> : <PortIcon name={item.icon} />}
-          <span>{item.name}</span>
-        </button>
-      </li>
-    );
-  return (
-    <li>
-      <button
-        type="button"
-        className="pp-slot"
-        data-small={item.small || undefined}
-        // 1.183 · Un número en el hueco (quien quiere ser tu amigo): se lee también con el lector de pantalla
-        aria-label={item.num ? `${item.name}, ${item.numLabel ?? item.num}` : undefined}
-        onClick={() => onChoose(item)}
-      >
-        {art === 'port' ? (
-          <span className="pp-icon pp-icon--port" aria-hidden="true" style={{ '--icon-size': `${item.small ? 48 : 88}px` }}>
-            <PortIcon name={item.icon} size={item.small ? 36 : 64} />
-          </span>
-        ) : (
-          <PixelIcon name={art} size={item.small ? 48 : 88} />
-        )}
-        {item.num ? (
-          <span className="pp-slot__num" aria-hidden="true">
-            {item.num > 9 ? '9+' : item.num}
-          </span>
-        ) : null}
-        <span className="pp-plate">
-          {item.name}
-          {item.status && <small>{item.status}</small>}
-        </span>
-      </button>
-    </li>
-  );
-}
-
-/**
- * `main`: los accesos principales; `more`: [{ title, items }] con el resto. `off`: hay algo abierto encima, y la tecla no debe abrir el menú
- * debajo. `title`: en casa, «Tu rincón»; de visita, el nombre del piso.
- */
-// 1.239 · `perfil`: { contenido, nombre, run }, la placa de «Tu perfil» arriba del todo (solo en tu piso)
-export function PisoMenu({ onOpenChange, loans, main, more = [], title = 'Tu rincón', off = false, perfil = null }) {
+export function PisoMenu({
+  onOpenChange,
+  loans,
+  hora,
+  setHora,
+  onSelect,
+  desk,
+  board,
+  friends,
+  count,
+  exit,
+  correo,
+  celestino,
+  premium,
+  title,
+  off = false,
+  perfil,
+}) {
+  const volverALuz = useRef(false);
+  const [light, setLight] = useState(false);
   const [open, setOpen] = useState(false);
   const [travelling, travel] = useState(false);
   useEffect(() => {
@@ -95,6 +52,8 @@ export function PisoMenu({ onOpenChange, loans, main, more = [], title = 'Tu rin
   const show = () => {
     playUiSound('panel-open');
     setLeaving(false);
+    volverALuz.current = false;
+    setLight(false);
     setOpen(true);
   };
   const hide = (after) => {
@@ -128,18 +87,35 @@ export function PisoMenu({ onOpenChange, loans, main, more = [], title = 'Tu rin
   }, []);
 
   useEffect(() => {
-    if (open) sheet.current?.querySelector('li button')?.focus({ preventScroll: true });
+    if (!open) return;
+    const bar = toggle.current.closest('.plab-controls');
+    const resize = () => sheet.current?.parentElement.style.setProperty('--bar', window.innerHeight - bar.getBoundingClientRect().top + 4 + 'px');
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(bar);
+    window.addEventListener('resize', resize);
+    const closeBar = (e) => {
+      if (!e.target.closest('.plab-menu')) setOpen(false);
+    };
+    bar.addEventListener('click', closeBar, true);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', resize);
+      bar.removeEventListener('click', closeBar, true);
+    };
   }, [open]);
 
-  const choose = (item) => {
-    hide(item.run);
-  };
-  const withStatus = (item) => (item.sound ? { ...item, status: sound.on ? 'Activado' : 'Silenciado' } : item);
-
+  useEffect(() => {
+    if (!open) return;
+    const target = light ? '.luz [aria-pressed=true]' : volverALuz.current ? '.abre' : '.books button, .abre';
+    sheet.current?.querySelector(target)?.focus({ preventScroll: !light && !volverALuz.current });
+    volverALuz.current = light;
+  }, [open, light]);
   const onKeyDown = (e) => {
     if (e.key === 'Escape') {
       e.stopPropagation();
-      dismiss();
+      if (light) setLight(false);
+      else dismiss();
       return;
     }
     if (e.key !== 'Tab') return;
@@ -158,47 +134,161 @@ export function PisoMenu({ onOpenChange, loans, main, more = [], title = 'Tu rin
 
   return (
     <div className="plab-menu" data-escape-local={open ? 'open' : undefined}>
-      <button ref={toggle} type="button" className="plab-tool" aria-label="Menú de accesos" aria-expanded={open} aria-keyshortcuts="M" onClick={() => (open ? dismiss() : show())}>
+      <button
+        ref={toggle}
+        type="button"
+        className="plab-tool"
+        aria-label="Menú de accesos"
+        aria-expanded={open}
+        aria-keyshortcuts="M"
+        onClick={() => (open ? dismiss() : show())}
+      >
         <i aria-hidden="true" className="plab-tool__dibujo" data-icono="menu" />
         <span>Menú</span>
       </button>
-      {loans && travelling && <PrestamosMenu loans={loans} opened show={travel}/>}
+      {loans && travelling && <PrestamosMenu loans={loans} opened show={travel} />}
       {open && (
-        <div className="port-menu" data-leaving={leaving || undefined} onKeyDown={onKeyDown}>
-          <div className="port-menu__veil" onClick={dismiss} aria-hidden="true" />
-          <div ref={sheet} className="port-menu__sheet" role="dialog" aria-modal="true" aria-label={title}>
-            <header className="pp-menu__head">
-              <h2>{title}</h2>
-              <button type="button" className="pp-btn pp-btn--icon" onClick={dismiss} aria-label="Cerrar el menú">
-                <PixelControl name="close" />
+        <div className="port-menu rincon322" data-leaving={leaving || undefined} onKeyDown={onKeyDown}>
+          <div className="velo" onClick={dismiss} aria-hidden="true" />
+          <div ref={sheet} className="cajon" role="dialog" aria-modal="true" aria-label={title}>
+            <header>
+              <h1>{title}</h1>
+              {perfil && (
+                <button className="perfil" aria-label={perfil.nombre} onClick={() => hide(perfil.run)}>
+                  {perfil.contenido}
+                </button>
+              )}
+              <button className="x" onClick={dismiss} aria-label="Cerrar el menú">
+                ×
               </button>
             </header>
-            <nav aria-label="Accesos del piso">
-              {perfil && (
-                <ul className="pp-menu__shelves pp-menu__shelves--perfil">
-                  <li className="pp-menu__wide">
-                    <button type="button" className="pp-menu__perfil" aria-label={perfil.nombre} onClick={() => choose(perfil)}>
-                      {perfil.contenido}
+            <article>
+              {loans && (
+                <>
+                  <h2>Lectura</h2>
+                  <nav className="books" aria-label="Lectura">
+                    <button onClick={() => hide(() => onSelect('toda'))}>
+                      <PixelIcon name="biblioteca" />
+                      Mi biblioteca
                     </button>
-                  </li>
-                </ul>
+                    <button onClick={() => hide(() => onSelect('ordenador:calendar:today'))}>
+                      <PixelIcon name="diario" />
+                      Mi diario
+                    </button>
+                    <button onClick={() => hide(() => onSelect('registro:semana'))}>
+                      <PixelIcon name="calendario" />
+                      Mi semana
+                    </button>
+                  </nav>
+                  <PrestamosMenu loans={loans} hide={hide} show={travel} />
+                  <h2>Barrio</h2>
+                  <nav aria-label="Barrio">
+                    {correo && (
+                      <button aria-label={correo.pendiente ? 'Correo del barrio · Sin leer' : 'Correo del barrio'} onClick={() => hide(correo.abrirArchivo)}>
+                        <PixelIcon name="comunidad" />
+                        Correo{correo.pendiente && <span className="badge">!</span>}
+                      </button>
+                    )}
+                    {friends && (
+                      <button aria-label={count ? 'Amigos, ' + count + (count === 1 ? ' solicitud' : ' solicitudes') : 'Amigos'} onClick={() => hide(friends)}>
+                        <i className="pareja">
+                          <img src="/avatars/lector-chaleco.webp" alt="" />
+                          <img src="/avatars/lectora-botanica.webp" alt="" />
+                        </i>
+                        Amigos
+                        {count > 0 && (
+                          <span key={count} className="badge">
+                            {count > 9 ? '9+' : count}
+                          </span>
+                        )}
+                      </button>
+                    )}
+                    {board && (
+                      <button onClick={() => hide(board)}>
+                        <svg viewBox="0 0 48 48" aria-hidden="true">
+                          <rect x="3" y="6" width="42" height="36" rx="3" fill="#8a512b" stroke="#482913" strokeWidth="2" />
+                          <rect x="7" y="10" width="34" height="28" fill="#d99858" />
+                          <g transform="rotate(-9 16 21)">
+                            <path d="M9 14h16v20H9z" fill="#fff1bc" stroke="#895328" />
+                            <path d="M12 21h10m-10 4h8m-8 4h9" stroke="#a48c60" />
+                            <circle cx="17" cy="15" r="2.6" fill="#b33423" />
+                          </g>
+                          <path d="M28 17l11 2-3 15-11-2z" fill="#b6dfcc" stroke="#3b644e" />
+                          <circle cx="33" cy="18" r="2.6" fill="#27776b" />
+                        </svg>
+                        Tablón
+                      </button>
+                    )}
+                    {perfil && (
+                      <button aria-label="Encargos de don Celestino" onClick={() => hide(() => onSelect('encargos'))}>
+                        <img src={celestino} alt="" />
+                        Encargos
+                      </button>
+                    )}
+                    {exit && (
+                      <button onClick={() => hide(exit)}>
+                        <PixelIcon name="edificio" />
+                        Salir al portal
+                      </button>
+                    )}
+                  </nav>
+                </>
               )}
-              {loans && <PrestamosMenu loans={loans} hide={hide} show={travel}/>}
-              <ul className="pp-menu__shelves">
-                {main.map((item) => (
-                  <Item key={item.name} item={withStatus(item)} onChoose={choose} />
-                ))}
-              </ul>
-              {more.map((group) => (
-                <section key={group.title} aria-label={group.title}>
-                  <ul className="pp-menu__shelves">
-                    {group.items.map((item) => (
-                      <Item key={item.name} item={item} onChoose={choose} />
-                    ))}
-                  </ul>
-                </section>
-              ))}
-            </nav>
+              <h2 className="titulo">
+                {light ? 'Luz del piso' : loans ? 'Mi piso' : 'Visita'}
+                {light && (
+                  <button className="atras" onClick={() => setLight(false)}>
+                    ‹ Volver
+                  </button>
+                )}
+              </h2>
+              {light ? (
+                <nav className="luz" aria-label="Luz del piso">
+                  {HORAS.map(([id, label, img]) => (
+                    <button key={id} aria-pressed={hora === id} onClick={() => hide(() => setHora(id))}>
+                      <span style={{ backgroundImage: 'url(' + img + ')' }} />
+                      {label}
+                    </button>
+                  ))}
+                </nav>
+              ) : (
+                <nav aria-label={loans ? 'Mi piso' : 'Visita'}>
+                  {loans && (
+                    <button onClick={() => hide(desk)}>
+                      <PixelIcon name="ordenador" />
+                      Ordenador
+                    </button>
+                  )}
+                  <button className="abre" onClick={() => setLight(true)}>
+                    <img src="/assets/memories/farol-256.webp" alt="" />
+                    Luz
+                  </button>
+                  {loans ? (
+                    <>
+                      <button aria-label={'Sonido, ' + (sound.on ? 'activado' : 'silenciado')} onClick={() => hide(() => onSelect('abrir:sonido'))}>
+                        <PixelIcon name="sonido" />
+                        {sound.on ? 'Sonido' : 'En silencio'}
+                      </button>
+                      <button onClick={() => hide(() => onSelect('abrir:account'))}>
+                        <PixelIcon name="ajustes" />
+                        Ajustes
+                      </button>
+                    </>
+                  ) : (
+                    <button onClick={() => hide(exit)}>
+                      <PixelIcon name="edificio" />
+                      Salir al portal
+                    </button>
+                  )}
+                </nav>
+              )}
+              {premium && (
+                <button className="premium" onClick={() => hide(() => onSelect('premium'))}>
+                  <img src="/assets/premium/corona.webp" alt="" width="34" />
+                  LiboPremium ›
+                </button>
+              )}
+            </article>
           </div>
         </div>
       )}

@@ -343,7 +343,8 @@ function Sanctuary() {
           pendingReport={askPages}
           key={panel.type === 'log' ? panel.id : 'piso-lab'}
           bookId={panel.type === 'log' ? panel.id : currentBook(state.books, settings)?.id}
-          initialDate={panel.type === 'pisoLab' ? panel.select.split(':')[1] : undefined}
+          initialWeek={panel.select === 'registro:semana'}
+          initialDate={panel.type === 'pisoLab' && panel.select !== 'registro:semana' ? panel.select.split(':')[1] : undefined}
           onClose={close}
           onSummary={verResumen}
           undo={undoLog}

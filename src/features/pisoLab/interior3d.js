@@ -2073,7 +2073,10 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     mapacheTimer = setTimeout(mapacheStep, MAPACHE_MS);
   }
 
+  // El mismo ciclo de dibujo se detiene al alcanzar la luz final o al pausar el piso.
+  let cambioLuz = null;
   function applyLight() {
+    cambioLuz = null;
     const light = LIGHT[hora];
     hemi.intensity = light.hemi;
     hemi.color.set(light.hemiColor);
@@ -2344,6 +2347,16 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       camera.updateMatrixWorld();
       const aviso = situarLua();
       colocarLua?.(aviso);
+    }
+    if (cambioLuz) {
+      const t = reduced() ? 1 : Math.min(1, (performance.now() - cambioLuz.start) / 450);
+      const k = t * t * (3 - 2 * t);
+      for (const { light, color, intensity, endColor, end } of cambioLuz.lights) {
+        light.color.lerpColors(color, endColor, k);
+        light.intensity = intensity + (end - intensity) * k;
+      }
+      if (t < 1) invalidate();
+      else cambioLuz = null;
     }
     renderer.render(scene, camera);
     syncBoardSharp();
@@ -3087,8 +3100,15 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       return undefined;
     },
     setHora(value) {
+      const start = hora !== value && !reduced()
+        ? [hemi, ambient, sun, ...lampLights].map(light => ({ light, color: light.color.clone(), intensity: light.intensity }))
+        : null;
       hora = value;
       applyLight();
+      if (start) cambioLuz = {
+        start: performance.now(),
+        lights: start.map(item => ({ ...item, endColor: item.light.color.clone(), end: item.light.intensity })),
+      };
       applyBoardLight();
       paintWindows();
       if (vistaMat) {

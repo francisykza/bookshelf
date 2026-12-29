@@ -101,7 +101,6 @@ const ENCARGO_IR = { leer: 'registrar', cafe: 'cafe', casino: 'casino', albaran:
 
 const SAVE_MS = 400;
 const NO_NEWS = { added: [], moved: 0, stored: 0 };
-const SIGUE = { tarde: { hora: 'noche', label: 'Ver de noche', short: 'Noche', icon: 'luna' }, noche: { hora: 'dia', label: 'Ver de día', short: 'Día', icon: 'sol' }, dia: { hora: 'tarde', label: 'Ver al atardecer', short: 'Tarde', icon: 'sol' } };
 /** Un dedo que se desliza más que esto sobre un libro no lo está eligiendo. */
 const SPOT_SLOP = 8;
 const doorName = (piso) => (piso.propio ? `Entrar en tu piso, ${doorLabel(piso)}` : `Llamar y entrar en el piso de ${piso.nombre}, ${doorLabel(piso)}`);
@@ -1594,7 +1593,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
           {correo.disponible && (
             <Correo correo={correo} apiRef={apiRef} escena={boardReady} oculto={Boolean(select || listing || vitrina || menuAbierto || liboHabla || mirando)} />
           )}
-          <div className="plab-controls" inert={listing} data-primary={reading || editable ? undefined : 'no'} style={{ '--tools': (view !== 'balda' || (editable && shelfBooks) ? 1 : 0) + (editable ? 1 : 0) + 1 }}>
+          <div className="plab-controls" data-menu={menuAbierto || undefined} inert={listing} data-primary={reading || editable ? undefined : 'no'} style={{ '--tools': (view !== 'balda' || (editable && shelfBooks) ? 1 : 0) + (editable ? 1 : 0) + 1 }}>
             {(news.added.length > 0 || news.moved > 0 || news.stored > 0) && (
               <p className="plab-note plab-repair" role="status">
                 {news.added.length > 0 && `Tu piso se ha completado: ${news.added.join(', ').toLowerCase()}. `}
@@ -1644,47 +1643,15 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
                 loans={editable ? settings.viajes ?? [] : null}
                 off={overlay || correo.abierto}
                 title={editable ? 'Tu rincón' : `Piso de ${piso.nombre}`}
-                perfil={editable && home && real ? { nombre: 'Tu perfil: aspecto, nombre y privacidad', contenido: <PlacaPerfil userId={real.userId} />, run: () => onSelect('perfil') } : null}
-                main={
-                  editable
-                    ? [
-                        { name: 'Ordenador', icon: 'ordenador', main: true, run: openDesk },
-                        { name: 'Mi biblioteca', icon: 'estanteria', run: () => onSelect('toda') },
-                        ...(hasBoard ? [{ name: 'Tablón', icon: 'chincheta', plain: true, run: openBoard }] : []),
-                        // 1.183 · «Amigos» en el hueco de «Edificio» (que ya está arriba, «Al edificio»), con quien quiere ser tu amigo
-                        home
-                          ? {
-                              name: 'Amigos',
-                              icon: 'comunidad',
-                              num: amigosLibo?.solicitudes?.length || 0,
-                              numLabel: amigosLibo?.solicitudes?.length === 1 ? '1 persona quiere ser tu amigo' : `${amigosLibo?.solicitudes?.length ?? 0} personas quieren ser tus amigos`,
-                              run: () => irLibo('amigos'),
-                            }
-                          : { name: 'Salir al portal', icon: 'edificio', run: () => (select ? onExit() : onBack()) },
-                        { name: 'Sonido', icon: 'altavoz', sound: true, run: () => onSelect('abrir:sonido') },
-                        { name: 'Ajustes', icon: 'ajustes', run: () => onSelect('abrir:account') },
-                        // 1.189 · «Ver de noche» (o de día, o al atardecer), un hueco más de la balda con su luna o su sol
-                        { name: SIGUE[hora].label, icon: SIGUE[hora].hora === 'noche' ? 'luna' : 'sol', port: true, run: () => setHora(SIGUE[hora].hora) },
-                      ]
-                    : [{ name: SIGUE[hora].label, icon: SIGUE[hora].hora === 'noche' ? 'luna' : 'sol', run: () => setHora(SIGUE[hora].hora) }, { name: 'Salir al portal', icon: 'edificio', plain: true, run: () => (select ? onExit() : onBack()) }]
-                }
-                // 1.189 · El Menú, solo sitios y ajustes (docs/qa/app-intuitiva.md §7): Decorar está en la barra; Calendario, Mi diario y
-                // Registrar lectura, en el ordenador y en la barra. Al pie, los encargos de don Celestino
-                more={
-                  editable && home && real
-                    ? [
-                        ...(correo.disponible ? [{
-                          title: 'Correo',
-                          items: [
-                            { name: correo.pendiente ? 'Correo del barrio · Sin leer' : 'Correo del barrio', img: '/assets/correo/lua.webp', run: correo.abrirArchivo },
-                          ],
-                        }] : []),
-                        { title: 'Don Celestino', items: [{ name: 'Encargos de don Celestino', img: poseCelestinoUrl('saluda'), run: () => onSelect('encargos') }] },
-                        // 1.231 · LiboPremium, solo para quien lo prueba
-                        ...(probadorSocio ? [{ title: 'LiboPremium', items: [{ name: 'LiboPremium', img: '/assets/premium/corona.webp', run: () => onSelect('premium') }] }] : []),
-                      ]
-                    : []
-                }
+                perfil={editable && home && real ? { nombre: 'Tu perfil: aspecto, nombre y privacidad', contenido: <PlacaPerfil compacto userId={real.userId} />, run: () => onSelect('perfil') } : null}
+                hora={hora} setHora={setHora} onSelect={onSelect} desk={openDesk}
+                board={hasBoard ? openBoard : null}
+                friends={editable && home ? () => irLibo('amigos') : null}
+                count={amigosLibo?.solicitudes?.length ?? 0}
+                exit={!editable || !home ? () => (select ? onExit() : onBack()) : null}
+                correo={editable && home && real && correo.disponible ? correo : null}
+                celestino={poseCelestinoUrl('saluda')}
+                premium={editable && home && real && probadorSocio}
               />
             </div>
             {!editable && <p className="plab-note">Puedes mirar y salir por la puerta; lo demás no se toca.</p>}

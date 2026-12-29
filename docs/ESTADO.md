@@ -6,7 +6,9 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.321.0 aprobada para publicar.** Sincronización entre dispositivos (§321).
+- **1.322.0 en local, sin publicar.** Tu rincón (§322). Publicada la 1.321.0. Pruebas superadas, aprobada para publicar.
+
+- **1.321.0 publicada y verificada en libotown.es/sw.js (9868879).** Sincronización entre dispositivos (§321).
 
 - **1.320.0 aprobada y publicada el 29-12-2026.** Recuperación local y búsqueda en bibliotecas grandes (§320).
 
@@ -977,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente verificar publicación de la 1.321.0, sincronización entre dispositivos. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente verificar publicación de la 1.322.0, Tu rincón. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1481,6 +1483,17 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 29-12-2026 · 1.322.0 (ChatGPT, aprobada)
+
+- Francisco aprobó construir Tu rincón con las tres animaciones de la propuesta. PisoMenu, PisoLabPanel, rincon.css, PlacaPerfil, App, ReadingLogSheet e interior3d. Accesos agrupados, diario de hoy, semana, billete de préstamos, entrada, avisos y transición de iluminación. SPEC §322.
+- Vitest 1862/1862, build correcto con aviso de paquetes mayores de 500 kB. Edge 360 y 390 con Supabase simulado. Pasan los seis casos de v1322 y v1319 y los dos de visita v1164. Corregidos el solapamiento de Lúa, la cabecera a 320 y el foco de Luz al volver. Capturas menu-320, menu-360, menu-390, luz-360, luz-390 y semana en qa-report/v1322-app. Sin vídeo. Sin verificar en teléfonos físicos, Safari, cuenta Premium ni todas las combinaciones de permisos.
+- Sin migraciones. Verificada 1.321.0 en libotown.es/sw.js y 9868879 en referencias remotas de ambas ramas. Queda sin commit la 1.322.0 con e2e-community/v1322.spec.js y esta bitácora incluida la maqueta. Francisco aprueba publicarla y preparar la propuesta visual de la 1.323.0.
+
+### 29-12-2026 · Propuesta visual 1.322.0 (ChatGPT, local)
+
+- Francisco pidió organizar los accesos del piso. Prototipo autónomo en qa-report/v1322-accesos/maqueta.html con arte de la app, una captura del piso y datos de ejemplo. Menú compacto con Lectura, Barrio y Mi piso, perfil en la cabecera y Préstamos destacado. Se conserva la barra inferior. Luz ofrece día, atardecer y noche. En la implementación, conservar accesos condicionados por permisos, Premium y visitas, foco, Atrás y movimiento reducido.
+- Edge local con toque a 320, 360 y 390. Capturas menu y luz en esa carpeta. Sin vídeo. Los destinos se simulan, sin cambios de código en la app. Pendiente aprobación de la propuesta. Publicada la 1.321.0.
 
 ### 29-12-2026 · 1.321.0 aprobada (ChatGPT)
 

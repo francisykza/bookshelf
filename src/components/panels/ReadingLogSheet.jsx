@@ -33,7 +33,7 @@ export function ReadingLogSheet(props) {
   const account=useCuentaOpcional();
   return <Registro key={account?.id ?? 'local'} {...props} owner={account?.id}/>;
 }
-function Registro({ owner, onSummary, timer, pendingReport, bookId, initialDate, onClose, onSaved, onComplete, undo, onUndo }) {
+function Registro({ owner, onSummary, timer, pendingReport, bookId, initialWeek = false, initialDate, onClose, onSaved, onComplete, undo, onUndo }) {
   const { state } = useLibrary();
   const luz = useLuzBarrio();
   const guide=timer?.guide;
@@ -60,7 +60,7 @@ function Registro({ owner, onSummary, timer, pendingReport, bookId, initialDate,
   const [dirtyMap, setDirtyMap] = useState({});
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialWeek);
   const [dia, setDia] = useState(null);
   const [rato, setRato] = useState(false);
   const [fromWeek, setFromWeek] = useState(false);
@@ -70,7 +70,7 @@ function Registro({ owner, onSummary, timer, pendingReport, bookId, initialDate,
   const bodyRef = useRef(null);
   const keepRef = useRef(null);
   const volver = useRef(false);
-  const [directWeek, setDirectWeek] = useState(false);
+  const [directWeek, setDirectWeek] = useState(initialWeek);
   const weekRef = useRef(null);
   const triggerRef = useRef(null);
 
