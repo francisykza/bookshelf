@@ -6,6 +6,8 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
+- **1.320.0 aprobada para publicar.** Recuperación local y búsqueda en bibliotecas grandes (§320).
+
 - **1.319.0 aprobada y publicada el 29-12-2026.** Cuentas, Libocoins y Tu rincón (§319).
 
 - **1.318.0 aprobada y publicada el 29-12-2026.** Tiempo de lectura (§318).
@@ -973,7 +975,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente concretar la 1.320.0 tras la medición de docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente verificar publicación de la 1.320.0. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1477,6 +1479,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 29-12-2026 · 1.320.0 aprobada (ChatGPT)
+
+- Francisco aprobó las cuatro mejoras. Se distinguen cuota y permisos, se conserva la copia ante conflictos durante un reintento y se optimiza la primera búsqueda por campo. Sin migraciones. Francisco aprueba publicar la 1.320.0 y continuar con la sincronización entre dispositivos.
+- Vitest 1862/1862 y build correcto con aviso de paquetes de más de 500 kB. Edge 360 y 390, v1320 y v1290 6/6. Cuota agotada en contexto aislado, copia descargada, recarga íntegra de 3.000 libros con citas, conflicto entre pestañas y filtros en 5.000. La comparación inicial por texto se sustituyó por comparación de campos para tolerar distinto orden de claves.
+- Portadas reales 2/2 sobre 10.000 libros sintéticos, cuatro imágenes de Open Library repetidas localmente. Evidencias en qa-report/v1320-app, espacio-360.png, espacio-390.png, reales-360.png y reales-390.png. Sin vídeos, móviles físicos ni cuentas reales. Ver SPEC §320 y docs/qa/bibliotecas-320.md.
 
 ### 29-12-2026 · Publicación de 1.319.0 e inicio de 1.320.0 (ChatGPT)
 

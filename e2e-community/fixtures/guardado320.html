@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Prueba de persistencia</title>
+  <div id="root"></div>
+  <script type="module">
+    import { createElement as h } from 'react';
+    import { createRoot } from 'react-dom/client';
+    import { LibraryProvider, useLibrary, leerBiblioteca } from '/src/state/useLibrary.jsx';
+    function Prueba() {
+      const { state, actions } = useLibrary();
+      window.ensayo = { state, actions, leerBiblioteca };
+      return h('output', null, state.books.length);
+    }
+    createRoot(document.querySelector('#root')).render(h(LibraryProvider, null, h(Prueba)));
+  </script>
+</html>

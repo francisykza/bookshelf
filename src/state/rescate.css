@@ -53,7 +53,7 @@
   border: 2px solid #74401f;
   font: bold 14px/1.3 system-ui, sans-serif;
 }
-.rescate-aviso .rescate-reducir { background: transparent; color: #503219; border: 0; text-decoration: underline; margin: 0; }
+.rescate.rescate-aviso .rescate-reducir { background: transparent; color: #503219; border: 0; text-decoration: underline; margin: 0; }
 .rescate-aviso {
   position: fixed;
   z-index: 2147483646;

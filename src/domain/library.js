@@ -18,14 +18,19 @@ export const abandonedBooks = (books) => libraryBooks(books).filter((b) => b.sta
 
 // El filtro normal sigue admitiendo palabras en cualquier orden. Un prefijo explícito limita el campo.
 const indice = new WeakMap();
-export function prepararBusqueda(book) {
+// Una consulta por campo no necesita preparar los demás ni validar miles de ISBN.
+export function prepararBusqueda(book, campo = 'all') {
   let registro = indice.get(book);
   if (!registro) {
-    const title = normalizeText(book.title);
-    const author = normalizeText(book.author);
-    const isbn = book.isbn ? normalizeText(book.isbn) + ' ' + isbnKey(book.isbn) : '';
-    registro = { title, author, all: title + ' ' + author + ' ' + isbn };
+    registro = { title: undefined, author: undefined, all: undefined };
     indice.set(book, registro);
+  }
+  if (registro[campo] !== undefined) return registro;
+  if (campo !== 'author') registro.title ??= normalizeText(book.title);
+  if (campo !== 'title') registro.author ??= normalizeText(book.author);
+  if (campo === 'all') {
+    const isbn = book.isbn ? normalizeText(book.isbn) + ' ' + isbnKey(book.isbn) : '';
+    registro.all = registro.title + ' ' + registro.author + ' ' + isbn;
   }
   return registro;
 }
@@ -44,7 +49,7 @@ export function filterLibrary(books, { status = 'all', query = '' } = {}) {
   if (!terms.length) return status === 'all' ? list : list.filter(b => b.status === status);
   return list.filter(b => {
     if (status !== 'all' && b.status !== status) return false;
-    const value = prepararBusqueda(b)[field];
+    const value = prepararBusqueda(b, field)[field];
     for (const term of terms) if (!value.includes(term)) return false;
     return true;
   });
@@ -67,7 +72,7 @@ export function sugerenciasBiblioteca(books, query) {
   if (terms.length > 8 || !terms.some(t => t.length >= 4) || /\d/.test(query) || /^\s*isbn\b/i.test(query)) return [];
   const propuestas = new Map();
   for (const book of books) {
-    const datos = prepararBusqueda(book);
+    const datos = prepararBusqueda(book, field);
     const texto = datos[field];
     let falta = -1;
     for (let i=0; i<terms.length; i++) {

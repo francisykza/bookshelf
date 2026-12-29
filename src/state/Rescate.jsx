@@ -58,17 +58,35 @@ export function Rescate({ original, restaurar }) {
   );
 }
 
-export function AvisoGuardado({ estado, reintentar }) {
+export function AvisoGuardado({ estado, reintentar, motivo }) {
   const [compacto, reducir] = useState(false);
+  const [errorCopia, informar] = useState(false);
+  const conflicto = motivo === 'conflicto';
+  const ayuda = {
+    espacio: 'Falta espacio en el navegador. Descarga una copia antes de liberar espacio. No borres los datos de Libotown.',
+    permiso: 'El navegador ha bloqueado el guardado. Revisa los permisos de almacenamiento de este sitio.',
+    conflicto: 'La biblioteca cambió en otra pestaña. Descarga tus cambios antes de recargar. Conservamos la versión del dispositivo.',
+    otro: 'Descarga una copia y revisa el espacio y los permisos del navegador.',
+  };
   if (compacto) return <button className="rescate-mini" onClick={() => reducir(false)}>⚠ Cambios sin guardar · Ver opciones</button>;
   return (
     <aside className="rescate rescate-aviso" aria-label="Guardado local">
       <strong role="alert">Cambios sin guardar en este dispositivo</strong>
-      <p>No cierres la aplicación. Revisa el espacio y los permisos. Volveremos a intentarlo automáticamente.</p>
+      <p>{ayuda[motivo]}</p>
+      {!conflicto && <p>No cierres la aplicación. Reintentamos cada 15 segundos.</p>}
+      <p>La copia incluye {cantidades({ libros: estado.books.length, sesiones: estado.progress.readingLog.length, citas: estado.books.reduce((n, b) => n + (b.quotes?.length ?? 0), 0) })}.</p>
       <div>
+        <button onClick={() => {
+          try {
+            descargar(JSON.stringify(estado), 'emergencia');
+            informar(false);
+          } catch {
+            informar(true);
+          }
+        }}>Descargar copia</button>
         <button onClick={reintentar}>Reintentar</button>
-        <button onClick={() => descargar(JSON.stringify(estado), 'emergencia')}>Descargar copia</button>
       </div>
+      {errorCopia && <p role="alert">No se pudo iniciar la descarga. Mantén abierta la aplicación y vuelve a intentarlo.</p>}
       <button className="rescate-reducir" onClick={() => reducir(true)}>Minimizar aviso</button>
     </aside>
   );

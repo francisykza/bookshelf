@@ -3,6 +3,7 @@ import { sinViaje, viajesGuardados, historialValido } from '../domain/viajeros';
 import { cambiarPausa } from '../domain/pausa';
 import { sinEstrella } from '../domain/constelacion';
 import { aplicarLista, limpiarProximas } from '../domain/proximas';
+import { crearGuardado, motivoGuardado } from './guardadoLocal';
 import { validarCopia } from './validarCopia';
 // Estado de la biblioteca (SPEC §5.1): reducer puro + persistencia en localStorage + acciones.
 import { cleanNote } from '../domain/monthSummary';
@@ -504,6 +505,8 @@ export function LibraryProvider({ children }) {
 function BibliotecaLocal({ inicio, children }) {
   const [state, dispatch] = useReducer(reducer, inicio.biblioteca);
   const [fallo, avisar] = useState(false);
+  const [escribir] = useState(() => crearGuardado(inicio.original, () => localStorage.getItem(STORAGE_KEY), store));
+  const pendiente = useRef(null);
   const latest = useRef(state);
   const written = useRef(null);
   const savedUnbox = useRef(state.progress.figures?.unbox?.id ?? null);
@@ -511,18 +514,20 @@ function BibliotecaLocal({ inicio, children }) {
     const actual = latest.current;
     if (written.current === actual) return true;
     try {
-      const texto = serializeState(actual);
-      if (actual !== inicio.biblioteca || texto !== inicio.original) store(texto);
+      // Reutilizar el JSON solo mientras el estado siga siendo el mismo.
+      if (pendiente.current?.estado !== actual) pendiente.current = { estado: actual, texto: serializeState(actual) };
+      escribir(pendiente.current.texto);
+      pendiente.current = null;
       written.current = actual;
       delete document.documentElement.dataset.bibliotecaPendiente;
       avisar(false);
       return true;
-    } catch {
+    } catch (error) {
       document.documentElement.dataset.bibliotecaPendiente = '1';
-      avisar(true);
+      avisar(motivoGuardado(error));
       return false;
     }
-  }, [inicio]);
+  }, [escribir]);
 
   useEffect(() => {
     const cambioCartas = latest.current.settings.devueltosLua !== state.settings.devueltosLua ||
@@ -554,7 +559,11 @@ function BibliotecaLocal({ inicio, children }) {
 
   useEffect(() => {
     if (!fallo) return undefined;
-    const id = setInterval(guardar, 15000);
+    const id = fallo === 'conflicto' ? null : setInterval(guardar, 15000);
+    const espacioLiberado = (evento) => {
+      if (evento.key && evento.key !== STORAGE_KEY && evento.newValue === null && fallo === 'espacio') guardar();
+    };
+    window.addEventListener('storage', espacioLiberado);
     const cerrar = (evento) => {
       if (!guardar()) {
         evento.preventDefault();
@@ -565,6 +574,7 @@ function BibliotecaLocal({ inicio, children }) {
     window.addEventListener('focus', guardar);
     return () => {
       clearInterval(id);
+      window.removeEventListener('storage', espacioLiberado);
       window.removeEventListener('beforeunload', cerrar);
       window.removeEventListener('focus', guardar);
     };
@@ -603,7 +613,7 @@ function BibliotecaLocal({ inicio, children }) {
         const registros = resultado.progress.readingLog;
         const aplicado = { type: 'aplicarHistorial', previo: { libro, log }, libro: nuevo, log: registros };
         const siguiente = reducer(actual, aplicado);
-        store(serializeState(siguiente));
+        escribir(serializeState(siguiente));
         latest.current = siguiente;
         dispatch(aplicado);
         return { type: 'aplicarHistorial', previo: { libro: nuevo, log: registros }, libro, log };
@@ -644,7 +654,7 @@ function BibliotecaLocal({ inicio, children }) {
       reemplazarGuardado: (datos) => {
         const siguiente = reducer(latest.current, { type: 'replace', state: datos });
         try {
-          store(serializeState(siguiente));
+          escribir(serializeState(siguiente));
         } catch {
           throw new Error('No hay espacio o permiso para guardar la biblioteca. Se mantiene la versión local.');
         }
@@ -654,11 +664,11 @@ function BibliotecaLocal({ inicio, children }) {
       },
       replaceState: (state) => dispatch({ type: 'replace', state }),
     }),
-    [guardar],
+    [guardar, escribir],
   );
 
   const value = useMemo(() => ({ state, actions }), [state, actions]);
-  return <LibraryContext.Provider value={value}>{children}{fallo && createPortal(<AvisoGuardado estado={state} reintentar={guardar} />, document.body)}</LibraryContext.Provider>;
+  return <LibraryContext.Provider value={value}>{children}{fallo && createPortal(<AvisoGuardado motivo={fallo} estado={state} reintentar={guardar} />, document.body)}</LibraryContext.Provider>;
 }
 
 export function useLibrary() {

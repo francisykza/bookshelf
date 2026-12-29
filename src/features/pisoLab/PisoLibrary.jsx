@@ -186,17 +186,23 @@ export function PisoLibrary({ llegada, books, settings, placed, memory, notice, 
   const diferida = useDeferredValue(listo ? null : query);
   const searched = listo ? query : diferida ?? query;
   useEffect(() => {
-    if (catalogo.length < 500 || !window.requestIdleCallback) return;
+    if (catalogo.length < 500) return;
     let indice = 0;
     let id;
+    // En navegadores sin tiempo ocioso programable, ceder el hilo entre bloques.
+    const idle = typeof window.requestIdleCallback === 'function';
+    const programar = () => {
+      id = idle ? window.requestIdleCallback(preparar, { timeout: 500 }) : window.setTimeout(preparar, 32);
+    };
     const preparar = plazo => {
-      const fin = Math.min(indice + 300, catalogo.length);
-      while (indice < fin && plazo.timeRemaining() > 1) prepararBusqueda(catalogo[indice++]);
-      if (indice < catalogo.length) id = window.requestIdleCallback(preparar);
+      const libre = plazo && !plazo.didTimeout;
+      const fin = Math.min(indice + (libre ? 300 : 80), catalogo.length);
+      while (indice < fin && (!libre || plazo.timeRemaining() > 1)) prepararBusqueda(catalogo[indice++]);
+      if (indice < catalogo.length) programar();
       else marcarPreparado(catalogo);
     };
-    id = window.requestIdleCallback(preparar);
-    return () => window.cancelIdleCallback(id);
+    programar();
+    return () => idle ? window.cancelIdleCallback(id) : window.clearTimeout(id);
   }, [catalogo]);
   const sorted = useMemo(() => {
     if (order === 'shared') return catalogo;

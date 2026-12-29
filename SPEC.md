@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.319.0 · 2026-12-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.320.0 · 2026-12-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12899,3 +12899,10 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - El inventario y el saldo conservan el orden de las solicitudes aceptadas. Libo puede iniciar la consulta de la nueva cuenta sin esperar la anterior. Se comprueba también la fase de la miniatura en el contenido que se enviaría al guardar el piso.
 - Al abrir Tu rincón se apartan los carteles de la hucha, calendario, huerto y correo. Al cerrar con la X o Escape vuelven los carteles que correspondan. Se conserva el acceso de lectura.
 - Pruebas de cambios de cuenta, respuestas invertidas y accesibilidad del cierre. Se actualizan las rutas de prueba de saldo y huerto. Sin cambios de precios, recompensas ni migraciones.
+
+## 320. Recuperación local y búsqueda en bibliotecas grandes · 1.320.0
+
+- Si el guardado local falla, distinguir cuota, permisos y cambios desde otra pestaña. Mostrar libros, sesiones y citas incluidos en la descarga de emergencia. Reutilizar la serialización pendiente mientras no cambie el estado. Evitar la repetición de una escritura ya confirmada.
+- Ante falta de espacio, reintentar manualmente, al volver al foco, periódicamente y cuando se elimina otra clave desde una pestaña del mismo origen. Antes de reintentar comparar con la última versión confirmada. Si el contenido ha cambiado, conservar la copia local, detener el intervalo y permitir descargar los cambios en memoria. No borrar datos para liberar espacio.
+- Las consultas con prefijo de título o autor preparan solo el campo solicitado. Se conserva el índice completo para consultas generales, ISBN y sugerencias. Preparación por bloques también en navegadores sin requestIdleCallback.
+- Sin cambios en el formato de copia ni migraciones. Ver docs/qa/bibliotecas-320.md.
