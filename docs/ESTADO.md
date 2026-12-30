@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobar propuesta visual del balcón lector 1.338.0. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- 1.338.0 lista para revisión local. Pendiente aprobar publicación del balcón lector. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 31-12-2026 · 1.338.0 Tu balcón lector (ChatGPT, sin commit)
+
+- Francisco aprobó la maqueta, las tres animaciones y el reconocimiento automático de las metas diarias.
+- SPEC §338, package.json, public/sw.js y src/diag.js. En src/features/edificio, balcon338.js combina diaLector y semanaLectora. EdificioPanel recalcula la señal al cambiar la biblioteca o el día local. calleView, calle3d, facadeView y puerto333 la representan solo en la puerta propia con descripción accesible. Sin mostrar datos de libros a vecinos ni cambiar controles.
+- Corregidos la importación duplicada de dayKey y el solapamiento de la placa en 2D. e2e-community/v1338.spec.js 10/10 en Chromium con Supabase simulado a 360×800 y 390×844, incluyendo cambio de fecha, movimiento reducido, entrada, animación y vista sin WebGL. 22 capturas en qa-report/v1338-app/. Vitest 1867/1867 con cinco casos en __tests__/balcon338.test.js y build correcto con aviso de paquetes de más de 500 kB. Sin teléfono físico.
+- Sigue revisar y aprobar publicación. Todo §338 sin commit. Producción 1.337.0. Sin migraciones. Dejar fuera .claude/ y sondas.
 
 ### 31-12-2026 · 1.337.0 publicada y propuesta del balcón lector 1.338.0 (ChatGPT)
 

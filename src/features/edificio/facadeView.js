@@ -252,7 +252,7 @@ function walkAlong(stage, walk, who, path, done) {
  * `walker` (opcional, 1.78): { avatar, companion } de tu personaje (companion: el legendario que te sigue, o null); con él, antes de entrar en la tienda o de subir a la limusina,
  * sale del portal y va andando hasta allí (con movimiento reducido, directo).
  */
-export function mountFacade(container, { estacion, flats, plantas = 3, onOpenShop = null, shopBadge = '', mail = null, onOpenLimo = null, onOpenTelefonillo = null, telefonilloNuevo = false, walker = null, cafe = null }) {
+export function mountFacade(container, { estacion, balcon, flats, plantas = 3, onOpenShop = null, shopBadge = '', mail = null, onOpenLimo = null, onOpenTelefonillo = null, telefonilloNuevo = false, walker = null, cafe = null }) {
   const byDoor = Object.fromEntries(flats.map((f) => [f.puerta, { room: f.room }]));
   const { mascara, project, canvas, H: FACADE_H, windows, panes, shore, shop, mailbox, telefonillo, limo, walk, sign } = renderFacade(byDoor, cafe, plantas);
   const root = document.createElement('div');
@@ -294,7 +294,7 @@ export function mountFacade(container, { estacion, flats, plantas = 3, onOpenSho
   ctx.restore();
   const orilla = shore.map(p => ({...p, y:p.y + 6/FACADE_H}));
   stage.append(canvas, ambientLayer(canvas, { panes, shore: orilla }));
-  const detalle=adornos({plantas,estacion,mia:flats.find(f=>f.mine)?.puerta});
+  const detalle=adornos({plantas,estacion,balcon,plano:true,mia:flats.find(f=>f.mine)?.puerta});
   const agua=marDelPuerto(true);
   const capa=document.createElement('canvas');
   capa.width=FACADE_W*2;
@@ -349,6 +349,7 @@ export function mountFacade(container, { estacion, flats, plantas = 3, onOpenSho
     if (flat) {
       el.type = 'button';
       el.setAttribute('aria-label', flat.label);
+      if (flat.mine && flat.descripcion) el.setAttribute('aria-description', flat.descripcion);
       el.addEventListener('click', () => {
         if (busy) return;
         lastPeek = { puerta, at: Date.now() };

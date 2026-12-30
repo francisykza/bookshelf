@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.337.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.338.0 · 2026-12-31 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -13009,3 +13009,9 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Vecina ambiental en el escenario 3D y en la alternativa 2D. Con luz de alba, día o tarde lee en un banco y pasa página. Si llueve camina con paraguas y el libro al pecho. De noche coloca la cinta y cierra el libro en la entrada del Gran Hotel, también si llueve. Solo aparece en un lugar a la vez.
 - Comparte el clima de §336 y la temporada de §332. Flor en el pelo, sombrero de verano, bufanda de otoño y gorro con vaho de invierno. Sin estación usa ropa neutra. Apariciones intermitentes, una pose fija con movimiento reducido y pausa en segundo plano.
 - Dibujo local en píxeles sobre un plano orientado a la cámara que se desvanece al acercarse. Sin zonas táctiles nuevas, descargas, monedas ni datos de lectura.
+
+## 338 · Tu balcón lector (1.338.0)
+
+- El balcón propio recibe solo la señal local de hoy. Libro cerrado sin sesiones vigentes, abierto y lámpara encendida al registrar lectura con o sin plan. Barquito dorado si hay lectura y al menos una meta para hoy y todas las metas de Mi semana están cumplidas. Se usan el día local y las sesiones de Mi día lector. Se vuelve a calcular al cambiar de día, recuperar la pestaña o actualizar la biblioteca.
+- Apertura con encendido, brisa en la cinta roja y aparición del barquito con destellos y mirada de Lúa. En el reloj de la fachada 3D y 2D, con pose final en movimiento reducido. La hora visual, la estación y el clima no condicionan el progreso.
+- Solo en la puerta propia con descripción accesible. Sin nuevos controles, datos de otros lectores, escrituras, recompensas ni cambios de Supabase.

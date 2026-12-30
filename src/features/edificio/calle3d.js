@@ -292,9 +292,9 @@ function paintGround(shadows, ctx) {
  * Monta la calle en `container`. `flats`: { [puerta]: { room } } de las puertas ocupadas (como renderFacade). Las demás
  * opciones, las de mountExterior (exterior3d.js). Devuelve el control de la vista (para la app y las pruebas).
  */
-export function mountCalle(container, { flats = {}, cafe = null, plantas = PLANTAS_MIN, estacion, mia, ...opts } = {}) {
+export function mountCalle(container, { flats = {}, cafe = null, plantas = PLANTAS_MIN, estacion, mia, balcon, ...opts } = {}) {
   const ROOF_TOP = roofTop(plantas);
-  const detalle=adornos({plantas,estacion,mia,realce:SIGN_LIFT});
+  const detalle=adornos({plantas,estacion,mia,balcon,realce:SIGN_LIFT});
   const mar=marDelPuerto();
   const mapas=[];
   const vista = mountExterior(

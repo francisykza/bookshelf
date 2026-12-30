@@ -1,3 +1,4 @@
+import { dibujarBalcon } from './balcon338';
 import { escuchar } from './ambiente';
 import { paleta, charcos } from './cielo336';
 // Las láminas se sitúan en coordenadas del edificio en ambas cámaras.
@@ -36,7 +37,7 @@ const flores = {
   invierno: ['#123543', '#306555', '#f04137', '#dae9f4'],
 };
 
-export function adornos({ plantas, estacion, mia, realce = 0 }) {
+export function adornos({ plantas, estacion, mia, balcon, plano = false, realce = 0 }) {
   const { TOP, SIGN_Z0, SIGN_Z1 } = alturas(plantas);
   const frente = lamina(8, TOP + 2.25, BD + 0.185, 0);
   const hierros = lamina(8, TOP + 2.25, BD + 0.49, 0);
@@ -124,11 +125,14 @@ export function adornos({ plantas, estacion, mia, realce = 0 }) {
           }
         }
       }
-      jardinera(f.x0 + 0.23, z + 0.45, i + 3, t, 26);
+      const lector = mia === f.puerta && balcon;
+      const base = lector && plano ? z + 0.26 : z;
+      if (lector) dibujarBalcon(hierros, f.x0, base, balcon, t, plano);
+      jardinera(f.x0 + (lector ? 0.04 : 0.23), base + 0.45, i + 3, t, lector ? 17 : 26);
       if (mia === f.puerta) {
         // Lúa en la barandilla de tu piso, junto a la llave de la placa.
-        const x = f.x1 - 0.97,
-          y = z + 0.56;
+        const x = f.x1 - (lector ? 0.83 : 0.97),
+          y = base + 0.56;
         r(x + 0.04, y, 14, 14, tinta);
         r(x + 0.07, y + 0.03, 12, 12, '#fff0c8');
         r(x, y + 0.23, 17, 8, '#fff5dc');
@@ -142,8 +146,9 @@ export function adornos({ plantas, estacion, mia, realce = 0 }) {
         r(x + 0.04, y + 0.17, 14, 3, '#26797d');
         for (const u of [x + 0.05, x + 0.255]) {
           r(u, y + 0.25, 5, 5, '#d58a27');
-          r(u + 0.025, y + 0.29, 3, 4, '#271828');
-          r(u + 0.04, y + 0.34, 1, 1, '#ffffff');
+          const mira = lector === 'barco' && t >= 10;
+          r(u + (mira ? 0.01 : 0.025), y + (mira ? 0.32 : 0.29), 3, 4, '#271828');
+          r(u + 0.04, y + (mira ? 0.37 : 0.34), 1, 1, '#ffffff');
         }
         r(x + 0.18, y + 0.21, 3, 2, '#d97f2e');
       }

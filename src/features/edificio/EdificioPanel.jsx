@@ -2,9 +2,11 @@
 // puertas de tu edificio (el servidor te reparte al azar la primera vez), tu buzón con lo que te dejan tus vecinos, tu
 // piso (se decora y se guarda solo) y el de cada vecino (se mira, se firma su libro y se le regala). Hace falta la
 // comunidad activada. Se carga bajo demanda: nada de esto pesa en la habitación.
+import { useLibrary } from '../../state/useLibrary';
+import { estadoBalcon, descripcionBalcon } from './balcon338';
 import { useEstacion } from '../pisoLab/useEstacion';
 import { X } from 'lucide-react';
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { ReaderAvatar } from '../../components/avatars/ReaderAvatar';
 import { escucharMudanza } from './vivirCon';
 import { PanelShell } from '../../components/panels/PanelShell';
@@ -72,6 +74,27 @@ const verTelefonillo = () => {
 function Facade({ vecinos, plantas = 3, onOpenPiso, onOpenMiPiso = null, onTelefonillo = null, shopBadge, mail = null, userId = '', cafe = null }) {
   const ref = useRef(null);
   const { estacion } = useEstacion();
+  const { state: { books, progress: { readingLog } } } = useLibrary();
+  const [hoy, setHoy] = useState(dayKey);
+  useEffect(() => {
+    let timer;
+    function cambiarDia() {
+      clearTimeout(timer);
+      const ahora = new Date();
+      setHoy(dayKey(ahora));
+      const siguiente = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + 1);
+      timer = setTimeout(cambiarDia, siguiente - ahora + 100);
+    }
+    cambiarDia();
+    document.addEventListener('visibilitychange', cambiarDia);
+    window.addEventListener('pageshow', cambiarDia);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', cambiarDia);
+      window.removeEventListener('pageshow', cambiarDia);
+    };
+  }, []);
+  const balcon = useMemo(() => estadoBalcon(books, readingLog, hoy), [books, readingLog, hoy]);
   const open = useRef(onOpenPiso);
   const tel = useRef(onTelefonillo);
   const mio = useRef(onOpenMiPiso);
@@ -84,12 +107,14 @@ function Facade({ vecinos, plantas = 3, onOpenPiso, onOpenMiPiso = null, onTelef
     const me = vecinos.find((v) => v.yo);
     const view = mountCalleView(ref.current, {
       estacion,
+      balcon: me ? balcon : null,
       // 1.152: el edificio, de 3 a 5 plantas
       plantas,
       flats: vecinos.map((v) => ({
         puerta: v.puerta,
         room: v.room,
         mine: v.yo,
+        descripcion: v.yo ? descripcionBalcon[balcon] : null,
         name: v.yo ? 'Tu piso' : v.alias,
         label: v.yo ? `Entrar en tu piso, ${doorLabel(v.puerta)}` : `Llamar y entrar en el piso de ${v.alias}, ${doorLabel(v.puerta)}`,
         // 1.240 (punto 9): tu ventana lleva a tu piso 3D; la vista isométrica de tu piso ya no está fuera de Decorar
@@ -114,7 +139,7 @@ function Facade({ vecinos, plantas = 3, onOpenPiso, onOpenMiPiso = null, onTelef
     return () => view.destroy();
     // El correo llega como lista nueva en cada render: se compara por su texto
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vecinos, plantas, estacion, shopBadge, mail?.join('|'), userId, cafe]);
+  }, [vecinos, plantas, estacion, balcon, shopBadge, mail?.join('|'), userId, cafe]);
   return <div ref={ref} className="ed-facade-mount" />;
 }
 

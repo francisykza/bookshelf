@@ -104,6 +104,7 @@ export function mountCalleView(container, opts) {
   try {
     calle = mountCalle(view, {
       estacion: opts.estacion,
+      balcon: opts.balcon,
       mia: flats.find(f => f.mine)?.puerta,
       flats: byDoor,
       plantas,
@@ -162,6 +163,7 @@ export function mountCalleView(container, opts) {
     if (flat) {
       el.type = 'button';
       el.setAttribute('aria-label', flat.label);
+      if (flat.mine && flat.descripcion) el.setAttribute('aria-description', flat.descripcion);
       el.addEventListener('click', () => {
         if (busy) return;
         lastPeek = { at: Date.now(), yaw: calle?.yaw() ?? 0, puerta };
