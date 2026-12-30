@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.330.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.331.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12968,3 +12968,9 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Tu rincón → Luz. Amanecer, Día, Atardecer y Noche en las tres vistas. El modo manual entra al atardecer como antes. La selección manual desactiva el automático.
 - Automático opcional por dispositivo. Con el reloj local, amanecer de 06 a 09, día hasta las 18, atardecer hasta las 21 y noche hasta las 06. Se revisa cada minuto en primer plano y al volver. Sin geolocalización, conexión ni migraciones.
 - Al cambiar de franja se funden las capas de la ventana, se desplaza la luz proyectada y se gradúa la iluminación de las lámparas. Con movimiento reducido el cambio es inmediato. Pruebas de navegador en v1329 y v1330.
+
+## 331 · Clima y lluvia en las ventanas (1.331.0)
+
+- Tu rincón → Luz, en el piso propio con ventana. Despejado por defecto, Nublado y Lluvia durante la estancia. Independiente de la vista y de la hora local o manual. Sin datos meteorológicos externos, sonido nuevo ni migraciones.
+- Nubes en dos planos de velocidad, lluvia exterior con ondas en el agua y gotas que se juntan y resbalan por el cristal. Se respeta la profundidad del marco y de Lúa. Pausa con menú, pestaña oculta, fuera de campo y movimiento reducido.
+- e2e-community/v1331.spec.js cubre las 36 combinaciones y los cambios de clima.

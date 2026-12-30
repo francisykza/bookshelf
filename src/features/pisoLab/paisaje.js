@@ -7,7 +7,7 @@ const paletas = {
   noche: ['#665678', '#412f58', '#1d3153', '#171b3b', '#ffcf69', '#434779', '#303563', '#5578ab'],
 };
 
-export function paisaje(canvas, vista, hora, line, hotel) {
+export function paisaje(canvas, vista, hora, line, hotel, cubierto = false) {
   const g = canvas.getContext('2d'),
     w = canvas.width,
     c = w / 2;
@@ -46,13 +46,13 @@ export function paisaje(canvas, vista, hora, line, hotel) {
       rect(x + 1, y - h + j, a, 1, tinta);
     }
   }
-  if (noche) {
+  if (!cubierto && noche) {
     const mx = vista === 'hotel' ? c + 30 : c - 29;
     for (let j = -9; j <= 9; j++)
       for (let i = -9; i <= 9; i++) {
         if (i * i + j * j <= 81 && (i - 4) ** 2 + (j + 3) ** 2 > 72) rect(mx + i, -44 + j, 1, 1, '#fff2bb');
       }
-  } else {
+  } else if (!cubierto) {
     for (let n = 0; n < 16; n++) {
       const x = n * 29,
         y = -56 + Math.floor(hash(n, 6) * 32);

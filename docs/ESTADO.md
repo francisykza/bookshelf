@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** **1.326.0 publicada y verificada en libotown.es/sw.js (83fcf5b).** **1.327.0 publicada y verificada en libotown.es/sw.js (2a16a29).** **1.328.0 publicada y verificada en libotown.es/sw.js (9be0f7a).** **1.329.0 publicada y verificada en libotown.es/sw.js (5a7072d).** **1.330.0 publicada y verificada en libotown.es/sw.js (3764c59).**
+- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** **1.326.0 publicada y verificada en libotown.es/sw.js (83fcf5b).** **1.327.0 publicada y verificada en libotown.es/sw.js (2a16a29).** **1.328.0 publicada y verificada en libotown.es/sw.js (9be0f7a).** **1.329.0 publicada y verificada en libotown.es/sw.js (5a7072d).** **1.330.0 publicada y verificada en libotown.es/sw.js (3764c59).** 1.331.0 en local, lista para revisión.
 
 - **1.321.0 publicada y verificada en libotown.es/sw.js (9868879).** Sincronización entre dispositivos (§321).
 
@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobar propuesta visual 1.331.0 de clima y lluvia en las ventanas. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobar publicación 1.331.0 de clima y lluvia en las ventanas. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,14 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 30-12-2026 · 1.331.0 Clima y lluvia en las ventanas (ChatGPT, sin commit)
+
+- Francisco aprobó construir los tres climas y las tres animaciones especiales. Producción sigue en 1.330.0.
+- SPEC §331, package.json, public/sw.js y src/diag.js. En src/features/pisoLab, PisoLabPanel.jsx, PisoMenu.jsx y rincon.css ofrecen Despejado, Nublado y Lluvia en Tu rincón → Luz para pisos propios con ventana, independiente de la vista y hora. Opción de estancia, sin guardar. Al abrir el selector se oculta la fila Barrio hasta volver.
+- clima.js, paisaje.js, exterior.js, interior3d.js y luzDelPiso.js. Dos velocidades de nube, lluvia exterior con ondas en el agua y gotas que se juntan y caen sobre el cristal. Se atenúa la proyección solar. Sin audio nuevo. Pausa con movimiento reducido y al apartar la cámara.
+- Vitest 1862/1862 y build correcto con avisos de tamaño y tiempos. Edge 360 y 390, Supabase simulado. 18/18 entre v1322, v1327, v1329, v1330 y e2e-community/v1331.spec.js. Pruebas de las 36 combinaciones, pausa y recuperación del número de texturas. Capturas en qa-report/v1331-app/. Sin verificar en teléfonos físicos.
+- Sigue revisar y aprobar publicación. Todo §331 sin commit. Sin migraciones. Dejar fuera .claude/ y sondas.
 
 ### 30-12-2026 · 1.330.0 publicada y propuesta de clima 1.331.0 (ChatGPT)
 

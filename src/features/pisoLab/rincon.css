@@ -182,6 +182,40 @@
     box-shadow: 0 1px 3px #431d1e55;
     animation: marca322 0.35s ease-out;
   }
+  .clima331 {
+    display: flex;
+    margin-bottom: 8px;
+    background: #e9d2ac;
+    border-radius: 12px;
+    padding: 3px;
+  }
+  .clima331 label {
+    position: relative;
+    flex: 1;
+    border-radius: 10px;
+    font: bold 13px/44px system-ui;
+    text-align: center;
+    cursor: pointer;
+  }
+  .clima331 input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    margin: 0;
+  }
+  .clima331 label:has(:checked) {
+    background: #194556;
+    color: #ffefc2;
+    box-shadow: inset 0 0 0 2px #c28a49;
+  }
+  .clima331 label:has(:focus-visible) {
+    outline: 3px solid #ec8c20;
+  }
+  .cajon:has(.clima331) h2 { margin-block: 8px; }
+  .cajon:has(.clima331) .paisaje329 { margin-bottom: 6px; }
   .paisaje329 {
     display: flex;
     align-items: center;

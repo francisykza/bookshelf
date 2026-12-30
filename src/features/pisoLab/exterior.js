@@ -4,6 +4,7 @@
 //   lejos: cielo, puerto y, si la ventana da a él, el Gran Hotel, con su miniatura sacada del dibujo de `hotelArt.js`.
 // Devuelve lienzos pequeños; quien los usa los convierte en texturas y las libera al salir. Las piezas sin color de la hora
 // se calculan una vez por sesión, y la miniatura del hotel solo se carga si alguna ventana visible da a él.
+import { cieloCubierto, ondas } from './clima';
 import { paisaje, animarPaisaje } from './paisaje';
 import { FACADE_SKY, LEAF, POT, neighbour } from '../edificio/facade';
 import { createRaster, hash, noise, rgb } from '../minigames/libreria-puerto/raster';
@@ -201,7 +202,7 @@ function hotelArt() {
 }
 
 /** La capa lejana: cielo por bandas tramadas, colinas, puerto, hotel y agua. Devuelve también dónde empieza el agua. */
-async function paintFar(vista, hora, horizonZ) {
+async function paintFar(vista, hora, horizonZ, cubierto) {
   const [W, H] = layerSize('far');
   const pix = new Uint32Array(W * H);
   const line = rowOf('far', horizonZ);
@@ -209,7 +210,7 @@ async function paintFar(vista, hora, horizonZ) {
   const bayer = (x, y) => [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5][(y & 3) * 4 + (x & 3)] / 16;
   // Por encima de donde empezaba (`sky`), el mismo color de lo más alto del cielo: el degradado no cambia
   const top = Math.max(0, rowOf('far', LAYERS.far.sky));
-  for (let y = 0; y < line; y += 1) {
+  for (let y = 0; !cubierto && y < line; y += 1) {
     const band = (Math.max(0, y - top) / (line - top)) * (sky.length - 1);
     for (let x = 0; x < W; x += 1) {
       const k = Math.max(0, Math.min(sky.length - 2, Math.floor(band + (bayer(x, y) - 0.5) * 0.22)));
@@ -221,7 +222,7 @@ async function paintFar(vista, hora, horizonZ) {
   // Colinas al otro lado del puerto, como detrás de la fachada, con sus luces lejanas
   if (vista === 'monte') {
     const canvas = toCanvas(W, H, pix);
-    return { canvas, line, hotel: null, luces: paisaje(canvas, vista, hora, line, null) };
+    return { canvas, line, hotel: null, luces: paisaje(canvas, vista, hora, line, null, cubierto) };
   }
   const ridgeColor = RIDGE[hora];
   const lift = vista === 'mar' ? 4 : 12;
@@ -262,7 +263,7 @@ async function paintFar(vista, hora, horizonZ) {
     for (let x = 0; x < W; x += 1) pix[y * W + x] = rgb(...(t + (bayer(x, y) - 0.5) * 0.14 > 0.5 ? shallow : deep));
   }
   const canvas = toCanvas(W, H, pix);
-  return { canvas, line, hotel, luces: paisaje(canvas, vista, hora, line, hotel) };
+  return { canvas, line, hotel, luces: paisaje(canvas, vista, hora, line, hotel, cubierto) };
 }
 
 /**
@@ -305,14 +306,18 @@ function paintGlint(hora, vista, { line, hotel, luces }) {
  * Los lienzos de una ventana: { far, mid, near, glint, horizonZ, band }. `vista`: 'hotel' | 'mar' | 'monte'. `planta`: 1 a 3.
  * `plants`: si tu piso tiene plantas, también están en su balcón, como en la fachada.
  */
-export async function paintExterior({ vista, hora, planta, horizonZ, plants }) {
+export async function paintExterior({ vista, hora, planta, horizonZ, plants, clima = 'despejado' }) {
   const [nw, nh] = layerSize('near');
   const [mw, mh] = layerSize('mid');
-  const far = await paintFar(vista, hora, horizonZ);
+  const cubierto = clima !== 'despejado';
+  const far = await paintFar(vista, hora, horizonZ, cubierto);
+  const cielo = cubierto ? cieloCubierto(far.canvas, far.line, hora, clima) : null;
   const glint = paintGlint(hora, vista, far);
+  if (clima === 'lluvia' && vista !== 'monte') ondas(glint.canvas, SOBRE_HORIZONTE, glint.band, WATER_FRAMES);
   const horizon = SKY[hora][SKY[hora].length - 1];
   return {
-    far: far.canvas,
+    far: cielo?.canvas ?? far.canvas,
+    nubes: cielo?.pintar,
     glint: glint.canvas,
     band: glint.band,
     alto: SOBRE_HORIZONTE,

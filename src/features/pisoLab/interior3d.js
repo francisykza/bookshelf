@@ -19,6 +19,7 @@ import { asientoDe, sitioDelLibro } from '../edificio/esenciales';
 import { EFECTOS_APAGADOS, isRetirado, tieneVida } from '../edificio/retirados';
 import { bookDims, wrapTitle } from './bookLayout';
 import { paintExterior } from './exterior';
+import { lienzo, precipitar } from './clima';
 import { LAYERS, WATER_FRAMES, WATER_MS, PX_PER_CELL, layerMargins, layerPlane, rowOf } from './exteriorLayout';
 import { rolloDePared } from './revestimientos';
 import { BALDA, furnitureSkinTexture, baldaShadowTexture, bookTexture, contactShadowTexture, floorTexture, footShadowTexture, grainTexture, lampTexture, pixelBook, pixelLamp, pixelTable, pixelWindow, shelfTexture, sillShadowTexture, tableTexture, upholsteredArmchair, upholsteryTexture, wallPlates, wallTexture, windowTexture, woodShelf, computerTexture, doorTexture, drawerTexture, pixelComputer, pixelDoor } from './materials';
@@ -1910,6 +1911,38 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     tex.generateMipmaps = false;
     return tex;
   };
+  let clima = 'despejado';
+  function quitarLluvia(o) {
+    for (const mesh of o.lluvia ?? []) {
+      scene.remove(mesh);
+      mesh.material.map.dispose();
+      mesh.material.dispose();
+    }
+    o.lluvia = null;
+  }
+  function prepararClima(o, art) {
+    o.nubes = art.nubes;
+    o.pulso = 0;
+    if (clima !== 'lluvia') return quitarLluvia(o);
+    // Un plano justo detrás del marco y otro en el balcón. La profundidad oculta la lluvia tras Lúa.
+    o.lluvia ??= [false, true].map(cristal => {
+      const canvas = cristal ? lienzo(116, 122) : lienzo(240, 240);
+      const material = new MeshBasicMaterial({ map: pixelTexture(canvas), transparent: true, depthWrite: false });
+      const mesh = new Mesh(outGeo, material);
+      mesh.position.copy(toWorld(o.v, o.v.a + 1, (PANE.z0 + PANE.z1) / 2, cristal ? 0.008 : 1.4));
+      mesh.scale.set(cristal ? PANE.x1 - PANE.x0 : 4, cristal ? PANE.z1 - PANE.z0 : 4, 1);
+      if (o.v.pared === 'izq') mesh.rotation.y = Math.PI / 2;
+      scene.add(mesh);
+      return mesh;
+    });
+    mojar(o);
+  }
+  function mojar(o) {
+    o.lluvia?.forEach(({ material }, i) => {
+      precipitar(material.map.image, o.pulso, i === 1);
+      material.map.needsUpdate = true;
+    });
+  }
   let vistaElegida = '';
   let paintRun = 0;
   let paintMs = 0;
@@ -1921,7 +1954,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       if (!reachable(v)) continue;
       const horizonZ = EYE + v.horizonte;
       const vista = vistaElegida || v.vista;
-      const art = await paintExterior({ vista, hora, planta: v.planta, horizonZ, plants: v.plants });
+      const art = await paintExterior({ vista, hora, clima, planta: v.planta, horizonZ, plants: v.plants });
       // Otra hora ha llegado antes de que acabara esta: se queda la última
       if (destroyed || run !== paintRun) return;
       const textures = { far: pixelTexture(art.far), mid: pixelTexture(art.mid), near: pixelTexture(art.near), glint: pixelTexture(art.glint) };
@@ -1958,6 +1991,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         outside.push(entry);
         horizonInfo.find((h) => h.uid === v.uid).painted = true;
       }
+      prepararClima(entry, art);
       entry.vista = vista;
       entry.paso = vista === 'monte' && (hora === 'dia' || motion?.matches) ? WATER_FRAMES - 1 : 0;
       Object.assign(horizonInfo.find(h => h.uid === v.uid), { vista, hotel: vista === 'hotel' });
@@ -2021,7 +2055,16 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     let cambio = false;
     for (const o of outside) {
       if (!pendiente(o) || !windowInView([o])) continue;
-      o.paso = (o.paso + 1) % o.layers.glint.material.map.image.width;
+      o.pulso = (o.pulso + 1) % 103680;
+      mojar(o);
+      if (!o.lluvia || o.pulso % 3 === 0) {
+        if (o.vista !== 'monte' || o.paso < WATER_FRAMES - 1) o.paso = (o.paso + 1) % o.layers.glint.material.map.image.width;
+        const pasoCielo = o.lluvia ? o.pulso / 3 : o.pulso;
+        if (o.nubes && pasoCielo % 2 === 0) {
+          o.nubes(pasoCielo);
+          o.layers.far.material.map.needsUpdate = true;
+        }
+      }
       cambio = true;
     }
     if (cambio) {
@@ -2032,7 +2075,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     }
     programarExterior();
   }
-  const pendiente = (o) => o.vista !== 'monte' || o.paso < WATER_FRAMES - 1;
+  const pendiente = (o) => o.nubes || o.vista !== 'monte' || o.paso < WATER_FRAMES - 1;
   function programarExterior() {
     clearTimeout(waterTimer);
     waterTimer = 0;
@@ -2040,7 +2083,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       for (const o of outside) if (o.vista === 'monte') o.paso = WATER_FRAMES - 1;
       showWater();
     }
-    if (waterAllowed() && outside.some(pendiente)) waterTimer = setTimeout(waterStep, WATER_MS);
+    if (waterAllowed() && outside.some(pendiente)) waterTimer = setTimeout(waterStep, clima === 'lluvia' ? WATER_MS / 3 : WATER_MS);
   }
   function syncWater() {
     programarExterior();
@@ -2154,7 +2197,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     hemi.intensity = light.hemi;
     hemi.color.set(light.hemiColor);
     ambient.intensity = light.ambient;
-    sun.intensity = light.sun;
+    sun.intensity = light.sun * (clima === 'lluvia' ? 0.6 : clima === 'nublado' ? 0.82 : 1);
     sun.color.set(light.sunColor);
     // De noche, las lámparas que haya colocadas hacen el rincón cálido; sin ninguna, se queda la luz de luna de siempre
     const warm = hora === 'noche' ? nightWarmth : 0;
@@ -2198,7 +2241,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       k.shade.needsUpdate = true;
     }
     paintWalls();
-    ambiente.fijar(hora);
+    ambiente.fijar(hora, clima);
     renderer.setClearColor(arriba ? FONDO_ARRIBA : light.clear);
   }
 
@@ -3205,6 +3248,12 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       draw();
       return undefined;
     },
+    setClima(value) {
+      if (clima === value || !['despejado', 'nublado', 'lluvia'].includes(value)) return;
+      clima = value;
+      applyLight();
+      return paintWindows();
+    },
     setVista(value) {
       if (value === vistaElegida) return;
       vistaElegida = value;
@@ -3251,7 +3300,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         layer.baked.clear();
       }
       paintWalls();
-      ambiente.fijar(hora);
+      ambiente.fijar(hora, clima);
       soltarPaisajes();
       cambioLuz = null;
       invalidate();
@@ -4378,7 +4427,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         paused: paused(),
         contextLost: lost,
         restores,
-        exterior: { pasos: outside.map(o => o.paso), paintMs: Math.round(paintMs), layers: outside.length * 4, windows: outside.length, waterSteps, waterFrame, waterRunning: Boolean(waterTimer), vista: vistaMesh ? { pasos: vistaPasos, fase: vistaFase, corriendo: Boolean(vistaTimer), nubes: nubesMat.map.offset.x, capas: capasVista.map((c) => c.capa) } : null, renders, renderMs: Math.round(renderMs * 10) / 10, inView: (aim(), windowInView()) },
+        exterior: { clima, pulsos: outside.map(o => o.pulso), lluvia: outside.map(o => o.lluvia?.length ?? 0), pasos: outside.map(o => o.paso), paintMs: Math.round(paintMs), layers: outside.reduce((n, o) => n + 4 + (o.lluvia?.length ?? 0), 0), windows: outside.length, waterSteps, waterFrame, waterRunning: Boolean(waterTimer), vista: vistaMesh ? { pasos: vistaPasos, fase: vistaFase, corriendo: Boolean(vistaTimer), nubes: nubesMat.map.offset.x, capas: capasVista.map((c) => c.capa) } : null, renders, renderMs: Math.round(renderMs * 10) / 10, inView: (aim(), windowInView()) },
         hora,
         transicionLuz: Boolean(cambioLuz),
         eye: camera.position.y,
@@ -4404,6 +4453,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       observer.disconnect();
       soltarPaisajes();
       for (const o of outside) {
+        quitarLluvia(o);
         for (const { material } of Object.values(o.layers)) {
           material.map?.dispose();
           material.dispose();

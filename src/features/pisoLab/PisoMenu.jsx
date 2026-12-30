@@ -20,6 +20,8 @@ export function PisoMenu({
   setHora,
   vista,
   setVista,
+  clima,
+  setClima,
   onSelect,
   desk,
   board,
@@ -184,6 +186,7 @@ export function PisoMenu({
                     </button>
                   </nav>
                   <PrestamosMenu loans={loans} hide={hide} show={travel} />
+                  {!(light && setVista) && <>
                   <h2>Barrio</h2>
                   <nav aria-label="Barrio">
                     {correo && (
@@ -235,6 +238,7 @@ export function PisoMenu({
                       </button>
                     )}
                   </nav>
+                  </>}
                 </>
               )}
               <h2 className="titulo">
@@ -257,6 +261,16 @@ export function PisoMenu({
                         <option value="monte">Barrio de monte</option>
                       </select>
                     </label>
+                  )}
+                  {setVista && (
+                    <div className="clima331" role="group" aria-label="Clima">
+                      {['Despejado', 'Nublado', 'Lluvia'].map(label => (
+                        <label key={label}>
+                          <input type="radio" name="clima331" checked={clima === label.toLowerCase()} onChange={() => hide(() => setClima(label.toLowerCase()))} />
+                          {label}
+                        </label>
+                      ))}
+                    </div>
                   )}
                   <nav className="luz" aria-label="Luz del piso">
                     <button className="auto330" aria-pressed={hora === 'auto'} onClick={() => hide(() => setHora('auto'))}>

@@ -15,10 +15,10 @@ export function luzDelPiso({ ventanas, lamps, pane, Vector3, Color }) {
   const focos = lamps.map((l) => l.at);
   const anteriores = new Map();
   let desde, hasta;
-  function fijar(hora) {
+  function fijar(hora, clima = 'despejado') {
     const [fondo, lado, luz, color] = horas[hora];
     direccion.value.set(fondo, lado, luz);
-    reflejo.value.setRGB(...color);
+    reflejo.value.setRGB(...color).multiplyScalar(clima === 'lluvia' ? 0.09 : clima === 'nublado' ? 0.38 : 1);
     desde = hasta = null;
     avance.value = 1;
     for (const [m, u] of anteriores) u.value = m.map;
