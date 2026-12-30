@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** **1.326.0 publicada y verificada en libotown.es/sw.js (83fcf5b).** **1.327.0 publicada y verificada en libotown.es/sw.js (2a16a29).** 1.328.0 con publicación aprobada.
+- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** **1.326.0 publicada y verificada en libotown.es/sw.js (83fcf5b).** **1.327.0 publicada y verificada en libotown.es/sw.js (2a16a29).** **1.328.0 publicada y verificada en libotown.es/sw.js (9be0f7a).**
 
 - **1.321.0 publicada y verificada en libotown.es/sw.js (9868879).** Sincronización entre dispositivos (§321).
 
@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente verificar publicación 1.328.0 de materiales y texturas. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobar propuesta visual 1.329.0 de ventanas y vistas exteriores. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 30-12-2026 · 1.328.0 publicada y propuesta de ventanas 1.329.0 (ChatGPT)
+
+- Francisco aprobó publicar la 1.328.0 y pidió la propuesta visual de ventanas y exteriores del piso. SPEC §328, commit 9be0f7a en ambas ramas y v1.328.0 verificada en libotown.es/sw.js. Pruebas en la entrada anterior.
+- Maqueta conceptual desde la captura piso-390 en qa-report/v1329-propuesta/ventanas.png (local). Mar con veleros, puerto con el Gran Hotel y barrio de monte. Mantener fachada, pared, altura, Lúa y los tres modos de luz en cada vista. Propuesta de tres movimientos discretos según la vista, veleros, reflejos del puerto y encendido escalonado de ventanas. Conservar movimiento reducido y pausa fuera de vista.
+- Pendiente aprobar antes de implementar. Sin código de la 1.329.0 ni migraciones. Verificar la lectura de las siluetas desde el sillón y el rendimiento en móvil. Sondas y .claude/ fuera de Git.
 
 ### 30-12-2026 · 1.328.0 Materiales y cubiertas (ChatGPT, sin commit)
 
