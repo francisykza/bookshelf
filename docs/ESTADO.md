@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).**
+- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** 1.326.0 preparada, publicación aprobada.
 
 - **1.321.0 publicada y verificada en libotown.es/sw.js (9868879).** Sincronización entre dispositivos (§321).
 
@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobar correcciones 1.326.0 de docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente verificar publicación 1.326.0. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 30-12-2026 · 1.326.0 Cámara y continuidad del piso (ChatGPT, sin commit)
+
+- Francisco aprobó construir las cuatro correcciones de la auditoría. Falta su aprobación para publicar.
+- SPEC §326, package.json, public/sw.js y src/diag.js. PisoLabPanel.jsx mantiene la biblioteca accesible al perder WebGL y suspende el ambiente con Tu rincón. interior3d.js, MetaMesa.jsx y metaMesa.css comparten giro entre la marca y el lienzo y recolocan la marca en horizontal. Pruebas en e2e-community/v1326.spec.js y preparación compartida en v1325-apoyo.js con v1325.spec.js.
+- Vitest con paralelismo predeterminado agotó tiempos en cinco archivos. Con cinco procesos pasaron 1860/1862, con un tiempo agotado de sala-parejas y un caso sin el pedido esperado en cafe-obrador. Al repetir ambos archivos en serie con límites ampliados pasaron 20/20. Build correcto con aviso de paquetes >500 kB. Edge con datos simulados a 360 y 390, 14/14 de v1322, v1325 y v1326. Capturas en qa-report/v1326-app/. Sin prueba física ni medición de batería.
+- Sigue revisar y aprobar la publicación. Todos estos cambios quedan locales, sin migraciones. Producción en 1.325.0. No incluir .claude/ ni las sondas previas.
 
 ### 30-12-2026 · 1.325.0 aprobada y publicada, auditoría 1.326.0 (ChatGPT)
 

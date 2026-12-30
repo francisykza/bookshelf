@@ -77,7 +77,14 @@ export function MetaMesa({ item, apiRef, scene, open }) {
           v = b.top - r.top - h - 8;
         }
       }
-      if (x < 8 || x > r.width - 8 || y < 80 || y > r.height - 105 || v < 80 || v + h > r.height - 115 || u < 5 || u + w > r.width - 5) {
+      // Con poca altura, reservar la franja entre los controles y la cubierta.
+      const compact = r.height < 450 && r.width > r.height;
+      if (compact) {
+        side = 'above';
+        u = Math.max(9, Math.min(x - w / 2, r.width - w - 9));
+        v = Math.min(b.top - r.top - h - 9, r.height - h - 100);
+      }
+      if (x < 8 || x > r.width - 8 || y < 80 || y > r.height - (compact ? 72 : 105) || v < 80 || v + h > r.height - (compact ? 100 : 115) || u < 5 || u + w > r.width - 5) {
         if (!el.hidden) el.hidden = true;
         return;
       }
@@ -86,10 +93,12 @@ export function MetaMesa({ item, apiRef, scene, open }) {
       if (el.hidden) el.hidden = false;
     }
     place();
+    const unbind = api.giroDesdeMarca(ref.current);
     api.onFrame(place, 'meta325');
     const resize = new ResizeObserver(place);
     resize.observe(el);
     return () => {
+      unbind();
       resize.disconnect();
       api.onFrame(null, 'meta325');
     };

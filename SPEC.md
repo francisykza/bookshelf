@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.325.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.326.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12938,3 +12938,9 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - En casa, si el libro actual de la mesa tiene meta hoy, mostrar página y porcentaje equivalente o el objetivo del ebook. Reutiliza semanaLectora, respeta descansos y pausas, se actualiza al cambiar de día y muestra las metas cumplidas. Sin placa en visitas, edición, acercamiento ni paneles superpuestos.
 - El botón se ancla a las esquinas de la cubierta proyectadas por la cámara, cambia de lateral o se coloca encima según el espacio y se oculta fuera de plano o si un objeto bloquea el centro. Reutiliza el ciclo de dibujo y la última prueba de visibilidad. El libro conserva el registro directo.
 - Mis metas de hoy muestra primero la lectura actual. Registro por identificador de libro y acceso a Mi semana. Entrada de la cinta, apertura del panel y avance de barras respetan movimiento reducido. Sin migraciones. Ver e2e-community/v1325.spec.js.
+
+## 326 · Cámara y continuidad del piso (1.326.0)
+
+- La biblioteca del piso propio funciona también si se pierde WebGL. El registro y el ordenador conservan sus accesos.
+- Lienzo y marcapáginas comparten el gesto de cámara. Un ancho útil gira 1,5 radianes dentro de los límites del piso. Un arrastre no abre metas. Con poca altura en horizontal la marca se coloca sobre el libro.
+- Tu rincón suspende el dibujo ambiental y actualiza la escena al volver. Sin migraciones. Ver e2e-community/v1326.spec.js.

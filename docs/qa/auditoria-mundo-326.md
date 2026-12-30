@@ -36,3 +36,9 @@ Se alternaron noche, día y tarde quince veces en otra sesión por tamaño. Desd
 Pruebas locales en qa-report/v1326-auditoria/ (ignorado por Git). Ejecutar Playwright con edge.config.js, un trabajador y los proyectos chromium-360x800 y chromium-390x844. mundo.spec.js completó 2/2. ciclos.spec.js guardó las medidas y la apertura del registro, pero al navegar con el registro abierto la aplicación recuperó el diálogo y venció la espera del marcapáginas en ambos tamaños. Se separó cada acceso en accesos.spec.js. Para reproducir la pérdida persistente, entrar en un piso propio con lectura activa, forzar loseContext con WEBGL_lose_context, esperar cuatro segundos y pulsar una sola opción por sesión limpia. Comprobar la pantalla resultante.
 
 Antes de extender los cambios al resto del mundo, repetir en Android e iOS físicos con compilación de producción, comprobar consumo y memoria en sesiones largas y revisar acercamientos a Lúa y Libo, ventanas, exteriores, edificio y Gran Hotel. No se ha modificado la aplicación ni Supabase.
+
+## Verificación local posterior · 1.326.0
+
+Edge con entrada táctil simulada. En ambos tamaños el arrastre del 40 % del ancho útil giró aproximadamente 34,4° sobre el fondo y sobre la marca (antes 0° en la marca). La cancelación no abrió las metas. El toque y el teclado sí las abrieron. La marca permaneció visible en 800 × 360 y 844 × 390. En tres segundos con Tu rincón abierto se pasó de siete dibujos a cero y el agua se detuvo. Al cerrar se reanudó el dibujo. Tras perder WebGL se pudo buscar por autor, abrir la ficha y volver.
+
+Pasaron los 14 casos de v1322, v1325 y v1326 en conjunto. Capturas locales en qa-report/v1326-app/. El aviso de Three.js durante la pérdida forzada no impidió completar las pruebas. Pendientes las mediciones de consumo en teléfonos físicos.

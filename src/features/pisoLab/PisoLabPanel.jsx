@@ -1460,7 +1460,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
           )}
         </>
       ) : noGpu ? (
-        <div className="plab-fallback" role="alert">
+        <div className="plab-fallback" role="alert" inert={listing} hidden={listing}>
           <p>Este dispositivo no puede dibujar el interior. Tu biblioteca y tu registro siguen aquí.</p>
           <button type="button" className="px-btn" onClick={abrirBiblioteca}>
             Abrir Mi biblioteca
@@ -1491,7 +1491,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
             hora={hora}
             reading={reading}
             balda={balda}
-            covered={listing || overlay || correo.abierto}
+            covered={listing || overlay || correo.abierto || menuAbierto}
             leaning={/^registro/.test(select ?? '') || /^(?:ordenador|tablon|abrir:)/.test(select ?? '')}
             yawMemory={yawMemory}
             listing={listing}
@@ -1759,9 +1759,9 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
           {puedeDeshacer && !select && !menuAbierto && !correo.abierto && !liboHabla && (
             <DeshacerInicio undo={inicioLista} clear={setInicioLista} />
           )}
-          {listing && <PisoLibrary onSagas={() => onSelect('abrir:atlas')} llegada={llegada} books={books} settings={settings} placed={shelfBooks?.placed ?? new Set()} memory={libraryMemory} notice={notice} onBack={onBack} onOpen={(book) => onOpenBook(book, TOP_ROW)} onToggle={exhibit} onAdd={onAddBook} onImport={() => onSelect('abrir:import')} />}
         </>
       )}
+      {listing && <PisoLibrary onSagas={() => onSelect('abrir:atlas')} llegada={llegada} books={books} settings={settings} placed={shelfBooks?.placed ?? new Set()} memory={libraryMemory} notice={notice} onBack={onBack} onOpen={(book) => onOpenBook(book, TOP_ROW)} onToggle={exhibit} onAdd={onAddBook} onImport={() => onSelect('abrir:import')} />}
     </div>
   );
 }

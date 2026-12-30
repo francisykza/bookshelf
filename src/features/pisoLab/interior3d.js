@@ -2604,83 +2604,108 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   const on = { signal: stop.signal };
   const ray = new Raycaster();
   let press = null;
-  canvas.addEventListener(
-    'pointerdown',
-    (e) => {
-      if (arriba) return;
-      // Un segundo dedo nunca es un toque: el gesto ya no cuenta
-      if (press) {
-        press.moved = true;
-        return;
-      }
-      press = { x: e.clientX, y: e.clientY, yaw, moved: false, id: e.pointerId, t: performance.now() };
-      canvas.setPointerCapture?.(e.pointerId);
-    },
-    on,
-  );
-  canvas.addEventListener(
-    'pointermove',
-    (e) => {
-      if (arriba) return;
-      // Con ratón, solo lo señalado se nombra; en el móvil basta un toque
-      if (!press && e.pointerType === 'mouse' && !zoom && onPoint) {
-        const seen = usableAt(e.clientX, e.clientY)?.object.userData.id;
-        const name = seen === 'ordenador' ? 'Ordenador' : seen === 'tablon' ? 'Tablón' : seen === 'hucha' ? 'Hucha' : seen === 'calendario' ? 'Calendario' : seen === 'huerto' ? 'Tu huerto' : null;
-        canvas.style.cursor = name ? 'pointer' : '';
-        const rect = canvas.getBoundingClientRect();
-        onPoint(name ? { name, x: e.clientX - rect.left, y: e.clientY - rect.top } : null);
-      }
-      if (!press || e.pointerId !== press.id) return;
-      const dx = e.clientX - press.x;
-      // Una vez que se ha movido, ya no es un toque aunque vuelva al mismo sitio
-      if (Math.hypot(dx, e.clientY - press.y) > TAP_SLOP) press.moved = true;
-      if (press.moved && !zoom) {
-        yaw = clampYaw(press.yaw - dx * 0.004);
-        invalidate();
-      }
-    },
-    on,
-  );
-  canvas.addEventListener(
-    'pointercancel',
-    (e) => {
-      if (press && e.pointerId === press.id) press = null;
-    },
-    on,
-  );
-  canvas.addEventListener(
-    'pointerup',
-    (e) => {
-      if (!press || e.pointerId !== press.id) return;
-      const tapped = !press.moved && performance.now() - press.t <= TAP_MS;
-      press = null;
-      if (!tapped) return;
-      if (zoom) {
-        onShelfTap();
-        return;
-      }
-      const found = usableAt(e.clientX, e.clientY);
-      const hit = found?.object.userData.id;
-      if (hit === 'libro') onBook();
-      else if (hit === 'caja-paquete') caja?.tocar();
-      else if (hit === 'peana-miniatura') onMiniatura?.(found.object.userData.serie);
-      else if (hit === 'puerta-piso') onDoor?.();
-      else if (hit === 'ordenador') onDesk?.();
-      else if (hit === 'tablon') onBoard?.();
-      else if (esVitrina(hit)) onVitrina?.();
-      else if (hit === 'hucha') onHucha?.();
-      else if (hit === 'calendario') onCalendario?.();
-      else if (hit === 'huerto') onHuerto?.();
-      else if (hit === 'estanteria') onShelf(found.point.y - heightOf(room, shelf) < 1.17 ? 0 : found.point.y - heightOf(room, shelf) < 2.27 ? 1 : 2);
-      else if (!found) {
-        // 1.178 · Lo demás: andar hasta allí (o, de pie y tocando tu sillón, volver a sentarte)
-        const d = destinoDelToque(e.clientX, e.clientY);
-        if (d === 'sillon') andarA(home.pos.x, home.pos.z, { sentarse: true });
-        else if (d) andarA(d.x, d.z);
-      }
-    },
-    on,
-  );
+  // El botón proyectado y el lienzo comparten umbral y giro. Un ancho útil equivale a 1,5 radianes.
+  function bindLook(target, options) {
+    let cancelClick = false;
+    target.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (arriba) return;
+        cancelClick = false;
+        // Un segundo dedo nunca es un toque: el gesto ya no cuenta
+        if (press) {
+          press.moved = true;
+          cancelClick = true;
+          return;
+        }
+        press = { target, scale: 1.5 / canvas.getBoundingClientRect().width, x: e.clientX, y: e.clientY, yaw, moved: false, id: e.pointerId, t: performance.now() };
+        target.setPointerCapture?.(e.pointerId);
+      },
+      options,
+    );
+    target.addEventListener(
+      'pointermove',
+      (e) => {
+        if (arriba) return;
+        // Con ratón, solo lo señalado se nombra; en el móvil basta un toque
+        if (target === canvas && !press && e.pointerType === 'mouse' && !zoom && onPoint) {
+          const seen = usableAt(e.clientX, e.clientY)?.object.userData.id;
+          const name = seen === 'ordenador' ? 'Ordenador' : seen === 'tablon' ? 'Tablón' : seen === 'hucha' ? 'Hucha' : seen === 'calendario' ? 'Calendario' : seen === 'huerto' ? 'Tu huerto' : null;
+          canvas.style.cursor = name ? 'pointer' : '';
+          const rect = canvas.getBoundingClientRect();
+          onPoint(name ? { name, x: e.clientX - rect.left, y: e.clientY - rect.top } : null);
+        }
+        if (!press || e.pointerId !== press.id) return;
+        const dx = e.clientX - press.x;
+        // Una vez que se ha movido, ya no es un toque aunque vuelva al mismo sitio
+        if (Math.hypot(dx, e.clientY - press.y) > TAP_SLOP) press.moved = true;
+        if (press.moved && !zoom) {
+          yaw = clampYaw(press.yaw - dx * press.scale);
+          invalidate();
+        }
+      },
+      options,
+    );
+    target.addEventListener(
+      'pointercancel',
+      (e) => {
+        if (press && e.pointerId === press.id) {
+          cancelClick = true;
+          press = null;
+        }
+      },
+      options,
+    );
+    target.addEventListener(
+      'pointerup',
+      (e) => {
+        if (!press || e.pointerId !== press.id) return;
+        const tapped = !press.moved && Math.hypot(e.clientX - press.x, e.clientY - press.y) <= TAP_SLOP && performance.now() - press.t <= TAP_MS;
+        press = null;
+        if (target !== canvas) {
+          cancelClick = !tapped;
+          return;
+        }
+        if (!tapped) return;
+        if (zoom) {
+          onShelfTap();
+          return;
+        }
+        const found = usableAt(e.clientX, e.clientY);
+        const hit = found?.object.userData.id;
+        if (hit === 'libro') onBook();
+        else if (hit === 'caja-paquete') caja?.tocar();
+        else if (hit === 'peana-miniatura') onMiniatura?.(found.object.userData.serie);
+        else if (hit === 'puerta-piso') onDoor?.();
+        else if (hit === 'ordenador') onDesk?.();
+        else if (hit === 'tablon') onBoard?.();
+        else if (esVitrina(hit)) onVitrina?.();
+        else if (hit === 'hucha') onHucha?.();
+        else if (hit === 'calendario') onCalendario?.();
+        else if (hit === 'huerto') onHuerto?.();
+        else if (hit === 'estanteria') onShelf(found.point.y - heightOf(room, shelf) < 1.17 ? 0 : found.point.y - heightOf(room, shelf) < 2.27 ? 1 : 2);
+        else if (!found) {
+          // 1.178 · Lo demás: andar hasta allí (o, de pie y tocando tu sillón, volver a sentarte)
+          const d = destinoDelToque(e.clientX, e.clientY);
+          if (d === 'sillon') andarA(home.pos.x, home.pos.z, { sentarse: true });
+          else if (d) andarA(d.x, d.z);
+        }
+      },
+      options,
+    );
+    if (target !== canvas) {
+      target.addEventListener('click', (e) => {
+        if (cancelClick && e.detail !== 0) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, options);
+      options.signal.addEventListener('abort', () => {
+        if (press?.target === target) press = null;
+      }, { once: true });
+    }
+  }
+  bindLook(canvas, on);
   canvas.addEventListener(
     'keydown',
     (e) => {
@@ -3138,9 +3163,10 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     },
     /** Con la ficha o el registro encima no se ve el piso: el agua se para. */
     setCovered(value) {
+      const resume = covered && !value;
       covered = value;
       syncWater();
-      if (!covered && stale) invalidate();
+      if (!covered && (resume || stale)) invalidate();
     },
     /** Recoloca los libros: lo que has dejado sobre la mesa y la estantería que depende de ello. Sin rehacer nada más. */
     setBooks({ book: nextBook, shelfBooks: nextShelf }) {
@@ -3625,6 +3651,11 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         if (lua) lua.raiz.visible = false;
         invalidate();
       };
+    },
+    giroDesdeMarca(el) {
+      const controller = new AbortController();
+      bindLook(el, { signal: controller.signal });
+      return () => controller.abort();
     },
     // Extremos reales de la cubierta, en píxeles de la ventana. No usar la caja táctil ampliada ni la sombra.
     metaLibro(id) {
