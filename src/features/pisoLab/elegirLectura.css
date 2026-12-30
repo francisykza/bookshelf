@@ -1,0 +1,264 @@
+.elegir324 {
+  position: fixed;
+  inset: auto 0 max(13%, calc(104px + env(safe-area-inset-bottom)));
+  margin: auto;
+  width: min(94%, 412px);
+  max-width: 96vw;
+  max-height: calc(100dvh - 124px - env(safe-area-inset-bottom));
+  color: #472716;
+  font: 14px system-ui;
+  background: linear-gradient(135deg, #fff8e6, #fae4bf);
+  padding: 0 0 9px;
+  border: 3px solid #492817;
+  border-radius: 18px;
+  box-shadow:
+    0 5px #321819,
+    0 8px 26px #160907aa,
+    inset 0 0 0 2px #c59656;
+}
+.elegir324[open] {
+  animation: sube324 0.26s ease-out;
+}
+.elegir324::backdrop {
+  background: linear-gradient(#1b101029, #1c0c0980 80%, transparent 90%);
+}
+.elegir324 {
+  button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    background: none;
+    padding: 0;
+    border: 0;
+    touch-action: manipulation;
+    min-height: 44px;
+  }
+  button:focus-visible {
+    outline: 3px solid #ec8c20;
+    outline-offset: -3px;
+  }
+  header {
+    height: clamp(96px, 14dvh, 126px);
+    background:
+      linear-gradient(90deg, #082a42 0%, #062941c9 38%, transparent 96%),
+      url(/assets/library/ficha-255/barrio.webp) center 63% / cover;
+    color: #fff4db;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0 14px;
+    border-bottom: 3px double #dcaf59;
+    text-shadow: 0 2px 3px #111;
+  }
+  header span {
+    text-transform: uppercase;
+    font-weight: 780;
+    color: #ffdd91;
+    font-size: 11px;
+    letter-spacing: 1.4px;
+  }
+  h1 {
+    font: bold clamp(23px, 6.6vw, 29px)/1.1 Georgia;
+    margin: 7px 0 0;
+  }
+  .cerrar {
+    position: absolute;
+    right: 9px;
+    top: 10px;
+    width: 44px;
+    border-radius: 50%;
+    background: #fff1d2;
+    color: #532711;
+    font: 25px Georgia;
+    border: 1px solid #4f2c1a;
+  }
+  .libros {
+    display: flex;
+    justify-content: space-evenly;
+    align-items: end;
+    position: relative;
+    height: clamp(146px, 22dvh, 200px);
+    background:
+      linear-gradient(#2c130bd4, #68341766),
+      url(/assets/library/wood-light.webp) center/cover;
+    border-bottom: 9px ridge #ab6937;
+    box-shadow: 0 3px 4px #72371477;
+  }
+  .libro {
+    height: 100%;
+    width: 31%;
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    position: relative;
+  }
+  .tapa {
+    height: 69%;
+    aspect-ratio: 2/3;
+    display: block;
+    position: relative;
+    background: center/cover;
+    box-shadow:
+      -4px 1px 0 #412115,
+      0 0 0 1px #daab5a,
+      3px 3px 7px #16080296;
+    border-radius: 3px;
+    color: #ffefc2;
+    text-align: center;
+    text-shadow: 0 1px 2px #130a03;
+    transition:
+      transform 0.28s ease,
+      box-shadow 0.3s ease;
+  }
+  .tapa {
+    overflow: hidden;
+  }
+  .tapa img,
+  .tapa .gen-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .tapa .gen-cover__title {
+    font-size: clamp(10px, 3vw, 14px);
+  }
+  .tapa .gen-cover__author {
+    font-size: 8px;
+  }
+  .libro[aria-pressed='true'] .tapa {
+    transform: translateY(-8%) scale(1.13);
+    box-shadow:
+      0 0 0 2px #ffd576,
+      0 0 24px #ffd576aa;
+  }
+  .libro[aria-pressed='true']:before {
+    content: '✓';
+    position: absolute;
+    top: 3%;
+    left: calc(50% - 11px);
+    background: #146052;
+    color: white;
+    line-height: 20px;
+    border: 1px solid #ffdc80;
+    border-radius: 100%;
+    width: 20px;
+    font-weight: 700;
+    z-index: 1;
+  }
+  .detalle {
+    text-align: center;
+    padding: 15px 8px 13px;
+  }
+  .detalle span {
+    text-transform: uppercase;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    color: #925020;
+  }
+  h2 {
+    overflow-wrap: anywhere;
+    font: bold clamp(23px, 6.7vw, 30px) Georgia;
+    margin: 5px 0;
+  }
+  .detalle p {
+    margin: 0;
+    color: #754126;
+  }
+  .empezar,
+  .todos {
+    display: block;
+    width: 90%;
+    margin: auto;
+    border-radius: 11px;
+    font-weight: 720;
+  }
+  .empezar {
+    font: bold 18px Georgia;
+    min-height: 50px;
+    color: #fff4d8;
+    background: linear-gradient(#256555, #124436);
+    box-shadow: 0 3px #102f27;
+    border: 1px solid #b98c4e;
+  }
+  .todos {
+    margin-top: 5px;
+    color: #18554b;
+  }
+  [role='alert'] {
+    margin: 0 12px 12px;
+    text-align: center;
+    color: #832c15;
+  }
+}
+.aviso324 {
+  position: absolute;
+  z-index: 8;
+  bottom: calc(106px + env(safe-area-inset-bottom));
+  left: 4%;
+  right: 4%;
+  max-width: 390px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  color: #fff5da;
+  background: #103345;
+  border: 2px solid #dbad64;
+  border-radius: 13px;
+  font-weight: 600;
+  animation: sube324 0.28s ease-out;
+}
+.aviso324 span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.aviso324 button {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  min-height: 44px;
+  color: #ffdc91;
+  font-weight: 760;
+}
+@keyframes sube324 {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .elegir324[open],
+  .elegir324 .tapa,
+  .aviso324 {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.plab-primary.plab-cola .plab-primary__texto {
+  grid-row: 1/-1;
+  align-self: center;
+  gap: 2px;
+}
+.plab-primary.plab-cola:not(:has(.plab-primary__avance)) small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.plab-cola b {
+  color: #ffdc89;
+  font: 700 12px system-ui;
+}
+
+.plab-room:has(> .aviso324) > .plab-controls > .libo-rincon[data-variante='barra'] {
+  bottom: calc(100% + 84px);
+}
+.aviso324[data-error] span {
+  white-space: normal;
+}

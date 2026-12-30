@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.323.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.324.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12926,3 +12926,9 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - En casa, a partir de dos lecturas en curso sin pausa, tocar la portada abre la balda con el recuento, posiciones y progreso. Desplazamiento horizontal si no caben. El resto del botón sigue abriendo el registro. Con una lectura se conserva el botón entero. Elegir cambia currentBookId sin registrar avance. Entrada, elevación dorada y giro de cubierta respetan movimiento reducido.
 - Terminar libro pide confirmar la lectura actual por título, autor y posición. Registra hoy el avance restante hasta la última página o el 100 % con el cálculo del registro rápido. Si ya estaba en el final, cambia solo el estado sin sumar sesión. Si cambian libro, ciclo o posición, volver a elegir. Bloquear doble toque y abrir la reseña solo tras guardar. Ante error conservar el estado anterior y permitir reintentar.
 - Sin migraciones. Ver e2e-community/v1323.spec.js.
+
+## 324 · Tu próxima lectura (1.324.0)
+
+- Sin lecturas activas en casa, Elegir lectura muestra la primera portada y el recuento privado de Mis próximas lecturas. Sin lista abre la biblioteca, y sin libros se mantiene Añadir libro. Si hay una lectura activa, sigue el registro habitual.
+- La balda presenta hasta tres pendientes en orden. Seleccionar solo cambia la vista previa. Ver todos mis pendientes quita los filtros previos. Empezar a leer cambia el estado y el libro actual y retira el elegido de la lista, sin crear una sesión. El guardado local precede a la confirmación. Deshacer restaura el puesto y el libro anterior mientras sigan intactos el libro, la selección y la lista. El aviso dura diez segundos visibles y se mantiene con foco o error.
+- Entrada de la balda, elevación dorada y giro de cubierta con movimiento reducido. Sin migraciones. Pruebas en e2e-community/v1324.spec.js.

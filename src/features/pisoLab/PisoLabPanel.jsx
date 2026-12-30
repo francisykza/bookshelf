@@ -44,6 +44,8 @@ import { TOP_ROW, copyData, fitSlots, sceneKey, shelfRows } from './shelfLayout'
 import { canEdit, doorLabel, loadRoom, pendientes, pisoById, portalFlats, repairNews, resetRoom, saveRoom, ventanasDe } from './labStore';
 import { useCorreo } from '../correo/useCorreo';
 import { Correo } from '../correo/Correo';
+import { ElegirLectura, DeshacerInicio } from './ElegirLectura';
+import { proximas } from '../../domain/proximas';
 import { PisoMenu } from './PisoMenu';
 import { demoLibraryActive } from './sampleLibrary';
 import { HOME_PISO } from './inicio';
@@ -941,7 +943,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
     setALaGaleria(null);
   }, [salaActual]);
   // Lo que se abre encima, con el interior montado debajo
-  const overlay = select === 'lecturas' || /^registro/.test(select ?? '') || /^(ficha:|ordenador|tablon|abrir:|encargos)/.test(select ?? '');
+  const overlay = select === 'proximas' || select === 'lecturas' || /^registro/.test(select ?? '') || /^(ficha:|ordenador|tablon|abrir:|encargos)/.test(select ?? '');
   // Se entra a la hora de la fachada, el atardecer; el botón deja ver las otras
   const [hora, setHora] = useState(FACADE_HORA);
   // El tema de la interfaz sigue a la hora elegida aquí: no hay un segundo selector. La escena no usa estos colores
@@ -1123,6 +1125,19 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
   const limit = useMemo(() => roomLimit(location.search), []);
   const shelfBooks = useMemo(() => (editable ? shelfRows(books, settings, limit) : null), [books, settings, editable, limit]);
   const [libraryMemory] = useState(emptyLibraryMemory);
+  const [inicioLista, setInicioLista] = useState(null);
+  const cola = useMemo(() => home && editable && !reading ? proximas(books, settings.nextReadingIds) : [], [home, editable, reading, books, settings.nextReadingIds]);
+  const puedeDeshacer = inicioLista && reading === inicioLista.from && settings.nextReadingIds === inicioLista.previous && settings.currentBookId === reading.id;
+  useEffect(() => {
+    if (inicioLista && !puedeDeshacer) setInicioLista(null);
+  }, [inicioLista, puedeDeshacer]);
+  const verPendientes = () => {
+    Object.assign(libraryMemory, emptyLibraryMemory(), { status: 'want', filtros: {}, coleccion: null });
+    onSelect('toda');
+  };
+  useEffect(() => {
+    if (select === 'proximas' && reading) onBack();
+  }, [select, reading, onBack]);
   const [notice, setNotice] = useState('');
   // 1.184 · La primera vez en tu piso (docs/qa/app-intuitiva.md §6): la bienvenida de Libo señala el libro de la mesa y el
   // escritorio en la escena, y en el paso de la estantería la cámara va a ella (sin cambiar de pantalla) y vuelve al seguir
@@ -1625,6 +1640,15 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
                   <small>Mi primer libro</small>
                 </span>
               </button>
+            ) : cola.length ? (
+              <button type="button" className="plab-primary plab-cola" aria-haspopup="dialog" onClick={() => onSelect('proximas')}>
+                <PortadaRegistro key={cola[0].id} book={cola[0]} />
+                <span className="plab-primary__texto">
+                  <span className="plab-primary__accion">Elegir lectura</span>
+                  <small>{cola[0].title}</small>
+                  <b>{cola.length} en tu lista ›</b>
+                </span>
+              </button>
             ) : editable ? (
               <button type="button" className="plab-primary" onClick={abrirBiblioteca}>
                 <PortadaRegistro />
@@ -1723,6 +1747,12 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
           {home && real && editable && view === 'balda' && !listing && !overlay && hayEjemplos && !ejemplosFuera && <AvisoEjemplos onEmpezar={() => setHojaEmpezar(true)} onDejar={() => setEjemplosFuera(true)} />}
           {home && real && editable && hojaEmpezar && hayEjemplos && (
             <HojaEmpezar cuantos={cuantosEjemplos(books)} muestra={muestraEjemplos} onAnadir={() => empezarConLosMios(onAddBook)} onTraer={() => empezarConLosMios(() => onSelect('abrir:import'))} onCerrar={cerrarHoja} />
+          )}
+          {select === 'proximas' && home && editable && !reading && (
+            <ElegirLectura queue={cola} close={onBack} all={verPendientes} started={setInicioLista} />
+          )}
+          {puedeDeshacer && !select && !menuAbierto && !correo.abierto && !liboHabla && (
+            <DeshacerInicio undo={inicioLista} clear={setInicioLista} />
           )}
           {listing && <PisoLibrary onSagas={() => onSelect('abrir:atlas')} llegada={llegada} books={books} settings={settings} placed={shelfBooks?.placed ?? new Set()} memory={libraryMemory} notice={notice} onBack={onBack} onOpen={(book) => onOpenBook(book, TOP_ROW)} onToggle={exhibit} onAdd={onAddBook} onImport={() => onSelect('abrir:import')} />}
         </>

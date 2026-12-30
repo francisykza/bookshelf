@@ -629,6 +629,17 @@ function BibliotecaLocal({ inicio, children }) {
       updateQuote: (id, quoteId, patch) => dispatch({ type: 'updateQuote', id, quoteId, patch }),
       removeQuote: (id, quoteId) => dispatch({ type: 'removeQuote', id, quoteId }),
       pausa: (book) => dispatch({ type: 'pausa', book }),
+      // Inicio desde el piso y su inversa. Si falla el disco, la lista visible no cambia.
+      guardarProximas: (change) => {
+        const action = { type: 'proximas', change };
+        const actual = latest.current;
+        const siguiente = reducer(actual, action);
+        if (siguiente === actual) return false;
+        escribir(serializeState(siguiente));
+        latest.current = siguiente;
+        dispatch(action);
+        return true;
+      },
       proximas: (change) => dispatch({ type: 'proximas', change }),
       setSettings: (patch) => dispatch({ type: 'settings', patch }),
       logPomodoro: (minutes, drink) => dispatch({ type: 'pomodoro', minutes, drink }),

@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. Maqueta 1.324.0 en local.
+- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. 1.324.0 con pruebas superadas, publicación aprobada.
 
 - **1.321.0 publicada y verificada en libotown.es/sw.js (9868879).** Sincronización entre dispositivos (§321).
 
@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobación de la propuesta 1.324.0, Elegir lectura desde el piso. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente verificar publicación de 1.324.0, Tu próxima lectura. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 30-12-2026 · 1.324.0 (ChatGPT, aprobada)
+
+- Francisco aprobó la balda de próximas lecturas con tres animaciones y Deshacer. SPEC §324, PisoLabPanel, ElegirLectura, elegirLectura.css y useLibrary. Si en casa no hay lectura activa y hay lista, se muestra la primera portada. Selección sin modificar datos y botón Empezar a leer. Se guarda antes de confirmar y Deshacer recupera el orden si no han cambiado el libro ni la lista. Ver todos mis pendientes abre el filtro correspondiente.
+- Edge local con Supabase simulado en e2e-community/v1324.spec.js, 6/6 a 360 y 390 con prueba estrecha a 320. Doble toque, orden, filtro, Escape, movimiento reducido, lista vacía y fallos de guardado y reintento al empezar y deshacer. Corregida superposición de Libo con el aviso. Capturas inicio, lista, elegir, empezar y reducido en qa-report/v1324-app. Vitest 1862/1862 y build correcto con aviso de paquetes superiores a 500 kB. Sin vídeo. Sin verificar Safari, dispositivos físicos ni dos cuentas reales.
+- Sin migraciones. Francisco aprueba publicar la 1.324.0 y preparar la propuesta visual de la 1.325.0.
 
 ### 30-12-2026 · Publicación 1.323.0 y propuesta 1.324.0 (ChatGPT)
 
