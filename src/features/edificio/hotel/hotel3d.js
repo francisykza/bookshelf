@@ -6,7 +6,7 @@
 // «GRAN HOTEL / DEL PUERTO» va en neón con la letra de píxeles del 2D, y el naipe rosa sobre la puerta del casino.
 import { AdditiveBlending, BufferGeometry, DoubleSide, Float32BufferAttribute, Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping } from 'three';
 import { hash, noise, rgb } from '../../minigames/libreria-puerto/raster';
-import { B, G, PX, R, buildMesh, canvasFrom, clamp, meshOf, mountExterior, probe, recorder, SKY_H, SKY_R, texture } from '../exterior3d';
+import { B, G, PX, R, buildMesh, canvasFrom, clamp, meshOf, mountExterior, probe, recorder, texture } from '../exterior3d';
 import { drawHotelBody, GLYPHS, HOTEL_PARTS } from './hotelArt';
 
 const { TD, SPIRE, U, GLOW, TAG_WIN, TAG_LIMO } = HOTEL_PARTS;
@@ -382,42 +382,6 @@ function paintWater() {
 }
 
 /** El cielo de noche del 2D: degradado, estrellas y la ciudad al fondo con sus ventanas. */
-function paintSky() {
-  const w = 2048;
-  const h = 768;
-  const data = new Uint32Array(w * h);
-  const r = probe();
-  const sky = [
-    [128, 70, 118],
-    [64, 42, 100],
-    [26, 24, 66],
-    [10, 12, 34],
-  ];
-  for (let j = 0; j < h; j += 1) {
-    const hgt = SKY_H - ((j + 0.5) / h) * (SKY_H + 5) - 5;
-    const elev = (Math.atan2(hgt - EYE_Z, SKY_R) * 180) / Math.PI;
-    for (let i = 0; i < w; i += 1) {
-      const block = Math.floor(i / 9);
-      const ridge = 0.6 + noise(i * 0.02, 1) * 2 + (hash(block, 3) > 0.55 ? 1.5 + hash(block, 5) * 5 : 0);
-      let c;
-      if (elev < ridge) {
-        const lit = hash(Math.floor(i / 2), Math.floor(j / 2)) > 0.88 && i % 2 === 0 && j % 2 === 0 && elev > -0.6;
-        c = lit ? rgb(255, 210, 140) : rgb(30 + (ridge - elev) * 4, 26, 56);
-      } else {
-        const band = clamp(elev / 50, 0, 1) * (sky.length - 1);
-        const k = clamp(Math.floor(band + (r.bayerAt(i, j) - 0.5) * 0.7), 0, sky.length - 2);
-        const m = clamp(band - k, 0, 1);
-        const a = sky[k];
-        const b = sky[k + 1];
-        const star = elev > 12 && hash(i, j) > 0.993;
-        c = star ? rgb(250, 240, 220) : rgb(a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m, a[2] + (b[2] - a[2]) * m);
-      }
-      data[j * w + i] = c;
-    }
-  }
-  return canvasFrom(w, h, data);
-}
-
 /** La luna, en un lienzo con transparencia. */
 function paintMoon() {
   const n = 48;
@@ -440,7 +404,7 @@ function hotelOf(estacion) {
   const { rec, lights } = recordHotel(estacion);
   const ventanas = rec.boxes.filter(({ id, b }) => (id & GLOW) && (id & 0x7fff) >= TAG_WIN && b[1] === TD && b[2] >= 5 && b[2] < 30).map(({b}) => b);
   const built = buildMesh(rec.boxes, EYES, (box, f, w, h) => paintFace(box, f, w, h, lights));
-  cached = { ...built, estacion, ventanas, groundCanvas: paintGround(rec.shadows, lights), waterCanvas: paintWater(), skyCanvas: paintSky(), moonCanvas: paintMoon() };
+  cached = { ...built, estacion, ventanas, groundCanvas: paintGround(rec.shadows, lights), waterCanvas: paintWater(), moonCanvas: paintMoon() };
   return cached;
 }
 
@@ -494,8 +458,7 @@ export function mountHotel3d(container, { estacion, ...opts } = {}) {
       pitchDown: 0.5,
       clear: [10, 12, 34],
       className: 'calle-canvas hotel3d-canvas',
-      label: 'El Gran Hotel del Puerto desde la plaza del muelle, de noche. Arrastra o usa las flechas para mirar.',
-      sky: () => hotel.skyCanvas,
+      label: 'El Gran Hotel del Puerto desde la plaza del muelle. Arrastra o usa las flechas para mirar.',
       // La vista de siempre: la aguja justo dentro por arriba, sin perder la puerta por abajo (en apaisado no cabe todo: se
       // mira hacia arriba arrastrando)
       homePitch: (fov) => {
@@ -529,6 +492,7 @@ export function mountHotel3d(container, { estacion, ...opts } = {}) {
         const ground = new Mesh(own(new PlaneGeometry(GROUND.x1 - GROUND.x0, GROUND.y1 - GROUND.y0)), own(new MeshBasicMaterial({ map: own(texture(hotel.groundCanvas)) })));
         ground.rotation.x = -Math.PI / 2;
         ground.position.set((GROUND.x0 + GROUND.x1) / 2, 0, (GROUND.y0 + GROUND.y1) / 2);
+        ground.userData.muelle = { x: 5, z: TD + 7.5, largo: 15 };
         scene.add(ground);
         const waterTex = own(texture(hotel.waterCanvas));
         waterTex.wrapS = RepeatWrapping;
@@ -544,6 +508,7 @@ export function mountHotel3d(container, { estacion, ...opts } = {}) {
         moon.position.set(-22, 46, -40);
         moon.lookAt(SPOTS.home.x, 30, SPOTS.home.y);
         moon.renderOrder = 0;
+        moon.userData.luna = true;
         scene.add(moon);
         const crown = [5, 32 + U, 3];
         // Cada foco, un abanico estrecho que se abre hacia arriba y se desvanece (sumando luz al cielo)
@@ -556,6 +521,7 @@ export function mountHotel3d(container, { estacion, ...opts } = {}) {
           const beam = new Mesh(fan, beamMat);
           beam.position.set(crown[0] - Math.sign(tilt)*1.6, crown[1], crown[2]);
           beam.rotation.set(-0.12, 0, tilt);
+          beam.userData.foco = true;
           beam.userData.tilt = tilt;
           beams.push(beam);
           scene.add(beam);

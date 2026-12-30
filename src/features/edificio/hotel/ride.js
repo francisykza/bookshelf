@@ -1,3 +1,5 @@
+import { paleta, cielo as dibujarCielo, charcos, lluvia, matizar } from '../cielo336';
+import { ambiente } from '../ambiente';
 // El paseo se compone a 620 píxeles de alto. El cielo, la bahía, las casas,
 // los adoquines y el muelle avanzan a velocidades distintas.
 import { hash } from '../../minigames/libreria-puerto/raster';
@@ -44,19 +46,9 @@ function lienzo(w, h) {
   }
   return { canvas, c, rect, disco, halo, cielo };
 }
-function noche(w) {
-  const { canvas, cielo, rect, disco, halo } = lienzo(w, 360);
-  cielo(0, 320, '#080e28', '#182954', '#664574', '#fa966d');
-  for (let i = 0; i < w * 0.46; i++) rect(hash(i, 4) * w, hash(i, 6) * 246, 1, 1, i % 3 ? '#ece9fb' : '#9699da');
-  for (let i = 0; i < 32; i++) {
-    const x = hash(i, 19) * w,
-      y = 133 + hash(i, 18) * 101;
-    for (let j = 0; j < 7; j++) rect(x + j * 5, y + Math.sin(j) * 3, 12, 2 + hash(i, j) * 6, '#dd8eaa24');
-  }
-  const x = w / 2 - 109;
-  halo(x, 109, 23, '#ffb86754');
-  disco(x, 109, 9, luz);
-  disco(x - 3, 106, 8, '#202e58');
+function fondoPuerto(w) {
+  const { canvas, c } = lienzo(w, 360);
+  dibujarCielo(c, paleta(), 0);
   return canvas;
 }
 function bahia(w, x = w / 2 + 85) {
@@ -113,8 +105,11 @@ function bahia(w, x = w / 2 + 85) {
 // La llegada se puede pintar antes de que WebGL construya la geometría del hotel.
 export function vistaPlaza() {
   const { canvas, c } = lienzo(160, 280);
-  c.drawImage(noche(160), 0, -62);
+  c.drawImage(fondoPuerto(160), 0, -62);
   c.drawImage(bahia(160, 80), 0, -62);
+  const p = paleta();
+  matizar(c,p);
+  lluvia(c,0,p);
   return canvas;
 }
 
@@ -265,7 +260,7 @@ function calzada(w) {
 
 export function renderRide(estacion, w = 286) {
   const { canvas, c, rect, halo, disco, cielo } = lienzo(w, H);
-  const fondo = noche(w),
+  const fondo = fondoPuerto(w),
     puerto = bahia(w + 40),
     casas = barrio(estacion),
     coche = limusina(),
@@ -273,23 +268,29 @@ export function renderRide(estacion, w = 286) {
   const calle = calzada(w + 420);
   const centro = Math.round(w / 2);
   function pintar(t) {
+    const p = paleta();
+    const estado = ambiente();
+    canvas.dataset.hora = estado.hora;
+    canvas.dataset.clima = estado.clima;
+    dibujarCielo(fondo.getContext('2d'), p, t * 3.4);
     const avance = t * t * (3 - 2 * t);
     const orilla = centro + 64 - Math.round(avance * 128);
     const dx = 16 - Math.round(avance * 30);
     c.drawImage(fondo, 0, 0);
     c.drawImage(puerto, dx - 20, 0);
     // Los focos se abren desde la corona.
-    for (const lado of [-1, 1]) {
-      for (let i = 0; i < 92; i++) {
-        rect(
-          centro + 85 + dx + lado * (10 + i * (0.83 + 0.14 * Math.sin(t * 3 + lado))) - i * 0.09,
-          148 - i,
-          1 + i * 0.18,
-          1,
-          'rgba(255,215,145,' + (0.34 - i * 0.0037) + ')',
-        );
+    if (p.luces > 0.1)
+      for (const lado of [-1, 1]) {
+        for (let i = 0; i < 92; i++) {
+          rect(
+            centro + 85 + dx + lado * (10 + i * (0.83 + 0.14 * Math.sin(t * 3 + lado))) - i * 0.09,
+            148 - i,
+            1 + i * 0.18,
+            1,
+            'rgba(255,215,145,' + (0.34 - i * 0.0037) + ')',
+          );
+        }
       }
-    }
     for (let x = orilla - 490; x > -490; x -= 490) c.drawImage(casas, x, 0);
     rect(orilla, 355, w, 16, '#37253b');
     for (let x = orilla; x < w; x += 11) rect(x, 344, 2, 14, '#171725');
@@ -306,6 +307,11 @@ export function renderRide(estacion, w = 286) {
       disco(x - 1, 330, 4, tinta);
       rect(x - 5, 329, 12, 2, tinta);
       rect(x - 5, 339, 2, 14, '#483042');
+      if (p.lluvia) {
+        rect(x + 7, 322, 1, 23, tinta);
+        for (let i = 0; i < 6; i++) rect(x - 6 - i * 1.5, 320 + i, 12 + i * 3, 1, i ? abrigo : luz);
+        rect(x - 14, 326, 29, 1, tinta);
+      }
       if (j === 1) {
         rect(x + 4, 342, 6, 6, luz);
         rect(x + 10, 341, 3, 6, blanco);
@@ -326,8 +332,9 @@ export function renderRide(estacion, w = 286) {
       rect(x - 6, 365, 13, 2, oro);
       rect(x - 1, 282, 3, 6, tinta);
       rect(x - 1, 282, 2, 2, luz);
-      halo(x, 299, 26, '#ffad38ac');
+      if (p.luces > 0.25) halo(x, 299, 26, '#ffad38ac');
     }
+    charcos(c, p, t * 3.4, 378, 106);
     // Faros y suspensión. Las ruedas se apoyan siempre en la calzada.
     const x = Math.round(centro - 127 + avance * 22),
       y = 379 + Math.round(Math.sin(avance * 44) * 1.12);
@@ -371,6 +378,7 @@ export function renderRide(estacion, w = 286) {
       const reflejo = (a + desplazamiento * 0.48) % 80 < 17;
       rect(a, 526 + b, 2 + (i % 8), 1, reflejo ? (i % 2 ? '#e48845' : '#ffce87') : i % 3 ? '#385483' : '#111d3b');
     }
+    charcos(c, p, t * 3.4, 524, 96, true);
     const bx = Math.round(centro + 69 - avance * 60),
       by = 562 + Math.round(2 * Math.sin(t * 11));
     halo(bx, by, 23, '#ff9e3366');
@@ -381,6 +389,8 @@ export function renderRide(estacion, w = 286) {
     }
     for (let j = 0; j < 38; j++) rect(bx - 11 - j * 2, by + 7 + j * 0.41 + 2 * Math.sin(t * 12 + j), 1 + (j % 3), 1, j % 2 ? oro : blanco);
     for (let i = 0; i < 6; i++) rect(bx - 7 + Math.sin(i + t * 9) * 4, by + 10 + i * 3, 14 - i * 2, 1, oro);
+    matizar(c, p);
+    lluvia(c, t * 3.4, p);
   }
   pintar(0);
   return { canvas, pintar };

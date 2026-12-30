@@ -11,7 +11,7 @@
 // el siguiente.
 import { adornos, animarPuerto, marDelPuerto, muroDelMuelle } from './puerto333';
 import { Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping } from 'three';
-import { B, G, PX, R, buildMesh, canvasFrom, clamp, meshOf, mountExterior, probe, recorder, SKY_H, SKY_R, texture } from './exterior3d';
+import { B, G, PX, R, buildMesh, canvasFrom, clamp, meshOf, mountExterior, probe, recorder, texture } from './exterior3d';
 import { hash, noise, rgb } from '../minigames/libreria-puerto/raster';
 import { FACADE_PARTS, FACADE_SKY, FLATS, PLANTAS_MIN, alturas, drawFacadeBody, neighbour, signGlyphs } from './facade';
 import { windowPictures } from './windowView';
@@ -210,7 +210,7 @@ function streetOf(flats, cafe = null, plantas = PLANTAS_MIN) {
   if (cached?.key !== key) cached = { key, data: buildStreet(flats, cafe, plantas) };
   return cached.data;
 }
-let skyCanvas = null;
+
 let waterCanvas = null;
 
 /** El agua del puerto más allá del muelle (se ve al salir del portal): una lámina pequeña que se repite. */
@@ -288,38 +288,6 @@ function paintGround(shadows, ctx) {
   return canvasFrom(w, h, data);
 }
 
-/** El cielo de la tarde (los colores de la fachada 2D) alrededor, con las colinas, sus casitas encendidas y estrellas. */
-function paintSky() {
-  const w = 2048;
-  const h = 768;
-  const data = new Uint32Array(w * h);
-  const r = probe();
-  const sky = [[27,29,69],[82,61,113],[198,91,112],FACADE_SKY[3]];
-  for (let j = 0; j < h; j += 1) {
-    // La fila j está a esta altura del cilindro (de arriba abajo) y se ve con esta elevación desde los ojos
-    const hgt = SKY_H - ((j + 0.5) / h) * (SKY_H + 5) - 5;
-    const elev = (Math.atan2(hgt - EYE.z, SKY_R) * 180) / Math.PI;
-    for (let i = 0; i < w; i += 1) {
-      const ridge = 1.2 + noise(i * 0.012, 3) * 4.5 + noise(i * 0.05, 8) * 1.2;
-      let c;
-      if (elev < ridge) {
-        const house = hash(Math.floor(i / 3), Math.floor(j / 3)) > 0.93 && elev < ridge - 0.8 && elev > -0.5;
-        c = house ? rgb(255, 214, 150) : rgb(84 + (ridge - elev) * 6, 66, 98);
-      } else {
-        const band = clamp(1 - (elev - 2) / 61, 0, 1) * (sky.length - 1);
-        const k = clamp(Math.floor(band + (r.bayerAt(i, j) - 0.5) * 0.6), 0, sky.length - 2);
-        const m = clamp(band - k, 0, 1);
-        const a = sky[k];
-        const b = sky[k + 1];
-        const star = elev > 24 && hash(i, j) > 0.995;
-        c = star ? rgb(250, 240, 220) : rgb(a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m, a[2] + (b[2] - a[2]) * m);
-      }
-      data[j * w + i] = c;
-    }
-  }
-  return canvasFrom(w, h, data);
-}
-
 /**
  * Monta la calle en `container`. `flats`: { [puerta]: { room } } de las puertas ocupadas (como renderFacade). Las demás
  * opciones, las de mountExterior (exterior3d.js). Devuelve el control de la vista (para la app y las pruebas).
@@ -339,7 +307,6 @@ export function mountCalle(container, { flats = {}, cafe = null, plantas = PLANT
       clear: FACADE_SKY[0],
       className: 'calle-canvas',
       label: 'El edificio del puerto desde el muelle. Arrastra o usa las flechas para mirar.',
-      sky: () => (skyCanvas ??= paintSky()),
       // La vista de siempre: lo más alto del edificio, justo dentro por arriba (si cabe, sin mirar hacia arriba de más)
       // 1.152: con 4 o 5 plantas, sin subir tanto que se salga por abajo la acera (la limusina, el portal y el café): el cartel
       // se ve mirando hacia arriba
@@ -364,6 +331,7 @@ export function mountCalle(container, { flats = {}, cafe = null, plantas = PLANT
         // El plano mira hacia arriba; la fila de arriba de su lámina, hacia las casas (y pequeña)
         ground.rotation.x = -Math.PI / 2;
         ground.position.set((GROUND.x0 + GROUND.x1) / 2, 0, (GROUND.y0 + borde) / 2);
+        ground.userData.muelle = { x: 4, z: (BD + borde) / 2, largo: borde - BD };
         scene.add(ground);
         const waterTex = own(texture((waterCanvas ??= paintWater())));
         waterTex.wrapS = RepeatWrapping;
@@ -396,9 +364,10 @@ export function mountCalle(container, { flats = {}, cafe = null, plantas = PLANT
     opts,
   );
   const parar=animarPuerto(t=>{
+    const luz = detalle.capas[0].luces;
     detalle.pintar(t);
     mar.pintar(t);
-    for(const [i,map] of mapas.entries()) if(i===1||i===3||t<=16) map.needsUpdate=true;
+    for(const [i,map] of mapas.entries()) if(i===1||i===3||t<=16||luz!==detalle.capas[0].luces) map.needsUpdate=true;
     vista.invalidate();
   });
   return {...vista,destroy(){parar();vista.destroy()}};

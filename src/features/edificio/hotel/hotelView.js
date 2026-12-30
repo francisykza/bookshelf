@@ -1,3 +1,4 @@
+import { atmosfera, fondoPlano, matizar, charcos, paleta } from '../cielo336';
 // La fachada del Gran Hotel, viva (en la app desde la 1.74 con GranHotel.jsx; también en dev/hotel-concepto.html): sobre el dibujo quieto de hotelArt.js, los focos
 // barren el cielo, la aguja parpadea, las bombillas de la marquesina corren, el neón rosa titila de vez en cuando,
 // alguna ventana se apaga o se enciende, el agua ondula, cruzan estrellas fugaces y estallan fuegos artificiales detrás
@@ -45,7 +46,7 @@ export function mountHotel(host, { estacion, onPick = () => {}, still = false, t
   canvas.height = H;
   canvas.className = 'hotel-canvas';
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', 'El Gran Hotel del Puerto, de noche. Toca una planta para ver qué hay.');
+  canvas.setAttribute('aria-label', 'El Gran Hotel del Puerto. Toca una planta para ver qué hay.');
   host.append(canvas);
   const ctx = canvas.getContext('2d');
   const image = ctx.createImageData(W, H);
@@ -80,6 +81,9 @@ export function mountHotel(host, { estacion, onPick = () => {}, still = false, t
   let nextBurst = 1.2;
   let burstN = 0;
 
+  const fondo=fondoPlano(W,H,h.sky,base);
+  let p336=paleta();
+  let paisaje=fondo(p336,0);
   let hover = 0;
   let selected = 0;
   let t = t0;
@@ -88,10 +92,10 @@ export function mountHotel(host, { estacion, onPick = () => {}, still = false, t
   let last = 0;
 
   function frame() {
-    out.set(base);
+    out.set(paisaje);
     // Focos que barren el cielo despacio
     const beams = [-0.42 + Math.sin(t * 0.35) * 0.22, 0.33 + Math.sin(t * 0.27 + 2) * 0.2];
-    for (let k = 0; k < skyIdx.length; k += 1) {
+    for (let k = 0; k < skyIdx.length && p336.luces>.2; k += 1) {
       const i = skyIdx[k];
       let add = 0;
       for (const bA of beams) {
@@ -105,8 +109,8 @@ export function mountHotel(host, { estacion, onPick = () => {}, still = false, t
     }
     // pixelfx detrás de la torre: solo se pinta sobre el cielo; su luz, un poco también sobre la fachada
     clearFrame(fxFrame);
-    stars.draw(fxFrame);
-    for (const b of bursts) b.fx.draw(fxFrame);
+    if(p336.estrellas && !p336.nubes) stars.draw(fxFrame);
+    if(p336.estrellas && !p336.lluvia) for (const b of bursts) b.fx.draw(fxFrame);
     const C = fxFrame.color;
     const L = fxFrame.light;
     for (let i = 0; i < W * H; i += 1) {
@@ -187,6 +191,8 @@ export function mountHotel(host, { estacion, onPick = () => {}, still = false, t
       }
     }
     ctx.putImageData(image, 0, 0);
+    matizar(ctx,p336);
+    charcos(ctx,p336,t,h.entryY-9,9);
   }
 
   // La planta elegida: un filete fino de latón alrededor (por fuera de la planta) y, a su izquierda, un rombo de latón
@@ -342,6 +348,12 @@ export function mountHotel(host, { estacion, onPick = () => {}, still = false, t
   document.addEventListener('visibilitychange', run);
   run();
 
+  const pararTiempo=atmosfera(host,(p,s)=>{
+    p336=p;
+    paisaje=fondo(p,s);
+    if(still)frame();
+  });
+
   // El centro de cada planta en el dibujo (en fracciones), para poner encima su botón
   const centers = zoneIds.map((id, k) => {
     let sx = 0;
@@ -364,6 +376,7 @@ export function mountHotel(host, { estacion, onPick = () => {}, still = false, t
     destroy() {
       cancelAnimationFrame(raf);
       raf = 0;
+      pararTiempo();
       io?.disconnect();
       document.removeEventListener('visibilitychange', run);
       canvas.remove();

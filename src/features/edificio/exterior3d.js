@@ -1,3 +1,4 @@
+import { prepararExterior } from './ambiente3d';
 // El motor de los exteriores en 3D («Exteriores en 3D», 11-11-2026): lo que comparten la calle del edificio (calle3d.js)
 // y la plaza del Gran Hotel (hotel/hotel3d.js). Las cajas de un dibujo 2D se «graban» con un rasterizador de mentira,
 // cada cara que se ve se pinta en una lámina de textura con las mismas rampas y el mismo tramado que en el 2D, y todas
@@ -5,11 +6,9 @@
 // entre unos sitios fijos. Three.js a 320 px de ancho, ampliado sin suavizar, y solo se dibuja cuando algo cambia.
 import { vigilarContexto } from './contexto3d';
 import {
-  BackSide,
   BufferGeometry,
   CanvasTexture,
   Color,
-  CylinderGeometry,
   Float32BufferAttribute,
   Mesh,
   MeshBasicMaterial,
@@ -36,9 +35,6 @@ const VFOV_MAX = 90;
 const DRAG = 0.004;
 const KEY_STEP = 0.08;
 const TAP_SLOP = 6;
-/** El cilindro del cielo: radio y alto. */
-export const SKY_R = 70;
-export const SKY_H = 200;
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const R = (c) => c & 255;
@@ -265,7 +261,7 @@ export function meshOf(built, own) {
  * - `eye`: la altura de los ojos (`z`); `spots`: los sitios por donde se anda (`home`, la vista de siempre);
  * - `homePitch(fovRad)`: cuánto se mira hacia arriba en la vista de siempre, según el campo de visión vertical;
  * - `yawMax`, `pitchDown`, `pitchUp`: cuánto se gira a los lados y cuánto se baja (o se sube) la vista desde la de siempre;
- * - `clear` ([r, g, b]), `sky()` (el lienzo del cielo, pintado para el cilindro de SKY_R × SKY_H), `className`, `label`;
+ * - `clear` ([r, g, b]), `className`, `label`;
  * - `bloom` (opcional, { strength, radius, threshold }): el resplandor de lo que brilla (luces, neón);
  * - `tick(ahora)` (opcional): anima lo suyo en cada fotograma; si devuelve true, sigue pidiendo fotogramas (a unos 30 por
  *   segundo). Con movimiento reducido no se llama.
@@ -305,19 +301,7 @@ export function mountExterior(container, world, { startYaw = 0, startPitch = nul
     own(composer);
   }
   let lastTick = 0;
-  const sky = new Mesh(
-    own(new CylinderGeometry(SKY_R, SKY_R, SKY_H + 5, 48, 1, true)),
-    own(
-      new MeshBasicMaterial({
-        map: own(texture(world.sky())),
-        side: BackSide,
-        depthWrite: false,
-      }),
-    ),
-  );
-  sky.position.set(SPOTS.home.x, (SKY_H - 5) / 2, SPOTS.home.y);
-  sky.renderOrder = -1;
-  scene.add(sky);
+  const {sky, iniciarAmbiente} = prepararExterior(scene, own, texture, SPOTS.home);
 
   let yaw = clamp(startYaw, -YAW_MAX, YAW_MAX);
   // Dónde están los ojos (se mueven solo al andar) y el paseo en curso: { keys: [{ x, y, yaw, pitch }], t0, ms, done }
@@ -496,6 +480,7 @@ export function mountExterior(container, world, { startYaw = 0, startPitch = nul
   const observer = new ResizeObserver(resize);
   observer.observe(container);
   container.append(canvas);
+  const pararAmbiente = iniciarAmbiente(container, invalidate);
   resize();
 
   const tmp = new Vector3();
@@ -574,6 +559,7 @@ export function mountExterior(container, world, { startYaw = 0, startPitch = nul
     reduced,
     destroy() {
       destroyed = true;
+      pararAmbiente();
       cancelAnimationFrame(raf);
       stop.abort();
       observer.disconnect();

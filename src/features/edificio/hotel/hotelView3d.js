@@ -202,7 +202,7 @@ export function mountHotelView3d(host, { estacion, onPick = () => {}, still = fa
   lastView = null;
   const canvas = view.canvas;
   canvas.classList.add('hotel-canvas');
-  canvas.setAttribute('aria-label', 'El Gran Hotel del Puerto desde la plaza del muelle, de noche. Toca una planta para ver qué hay; arrastra para mirar.');
+  canvas.setAttribute('aria-label', 'El Gran Hotel del Puerto desde la plaza del muelle. Toca una planta para ver qué hay; arrastra para mirar.');
 
   const walking = (on) => {
     busy = on;

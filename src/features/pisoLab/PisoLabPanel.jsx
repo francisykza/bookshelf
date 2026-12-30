@@ -956,9 +956,8 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
   }, [salaActual]);
   // Lo que se abre encima, con el interior montado debajo
   const overlay = select === 'metas' || select === 'proximas' || select === 'lecturas' || /^registro/.test(select ?? '') || /^(ficha:|ordenador|tablon|abrir:|encargos)/.test(select ?? '');
-  const { hora, modo, setHora } = useLuzLocal();
+  const { hora, modo, setHora, clima, setClima } = useLuzLocal();
   const temporada = useEstacion();
-  const [clima, setClima] = useState('despejado');
   const [vistaExterior, setVistaExterior] = useState('');
   // El tema de la interfaz sigue a la hora elegida aquí: no hay un segundo selector. La escena no usa estos colores
   useEffect(() => {

@@ -610,6 +610,7 @@ export function renderFacade(flats = {}, cafe = null, plantas = PLANTAS_MIN) {
 
   // Cielo de atardecer con colinas y luces lejanas detrás; luz de tarde sobre todo lo demás
   const horizon = r.project(BW / 2, -1.2, 0).sy;
+  const mascara = new Uint8Array(W*H);
   const sky = FACADE_SKY;
   for (let iy = 0; iy < H; iy += 1) {
     const t = Math.min(1, Math.max(0, iy / (horizon - 4)));
@@ -623,6 +624,7 @@ export function renderFacade(flats = {}, cafe = null, plantas = PLANTAS_MIN) {
         r.pix[i] = house ? rgb(255, 214, 150) : rgb(84 + (iy - ridge) * 0.4, 66, 98);
         continue;
       }
+      mascara[i]=1;
       const k = Math.max(0, Math.min(sky.length - 2, Math.floor(band + (r.bayerAt(ix, iy) - 0.5) * 0.6)));
       const m = Math.min(1, Math.max(0, band - k));
       const a = sky[k];
@@ -702,5 +704,5 @@ export function renderFacade(flats = {}, cafe = null, plantas = PLANTAS_MIN) {
     shop: [foot(4.0, BD + 0.55), foot(5.95, BD + 0.55), foot(5.95, BD + 0.32)],
     limo: [foot(4.0, BD + 0.6), foot(LIMO_X + 2.7, BD + 0.6), foot(LIMO_X + 2.7, BD + 0.8)],
   };
-  return { project: r.project, canvas, H, windows, panes, shore, shop, mailbox, telefonillo, limo, walk: { ...walk, H }, sign: SIGN_LINES.join(' ') };
+  return { mascara, project: r.project, canvas, H, windows, panes, shore, shop, mailbox, telefonillo, limo, walk: { ...walk, H }, sign: SIGN_LINES.join(' ') };
 }

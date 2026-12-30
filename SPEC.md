@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.335.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.336.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12997,3 +12997,9 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 
 - Al tomar la limusina, paseo de 3,4 s hasta la plaza en 3D o 2D sin encadenar la antigua llegada a pie. El coche se salta con un toque, teclado o Directorio. Mapa, acceso a salas y movimiento reducido van directos. Se mantiene la caminata hasta la puerta desde la plaza.
 - Capas de cielo, hotel, bahía, librerías con jardineras de temporada (§332), farolas y muelle a distintas velocidades. Limusina con lector y lámpara, ruedas, suspensión y faros. Agua bajo el muro de §333 con reflejos y barquito dorado. Dibujo local en canvas sin descargas.
+
+## 336 · Un mismo cielo para Libotown (1.336.0)
+
+- Tu rincón → Luz controla el piso, el edificio, la limusina y el Gran Hotel. Amanecer, día, atardecer y noche se combinan con despejado, nublado o lluvia. La estación y la vista de cada ventana siguen siendo independientes.
+- La hora manual y el clima sobreviven a la recarga en la misma pestaña con sessionStorage. En su ausencia se usan atardecer y despejado. Solo el modo automático se recuerda en el dispositivo. Sigue el reloj local con cortes a las 6, 9, 18 y 21 h y se actualiza al volver. Sin geolocalización, red ni cambios en bibliotecas.
+- Transición de la iluminación exterior en 1,2 s, nubes y lluvia a dos velocidades, reflejos y ondas en agua y adoquines. Lienzos locales en 3D y en la alternativa 2D. Con movimiento reducido se muestra el estado fijo y se omite el trayecto. Las gotas no interceptan toques.

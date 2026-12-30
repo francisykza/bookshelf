@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobar propuesta visual 1.336.0 para compartir luz y clima entre piso y exteriores. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- 1.336.0 lista para revisión local. Pendiente aprobar publicación de luz y clima compartidos. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 30-12-2026 · 1.336.0 Un mismo cielo para Libotown (ChatGPT, sin commit)
+
+- Francisco aprobó la maqueta, las tres animaciones, las doce combinaciones y el clima durante toda la sesión.
+- SPEC §336, package.json, public/sw.js y src/diag.js. En src/features/edificio, ambiente.js comparte el reloj y el clima con pisoLab/useLuzLocal y PisoLabPanel. cielo336 y ambiente3d dibujan las transiciones, nubes, precipitación, reflejos y ondas en edificio, limusina y Gran Hotel, también con alternativa 2D. Hora manual y clima en sessionStorage, automático en localStorage.
+- Pruebas de e2e-community/v1336.spec.js, v1330 y v1331 con Supabase simulado en Chromium 360×800 y 390×844. Corregidos el nombre duplicado de la paleta y la referencia al cielo en la cámara. 14/14 en navegador, 1862/1862 en Vitest y build correcto con aviso de paquetes de más de 500 kB. Capturas en qa-report/v1336-app/. Sin teléfono físico.
+- Sigue revisar y aprobar publicación. Todo §336 sin commit. Producción 1.335.0. Sin migraciones. Dejar fuera .claude/ y sondas.
 
 ### 30-12-2026 · 1.335.0 publicada y propuesta de ambiente compartido 1.336.0 (ChatGPT)
 

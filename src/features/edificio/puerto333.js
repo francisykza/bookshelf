@@ -1,3 +1,5 @@
+import { escuchar } from './ambiente';
+import { paleta, charcos } from './cielo336';
 // Las láminas se sitúan en coordenadas del edificio en ambas cámaras.
 // Los rótulos interactivos y los interiores reales siguen en sus capas originales.
 import { FACADE_PARTS, FLATS, alturas } from './facade';
@@ -27,7 +29,7 @@ function lamina(w, h, y, z) {
   return { canvas, w, h, y, z, rect, halo, limpiar: () => c.clearRect(0, 0, canvas.width, canvas.height) };
 }
 
-const paleta = {
+const flores = {
   primavera: ['#244836', '#69953c', '#ed607e', '#ffadac'],
   verano: ['#164139', '#509140', '#fff1bb', '#f9b031'],
   otono: ['#782c29', '#bb4c20', '#ff8530', '#ffcc53'],
@@ -39,7 +41,7 @@ export function adornos({ plantas, estacion, mia, realce = 0 }) {
   const frente = lamina(8, TOP + 2.25, BD + 0.185, 0);
   const hierros = lamina(8, TOP + 2.25, BD + 0.49, 0);
   const cartel = lamina(8, 1.65, SIGN_Y + 0.03, SIGN_Z0 + realce - 0.04);
-  const colores = paleta[estacion];
+  const colores = flores[estacion];
   const oro = '#ffd37a',
     tinta = '#392334',
     nogal = '#774133';
@@ -71,8 +73,10 @@ export function adornos({ plantas, estacion, mia, realce = 0 }) {
     if (brillo > 0.45) r(x - 0.04, z - 0.07, 3, 7, '#fff7bd');
   }
   function pintar(t) {
-    const luz = (i) => Math.max(0, Math.min(1, (t - i) / 2));
-    if (t <= 16 || !frente.listo) {
+    const ambiente=paleta();
+    const luz = (i) => (.2+.8*ambiente.luces)*Math.max(0, Math.min(1, (t - i) / 2));
+    if (t <= 16 || !frente.listo || frente.luces!==ambiente.luces) {
+      frente.luces=ambiente.luces;
       frente.limpiar();
       cartel.limpiar();
       const r = frente.rect;
@@ -244,6 +248,7 @@ export function marDelPuerto(plano = false) {
         c.fillRect(0, j, 384, 1);
       }
     }
+    charcos(c,paleta(),t*.22,0,plano?192:105,true);
     const x = Math.round(192 + 21 * Math.sin(t * 0.037)),
       y = (plano ? 50 : 21) + Math.round(1.6 * Math.sin(t * 0.29));
     for (let i = 0; i < 5; i++) {
@@ -275,10 +280,12 @@ export function animarPuerto(dibujar) {
     dibujar(movimiento.matches ? 16 : paso++);
     if (!movimiento.matches) timer = setTimeout(pintar, 220);
   }
+  const parar = escuchar(pintar);
   pintar();
   document.addEventListener('visibilitychange', pintar);
   movimiento.addEventListener('change', pintar);
   return () => {
+    parar();
     clearTimeout(timer);
     document.removeEventListener('visibilitychange', pintar);
     movimiento.removeEventListener('change', pintar);

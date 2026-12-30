@@ -1,3 +1,4 @@
+import { atmosfera, fondoPlano, matizar, charcos } from './cielo336';
 // La fachada montada en la página (SPEC §64): el dibujo de facade.js y, encima, un botón por ventana (con su placa:
 // puerta y quién vive). Al tocar una ventana, la vista se acerca a ella (te asomas) y entras; al volver, se aleja
 // desde esa misma ventana. Con movimiento reducido, sin animación. Lo usan el panel de la app y la página de desarrollo.
@@ -252,7 +253,7 @@ function walkAlong(stage, walk, who, path, done) {
  */
 export function mountFacade(container, { estacion, flats, plantas = 3, onOpenShop = null, shopBadge = '', mail = null, onOpenLimo = null, onOpenTelefonillo = null, telefonilloNuevo = false, walker = null, cafe = null }) {
   const byDoor = Object.fromEntries(flats.map((f) => [f.puerta, { room: f.room }]));
-  const { project, canvas, H: FACADE_H, windows, panes, shore, shop, mailbox, telefonillo, limo, walk, sign } = renderFacade(byDoor, cafe, plantas);
+  const { mascara, project, canvas, H: FACADE_H, windows, panes, shore, shop, mailbox, telefonillo, limo, walk, sign } = renderFacade(byDoor, cafe, plantas);
   const root = document.createElement('div');
   root.className = 'ed-facade';
   root.style.aspectRatio = `${FACADE_W} / ${FACADE_H}`;
@@ -300,6 +301,15 @@ export function mountFacade(container, { estacion, flats, plantas = 3, onOpenSho
   capa.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated';
   capa.setAttribute('aria-hidden','true');
   stage.append(capa);
+  const original=ctx.getImageData(0,0,canvas.width,canvas.height);
+  const datos=new Uint32Array(original.data.buffer);
+  const fondo=fondoPlano(canvas.width,canvas.height,mascara,datos);
+  const pararTiempo=atmosfera(stage,(p,t)=>{
+    datos.set(fondo(p,t));
+    ctx.putImageData(original,0,0);
+    matizar(ctx,p);
+    charcos(ctx,p,t,FACADE_H*.83,FACADE_H*.06);
+  });
   const c=capa.getContext('2d');
   c.imageSmoothingEnabled=false;
   const parar=animarPuerto(t=>{
@@ -549,6 +559,7 @@ export function mountFacade(container, { estacion, flats, plantas = 3, onOpenSho
       offOutside?.();
       skipWalk = null;
       parar();
+      pararTiempo();
       tam.disconnect();
       agua.canvas.remove();
       root.remove();
