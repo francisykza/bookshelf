@@ -184,7 +184,7 @@ export function matizar(c, p) {
 }
 
 // El lienzo solo contiene precipitación. Las placas y los controles quedan encima.
-export function atmosfera(host, actualizar) {
+export function atmosfera(host, actualizar, animar) {
   const gotas = lienzo(320, 640);
   gotas.setAttribute('aria-hidden', 'true');
   gotas.className = 'lluvia336';
@@ -205,6 +205,7 @@ export function atmosfera(host, actualizar) {
       t = reducido.matches ? 0 : ahora / 1000;
     const f = reducido.matches ? 1 : Math.min(1, (ahora - inicio) / 1200);
     p = fundir(previo, destino, f * f * (3 - 2 * f));
+    const activa = animar?.(t, reducido.matches);
     gotas.hidden = !p.lluvia;
     if (p.lluvia) {
       c.clearRect(0, 0, 320, 640);
@@ -215,7 +216,7 @@ export function atmosfera(host, actualizar) {
       ultimo = ahora;
       if (f === 1) previo = destino;
     }
-    if (!reducido.matches) timer = setTimeout(pintar, p.lluvia || f < 1 ? 60 : 320);
+    if (!reducido.matches) timer = setTimeout(pintar, p.lluvia || f < 1 ? 60 : activa ? 110 : 320);
   }
   function cambiar() {
     const a = ambiente();

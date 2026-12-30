@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobar propuesta visual de la lectora del muelle 1.337.0. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- 1.337.0 lista para revisión local. Pendiente aprobar publicación de la lectora del muelle. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 31-12-2026 · 1.337.0 La lectora del muelle (ChatGPT, sin commit)
+
+- Francisco aprobó la maqueta de la 1.337.0 con tres animaciones y rutinas estacionales.
+- SPEC §337, package.json, public/sw.js y src/diag.js. En src/features/edificio, lectora337.js genera localmente una vecina en píxeles para el muelle y el hotel. Comparte las preferencias existentes, lee en el banco, pasea con paraguas o coloca la cinta de noche. En 3D es un plano orientado a la cámara y en 2D usa el lienzo de la fachada. Se ajustaron la posición y las placas en vertical porque tapaban la cara y el paraguas.
+- Pruebas en Chromium con Supabase simulado a 360×800 y 390×844, v1336 y v1337, 22/22. Tras el ajuste de placas se repitió v1337 con comprobación del centro táctil del buzón y telefonillo, 14/14. Vitest 1862/1862 y build correcto con aviso de paquetes de más de 500 kB. Capturas en qa-report/v1337-app/. Sin teléfono físico.
+- Sigue revisar y aprobar publicación. Todo §337 sin commit. Producción 1.336.0. Sin migraciones. Dejar fuera .claude/ y sondas.
 
 ### 30-12-2026 · 1.336.0 publicada y propuesta de la lectora del muelle 1.337.0 (ChatGPT)
 

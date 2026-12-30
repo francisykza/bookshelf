@@ -1,3 +1,4 @@
+import { vecina } from './lectora337';
 import { atmosfera, fondoPlano, matizar, charcos } from './cielo336';
 // La fachada montada en la página (SPEC §64): el dibujo de facade.js y, encima, un botón por ventana (con su placa:
 // puerta y quién vive). Al tocar una ventana, la vista se acerca a ella (te asomas) y entras; al volver, se aleja
@@ -312,6 +313,7 @@ export function mountFacade(container, { estacion, flats, plantas = 3, onOpenSho
   });
   const c=capa.getContext('2d');
   c.imageSmoothingEnabled=false;
+  const actualizarVecina=vecina(estacion,false);
   const parar=animarPuerto(t=>{
     detalle.pintar(t);
     agua.pintar(t);
@@ -321,6 +323,14 @@ export function mountFacade(container, { estacion, flats, plantas = 3, onOpenSho
       const o=project(0,l.y,l.z+l.h),u=project(l.w,l.y,l.z+l.h),v=project(0,l.y,l.z);
       c.setTransform(2*(u.sx-o.sx)/l.canvas.width,2*(u.sy-o.sy)/l.canvas.width,0,2*(v.sy-o.sy)/l.canvas.height,2*o.sx,2*o.sy);
       c.drawImage(l.canvas,0,0);
+    }
+    const pose=actualizarVecina(performance.now()/1000,reducedMotion());
+    if(pose?.visible){
+      c.setTransform(1,0,0,1,0,0);
+      const x=pose.accion==='banco'?.88:.88+(pose.x-.2)*.05;
+      const pies=(shore[0].y+pendiente*(x-shore[0].x))*capa.height;
+      const alto=capa.width*.126;
+      c.drawImage(pose.canvas,x*capa.width-alto*40/88,pies-alto,alto*80/88,alto);
     }
   });
 

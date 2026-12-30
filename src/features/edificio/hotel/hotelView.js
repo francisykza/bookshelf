@@ -1,3 +1,4 @@
+import { vecina } from '../lectora337';
 import { atmosfera, fondoPlano, matizar, charcos, paleta } from '../cielo336';
 // La fachada del Gran Hotel, viva (en la app desde la 1.74 con GranHotel.jsx; también en dev/hotel-concepto.html): sobre el dibujo quieto de hotelArt.js, los focos
 // barren el cielo, la aguja parpadea, las bombillas de la marquesina corren, el neón rosa titila de vez en cuando,
@@ -81,6 +82,7 @@ export function mountHotel(host, { estacion, onPick = () => {}, still = false, t
   let nextBurst = 1.2;
   let burstN = 0;
 
+  const actualizarVecina=vecina(estacion,true);
   const fondo=fondoPlano(W,H,h.sky,base);
   let p336=paleta();
   let paisaje=fondo(p336,0);
@@ -193,6 +195,11 @@ export function mountHotel(host, { estacion, onPick = () => {}, still = false, t
     ctx.putImageData(image, 0, 0);
     matizar(ctx,p336);
     charcos(ctx,p336,t,h.entryY-9,9);
+    const pose=actualizarVecina(t,still);
+    if(pose?.visible){
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(pose.canvas,W*.56,h.entryY-39,40,44);
+    }
   }
 
   // La planta elegida: un filete fino de latón alrededor (por fuera de la planta) y, a su izquierda, un rombo de latón

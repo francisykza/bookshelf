@@ -344,6 +344,14 @@
   height: 12px;
 }
 
+/* Dejar paso al paraguas por la acera, manteniendo las placas sobre el zócalo. */
+@media (orientation: portrait) and (min-height: 740px) {
+  .ed-facade.ed-calle .ed-telefonillo,
+  .ed-facade.ed-calle .ed-mailbox {
+    --placa-y: calc(126% - min(2.2vh, 20px));
+  }
+}
+
 /* En la fachada 2D (sin WebGL), sus botones dejan otro margen bajo el dibujo y el bajo es más estrecho: el aviso del café
    cuelga hasta el zócalo, así que la del telefonillo baja a la acera, bajo el aviso (la del buzón no puede: debajo está la
    placa del Gran Hotel) */

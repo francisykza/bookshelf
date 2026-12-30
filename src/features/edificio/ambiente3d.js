@@ -1,4 +1,5 @@
 // Luz compartida en las texturas del mundo, sin volver a crear la cámara ni el atlas.
+import { vecina } from './lectora337';
 import { Mesh, MeshBasicMaterial, PlaneGeometry, SphereGeometry, BackSide, Color } from 'three';
 import { atmosfera, cielo, lienzo, charcos } from './cielo336';
 export function prepararExterior(scene, own, textura, centro) {
@@ -43,6 +44,23 @@ export function prepararExterior(scene, own, textura, centro) {
   reflejos.rotation.x = -Math.PI / 2;
   reflejos.position.set(x, 0.004, z);
   scene.add(reflejos);
+
+  const { hotel, estacion } = suelo.userData.muelle;
+  const actualizar = vecina(estacion, hotel);
+  const alto = hotel ? 1.86 : .92;
+  const figura = new Mesh(own(new PlaneGeometry(alto*80/88,alto)),own(new MeshBasicMaterial({transparent:true,depthWrite:false,alphaTest:.02})));
+  figura.position.set(x,alto*.46,hotel ? z-3.1 : z+largo/2-.14);
+  figura.renderOrder=2;
+  scene.add(figura);
+  let pose;
+  function orientarVecina(camera){
+    const dx=camera.position.x-figura.position.x,dz=camera.position.z-figura.position.z;
+    figura.visible=!!pose?.visible && dz>1.3;
+    if(figura.visible){
+      figura.rotation.y=Math.atan2(dx,dz);
+      figura.material.opacity=Math.min(1,(dz-1.3)/1.5);
+    }
+  }
   const focos = scene.children.filter((m) => m.userData.foco);
   const luna = scene.children.find((m) => m.userData.luna);
   const original = new Color();
@@ -69,6 +87,17 @@ export function prepararExterior(scene, own, textura, centro) {
         agua.needsUpdate = true;
       }
       invalidar();
+    },(t,fija)=>{
+      const estado=actualizar(t,fija);
+      if(estado===pose)return pose?.visible;
+      pose=estado;
+      if(pose){
+        if(!figura.material.map)figura.material.map=own(textura(pose.canvas));
+        figura.material.map.needsUpdate=true;
+        figura.position.x=x+pose.x;
+      }
+      invalidar();
+      return pose?.visible;
     });
-  return { sky: cielo3d, iniciarAmbiente };
+  return { sky: cielo3d, iniciarAmbiente, orientarVecina };
 }

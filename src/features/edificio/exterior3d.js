@@ -301,7 +301,7 @@ export function mountExterior(container, world, { startYaw = 0, startPitch = nul
     own(composer);
   }
   let lastTick = 0;
-  const {sky, iniciarAmbiente} = prepararExterior(scene, own, texture, SPOTS.home);
+  const {sky, iniciarAmbiente, orientarVecina} = prepararExterior(scene, own, texture, SPOTS.home);
 
   let yaw = clamp(startYaw, -YAW_MAX, YAW_MAX);
   // Dónde están los ojos (se mueven solo al andar) y el paseo en curso: { keys: [{ x, y, yaw, pitch }], t0, ms, done }
@@ -370,6 +370,7 @@ export function mountExterior(container, world, { startYaw = 0, startPitch = nul
     lastTick = now;
     const more = world.tick && !reduced() ? world.tick(now) : false;
     aim();
+    orientarVecina(camera);
     if (composer) composer.render();
     else renderer.render(scene, camera);
     renders += 1;

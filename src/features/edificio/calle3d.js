@@ -331,7 +331,7 @@ export function mountCalle(container, { flats = {}, cafe = null, plantas = PLANT
         // El plano mira hacia arriba; la fila de arriba de su lámina, hacia las casas (y pequeña)
         ground.rotation.x = -Math.PI / 2;
         ground.position.set((GROUND.x0 + GROUND.x1) / 2, 0, (GROUND.y0 + borde) / 2);
-        ground.userData.muelle = { x: 4, z: (BD + borde) / 2, largo: borde - BD };
+        ground.userData.muelle = { x: 4, z: (BD + borde) / 2, largo: borde - BD, estacion, hotel: false };
         scene.add(ground);
         const waterTex = own(texture((waterCanvas ??= paintWater())));
         waterTex.wrapS = RepeatWrapping;

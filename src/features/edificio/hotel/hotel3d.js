@@ -492,7 +492,7 @@ export function mountHotel3d(container, { estacion, ...opts } = {}) {
         const ground = new Mesh(own(new PlaneGeometry(GROUND.x1 - GROUND.x0, GROUND.y1 - GROUND.y0)), own(new MeshBasicMaterial({ map: own(texture(hotel.groundCanvas)) })));
         ground.rotation.x = -Math.PI / 2;
         ground.position.set((GROUND.x0 + GROUND.x1) / 2, 0, (GROUND.y0 + GROUND.y1) / 2);
-        ground.userData.muelle = { x: 5, z: TD + 7.5, largo: 15 };
+        ground.userData.muelle = { x: 5, z: TD + 7.5, largo: 15, estacion, hotel: true };
         scene.add(ground);
         const waterTex = own(texture(hotel.waterCanvas));
         waterTex.wrapS = RepeatWrapping;

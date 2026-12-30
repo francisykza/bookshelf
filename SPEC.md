@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.336.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.337.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -13003,3 +13003,9 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Tu rincón → Luz controla el piso, el edificio, la limusina y el Gran Hotel. Amanecer, día, atardecer y noche se combinan con despejado, nublado o lluvia. La estación y la vista de cada ventana siguen siendo independientes.
 - La hora manual y el clima sobreviven a la recarga en la misma pestaña con sessionStorage. En su ausencia se usan atardecer y despejado. Solo el modo automático se recuerda en el dispositivo. Sigue el reloj local con cortes a las 6, 9, 18 y 21 h y se actualiza al volver. Sin geolocalización, red ni cambios en bibliotecas.
 - Transición de la iluminación exterior en 1,2 s, nubes y lluvia a dos velocidades, reflejos y ondas en agua y adoquines. Lienzos locales en 3D y en la alternativa 2D. Con movimiento reducido se muestra el estado fijo y se omite el trayecto. Las gotas no interceptan toques.
+
+## 337 · La lectora del muelle (1.337.0)
+
+- Vecina ambiental en el escenario 3D y en la alternativa 2D. Con luz de alba, día o tarde lee en un banco y pasa página. Si llueve camina con paraguas y el libro al pecho. De noche coloca la cinta y cierra el libro en la entrada del Gran Hotel, también si llueve. Solo aparece en un lugar a la vez.
+- Comparte el clima de §336 y la temporada de §332. Flor en el pelo, sombrero de verano, bufanda de otoño y gorro con vaho de invierno. Sin estación usa ropa neutra. Apariciones intermitentes, una pose fija con movimiento reducido y pausa en segundo plano.
+- Dibujo local en píxeles sobre un plano orientado a la cámara que se desvanece al acercarse. Sin zonas táctiles nuevas, descargas, monedas ni datos de lectura.
