@@ -1569,6 +1569,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     hit.userData = { id: 'libro' };
     body.userData = { id: 'libro' };
     group.userData.hit = hit;
+    group.userData.cuerpo = body;
     // Sombra de contacto: sale del propio libro y se tiende un poco hacia ti, porque la luz viene de delante
     const shadow = new Mesh(own('geometries', new PlaneGeometry(1, 1)), own('materials', new MeshBasicMaterial({ map: own('textures', footShadowTexture(dims.width, dims.length, BOOK_SHADOW, 96)), transparent: true, alphaTest: 0.1, depthWrite: false })));
     shadow.rotation.x = -Math.PI / 2;
@@ -3624,6 +3625,42 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         if (lua) lua.raiz.visible = false;
         invalidate();
       };
+    },
+    // Extremos reales de la cubierta, en píxeles de la ventana. No usar la caja táctil ampliada ni la sombra.
+    metaLibro(id) {
+      if (!bookGroup || tableBook?.id !== id || bookOnSeat || zoom || zoomRow !== null || arriba || covered || !bookGroup.visible) return null;
+      const body = bookGroup.userData.cuerpo;
+      const geo = body.geometry;
+      if (!geo.boundingBox) geo.computeBoundingBox();
+      const { min, max } = geo.boundingBox;
+      const rect = canvas.getBoundingClientRect();
+      const centro = geo.boundingBox.getCenter(new Vector3()).applyMatrix4(body.matrixWorld);
+      const q = centro.clone().project(camera);
+      if (q.z < -1 || q.z >= 1 || Math.abs(q.x) >= 1 || Math.abs(q.y) >= 1) return null;
+      // Mientras solo se anime el ambiente, evitar repetir las pruebas de visibilidad.
+      const prev = bookGroup.userData.meta;
+      if (prev?.geo === geo && prev.q.equals(q) && prev.w === rect.width && prev.h === rect.height &&
+          prev.x === rect.left && prev.y === rect.top && prev.view.equals(camera.matrixWorld)) return prev.result;
+      const cache = { geo, q, w: rect.width, h: rect.height, x: rect.left, y: rect.top, view: camera.matrixWorld.clone(), result: null };
+      bookGroup.userData.meta = cache;
+      let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+      const p = new Vector3();
+      for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) {
+        p.set(x,y,z).applyMatrix4(body.matrixWorld).project(camera);
+        if (p.z < -1 || p.z >= 1) return null;
+        const u = rect.left + (p.x + 1) * rect.width / 2;
+        const v = rect.top + (1 - p.y) * rect.height / 2;
+        left = Math.min(left,u);
+        right = Math.max(right,u);
+        top = Math.min(top,v);
+        bottom = Math.max(bottom,v);
+      }
+      if (right-left < 35 || right-left > rect.width * 0.7) return null;
+      const ray = new Raycaster(camera.position, centro.clone().sub(camera.position).normalize(), 0, camera.position.distanceTo(centro));
+      const blocked = ray.intersectObjects(meshes.filter(m => m.visible && m.material?.visible !== false && m.userData.id !== 'libro'), false).length;
+      if (blocked) return null;
+      cache.result = { left, right, top, bottom, x: rect.left + (q.x + 1) * rect.width / 2, y: rect.top + (1 - q.y) * rect.height / 2 };
+      return cache.result;
     },
     /** Dónde poner una indicación junto al libro (o, sin libro, sobre la mesa), en px del contenedor. */
     bookAnchor() {

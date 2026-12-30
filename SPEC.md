@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.324.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.325.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12932,3 +12932,9 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Sin lecturas activas en casa, Elegir lectura muestra la primera portada y el recuento privado de Mis próximas lecturas. Sin lista abre la biblioteca, y sin libros se mantiene Añadir libro. Si hay una lectura activa, sigue el registro habitual.
 - La balda presenta hasta tres pendientes en orden. Seleccionar solo cambia la vista previa. Ver todos mis pendientes quita los filtros previos. Empezar a leer cambia el estado y el libro actual y retira el elegido de la lista, sin crear una sesión. El guardado local precede a la confirmación. Deshacer restaura el puesto y el libro anterior mientras sigan intactos el libro, la selección y la lista. El aviso dura diez segundos visibles y se mantiene con foco o error.
 - Entrada de la balda, elevación dorada y giro de cubierta con movimiento reducido. Sin migraciones. Pruebas en e2e-community/v1324.spec.js.
+
+## 325 · El marcapáginas de hoy (1.325.0)
+
+- En casa, si el libro actual de la mesa tiene meta hoy, mostrar página y porcentaje equivalente o el objetivo del ebook. Reutiliza semanaLectora, respeta descansos y pausas, se actualiza al cambiar de día y muestra las metas cumplidas. Sin placa en visitas, edición, acercamiento ni paneles superpuestos.
+- El botón se ancla a las esquinas de la cubierta proyectadas por la cámara, cambia de lateral o se coloca encima según el espacio y se oculta fuera de plano o si un objeto bloquea el centro. Reutiliza el ciclo de dibujo y la última prueba de visibilidad. El libro conserva el registro directo.
+- Mis metas de hoy muestra primero la lectura actual. Registro por identificador de libro y acceso a Mi semana. Entrada de la cinta, apertura del panel y avance de barras respetan movimiento reducido. Sin migraciones. Ver e2e-community/v1325.spec.js.

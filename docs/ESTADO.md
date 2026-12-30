@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** Maqueta local 1.325.0.
+- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** 1.325.0 con pruebas superadas, publicación aprobada.
 
 - **1.321.0 publicada y verificada en libotown.es/sw.js (9868879).** Sincronización entre dispositivos (§321).
 
@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobación de la propuesta 1.325.0, El marcapáginas de hoy. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente verificar publicación de 1.325.0, El marcapáginas de hoy. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 30-12-2026 · 1.325.0 (ChatGPT, aprobada)
+
+- Francisco aprobó el marcapáginas con tres animaciones y seguimiento de la cámara 3D. SPEC §325. App, PisoLabPanel, interior3d, MetaMesa y metaMesa.css. El botón HTML sigue la cubierta proyectada y se aparta en el acercamiento. Mis metas de hoy usa los cálculos de Mi semana, con registro por libro, avance en páginas y porcentaje y movimiento reducido.
+- Vitest 1862/1862 y build correcto con aviso de paquetes mayores de 500 kB. Edge con datos ficticios y Supabase simulado en e2e-community/v1325.spec.js, 6/6 a 360 y 390 y caso estrecho a 320. Giro, fuera de plano, zoom, vuelta, toque en libro, registro de ebook, descanso, pausa, objetivo alcanzado y Mi semana. Capturas piso, metas, giro y compacto en qa-report/v1325-app. Sin vídeo. Sin verificar Safari, dispositivos físicos ni todas las combinaciones de muebles y oclusión.
+- Sin migraciones. Francisco aprueba publicar la 1.325.0 y comenzar la auditoría técnica 3D de la 1.326.0. Siguiente fase orientativa de cámara y rendimiento del mundo 3D.
 
 ### 30-12-2026 · Publicación 1.324.0 y propuesta 1.325.0 (ChatGPT)
 

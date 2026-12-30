@@ -46,6 +46,7 @@ import { useCorreo } from '../correo/useCorreo';
 import { Correo } from '../correo/Correo';
 import { ElegirLectura, DeshacerInicio } from './ElegirLectura';
 import { proximas } from '../../domain/proximas';
+import { MetaMesa, MetasHoy, useMetasMesa } from './MetaMesa';
 import { PisoMenu } from './PisoMenu';
 import { demoLibraryActive } from './sampleLibrary';
 import { HOME_PISO } from './inicio';
@@ -943,7 +944,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
     setALaGaleria(null);
   }, [salaActual]);
   // Lo que se abre encima, con el interior montado debajo
-  const overlay = select === 'proximas' || select === 'lecturas' || /^registro/.test(select ?? '') || /^(ficha:|ordenador|tablon|abrir:|encargos)/.test(select ?? '');
+  const overlay = select === 'metas' || select === 'proximas' || select === 'lecturas' || /^registro/.test(select ?? '') || /^(ficha:|ordenador|tablon|abrir:|encargos)/.test(select ?? '');
   // Se entra a la hora de la fachada, el atardecer; el botón deja ver las otras
   const [hora, setHora] = useState(FACADE_HORA);
   // El tema de la interfaz sigue a la hora elegida aquí: no hay un segundo selector. La escena no usa estos colores
@@ -1264,7 +1265,9 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
   }, [editable, hasBoard, showingBoard, boardReady]);
   // Hacia dónde mirabas: se conserva aunque Decorar desmonte la habitación
   const yawMemory = useRef(0);
-  const hint = !editable || balda !== null || overlay || !settings.showGuides ? null : reading ? 'Toca para registrar' : 'Elige una lectura';
+  const metas = useMetasMesa(books, home && editable ? reading : null);
+  const conMeta = metas.length > 0 && !noGpu && !select && boardReady > 0 && !limpio && !menuAbierto && !correo.abierto && !liboHabla && !mirando && !vitrina && !puedeDeshacer;
+  const hint = metas.length || !editable || balda !== null || overlay || !settings.showGuides ? null : reading ? 'Toca para registrar' : 'Elige una lectura';
 
   // Guardado: como en el edificio, poco después de cada cambio y siempre al salir
   const pending = useRef(null);
@@ -1748,6 +1751,8 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
           {home && real && editable && hojaEmpezar && hayEjemplos && (
             <HojaEmpezar cuantos={cuantosEjemplos(books)} muestra={muestraEjemplos} onAnadir={() => empezarConLosMios(onAddBook)} onTraer={() => empezarConLosMios(() => onSelect('abrir:import'))} onCerrar={cerrarHoja} />
           )}
+          {conMeta && <MetaMesa key={reading.id} apiRef={apiRef} scene={boardReady} item={metas[0]} open={() => onSelect('metas')} />}
+          {select === 'metas' && home && editable && <MetasHoy items={metas} close={onBack} select={onSelect} />}
           {select === 'proximas' && home && editable && !reading && (
             <ElegirLectura queue={cola} close={onBack} all={verPendientes} started={setInicioLista} />
           )}

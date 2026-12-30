@@ -97,6 +97,7 @@ function Sanctuary() {
     if (!FIGURES_ENABLED && ['vault', 'figure', 'guardian'].includes(p.type)) return null;
     return p;
   }, [location.panel, state.books]);
+  const metaId = panel?.type === 'pisoLab' && panel.select?.startsWith('registro:meta:') ? panel.select.slice('registro:meta:'.length) : null;
   const locRef = useRef(location);
   useEffect(() => {
     locRef.current = location;
@@ -343,9 +344,9 @@ function Sanctuary() {
           timer={timer}
           pendingReport={askPages}
           key={panel.type === 'log' ? panel.id : 'piso-lab'}
-          bookId={panel.type === 'log' ? panel.id : currentBook(state.books, settings)?.id}
+          bookId={panel.type === 'log' ? panel.id : metaId ? state.books.find(b => b.id === metaId && b.status === 'reading' && !b.pausedAt)?.id : currentBook(state.books, settings)?.id}
           initialWeek={panel.select === 'registro:semana'}
-          initialDate={panel.type === 'pisoLab' && panel.select !== 'registro:semana' ? panel.select.split(':')[1] : undefined}
+          initialDate={panel.type === 'pisoLab' && !metaId && panel.select !== 'registro:semana' ? panel.select.split(':')[1] : undefined}
           onClose={close}
           onSummary={verResumen}
           undo={undoLog}
