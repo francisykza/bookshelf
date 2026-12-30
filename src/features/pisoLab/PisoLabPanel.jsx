@@ -260,7 +260,7 @@ function quienOcupa(stage) {
   }
 }
 
-export function Interior({ piso, room, hora, reading, balda, covered, leaning, listing, yawMemory, hint, shelfBooks, onBook, onShelf, onOpenBook, onLost, onApi, onDesk, onDoor, onBoard, onVitrina = null, onHucha = null, hucha = null, onCalendario = null, calendario = null, onHuerto = null, huerto = null, onMiniatura = null, deVisita = false, onReady, aviso = false, cargando = null }) {
+export function Interior({ piso, room, hora, vistaExterior = '', reading, balda, covered, leaning, listing, yawMemory, hint, shelfBooks, onBook, onShelf, onOpenBook, onLost, onApi, onDesk, onDoor, onBoard, onVitrina = null, onHucha = null, hucha = null, onCalendario = null, calendario = null, onHuerto = null, huerto = null, onMiniatura = null, deVisita = false, onReady, aviso = false, cargando = null }) {
   const [picked, setPicked] = useState(null);
   const [pointed, setPointed] = useState(null);
   // 1.178 · De pie en tu habitación ('sillon' o 'sitio': adónde vuelve el botón) o null, sentado
@@ -335,6 +335,10 @@ export function Interior({ piso, room, hora, reading, balda, covered, leaning, l
   useEffect(() => {
     if (api.current?.debug().hora !== hora) api.current?.setHora(hora);
   }, [hora, ready]);
+
+  useEffect(() => {
+    if (ready) api.current?.setVista(vistaExterior);
+  }, [vistaExterior, ready]);
 
   useEffect(() => {
     api.current?.setCovered(covered);
@@ -947,6 +951,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
   const overlay = select === 'metas' || select === 'proximas' || select === 'lecturas' || /^registro/.test(select ?? '') || /^(ficha:|ordenador|tablon|abrir:|encargos)/.test(select ?? '');
   // Se entra a la hora de la fachada, el atardecer; el botón deja ver las otras
   const [hora, setHora] = useState(FACADE_HORA);
+  const [vistaExterior, setVistaExterior] = useState('');
   // El tema de la interfaz sigue a la hora elegida aquí: no hay un segundo selector. La escena no usa estos colores
   useEffect(() => {
     document.documentElement.dataset.uiTheme = hora === 'noche' ? 'noche' : 'dia';
@@ -1489,6 +1494,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
             piso={piso}
             room={inner}
             hora={hora}
+            vistaExterior={vistaExterior}
             reading={reading}
             balda={balda}
             covered={listing || overlay || correo.abierto || menuAbierto}
@@ -1678,7 +1684,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
                 off={overlay || correo.abierto}
                 title={editable ? 'Tu rincón' : `Piso de ${piso.nombre}`}
                 perfil={editable && home && real ? { nombre: 'Tu perfil: aspecto, nombre y privacidad', contenido: <PlacaPerfil compacto userId={real.userId} />, run: () => onSelect('perfil') } : null}
-                hora={hora} setHora={setHora} onSelect={onSelect} desk={openDesk}
+                hora={hora} setHora={setHora} vista={vistaExterior} setVista={editable && inner.items.some(i => i.id === 'ventana') ? setVistaExterior : null} onSelect={onSelect} desk={openDesk}
                 board={hasBoard ? openBoard : null}
                 friends={editable && home ? () => irLibo('amigos') : null}
                 count={amigosLibo?.solicitudes?.length ?? 0}

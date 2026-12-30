@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.328.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.329.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12956,3 +12956,9 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Vetas y nudos sobre el suelo de tablas, tablero de castaño, baldas de nogal, cal mate, tapicería y lino. Se mantienen los tonos de Decorar y los suelos alternativos.
 - Satinado en madera según el encuadre y reflejo de latón según el ambiente de §327. La cubierta de tela de mesa y estantería lleva un barquito dorado, esquinas y título. Una pasada de luz sobre el oro al acercarse, nunca sobre las imágenes de portada. Sin destello si se omite la animación.
 - Los efectos usan las texturas y el ciclo de cámara existentes. Sin cambios de datos ni migraciones. Ver e2e-community/v1328.spec.js.
+
+## 329 · Ventanas y vistas del barrio (1.329.0)
+
+- El piso conserva la vista por fachada, pared y altura. En el piso propio con ventana, Tu rincón → Luz → Vistas permite probar Mar abierto, Gran Hotel del Puerto y Barrio de monte durante la estancia. Según fachada restaura la orientación. Los pisos de cuenta tienen fachada sur y esta elección permite ver también el monte. No se guarda ni se comparte.
+- Día, atardecer y noche para las tres vistas. Veleros en movimiento, reflejos del hotel y la barca de pesca, y encendido escalonado del barrio al atardecer y de noche. Capas de profundidad existentes, macetas si hay plantas, espacio para Lúa. Sin redibujar el paisaje en cada paso.
+- Pausa por ventana fuera de campo, menú, segundo plano o movimiento reducido. Las luces del monte se quedan encendidas al terminar. Sin migraciones. Ver e2e-community/v1329.spec.js.

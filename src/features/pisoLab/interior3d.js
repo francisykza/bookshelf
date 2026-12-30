@@ -1903,6 +1903,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     tex.generateMipmaps = false;
     return tex;
   };
+  let vistaElegida = '';
   let paintRun = 0;
   let paintMs = 0;
   async function paintWindows() {
@@ -1912,10 +1913,12 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     for (const v of ventanas) {
       if (!reachable(v)) continue;
       const horizonZ = EYE + v.horizonte;
-      const art = await paintExterior({ vista: v.vista, hora, planta: v.planta, horizonZ, plants: v.plants });
+      const vista = vistaElegida || v.vista;
+      const art = await paintExterior({ vista, hora, planta: v.planta, horizonZ, plants: v.plants });
       // Otra hora ha llegado antes de que acabara esta: se queda la última
       if (destroyed || run !== paintRun) return;
       const textures = { far: pixelTexture(art.far), mid: pixelTexture(art.mid), near: pixelTexture(art.near), glint: pixelTexture(art.glint) };
+      textures.glint.wrapS = RepeatWrapping;
       textures.glint.wrapT = RepeatWrapping;
       textures.glint.repeat.y = 1 / WATER_FRAMES;
       let entry = outside.find((o) => o.uid === v.uid);
@@ -1929,8 +1932,8 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
           const mesh = new Mesh(outGeo, material);
           const plane = layerPlane(layer, eye, centre);
           if (name === 'glint') {
-            // Solo la franja de agua, un pelo por delante del cielo
-            const zTop = LAYERS.far.z1 - rowOf('far', horizonZ) / PX_PER_CELL;
+            // La franja animada atraviesa el horizonte y queda delante de la capa lejana.
+            const zTop = LAYERS.far.z1 - (rowOf('far', horizonZ) - art.alto) / PX_PER_CELL;
             const k = (eye.d + LAYERS.far.depth) / eye.d;
             const bottom = eye.z + (zTop - art.band / PX_PER_CELL - eye.z) * k;
             const top = eye.z + (zTop - eye.z) * k;
@@ -1947,6 +1950,9 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         outside.push(entry);
         horizonInfo.find((h) => h.uid === v.uid).painted = true;
       }
+      entry.vista = vista;
+      entry.paso = vista === 'monte' && (hora === 'dia' || motion?.matches) ? WATER_FRAMES - 1 : 0;
+      Object.assign(horizonInfo.find(h => h.uid === v.uid), { vista, hotel: vista === 'hotel' });
       for (const name of Object.keys(textures)) {
         const { material } = entry.layers[name];
         material.map?.dispose();
@@ -1956,10 +1962,11 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     }
     paintMs = performance.now() - t0;
     showWater();
+    programarExterior();
     invalidate();
   }
 
-  // El agua: solo cambia de tira en su atlas. No hay animación si la app está en segundo plano, si algo tapa el piso, si pides
+  // Agua, barcos y luces usan la misma franja animada. No hay animación si la app está en segundo plano, si algo tapa el piso, si pides
   // menos movimiento o si la ventana no está a la vista; entonces no se redibuja nada y la imagen se queda quieta.
   let waterFrame = 0;
   let waterTimer = 0;
@@ -1969,12 +1976,16 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   let renderMs = 0;
   const motion = typeof matchMedia === 'function' ? matchMedia(MOTION) : null;
   function showWater() {
-    for (const o of outside) o.layers.glint.material.map.offset.y = (WATER_FRAMES - 1 - waterFrame) / WATER_FRAMES;
-  }
-  const waterAllowed = () => outside.length > 0 && !destroyed && !covered && !motion?.matches && document.visibilityState !== 'hidden';
-  function windowInView() {
-    camera.updateMatrixWorld();
     for (const o of outside) {
+      const map = o.layers.glint.material.map;
+      map.offset.x = o.vista === 'mar' ? -o.paso / map.image.width : 0;
+      map.offset.y = (WATER_FRAMES - 1 - o.paso % WATER_FRAMES) / WATER_FRAMES;
+    }
+  }
+  const waterAllowed = () => outside.length > 0 && !destroyed && !lost && !covered && !motion?.matches && document.visibilityState !== 'hidden';
+  function windowInView(ventanasActivas = outside) {
+    camera.updateMatrixWorld();
+    for (const o of ventanasActivas) {
       const pane = paneOf(o.v);
       let x0 = Infinity;
       let x1 = -Infinity;
@@ -1997,18 +2008,32 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     waterTimer = 0;
     if (!waterAllowed()) return;
     aim();
-    if (windowInView()) {
+    let cambio = false;
+    for (const o of outside) {
+      if (!pendiente(o) || !windowInView([o])) continue;
+      o.paso = (o.paso + 1) % o.layers.glint.material.map.image.width;
+      cambio = true;
+    }
+    if (cambio) {
       waterFrame = (waterFrame + 1) % WATER_FRAMES;
       waterSteps += 1;
       showWater();
       invalidate();
     }
-    waterTimer = setTimeout(waterStep, WATER_MS);
+    programarExterior();
   }
-  function syncWater() {
+  const pendiente = (o) => o.vista !== 'monte' || o.paso < WATER_FRAMES - 1;
+  function programarExterior() {
     clearTimeout(waterTimer);
     waterTimer = 0;
-    if (waterAllowed()) waterTimer = setTimeout(waterStep, WATER_MS);
+    if (motion?.matches) {
+      for (const o of outside) if (o.vista === 'monte') o.paso = WATER_FRAMES - 1;
+      showWater();
+    }
+    if (waterAllowed() && outside.some(pendiente)) waterTimer = setTimeout(waterStep, WATER_MS);
+  }
+  function syncWater() {
+    programarExterior();
     syncBeings();
   }
 
@@ -3165,6 +3190,11 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       cancelAnimationFrame(raf);
       draw();
       return undefined;
+    },
+    setVista(value) {
+      if (value === vistaElegida) return;
+      vistaElegida = value;
+      return paintWindows();
     },
     setHora(value) {
       const start = hora !== value && !reduced()
@@ -4333,7 +4363,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         paused: paused(),
         contextLost: lost,
         restores,
-        exterior: { paintMs: Math.round(paintMs), layers: outside.length * 4, windows: outside.length, waterSteps, waterFrame, waterRunning: Boolean(waterTimer), vista: vistaMesh ? { pasos: vistaPasos, fase: vistaFase, corriendo: Boolean(vistaTimer), nubes: nubesMat.map.offset.x, capas: capasVista.map((c) => c.capa) } : null, renders, renderMs: Math.round(renderMs * 10) / 10, inView: (aim(), windowInView()) },
+        exterior: { pasos: outside.map(o => o.paso), paintMs: Math.round(paintMs), layers: outside.length * 4, windows: outside.length, waterSteps, waterFrame, waterRunning: Boolean(waterTimer), vista: vistaMesh ? { pasos: vistaPasos, fase: vistaFase, corriendo: Boolean(vistaTimer), nubes: nubesMat.map.offset.x, capas: capasVista.map((c) => c.capa) } : null, renders, renderMs: Math.round(renderMs * 10) / 10, inView: (aim(), windowInView()) },
         hora,
         transicionLuz: Boolean(cambioLuz),
         eye: camera.position.y,

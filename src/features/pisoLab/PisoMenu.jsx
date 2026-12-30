@@ -17,6 +17,8 @@ export function PisoMenu({
   loans,
   hora,
   setHora,
+  vista,
+  setVista,
   onSelect,
   desk,
   board,
@@ -120,7 +122,7 @@ export function PisoMenu({
     }
     if (e.key !== 'Tab') return;
     e.stopPropagation();
-    const all = [...sheet.current.querySelectorAll('button')];
+    const all = [...sheet.current.querySelectorAll('button, select')];
     const first = all[0];
     const last = all[all.length - 1];
     if (e.shiftKey && document.activeElement === first) {
@@ -243,14 +245,27 @@ export function PisoMenu({
                 )}
               </h2>
               {light ? (
-                <nav className="luz" aria-label="Luz del piso">
-                  {HORAS.map(([id, label, img]) => (
-                    <button key={id} aria-pressed={hora === id} onClick={() => hide(() => setHora(id))}>
-                      <span style={{ backgroundImage: 'url(' + img + ')' }} />
-                      {label}
-                    </button>
-                  ))}
-                </nav>
+                <>
+                  {setVista && (
+                    <label className="paisaje329">
+                      Vistas
+                      <select value={vista} onChange={(e) => { const id = e.target.value; hide(() => setVista(id)); }}>
+                        <option value="">Según fachada</option>
+                        <option value="mar">Mar abierto</option>
+                        <option value="hotel">Gran Hotel del Puerto</option>
+                        <option value="monte">Barrio de monte</option>
+                      </select>
+                    </label>
+                  )}
+                  <nav className="luz" aria-label="Luz del piso">
+                    {HORAS.map(([id, label, img]) => (
+                      <button key={id} aria-pressed={hora === id} onClick={() => hide(() => setHora(id))}>
+                        <span style={{ backgroundImage: 'url(' + img + ')' }} />
+                        {label}
+                      </button>
+                    ))}
+                  </nav>
+                </>
               ) : (
                 <nav aria-label={loans ? 'Mi piso' : 'Visita'}>
                   {loans && (

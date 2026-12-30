@@ -4,6 +4,7 @@
 //   lejos: cielo, puerto y, si la ventana da a él, el Gran Hotel, con su miniatura sacada del dibujo de `hotelArt.js`.
 // Devuelve lienzos pequeños; quien los usa los convierte en texturas y las libera al salir. Las piezas sin color de la hora
 // se calculan una vez por sesión, y la miniatura del hotel solo se carga si alguna ventana visible da a él.
+import { paisaje, animarPaisaje } from './paisaje';
 import { FACADE_SKY, LEAF, POT, neighbour } from '../edificio/facade';
 import { createRaster, hash, noise, rgb } from '../minigames/libreria-puerto/raster';
 import { ALTURAS, GLINT_ROWS, LAYERS, WATER_FRAMES, colOf, layerSize, rowOf } from './exteriorLayout';
@@ -11,7 +12,7 @@ import { ALTURAS, GLINT_ROWS, LAYERS, WATER_FRAMES, colOf, layerSize, rowOf } fr
 /** El hotel, en la capa lejana: su sitio, en el cristal izquierdo. */
 const HOTEL_S = -0.4;
 const LIT_ID = 900;
-const BOAT_S = [0.2, -0.84, 0.5];
+const SOBRE_HORIZONTE = 16;
 /** Cuánto oscurece el color de la hora a lo que no es cielo: los mismos números de tarde que la fachada. */
 export const TINT = { dia: [1, 1, 1], tarde: [0.8, 0.72, 0.82], noche: [0.3, 0.3, 0.52] };
 /** Lo cercano está a contraluz: más oscuro que la media distancia, para que se separe del cielo. */
@@ -19,18 +20,18 @@ const NEAR_TINT = { dia: [1, 1, 1], tarde: [0.9, 0.78, 0.92], noche: [0.5, 0.5, 
 /** De noche el hotel recibe la luz de la luna: más claro que su cielo, para que no se pierda la silueta. */
 const HOTEL_TINT = { dia: [1, 1, 1], tarde: [0.8, 0.72, 0.82], noche: [0.42, 0.4, 0.6] };
 export const SKY = {
-  dia: [[112, 170, 204], [156, 200, 218], [214, 226, 214], [240, 224, 190]],
+  dia: [[59, 135, 211], [83, 169, 236], [139, 210, 241], [241, 238, 204]],
   tarde: FACADE_SKY,
   noche: [[12, 14, 38], [22, 22, 58], [42, 36, 82], [74, 56, 104]],
 };
-export const WATER = { dia: [[58, 110, 140], [78, 134, 158]], tarde: [[74, 66, 110], [120, 84, 118]], noche: [[16, 22, 48], [26, 34, 66]] };
+export const WATER = { dia: [[18, 123, 164], [41, 171, 192]], tarde: [[58, 62, 119], [104, 79, 131]], noche: [[16, 22, 48], [26, 34, 66]] };
 export const GLINT = { dia: [196, 224, 230], tarde: [246, 184, 136], noche: [120, 136, 176] };
 const REFLECT = { dia: [150, 176, 190], tarde: [255, 214, 150], noche: [255, 206, 132] };
 export const RIDGE = { dia: [130, 150, 150], tarde: [112, 74, 112], noche: [28, 28, 60] };
 export const MOUNT = { dia: [127, 154, 132], tarde: [84, 66, 95], noche: [35, 38, 63] };
 /** Lo que vela la distancia a cada capa, hacia el color del horizonte. */
 const VEIL_MID = { dia: 0.1, tarde: 0.12, noche: 0.06 };
-const VEIL_HOTEL = { dia: 0.22, tarde: 0.2, noche: 0.12 };
+const VEIL_HOTEL = { dia: 0.1, tarde: 0.08, noche: 0.07 };
 export const WALLS = [[228, 196, 182], [222, 210, 188], [226, 186, 78], [196, 140, 128], [214, 196, 160]];
 export const TILE = [176, 98, 72];
 export const LIT = [255, 214, 150];
@@ -111,6 +112,18 @@ function nearPiece(plants) {
   }
   front.shadeEdges();
   const out = pieceOf(front, W, H);
+  if (plants) {
+    for (const s of [-0.66, 0.62]) {
+      const px = colOf('near', s);
+      for (let x = px; x < px + 6; x += 2) {
+        for (let i = W + x; i < W * H; i += W) {
+          if (!(out.pix[i] >>> 24)) continue;
+          out.pix[i - W] = rgb(234, 70, 68);
+          break;
+        }
+      }
+    }
+  }
   nearCache.set(key, out);
   return out;
 }
@@ -206,8 +219,12 @@ async function paintFar(vista, hora, horizonZ) {
     }
   }
   // Colinas al otro lado del puerto, como detrás de la fachada, con sus luces lejanas
-  const ridgeColor = vista === 'monte' ? MOUNT[hora] : RIDGE[hora];
-  const lift = vista === 'monte' ? 34 : 12;
+  if (vista === 'monte') {
+    const canvas = toCanvas(W, H, pix);
+    return { canvas, line, hotel: null, luces: paisaje(canvas, vista, hora, line, null) };
+  }
+  const ridgeColor = RIDGE[hora];
+  const lift = vista === 'mar' ? 4 : 12;
   for (let x = 0; x < W; x += 1) {
     const ridge = Math.round(line - 2 - noise(x * 0.04, 3) * lift - noise(x * 0.16, 8) * 3);
     for (let y = Math.max(0, ridge); y < line; y += 1) {
@@ -244,36 +261,23 @@ async function paintFar(vista, hora, horizonZ) {
     const t = Math.max(0, 1 - (y - line) / 34);
     for (let x = 0; x < W; x += 1) pix[y * W + x] = rgb(...(t + (bayer(x, y) - 0.5) * 0.14 > 0.5 ? shallow : deep));
   }
-  // Unos barcos amarrados, con su mástil: dan escala y dicen «puerto»
-  const boat = mix(ridgeColor, hora === 'noche' ? [10, 10, 26] : [40, 34, 54], 0.6);
-  const hull = rgb(...boat);
-  const sail = rgb(...mix(boat, hora === 'dia' ? [240, 232, 214] : [214, 170, 150], hora === 'noche' ? 0.2 : 0.7));
-  BOAT_S.forEach((s, k) => {
-    const cx = colOf('far', s);
-    const cy = line + 4 + k * 3;
-    const put = (x, y, c) => {
-      if (x >= 0 && x < W && y >= 0 && y < H) pix[y * W + x] = c;
-    };
-    for (let x = -3 - (k % 2); x <= 3; x += 1) put(cx + x, cy, hull);
-    for (let x = -2; x <= 2; x += 1) put(cx + x, cy + 1, hull);
-    for (let y = 1; y <= 6 + k; y += 1) put(cx, cy - y, sail);
-  });
-  return { canvas: toCanvas(W, H, pix), line, hotel };
+  const canvas = toCanvas(W, H, pix);
+  return { canvas, line, hotel, luces: paisaje(canvas, vista, hora, line, hotel) };
 }
 
 /**
  * Los brillos del agua, en un atlas de `WATER_FRAMES` tiras: solo se cambia de tira, sin pintar nada nuevo. Pocos, cortos y a
  * medio tono entre el agua y su luz. Bajo el hotel se concentran y toman el color de sus luces.
  */
-function paintGlint(hora, line, hotel) {
+function paintGlint(hora, vista, { line, hotel, luces }) {
   const [W, H] = layerSize('far');
-  const band = Math.min(H - line, GLINT_ROWS);
+  const band = Math.min(H - line + SOBRE_HORIZONTE, GLINT_ROWS);
   const pix = new Uint32Array(W * band * WATER_FRAMES);
   const water = WATER[hora][1];
   const glint = rgb(...mix(water, GLINT[hora], 0.55));
   const warm = rgb(...mix(water, REFLECT[hora], 0.7));
-  for (let f = 0; f < WATER_FRAMES; f += 1) {
-    for (let y = 1; y < band; y += 3) {
+  for (let f = 0; vista !== 'monte' && f < WATER_FRAMES; f += 1) {
+    for (let y = 1; y < band - SOBRE_HORIZONTE; y += 3) {
       // Más cortos hacia el horizonte, más largos cerca: la perspectiva del agua
       const long = 2 + Math.min(3, Math.floor(y / 10));
       for (let x = (y * 5) % 7; x < W; x += long + 5) {
@@ -286,12 +290,15 @@ function paintGlint(hora, line, hotel) {
         const c = under ? warm : glint;
         for (let k = 0; k < long; k += 1) {
           const px = x + k + shift;
-          if (px >= 0 && px < W) pix[f * band * W + y * W + px] = c;
+          if (hotel && y >= 8 && y <= 19 && Math.abs(px - (W / 2 + 31)) <= 10) continue;
+          if (px >= 0 && px < W) pix[(f * band + SOBRE_HORIZONTE + y) * W + px] = c;
         }
       }
     }
   }
-  return { canvas: toCanvas(W, band * WATER_FRAMES, pix), band };
+  const canvas = toCanvas(W, band * WATER_FRAMES, pix);
+  animarPaisaje(canvas, vista, hora, luces, band, WATER_FRAMES, SOBRE_HORIZONTE);
+  return { canvas, band };
 }
 
 /**
@@ -302,12 +309,13 @@ export async function paintExterior({ vista, hora, planta, horizonZ, plants }) {
   const [nw, nh] = layerSize('near');
   const [mw, mh] = layerSize('mid');
   const far = await paintFar(vista, hora, horizonZ);
-  const glint = paintGlint(hora, far.line, far.hotel);
+  const glint = paintGlint(hora, vista, far);
   const horizon = SKY[hora][SKY[hora].length - 1];
   return {
     far: far.canvas,
     glint: glint.canvas,
     band: glint.band,
+    alto: SOBRE_HORIZONTE,
     mid: toCanvas(mw, mh, lightUp(midPiece(planta, horizonZ), hora, { veil: horizon, veilAmount: VEIL_MID[hora] })),
     near: toCanvas(nw, nh, lightUp(nearPiece(plants), hora, { tints: NEAR_TINT })),
   };

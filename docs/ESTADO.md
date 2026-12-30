@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** **1.326.0 publicada y verificada en libotown.es/sw.js (83fcf5b).** **1.327.0 publicada y verificada en libotown.es/sw.js (2a16a29).** **1.328.0 publicada y verificada en libotown.es/sw.js (9be0f7a).**
+- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** **1.326.0 publicada y verificada en libotown.es/sw.js (83fcf5b).** **1.327.0 publicada y verificada en libotown.es/sw.js (2a16a29).** **1.328.0 publicada y verificada en libotown.es/sw.js (9be0f7a).** 1.329.0 en local, lista para revisión.
 
 - **1.321.0 publicada y verificada en libotown.es/sw.js (9868879).** Sincronización entre dispositivos (§321).
 
@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobar propuesta visual 1.329.0 de ventanas y vistas exteriores. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobar publicación 1.329.0 de ventanas y vistas exteriores. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 30-12-2026 · 1.329.0 Ventanas y vistas del barrio (ChatGPT, sin commit)
+
+- Francisco aprobó construir las tres vistas con nueve combinaciones de luz y tres animaciones. Producción sigue en 1.328.0.
+- SPEC §329, package.json, public/sw.js y src/diag.js. En src/features/pisoLab, paisaje.js, exterior.js e interior3d.js dibujan el mar con veleros, los reflejos del puerto y las luces escalonadas del monte en las capas existentes. PisoLabPanel.jsx, PisoMenu.jsx y rincon.css añaden Vistas en Tu rincón → Luz porque las cuentas reales están en la fachada sur. Según fachada por defecto. La selección afecta a todas las ventanas hasta salir del piso, sin guardarse.
+- Vitest 1862/1862 con seis procesos y límites ampliados. Build correcto con aviso de paquetes >500 kB. Edge en 360 y 390, Supabase simulado. 16/16 de v1322, v1326, v1327 y e2e-community/v1329.spec.js. Capturas y medidas en qa-report/v1329-app/. Giro de 3,5 s a 59,4 y 58,9 FPS, p95 de 16,9 ms en ambos, mismas geometrías y texturas iniciales que 1.328.0. Falta comprobar en teléfonos físicos.
+- Sigue revisar y aprobar la publicación. Versión local completa sin commit, sin migraciones. Dejar fuera .claude/ y sondas previas.
 
 ### 30-12-2026 · 1.328.0 publicada y propuesta de ventanas 1.329.0 (ChatGPT)
 
