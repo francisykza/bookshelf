@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** **1.326.0 publicada y verificada en libotown.es/sw.js (83fcf5b).**
+- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** **1.326.0 publicada y verificada en libotown.es/sw.js (83fcf5b).** 1.327.0 con publicación aprobada.
 
 - **1.321.0 publicada y verificada en libotown.es/sw.js (9868879).** Sincronización entre dispositivos (§321).
 
@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobar propuesta visual 1.327.0 de iluminación y sombras. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente verificar publicación 1.327.0 de iluminación y sombras. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,14 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 30-12-2026 · 1.327.0 La luz de tu rincón (ChatGPT, sin commit)
+
+- Francisco aprobó construir la propuesta de iluminación ambiental y sombras del piso con sus tres animaciones. Producción sigue en 1.326.0.
+- SPEC §327, package.json, public/sw.js y src/diag.js. En src/features/pisoLab, luzDelPiso.js e interior3d.js proyectan el marco de cada ventana, interpolan ambiente y lámparas y refuerzan el contacto de los muebles y el libro. materials.js y lua3d.js ajustan el halo, la tela y la sombra de Lúa. En primera persona, con proyección artística más corta en el suelo. Sin mapas dinámicos de sombras ni ajustes nuevos. Movimiento reducido inmediato.
+- Vitest 1862/1862 con seis procesos y límites de tiempo ampliados. Build correcto con aviso de paquetes >500 kB. Edge 360 y 390 con Supabase simulado. 18/18 de v1322, v1325, v1326 y e2e-community/v1327.spec.js. Se incluyen lámpara reubicada y piso sin ventana ni lámpara. Capturas y medidas locales en qa-report/v1327-app/.
+- Recorrido de la auditoría en desarrollo, una muestra por tamaño. 59,4 FPS y p95 de 16,9 ms en ambos, mismas llamadas y recursos iniciales. Primer dibujo 2206 y 2073 ms frente a 1930 y 1945 en §325. Volver a medir en producción y teléfonos físicos, sin concluir causalidad ni consumo.
+- Sigue revisar y aprobar la publicación. Versión local completa sin commit, sin migraciones. Dejar fuera .claude/ y sondas previas.
 
 ### 30-12-2026 · 1.326.0 publicada y propuesta de iluminación 1.327.0 (ChatGPT)
 

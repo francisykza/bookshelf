@@ -4,6 +4,7 @@
 // ves aquí. La geometría de cada pieza del catálogo se comparte entre pisos; lo demás (materiales, texturas, luces y el
 // lienzo) es de cada montaje y `destroy()` lo libera. Solo se dibuja cuando algo cambia.
 import { AdditiveBlending, Sprite, SpriteMaterial, AmbientLight, BackSide, Box3, BoxGeometry, CylinderGeometry, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, Float32BufferAttribute, Group, HemisphereLight, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NearestFilter, PerspectiveCamera, Plane, PlaneGeometry, PointLight, Raycaster, RepeatWrapping, SRGBColorSpace, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
+import { luzDelPiso } from './luzDelPiso';
 import { crearLua } from './lua3d';
 import { PAREDES, catalogItem } from '../edificio/catalog';
 import { SILLON_CAPA_BASE, shapeOf } from '../edificio/furniture';
@@ -349,8 +350,8 @@ function wallSegments(length, panes) {
 
 /** Luz de cada hora. La inicial, 'tarde', es la de la fachada: se sale del portal y se entra a la misma hora. */
 const LIGHT = {
-  tarde: { hemi: 1, hemiColor: '#f4e2dc', ambient: 0.16, sun: 0.62, sunColor: '#ffc4a4', lamp: 3, clear: '#d68078', fabric: '#e6dcda', brass: '#f2d8bc', wood: '#e0c4b4' },
-  dia: { hemi: 1.55, hemiColor: '#fff1d6', ambient: 0, sun: 1.35, sunColor: '#ffe6bf', lamp: 1.5, clear: '#b8d5e2', fabric: '#ffffff', brass: '#ffffff', wood: '#ffffff' },
+  tarde: { hemi: 1, hemiColor: '#f4e2dc', ambient: 0.16, sun: 0.62, sunColor: '#ffb578', lamp: 4, clear: '#d68078', fabric: '#e6dcda', brass: '#f2d8bc', wood: '#e0c4b4' },
+  dia: { hemi: 1.55, hemiColor: '#fff1d6', ambient: 0, sun: 1.35, sunColor: '#ffe6bf', lamp: 0, clear: '#b8d5e2', fabric: '#ffffff', brass: '#ffffff', wood: '#ffffff' },
   noche: { hemi: 0.5, hemiColor: '#6f7099', ambient: 0.35, sun: 0.1, sunColor: '#ffe6bf', lamp: 6, clear: '#14142a', fabric: '#8a86a0', brass: '#a08878', wood: '#857c98' },
 };
 
@@ -1573,7 +1574,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     // Sombra de contacto: sale del propio libro y se tiende un poco hacia ti, porque la luz viene de delante
     const shadow = new Mesh(own('geometries', new PlaneGeometry(1, 1)), own('materials', new MeshBasicMaterial({ map: own('textures', footShadowTexture(dims.width, dims.length, BOOK_SHADOW, 96)), transparent: true, alphaTest: 0.1, depthWrite: false })));
     shadow.rotation.x = -Math.PI / 2;
-    shadow.position.set(0.012, 0.004, 0.02);
+    shadow.position.set(0.018, 0.004, 0.032);
     const fitShadow = ({ width, length }) => shadow.scale.set(width + BOOK_SHADOW * 2, length + BOOK_SHADOW * 2, 1);
     fitShadow(dims);
     group.add(shadow, body, hit);
@@ -1641,6 +1642,31 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     scene.add(placa);
     return { wallInfo, material, baked: new Map() };
   });
+  const ambiente = luzDelPiso({ ventanas, lamps, pane: PANE, Vector3, Color });
+  if (!arriba && !room.sala) {
+    ambiente.preparar(floorMat, { proyectar: true });
+    for (const t of tableKits) ambiente.preparar(t.material, { proyectar: true, fundir: true });
+    for (const { material } of wallLayers) ambiente.preparar(material, { fundir: true });
+    for (const kit of lampKits.values()) ambiente.preparar(kit.shade, { fundir: true, pantalla: true });
+    // Contacto en la propia textura del suelo, sin otra malla ni otras llamadas de dibujo.
+    const lienzo = floorTex.image, g = lienzo.getContext('2d');
+    g.save();
+    g.scale(lienzo.width / ROOM.w, lienzo.height / ROOM.d);
+    for (const item of room.items) {
+      if (!ESTANTERIAS.has(item.id) && item.id !== 'lampara-pie' && item.id !== 'sillon' && item.id !== 'sillon-capa') continue;
+      const r = rectOf(item);
+      const base = item.id === 'lampara-pie';
+      g.fillStyle = 'rgba(27,10,26,.17)';
+      for (const margen of [.16, .08, .02]) {
+        g.beginPath();
+        if (base) g.ellipse(item.x + .5, item.y + .5, .25 + margen, .25 + margen, 0, 0, Math.PI * 2);
+        else g.rect(r.x0 - margen, r.y0 - margen, r.x1 - r.x0 + 2 * margen, r.y1 - r.y0 + 2 * margen);
+        g.fill();
+      }
+    }
+    g.restore();
+    floorTex.needsUpdate = true;
+  }
   function paintWalls() {
     for (const layer of wallLayers) {
       if (!layer.baked.has(hora)) layer.baked.set(hora, own('textures', wallTexture(wallColor, { w: layer.wallInfo.length, h: layer.wallInfo.h, lights: layer.wallInfo.lights, hora, warmth: nightWarmth, panes: layer.wallInfo.panes, revest: wallRevest })));
@@ -2126,6 +2152,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       k.shade.needsUpdate = true;
     }
     paintWalls();
+    ambiente.fijar(hora);
     renderer.setClearColor(arriba ? FONDO_ARRIBA : light.clear);
   }
 
@@ -2350,8 +2377,10 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       colocarLua?.(aviso);
     }
     if (cambioLuz) {
-      const t = reduced() ? 1 : Math.min(1, (performance.now() - cambioLuz.start) / 450);
+      const t = reduced() ? 1 : Math.min(1, (performance.now() - cambioLuz.start) / 780);
       const k = t * t * (3 - 2 * t);
+      ambiente.animar(t);
+      for (const { material, color, final } of cambioLuz.tintes) material.color.lerpColors(color, final, k);
       for (const { light, color, intensity, endColor, end } of cambioLuz.lights) {
         light.color.lerpColors(color, endColor, k);
         light.intensity = intensity + (end - intensity) * k;
@@ -3129,12 +3158,19 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       const start = hora !== value && !reduced()
         ? [hemi, ambient, sun, ...lampLights].map(light => ({ light, color: light.color.clone(), intensity: light.intensity }))
         : null;
+      const inicio = start && ambiente.estado();
+      const tintes = start && [...woodMats, ...fabrics.values(), ...Array.from(lampKits.values(), kit => kit.body)]
+        .map(material => ({ material, color: material.color.clone() }));
       hora = value;
       applyLight();
-      if (start) cambioLuz = {
-        start: performance.now(),
-        lights: start.map(item => ({ ...item, endColor: item.light.color.clone(), end: item.light.intensity })),
-      };
+      if (start) {
+        ambiente.iniciar(inicio);
+        cambioLuz = {
+          tintes: tintes.map(item => ({ ...item, final: item.material.color.clone() })),
+          start: performance.now(),
+          lights: start.map(item => ({ ...item, endColor: item.light.color.clone(), end: item.light.intensity })),
+        };
+      }
       applyBoardLight();
       paintWindows();
       if (vistaMat) {
@@ -3159,6 +3195,8 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         layer.baked.clear();
       }
       paintWalls();
+      ambiente.fijar(hora);
+      cambioLuz = null;
       invalidate();
     },
     /** Con la ficha o el registro encima no se ve el piso: el agua se para. */
@@ -4285,6 +4323,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         restores,
         exterior: { paintMs: Math.round(paintMs), layers: outside.length * 4, windows: outside.length, waterSteps, waterFrame, waterRunning: Boolean(waterTimer), vista: vistaMesh ? { pasos: vistaPasos, fase: vistaFase, corriendo: Boolean(vistaTimer), nubes: nubesMat.map.offset.x, capas: capasVista.map((c) => c.capa) } : null, renders, renderMs: Math.round(renderMs * 10) / 10, inView: (aim(), windowInView()) },
         hora,
+        transicionLuz: Boolean(cambioLuz),
         eye: camera.position.y,
       };
     },

@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.326.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.327.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12944,3 +12944,9 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - La biblioteca del piso propio funciona también si se pierde WebGL. El registro y el ordenador conservan sus accesos.
 - Lienzo y marcapáginas comparten el gesto de cámara. Un ancho útil gira 1,5 radianes dentro de los límites del piso. Un arrastre no abre metas. Con poca altura en horizontal la marca se coloca sobre el libro.
 - Tu rincón suspende el dibujo ambiental y actualiza la escena al volver. Sin migraciones. Ver e2e-community/v1326.spec.js.
+
+## 327 · La luz de tu rincón (1.327.0)
+
+- En Tu rincón → Luz se mantienen Día, Tarde y Noche. En el piso en primera persona la transición de 780 ms funde ambiente y materiales, enciende progresivamente las lámparas y desplaza la proyección del marco de las ventanas sobre el suelo y los tableros. Movimiento reducido cambia de inmediato.
+- Proyección estilizada en coordenadas del piso, más corta en el suelo para que se vea desde el sillón. Luz cálida localizada según la posición de las lámparas. Sombras de contacto en la base de estanterías, sillón y lámparas de pie, libro y Lúa. Sin mapas de sombras dinámicos ni bucle adicional.
+- El editor desde arriba conserva su vista de colocación. Sin cambios de datos ni migraciones. Ver e2e-community/v1327.spec.js.

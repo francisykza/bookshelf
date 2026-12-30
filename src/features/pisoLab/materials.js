@@ -82,20 +82,21 @@ export function wallTexture(tono, { w, h, lights, hora, warmth = 0, panes = [], 
   const r = probe();
   const ramp = r.rampOf(tono);
   const pinta = revestimiento(revest, tono, r);
-  const BANDS = 5;
-  const BLEND = 0.2;
+  const BANDS = 10;
+  const BLEND = 0.65;
   // Cuánta luz lleva cada banda: las de fuera, más cerca entre sí para que el halo se funda con el malva
-  const WARMTH = [0, 0.12, 0.28, 0.56, 0.8, 1];
+  const WARMTH = [0, 0.045, 0.1, 0.18, 0.28, 0.42, 0.56, 0.68, 0.8, 0.91, 1];
   const size = [w * FLOOR_PX, Math.round(h * FLOOR_PX)];
   const canvas = canvasOf(size[0], size[1], (x, y) => {
     const s = (x + 0.5) / FLOOR_PX;
     const z = h - (y + 0.5) / FLOOR_PX;
     let g = 0;
     for (const l of lights) {
+      if (hora === 'dia') break;
       // De noche, un halo algo mayor alrededor de la lámpara; lejos de ella, la pared sigue en penumbra
       const reach = (2.25 + l.depth * 0.26) * (hora === 'noche' ? 1.2 : 1);
       const d = Math.hypot(s - l.s, (z - l.z) * 1.12) / reach;
-      if (d < 1) g += (1 - d) ** 1.7 * Math.max(0.15, 1 - l.depth * 0.1);
+      if (d < 1) g += (1 - d) ** 1.7 * Math.max(0, 1 - l.depth * 0.16);
     }
     g = Math.min(1, g);
     const band = Math.max(0, Math.min(BANDS, Math.floor(g * BANDS + 0.5 + (r.bayerAt(x, y) - 0.5) * BLEND)));
@@ -118,12 +119,12 @@ export function wallTexture(tono, { w, h, lights, hora, warmth = 0, panes = [], 
       ? 0.92
       : 1;
     const shadow = patch * foot * crown * seam * around;
-    const propio = pinta?.({ x, y: size[1] - 1 - y, s, z, w, h, luz: band });
+    const propio = pinta?.({ x, y: size[1] - 1 - y, s, z, w, h, luz: Math.round(band / 2) });
     const tone = multiply(propio ?? (band >= BANDS - 1 ? ramp[4] : top ? ramp[2] : ramp[3]), [shadow, shadow, shadow]);
     if (hora === 'dia') return tone;
-    if (hora === 'noche') return multiply(tone, [0.29 + warmth * 0.02 + k * 1.0, 0.29 + warmth * 0.01 + k * 0.74, 0.47 - warmth * 0.03 + k * 0.08]);
+    if (hora === 'noche') return multiply(tone, [0.245 + warmth * 0.02 + k * 1.12, 0.295 + warmth * 0.01 + k * 0.78, 0.54 - warmth * 0.03 + k * 0.1]);
     // Tarde: atenúa sin cambiar el matiz; con el malva de antes, salvia, yeso y rosa acababan casi iguales
-    return multiply(tone, [0.71 + k * 0.44, 0.69 + k * 0.32, 0.72 + k * 0.08]);
+    return multiply(tone, [0.77 + k * 0.45, 0.63 + k * 0.36, 0.62 + k * 0.1]);
   });
   return texture(canvas);
 }
@@ -176,7 +177,10 @@ export function lampTexture(tono, lit) {
         // Más clara abajo, de donde sale la luz, y apagada hacia los cantos
         const band = (v > 0.34 ? 0.55 : 0) + (v > 0.66 ? 0.45 : 0) - (u > 0.86 ? 0.55 : 0);
         if (!lit) return cloth[clampTone((front ? 2.9 : 1.4) + band * 0.5 + bayer(x, y))];
-        return glow[clampTone((front ? 2.9 : 1.7) + band)];
+        // La bombilla aclara el centro de la tela sin perder el tono elegido.
+        const centro = Math.max(0, 1 - u * u - (v - 0.6) ** 2 * 2.8);
+        const base = glow[clampTone((front ? 2.9 : 1.7) + band)];
+        return multiply(base, [0.96 + centro * 0.26, 0.86 + centro * 0.23, 0.69 + centro * 0.34]);
       }
       if (inside(LAMP.top, x, y)) return lit ? glow[4] : cloth[4];
       if (inside(LAMP.under, x, y)) {
