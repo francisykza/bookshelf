@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.334.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.335.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12992,3 +12992,8 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Exterior art déco con pilastras, ventanales de lectura, corona escalonada, cartel de latón y barquito, marquesina, puertas y acceso lateral al casino. En 3D la limusina queda a la izquierda de la alfombra.
 - Jardineras en el acceso, la balconada y la azotea según la estación del piso (§332). Sin estación se omiten las jardineras de temporada.
 - Barrido de focos en la corona, encendido progresivo de habitaciones con siluetas y destello dorado al seleccionar planta. Acercamiento en 3D, con entrada directa a las salas abiertas. Se conserva el Directorio, la alternativa 2D y el movimiento reducido.
+
+## 335 · Paseo por el puerto (1.335.0)
+
+- Al tomar la limusina, paseo de 3,4 s hasta la plaza en 3D o 2D sin encadenar la antigua llegada a pie. El coche se salta con un toque, teclado o Directorio. Mapa, acceso a salas y movimiento reducido van directos. Se mantiene la caminata hasta la puerta desde la plaza.
+- Capas de cielo, hotel, bahía, librerías con jardineras de temporada (§332), farolas y muelle a distintas velocidades. Limusina con lector y lámpara, ruedas, suspensión y faros. Agua bajo el muro de §333 con reflejos y barquito dorado. Dibujo local en canvas sin descargas.

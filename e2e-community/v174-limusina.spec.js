@@ -51,9 +51,8 @@ test('la limusina del portal lleva al Gran Hotel, y Atrás vuelve', async ({ pag
 
   await limo.click();
   const hotel = page.getByRole('dialog', { name: 'El Gran Hotel del Puerto' });
-  // 1.115: con el hotel en 3D no hay viaje; bajas de la limusina en la plaza y andas hasta la vista de siempre
-  // (el viaje 2D queda para cuando no hay WebGL)
-  await expect(hotel.locator('canvas.hotel-canvas')).toBeVisible();
+  await expect(hotel.locator('.gh-ride')).toBeVisible({timeout:15000});
+  await expect(hotel.locator('canvas.hotel-canvas')).toBeVisible({timeout:20000});
   await expect(hotel.getByRole('button', { name: /^En limusina hacia el Gran Hotel/ })).toHaveCount(0);
   await expect(hotel.locator('.gh-art')).not.toHaveClass(/is-walking/, { timeout: 8000 });
   await page.waitForTimeout(600);

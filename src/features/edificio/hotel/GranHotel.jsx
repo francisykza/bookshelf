@@ -11,13 +11,13 @@
 // lleva un filete de latón con un rombo a su izquierda (hotelView.js). «Directorio», en la barra, abre la lista de las
 // plantas con su estado: elegir una ahí es lo mismo que tocarla en la fachada.
 // «Exteriores en 3D», bloque 3 (11-11-2026): la fachada es la plaza del muelle en 3D (hotelView3d.js), con la misma
-// cartela, el mismo Directorio y las plantas que se tocan en la torre. Se llega bajando de la limusina junto a la
-// marquesina (sin el viaje 2D, que queda con la fachada 2D cuando no hay WebGL) y se anda hasta la puerta al entrar.
+// cartela, el mismo Directorio y las plantas que se tocan en la torre. El paseo por el puerto termina en la plaza.
+// Al entrar en una sala se sigue andando hasta la puerta.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useEstacion } from '../../pisoLab/useEstacion';
 import { FLOOR_ORDER, mountHotel, ZONES } from './hotelView';
 import { Casino } from './Casino';
-import { mountRide } from './ride';
+import { mountRide, vistaPlaza } from './ride';
 import { canHotel3d, mountHotelView3d } from './hotelView3d';
 import { Vestibulo } from './Vestibulo';
 import { Almacen } from './Almacen';
@@ -32,31 +32,35 @@ const hotel3d = () => (has3d ??= canHotel3d());
 function LimoRide({ onDone }) {
   const host = useRef(null);
   const done = useRef(onDone);
-  const [leaving, setLeaving] = useState(false);
+  const { estacion } = useEstacion();
   useEffect(() => {
     done.current = onDone;
   }, [onDone]);
   useEffect(() => {
-    let t = 0;
-    const ride = mountRide(host.current, {
-      onArrive: () => {
-        setLeaving(true);
-        t = setTimeout(() => done.current(), 350);
-      },
-    });
-    return () => {
-      clearTimeout(t);
-      ride.destroy();
-    };
-  }, []);
+    const ride = mountRide(host.current, { estacion, onArrive: () => done.current() });
+    return () => ride.destroy();
+  }, [estacion]);
   return (
-    <button type="button" className={leaving ? 'gh-ride is-leaving' : 'gh-ride'} onClick={() => done.current()} aria-label="En limusina hacia el Gran Hotel. Toca para llegar ya.">
+    <button type="button" className="gh-ride" onClick={() => done.current()} aria-label="En limusina hacia el Gran Hotel. Toca para llegar ya.">
       <span className="gh-ride__view" ref={host} aria-hidden="true" />
       <span className="gh-ride__note" aria-hidden="true">
-        Camino del Gran Hotel…
+        Camino del Gran Hotel…<small>Toca para llegar ya</small>
       </span>
     </button>
   );
+}
+
+// Damos al navegador la oportunidad de presentar la llegada antes de montar la plaza 3D.
+function Llegada({ terminar }) {
+  const host = useRef(null);
+  useLayoutEffect(() => {
+    host.current.replaceChildren(vistaPlaza());
+    let raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame(() => terminar(false));
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [terminar]);
+  return <div className="gh-llegada" role="status" aria-label="Llegada al Gran Hotel del Puerto" ref={host} />;
 }
 
 /** El Directorio: las plantas reales de arriba abajo, con su estado. Elegir una es lo mismo que tocarla en la fachada. */
@@ -93,7 +97,7 @@ function Directory({ zone, onPick, onClose }) {
 }
 
 /** La fachada viva del hotel; la planta elegida se dice en la cartela del pie. */
-function HotelFacade({ onEnter, directory, onDirectory, arrive = false }) {
+function HotelFacade({ onEnter, directory, onDirectory }) {
   const box = useRef(null);
   const host = useRef(null);
   const foot = useRef(null);
@@ -125,10 +129,10 @@ function HotelFacade({ onEnter, directory, onDirectory, arrive = false }) {
       setZones(v.zones);
       if (import.meta.env.DEV) window.__granHotel = v;
     };
-    const v = hotel3d() ? mountHotelView3d(host.current, { ...opts, arrive, onFallback: use }) : mountHotel(host.current, opts);
+    const v = hotel3d() ? mountHotelView3d(host.current, { ...opts, onFallback: use }) : mountHotel(host.current, opts);
     use(v);
     return () => view.current?.destroy();
-  }, [arrive, estacion]);
+  }, [estacion]);
   // El alto que hay (de la barra al pie de la pantalla) y el de la cartela: el hotel cabe entre los dos
   useLayoutEffect(() => {
     const fit = () => {
@@ -220,13 +224,8 @@ function HotelFacade({ onEnter, directory, onDirectory, arrive = false }) {
  */
 export function GranHotel({ room = null, onRoom = () => {}, directory = false, onDirectory = () => {}, soundOn = false, timer = null, askPages = false, onPagesDone, onOpenCalendar, onInventory = () => {}, destino = null, sinViaje = false }) {
   // Si se llega ya a una sala (el aviso de la mesa para dos), sin el viaje
-  // Con el hotel en 3D no hay viaje: bajas de la limusina en la plaza (la primera vez que se ve la fachada)
-  const [riding, setRiding] = useState(() => !sinViaje && !reducedMotion() && !room && !hotel3d());
-  const [arrive, setArrive] = useState(() => !sinViaje && !room && !reducedMotion());
-  const toRoom = (r) => {
-    setArrive(false);
-    onRoom(r);
-  };
+  // Tanto en 3D como en 2D el recorrido termina en la plaza sin un segundo paseo.
+  const [riding, setRiding] = useState(() => !sinViaje && !reducedMotion() && !room);
   // Abrir el Directorio durante el viaje es llegar ya
   if (directory && riding) setRiding(false);
   return (
@@ -234,8 +233,10 @@ export function GranHotel({ room = null, onRoom = () => {}, directory = false, o
       <h2 className="px-sr" id="ed-title">
         El Gran Hotel del Puerto
       </h2>
-      {riding ? (
-        <LimoRide onDone={() => setRiding(false)} />
+      {riding === 'plaza' ? (
+        <Llegada terminar={setRiding} />
+      ) : riding ? (
+        <LimoRide onDone={() => setRiding('plaza')} />
       ) : room === 'vestibulo' ? (
         <Vestibulo onStreet={() => onRoom(null)} onFloor={onRoom} />
       ) : room === 'casino' ? (
@@ -245,7 +246,7 @@ export function GranHotel({ room = null, onRoom = () => {}, directory = false, o
       ) : room === 'cafe' && timer ? (
         <SalaLectura onStreet={() => onRoom(null)} timer={timer} askPages={askPages} onPagesDone={onPagesDone} onOpenCalendar={onOpenCalendar} soundOn={soundOn} />
       ) : (
-        <HotelFacade onEnter={toRoom} directory={directory} onDirectory={onDirectory} arrive={arrive} />
+        <HotelFacade onEnter={onRoom} directory={directory} onDirectory={onDirectory} />
       )}
     </div>
   );

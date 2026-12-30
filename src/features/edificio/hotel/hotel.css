@@ -19,20 +19,33 @@
   position: relative;
   display: block;
   width: 100%;
-  height: calc(100dvh - 72px - env(safe-area-inset-top));
-  max-height: 760px;
+  height: min(94dvh, 980px);
   padding: 0;
   border: 0;
   overflow: hidden;
   background: #0a0c22;
   color: #f6ecd8;
   cursor: pointer;
-  transition: opacity 0.35s;
   -webkit-tap-highlight-color: transparent;
 }
 
-.gh-ride.is-leaving {
-  opacity: 0;
+@media (max-width: 699px) {
+  .gh-ride { height: calc(100dvh - env(safe-area-inset-bottom)); }
+}
+
+.gh-llegada {
+  height: min(100dvh, 980px);
+  display: grid;
+  place-items: center;
+  background: #080e28;
+}
+
+.gh-llegada canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  image-rendering: pixelated;
 }
 
 .gh-ride:focus-visible {
@@ -45,42 +58,28 @@
   inset: 0;
 }
 
-.gh-ride__layer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  transform-origin: 0 0;
-  will-change: transform;
+.gh-ride__view canvas {
+  display:block;
+  width:100%;
+  height:100%;
+  image-rendering:pixelated;
+  object-fit:cover;
 }
 
-.gh-ride__scene,
-.gh-ride__car {
-  position: absolute;
-  top: 0;
-  left: 0;
-  image-rendering: pixelated;
-}
-
-/* La luz de los faros sobre la calzada */
-.gh-ride__beam {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 46px;
-  height: 22px;
-  background: linear-gradient(90deg, rgb(255 236 180 / 0.42), rgb(255 236 180 / 0));
-  clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 70%);
-  transform-origin: 0 50%;
-  pointer-events: none;
+.gh-ride__note small {
+  display:block;
+  color:#ffda98;
+  font-size:.8em;
+  margin-top:.22em;
 }
 
 .gh-ride__note {
   position: absolute;
   left: 0;
   right: 0;
-  top: 18px;
+  top: max(10%, calc(68px + env(safe-area-inset-top)));
   font:
-    italic 500 1.15rem/1.2 'Cormorant Garamond',
+    italic 500 clamp(1.15rem, 5.5vw, 1.6rem)/1.2 'Cormorant Garamond',
     Georgia,
     serif;
   text-align: center;

@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** **1.326.0 publicada y verificada en libotown.es/sw.js (83fcf5b).** **1.327.0 publicada y verificada en libotown.es/sw.js (2a16a29).** **1.328.0 publicada y verificada en libotown.es/sw.js (9be0f7a).** **1.329.0 publicada y verificada en libotown.es/sw.js (5a7072d).** **1.330.0 publicada y verificada en libotown.es/sw.js (3764c59).** **1.331.0 publicada y verificada en libotown.es/sw.js (0db50ff).** **1.332.0 publicada y verificada en libotown.es/sw.js (565e404).** **1.333.0 publicada y verificada en libotown.es/sw.js (993f559).** **1.334.0 publicada y verificada en libotown.es/sw.js (fde3487).**
+- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** **1.326.0 publicada y verificada en libotown.es/sw.js (83fcf5b).** **1.327.0 publicada y verificada en libotown.es/sw.js (2a16a29).** **1.328.0 publicada y verificada en libotown.es/sw.js (9be0f7a).** **1.329.0 publicada y verificada en libotown.es/sw.js (5a7072d).** **1.330.0 publicada y verificada en libotown.es/sw.js (3764c59).** **1.331.0 publicada y verificada en libotown.es/sw.js (0db50ff).** **1.332.0 publicada y verificada en libotown.es/sw.js (565e404).** **1.333.0 publicada y verificada en libotown.es/sw.js (993f559).** **1.334.0 publicada y verificada en libotown.es/sw.js (fde3487).** 1.335.0 en local, lista para revisión.
 
 - **1.321.0 publicada y verificada en libotown.es/sw.js (9868879).** Sincronización entre dispositivos (§321).
 
@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobar propuesta visual 1.335.0 del trayecto en limusina al Gran Hotel. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobar publicación 1.335.0 del trayecto en limusina al Gran Hotel. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 30-12-2026 · 1.335.0 Paseo por el puerto (ChatGPT, sin commit)
+
+- Francisco aprobó el paseo en limusina con tres animaciones y jardineras de temporada. Producción sigue en 1.334.0.
+- SPEC §335, package.json, public/sw.js y src/diag.js. GranHotel.jsx, hotel.css y ride.js en src/features/edificio/hotel. Capas de paisaje, coche con lector, ruedas, suspensión y faros, agua bajo el muelle y barquito. La vista 3D antes omitía el paseo. En ambas vistas dura 3,4 s y se salta tocando o con el Directorio, sin segunda llegada andando. Vista breve del hotel mientras se monta la plaza, que en el entorno de pruebas puede tardar varios segundos. Mapa, salas directas y movimiento reducido sin viaje.
+- Edge con datos simulados y sin vídeo. v1335.spec.js 12/12 a 360 y 390, v1115-hotel3d y v174-limusina actualizadas para la llegada y 4/4 a 390. Capturas qa-report/v1335-app. Vitest 1862/1862 y build correcto con aviso de paquetes de más de 500 kB. Falta móvil físico.
+- Sigue revisar y aprobar publicación. Todo §335 sin commit, sin migraciones. Dejar fuera .claude/ y sondas.
 
 ### 30-12-2026 · 1.334.0 publicada y propuesta visual 1.335.0 (ChatGPT)
 

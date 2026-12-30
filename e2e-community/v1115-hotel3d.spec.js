@@ -1,5 +1,5 @@
 // 1.115 (SPEC §115, «Exteriores en 3D», bloque 3) · El Gran Hotel en 3D en la app, con Supabase simulado: desde el
-// portal se anda hasta la limusina y se baja junto a la marquesina, mirando la torre, hasta la plaza (sin el viaje 2D);
+// portal se anda hasta la limusina y se llega a la plaza tras el paseo por el puerto;
 // las plantas se tocan en la torre y la cartela dice cuál es, con su filete de latón; el Directorio da lo mismo; una
 // planta abierta se entra andando hasta la puerta y, al salir, se vuelve a la plaza. Capturas y vídeo en
 // qa-report/hotel3d-app/.
@@ -27,7 +27,8 @@ async function toHotel(page, { reduced = false } = {}) {
   await expect(portal.locator('.ed-facade')).not.toHaveClass(/is-arriving/, { timeout: 15000 });
   await portal.getByRole('button', { name: 'Coger la limusina al Gran Hotel' }).click({ timeout: 15000 });
   const hotel = page.getByRole('dialog', { name: 'El Gran Hotel del Puerto' });
-  await expect(hotel.locator('canvas.hotel-canvas')).toBeVisible({ timeout: 15000 });
+  if (!reduced) await expect(hotel.locator('.gh-ride')).toBeVisible({timeout:15000});
+  await expect(hotel.locator('canvas.hotel-canvas')).toBeVisible({ timeout: 20000 });
   return hotel;
 }
 
@@ -47,12 +48,9 @@ test('el Gran Hotel en 3D: bajar de la limusina, tocar las plantas, el Directori
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   const hotel = await toHotel(page);
-  // Sin viaje en 2D: la fachada es 3D y llegas andando desde la limusina
+  // El viaje termina en la fachada 3D sin encadenar otra llegada
   await expect(hotel.getByRole('button', { name: /^En limusina/ })).toHaveCount(0);
   expect(await page.evaluate(() => window.__granHotel.mode)).toBe('3d');
-  await expect(hotel.locator('.gh-art')).toHaveClass(/is-walking/);
-  await page.waitForTimeout(700);
-  await page.screenshot({ path: join(DIR, `1-bajando-de-la-limusina-${tag}.png`) });
   await expect(hotel.locator('.gh-art')).not.toHaveClass(/is-walking/, { timeout: 8000 });
   await page.waitForTimeout(400);
   await page.screenshot({ path: join(DIR, `2-la-plaza-${tag}.png`) });
@@ -106,7 +104,7 @@ test('el Gran Hotel en 3D: bajar de la limusina, tocar las plantas, el Directori
 
   // Una planta abierta: se anda hasta la puerta y se entra en el vestíbulo; al salir, otra vez en la plaza
   await page.evaluate(() => window.__granHotel.hotel().setView(0));
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(800);
   const lobby = await zoneAt(page, 'vestibulo');
   await page.mouse.click(lobby.x, lobby.y);
   await expect(hotel.locator('.gh-art')).toHaveClass(/is-walking/);
