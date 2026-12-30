@@ -14,24 +14,24 @@ const HOTEL_S = -0.4;
 const LIT_ID = 900;
 const SOBRE_HORIZONTE = 16;
 /** Cuánto oscurece el color de la hora a lo que no es cielo: los mismos números de tarde que la fachada. */
-export const TINT = { dia: [1, 1, 1], tarde: [0.8, 0.72, 0.82], noche: [0.3, 0.3, 0.52] };
+export const TINT = { alba: [0.87, 0.76, 0.94], dia: [1, 1, 1], tarde: [0.8, 0.72, 0.82], noche: [0.3, 0.3, 0.52] };
 /** Lo cercano está a contraluz: más oscuro que la media distancia, para que se separe del cielo. */
-const NEAR_TINT = { dia: [1, 1, 1], tarde: [0.9, 0.78, 0.92], noche: [0.5, 0.5, 0.74] };
+const NEAR_TINT = { alba: [0.96, 0.83, 0.98], dia: [1, 1, 1], tarde: [0.9, 0.78, 0.92], noche: [0.5, 0.5, 0.74] };
 /** De noche el hotel recibe la luz de la luna: más claro que su cielo, para que no se pierda la silueta. */
-const HOTEL_TINT = { dia: [1, 1, 1], tarde: [0.8, 0.72, 0.82], noche: [0.42, 0.4, 0.6] };
+const HOTEL_TINT = { alba: [0.86, 0.75, 0.94], dia: [1, 1, 1], tarde: [0.8, 0.72, 0.82], noche: [0.42, 0.4, 0.6] };
 export const SKY = {
-  dia: [[59, 135, 211], [83, 169, 236], [139, 210, 241], [241, 238, 204]],
+  alba: [[77, 78, 162], [152, 120, 194], [252, 158, 170], [255, 219, 167]], dia: [[59, 135, 211], [83, 169, 236], [139, 210, 241], [241, 238, 204]],
   tarde: FACADE_SKY,
   noche: [[12, 14, 38], [22, 22, 58], [42, 36, 82], [74, 56, 104]],
 };
-export const WATER = { dia: [[18, 123, 164], [41, 171, 192]], tarde: [[58, 62, 119], [104, 79, 131]], noche: [[16, 22, 48], [26, 34, 66]] };
-export const GLINT = { dia: [196, 224, 230], tarde: [246, 184, 136], noche: [120, 136, 176] };
-const REFLECT = { dia: [150, 176, 190], tarde: [255, 214, 150], noche: [255, 206, 132] };
-export const RIDGE = { dia: [130, 150, 150], tarde: [112, 74, 112], noche: [28, 28, 60] };
-export const MOUNT = { dia: [127, 154, 132], tarde: [84, 66, 95], noche: [35, 38, 63] };
+export const WATER = { alba: [[59, 92, 152], [143, 125, 176]], dia: [[18, 123, 164], [41, 171, 192]], tarde: [[58, 62, 119], [104, 79, 131]], noche: [[16, 22, 48], [26, 34, 66]] };
+export const GLINT = { alba: [255, 178, 185], dia: [196, 224, 230], tarde: [246, 184, 136], noche: [120, 136, 176] };
+const REFLECT = { alba: [255, 222, 169], dia: [150, 176, 190], tarde: [255, 214, 150], noche: [255, 206, 132] };
+export const RIDGE = { alba: [138, 104, 149], dia: [130, 150, 150], tarde: [112, 74, 112], noche: [28, 28, 60] };
+export const MOUNT = { alba: [111, 100, 150], dia: [127, 154, 132], tarde: [84, 66, 95], noche: [35, 38, 63] };
 /** Lo que vela la distancia a cada capa, hacia el color del horizonte. */
-const VEIL_MID = { dia: 0.1, tarde: 0.12, noche: 0.06 };
-const VEIL_HOTEL = { dia: 0.1, tarde: 0.08, noche: 0.07 };
+const VEIL_MID = { alba: 0.16, dia: 0.1, tarde: 0.12, noche: 0.06 };
+const VEIL_HOTEL = { alba: 0.12, dia: 0.1, tarde: 0.08, noche: 0.07 };
 export const WALLS = [[228, 196, 182], [222, 210, 188], [226, 186, 78], [196, 140, 128], [214, 196, 160]];
 export const TILE = [176, 98, 72];
 export const LIT = [255, 214, 150];

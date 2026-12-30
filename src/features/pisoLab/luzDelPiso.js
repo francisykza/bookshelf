@@ -1,6 +1,7 @@
 // Luz de la ventana en coordenadas del piso. Cambiar la cámara no mueve la sombra.
 // Las componentes son avance por altura, deriva lateral, intensidad de lámpara y tono del reflejo.
 const horas = {
+  alba: [1.95, -0.29, 0.24, [0.55, 0.23, 0.16]],
   dia: [1.42, 0.18, 0, [0.53, 0.39, 0.22]],
   tarde: [2.1, 0.33, 0.55, [0.64, 0.22, 0.04]],
   noche: [1.65, 0.075, 1, [0.065, 0.12, 0.34]],
@@ -124,6 +125,7 @@ export function luzDelPiso({ ventanas, lamps, pane, Vector3, Color }) {
       }
       shader.fragmentShader = cabecera + shader.fragmentShader;
     };
+    return otro;
   }
   return { preparar, fijar, estado, iniciar, animar };
 }

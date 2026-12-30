@@ -137,6 +137,7 @@ export function wallTexture(tono, { w, h, lights, hora, warmth = 0, panes = [], 
     const propio = pinta?.({ x, y: size[1] - 1 - y, s, z, w, h, luz: Math.round(band / 2) });
     const tone = multiply(propio ?? (band >= BANDS - 1 ? ramp[4] : top ? ramp[2] : ramp[3]), [shadow, shadow, shadow]);
     if (hora === 'dia') return tone;
+    if (hora === 'alba') return multiply(tone, [0.93 + k * 0.34, 0.78 + k * 0.22, 0.91 + k * 0.06]);
     if (hora === 'noche') return multiply(tone, [0.245 + warmth * 0.02 + k * 1.12, 0.295 + warmth * 0.01 + k * 0.78, 0.54 - warmth * 0.03 + k * 0.1]);
     // Tarde: atenúa sin cambiar el matiz; con el malva de antes, salvia, yeso y rosa acababan casi iguales
     return multiply(tone, [0.77 + k * 0.45, 0.63 + k * 0.36, 0.62 + k * 0.1]);

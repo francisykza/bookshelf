@@ -201,10 +201,28 @@
     padding: 6px;
   }
   .luz {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .luz .auto330 {
+    grid-column: 1 / -1;
+    height: 44px;
+    background: #fae7c2;
+    border-radius: 10px 10px 0 0;
+    font: bold 14px system-ui;
+  }
+  .luz .auto330[aria-pressed='true'] {
+    color: #fff7da;
+    background: #185646;
+  }
+  .luz [data-hora='alba'] {
+    background-color: #f4a8ba;
+    background-blend-mode: soft-light;
+    background-position: right center;
   }
   .luz button {
-    font-size: 13px;
+    padding-inline: 0;
+    min-width: 0;
+    font-size: clamp(11px, 3.4vw, 14px);
   }
   .luz span {
     display: block;

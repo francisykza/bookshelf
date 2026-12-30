@@ -351,6 +351,7 @@ function wallSegments(length, panes) {
 
 /** Luz de cada hora. La inicial, 'tarde', es la de la fachada: se sale del portal y se entra a la misma hora. */
 const LIGHT = {
+  alba: { hemi: 0.95, hemiColor: '#f0d7f6', ambient: 0.23, sun: 0.53, sunColor: '#ffc0aa', lamp: 1.8, clear: '#c487b6', fabric: '#efdeed', brass: '#efd7cb', wood: '#e1c4cb' },
   tarde: { hemi: 1, hemiColor: '#f4e2dc', ambient: 0.16, sun: 0.62, sunColor: '#ffb578', lamp: 4, clear: '#d68078', fabric: '#e6dcda', brass: '#f2d8bc', wood: '#e0c4b4' },
   dia: { hemi: 1.55, hemiColor: '#fff1d6', ambient: 0, sun: 1.35, sunColor: '#ffe6bf', lamp: 0, clear: '#b8d5e2', fabric: '#ffffff', brass: '#ffffff', wood: '#ffffff' },
   noche: { hemi: 0.5, hemiColor: '#6f7099', ambient: 0.35, sun: 0.1, sunColor: '#ffe6bf', lamp: 6, clear: '#14142a', fabric: '#8a86a0', brass: '#a08878', wood: '#857c98' },
@@ -1875,6 +1876,12 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   // Lo que se ve por cada ventana: tres planos a su distancia, alineados desde el sillón, y un cuarto solo con los brillos del agua
   const outGeo = own('geometries', new PlaneGeometry(1, 1));
   const outside = [];
+  // Durante la transición conservamos solo el paisaje anterior de cada ventana.
+  const paisajesPrevios = new Set();
+  function soltarPaisajes() {
+    for (const textura of paisajesPrevios) textura.dispose();
+    paisajesPrevios.clear();
+  }
   const paneOf = (v) => {
     const s0 = v.a + PANE.x0;
     const s1 = v.a + PANE.x1;
@@ -1945,7 +1952,8 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
           }
           if (v.pared === 'izq') mesh.rotation.y = Math.PI / 2;
           scene.add(mesh);
-          entry.layers[name] = { mesh, material, plane };
+          const anterior = ambiente.preparar(material, { fundir: true });
+          entry.layers[name] = { mesh, material, plane, anterior };
         }
         outside.push(entry);
         horizonInfo.find((h) => h.uid === v.uid).painted = true;
@@ -1954,9 +1962,11 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       entry.paso = vista === 'monte' && (hora === 'dia' || motion?.matches) ? WATER_FRAMES - 1 : 0;
       Object.assign(horizonInfo.find(h => h.uid === v.uid), { vista, hotel: vista === 'hotel' });
       for (const name of Object.keys(textures)) {
-        const { material } = entry.layers[name];
-        material.map?.dispose();
+        const { material, anterior } = entry.layers[name];
+        if (cambioLuz && material.map && anterior.value === material.map) paisajesPrevios.add(material.map);
+        else material.map?.dispose();
         material.map = textures[name];
+        if (!cambioLuz || !anterior.value) anterior.value = material.map;
         material.needsUpdate = true;
       }
     }
@@ -2138,6 +2148,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   // El mismo ciclo de dibujo se detiene al alcanzar la luz final o al pausar el piso.
   let cambioLuz = null;
   function applyLight() {
+    soltarPaisajes();
     cambioLuz = null;
     const light = LIGHT[hora];
     hemi.intensity = light.hemi;
@@ -2421,7 +2432,10 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         light.intensity = intensity + (end - intensity) * k;
       }
       if (t < 1) invalidate();
-      else cambioLuz = null;
+      else {
+        soltarPaisajes();
+        cambioLuz = null;
+      }
     }
     renderer.render(scene, camera);
     syncBoardSharp();
@@ -3238,6 +3252,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       }
       paintWalls();
       ambiente.fijar(hora);
+      soltarPaisajes();
       cambioLuz = null;
       invalidate();
     },
@@ -4387,6 +4402,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       clearTimeout(lostTimer);
       stop.abort();
       observer.disconnect();
+      soltarPaisajes();
       for (const o of outside) {
         for (const { material } of Object.values(o.layers)) {
           material.map?.dispose();

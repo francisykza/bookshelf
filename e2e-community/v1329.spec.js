@@ -14,7 +14,7 @@ const leer = (page) =>
       memoria: d.memory,
     };
   });
-const foto = (page, n) => page.screenshot({ path: 'qa-report/v1329-app/' + n + '-' + page.viewportSize().width + '.png' });
+const foto = (page, n) => page.screenshot({ path: 'qa-report/v1330-app/' + n + '-' + page.viewportSize().width + '.png' });
 async function menu(page) {
   await page.locator('.plab-menu .plab-tool').first().tap();
   const box = page.locator('.rincon322 .cajon');
@@ -28,8 +28,8 @@ async function seleccionar(page, vista) {
   await expect(box).toBeHidden();
   await expect.poll(async () => (await leer(page)).vista).toBe(vista || 'hotel');
 }
-test('Las tres vistas y sus nueve luces desde el sillón', async ({ page }) => {
-  test.setTimeout(110000);
+test('Las tres vistas y sus doce luces desde el sillón', async ({ page }) => {
+  test.setTimeout(150000);
   const errores = [];
   page.on('pageerror', (e) => errores.push(e.message));
   await inicio(page);
@@ -38,6 +38,7 @@ test('Las tres vistas y sus nueve luces desde el sillón', async ({ page }) => {
   for (const vista of ['mar', 'hotel', 'monte']) {
     await seleccionar(page, vista);
     for (const [hora, label] of [
+      ['alba', 'Amanecer'],
       ['dia', 'Día'],
       ['tarde', 'Atardecer'],
       ['noche', 'Noche'],
@@ -57,7 +58,7 @@ test('Las tres vistas y sus nueve luces desde el sillón', async ({ page }) => {
       expect(await leer(page)).toMatchObject({ vista, hora, visible: true, capas: 4 });
       await foto(page, vista + '-' + hora);
       if (page.viewportSize().width === 390) {
-        await page.screenshot({ path: 'qa-report/v1329-app/ventana-' + vista + '-' + hora + '.png', clip: { x: 14, y: 210, width: 185, height: 216 } });
+        await page.screenshot({ path: 'qa-report/v1330-app/ventana-' + vista + '-' + hora + '.png', clip: { x: 14, y: 210, width: 185, height: 216 } });
       }
       if (hora === 'noche') {
         const actual = (await leer(page)).memoria;

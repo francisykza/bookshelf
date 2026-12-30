@@ -15,7 +15,7 @@ import { PanelShell } from '../../components/panels/PanelShell';
 import { currentBook, progress } from '../../domain/books';
 import { essentialItems, essentialName, mainShelf } from './essentials';
 import { useLibrary } from '../../state/useLibrary';
-import { FACADE_HORA } from '../edificio/facade';
+import { useLuzLocal } from './useLuzLocal';
 import { mountFacade } from '../edificio/facadeView';
 import { mountPiso } from '../edificio/piso';
 import { installPixelVars } from '../edificio/pixelUi';
@@ -949,8 +949,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
   }, [salaActual]);
   // Lo que se abre encima, con el interior montado debajo
   const overlay = select === 'metas' || select === 'proximas' || select === 'lecturas' || /^registro/.test(select ?? '') || /^(ficha:|ordenador|tablon|abrir:|encargos)/.test(select ?? '');
-  // Se entra a la hora de la fachada, el atardecer; el botón deja ver las otras
-  const [hora, setHora] = useState(FACADE_HORA);
+  const { hora, modo, setHora } = useLuzLocal();
   const [vistaExterior, setVistaExterior] = useState('');
   // El tema de la interfaz sigue a la hora elegida aquí: no hay un segundo selector. La escena no usa estos colores
   useEffect(() => {
@@ -1684,7 +1683,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
                 off={overlay || correo.abierto}
                 title={editable ? 'Tu rincón' : `Piso de ${piso.nombre}`}
                 perfil={editable && home && real ? { nombre: 'Tu perfil: aspecto, nombre y privacidad', contenido: <PlacaPerfil compacto userId={real.userId} />, run: () => onSelect('perfil') } : null}
-                hora={hora} setHora={setHora} vista={vistaExterior} setVista={editable && inner.items.some(i => i.id === 'ventana') ? setVistaExterior : null} onSelect={onSelect} desk={openDesk}
+                hora={modo} setHora={setHora} vista={vistaExterior} setVista={editable && inner.items.some(i => i.id === 'ventana') ? setVistaExterior : null} onSelect={onSelect} desk={openDesk}
                 board={hasBoard ? openBoard : null}
                 friends={editable && home ? () => irLibo('amigos') : null}
                 count={amigosLibo?.solicitudes?.length ?? 0}

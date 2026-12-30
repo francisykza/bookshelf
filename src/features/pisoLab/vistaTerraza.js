@@ -40,8 +40,8 @@ export function pintarNubes(hora) {
   const pon = (x, y, c) => {
     if (y >= 0 && y < H) pix[y * W + ((x % W) + W) % W] = rgb(...c);
   };
-  const nube = { dia: [246, 244, 236], tarde: [250, 206, 170], noche: [58, 62, 92] }[hora];
-  const sombra = { dia: [214, 222, 228], tarde: [214, 150, 150], noche: [44, 46, 74] }[hora];
+  const nube = { alba: [255, 210, 192], dia: [246, 244, 236], tarde: [250, 206, 170], noche: [58, 62, 92] }[hora];
+  const sombra = { alba: [190, 143, 184], dia: [214, 222, 228], tarde: [214, 150, 150], noche: [44, 46, 74] }[hora];
   const cuantas = hora === 'noche' ? 4 : 9;
   for (let n = 0; n < cuantas; n += 1) {
     const cx = Math.floor(hash(n, 3) * W);

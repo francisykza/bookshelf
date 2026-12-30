@@ -1,6 +1,7 @@
 // Paisajes en píxeles de la capa lejana. El origen vertical es la línea del horizonte.
 import { hash, noise } from '../minigames/libreria-puerto/raster';
 const paletas = {
+  alba: ['#efae94', '#985779', '#45647b', '#553e6a', '#fff1aa', '#bc93bc', '#8871a7', '#ffbeb7'],
   dia: ['#ffefcc', '#a25942', '#3e8274', '#305664', '#fffbdf', '#98b9ad', '#638f85', '#9edff0'],
   tarde: ['#cf8966', '#8c4352', '#475566', '#48375a', '#ffe597', '#ac7791', '#7d567d', '#e68a81'],
   noche: ['#665678', '#412f58', '#1d3153', '#171b3b', '#ffcf69', '#434779', '#303563', '#5578ab'],

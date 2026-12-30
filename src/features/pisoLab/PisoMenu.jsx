@@ -7,6 +7,7 @@ import './rincon.css';
 
 const CLOSE_MS = 120;
 const HORAS = [
+  ['alba', 'Amanecer', '/assets/library/mar-254/barrio-dia.webp'],
   ['dia', 'Día', '/assets/library/mar-254/barrio-dia.webp'],
   ['tarde', 'Atardecer', '/assets/library/lectura-260/dia.webp'],
   ['noche', 'Noche', '/assets/library/lectura-260/noche.webp'],
@@ -258,9 +259,12 @@ export function PisoMenu({
                     </label>
                   )}
                   <nav className="luz" aria-label="Luz del piso">
+                    <button className="auto330" aria-pressed={hora === 'auto'} onClick={() => hide(() => setHora('auto'))}>
+                      Automático · Hora local
+                    </button>
                     {HORAS.map(([id, label, img]) => (
                       <button key={id} aria-pressed={hora === id} onClick={() => hide(() => setHora(id))}>
-                        <span style={{ backgroundImage: 'url(' + img + ')' }} />
+                        <span data-hora={id} style={{ backgroundImage: 'url(' + img + ')' }} />
                         {label}
                       </button>
                     ))}
