@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** **1.326.0 publicada y verificada en libotown.es/sw.js (83fcf5b).** **1.327.0 publicada y verificada en libotown.es/sw.js (2a16a29).** **1.328.0 publicada y verificada en libotown.es/sw.js (9be0f7a).** **1.329.0 publicada y verificada en libotown.es/sw.js (5a7072d).** **1.330.0 publicada y verificada en libotown.es/sw.js (3764c59).** **1.331.0 publicada y verificada en libotown.es/sw.js (0db50ff).** **1.332.0 publicada y verificada en libotown.es/sw.js (565e404).** **1.333.0 publicada y verificada en libotown.es/sw.js (993f559).** **1.334.0 publicada y verificada en libotown.es/sw.js (fde3487).** 1.335.0 en local, lista para revisión.
+- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** **1.326.0 publicada y verificada en libotown.es/sw.js (83fcf5b).** **1.327.0 publicada y verificada en libotown.es/sw.js (2a16a29).** **1.328.0 publicada y verificada en libotown.es/sw.js (9be0f7a).** **1.329.0 publicada y verificada en libotown.es/sw.js (5a7072d).** **1.330.0 publicada y verificada en libotown.es/sw.js (3764c59).** **1.331.0 publicada y verificada en libotown.es/sw.js (0db50ff).** **1.332.0 publicada y verificada en libotown.es/sw.js (565e404).** **1.333.0 publicada y verificada en libotown.es/sw.js (993f559).** **1.334.0 publicada y verificada en libotown.es/sw.js (fde3487).** **1.335.0 publicada y verificada en libotown.es/sw.js (91a8869).**
 
 - **1.321.0 publicada y verificada en libotown.es/sw.js (9868879).** Sincronización entre dispositivos (§321).
 
@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobar publicación 1.335.0 del trayecto en limusina al Gran Hotel. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobar propuesta visual 1.336.0 para compartir luz y clima entre piso y exteriores. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 30-12-2026 · 1.335.0 publicada y propuesta de ambiente compartido 1.336.0 (ChatGPT)
+
+- Francisco aprobó publicar la 1.335.0 y pidió la propuesta visual de exteriores con la hora y el clima del piso.
+- §335 publicada por avance directo en ambas ramas con 91a8869. libotown.es/sw.js devolvió 200 con v1.335.0. Pruebas en la entrada anterior. Sin migraciones.
+- Maqueta local en qa-report/v1336-propuesta/atardecer-lluvia.png. Un mismo atardecer lluvioso en edificio, limusina y Gran Hotel. Propuesta de compartir durante la sesión la franja manual y el clima de Tu rincón → Luz, mantener el automático opcional por dispositivo, cuatro franjas y tres climas. Transiciones de luz, nubes y lluvia, ondas y reflejos. Respetar movimiento reducido y jardineras.
+- Sigue aprobación para construir 1.336.0. Sin código pendiente. Dejar fuera .claude/ y sondas.
 
 ### 30-12-2026 · 1.335.0 Paseo por el puerto (ChatGPT, sin commit)
 
