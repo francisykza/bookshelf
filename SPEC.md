@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.327.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.328.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12950,3 +12950,9 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - En Tu rincón → Luz se mantienen Día, Tarde y Noche. En el piso en primera persona la transición de 780 ms funde ambiente y materiales, enciende progresivamente las lámparas y desplaza la proyección del marco de las ventanas sobre el suelo y los tableros. Movimiento reducido cambia de inmediato.
 - Proyección estilizada en coordenadas del piso, más corta en el suelo para que se vea desde el sillón. Luz cálida localizada según la posición de las lámparas. Sombras de contacto en la base de estanterías, sillón y lámparas de pie, libro y Lúa. Sin mapas de sombras dinámicos ni bucle adicional.
 - El editor desde arriba conserva su vista de colocación. Sin cambios de datos ni migraciones. Ver e2e-community/v1327.spec.js.
+
+## 328 · Materiales y cubiertas del piso (1.328.0)
+
+- Vetas y nudos sobre el suelo de tablas, tablero de castaño, baldas de nogal, cal mate, tapicería y lino. Se mantienen los tonos de Decorar y los suelos alternativos.
+- Satinado en madera según el encuadre y reflejo de latón según el ambiente de §327. La cubierta de tela de mesa y estantería lleva un barquito dorado, esquinas y título. Una pasada de luz sobre el oro al acercarse, nunca sobre las imágenes de portada. Sin destello si se omite la animación.
+- Los efectos usan las texturas y el ciclo de cámara existentes. Sin cambios de datos ni migraciones. Ver e2e-community/v1328.spec.js.

@@ -3,7 +3,7 @@
 import { BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, Float32BufferAttribute, NearestFilter, RepeatWrapping, SRGBColorSpace } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { createRaster, noise, rgb } from '../minigames/libreria-puerto/raster';
+import { createRaster, hash, noise, rgb } from '../minigames/libreria-puerto/raster';
 import { floorColor } from '../edificio/render';
 import { revestimiento } from './revestimientos';
 import { ROOM as ROOM_BASE } from '../edificio/room';
@@ -52,7 +52,22 @@ export function floorTexture(suelo, ROOM = ROOM_BASE, tono = 0) {
   const r = probe();
   const w = ROOM.w * FLOOR_PX;
   const h = ROOM.d * FLOOR_PX;
-  return texture(canvasOf(w, h, (x, y) => floorColor(r, suelo, x / FLOOR_PX, y / FLOOR_PX, x, y, tono)));
+  return texture(canvasOf(w, h, (x, y) => {
+    const base = floorColor(r, suelo, x / FLOOR_PX, y / FLOOR_PX, x, y, tono);
+    if (suelo !== 'tablas') return base;
+    // Las juntas coinciden con floorColor. Cada tabla tiene un nudo o una veta larga.
+    const fila = Math.floor(y / 20);
+    const u = x + hash(fila, 9) * 96;
+    const semilla = hash(Math.floor(u / 96), fila);
+    const dx = (u % 96 - 16 - semilla * 64) / 8;
+    const dy = (y % 20 - 6 - hash(fila, 5) * 8) / 3;
+    const radio = dx * dx + dy * dy;
+    const nudo = semilla > .52 && radio < 1.8;
+    const veta = noise(x * .046, y * .44 + 2 / (1 + radio));
+    const k = nudo ? (radio < .3 || Math.abs(radio - 1) < .24 ? .73 : 1.08)
+      : 1 + (veta - .5) * .22 + (y % 20 === 2 ? .11 : 0);
+    return multiply(base, [k * 1.04, k, k * .95]);
+  }));
 }
 
 /** Veta discreta para el tablero de una mesa: dos tonos de su propia rampa, a lo largo de la pieza. */
@@ -106,7 +121,7 @@ export function wallTexture(tono, { w, h, lights, hora, warmth = 0, panes = [], 
     // Enlucido a mano: zonas amplias e irregulares que nunca se repiten, siempre en el color elegido
     const jitter = r.bayerAt(x, y) - 0.5;
     const plaster = noise(s * 0.55 + w * 3, z * 0.8 + 7) * 0.62 + noise(s * 2.1 + 11, z * 1.5 + w) * 0.38 + jitter * 0.05;
-    const patch = plaster < 0.38 ? 0.972 : plaster < 0.6 ? 0.99 : 1;
+    const patch = plaster < 0.34 ? 0.936 : plaster < 0.48 ? 0.97 : plaster < 0.68 ? 1 : 1.026;
     // Sombra de las uniones: rodapié, cornisa, esquinas y alrededor del marco de la ventana, tramada solo en su borde
     const foot = z + jitter * 0.08 < 0.42 ? 0.95 : 1;
     const crown = z + jitter * 0.08 > h - 0.2 ? 0.88 : z + jitter * 0.12 > h - 0.46 ? 0.94 : 1;
@@ -176,11 +191,12 @@ export function lampTexture(tono, lit) {
         const v = (y + 0.5) / 18;
         // Más clara abajo, de donde sale la luz, y apagada hacia los cantos
         const band = (v > 0.34 ? 0.55 : 0) + (v > 0.66 ? 0.45 : 0) - (u > 0.86 ? 0.55 : 0);
-        if (!lit) return cloth[clampTone((front ? 2.9 : 1.4) + band * 0.5 + bayer(x, y))];
+        const hilo = 1 - (x % 3 === 0 ? .054 : 0) - (y % 3 === 1 ? .043 : 0);
+        if (!lit) return multiply(cloth[clampTone((front ? 2.9 : 1.4) + band * 0.5 + bayer(x, y))], [hilo, hilo, hilo]);
         // La bombilla aclara el centro de la tela sin perder el tono elegido.
         const centro = Math.max(0, 1 - u * u - (v - 0.6) ** 2 * 2.8);
         const base = glow[clampTone((front ? 2.9 : 1.7) + band)];
-        return multiply(base, [0.96 + centro * 0.26, 0.86 + centro * 0.23, 0.69 + centro * 0.34]);
+        return multiply(base, [(0.96 + centro * 0.26) * hilo, (0.86 + centro * 0.23) * hilo, (0.69 + centro * 0.34) * hilo]);
       }
       if (inside(LAMP.top, x, y)) return lit ? glow[4] : cloth[4];
       if (inside(LAMP.under, x, y)) {
@@ -263,7 +279,7 @@ export function shelfTexture(tono, { lights, lit }) {
   const warm = r.rampOf([Math.min(255, tono[0] * 1.16), tono[1] * 1.02, tono[2] * 0.84]);
   const inside = ([x0, y0, w, h], x, y) => x >= x0 && x < x0 + w && y >= y0 && y < y0 + h;
   const dither = (x, y, amount) => (r.bayerAt(x, y) - 0.5) * amount;
-  const wood = (along, across, base, x, y) => clampTone(base + (noise(along * 0.012 + 3, across * 0.16) - 0.5) * 0.7 + (noise(along * 0.05 + 9, across * 0.7) - 0.5) * 0.32 + dither(x, y, 0.08));
+  const wood = (along, across, base, x, y) => clampTone(base + (noise(along * 0.012 + 3, across * 0.16) - 0.5) * 1.14 + (noise(along * 0.05 + 9, across * 0.7) - 0.5) * 0.32 + dither(x, y, 0.08));
   // La sombra que cae bajo cada tablón: mucho más marcada bajo la balda de la lámpara
   const hollow = (z) => {
     let dark = 0;
@@ -320,7 +336,8 @@ export function shelfTexture(tono, { lights, lit }) {
         const right = inside(SHELF.frontR, x, y);
         // Solo el filo que da a la lámpara coge algo de su luz
         const rim = right ? x === SHELF.frontR[0] + 4 && glowAt(1, 1, z) > 0.2 : x === SHELF.frontL[0] && glowAt(-1, 1, z) > 0.2;
-        return rim ? warm[3] : ramp[wood(y, x, 2.4, x, y)];
+        const filo = x === (right ? SHELF.frontR : SHELF.frontL)[0];
+        return rim ? warm[3] : ramp[wood(y, x, filo ? 3.2 : 2.25, x, y)];
       }
       if (inside(SHELF.canto, x, y)) {
         const row = y - SHELF.canto[1];
@@ -833,7 +850,9 @@ export function tableTexture(tono, { size: [boardW, boardD], lights, lit }) {
     // El borde del tablero: claro en el filo que da a ti, apagado en los otros
     if (y === topH - 1) tone = 4;
     else if (y < 2 || x === 0 || x === topW - 1) tone = Math.min(tone, 1.4);
-    return (band > 0 ? warm : ramp)[clampTone(tone)];
+    const base = (band > 0 ? warm : ramp)[clampTone(tone)];
+    const fibra = 1 + (streak - .5) * .19 + (noise(x * .044, y * .21) - .5) * .12;
+    return multiply(base, [fibra * 1.035, fibra, fibra * .97]);
   };
   const canto = (x, y, h) => {
     if (y === 0) return ramp[4];
@@ -1117,7 +1136,7 @@ export function bookTexture(data) {
         if (lx === BOOK.pages[2] - 1) return paper[0];
         if (lx === BOOK.pages[2] - 2) return paper[1];
         if (lx === 0) return paper[1];
-        return paper[lx % 2 ? 3 : 2];
+        return paper[lx % 5 === 1 ? 2 : lx % 3 === 0 ? 4 : 3];
       }
       if (inside(BOOK.edge, x, y)) return ramp[x === BOOK.edge[0] ? 1 : 2];
       if (inside(BOOK.inner, x, y)) return ramp[1];
@@ -1203,7 +1222,7 @@ export function upholsteryTexture(tono) {
   const r = probe();
   const ramp = r.rampOf(tono);
   const light = r.rampOf(shade(tono, 1.12));
-  const bayer = (x, y) => (r.bayerAt(x, y) - 0.5) * 0.28;
+  const bayer = (x, y) => (r.bayerAt(x, y) - 0.5) * 0.28 + ((x + y) % 4 === 0 ? -.18 : .04);
   const inside = ([x0, y0, w, h], x, y) => x >= x0 && x < x0 + w && y >= y0 && y < y0 + h;
   return texture(
     canvasOf(FABRIC_SIZE, FABRIC_SIZE, (x, y) => {

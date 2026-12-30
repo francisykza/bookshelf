@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** **1.326.0 publicada y verificada en libotown.es/sw.js (83fcf5b).** **1.327.0 publicada y verificada en libotown.es/sw.js (2a16a29).**
+- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** **1.326.0 publicada y verificada en libotown.es/sw.js (83fcf5b).** **1.327.0 publicada y verificada en libotown.es/sw.js (2a16a29).** 1.328.0 con publicación aprobada.
 
 - **1.321.0 publicada y verificada en libotown.es/sw.js (9868879).** Sincronización entre dispositivos (§321).
 
@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobar propuesta visual 1.328.0 de materiales y texturas. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente verificar publicación 1.328.0 de materiales y texturas. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 30-12-2026 · 1.328.0 Materiales y cubiertas (ChatGPT, sin commit)
+
+- Francisco aprobó la propuesta de materiales, los tres efectos y el barquito dorado en las cubiertas sin portada. Producción sigue en 1.327.0.
+- SPEC §328, package.json, public/sw.js y src/diag.js. En src/features/pisoLab, materials.js ajusta las vetas, la cal, las páginas, el lino y la tapicería. luzDelPiso.js e interior3d.js dan satinado a la madera y brillo al latón. telaDorada.js dibuja la cubierta de tela de mesa y estantería con barquito dorado y esquinas. La textura de tela guarda la máscara del destello en el alfa. El movimiento de la cámara controla la pasada, sin otro bucle ni cambios en imágenes reales.
+- Vitest 1862/1862 con seis procesos y límites ampliados. Build correcto con aviso de paquetes >500 kB. Edge en 360 y 390, Supabase simulado. 20/20 de v1325, v1326, v1327 y e2e-community/v1328.spec.js. Capturas y medidas en qa-report/v1328-app/. Giro de auditoría 59,2 y 59,1 FPS frente a 59,4 en §327, sin más llamadas, geometrías ni texturas iniciales. Falta comprobar en teléfonos físicos.
+- Sigue revisar y aprobar la publicación. Versión local completa sin commit, sin migraciones. Dejar fuera .claude/ y sondas previas.
 
 ### 30-12-2026 · 1.327.0 publicada y propuesta de materiales 1.328.0 (ChatGPT)
 

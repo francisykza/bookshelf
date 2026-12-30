@@ -42,10 +42,10 @@ export function luzDelPiso({ ventanas, lamps, pane, Vector3, Color }) {
     animar(0);
   }
   // Reutiliza el material y su profundidad. No hay planos flotantes ni pasadas de sombras.
-  function preparar(material, { proyectar = false, fundir = false, pantalla = false } = {}) {
+  function preparar(material, { proyectar = false, fundir = false, pantalla = false, satinado = false, laton = false } = {}) {
     const otro = { value: null };
     if (fundir) anteriores.set(material, otro);
-    material.customProgramCacheKey = () => ['luz327', proyectar, fundir, pantalla, cristales.length, focos.length].join('/');
+    material.customProgramCacheKey = () => ['luz327', proyectar, fundir, pantalla, satinado, laton, cristales.length, focos.length].join('/');
     material.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, {
         direccion327: direccion,
@@ -109,6 +109,18 @@ export function luzDelPiso({ ventanas, lamps, pane, Vector3, Color }) {
          outgoingLight+=brillo327*(.23+diffuseColor.rgb);
          #include <opaque_fragment>`,
         );
+      }
+      // La veta y el metal responden al encuadre, incluso al acercar la cámara.
+      if (satinado || laton) {
+        const vista = 'varying vec3 vista328;\n';
+        shader.vertexShader = vista + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvista328 = -mvPosition.xyz;');
+        cabecera += vista;
+        shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+          vec3 ojo328=normalize(vista328);
+          float foco328 = 1.-smoothstep(.0, ${laton ? '.16' : '.38'}, abs(ojo328.x + .21*ojo328.y + .22 + .18*viewMatrix[0][2]));
+          ${laton ? 'outgoingLight += vec3(.30,.17,.045) * (.18+.82*foco328) * (.32+direccion327.z);'
+            : 'outgoingLight += vec3(.079,.048,.024)*foco328*(.42+diffuseColor.rgb)*(1.-.4*direccion327.z);'}
+          #include <opaque_fragment>`);
       }
       shader.fragmentShader = cabecera + shader.fragmentShader;
     };

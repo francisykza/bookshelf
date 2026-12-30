@@ -4,6 +4,7 @@
 // ves aquí. La geometría de cada pieza del catálogo se comparte entre pisos; lo demás (materiales, texturas, luces y el
 // lienzo) es de cada montaje y `destroy()` lo libera. Solo se dibuja cuando algo cambia.
 import { AdditiveBlending, Sprite, SpriteMaterial, AmbientLight, BackSide, Box3, BoxGeometry, CylinderGeometry, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, Float32BufferAttribute, Group, HemisphereLight, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, NearestFilter, PerspectiveCamera, Plane, PlaneGeometry, PointLight, Raycaster, RepeatWrapping, SRGBColorSpace, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
+import { estamparTela, reflejoDeTela } from './telaDorada';
 import { luzDelPiso } from './luzDelPiso';
 import { crearLua } from './lua3d';
 import { PAREDES, catalogItem } from '../edificio/catalog';
@@ -356,17 +357,17 @@ const LIGHT = {
 };
 
 /** Una cubierta de tela con el título, como la de un libro sin portada en el resto de la app. Un título largo se reparte y, si hace falta, se corta. */
-function clothCover({ title, color }) {
+function clothCover({ title, color, ink }) {
   const c = document.createElement('canvas');
   c.width = 136;
   c.height = 200;
   const g = c.getContext('2d');
   g.fillStyle = color;
   g.fillRect(0, 0, c.width, c.height);
-  g.strokeStyle = '#f3e7c8';
-  g.lineWidth = 2;
-  g.strokeRect(7, 7, c.width - 14, c.height - 14);
-  g.fillStyle = '#f3e7c8';
+  g.shadowColor = ink === 'dark' ? '#fff1c4' : '#29150d';
+  g.shadowOffsetY = 1;
+  g.shadowBlur = 2;
+  g.fillStyle = ink === 'dark' ? '#321e15' : '#fff1cf';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   const room = c.width - 28;
@@ -374,12 +375,16 @@ function clothCover({ title, color }) {
   let fit = null;
   for (; size >= 13; size -= 2) {
     g.font = `bold ${size}px serif`;
-    fit = wrapTitle(title, (text) => g.measureText(text).width <= room, Math.floor((c.height - 34) / (size * 1.16)));
+    fit = wrapTitle(title, (text) => g.measureText(text).width <= room, Math.floor(95 / (size * 1.16)));
     if (!fit.cut) break;
   }
   size = Math.max(size, 13);
   g.font = `bold ${size}px serif`;
-  fit.lines.forEach((line, k) => g.fillText(line, c.width / 2, c.height / 2 + (k - (fit.lines.length - 1) / 2) * size * 1.16));
+  const largo = fit.cut;
+  if (largo) fit = wrapTitle(title, (text) => g.measureText(text).width <= room, 8);
+  estamparTela(g, largo);
+  const centro = largo ? 83 : 70;
+  fit.lines.forEach((line, k) => g.fillText(line, c.width / 2, centro + (k - (fit.lines.length - 1) / 2) * size * 1.16));
   return c;
 }
 
@@ -516,6 +521,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   let hora = startHora;
   let raf = 0;
   let tween = 0;
+  const oroMesa = { value: -1 }, oroBalda = { value: -1 };
   let destroyed = false;
 
   const owned = { materials: [], textures: [], geometries: [] };
@@ -1327,6 +1333,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     const standingBook = (item, length, thick, width, face) => {
       const dims = { width, length, thick, board: Math.max(0.012, thick * 0.11) };
       const cover = tinted(new MeshBasicMaterial({ map: canvasTex(clothCover(item)) }));
+      reflejoDeTela(cover, oroBalda);
       const pages = tinted(new MeshBasicMaterial({ map: spineMap(item) }));
       const body = new Mesh(own('geometries', standing(dims)), [pages, cover]);
       body.userData = { id: 'estanteria' };
@@ -1563,6 +1570,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     coverTex.minFilter = LinearFilter;
     coverTex.generateMipmaps = false;
     const coverFace = tinted(new MeshBasicMaterial({ map: coverTex }));
+    reflejoDeTela(coverFace, oroMesa);
     const pages = tinted(new MeshBasicMaterial({ map: own('textures', bookTexture(data)) }));
     const body = new Mesh(own('geometries', pixelBook(dims)), [pages, coverFace]);
     const hit = new Mesh(own('geometries', new BoxGeometry(dims.width + 0.22, dims.thick + 0.3, dims.length + 0.22)), pick);
@@ -1644,8 +1652,10 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   });
   const ambiente = luzDelPiso({ ventanas, lamps, pane: PANE, Vector3, Color });
   if (!arriba && !room.sala) {
-    ambiente.preparar(floorMat, { proyectar: true });
-    for (const t of tableKits) ambiente.preparar(t.material, { proyectar: true, fundir: true });
+    ambiente.preparar(floorMat, { proyectar: true, satinado: room.suelo === 'tablas' });
+    if (woodMat) ambiente.preparar(woodMat, { satinado: true, fundir: true });
+    for (const kit of lampKits.values()) ambiente.preparar(kit.body, { laton: true });
+    for (const t of tableKits) ambiente.preparar(t.material, { proyectar: true, fundir: true, satinado: true });
     for (const { material } of wallLayers) ambiente.preparar(material, { fundir: true });
     for (const kit of lampKits.values()) ambiente.preparar(kit.shade, { fundir: true, pantalla: true });
     // Contacto en la propia textura del suelo, sin otra malla ni otras llamadas de dibujo.
@@ -3070,8 +3080,9 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   }
 
   /** Lleva la cámara a `to` ({ pos, target }) o, con null, a su sitio en el sillón. Termina al llegar. */
-  function fly(to, ms, instant = false) {
+  function fly(to, ms, instant = false, oro = null) {
     cancelAnimationFrame(tween);
+    oroMesa.value = oroBalda.value = -1;
     const finish = (value) => {
       zoom = value;
       draw();
@@ -3089,6 +3100,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         if (destroyed) return resolve();
         const t = Math.min(1, (now - t0) / ms);
         const e = t * t * (3 - 2 * t);
+        if (oro) oro.value = t < 1 && !reduced() ? 1.66 * t - 0.2 : -1;
         if (t < 1) {
           finish({ pos: from.pos.clone().lerp(end.pos, e), target: from.target.clone().lerp(end.target, e) });
           tween = requestAnimationFrame(step);
@@ -3264,7 +3276,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       }
       const view = rowView(row);
       clearSight(view, row);
-      return fly(view, TWEEN_MS, instant);
+      return fly(view, TWEEN_MS, instant, oroBalda);
     },
     /**
      * Inclinarse sobre el libro antes de registrar y, con false, volver al encuadre del que saliste, con el mismo giro. Con
@@ -3276,7 +3288,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         const from = seatedView();
         const target = bookGroup.position.clone();
         target.y += 0.06;
-        return fly({ pos: from.pos.clone().lerp(target, LEAN), target }, LEAN_MS);
+        return fly({ pos: from.pos.clone().lerp(target, LEAN), target }, LEAN_MS, false, oroMesa);
       }
       return zoom ? fly(null, LEAN_MS) : Promise.resolve();
     },
