@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). 1.323.0 en local, balda de lecturas y final rápido con confirmación. Pruebas superadas, publicación aprobada.
+- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. Maqueta 1.324.0 en local.
 
 - **1.321.0 publicada y verificada en libotown.es/sw.js (9868879).** Sincronización entre dispositivos (§321).
 
@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente verificar publicación de 1.323.0, Cambiar de libro y final rápido. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobación de la propuesta 1.324.0, Elegir lectura desde el piso. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 30-12-2026 · Publicación 1.323.0 y propuesta 1.324.0 (ChatGPT)
+
+- Francisco aprobó publicar la 1.323.0 y preparar la propuesta siguiente. 4d5c64a en 1.90-escritorio-puerto y main. Comprobada VERSION v1.323.0 en https://libotown.es/sw.js. Sin migraciones.
+- 1.324.0 propuesta local en qa-report/v1324-proximas/maqueta.html. Sin lecturas activas y con lista privada, Elegir lectura presenta hasta tres próximas lecturas en su orden. Elegir portada, empezar o ir a pendientes. Deshacer restaura la selección. Reutilizar Proximas y su lógica si se aprueba.
+- Edge local 320, 360 y 390. Selección, inicio simulado, deshacer, cierre y movimiento reducido. Capturas inicio, lista, elegir y empezar en esa carpeta. Sin vídeo. Piso de fondo estático, tres ejemplos, destinos y guardado simulados. Sin pruebas en dispositivos físicos.
+- Esperar visto bueno antes de implementar. Maqueta fuera de git. Sin cambios pendientes en la aplicación.
 
 ### 30-12-2026 · 1.323.0 (ChatGPT, aprobada)
 
