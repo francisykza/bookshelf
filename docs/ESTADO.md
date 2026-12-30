@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** **1.326.0 publicada y verificada en libotown.es/sw.js (83fcf5b).** **1.327.0 publicada y verificada en libotown.es/sw.js (2a16a29).** **1.328.0 publicada y verificada en libotown.es/sw.js (9be0f7a).** **1.329.0 publicada y verificada en libotown.es/sw.js (5a7072d).** **1.330.0 publicada y verificada en libotown.es/sw.js (3764c59).** **1.331.0 publicada y verificada en libotown.es/sw.js (0db50ff).**
+- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** **1.326.0 publicada y verificada en libotown.es/sw.js (83fcf5b).** **1.327.0 publicada y verificada en libotown.es/sw.js (2a16a29).** **1.328.0 publicada y verificada en libotown.es/sw.js (9be0f7a).** **1.329.0 publicada y verificada en libotown.es/sw.js (5a7072d).** **1.330.0 publicada y verificada en libotown.es/sw.js (3764c59).** **1.331.0 publicada y verificada en libotown.es/sw.js (0db50ff).** 1.332.0 en local, lista para revisión.
 
 - **1.321.0 publicada y verificada en libotown.es/sw.js (9868879).** Sincronización entre dispositivos (§321).
 
@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobar propuesta visual 1.332.0 de ambientación estacional del piso. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobar publicación 1.332.0 de ambientación estacional del piso. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,14 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 30-12-2026 · 1.332.0 Estaciones del piso (ChatGPT, sin commit)
+
+- Francisco aprobó las cuatro animaciones, las jardineras estacionales y los cuatro marcapáginas especiales. Producción sigue en 1.331.0.
+- SPEC §332, package.json, public/sw.js y src/diag.js. En src/features/pisoLab, PisoLabPanel.jsx, PisoMenu.jsx y useEstacion.js ofrecen Estación en Tu rincón → Luz. Calendario de Libo por defecto con estacionDelMes, selección manual y Sin ambientación. Preferencia local por dispositivo.
+- estaciones.js, exterior.js, interior3d.js, paisaje.js y luzDelPiso.js. Jardinera junto a Lúa, pétalos, brisa de verano, hojas, destellos de escarcha, nieve en tejados y matices de luz. Cinta de tela con flor, sol, hoja o copo en el propio libro 3D, con o sin plan.
+- Vitest 1862/1862 y build correcto con aviso de paquetes >500 kB. Edge 360 y 390, Supabase simulado. 18/18 de v1325, v1329, v1331 y v1332. Ajustado e2e-community/v1329.spec.js para probar sin ambientación y añadido e2e-community/v1332.spec.js con 144 combinaciones por tamaño, metas, cambio de mes, giro, movimiento reducido y recuperación de texturas tras precargar las cuatro luces. Capturas en qa-report/v1332-app/. Sin verificar en teléfonos físicos.
+- Sigue revisar y aprobar publicación. Todo §332 sin commit. Sin migraciones. Dejar fuera .claude/ y sondas.
 
 ### 30-12-2026 · 1.331.0 publicada y propuesta de estaciones 1.332.0 (ChatGPT)
 

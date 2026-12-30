@@ -202,7 +202,7 @@ function hotelArt() {
 }
 
 /** La capa lejana: cielo por bandas tramadas, colinas, puerto, hotel y agua. Devuelve también dónde empieza el agua. */
-async function paintFar(vista, hora, horizonZ, cubierto) {
+async function paintFar(vista, hora, horizonZ, cubierto, estacion) {
   const [W, H] = layerSize('far');
   const pix = new Uint32Array(W * H);
   const line = rowOf('far', horizonZ);
@@ -222,7 +222,7 @@ async function paintFar(vista, hora, horizonZ, cubierto) {
   // Colinas al otro lado del puerto, como detrás de la fachada, con sus luces lejanas
   if (vista === 'monte') {
     const canvas = toCanvas(W, H, pix);
-    return { canvas, line, hotel: null, luces: paisaje(canvas, vista, hora, line, null, cubierto) };
+    return { canvas, line, hotel: null, luces: paisaje(canvas, vista, hora, line, null, cubierto, estacion) };
   }
   const ridgeColor = RIDGE[hora];
   const lift = vista === 'mar' ? 4 : 12;
@@ -263,7 +263,7 @@ async function paintFar(vista, hora, horizonZ, cubierto) {
     for (let x = 0; x < W; x += 1) pix[y * W + x] = rgb(...(t + (bayer(x, y) - 0.5) * 0.14 > 0.5 ? shallow : deep));
   }
   const canvas = toCanvas(W, H, pix);
-  return { canvas, line, hotel, luces: paisaje(canvas, vista, hora, line, hotel, cubierto) };
+  return { canvas, line, hotel, luces: paisaje(canvas, vista, hora, line, hotel, cubierto, estacion) };
 }
 
 /**
@@ -306,11 +306,11 @@ function paintGlint(hora, vista, { line, hotel, luces }) {
  * Los lienzos de una ventana: { far, mid, near, glint, horizonZ, band }. `vista`: 'hotel' | 'mar' | 'monte'. `planta`: 1 a 3.
  * `plants`: si tu piso tiene plantas, también están en su balcón, como en la fachada.
  */
-export async function paintExterior({ vista, hora, planta, horizonZ, plants, clima = 'despejado' }) {
+export async function paintExterior({ vista, hora, planta, horizonZ, plants, clima = 'despejado', estacion = '' }) {
   const [nw, nh] = layerSize('near');
   const [mw, mh] = layerSize('mid');
   const cubierto = clima !== 'despejado';
-  const far = await paintFar(vista, hora, horizonZ, cubierto);
+  const far = await paintFar(vista, hora, horizonZ, cubierto, estacion);
   const cielo = cubierto ? cieloCubierto(far.canvas, far.line, hora, clima) : null;
   const glint = paintGlint(hora, vista, far);
   if (clima === 'lluvia' && vista !== 'monte') ondas(glint.canvas, SOBRE_HORIZONTE, glint.band, WATER_FRAMES);

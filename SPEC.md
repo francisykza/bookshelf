@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.331.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.332.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12974,3 +12974,9 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Tu rincón → Luz, en el piso propio con ventana. Despejado por defecto, Nublado y Lluvia durante la estancia. Independiente de la vista y de la hora local o manual. Sin datos meteorológicos externos, sonido nuevo ni migraciones.
 - Nubes en dos planos de velocidad, lluvia exterior con ondas en el agua y gotas que se juntan y resbalan por el cristal. Se respeta la profundidad del marco y de Lúa. Pausa con menú, pestaña oculta, fuera de campo y movimiento reducido.
 - e2e-community/v1331.spec.js cubre las 36 combinaciones y los cambios de clima.
+
+## 332 · Las estaciones del piso (1.332.0)
+
+- Tu rincón → Luz → Estación. Calendario de Libo por defecto con estacionDelMes del calendario lector, selección manual o Sin ambientación. Preferencia por dispositivo, sin ubicación, sincronización ni migraciones. Se comprueba a medianoche y al volver.
+- En el piso propio, jardinera y vegetación en la ventana, pétalos, brisa de verano, hojas de otoño o escarcha con destellos y tejados nevados. La proyección solar recibe un matiz estacional. Se mantiene la hora y el clima. Pausa al ocultar el piso, apartar la cámara o reducir movimiento.
+- Cinta de tela con flor, sol, hoja o copo al pie del libro 3D, con o sin plan. Se conserva Meta de hoy. Pruebas en e2e-community/v1332.spec.js y comprobación del estado sin ambientación en v1329.

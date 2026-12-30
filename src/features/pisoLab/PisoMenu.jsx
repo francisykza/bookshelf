@@ -1,3 +1,4 @@
+import { estaciones } from './useEstacion';
 import { PrestamosMenu } from '../viajeros/AccesoViajes';
 import { useEffect, useRef, useState } from 'react';
 import { useSoundState } from '../../audio/audioController';
@@ -22,6 +23,7 @@ export function PisoMenu({
   setVista,
   clima,
   setClima,
+  temporada,
   onSelect,
   desk,
   board,
@@ -186,7 +188,7 @@ export function PisoMenu({
                     </button>
                   </nav>
                   <PrestamosMenu loans={loans} hide={hide} show={travel} />
-                  {!(light && setVista) && <>
+                  {!(light && temporada) && <>
                   <h2>Barrio</h2>
                   <nav aria-label="Barrio">
                     {correo && (
@@ -254,7 +256,7 @@ export function PisoMenu({
                   {setVista && (
                     <label className="paisaje329">
                       Vistas
-                      <select value={vista} onChange={(e) => { const id = e.target.value; hide(() => setVista(id)); }}>
+                      <select aria-label="Vistas" value={vista} onChange={(e) => { const id = e.target.value; hide(() => setVista(id)); }}>
                         <option value="">Según fachada</option>
                         <option value="mar">Mar abierto</option>
                         <option value="hotel">Gran Hotel del Puerto</option>
@@ -271,6 +273,16 @@ export function PisoMenu({
                         </label>
                       ))}
                     </div>
+                  )}
+                  {temporada && (
+                    <label className="paisaje329">
+                      Estación
+                      <select aria-label="Estación" value={temporada.modo} onChange={(e) => { const valor = e.target.value; hide(() => temporada.cambiar(valor)); }}>
+                        <option value="auto">Calendario de Libo{temporada.modo === 'auto' ? ' · ' + estaciones[temporada.estacion] : ''}</option>
+                        {Object.entries(estaciones).map(([id, nombre]) => <option key={id} value={id}>{nombre}</option>)}
+                        <option value="sin">Sin ambientación</option>
+                      </select>
+                    </label>
                   )}
                   <nav className="luz" aria-label="Luz del piso">
                     <button className="auto330" aria-pressed={hora === 'auto'} onClick={() => hide(() => setHora('auto'))}>

@@ -15,10 +15,14 @@ export function luzDelPiso({ ventanas, lamps, pane, Vector3, Color }) {
   const focos = lamps.map((l) => l.at);
   const anteriores = new Map();
   let desde, hasta;
-  function fijar(hora, clima = 'despejado') {
+  function fijar(hora, clima = 'despejado', estacion = '') {
     const [fondo, lado, luz, color] = horas[hora];
     direccion.value.set(fondo, lado, luz);
     reflejo.value.setRGB(...color).multiplyScalar(clima === 'lluvia' ? 0.09 : clima === 'nublado' ? 0.38 : 1);
+    if (estacion && hora !== 'noche') {
+      const matiz = { primavera: [1, 0.83, 1.28], verano: [1.08, 1.05, 0.92], otono: [1.15, 0.76, 0.55], invierno: [0.71, 0.91, 1.34] };
+      reflejo.value.multiply(new Color(...matiz[estacion]));
+    }
     desde = hasta = null;
     avance.value = 1;
     for (const [m, u] of anteriores) u.value = m.map;

@@ -19,12 +19,12 @@ async function menu(page) {
   await page.locator('.plab-menu .plab-tool').first().tap();
   const box = page.locator('.rincon322 .cajon');
   await box.getByText('Luz', { exact: true }).tap();
-  await expect(box.getByRole('combobox')).toBeVisible();
+  await expect(box.getByRole('combobox', { name: 'Vistas' })).toBeVisible();
   return box;
 }
 async function seleccionar(page, vista) {
   const box = await menu(page);
-  await box.getByRole('combobox').selectOption(vista);
+  await box.getByRole('combobox', { name: 'Vistas' }).selectOption(vista);
   await expect(box).toBeHidden();
   await expect.poll(async () => (await leer(page)).vista).toBe(vista || 'hotel');
 }
@@ -34,6 +34,10 @@ test('Las tres vistas y sus doce luces desde el sillón', async ({ page }) => {
   page.on('pageerror', (e) => errores.push(e.message));
   await inicio(page);
   expect((await leer(page)).vista).toBe('hotel');
+  // Aislar el reposo del monte cuando no hay animaciones estacionales.
+  const panel = await menu(page);
+  await panel.getByRole('combobox', { name: 'Estación' }).selectOption('sin');
+  await expect(panel).toBeHidden();
   let memoria;
   for (const vista of ['mar', 'hotel', 'monte']) {
     await seleccionar(page, vista);
