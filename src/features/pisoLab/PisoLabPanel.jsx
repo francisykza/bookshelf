@@ -941,7 +941,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
     setALaGaleria(null);
   }, [salaActual]);
   // Lo que se abre encima, con el interior montado debajo
-  const overlay = /^registro/.test(select ?? '') || /^(ficha:|ordenador|tablon|abrir:|encargos)/.test(select ?? '');
+  const overlay = select === 'lecturas' || /^registro/.test(select ?? '') || /^(ficha:|ordenador|tablon|abrir:|encargos)/.test(select ?? '');
   // Se entra a la hora de la fachada, el atardecer; el botón deja ver las otras
   const [hora, setHora] = useState(FACADE_HORA);
   // El tema de la interfaz sigue a la hora elegida aquí: no hay un segundo selector. La escena no usa estos colores
@@ -1118,6 +1118,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
   const leave = home && !select ? goOut : onBack;
   // El nombre del piso visitado, entero al tocarlo cuando no cabe
   const [fullTitle, setFullTitle] = useState(false);
+  const activas = useMemo(() => editable && home ? books.filter(b => b.status === 'reading' && !b.pausedAt).length : 0, [books, editable, home]);
   const reading = editable ? currentBook(books, settings) : null;
   const limit = useMemo(() => roomLimit(location.search), []);
   const shelfBooks = useMemo(() => (editable ? shelfRows(books, settings, limit) : null), [books, settings, editable, limit]);
@@ -1633,6 +1634,12 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
                 </span>
               </button>
             ) : null}
+            {reading && activas > 1 && (
+              <button type="button" className="plab-cambiar" aria-label={`Cambiar de libro, ${activas} en curso`} aria-haspopup="dialog"
+                aria-expanded={select === 'lecturas'} onClick={() => onSelect('lecturas')}>
+                <span>{activas} ▴</span>
+              </button>
+            )}
             <div className="plab-tools" role="group" aria-label="Más acciones">
               {/* 1.88.2: sin estantería en el piso no hay balda que mirar; el mismo botón lleva a la biblioteca entera (no se añade ningún mueble) */}
               {view !== 'balda' && (mainShelf(room) || !editable ? <Tool icon="estanteria" name="Ver tu estantería" short="Estantería" onClick={() => onSelect(`balda:${TOP_ROW}`)} /> : <Tool icon="estanteria" name="Toda la biblioteca (tu piso no tiene estantería)" short="Biblioteca" onClick={() => onSelect('toda')} />)}

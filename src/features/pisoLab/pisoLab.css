@@ -1187,3 +1187,30 @@
 .plab-room > .plab-controls:has(.libo-bocadillo) {
   z-index: 5;
 }
+
+/* 1.323 · Zona táctil de la portada, separada del registro. */
+.plab-controls .plab-cambiar {
+  position: absolute;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: calc(max(8px, env(safe-area-inset-left)) + 2px);
+  width: clamp(44px, 15vw, 64px);
+  height: 99px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 1;
+}
+.plab-cambiar span {
+  position: absolute;
+  top: 0;
+  left: 3px;
+  padding: 0 7px;
+  border: 1px solid #794017;
+  border-radius: 7px 7px 1px 1px;
+  background: #ffe19c;
+  box-shadow: 0 2px 2px #351c15;
+  color: #432811;
+  font: bold 13px/21px system-ui;
+  white-space: nowrap;
+}

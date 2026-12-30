@@ -64,6 +64,7 @@ import { BuscadorSemanal } from './features/portadas/BuscadorSemanal';
 import { unirseAlAlmacen } from './features/edificio/invitaciones';
 // Piloto del piso en primera persona (solo laboratorio): se abre con /?piloto=piso; el inicio no cambia
 const PISO_MESA = { on: 'Está sobre la mesa', off: 'Dejar sobre la mesa' };
+const BaldaLecturas = lazy(() => import('./features/pisoLab/BaldaLecturas'));
 const PisoLabPanel = lazy(() => import('./features/pisoLab/PisoLabPanel').then((m) => ({ default: m.PisoLabPanel })));
 const PisoDesktop = lazy(() => import('./features/pisoLab/PisoDesktop').then((m) => ({ default: m.PisoDesktop })));
 const EdificioPanel = lazy(() => import('./features/edificio/EdificioPanel').then((m) => ({ default: m.EdificioPanel })));
@@ -480,6 +481,11 @@ function Sanctuary() {
               else if (ir === 'ficha' && libro) openPanel({ type: 'book', id: libro });
             }}
           />
+        </Suspense>
+      )}
+      {panel?.type === 'pisoLab' && home && panel.id === HOME_PISO && panel.select === 'lecturas' && (
+        <Suspense fallback={null}>
+          <BaldaLecturas close={close} review={(id) => switchPanel({ type: 'review', id, tab: 'piso', select: panel.id })} />
         </Suspense>
       )}
       {panel?.type === 'pisoLab' && panel.select?.startsWith('ficha:') && (() => {

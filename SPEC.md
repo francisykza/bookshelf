@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.322.0 · 2026-12-29 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.323.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12920,3 +12920,9 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Menú del piso sobre la barra existente. Cabecera con perfil. Lectura reúne Mi biblioteca, Mi diario de hoy, Mi semana del registro rápido y el billete de Préstamos. Barrio conserva Correo y Amigos con sus avisos, Tablón si está instalado y Encargos. Mi piso reúne Ordenador, Luz, Sonido y Ajustes. Se mantienen los permisos de LiboPremium. En visita solo Luz y Salir al portal.
 - Luz sustituye la fila con Día, Atardecer y Noche. Volver o Escape recuperan la fila. Al elegir se cierra el menú. Entrada de 240 ms, rebote de avisos de 350 ms y transición de luces 3D de 450 ms en el ciclo de renderizado existente. Con movimiento reducido se omiten las tres.
 - Sin cambios de datos ni migración. Pruebas móviles en e2e-community/v1322.spec.js.
+
+## 323 · Balda de lecturas y final rápido (1.323.0)
+
+- En casa, a partir de dos lecturas en curso sin pausa, tocar la portada abre la balda con el recuento, posiciones y progreso. Desplazamiento horizontal si no caben. El resto del botón sigue abriendo el registro. Con una lectura se conserva el botón entero. Elegir cambia currentBookId sin registrar avance. Entrada, elevación dorada y giro de cubierta respetan movimiento reducido.
+- Terminar libro pide confirmar la lectura actual por título, autor y posición. Registra hoy el avance restante hasta la última página o el 100 % con el cálculo del registro rápido. Si ya estaba en el final, cambia solo el estado sin sumar sesión. Si cambian libro, ciclo o posición, volver a elegir. Bloquear doble toque y abrir la reseña solo tras guardar. Ante error conservar el estado anterior y permitir reintentar.
+- Sin migraciones. Ver e2e-community/v1323.spec.js.
