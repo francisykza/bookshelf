@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** **1.326.0 publicada y verificada en libotown.es/sw.js (83fcf5b).** **1.327.0 publicada y verificada en libotown.es/sw.js (2a16a29).** **1.328.0 publicada y verificada en libotown.es/sw.js (9be0f7a).** **1.329.0 publicada y verificada en libotown.es/sw.js (5a7072d).** **1.330.0 publicada y verificada en libotown.es/sw.js (3764c59).** **1.331.0 publicada y verificada en libotown.es/sw.js (0db50ff).** **1.332.0 publicada y verificada en libotown.es/sw.js (565e404).** **1.333.0 publicada y verificada en libotown.es/sw.js (993f559).** **1.334.0 publicada y verificada en libotown.es/sw.js (fde3487).** **1.335.0 publicada y verificada en libotown.es/sw.js (91a8869).** **1.336.0 publicada y verificada en libotown.es/sw.js (639f43c).**
+- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** **1.326.0 publicada y verificada en libotown.es/sw.js (83fcf5b).** **1.327.0 publicada y verificada en libotown.es/sw.js (2a16a29).** **1.328.0 publicada y verificada en libotown.es/sw.js (9be0f7a).** **1.329.0 publicada y verificada en libotown.es/sw.js (5a7072d).** **1.330.0 publicada y verificada en libotown.es/sw.js (3764c59).** **1.331.0 publicada y verificada en libotown.es/sw.js (0db50ff).** **1.332.0 publicada y verificada en libotown.es/sw.js (565e404).** **1.333.0 publicada y verificada en libotown.es/sw.js (993f559).** **1.334.0 publicada y verificada en libotown.es/sw.js (fde3487).** **1.335.0 publicada y verificada en libotown.es/sw.js (91a8869).** **1.336.0 publicada y verificada en libotown.es/sw.js (639f43c).** **1.337.0 publicada y verificada en libotown.es/sw.js (4f3faa9).**
 
 - **1.321.0 publicada y verificada en libotown.es/sw.js (9868879).** Sincronización entre dispositivos (§321).
 
@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- 1.337.0 lista para revisión local. Pendiente aprobar publicación de la lectora del muelle. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobar propuesta visual del balcón lector 1.338.0. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 31-12-2026 · 1.337.0 publicada y propuesta del balcón lector 1.338.0 (ChatGPT)
+
+- Francisco aprobó publicar la 1.337.0 y continuar con la propuesta visual de la 1.338.0.
+- Commit 4f3faa9 en 1.90-escritorio-puerto y main tras comprobar ascendencia. SPEC §337. Verificado https://libotown.es/sw.js con HTTP 200 y v1.337.0. Pruebas en la entrada anterior. Sin migraciones.
+- Maqueta local en qa-report/v1338-propuesta/balcon-lector.png. Propuesta privada en el balcón propio, junto a Lúa. Libro cerrado antes de leer, abierto con lámpara al registrar lectura, barquito al completar todas las metas activas de hoy. Sin metas, basta leer para abrir el libro y no se exige nada más. Hora y clima independientes del estado. Sin cambiar el acceso al piso.
+- Sigue esperar aprobación. Sin código de la 1.338.0 ni cambios de producto pendientes de commit. Dejar fuera .claude/ y sondas.
 
 ### 31-12-2026 · 1.337.0 La lectora del muelle (ChatGPT, sin commit)
 
