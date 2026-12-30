@@ -1,6 +1,7 @@
 // La fachada montada en la página (SPEC §64): el dibujo de facade.js y, encima, un botón por ventana (con su placa:
 // puerta y quién vive). Al tocar una ventana, la vista se acerca a ella (te asomas) y entras; al volver, se aleja
 // desde esa misma ventana. Con movimiento reducido, sin animación. Lo usan el panel de la app y la página de desarrollo.
+import { adornos, animarPuerto, marDelPuerto, muroDelMuelle } from './puerto333';
 import { DEFAULT_AVATAR, facingOf, validateAvatar } from './actor';
 import { FACADE_W, puertasDe, renderFacade } from './facade';
 import { misticoOf, misticoSprite } from './misticos';
@@ -249,9 +250,9 @@ function walkAlong(stage, walk, who, path, done) {
  * `walker` (opcional, 1.78): { avatar, companion } de tu personaje (companion: el legendario que te sigue, o null); con él, antes de entrar en la tienda o de subir a la limusina,
  * sale del portal y va andando hasta allí (con movimiento reducido, directo).
  */
-export function mountFacade(container, { flats, plantas = 3, onOpenShop = null, shopBadge = '', mail = null, onOpenLimo = null, onOpenTelefonillo = null, telefonilloNuevo = false, walker = null, cafe = null }) {
+export function mountFacade(container, { estacion, flats, plantas = 3, onOpenShop = null, shopBadge = '', mail = null, onOpenLimo = null, onOpenTelefonillo = null, telefonilloNuevo = false, walker = null, cafe = null }) {
   const byDoor = Object.fromEntries(flats.map((f) => [f.puerta, { room: f.room }]));
-  const { canvas, H: FACADE_H, windows, panes, shore, shop, mailbox, telefonillo, limo, walk, sign } = renderFacade(byDoor, cafe, plantas);
+  const { project, canvas, H: FACADE_H, windows, panes, shore, shop, mailbox, telefonillo, limo, walk, sign } = renderFacade(byDoor, cafe, plantas);
   const root = document.createElement('div');
   root.className = 'ed-facade';
   root.style.aspectRatio = `${FACADE_W} / ${FACADE_H}`;
@@ -280,7 +281,38 @@ export function mountFacade(container, { flats, plantas = 3, onOpenShop = null, 
   canvas.className = 'ed-facade__art';
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', `La fachada del edificio. En la azotea, un cartel: «${sign}».`);
-  stage.append(canvas, ambientLayer(canvas, { panes, shore }));
+  // En la vista sin WebGL seguimos la pendiente proyectada de la orilla.
+  const piedra = muroDelMuelle();
+  const ctx = canvas.getContext('2d');
+  const pendiente = (shore[1].y - shore[0].y) / (shore[1].x - shore[0].x);
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.setTransform(1, pendiente * FACADE_H / FACADE_W, 0, 1, 0, (shore[0].y - pendiente * shore[0].x) * FACADE_H - 2);
+  for (let i=0; i<FACADE_W; i+=68) ctx.drawImage(piedra,i,0,68,8);
+  ctx.restore();
+  const orilla = shore.map(p => ({...p, y:p.y + 6/FACADE_H}));
+  stage.append(canvas, ambientLayer(canvas, { panes, shore: orilla }));
+  const detalle=adornos({plantas,estacion,mia:flats.find(f=>f.mine)?.puerta});
+  const agua=marDelPuerto(true);
+  const capa=document.createElement('canvas');
+  capa.width=FACADE_W*2;
+  capa.height=FACADE_H*2;
+  capa.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated';
+  capa.setAttribute('aria-hidden','true');
+  stage.append(capa);
+  const c=capa.getContext('2d');
+  c.imageSmoothingEnabled=false;
+  const parar=animarPuerto(t=>{
+    detalle.pintar(t);
+    agua.pintar(t);
+    c.setTransform(1,0,0,1,0,0);
+    c.clearRect(0,0,capa.width,capa.height);
+    for(const l of detalle.capas){
+      const o=project(0,l.y,l.z+l.h),u=project(l.w,l.y,l.z+l.h),v=project(0,l.y,l.z);
+      c.setTransform(2*(u.sx-o.sx)/l.canvas.width,2*(u.sy-o.sy)/l.canvas.width,0,2*(v.sy-o.sy)/l.canvas.height,2*o.sx,2*o.sy);
+      c.drawImage(l.canvas,0,0);
+    }
+  });
 
   const list = document.createElement('ul');
   list.className = 'ed-facade__flats';
@@ -464,7 +496,16 @@ export function mountFacade(container, { flats, plantas = 3, onOpenShop = null, 
     offOutside = () => document.removeEventListener('click', outside);
     root.append(btn, note);
   }
-  container.replaceChildren(root);
+  agua.canvas.className='ed-mar333';
+  agua.canvas.setAttribute('aria-hidden','true');
+  container.replaceChildren(agua.canvas,root);
+  const ajustarMar = () => {
+    agua.canvas.style.height = Math.max(0, container.clientHeight - root.offsetHeight) + 'px';
+  };
+  const tam = new ResizeObserver(ajustarMar);
+  tam.observe(container);
+  tam.observe(root);
+  ajustarMar();
   // Vuelves de un piso: la vista se aleja desde su ventana.
   // 1.88.1 (fallo visto en Android): mientras se aleja, el dibujo está ampliado alrededor de esa ventana; como al llegar y al
   // asomarse, las placas, las insignias y el buzón se ocultan y no se toca nada hasta que acaba (si no, se veían placas de
@@ -507,6 +548,9 @@ export function mountFacade(container, { flats, plantas = 3, onOpenShop = null, 
     destroy() {
       offOutside?.();
       skipWalk = null;
+      parar();
+      tam.disconnect();
+      agua.canvas.remove();
       root.remove();
     },
   };

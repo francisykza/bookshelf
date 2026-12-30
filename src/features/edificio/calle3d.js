@@ -9,6 +9,7 @@
 // como en el piso y la recepción: Three.js a 320 px de ancho, ampliado sin suavizar, y solo se dibuja cuando algo cambia.
 // Bloque 1: el edificio, los vecinos, el muelle y el cielo, y tu vista. Los toques (pisos, tienda, buzón, limusina), en
 // el siguiente.
+import { adornos, animarPuerto, marDelPuerto, muroDelMuelle } from './puerto333';
 import { Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping } from 'three';
 import { B, G, PX, R, buildMesh, canvasFrom, clamp, meshOf, mountExterior, probe, recorder, SKY_H, SKY_R, texture } from './exterior3d';
 import { hash, noise, rgb } from '../minigames/libreria-puerto/raster';
@@ -90,6 +91,7 @@ function lightsOf(flats, plantas = PLANTAS_MIN) {
   for (const f of FLATS) if (flats[f.puerta]) for (const [w0, w1] of f.wins) out.push([(w0 + w1) / 2, BD + 0.3, (f.gz0 + f.gz1) / 2]);
   for (let k = 0; k < alturas(plantas).plantas; k += 1) out.push([4, BD + 0.3, GROUND_H + k * FLOOR_H + 1.2]);
   out.push([5.05, BD + 0.5, 1.3], [1.6, BD + 0.3, 1.1], [6.4, BD + 0.3, 1.1]);
+  out.push([3.1,BD+.4,1.9],[4.9,BD+.4,1.9],[4, SIGN_Y, alturas(plantas).SIGN_Z1+SIGN_LIFT]);
   for (const x of LAMPS) out.push([x, LAMP_Y, 3.3], [x, LAMP_Y, 1.2]);
   return out;
 }
@@ -292,7 +294,7 @@ function paintSky() {
   const h = 768;
   const data = new Uint32Array(w * h);
   const r = probe();
-  const sky = FACADE_SKY;
+  const sky = [[27,29,69],[82,61,113],[198,91,112],FACADE_SKY[3]];
   for (let j = 0; j < h; j += 1) {
     // La fila j está a esta altura del cilindro (de arriba abajo) y se ve con esta elevación desde los ojos
     const hgt = SKY_H - ((j + 0.5) / h) * (SKY_H + 5) - 5;
@@ -304,7 +306,7 @@ function paintSky() {
         const house = hash(Math.floor(i / 3), Math.floor(j / 3)) > 0.93 && elev < ridge - 0.8 && elev > -0.5;
         c = house ? rgb(255, 214, 150) : rgb(84 + (ridge - elev) * 6, 66, 98);
       } else {
-        const band = clamp(1 - (elev - 2) / 42, 0, 1) * (sky.length - 1);
+        const band = clamp(1 - (elev - 2) / 61, 0, 1) * (sky.length - 1);
         const k = clamp(Math.floor(band + (r.bayerAt(i, j) - 0.5) * 0.6), 0, sky.length - 2);
         const m = clamp(band - k, 0, 1);
         const a = sky[k];
@@ -322,9 +324,12 @@ function paintSky() {
  * Monta la calle en `container`. `flats`: { [puerta]: { room } } de las puertas ocupadas (como renderFacade). Las demás
  * opciones, las de mountExterior (exterior3d.js). Devuelve el control de la vista (para la app y las pruebas).
  */
-export function mountCalle(container, { flats = {}, cafe = null, plantas = PLANTAS_MIN, ...opts } = {}) {
+export function mountCalle(container, { flats = {}, cafe = null, plantas = PLANTAS_MIN, estacion, mia, ...opts } = {}) {
   const ROOF_TOP = roofTop(plantas);
-  return mountExterior(
+  const detalle=adornos({plantas,estacion,mia,realce:SIGN_LIFT});
+  const mar=marDelPuerto();
+  const mapas=[];
+  const vista = mountExterior(
     container,
     {
       eye: EYE,
@@ -342,23 +347,59 @@ export function mountCalle(container, { flats = {}, cafe = null, plantas = PLANT
       build(scene, own) {
         const street = streetOf(flats, cafe, plantas);
         scene.add(meshOf(street, own));
-        const ground = new Mesh(own(new PlaneGeometry(GROUND.x1 - GROUND.x0, GROUND.y1 - GROUND.y0)), own(new MeshBasicMaterial({ map: own(texture(street.groundCanvas)) })));
+        // Recortar la textura por la orilla mantiene los adoquines y las sombras en su sitio.
+        const borde = BD + 4.25 - (plantas - PLANTAS_MIN) * 0.53;
+        const desnivel = 0.26;
+        const ancho = GROUND.x1 - GROUND.x0;
+        const suelo = own(texture(street.groundCanvas));
+        suelo.repeat.y = (borde - GROUND.y0) / (GROUND.y1 - GROUND.y0);
+        suelo.offset.y = 1 - suelo.repeat.y;
+        const ground = new Mesh(own(new PlaneGeometry(ancho, borde - GROUND.y0)), own(new MeshBasicMaterial({ map: suelo })));
+        const piedra = own(texture(muroDelMuelle()));
+        piedra.wrapS = RepeatWrapping;
+        piedra.repeat.x = ancho / 3;
+        const muro = new Mesh(own(new PlaneGeometry(ancho, desnivel)), own(new MeshBasicMaterial({ map: piedra })));
+        muro.position.set(4, -desnivel / 2, borde);
+        scene.add(muro);
         // El plano mira hacia arriba; la fila de arriba de su lámina, hacia las casas (y pequeña)
         ground.rotation.x = -Math.PI / 2;
-        ground.position.set((GROUND.x0 + GROUND.x1) / 2, 0, (GROUND.y0 + GROUND.y1) / 2);
+        ground.position.set((GROUND.x0 + GROUND.x1) / 2, 0, (GROUND.y0 + borde) / 2);
         scene.add(ground);
         const waterTex = own(texture((waterCanvas ??= paintWater())));
         waterTex.wrapS = RepeatWrapping;
         waterTex.wrapT = RepeatWrapping;
-        const WATER = { x0: -120, x1: 130, y0: GROUND.y1 - 0.02, y1: GROUND.y1 + 140 };
+        const WATER = { x0: -120, x1: 130, y0: borde, y1: GROUND.y1 + 140 };
         waterTex.repeat.set((WATER.x1 - WATER.x0) / WATER_TILE, (WATER.y1 - WATER.y0) / WATER_TILE);
         const sea = new Mesh(own(new PlaneGeometry(WATER.x1 - WATER.x0, WATER.y1 - WATER.y0)), own(new MeshBasicMaterial({ map: waterTex })));
         sea.rotation.x = -Math.PI / 2;
-        sea.position.set((WATER.x0 + WATER.x1) / 2, -0.01, (WATER.y0 + WATER.y1) / 2);
+        sea.position.set((WATER.x0 + WATER.x1) / 2, -desnivel - 0.01, (WATER.y0 + WATER.y1) / 2);
         scene.add(sea);
+        for(const capa of detalle.capas){
+          const map=own(texture(capa.canvas));
+          mapas.push(map);
+          const m=new Mesh(own(new PlaneGeometry(capa.w,capa.h)),own(new MeshBasicMaterial({map,transparent:true,depthWrite:false})));
+          m.position.set(4,capa.z+capa.h/2,capa.y);
+          scene.add(m);
+        }
+        // Agua entre el punto de observación y el borde de los adoquines.
+        const reflejos=own(texture(mar.canvas));
+        reflejos.wrapS = RepeatWrapping;
+        reflejos.repeat.x = 3;
+        mapas.push(reflejos);
+        const canal=new Mesh(own(new PlaneGeometry(18,6)),own(new MeshBasicMaterial({map:reflejos})));
+        canal.rotation.x=-Math.PI/2;
+        canal.position.set(4, -desnivel, borde + 3);
+        scene.add(canal);
         return { faces: street.faces, atlas: street.atlas };
       },
     },
     opts,
   );
+  const parar=animarPuerto(t=>{
+    detalle.pintar(t);
+    mar.pintar(t);
+    for(const [i,map] of mapas.entries()) if(i===1||i===3||t<=16) map.needsUpdate=true;
+    vista.invalidate();
+  });
+  return {...vista,destroy(){parar();vista.destroy()}};
 }

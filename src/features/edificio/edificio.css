@@ -3587,3 +3587,13 @@
   border-image: none;
   background: none;
 }
+
+/* El mar continúa por debajo del dibujo cuando no hay WebGL. */
+.ed-mar333 {
+  pointer-events: none;
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: max(25%, calc(100% - min(78dvh, 113vw)));
+  image-rendering: pixelated;
+}

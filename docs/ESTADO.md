@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** **1.326.0 publicada y verificada en libotown.es/sw.js (83fcf5b).** **1.327.0 publicada y verificada en libotown.es/sw.js (2a16a29).** **1.328.0 publicada y verificada en libotown.es/sw.js (9be0f7a).** **1.329.0 publicada y verificada en libotown.es/sw.js (5a7072d).** **1.330.0 publicada y verificada en libotown.es/sw.js (3764c59).** **1.331.0 publicada y verificada en libotown.es/sw.js (0db50ff).** **1.332.0 publicada y verificada en libotown.es/sw.js (565e404).**
+- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** **1.326.0 publicada y verificada en libotown.es/sw.js (83fcf5b).** **1.327.0 publicada y verificada en libotown.es/sw.js (2a16a29).** **1.328.0 publicada y verificada en libotown.es/sw.js (9be0f7a).** **1.329.0 publicada y verificada en libotown.es/sw.js (5a7072d).** **1.330.0 publicada y verificada en libotown.es/sw.js (3764c59).** **1.331.0 publicada y verificada en libotown.es/sw.js (0db50ff).** **1.332.0 publicada y verificada en libotown.es/sw.js (565e404).** 1.333.0 en local, lista para revisión.
 
 - **1.321.0 publicada y verificada en libotown.es/sw.js (9868879).** Sincronización entre dispositivos (§321).
 
@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobar propuesta visual 1.333.0 de renovación exterior del edificio. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobar publicación 1.333.0 de renovación exterior del edificio. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 30-12-2026 · 1.333.0 Renovación exterior del edificio (ChatGPT, sin commit)
+
+- Francisco aprobó construir la renovación arquitectónica completa con tres animaciones e integración estacional §332. Producción sigue en 1.332.0.
+- SPEC §333, package.json, public/sw.js y src/diag.js. En src/features/edificio, EdificioPanel y calleView transmiten la estación. facade, facadeView, calle3d, edificio.css y puerto333.js dibujan torres, portal, escaparates, balcones con Lúa, encendido de zonas comunes, vegetación y barquito con reflejos. El muelle se adapta a la altura del edificio. Francisco observó que el agua parecía estar al nivel de los adoquines. En calle3d se recorta el suelo y baja el mar 0,26 unidades. Muro con anillas y sombra en puerto333 y adaptación 2D en facadeView. Repetidos 16/16 casos de navegador tras el ajuste.
+- Vitest 1862/1862 y build correctos. Playwright v1152-plantas y v1333.spec.js 16/16 a 360 y 390 px con datos simulados, 4/4 repetidas tras ajustar muelle para 4 y 5 plantas. Se fuerza falta de WebGL en invierno y sin estación para verificar 2D. Capturas qa-report/v1333-app y qa-report/v1152. Falta móvil físico.
+- Sigue revisar y aprobar publicación. Todo §333 sin commit, sin migraciones. Dejar fuera .claude/ y sondas.
 
 ### 30-12-2026 · 1.332.0 publicada y propuesta de fachada 1.333.0 (ChatGPT)
 

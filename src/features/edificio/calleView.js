@@ -103,6 +103,8 @@ export function mountCalleView(container, opts) {
   const again = !back && lastView && Date.now() - lastView.at < 4000 ? lastView : null;
   try {
     calle = mountCalle(view, {
+      estacion: opts.estacion,
+      mia: flats.find(f => f.mine)?.puerta,
       flats: byDoor,
       plantas,
       cafe: opts.cafe ?? null,

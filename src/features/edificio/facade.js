@@ -70,10 +70,10 @@ const GLYPHS = {
 };
 const SIGN_LINES = ['AQUÍ NO HAY', 'QUIEN LEA'];
 
-const MUSTARD = [226, 186, 78];
+const MUSTARD = [238, 169, 82];
 const ROOF_TILE = [176, 98, 72];
-const PILASTER = [204, 160, 62];
-const STONE = [176, 160, 140];
+const PILASTER = [202, 131, 65];
+const STONE = [209, 178, 149];
 const WHITE = [240, 232, 214];
 const IRON = [52, 48, 56];
 const DOOR = [104, 66, 42];
@@ -211,6 +211,9 @@ function tallWindow(r, x0, x1, z0, z1, surround, glassId, glass) {
   r.box(x0 - 0.22, BD, z0 - 0.1, x1 + 0.22, BD + 0.02, z1 + 0.22, surround, { grain: 0 });
   r.box(x0 - 0.1, BD + 0.02, z0 - 0.05, x1 + 0.1, BD + 0.05, z1 + 0.08, WHITE, { grain: 0 });
   r.box(x0 - 0.2, BD, z1 + 0.22, x1 + 0.2, BD + 0.16, z1 + 0.36, WHITE, { grain: 0 });
+  r.box(x0-.08,BD+.16,z1+.18,x1+.08,BD+.2,z1+.23,BRASS,{grain:0});
+  const centro=(x0+x1)/2;
+  r.box(centro-.095,BD+.14,z1+.14,centro+.095,BD+.24,z1+.38,SAND,{grain:0});
   r.setId(glassId);
   r.box(x0, BD + 0.05, z0, x1, BD + 0.16, z1, glass, { grain: 0, step: 0.04 });
   r.setId(0);
@@ -274,7 +277,7 @@ export function drawFacadeBody(r, flats = {}, cafe = null, plantas = PLANTAS_MIN
   for (const x of [0, 3.05, 4.75, BW - 0.2]) r.box(x, BD, GROUND_H, x + 0.2, BD + 0.08, TOP, PILASTER, { grain: 0 });
   for (let k = 0; k < P; k += 1) {
     const z = GROUND_H + k * FLOOR_H - 0.06;
-    r.box(-0.05, BD, z, BW + 0.05, BD + 0.12, z + 0.12, k === 0 ? WHITE : PILASTER, { grain: 0 });
+    r.box(-0.05, BD, z, BW + 0.05, BD + 0.12, z + 0.12, k === 0 ? WHITE : SAND, { grain: 0 });
   }
   // Cornisa con dentículos y antepecho de balaustres en la azotea
   r.box(-0.25, BD - 0.35, TOP - 0.12, BW + 0.25, BD + 0.32, TOP + 0.2, WHITE, { grain: 0 });
@@ -294,6 +297,15 @@ export function drawFacadeBody(r, flats = {}, cafe = null, plantas = PLANTAS_MIN
     r.box(t0 + 0.2, 0.4, TOP + TOWER_H + 0.18, t1 - 0.2, BD - 0.2, TOP + TOWER_H + 0.42, ROOF_TILE, { grain: 0, face: (f, a, b) => (f === 'top' ? roofTile(a, b) : undefined) });
     r.box(t0 + 0.5, 0.8, TOP + TOWER_H + 0.42, t1 - 0.5, BD - 0.6, TOP + TOWER_H + 0.62, ROOF_TILE, { grain: 0 });
     tallWindow(r, t0 + 0.5, t1 - 0.5, TOP + 0.55, TOP + 1.6, SURROUND_FREE, GLOW_BIT, [236, 196, 128]);
+  }
+  // Las hileras de tejas se ven también desde abajo.
+  for (const x of [0, BW - 1.7]) {
+    for(let i=0;i<4;i++){
+      const z=TOP+TOWER_H+.18+i*.16;
+      r.box(x-.09+i*.07,BD-.37-i*.08,z,x+1.79-i*.07,BD+.24-i*.015,z+.17,ROOF_TILE,{
+        grain:0, step:.032, face:(f,a,b)=>tile[(a*5+i*.5)%1<.17?1:b-z<.045?2:hash(Math.floor(a*5+i*.5),i)>.4?4:3],
+      });
+    }
   }
   // El cartel de la azotea, sobre patas de hierro (las letras se pintan al final, en píxeles)
   for (const x of [2.3, 3.5, 4.5, 5.7]) r.box(x, SIGN_Y - 0.05, TOP + 0.2, x + 0.06, SIGN_Y + 0.01, TOP + 1.2, IRON, { grain: 0 });
@@ -378,6 +390,31 @@ export function drawFacadeBody(r, flats = {}, cafe = null, plantas = PLANTAS_MIN
   r.setId(GLOW_BIT);
   r.box(4.95, BD + 0.25, 1.18, 5.15, BD + 0.45, 1.42, LIT, { grain: 0 });
   r.setId(0);
+  // Marcos de nogal, casetones y arco de piedra del portal.
+  for (const x of [3.53,4.04]) {
+    for (const z of [.13,1.02]) {
+      r.box(x,BD+.14,z,x+.42,BD+.17,z+.65,[149,81,44],{grain:1});
+      r.box(x+.045,BD+.17,z+.04,x+.37,BD+.18,z+.59,[100,52,37],{grain:1});
+    }
+    r.box(x,BD+.18,1.52,x+.41,BD+.2,1.76,[247,167,63],{grain:0});
+    r.box(x+.18,BD+.2,1.52,x+.22,BD+.23,1.76,DOOR,{grain:0});
+  }
+  for(const x of [3.35,4.5]){
+    r.box(x,BD+.12,0,x+.15,BD+.21,1.8,[237,205,163],{grain:0});
+    for(const z of [.05,1.73])r.box(x-.04,BD+.12,z,x+.19,BD+.26,z+.1,WHITE,{grain:0});
+  }
+  for(let i=-6;i<=6;i++){
+    const z=1.79+.31*Math.sqrt(1-(i/6)**2);
+    r.box(3.95+i*.1,BD+.11,z,4.05+i*.1,BD+.23,z+.13, i%2?WHITE:SAND,{grain:0});
+  }
+  r.box(3.73,BD+.14,1.81,4.27,BD+.25,2.14,FRAME_WOOD,{grain:0});
+  // Toldos de lona con ribete en los dos comercios.
+  for(const x of [.4,5.2]) for(let i=0;i<10;i++){
+    const a=x+i*.24;
+    const tela=x<1?(i%2?[39,90,75]:[54,111,85]):(i%2?WHITE:[183,61,44]);
+    r.box(a,BD+.43,1.82,a+.24,BD+.59,2.04,tela,{grain:0});
+    r.box(a+.02,BD+.49,1.78,a+.22,BD+.6,1.83,x<1?BRASS:tela,{grain:0});
+  }
   // El telefonillo (1.151): una placa de latón a la derecha del portal, con la rejilla del altavoz arriba y los botones de
   // los pisos en dos columnas. Se toca para llamar a los vecinos, dar llaves de tu edificio o usar una
   // 1.191: una vez y media más grande (bloque 5 de docs/qa/app-intuitiva.md); la rejilla y los botones, en proporción
@@ -665,5 +702,5 @@ export function renderFacade(flats = {}, cafe = null, plantas = PLANTAS_MIN) {
     shop: [foot(4.0, BD + 0.55), foot(5.95, BD + 0.55), foot(5.95, BD + 0.32)],
     limo: [foot(4.0, BD + 0.6), foot(LIMO_X + 2.7, BD + 0.6), foot(LIMO_X + 2.7, BD + 0.8)],
   };
-  return { canvas, H, windows, panes, shore, shop, mailbox, telefonillo, limo, walk: { ...walk, H }, sign: SIGN_LINES.join(' ') };
+  return { project: r.project, canvas, H, windows, panes, shore, shop, mailbox, telefonillo, limo, walk: { ...walk, H }, sign: SIGN_LINES.join(' ') };
 }

@@ -2,6 +2,7 @@
 // puertas de tu edificio (el servidor te reparte al azar la primera vez), tu buzón con lo que te dejan tus vecinos, tu
 // piso (se decora y se guarda solo) y el de cada vecino (se mira, se firma su libro y se le regala). Hace falta la
 // comunidad activada. Se carga bajo demanda: nada de esto pesa en la habitación.
+import { useEstacion } from '../pisoLab/useEstacion';
 import { X } from 'lucide-react';
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { ReaderAvatar } from '../../components/avatars/ReaderAvatar';
@@ -70,6 +71,7 @@ const verTelefonillo = () => {
 /** La calle del edificio en 3D (calleView.js, fuera de React; sin WebGL, la fachada 2D); cada piso ocupado es un botón. */
 function Facade({ vecinos, plantas = 3, onOpenPiso, onOpenMiPiso = null, onTelefonillo = null, shopBadge, mail = null, userId = '', cafe = null }) {
   const ref = useRef(null);
+  const { estacion } = useEstacion();
   const open = useRef(onOpenPiso);
   const tel = useRef(onTelefonillo);
   const mio = useRef(onOpenMiPiso);
@@ -81,6 +83,7 @@ function Facade({ vecinos, plantas = 3, onOpenPiso, onOpenMiPiso = null, onTelef
   useEffect(() => {
     const me = vecinos.find((v) => v.yo);
     const view = mountCalleView(ref.current, {
+      estacion,
       // 1.152: el edificio, de 3 a 5 plantas
       plantas,
       flats: vecinos.map((v) => ({
@@ -111,7 +114,7 @@ function Facade({ vecinos, plantas = 3, onOpenPiso, onOpenMiPiso = null, onTelef
     return () => view.destroy();
     // El correo llega como lista nueva en cada render: se compara por su texto
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vecinos, plantas, shopBadge, mail?.join('|'), userId, cafe]);
+  }, [vecinos, plantas, estacion, shopBadge, mail?.join('|'), userId, cafe]);
   return <div ref={ref} className="ed-facade-mount" />;
 }
 
