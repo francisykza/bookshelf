@@ -37,8 +37,8 @@ const hash = (a, b) => {
  * Monta la fachada en `host`. `onPick(zona)` al tocar una planta (null al tocar fuera). Devuelve { canvas, select(zona), destroy() }.
  * `still`: sin animación (movimiento reducido o capturas); `t0`: el instante que se dibuja quieto.
  */
-export function mountHotel(host, { onPick = () => {}, still = false, t0 = 0 } = {}) {
-  const h = renderHotel();
+export function mountHotel(host, { estacion, onPick = () => {}, still = false, t0 = 0 } = {}) {
+  const h = renderHotel(estacion);
   const { W, H, pix: base } = h;
   const canvas = document.createElement('canvas');
   canvas.width = W;
@@ -83,6 +83,7 @@ export function mountHotel(host, { onPick = () => {}, still = false, t0 = 0 } = 
   let hover = 0;
   let selected = 0;
   let t = t0;
+  let elegido = -1;
   let raf = 0;
   let last = 0;
 
@@ -137,7 +138,7 @@ export function mountHotel(host, { onPick = () => {}, still = false, t0 = 0 } = 
     // Ventanas que se apagan y se encienden (pocas, despacio)
     for (let k = 0; k < winList.length; k += 1) {
       const cycle = Math.floor(t / 7 + hash(k, 3) * 5);
-      if (hash(k, cycle) > 0.94) for (const i of winList[k]) out[i] = scale(base[i], 0.22, 6);
+      if ((!still && t-t0 < hash(k,8)*2.1) || hash(k, cycle) > 0.94) for (const i of winList[k]) out[i] = scale(base[i], 0.22, 6);
     }
     // La aguja parpadea
     if (t % 1.6 > 0.35) for (const i of h.spire) out[i] = scale(base[i], 0.35);
@@ -175,7 +176,16 @@ export function mountHotel(host, { onPick = () => {}, still = false, t0 = 0 } = 
         const edge = h.zoneMap[i - 1] !== hover || h.zoneMap[i + 1] !== hover || h.zoneMap[i - W] !== hover || h.zoneMap[i + W] !== hover;
         out[i] = edge ? rgb(255, 214, 128) : scale(out[i], 1.12, 6);
       }
-    if (selected) brass(selected);
+    if (selected) {
+      brass(selected);
+      if (!still && t - elegido < .72) {
+        const centro = W * (t - elegido) / .72;
+        for (let i=0; i<out.length; i++) {
+          const fuerza = 1 - Math.abs(i%W - centro)/14;
+          if (fuerza > 0 && h.zoneMap[i] === selected) out[i] = scale(out[i],1 + fuerza*.4, 38*fuerza);
+        }
+      }
+    }
     ctx.putImageData(image, 0, 0);
   }
 
@@ -297,6 +307,7 @@ export function mountHotel(host, { onPick = () => {}, still = false, t0 = 0 } = 
   canvas.addEventListener('click', onClick);
 
   function select(id) {
+    elegido = t;
     selected = id ? zoneIds.indexOf(id) + 1 : 0;
     if (still) frame();
   }

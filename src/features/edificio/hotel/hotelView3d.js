@@ -73,7 +73,7 @@ function inside(poly, x, y) {
  * Mismas opciones y misma forma que mountHotel (hotelView.js), más `arrive` (vienes en la limusina) y `onFallback(v)`
  * (se perdió el 3D y ahora hay una fachada 2D: la vista nueva). Devuelve { canvas, zones, select, entry, goIn, destroy }.
  */
-export function mountHotelView3d(host, { onPick = () => {}, still = false, t0 = 0, arrive = false, onFallback = () => {} } = {}) {
+export function mountHotelView3d(host, { estacion, onPick = () => {}, still = false, t0 = 0, arrive = false, onFallback = () => {} } = {}) {
   const box = document.createElement('div');
   box.className = 'gh-3d';
   host.prepend(box);
@@ -83,6 +83,7 @@ export function mountHotelView3d(host, { onPick = () => {}, still = false, t0 = 
   host.append(outline);
 
   let selected = null;
+  let destello = -1;
   let busy = false;
   let view = null;
   // Las envolventes de cada planta en la pantalla, en este fotograma
@@ -123,7 +124,7 @@ export function mountHotelView3d(host, { onPick = () => {}, still = false, t0 = 
     }
     outline.setAttribute('viewBox', `0 0 ${w()} ${h()}`);
     const s = selected && shapes.find((x) => x.id === selected);
-    if (!s) {
+    if (!s || (busy && performance.now()-destello > 650)) {
       outline.replaceChildren();
       return;
     }
@@ -132,6 +133,17 @@ export function mountHotelView3d(host, { onPick = () => {}, still = false, t0 = 
       const p = document.createElementNS(SVG, 'polygon');
       p.setAttribute('points', poly.map((q) => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(' '));
       kids.push(p);
+      const avance = (performance.now() - destello) / 650;
+      if (destello >= 0 && avance < 1 && !still && !reducedMotion()) {
+        const luz = p.cloneNode();
+        luz.style.fill = 'none';
+        luz.style.stroke = '#fff2a1';
+        luz.style.strokeWidth = '4';
+        luz.setAttribute('pathLength','100');
+        luz.setAttribute('stroke-dasharray','16 84');
+        luz.setAttribute('stroke-dashoffset',String(-100*avance));
+        kids.push(luz);
+      }
     }
     // El rombo, a la izquierda de la planta, a media altura
     const poly = s.polys[0].poly;
@@ -171,10 +183,11 @@ export function mountHotelView3d(host, { onPick = () => {}, still = false, t0 = 
     view = null;
     box.remove();
     outline.remove();
-    onFallback(mountHotel(host, { onPick, still, t0 }));
+    onFallback(mountHotel(host, { estacion, onPick, still, t0 }));
   };
   try {
     view = mountHotel3d(box, {
+      estacion,
       dragArea: host,
       onFrame: draw,
       onLost: toFallback,
@@ -184,7 +197,7 @@ export function mountHotelView3d(host, { onPick = () => {}, still = false, t0 = 
   } catch {
     box.remove();
     outline.remove();
-    return mountHotel(host, { onPick, still, t0 });
+    return mountHotel(host, { estacion, onPick, still, t0 });
   }
   lastView = null;
   const canvas = view.canvas;
@@ -198,7 +211,7 @@ export function mountHotelView3d(host, { onPick = () => {}, still = false, t0 = 
   // Bajas de la limusina: junto a su puerta, mirando la torre de abajo arriba, y andas hasta la plaza
   if (arrive && !reducedMotion()) {
     walking(true);
-    view.walk([{ spot: 'home', yaw: 0, pitch: 'home' }], { from: { spot: 'curb', yaw: -0.15, pitch: 0.72 }, ms: ARRIVE_MS }).then(() => walking(false));
+    view.walk([{ spot: 'home', yaw: 0, pitch: 'home' }], { from: { spot: 'curb', yaw: 0.42, pitch: 0.72 }, ms: ARRIVE_MS }).then(() => walking(false));
   }
 
   canvas.addEventListener('click', (e) => {
@@ -225,8 +238,18 @@ export function mountHotelView3d(host, { onPick = () => {}, still = false, t0 = 
       return p ? p.y / h() : 0.9;
     },
     select(id) {
+      const anterior = selected;
       selected = id;
-      if (id && view) {
+      destello = performance.now();
+      if (view && !busy && !still && !reducedMotion()) {
+        if (id) {
+          const t = center3d(id);
+          const y = SPOTS.home.y - 1.15;
+          const yaw = Math.atan2(t.x - SPOTS.home.x, y - t.y);
+          const pitch = Math.min(1.05, Math.atan2(t.z-EYE_Z, y - t.y) - .11);
+          view.walk([{x:SPOTS.home.x,y,yaw,pitch}],{ms:700});
+        } else if (anterior) view.walk([{spot:'home',pitch:'home'}],{ms:550});
+      } else if (id && view && !busy) {
         measure();
         lookAt(id);
       }
@@ -235,13 +258,15 @@ export function mountHotelView3d(host, { onPick = () => {}, still = false, t0 = 
       view?.invalidate();
     },
     /** Andar hasta la puerta del hotel antes de entrar en una sala (con movimiento reducido, directo). */
-    goIn() {
+    goIn(id) {
       if (!view || reducedMotion() || busy) return Promise.resolve();
       walking(true);
-      // Rodeando la limusina por detrás (está aparcada delante de la alfombra roja)
+      selected = id === 'lonja' ? 'vestibulo' : id;
+      destello = performance.now();
+      // La limusina queda a la izquierda del paseo hasta la alfombra roja
       const keys = [
-        { spot: 'rodeo', yaw: -0.2, pitch: 0.05 },
-        { spot: 'alfombra', yaw: 0.25, pitch: 0.1 },
+        { spot: 'rodeo', yaw: -0.06, pitch: 0.05 },
+        { spot: 'alfombra', yaw: 0, pitch: 0.1 },
         { spot: 'door', yaw: 0, pitch: 0.12 },
       ];
       return view.walk(keys, { ms: DOOR_MS }).then(() => walking(false));

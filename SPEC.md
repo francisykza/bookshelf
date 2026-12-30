@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.333.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.334.0 · 2026-12-30 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -12986,3 +12986,9 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Torres con tejado de teja, cornisa, escalera iluminada, balcones de forja, portal con emblema y escaparates. Lúa señala el piso propio. Las placas, destinos y plantas (3 a 5) siguen siendo dinámicos.
 - Las jardineras y la hiedra comparten la preferencia de estación del piso (§332), incluida la opción sin decoración estacional. Fachada común para la calle 3D y la alternativa 2D.
 - Muelle elevado con muro de piedra y anillas de amarre. Encendido progresivo de luces, brisa en la vegetación y barquito con reflejos en el muelle. Reloj compartido en pausa con pestaña oculta y vista fija con movimiento reducido. Sin cambios de datos ni recursos externos.
+
+## 334 · Gran Hotel del Puerto (1.334.0)
+
+- Exterior art déco con pilastras, ventanales de lectura, corona escalonada, cartel de latón y barquito, marquesina, puertas y acceso lateral al casino. En 3D la limusina queda a la izquierda de la alfombra.
+- Jardineras en el acceso, la balconada y la azotea según la estación del piso (§332). Sin estación se omiten las jardineras de temporada.
+- Barrido de focos en la corona, encendido progresivo de habitaciones con siluetas y destello dorado al seleccionar planta. Acercamiento en 3D, con entrada directa a las salas abiertas. Se conserva el Directorio, la alternativa 2D y el movimiento reducido.

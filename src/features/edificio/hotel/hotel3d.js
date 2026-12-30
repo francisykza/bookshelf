@@ -15,12 +15,12 @@ const QUAY = TD + 17;
 export const EYE_Z = 1.6;
 /** Dónde estás: en la plaza, de cara a la marquesina. Mundo del 2D (x, y; la fachada mira hacia +y). */
 export const SPOTS = {
-  home: { x: 5, y: TD + 13 },
+  home: { x: 5, y: TD + 15.4 },
   // Junto a la limusina, al bajarte (la puerta de atrás, del lado de la plaza)
-  curb: { x: 3.9, y: TD + 4.75 },
+  curb: { x: 1.7, y: TD + 6.1 },
   // Camino de la puerta, rodeando la limusina por detrás (hotelView3d.js)
-  rodeo: { x: 2.7, y: TD + 5.4 },
-  alfombra: { x: 2.7, y: TD + 2.6 },
+  rodeo: { x: 5.3, y: TD + 6.4 },
+  alfombra: { x: 5, y: TD + 3.6 },
   door: { x: 5, y: TD + 1.6 },
 };
 const EYES = Object.values(SPOTS).map((p) => [p.x, p.y, EYE_Z]);
@@ -125,11 +125,11 @@ function person3d(r, x0, y0, z, k, { doorman = false } = {}) {
 }
 
 /** Graba el hotel con las luces de la noche (en unidades del mundo: el 2D las da en píxeles, 6 por unidad). */
-function recordHotel() {
+function recordHotel(estacion) {
   const rec = recorder();
   const lights = [];
   const light = (x, y, z, radius, color = [255, 200, 130]) => lights.push({ p: [x, y, z], r: radius / 6, c: color });
-  const { crowd } = drawHotelBody(rec, { light, quay: QUAY, drawPerson: person3d });
+  const { crowd } = drawHotelBody(rec, { estacion, light, quay: QUAY, drawPerson: person3d });
   // La placa oscura del naipe del casino (en el 2D se pinta encima del dibujo)
   rec.box(...SPADE_BOX, [42, 30, 44], { grain: 0 });
   // En la plaza honda, más farolas a los lados del camino hasta el muelle
@@ -256,12 +256,13 @@ function paintFace(box, f, w, h, lights) {
     }
   }
   if (f.kind === 'front' && near(x0, SIGN.x0) && near(x1, SIGN.x1) && near(z0, SIGN.z0) && near(z1, SIGN.z1)) {
-    // «GRAN HOTEL» en neón dorado y «DEL PUERTO» en rosa, centrados en el tablero
+    // Dos tonos de latón sobre el tablero azul petróleo.
+    pix.fill(rgb(10,43,56));
     const k = Math.max(1, Math.floor(Math.min(w / (widthOf('GRAN HOTEL') + 4), h / 15)));
     const top = Math.round((h - 11 * k) / 2);
     ['GRAN HOTEL', 'DEL PUERTO'].forEach((line, row) =>
       neonLine(line, Math.round((w - widthOf(line) * k) / 2), top + row * 6 * k, k, (x, y, n) => {
-        for (let dy = 0; dy < n; dy += 1) for (let dx = 0; dx < n; dx += 1) if (x + dx < w && y + dy < h) pix[(y + dy) * w + x + dx] = row ? NEON_PINK : NEON;
+        for (let dy = 0; dy < n; dy += 1) for (let dx = 0; dx < n; dx += 1) if (x + dx < w && y + dy < h) pix[(y + dy) * w + x + dx] = row ? rgb(252,180,79) : NEON;
       }),
     );
   }
@@ -281,10 +282,10 @@ function paintFace(box, f, w, h, lights) {
 // desde los sitios a los que se anda la estela cae donde tocaría.
 function glintsOf(lights) {
   const glints = lights.filter((l) => l.r > 1.5 && l.p[2] > 0.6 && l.p[2] < 6 && l.p[1] > TD - 0.2).map((l) => ({ x: l.p[0], y: l.p[1], z: l.p[2], c: l.c, k: 0.9 }));
-  // El rótulo: oro arriba, rosa abajo, a lo ancho
+  // El rótulo: oro arriba, ámbar abajo, a lo ancho
   for (let x = SIGN.x0 + 0.5; x < SIGN.x1; x += 0.7) {
     glints.push({ x, y: TD + 0.05, z: 4.2, c: [255, 214, 110], k: 1.6 });
-    glints.push({ x, y: TD + 0.05, z: 3.0, c: [255, 110, 170], k: 1.6 });
+    glints.push({ x, y: TD + 0.05, z: 3.0, c: [255, 157, 69], k: 1.2 });
   }
   return glints;
 }
@@ -351,7 +352,7 @@ function paintGround(shadows, lights) {
           a2 += s.c[2] * a;
         }
         // Las estelas que se cruzan no se suman sin fin: se saturan con suavidad
-        const soft = (v) => 210 * (1 - Math.exp(-v / 210));
+        const soft = (v) => 133 * (1 - Math.exp(-v / 160));
         r0 += soft(a0);
         g0 += soft(a1);
         b0 += soft(a2);
@@ -434,11 +435,12 @@ function paintMoon() {
 }
 
 let cached = null;
-function hotelOf() {
-  if (cached) return cached;
-  const { rec, lights } = recordHotel();
+function hotelOf(estacion) {
+  if (cached && cached.estacion === estacion) return cached;
+  const { rec, lights } = recordHotel(estacion);
+  const ventanas = rec.boxes.filter(({ id, b }) => (id & GLOW) && (id & 0x7fff) >= TAG_WIN && b[1] === TD && b[2] >= 5 && b[2] < 30).map(({b}) => b);
   const built = buildMesh(rec.boxes, EYES, (box, f, w, h) => paintFace(box, f, w, h, lights));
-  cached = { ...built, groundCanvas: paintGround(rec.shadows, lights), waterCanvas: paintWater(), skyCanvas: paintSky(), moonCanvas: paintMoon() };
+  cached = { ...built, estacion, ventanas, groundCanvas: paintGround(rec.shadows, lights), waterCanvas: paintWater(), skyCanvas: paintSky(), moonCanvas: paintMoon() };
   return cached;
 }
 
@@ -458,7 +460,29 @@ function glowCanvas() {
   return c;
 }
 
-export function mountHotel3d(container, opts = {}) {
+export function mountHotel3d(container, { estacion, ...opts } = {}) {
+  const hotel = hotelOf(estacion);
+  // Persiana común para los cristales. Solo se sube una textura pequeña cuando cambia una ventana.
+  const persiana = document.createElement('canvas');
+  persiana.width = 200;
+  persiana.height = 500;
+  const ctx = persiana.getContext('2d');
+  ctx.fillStyle = '#0c2332';
+  const mapa = texture(persiana);
+  let inicio;
+  let ultimo = -1;
+  function iluminar(now) {
+    inicio ??= now;
+    const paso = Math.floor((now-inicio)/160);
+    if (paso === ultimo || (paso > 20 && Math.floor(paso/19) === Math.floor(ultimo/19))) return;
+    ultimo = paso;
+    ctx.clearRect(0,0,200,500);
+    hotel.ventanas.forEach(([x,,z,x1,,z1],i)=>{
+      if (paso < (z-5)*.49 + hash(i,3)*7 || hash(i,Math.floor(paso/19))>.965)
+        ctx.fillRect(Math.floor(x*20),Math.floor((30-z1)*20),Math.ceil((x1-x)*20),Math.ceil((z1-z)*20));
+    });
+    mapa.needsUpdate = true;
+  }
   const beams = [];
   let beacon = null;
   return mountExterior(
@@ -471,22 +495,23 @@ export function mountHotel3d(container, opts = {}) {
       clear: [10, 12, 34],
       className: 'calle-canvas hotel3d-canvas',
       label: 'El Gran Hotel del Puerto desde la plaza del muelle, de noche. Arrastra o usa las flechas para mirar.',
-      sky: () => hotelOf().skyCanvas,
+      sky: () => hotel.skyCanvas,
       // La vista de siempre: la aguja justo dentro por arriba, sin perder la puerta por abajo (en apaisado no cabe todo: se
       // mira hacia arriba arrastrando)
       homePitch: (fov) => {
-        const spire = Math.atan2(SPIRE - EYE_Z, SPOTS.home.y - TD) - fov / 2 + 0.05;
+        const spire = Math.atan2(SPIRE - EYE_Z, SPOTS.home.y - TD) - fov / 2 + 0.054;
         const door = -Math.atan2(EYE_Z, SPOTS.home.y - TD) + fov / 2 - 0.1;
         return clamp(Math.min(spire, door), 0, 0.75);
       },
       pitchUp: 0.5,
       // Lo que brilla (ventanas encendidas, neón, farolas, la aguja) suelta un halo; lo apagado no
-      bloom: { strength: 0.85, radius: 0.35, threshold: 0.55 },
+      bloom: { strength: 0.34, radius: 0.23, threshold: 0.69 },
       // Los focos barren el cielo despacio, cada uno a su ritmo, y la baliza de la aguja late
       tick(now) {
+        iluminar(now);
         const t = now / 1000;
         beams.forEach((b, i) => {
-          b.rotation.z = b.userData.tilt + 0.28 * Math.sin(t * (0.23 + i * 0.07) + i * 2.1);
+          b.rotation.z = b.userData.tilt + 0.15 * Math.sin(t * (0.19 + i * 0.07) + i * 2.1);
           b.rotation.x = -0.12 + 0.08 * Math.sin(t * 0.17 + i);
         });
         if (beacon) {
@@ -497,7 +522,9 @@ export function mountHotel3d(container, opts = {}) {
         return true;
       },
       build(scene, own) {
-        const hotel = hotelOf();
+        const cortina = new Mesh(own(new PlaneGeometry(10,25)), own(new MeshBasicMaterial({map:own(mapa), transparent:true, depthWrite:false})));
+        cortina.position.set(5,17.5,TD+.057);
+        scene.add(cortina);
         scene.add(meshOf(hotel, own));
         const ground = new Mesh(own(new PlaneGeometry(GROUND.x1 - GROUND.x0, GROUND.y1 - GROUND.y0)), own(new MeshBasicMaterial({ map: own(texture(hotel.groundCanvas)) })));
         ground.rotation.x = -Math.PI / 2;
@@ -518,16 +545,16 @@ export function mountHotel3d(container, opts = {}) {
         moon.lookAt(SPOTS.home.x, 30, SPOTS.home.y);
         moon.renderOrder = 0;
         scene.add(moon);
-        const crown = [5, 29 + U, 3];
+        const crown = [5, 32 + U, 3];
         // Cada foco, un abanico estrecho que se abre hacia arriba y se desvanece (sumando luz al cielo)
         const fan = own(new BufferGeometry());
         fan.setAttribute('position', new Float32BufferAttribute([-0.12, 0, 0, 0.12, 0, 0, 2.6, 140, 0, -2.6, 140, 0], 3));
-        fan.setAttribute('color', new Float32BufferAttribute([0.3, 0.26, 0.18, 0.3, 0.26, 0.18, 0, 0, 0, 0, 0, 0], 3));
+        fan.setAttribute('color', new Float32BufferAttribute([0.59, 0.40, 0.17, 0.59, 0.40, 0.17, 0, 0, 0, 0, 0, 0], 3));
         fan.setIndex([0, 1, 2, 0, 2, 3]);
         const beamMat = own(new MeshBasicMaterial({ vertexColors: true, transparent: true, blending: AdditiveBlending, depthWrite: false, side: DoubleSide }));
-        for (const tilt of [-0.22, 0.18]) {
+        for (const tilt of [-0.32, 0.32]) {
           const beam = new Mesh(fan, beamMat);
-          beam.position.set(crown[0], crown[1], crown[2]);
+          beam.position.set(crown[0] - Math.sign(tilt)*1.6, crown[1], crown[2]);
           beam.rotation.set(-0.12, 0, tilt);
           beam.userData.tilt = tilt;
           beams.push(beam);

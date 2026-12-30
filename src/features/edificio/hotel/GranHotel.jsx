@@ -14,6 +14,7 @@
 // cartela, el mismo Directorio y las plantas que se tocan en la torre. Se llega bajando de la limusina junto a la
 // marquesina (sin el viaje 2D, que queda con la fachada 2D cuando no hay WebGL) y se anda hasta la puerta al entrar.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEstacion } from '../../pisoLab/useEstacion';
 import { FLOOR_ORDER, mountHotel, ZONES } from './hotelView';
 import { Casino } from './Casino';
 import { mountRide } from './ride';
@@ -97,6 +98,7 @@ function HotelFacade({ onEnter, directory, onDirectory, arrive = false }) {
   const host = useRef(null);
   const foot = useRef(null);
   const view = useRef(null);
+  const { estacion } = useEstacion();
   const [zones, setZones] = useState([]);
   const [zone, setZone] = useState(null);
   const [is3d, setIs3d] = useState(false);
@@ -107,12 +109,12 @@ function HotelFacade({ onEnter, directory, onDirectory, arrive = false }) {
   // Una planta abierta (el vestíbulo) se entra; las demás se señalan y se dicen en la cartela
   // En 3D, primero se anda hasta la puerta
   const choose = useRef((id) => {
-    if (id && ZONES[id].abierta) return view.current?.goIn ? view.current.goIn().then(() => enter.current(id)) : enter.current(id);
+    if (id && ZONES[id].abierta) return view.current?.goIn ? view.current.goIn(id).then(() => enter.current(id)) : enter.current(id);
     view.current?.select(id);
     setZone(id);
   });
   useEffect(() => {
-    const opts = { still: reducedMotion(), t0: 3, onPick: (id) => choose.current(id) };
+    const opts = { estacion, still: reducedMotion(), t0: 3, onPick: (id) => choose.current(id) };
     const use = (v) => {
       view.current = v;
       setIs3d(v.mode === '3d');
@@ -126,7 +128,7 @@ function HotelFacade({ onEnter, directory, onDirectory, arrive = false }) {
     const v = hotel3d() ? mountHotelView3d(host.current, { ...opts, arrive, onFallback: use }) : mountHotel(host.current, opts);
     use(v);
     return () => view.current?.destroy();
-  }, [arrive]);
+  }, [arrive, estacion]);
   // El alto que hay (de la barra al pie de la pantalla) y el de la cartela: el hotel cabe entre los dos
   useLayoutEffect(() => {
     const fit = () => {

@@ -6,6 +6,7 @@
 // con gente. Delante, el agua refleja las luces. `renderHotel` hace el dibujo quieto y devuelve lo que la vista
 // (hotelView.js) anima encima: ventanas, aguja, bombillas, neón, cielo, agua, gente y las zonas que se tocan.
 import { createRaster, hash, noise, rgb } from '../../minigames/libreria-puerto/raster.js';
+import { interior, ornamentos } from './artDeco';
 import { drawLimo, LIMO_D, LIMO_L } from '../limo.js';
 
 const S = 6;
@@ -102,7 +103,7 @@ function frame() {
  * alarga); `people`, cuánto más anchas y altas son las personas; `drawPerson(r, x, y, z, k, { doorman })`, otra forma
  * de dibujarlas (el 3D las hace con cuerpo). Devuelve la gente de la plaza.
  */
-export function drawHotelBody(r, { light = () => {}, quay = QUAY, people: [pw, ph] = [1, 1], drawPerson = null } = {}) {
+export function drawHotelBody(r, { estacion, light = () => {}, quay = QUAY, people: [pw, ph] = [1, 1], drawPerson = null } = {}) {
   const lit = (fn) => {
     r.setId(GLOW);
     fn();
@@ -114,7 +115,8 @@ export function drawHotelBody(r, { light = () => {}, quay = QUAY, people: [pw, p
     if (f === 'top') return r.rampOf(ROOF)[(a * 2) % 1 < 0.1 || (b * 2) % 1 < 0.1 ? 1 : 2];
     if (f === 'side') return cream[(b * 0.95) % 1 < 0.07 ? 0 : 1];
     // Frente: impostas finas cada planta
-    return cream[(b - 5) % 1.05 < 0.08 ? 2 : 3];
+    if (b >= 37) return cream[4];
+    return (b - 5) % 1.05 < 0.08 ? rgb(123, 108, 78) : rgb(18, 68, 78);
   };
 
   // Basamento de dos alturas, en piedra
@@ -169,14 +171,14 @@ export function drawHotelBody(r, { light = () => {}, quay = QUAY, people: [pw, p
     const c = on ? WINDOWS[Math.floor(hash(x0 * 7 + seed, z0 * 3) * WINDOWS.length)] : GLASS;
     r.setId(on ? GLOW | (TAG_WIN + (winCount++ & 0x7ff)) : 0);
     if (side) r.box(y, x0, z0, y + 0.05, x0 + w, z0 + h, c, { grain: 0, step: 0.06 });
-    else r.box(x0, y, z0, x0 + w, y + 0.05, z0 + h, c, { grain: 0, step: 0.06, face: on && hash(x0, z0 + 9) > 0.8 ? (f, a, b) => (f === 'front' && Math.abs(a - (x0 + w / 2)) < 0.09 && b < z0 + 0.38 ? rgb(70, 50, 62) : undefined) : null });
+    else r.box(x0, y, z0, x0 + w, y + 0.05, z0 + h, c, { grain: 0, step: 0.06, face: interior(x0, z0, w, h, on) });
     r.setId(0);
   };
   const B = 3; // lo que sube el salón de baile
   const ballroom = (z) => z > 13 + B && z < 16.7 + B;
   for (let z = 5.45; z + 0.62 < 21.7 + U; z += 1.05) {
     if (ballroom(z) || ballroom(z + 0.62)) continue;
-    for (const p of [0, 3.33, 6.67]) for (let k = 0; k < 3; k += 1) win(p + 0.38 + k * 0.95, TD, z, 0.55, 0.62, 1);
+    for (const p of [0, 3.33, 6.67]) for (let k = 0; k < 3; k += 1) win(p + 0.32 + k * 0.93, TD, z, 0.82, 0.78, 1);
     for (let k = 0; k < 6; k += 1) win(0.5 + k * 0.95, 10, z, 0.55, 0.62, 2, true);
   }
   for (let z = 22.5 + U; z + 0.62 < 28.7 + U; z += 1.05) {
@@ -295,12 +297,13 @@ export function drawHotelBody(r, { light = () => {}, quay = QUAY, people: [pw, p
   });
   light(9.1, TD + 0.6, 1.2, 14, [255, 120, 140]);
   // El rótulo: tablero oscuro (las letras van al final, en neón)
-  r.box(1.5, TD + 0.3, 2.45, 8.5, TD + 0.38, 4.8, [42, 30, 44], { grain: 0, step: 0.05 });
+  r.box(1.5, TD + 0.3, 2.45, 8.5, TD + 0.38, 4.8, [10, 48, 59], { grain: 0, step: 0.05 });
   light(5, TD + 1.5, 1.4, 34, [255, 196, 130]);
   light(1.6, TD + 0.5, 1.4, 22);
   light(8.4, TD + 0.5, 1.4, 22);
-  light(5, TD + 0.5, 3.9, 26, [255, 160, 170]);
+  light(5, TD + 0.5, 3.9, 26, [255, 190, 110]);
 
+  ornamentos(r, TD, estacion, GLOW);
   // Farolas de la plaza, árboles en macetero, bancos y gente (algunos charlando)
   for (const x of [-2.4, 2.0, 8.0, 12.4]) {
     r.box(x, TD + 3.7, 0, x + 0.1, TD + 3.8, 2.2, IRON, { grain: 0, step: 0.03 });
@@ -324,11 +327,11 @@ export function drawHotelBody(r, { light = () => {}, quay = QUAY, people: [pw, p
     [-1.5, TD + 3.0],
     [11.3, TD + 2.9],
     [11.6, TD + 3.1],
-    [1.4, TD + 4.3],
+    [0.75, TD + 4.04],
     [8.3, TD + 4.0],
     [-3.2, TD + 4.0],
     [13.4, TD + 4.2],
-    [5.0, TD + 2.25],
+    [5.88, TD + 2.25],
   ];
   crowd.forEach(([x, y], k) => {
     person(x, y, 0, k);
@@ -360,15 +363,15 @@ export function drawHotelBody(r, { light = () => {}, quay = QUAY, people: [pw, p
   // Bolardos del muelle
   for (const x of [-1, 3, 7, 11]) r.box(x, quay - 0.3, 0, x + 0.3, quay, 0.4, IRON, { grain: 0, step: 0.03 });
   // La limusina negra que te ha traído (1.74, §74), esperando delante de la alfombra roja
-  drawLimo(r, 3.35, TD + 3.2, { glowId: GLOW, bodyId: TAG_LIMO });
+  drawLimo(r, drawPerson ? 1.05 : 3.35, TD + (drawPerson ? 4.5 : 3.2), { glowId: GLOW, bodyId: TAG_LIMO });
   r.setId(0);
   // Un charco de luz cálida a su alrededor, para que el coche negro se lea sobre el empedrado
-  light(5, TD + 4.4, 0.1, 30, [255, 214, 160]);
+  light(drawPerson ? 2.7 : 5, TD + (drawPerson ? 5.7 : 4.4), 0.1, 30, [255, 214, 160]);
   light(5, TD + 3.6, 1.2, 22, [255, 226, 190]);
   return { crowd };
 }
 
-export function renderHotel() {
+export function renderHotel(estacion) {
   const F = frame();
   const H = F.H;
   const r = createRaster({ W, H, S, yaw: YAW, ox: F.ox, oy: F.oy });
@@ -398,7 +401,7 @@ export function renderHotel() {
     return cobble[Math.max(0, Math.min(4, Math.floor(3 + (hash(cx, cy) - 0.5) * 1.2 - (seam ? 1.3 : 0))))];
   });
 
-  const { crowd } = drawHotelBody(r, { light, quay: QUAY });
+  const { crowd } = drawHotelBody(r, { estacion, light, quay: QUAY });
   // Hasta dónde baja la entrada (la limusina incluida): por encima de esa línea va todo lo que tiene que verse
   const entryY = Math.max(...[3.35, 3.35 + LIMO_L].flatMap((x) => [TD + 3.2, TD + 3.2 + LIMO_D].map((y) => r.project(x, y, 0).sy))) + 3;
 
@@ -447,7 +450,7 @@ export function renderHotel() {
         continue;
       }
       const g = GLYPHS[ch];
-      g.forEach((bits, gy) => [...bits].forEach((bit, gx) => bit === '#' && put(x + gx, y0 + gy, row ? neonPinkC : neon)));
+      g.forEach((bits, gy) => [...bits].forEach((bit, gx) => bit === '#' && put(x + gx, y0 + gy, neon)));
       x += g[0].length + 1;
     }
   });

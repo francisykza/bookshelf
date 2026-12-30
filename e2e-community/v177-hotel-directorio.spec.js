@@ -60,12 +60,14 @@ test('el hotel cabe entero sobre la cartela, y tocar una planta o elegirla en el
   await expect(dir).toBeVisible();
 
   // De la aguja a la limusina, todo por encima de la cartela y dentro de la pantalla
+  // En 3D el cielo se extiende detrás de la barra. Medimos la punta de la aguja en pantalla.
   const fit = await page.evaluate(() => {
     const v = window.__granHotel;
     const c = v.canvas.getBoundingClientRect();
     const bar = document.querySelector('.ed-bar').getBoundingClientRect();
     const plaque = document.querySelector('.gh-plaque').getBoundingClientRect();
-    return { top: c.top, barBottom: bar.bottom, left: c.left, right: c.right, entry: c.top + v.entry * c.height, plaqueTop: plaque.top, plaqueBottom: plaque.bottom, vw: innerWidth, vh: innerHeight };
+    const top = v.mode === '3d' ? c.top + v.hotel().toScreen(5, 2.9, 53).y : c.top;
+    return { top, barBottom: bar.bottom, left: c.left, right: c.right, entry: c.top + v.entry * c.height, plaqueTop: plaque.top, plaqueBottom: plaque.bottom, vw: innerWidth, vh: innerHeight };
   });
   expect(fit.top).toBeGreaterThanOrEqual(fit.barBottom - 1);
   expect(fit.entry).toBeLessThanOrEqual(fit.plaqueTop + 1);
