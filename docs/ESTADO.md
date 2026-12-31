@@ -6,7 +6,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ## Estado actual
 
-- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** **1.326.0 publicada y verificada en libotown.es/sw.js (83fcf5b).** **1.327.0 publicada y verificada en libotown.es/sw.js (2a16a29).** **1.328.0 publicada y verificada en libotown.es/sw.js (9be0f7a).** **1.329.0 publicada y verificada en libotown.es/sw.js (5a7072d).** **1.330.0 publicada y verificada en libotown.es/sw.js (3764c59).** **1.331.0 publicada y verificada en libotown.es/sw.js (0db50ff).** **1.332.0 publicada y verificada en libotown.es/sw.js (565e404).** **1.333.0 publicada y verificada en libotown.es/sw.js (993f559).** **1.334.0 publicada y verificada en libotown.es/sw.js (fde3487).** **1.335.0 publicada y verificada en libotown.es/sw.js (91a8869).** **1.336.0 publicada y verificada en libotown.es/sw.js (639f43c).** **1.337.0 publicada y verificada en libotown.es/sw.js (4f3faa9).** **1.338.0 publicada y verificada en libotown.es/sw.js (01772a6).** **1.339.0 publicada y verificada en libotown.es/sw.js (3aa8fb1).** **1.340.0 publicada y verificada en libotown.es/sw.js (a4245e1).**
+- **1.322.0 publicada y verificada en libotown.es/sw.js (33dc91c).** Tu rincón (§322). **1.323.0 publicada y verificada en libotown.es/sw.js (4d5c64a).** Balda de lecturas y final rápido con confirmación. **1.324.0 publicada y verificada en libotown.es/sw.js (b77cada).** **1.325.0 publicada y verificada en libotown.es/sw.js (811bb14).** **1.326.0 publicada y verificada en libotown.es/sw.js (83fcf5b).** **1.327.0 publicada y verificada en libotown.es/sw.js (2a16a29).** **1.328.0 publicada y verificada en libotown.es/sw.js (9be0f7a).** **1.329.0 publicada y verificada en libotown.es/sw.js (5a7072d).** **1.330.0 publicada y verificada en libotown.es/sw.js (3764c59).** **1.331.0 publicada y verificada en libotown.es/sw.js (0db50ff).** **1.332.0 publicada y verificada en libotown.es/sw.js (565e404).** **1.333.0 publicada y verificada en libotown.es/sw.js (993f559).** **1.334.0 publicada y verificada en libotown.es/sw.js (fde3487).** **1.335.0 publicada y verificada en libotown.es/sw.js (91a8869).** **1.336.0 publicada y verificada en libotown.es/sw.js (639f43c).** **1.337.0 publicada y verificada en libotown.es/sw.js (4f3faa9).** **1.338.0 publicada y verificada en libotown.es/sw.js (01772a6).** **1.339.0 publicada y verificada en libotown.es/sw.js (3aa8fb1).** **1.340.0 publicada y verificada en libotown.es/sw.js (a4245e1).** **1.341.0 publicada y verificada en libotown.es/sw.js (66dec6d).**
 
 - **1.321.0 publicada y verificada en libotown.es/sw.js (9868879).** Sincronización entre dispositivos (§321).
 
@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- 1.341.0 lista en local. Pendiente aprobar publicación del vestíbulo y La llave de hoy. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- Pendiente aprobar propuesta del conserje 1.342.0. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 31-12-2026 · 1.341.0 publicada y propuesta de encargos 1.342.0 (ChatGPT)
+
+- Francisco aprobó publicar §341 y pidió propuesta visual de encargos personalizados, Libocoins y evolución semanal.
+- Commit 66dec6d en 1.90-escritorio-puerto y main tras comprobar ascendencia. HTTP 200 y v1.341.0 en https://libotown.es/sw.js tras el despliegue. Sin migraciones. Build, Vitest 1869/1869 y pruebas de la preparación indicadas debajo. Sin teléfono físico.
+- Propuesta local en qa-report/v1342-propuesta/conserje.png. Recepción recomienda una acción vinculada con una de las cinco misiones existentes y el libro o plan actual. Diferenciar progreso diario y semanal. Se iluminan cinco ventanas y el lunes empieza otra semana. Mantener el pago único por misión de 12 Libocoins, hasta 60 por semana. Animar sobre, ventanas y cobro. Sin código ni cambios de economía para §342.
+- Sigue revisar y aprobar la propuesta. No añadir .claude/ ni sondas previas.
 
 ### 31-12-2026 · 1.341.0 lista para revisión (ChatGPT, sin commit)
 
