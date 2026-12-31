@@ -101,6 +101,7 @@ export function useMyPiso() {
     userId,
     piso: state === 'ready' ? pisoFrom(userId, mine) : null,
     room: state === 'ready' ? mine.room : null,
+    alias: community.profile?.alias,
     inventory: inventory?.userId === userId ? inventory.inv : null,
     error: failed || community.error || '',
     retry: () => setAttempt((n) => n + 1),

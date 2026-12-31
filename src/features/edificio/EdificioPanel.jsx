@@ -177,12 +177,12 @@ export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde
   const [inventory, setInventory] = useState(null);
   // Dentro del hotel, la sala en la que estás (1.75): null es la fachada; el «Volver» de la barra sale a la calle
   // 1.243 · También la sala de lectura ('cafe'), desde la invitación de un amigo en tu piso
-  const [hotelRoom, setHotelRoom] = useState(() => (pisoId === HOTEL_ID && (sala === 'lonja' || sala === 'casino' || sala === 'cafe') ? sala : null));
+  const [hotelRoom, setHotelRoom] = useState(() => (pisoId === HOTEL_ID && sala === 'recepcion' ? 'vestibulo' : pisoId === HOTEL_ID && (sala === 'lonja' || sala === 'casino' || sala === 'cafe') ? sala : null));
   // Desde el ordenador (1.134): el almacén con ese mueble delante, y la barra vuelve al ordenador
   const delOrdenador = desde === 'ordenador' && pisoId === HOTEL_ID && sala === 'lonja';
   // 1.158 · Desde «Lo de hoy» de Libo, directamente en el casino: Atrás y la barra vuelven a tu piso, como el almacén al ordenador
   const deLibo = pisoId === HOTEL_ID && (sala === 'casino' || sala === 'cafe') && desde !== 'mapa';
-  const directo = (delOrdenador && hotelRoom === 'lonja') || (deLibo && hotelRoom === sala);
+  const directo = (sala === 'recepcion' && hotelRoom === 'vestibulo') || (delOrdenador && hotelRoom === 'lonja') || (deLibo && hotelRoom === sala);
   const [hotelDir, setHotelDir] = useState(false);
   // 1.155: la visita a un vecino es siempre en 3D; true si este móvil no ha podido dibujarla
   const [visitaSin3d, setVisitaSin3d] = useState(false);
@@ -436,7 +436,7 @@ export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde
   } else if (!data) {
     body = <PantallaCarga mensaje={mensajeLlegada(pisoId, sala)} />;
   } else if (inHotel) {
-    body = <GranHotel alias={community.profile?.alias} onEncargo={onEncargo} room={hotelRoom} onRoom={setHotelRoom} directory={hotelDir} onDirectory={setHotelDir} soundOn={soundOn} timer={reloj} askPages={askPages} onPagesDone={onPagesDone} onOpenCalendar={onOpenCalendar} onInventory={setInventory} destino={delOrdenador ? mueble : null} sinViaje={desde === 'mapa'} />;
+    body = <GranHotel carta={sala === 'recepcion'} alias={community.profile?.alias} onEncargo={onEncargo} room={hotelRoom} onRoom={setHotelRoom} directory={hotelDir} onDirectory={setHotelDir} soundOn={soundOn} timer={reloj} askPages={askPages} onPagesDone={onPagesDone} onOpenCalendar={onOpenCalendar} onInventory={setInventory} destino={delOrdenador ? mueble : null} sinViaje={desde === 'mapa'} />;
   } else if (inShop) {
     // 1.119 (docs/qa/cafe-libreria.md, bloque 1): el bajo en traspaso, que será tu café-librería. Sobres, muebles y
     // reciclar ya no se ven aquí (la tienda isométrica, Tienda.jsx, se retiró en la 1.155; el servidor y tus datos no cambian)
@@ -559,7 +559,7 @@ export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde
           <SceneBackButton enEsquina={false} className="ed-bar__back" onClick={directo ? onClose : inHotel && hotelRoom ? () => setHotelRoom(null) : inShop && cafeVisita ? () => setCafeVisita(null) : onClose}>
             {/* 1.191 (bloque 5 de docs/qa/app-intuitiva.md): dice el sitio al que vuelves, y un sitio se llama siempre igual: al
                 portal de tu edificio, «Al edificio» (como desde tu piso); de una sala del hotel, «Al Gran Hotel» (como su placa) */}
-            {directo ? (deLibo ? 'A tu piso' : 'Al ordenador') : inHotel ? (hotelRoom ? 'Al Gran Hotel' : 'Al edificio') : inShop && cafeVisita ? 'A tu café' : 'Al edificio'}
+            {directo ? (deLibo || sala === 'recepcion' ? 'A tu piso' : 'Al ordenador') : inHotel ? (hotelRoom ? 'Al Gran Hotel' : 'Al edificio') : inShop && cafeVisita ? 'A tu café' : 'Al edificio'}
           </SceneBackButton>
         ) : (
           <SceneBackButton enEsquina={false} className="ed-bar__close" onClick={onClose}>

@@ -1832,6 +1832,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   const sillShadowGeo = own('geometries', new PlaneGeometry(1.96, 0.3));
   // Solo mientras hay una carta pendiente. El botón acompaña al modelo sin dibujar otra imagen.
   let colocarLua = null;
+  let retratoLua = false;
   let lua = null;
   let relojLua = 0;
   const alfeizares = ventanas.map((v) =>
@@ -1842,7 +1843,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     clearTimeout(relojLua);
     if (!lua) return;
     lua.raiz.visible = false;
-    if (!colocarLua || zoom || zoomRow !== null || arriba || covered) return null;
+    if (!colocarLua || zoom || zoomRow !== null || arriba || (covered && !retratoLua)) return null;
     const rect = canvas.getBoundingClientRect();
     for (const pie of alfeizares) {
       const centro = pie.clone();
@@ -1860,7 +1861,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       lua.raiz.position.copy(pie);
       lua.raiz.userData.lateral = pie.x === 0.23;
       const espera = lua.orientar(camera.position, performance.now(), motion?.matches);
-      if (!motion?.matches) relojLua = setTimeout(invalidate, espera);
+      if (!retratoLua && !motion?.matches) relojLua = setTimeout(invalidate, espera);
       const alto = Math.max(44, (q.y - pie.clone().project(camera).y) * rect.height);
       const x = ((1 + q.x) * rect.width) / 2;
       const y = ((1 - q.y) * rect.height) / 2;
@@ -2516,7 +2517,15 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     }
     if (lua) {
       camera.updateMatrixWorld();
+      // Encuadre de la carta sobre el alféizar. Solo cambia la proyección, nunca la posición del lector.
+      if (retratoLua) camera.clearViewOffset();
       const aviso = situarLua();
+      if (aviso && retratoLua) {
+        const rect = canvas.getBoundingClientRect();
+        const recorte = Math.min(1, Math.max(.46, aviso.alto / 104));
+        camera.setViewOffset(rect.width, rect.height, aviso.x - rect.left - rect.width * recorte * .36,
+          aviso.y - rect.top - rect.height * recorte * .215, rect.width * recorte, rect.height * recorte);
+      }
       colocarLua?.(aviso);
     }
     if (cambioLuz) {
@@ -3842,17 +3851,21 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       invalidate();
       return espera;
     },
-    seguirVentana(colocar) {
+    seguirVentana(colocar, cartaHotel = false) {
       if (!lua && alfeizares.length) {
         lua = crearLua(own);
         scene.add(lua.raiz);
       }
       ultimaVentana = null;
       colocarLua = colocar;
+      retratoLua = cartaHotel;
+      if (cartaHotel) mustDraw = true;
       invalidate();
       return () => {
         if (colocarLua !== colocar) return;
         colocarLua = null;
+        if (retratoLua) camera.clearViewOffset();
+        retratoLua = false;
         clearTimeout(relojLua);
         if (lua) lua.raiz.visible = false;
         invalidate();

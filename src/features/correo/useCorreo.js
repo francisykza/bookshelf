@@ -1,3 +1,4 @@
+import { useCartaHotel } from './useCartaHotel';
 import { useCartas } from '../viajeros/useCartas';
 import { avisoCarta } from '../../domain/cartasPrestamo';
 import { avisosViajes, avisoViaje } from '../../domain/viajeros';
@@ -17,7 +18,7 @@ function leida(clave, mes) {
 }
 
 // El acuse es local. No modifica la biblioteca ni guarda el contenido de la carta.
-export function useCorreo(uid) {
+export function useCorreo(uid, inventario) {
   const cloud = useCloud();
   const { state } = useLibrary();
   const [hoy, setHoy] = useState(() => dayKey());
@@ -70,6 +71,8 @@ export function useCorreo(uid) {
     ver(claveViajes + firma);
     try { localStorage.setItem(claveViajes, firma); } catch { /* Acuse de esta visita */ }
   };
+  const enHotel = abierta === clave + ':hotel';
+  const hotel = useCartaHotel(disponible ? uid : null, inventario, state, hoy, enHotel);
   const mensual = disponible && visto !== id && !leida(clave, mes);
   return {
     disponible,
@@ -77,13 +80,14 @@ export function useCorreo(uid) {
     hoy,
     mensual,
     viajes, cartas, verViajes,
-    pendiente: nuevo || mensual || Boolean(disponible && proxima),
-    abierto: disponible && (abierta === id || abierta === id + ':archivo' || abierta.startsWith(clave + ':futuro:')),
+    hotel, enHotel, abrirHotel: () => setAbierta(clave + ':hotel'),
+    pendiente: hotel.nueva || nuevo || mensual || Boolean(disponible && proxima),
+    abierto: disponible && (enHotel || abierta === id || abierta === id + ':archivo' || abierta.startsWith(clave + ':futuro:')),
     futuro: abierta.startsWith(clave + ':futuro:'),
     seleccion: abierta.slice((clave + ':futuro:').length),
     archivo: abierta === id + ':archivo',
     abrirArchivo: () => setAbierta(id + ':archivo'),
-    abrir: () => setAbierta(proxima ? clave + ':futuro:' + proxima.id : nuevo ? id + ':archivo' : id),
+    abrir: () => setAbierta(proxima ? clave + ':futuro:' + proxima.id : nuevo ? id + ':archivo' : hotel.nueva ? clave + ':hotel' : id),
     cerrar,
     leer: () => {
       setVisto(id);

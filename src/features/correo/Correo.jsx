@@ -1,11 +1,12 @@
 import { useEffect, useRef, lazy, Suspense } from 'react';
 import { useAtras } from '../../hooks/useAtras';
 import './correo.css';
+const CartaHotel = lazy(() => import('./CartaHotel'));
 const Futuro = lazy(() => import('./Futuro'));
 const Archivo = lazy(() => import('./Archivo'));
 const Carta = lazy(() => import('./Carta'));
 
-export function Correo({ correo, apiRef, escena, oculto }) {
+export function Correo({ alias, irHotel, correo, apiRef, escena, oculto }) {
   const lua = useRef(null);
   const entrega = useRef(null);
   function recibir() {
@@ -19,6 +20,7 @@ export function Correo({ correo, apiRef, escena, oculto }) {
   }
   const mostrar = correo.pendiente && !correo.abierto && !oculto;
   useEffect(() => {
+    if (correo.enHotel) return apiRef.current?.seguirVentana?.(() => {}, true);
     const el = lua.current;
     if (!mostrar || !el) return;
     el.hidden = true;
@@ -34,7 +36,7 @@ export function Correo({ correo, apiRef, escena, oculto }) {
       entrega.current = null;
       dejarVentana?.();
     };
-  }, [apiRef, escena, mostrar, correo.mes]);
+  }, [apiRef, escena, mostrar, correo.mes, correo.enHotel]);
   useAtras(correo.abierto, correo.cerrar);
   return (
     <>
@@ -51,7 +53,7 @@ export function Correo({ correo, apiRef, escena, oculto }) {
             </button>
           }
         >
-          {correo.futuro ? <Futuro correo={correo} /> : correo.archivo ? <Archivo correo={correo} /> : <Carta correo={correo} />}
+          {correo.enHotel ? <CartaHotel correo={correo} alias={alias} irHotel={irHotel} /> : correo.futuro ? <Futuro correo={correo} /> : correo.archivo ? <Archivo correo={correo} /> : <Carta correo={correo} />}
         </Suspense>
       )}
     </>

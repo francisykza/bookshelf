@@ -230,7 +230,7 @@ function HotelFacade({ onEnter, directory, onDirectory }) {
  * `destino` (1.134): el mueble del almacén delante del que se aparece (al llegar desde el ordenador del piso).
  * `sinViaje` (1.188): se llega por el mapa de Libotown, directamente a la plaza, sin la limusina ni bajar de ella.
  */
-export function GranHotel({ alias, onEncargo, room = null, onRoom = () => {}, directory = false, onDirectory = () => {}, soundOn = false, timer = null, askPages = false, onPagesDone, onOpenCalendar, onInventory = () => {}, destino = null, sinViaje = false }) {
+export function GranHotel({ carta, alias, onEncargo, room = null, onRoom = () => {}, directory = false, onDirectory = () => {}, soundOn = false, timer = null, askPages = false, onPagesDone, onOpenCalendar, onInventory = () => {}, destino = null, sinViaje = false }) {
   // Si se llega ya a una sala (el aviso de la mesa para dos), sin el viaje
   // Tanto en 3D como en 2D el recorrido termina en la plaza sin un segundo paseo.
   const [riding, setRiding] = useState(() => !sinViaje && !reducedMotion() && !room);
@@ -246,7 +246,7 @@ export function GranHotel({ alias, onEncargo, room = null, onRoom = () => {}, di
       ) : riding ? (
         <LimoRide onDone={() => setRiding('plaza')} />
       ) : room === 'vestibulo' ? (
-        <Vestibulo alias={alias} onEncargo={onEncargo} enSesion={Boolean(timer && (timer.running || timer.remaining < timer.total))} onStreet={() => onRoom(null)} onFloor={onRoom} />
+        <Vestibulo carta={carta} alias={alias} onEncargo={onEncargo} enSesion={Boolean(timer && (timer.running || timer.remaining < timer.total))} onStreet={() => onRoom(null)} onFloor={onRoom} />
       ) : room === 'casino' ? (
         <Casino onStreet={() => onRoom(null)} soundOn={soundOn} />
       ) : room === 'lonja' ? (

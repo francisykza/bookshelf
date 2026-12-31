@@ -2,6 +2,7 @@
 // del piso en primera persona y el editor isométrico de siempre sobre el mismo layout. Cada vista es un paso del
 // historial (`panel.id`: piso; `panel.select`: 'decorar', 'actual', 'registro', 'balda:N', 'toda', 'ficha:N:libro', 'ordenador…' o 'abrir:herramienta'), así que Atrás
 // funciona. La ficha y el registro se abren encima con el interior montado: al cerrarlos sigues con el mismo encuadre.
+import { IconoBarra } from './IconoBarra';
 import { Cover } from '../../components/shelf/BookItem';
 import { ArrowLeft, BookOpen } from 'lucide-react';
 import { Button, FilterBar, SceneBackButton } from '../../components/ui';
@@ -236,7 +237,7 @@ const shelfScene = (shelfBooks) => shelfBooks && { cover: tableData(shelfBooks.c
 function Tool({ icon, name, short, onClick }) {
   return (
     <button type="button" className="plab-tool" aria-label={name} onClick={onClick}>
-      {icon === 'busqueda' ? <PortIcon name={icon} /> : <i aria-hidden="true" className="plab-tool__dibujo" data-icono={icon} />}
+      {icon === 'busqueda' ? <PortIcon name={icon} /> : <IconoBarra nombre={icon} />}
 
       <span>{short}</span>
     </button>
@@ -607,7 +608,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
   const avisosConInvitaciones = useMemo(() => (invitaciones.length ? [...invitaciones.map(avisoDeInvitacion), ...avisosLibo] : avisosLibo), [invitaciones, avisosLibo]);
   // 1.158 · Lo de hoy: lo que Libo pregunta al servidor al abrir su tarjeta, y las misiones, en tu piso del edificio
   const uidLibo = real?.userId ?? null;
-  const correo = useCorreo(home && editable ? uidLibo : null);
+  const correo = useCorreo(home && editable ? uidLibo : null, real?.inventory);
   const cargarHoy = useCallback(() => cargarHoyLibo(uidLibo), [uidLibo]);
   // 1.231 · LiboPremium, fase 1: solo las cuentas de `socio_probadores` ven el aviso, el Menú y la ficha (sin precios ni pagos)
   const probadorSocio = useProbadorSocio(Boolean(home && real && editable));
@@ -1480,6 +1481,12 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
         </>
       ) : noGpu ? (
         <div className="plab-fallback" role="alert" inert={listing} hidden={listing}>
+          {correo.disponible && (
+            <>
+              <Correo alias={real?.alias} irHotel={() => irLibo('conserje')} correo={correo} apiRef={apiRef} escena={boardReady} oculto />
+              <button type="button" className="px-btn" onClick={correo.abrirArchivo}>Correo del barrio{correo.pendiente ? ' · Sin leer' : ''}</button>
+            </>
+          )}
           <p>Este dispositivo no puede dibujar el interior. Tu biblioteca y tu registro siguen aquí.</p>
           <button type="button" className="px-btn" onClick={abrirBiblioteca}>
             Abrir Mi biblioteca
@@ -1630,7 +1637,7 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
             />
           )}
           {correo.disponible && (
-            <Correo correo={correo} apiRef={apiRef} escena={boardReady} oculto={Boolean(select || listing || vitrina || menuAbierto || liboHabla || mirando)} />
+            <Correo alias={real?.alias} irHotel={() => irLibo('conserje')} correo={correo} apiRef={apiRef} escena={boardReady} oculto={Boolean(select || listing || vitrina || menuAbierto || liboHabla || mirando)} />
           )}
           <div className="plab-controls" data-menu={menuAbierto || undefined} inert={listing} data-primary={reading || editable ? undefined : 'no'} style={{ '--tools': (view !== 'balda' || (editable && shelfBooks) ? 1 : 0) + (editable ? 1 : 0) + 1 }}>
             {(news.added.length > 0 || news.moved > 0 || news.stored > 0) && (
@@ -1815,7 +1822,7 @@ function HomePiso({ onAlta, onTraer, onOpenLibrary, onEdificio, onOpenAccount, o
   if (mine.state === 'ready')
     return (
       <>
-        <PisoView key={mine.piso.id} piso={mine.piso} real={{ userId: mine.userId, room: mine.room, inventory: mine.inventory }} onOpenLibrary={onOpenLibrary} onEdificio={onEdificio} onLibo={onLibo} {...rest} />
+        <PisoView key={mine.piso.id} piso={mine.piso} real={{ userId: mine.userId, room: mine.room, alias: mine.alias, inventory: mine.inventory }} onOpenLibrary={onOpenLibrary} onEdificio={onEdificio} onLibo={onLibo} {...rest} />
         {tarda}
       </>
     );

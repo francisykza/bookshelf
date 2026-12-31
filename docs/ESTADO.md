@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** Pendiente aprobar propuesta de Lúa 1.343.0. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** 1.343.0 lista en local. Pendiente revisar la nueva barra y aprobar publicación. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 31-12-2026 · 1.343.0 en local (ChatGPT, sin commit)
+
+- Francisco aprobó la carta del Gran Hotel con las tres animaciones y el correo existente. Pidió reconstruir la barra inferior conservando el libro y su posición, el porcentaje y la barra. Propuesta local de papel marfil, nogal, verde salvia e iconos vectoriales de libros, pincel y cuadrícula, pendiente de su visto bueno.
+- SPEC §343. En correo, pisoLab, edificio y App, Lúa ofrece una sola carta de recompensas pendientes, se encuadra el alféizar y se abre el lacre. Viaje directo a recepción con vuelta a casa. Más tarde conserva la carta hasta el cobro o cambio de semana. Acuse por cuenta, misión, semana y dispositivo. Acceso a la bandeja sin WebGL. Se mantiene la confirmación de los cobros en recepción, sin migraciones.
+- Vitest 1877/1877 y build correcto con aviso de tamaño de paquetes. Playwright v1343 6/6 en Edge a 360×800 y 390×844, un trabajador, sin vídeo. Aviso, varias recompensas, pago parcial, movimiento reducido, vuelta al piso y alternativa sin WebGL. Supabase simulado, sin teléfono físico ni cobros reales. Capturas locales en qa-report/v1343-app.
+- Sigue revisar el diseño de la barra y aprobar publicación. Producción sigue en 1.342.0. No añadir .claude/ ni sondas previas.
 
 ### 31-12-2026 · 1.342.0 publicada y propuesta de Lúa 1.343.0 (ChatGPT)
 

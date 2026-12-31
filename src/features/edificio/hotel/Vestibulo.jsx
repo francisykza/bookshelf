@@ -191,7 +191,7 @@ function papel(spot, { alias, onEncargo, onStreet, onFloor, fecha, enSesion, mis
   );
 }
 
-export function Vestibulo({ alias, onEncargo, onStreet, onFloor = () => {}, enSesion = false }) {
+export function Vestibulo({ carta, alias, onEncargo, onStreet, onFloor = () => {}, enSesion = false }) {
   const fecha = useFechaVestibulo();
   const { state } = useLibrary();
   const missions = useMemo(() => missionStatus(state, new Date(fecha + 'T12:00:00')), [state, fecha]);
@@ -201,14 +201,14 @@ export function Vestibulo({ alias, onEncargo, onStreet, onFloor = () => {}, enSe
   // Sin 3D (el móvil no puede o pierde la GPU), la recepción sin dibujo; la próxima vez se vuelve a intentar
   const [sin3d, setSin3d] = useState(false);
   const paper = (spot) => papel(spot, { alias, onEncargo, onStreet, onFloor, fecha, enSesion, missions, t, sin3d });
-  if (!sin3d) return <Recepcion3D onStreet={onStreet} onFail={() => setSin3d(true)} paper={paper} sobre={disponibles.length>0} premios={premios} />;
-  return <VestibuloSin3D onStreet={onStreet} paper={paper} />;
+  if (!sin3d) return <Recepcion3D carta={carta} onStreet={onStreet} onFail={() => setSin3d(true)} paper={paper} sobre={disponibles.length>0} premios={premios} />;
+  return <VestibuloSin3D carta={carta} onStreet={onStreet} paper={paper} />;
 }
 
 /** El vestíbulo cuando el móvil no puede con el 3D: un botón por cosa y su papel debajo. */
-function VestibuloSin3D({ onStreet, paper }) {
+function VestibuloSin3D({ carta, onStreet, paper }) {
   const root = useRef(null);
-  const [spot, setSpot] = useState(null);
+  const [spot, setSpot] = useState(carta ? 'recepcion' : null);
   const spotRef = useRef(null);
   useEffect(() => {
     spotRef.current = spot;

@@ -250,10 +250,12 @@
 }
 
 .plab-fallback {
+  overflow: auto;
+  min-height: 0;
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   gap: 10px;
   padding: 24px;
   background: #f3ead6;
@@ -810,7 +812,7 @@
   color: var(--ink-secondary);
 }
 
-/* 1.280 · El faro del puerto. El marco deja libre el área segura y los avisos. */
+/* 1.343 · Papel y nogal. El marco deja libre el área segura y los avisos. */
 .plab-room > .plab-controls:before {
   content: '';
   position: absolute;
@@ -820,15 +822,10 @@
   height: 78px;
   box-sizing: border-box;
   z-index: -1;
-  background: linear-gradient(180deg, #264357, #102a37 65%, #0d202f);
+  background: linear-gradient(#fff5dc, #edd6b1);
   border: 2px solid #351e17;
   border-radius: 12px;
-  box-shadow:
-    0 3px #371911,
-    0 5px #1f101095,
-    inset 0 0 0 1px #ffdc92,
-    inset 0 0 0 3px #97582f,
-    inset 0 0 0 4px #432418;
+  box-shadow:0 3px #4e291c,0 6px 6px #16090370,inset 0 0 0 2px #b27949,inset 0 0 0 4px #fff3d2;
 }
 .plab-room > .plab-controls > .plab-primary,
 .plab-room > .plab-controls > .plab-tools {
@@ -848,14 +845,14 @@
   align-items: center;
   gap: 3px 7px;
   padding: 13px 8px 4px 8px;
-  color: #fff4d2;
+  color: #3b281c;
 }
 .plab-controls .plab-primary:before {
   content: '';
   position: absolute;
   inset: 13px 0 4px 4px;
-  background: radial-gradient(ellipse at 20% 50%, #24818588, transparent 70%), linear-gradient(140deg, #135960, #103b48 84%);
-  box-shadow: inset 0 0 0 1px #eebe738c;
+  background: linear-gradient(135deg,#fff9e9,#fff0cf);
+  box-shadow: inset 0 0 0 1px #bb925c,0 2px 2px #72421d24;
   border-radius: 7px;
   z-index: -1;
 }
@@ -868,10 +865,10 @@
   gap: 3px;
 }
 .plab-primary .plab-primary__accion {
-  color: #ffdc89;
+  color: #164b40;
   font: bold clamp(12px, 3.7vw, 17px)/1.2 Georgia;
   letter-spacing: -0.42px;
-  text-shadow: 0 1px #101a21;
+  text-shadow: none;
 }
 .plab-primary:has(.plab-primary__avance) .plab-primary__accion {
   white-space: nowrap;
@@ -894,25 +891,24 @@
 }
 .plab-controls .plab-tool {
   width: auto;
-  color: #fff0c8;
+  color: #422b20;
   min-height: 78px;
   font: 600 12px/1.24 system-ui;
   letter-spacing: -0.55px;
-  text-shadow: 0 1px 2px #170805;
+  text-shadow: none;
   white-space: nowrap;
   position: relative;
 }
 .plab-tools > .plab-tool ~ .plab-tool,
 .plab-tools > .plab-tool ~ .plab-menu > .plab-tool {
   border-left: 1px solid transparent;
-  border-image: linear-gradient(transparent 18%, #f5c4858c 56%, transparent 92%) 1;
+  border-image: linear-gradient(transparent 18%, #9e683d88 56%, transparent 92%) 1;
 }
 .plab-controls .plab-tool .plab-tool__dibujo {
   display: block;
-  width: clamp(42px, 11.8vw, 54px);
+  width: clamp(32px, 9.2vw, 39px);
   aspect-ratio: 1;
-  background: url('./barra-puerto.webp') var(--p) / 200% 200% no-repeat;
-  filter: drop-shadow(0 2px 1px #040f19a6);
+  margin: 3px auto;
 }
 /* 1.298 · La lectura actual en la barra del piso. */
 .plab-primary .plab-primary__icono {
@@ -998,38 +994,27 @@
 }
 @keyframes plab-reflejo {to {transform:translateX(110%)}}
 @keyframes plab-invitar {50% {transform:translateY(-3px);box-shadow:0 0 11px #ffd363}}
-.plab-tool__dibujo[data-icono='estanteria'] {
-  --p: 100% 0;
-}
-.plab-tool__dibujo[data-icono='pincel'] {
-  --p: 0 100%;
-}
-.plab-tool__dibujo[data-icono='menu'] {
-  --p: 100% 100%;
-}
 .plab-primary .plab-primary__avance {
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
   font: 750 12px system-ui;
-  color: #ffdf91;
+  color: #194e40;
 }
 .plab-primary .plab-primary__barra {
   position: relative;
   flex: 1;
-  background: #0a1c24;
+  background: #e4d1ac;
   height: 7px;
   border-radius: 6px;
-  box-shadow:
-    0 1px #5c8680,
-    inset 0 1px 2px #060e15;
+  box-shadow:inset 0 1px 2px #7f572b66;
 }
 .plab-primary__barra i {
   display: block;
   position: relative;
   height: 100%;
-  background: linear-gradient(#fff0ac, #f1a339);
+  background: linear-gradient(#408571, #185345);
   border-radius: 8px;
 }
 .plab-primary .plab-primary__barra i:after {
@@ -1038,10 +1023,10 @@
   left: 100%;
   top: 50%;
   transform: translate(-50%, -50%);
-  color: #fff3af;
+  color: #fff9db;
   text-shadow:
-    0 0 4px #ed8c25,
-    0 0 3px #ffca58;
+    0 0 2px #2c4131,
+    0 0 3px #17372e;
   font: 16px Georgia;
 }
 @media (max-width: 349px) {

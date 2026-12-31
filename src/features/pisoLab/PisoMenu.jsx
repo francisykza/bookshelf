@@ -1,3 +1,4 @@
+import { IconoBarra } from './IconoBarra';
 import { estaciones } from './useEstacion';
 import { PrestamosMenu } from '../viajeros/AccesoViajes';
 import { useEffect, useRef, useState } from 'react';
@@ -150,7 +151,7 @@ export function PisoMenu({
         aria-keyshortcuts="M"
         onClick={() => (open ? dismiss() : show())}
       >
-        <i aria-hidden="true" className="plab-tool__dibujo" data-icono="menu" />
+        <IconoBarra nombre="menu" />
         <span>Menú</span>
       </button>
       {loans && travelling && <PrestamosMenu loans={loans} opened show={travel} />}

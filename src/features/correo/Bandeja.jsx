@@ -6,7 +6,7 @@ const fecha = (d) => parseDay(d).toLocaleDateString('es-ES', { dateStyle: 'mediu
 export default function Bandeja({ correo, datos, tab, cambiar, abrir, ultimo, estrella, years, actual, setYear, solo, setSolo, favorita, cerrar, error }) {
   const { pendientes, leidas, camino, recibidas, libo } = datos;
   const recientes = ultimo?.pendiente ? [...leidas].sort((a, b) => Number(b.id === ultimo.id) - Number(a.id === ultimo.id)) : leidas;
-  const n = pendientes.length + (correo?.cartas?.length ?? 0),
+  const n = Number(Boolean(correo?.hotel?.nueva)) + pendientes.length + (correo?.cartas?.length ?? 0),
     index = years.indexOf(actual);
   const deLibo = libo.filter((c) => c.mes.startsWith(actual) && (!solo || favorita(c.mes)));
   function ficha(c, i) {
@@ -74,6 +74,7 @@ export default function Bandeja({ correo, datos, tab, cambiar, abrir, ultimo, es
       </nav>
       {error}
       <div key={tab} className="lista">
+        {tab === 0 && correo?.hotel?.total > 0 && <button className="escribir" onClick={correo.abrirHotel}>Gran Hotel · {correo.hotel.total} Libocoins por cobrar ›</button>}
         {tab===0 && correo && <AccesoViajes mail hidden={!correo.cartas?.length} onOpen={correo.verViajes} className="escribir">Lúa · Cartas de préstamo ({correo.cartas?.length}) ›</AccesoViajes>}
         {tab===0 && correo && (
           <AccesoViajes mail hidden={!correo.viajes?.length} onOpen={correo.verViajes} className="escribir">

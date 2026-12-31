@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.342.0 · 2026-12-31 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.343.0 · 2026-12-31 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -13037,3 +13037,8 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 
 - En recepción, una carta propone una acción a partir de las lecturas, planes, reseñas pendientes y encargos semanales. La meta de hoy se distingue del progreso de la semana. Accesos al café, registro, notas y reseña. El libro del café se confirma al entrar y se conserva la sesión en curso.
 - Cinco ventanas, una por encargo completado, y luz especial al completar todos. Reinicio el lunes local. Se mantienen las cinco misiones y el cobro compartido de 12 Libocoins por misión, hasta 60 a la semana, con confirmación del servidor. Sin migraciones. Carta, encendido y monedas respetan movimiento reducido.
+
+## 343 · El correo del Gran Hotel y la barra del piso (1.343.0)
+
+- Lúa agrupa encargos completados pendientes de cobro. Acuse local por cuenta, misión y semana. La bandeja permite volver a la carta. Recepción en 3D o plana mantiene la confirmación del servidor. Sin nuevos pagos ni migraciones. Entrega, lacre y viaje respetan movimiento reducido.
+- Barra de papel marfil y nogal con iconos vectoriales. Conserva la cubierta actual, posición, progreso y acciones.

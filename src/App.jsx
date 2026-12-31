@@ -463,6 +463,7 @@ function Sanctuary() {
               else if (ir === 'importar') aqui('abrir:import');
               else if (ir === 'ordenador') aqui('ordenador');
               else if (ir === 'cafe') openPanel({ type: 'edificio', id: 'tienda' });
+              else if (ir === 'conserje') openPanel({ type: 'edificio', id: 'hotel', section: 'recepcion' });
               else if (ir === 'hotel') openPanel({ type: 'edificio', id: 'hotel' });
               // 1.158 · Lo de hoy: el casino del sótano del hotel y tu piso del edificio, donde están las misiones del día
               else if (ir === 'casino') openPanel({ type: 'edificio', id: 'hotel', section: 'casino' });

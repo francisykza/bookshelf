@@ -81,12 +81,12 @@ function Icono({ id }) {
   );
 }
 
-export function Recepcion3D({ onStreet, onFail, paper, sobre, premios }) {
+export function Recepcion3D({ carta, onStreet, onFail, paper, sobre, premios }) {
   const wrap = useRef(null);
   const host = useRef(null);
   const api = useRef(null);
   const tagEls = useRef({});
-  const [spot, setSpot] = useState(null);
+  const [spot, setSpot] = useState(carta ? 'recepcion' : null);
   const [ready, setReady] = useState(false);
   // Dentro de la cabina, ya quieta delante de la botonera
   useEffect(() => { if (ready) api.current?.encargos(sobre); }, [ready, sobre]);
