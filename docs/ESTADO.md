@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- 1.342.0 lista en local. Pendiente aprobar publicación de la carta del conserje. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** Pendiente aprobar propuesta de Lúa 1.343.0. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 31-12-2026 · 1.342.0 publicada y propuesta de Lúa 1.343.0 (ChatGPT)
+
+- Francisco aprobó publicar §342. Commit b3ec778 en 1.90-escritorio-puerto y main tras comprobar ascendencia. HTTP 200 y v1.342.0 en https://libotown.es/sw.js y WebP del puerto servido en producción. Sin migraciones. Pruebas y build en la entrada anterior.
+- Maqueta local en qa-report/v1343-propuesta/lua.png. Lúa avisa junto a la ventana de un encargo pendiente de cobro. Al tocarla se abre una carta personalizada con acceso a recepción o Más tarde en Correo del barrio. Reutilizar el indicador, agrupar premios, comprobar el cobro compartido y evitar avisos repetidos. Tres animaciones propuestas de Lúa, apertura del sobre y transición a recepción. Sin cambios de economía ni implementación de §343.
+- Pendiente aprobación de propuesta. Mantener fuera .claude/ y sondas previas.
 
 ### 31-12-2026 · 1.342.0 lista para revisión (ChatGPT, sin commit)
 
