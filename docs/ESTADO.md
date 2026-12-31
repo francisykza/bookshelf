@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** 1.343.0 lista en local. Pendiente revisar la nueva barra y aprobar publicación. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** **1.343.0 publicada y verificada en libotown.es/sw.js (d5090a9).** Pendiente aprobar propuesta de Libo 1.344.0. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 31-12-2026 · 1.343.0 publicada y propuesta de Libo 1.344.0 (ChatGPT)
+
+- Francisco aprobó la barra y publicar la 1.343.0. Commit d5090a9 en 1.90-escritorio-puerto y main tras comprobar ascendencia. Verificado HTTP 200 y v1.343.0 en https://libotown.es/sw.js. Pruebas y compilación en la entrada anterior. Sin migraciones.
+- Propuesta visual local en qa-report/v1344-propuesta/libo.png. Libo se sienta junto al libro durante Mi rato de lectura, pasa páginas y al acabar coloca su cinta. Reloj compacto con pausa encima de la barra. Reutilizar la sesión de §313 y su recuperación, registrar solo tras confirmar. Sin cambios de economía.
+- Pendiente aprobar la propuesta de la 1.344.0. Sin implementación. Mantener fuera .claude/ y sondas previas.
 
 ### 31-12-2026 · 1.343.0 en local (ChatGPT, sin commit)
 
