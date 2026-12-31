@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.340.0 · 2026-12-31 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.341.0 · 2026-12-31 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -13027,3 +13027,8 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - En pantallas estrechas Libo y el saldo dejan libre la cartela del hotel. El Directorio pausa la fachada y la atmósfera en 3D y en la alternativa plana. Al salir se reanuda la vista.
 - El cambio de día y las metas actualizan el balcón y su descripción accesible sin remontar la calle. La cámara mantiene su posición.
 - En la calle 3D el muelle comparte el reloj ambiental. Se actualizan las luces cuando cambian y el acercamiento al balcón reutiliza el agua. Sin migraciones ni cambios en la biblioteca.
+
+## 341 · El vestíbulo del Gran Hotel y La llave de hoy (1.341.0)
+
+- Nuevo interior en primera persona con lámpara inspirada en la torre, latón, nogal, mármol, rincón lector, vistas del puerto según la hora y el clima y barquito en recepción. Bienvenida iluminada, saludo del conserje con sobre y aguja del ascensor sincronizada con la entrada en cabina. Se respeta el movimiento reducido.
+- El Directorio anuncia las metas y los encargos. El tablón privado propone la meta más breve con estimación disponible según el ritmo de lectura y muestra las metas y sesiones de hoy, con página y porcentaje cuando procede. Permite llevar el libro elegido al café cambiando la lectura actual al confirmar. No inicia sesiones ni cambia el título durante una sesión. Los encargos semanales conservan las recompensas existentes. Sin migraciones.

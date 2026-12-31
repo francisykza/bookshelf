@@ -5,6 +5,8 @@
 // Bloque 1: la sala (suelo de mármol, estuco con pilastras, zócalo, cornisa, techo artesonado, ventanales al puerto, la
 // entrada, los apliques y la lámpara de araña) y tu vista: de pie, recién entrado, en la esquina por la que mira el dibujo
 // isométrico. Solo se dibuja cuando algo cambia.
+import { ambiente, escuchar } from '../ambiente';
+import { AdditiveBlending, Group, Sprite, SpriteMaterial } from 'three';
 import { vigilarContexto } from '../contexto3d';
 import { BoxGeometry, BufferGeometry, CanvasTexture, Color, Float32BufferAttribute, Mesh, MeshBasicMaterial, NearestFilter, PerspectiveCamera, PlaneGeometry, Raycaster, SRGBColorSpace, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
 import { createRaster, hash, noise, rgb } from '../../minigames/libreria-puerto/raster';
@@ -14,14 +16,14 @@ const ART_W = 320;
 /** Ojos de una persona de pie (la huésped del dibujo mide 2,2 con el sombrero). */
 export const EYE = 2.1;
 /** Dónde estás: recién entrado, junto a la puerta, en la esquina desde la que mira el dibujo isométrico. */
-export const HOME = { x: 9.7, y: 7.25 };
+export const HOME = { x: 7.55, y: 7.65 };
 /** Hacia dónde miras al entrar: la recepción a la izquierda y el ascensor a la derecha. */
-const LOOK = { x: 6.0, y: 1.0 };
+const LOOK = { x: 5.35, y: 1.0 };
 const PITCH = -0.02;
 /** Campo de visión horizontal en vertical (móvil), y vertical en apaisado. Tope vertical para no deformar. */
 const HFOV = 54;
 const VFOV_LANDSCAPE = 60;
-const VFOV_MAX = 90;
+const VFOV_MAX = 98;
 /** Lo que se alcanza girando: del guardarropa (izquierda) al carrito junto al ascensor (derecha), con este margen. */
 const REACH = [
   [0.2, 5.6],
@@ -54,7 +56,7 @@ const PLACA = { y0: CAB.ym - 0.5, y1: CAB.ym + 0.5, z0: 0.98, z1: 2.14, x: CAB.x
 const LUCES = [
   ...APLIQUES.fondo.map((x) => ({ at: [x, 0.3, APLIQUES.z], k: 0.6, reach: 3.0 })),
   ...APLIQUES.izq.map((y) => ({ at: [0.3, y, APLIQUES.z], k: 0.6, reach: 3.0 })),
-  { at: [DIVAN.x, DIVAN.y, 3.4], k: 0.95, reach: 6.8 },
+  { at: [6.42, 4.18, 3.4], k: 0.95, reach: 6.8 },
   // El flexo verde de la recepción, pequeño
   { at: [1.6, 1.3, 1.5], k: 0.35, reach: 1.6 },
   // Dentro de la cabina del ascensor (detrás de la pared del fondo, y < 0): su plafón y el brillo de la botonera
@@ -131,8 +133,11 @@ function paintFloor() {
       }
     }
     // El mármol brilla bajo la araña: un tono más de luz en un círculo tramado
-    const shine = Math.hypot(x - DIVAN.x, y - DIVAN.y) < 2.4 + (r.bayerAt(ix, iy) - 0.5) * 0.3 ? 0.12 : 0;
-    return lit(c, Math.min(1, glowAt(x, y, 0) + shine), ix, iy);
+    const shine = Math.hypot(x - 6.5, y - 4.65) < 2.4 + (r.bayerAt(ix, iy) - 0.5) * 0.3 ? 0.12 : 0;
+    const brillo = lit(c, Math.min(1, glowAt(x, y, 0) + shine), ix, iy);
+    if (x > ax0 && x < ax1) return brillo;
+    const reflejo = Math.max(0, 1 - Math.hypot((x - 6.45) * 1.9, (y - 5.2) * 0.6));
+    return rgb(...unpack(brillo).map((v,i) => lerp(v, [255,202,112][i], reflejo * (0.32 + noise(x * 12, y * 20) * 0.31))));
   });
 }
 
@@ -167,21 +172,29 @@ function paintWall(w, world, extra = () => null) {
   });
 }
 
-/** Lo que se ve por los ventanales y la puerta: el puerto de noche, con sus luces y el agua. */
-function nightView(u, v, seed) {
-  // u: 0..1 a lo ancho; v: altura en celdas desde el pie del cristal
-  const horizon = 0.75;
-  if (v < horizon) {
-    const sparkle = hash(Math.floor(u * 40) + seed, Math.floor(v * 30)) > 0.93 && (v * 30) % 1 < 0.4;
-    return sparkle ? rgb(236, 190, 110) : rgb(22 + v * 10, 30 + v * 12, 64 + v * 14);
+/** Puerto compartido con el reloj y el clima del barrio. */
+function vistaPuerto(u, v, seed) {
+  const { hora, clima } = ambiente();
+  const noche = hora === 'noche';
+  const lluvia = clima === 'lluvia';
+  const luz = hora === 'dia' ? [85,166,210] : hora === 'alba' ? [252,184,147] : noche ? [19,40,85] : [190,113,139];
+  const x = Math.floor(u*48), y = Math.floor(v*32);
+  if (lluvia && (x*7+y+seed)%29 === 0) return rgb(159,180,198);
+  if (v < 0.73) {
+    const destello = hash(x>>2,y+seed);
+    if(destello>0.76 && Math.sin(u*19+seed)>0) return rgb(254,193,99);
+    return rgb(18, (noche?44:86)+destello*32, (noche?82:125)+destello*27);
   }
-  if (v < horizon + 0.12) {
-    const lamp = hash(Math.floor(u * 26) + seed * 3, 7) > 0.62;
-    return lamp ? rgb(255, 214, 140) : rgb(36, 32, 54);
+  const casa = Math.floor(u*6);
+  const techo = 1.09+hash(casa,seed)*0.58 - Math.abs(u*6-casa-0.5)*0.27;
+  if (v < techo) {
+    if (v>techo-0.11) return rgb(107,49,39);
+    if ((x%4)<2 && y%6<3) return rgb(255,209,111);
+    return casa%2 ? rgb(126,79,72) : rgb(183,109,66);
   }
-  const t = clamp((v - horizon) / 2.4, 0, 1);
-  const star = hash(Math.floor(u * 60) + seed, Math.floor(v * 40)) > 0.985;
-  return star ? rgb(244, 236, 214) : rgb(lerp(70, 18, t), lerp(54, 18, t), lerp(104, 46, t));
+  if(noche && clima==='despejado' && Math.hypot(u-0.72,v-2.12)<0.12) return rgb(255,232,154);
+  const bruma = clima !== 'despejado' && (lluvia || noise(u*3,v*6)>0.42);
+  return rgb(...luz.map((c,i)=>lerp(c,bruma ? [92,111,135][i] : [16,34,80][i],clamp((v-1)*0.36,0,1))));
 }
 
 /** Ventanales de medio punto en la pared de la derecha: [inicio, fin] a lo largo de ella. */
@@ -191,9 +204,9 @@ const VENTANALES = [
 ];
 const WIN_FOOT = 1.3;
 const WIN_SPRING = 3.3;
-function windowPaint(a, b, gold) {
-  for (let k = 0; k < VENTANALES.length; k += 1) {
-    const [w0, w1] = VENTANALES[k];
+function windowPaint(a, b, gold, tramos = VENTANALES) {
+  for (let k = 0; k < tramos.length; k += 1) {
+    const [w0, w1] = tramos[k];
     const mid = (w0 + w1) / 2;
     const rad = (w1 - w0) / 2;
     const inArch = b < WIN_SPRING ? a > w0 && a < w1 && b > WIN_FOOT : Math.hypot(a - mid, b - WIN_SPRING) < rad;
@@ -203,7 +216,7 @@ function windowPaint(a, b, gold) {
     // Parteluz, travesaño y los radios del arco
     if (Math.abs(a - mid) < 0.025 || Math.abs(b - 2.35) < 0.025) return gold[2];
     if (b > WIN_SPRING && Math.abs(Math.sin(Math.atan2(b - WIN_SPRING, a - mid) * 3)) < 0.06) return gold[2];
-    return nightView((a - w0) / (w1 - w0), b - WIN_FOOT, k * 17);
+    return vistaPuerto((a - w0) / (w1 - w0), b - WIN_FOOT, k * 17);
   }
   return null;
 }
@@ -218,25 +231,25 @@ function doorPaint(a, b, gold) {
     const d = Math.hypot(a - mid, b - top);
     if (d > (x1 - x0) / 2) return null;
     if (d > (x1 - x0) / 2 - 0.07 || b - top < 0.06) return gold[3];
-    return Math.abs(Math.sin(Math.atan2(b - top, a - mid) * 5)) < 0.12 ? gold[2] : nightView((a - x0) / (x1 - x0), 2 + b - top, 5);
+    return Math.abs(Math.sin(Math.atan2(b - top, a - mid) * 5)) < 0.12 ? gold[2] : vistaPuerto((a - x0) / (x1 - x0), 2 + b - top, 5);
   }
   const edge = Math.min(a - x0, x1 - a, top - b);
   if (edge < 0.1 || Math.abs(a - mid) < 0.04) return gold[edge < 0.04 ? 1 : 3];
   if (Math.abs(b - 1.05) < 0.05) return gold[4]; // tirador de barra
-  return nightView((a - x0) / (x1 - x0), b, 9);
+  return vistaPuerto((a - x0) / (x1 - x0), b, 9);
 }
 
 // ── El techo: artesonado crema con filetes dorados y el medallón de la araña ──
 function paintCeiling() {
   const r = probe();
-  const plaster = r.rampOf(CREAM);
+  const plaster = r.rampOf([17, 44, 51]);
   const gold = r.rampOf(GOLD);
   return canvasOf(SW * PX, SD * PX, (ix, iy) => {
     const x = (ix + 0.5) / PX;
     const y = SD - (iy + 0.5) / PX;
     let c;
-    const md = Math.hypot(x - DIVAN.x, y - DIVAN.y);
-    if (md < 1.25) c = md > 1.15 || Math.abs(md - 0.7) < 0.05 ? gold[3] : plaster[md < 0.7 ? 4 : 3];
+    const md = Math.max(Math.abs(x - 6.42), Math.abs(y - 4.18));
+    if (md < 1.48) c = md > 1.43 || Math.abs(md - 1.14) < 0.028 ? gold[3] : plaster[md < 1.14 ? 2 : 1];
     else {
       const bx = x % PILASTRA;
       const by = y % 2;
@@ -305,16 +318,40 @@ function buildBoxes() {
       strip(wall, s0, s1, ZOCALO, FILETE, 0.06, gold);
     }
     // Cornisa en dos escalones, entera
-    strip(wall, 0, wall.length, WH - CORNISA, WH, 0.14, gold);
+    strip(wall, 0, wall.length, WH - CORNISA, WH, 0.14, [19,48,55]);
+    strip(wall, 0, wall.length, WH - 0.05, WH, 0.17, gold);
+    for (let x = 0; x < wall.length; x += 2.2) {
+      strip(wall, x, x + 0.92, 4.21, 4.5, 0.09, [18,46,54]);
+      strip(wall, x, x + 0.92, 4.2, 4.24, 0.11, gold);
+      strip(wall, x + 0.92, x + 2.2, 4.34, 4.5, 0.09, [18,46,54]);
+      strip(wall, x + 0.92, x + 2.2, 4.31, 4.35, 0.11, gold);
+    }
     strip(wall, 0, wall.length, WH - CORNISA - 0.08, WH - CORNISA, 0.07, goldDark);
     // Pilastras con su basa y su capitel, donde no hay hueco
     for (let s = 0; s <= wall.length - PILASTRA_W + 0.01; s += PILASTRA) {
       const s0 = s;
       const s1 = s + PILASTRA_W;
       if ([...wall.skip, ...(wall.bare ?? [])].some(([k0, k1]) => s1 > k0 && s0 < k1)) continue;
-      strip(wall, s0, s1, FILETE, WH - CORNISA - 0.08, 0.07, gold);
+      strip(wall, s0, s1, FILETE, WH - CORNISA - 0.08, 0.07, [22,52,58]);
+      strip(wall, s0 + 0.06, s1 - 0.06, FILETE, 4.23, 0.08, goldDark);
       strip(wall, s0 - 0.05, s1 + 0.05, FILETE, FILETE + 0.14, 0.1, goldDark);
       strip(wall, s0 - 0.06, s1 + 0.06, WH - CORNISA - 0.24, WH - CORNISA - 0.08, 0.11, gold);
+    }
+  }
+  for (const [a,b] of [[0.13,1.18],[4.96,6.51]]) {
+    pushBox(solid,[a,0,1.22,b,0.2,1.3],MARBLE);
+    for(const x of [a,b]) {
+      pushBox(solid,[x-0.045,0,1.2,x+0.045,0.09,3.32],WALNUT);
+      pushBox(solid,[x-0.014,0.09,1.24,x+0.014,0.11,3.32],gold);
+    }
+  }
+  // Jardineras en el remate de las dos ventanas.
+  for (const x of [1.08,4.97,6.42]) {
+    pushBox(solid,[x-0.14,0.06,3.93,x+0.15,0.33,4.16],goldDark);
+    for(let i=0;i<15;i++) {
+      const px=x+Math.sin(i*2.7)*0.12, z=4.2-i*0.054;
+      pushBox(solid,[px-0.072,0.32,z,px+0.065,0.41,z+0.11],i%3?[53,95,52]:[102,129,53]);
+      if(i%4===0) pushBox(solid,[px,0.41,z,px+0.075,0.48,z+0.082],[208,67,92]);
     }
   }
   // Apliques: abanico de latón con su luz
@@ -328,30 +365,30 @@ function buildBoxes() {
   }
   // Alféizar de mármol de los ventanales
   for (const [a, b] of VENTANALES) pushBox(solid, [SW - 0.16, a - 0.08, WIN_FOOT - 0.1, SW, b + 0.08, WIN_FOOT], MARBLE);
-  // La lámpara de araña, sobre el diván: vástago, aro, cuerpo de luz y cuatro velas
-  const { x: cx, y: cy } = DIVAN;
-  pushBox(solid, [cx - 0.03, cy - 0.03, 3.85, cx + 0.03, cy + 0.03, WH], goldDark);
-  pushBox(solid, [cx - 0.55, cy - 0.55, 3.62, cx + 0.55, cy + 0.55, 3.72], gold);
-  pushBox(glow, [cx - 0.4, cy - 0.4, 3.45, cx + 0.4, cy + 0.4, 3.62], LAMP, true);
-  pushBox(glow, [cx - 0.2, cy - 0.2, 3.72, cx + 0.2, cy + 0.2, 3.92], LAMP, true);
-  for (const [dx, dy] of [
-    [-0.55, 0],
-    [0.55, 0],
-    [0, -0.55],
-    [0, 0.55],
-  ]) {
-    pushBox(solid, [cx + dx - 0.08, cy + dy - 0.08, 3.26, cx + dx + 0.08, cy + dy + 0.08, 3.32], gold);
-    pushBox(glow, [cx + dx - 0.05, cy + dy - 0.05, 3.32, cx + dx + 0.05, cy + dy + 0.05, 3.58], [255, 240, 200], true);
+  // Corona escalonada de cristal con nervios de latón.
+  const cx = 6.42, cy = 4.18;
+  const nivel = (radio, z, alto, color, luz = false) => {
+    for (const [a,b] of [[1,0.65],[0.84,0.84],[0.65,1]]) {
+      pushBox(luz ? glow : solid,[cx-a*radio,cy-b*radio,z,cx+a*radio,cy+b*radio,z+alto],color,luz);
+    }
+  };
+  nivel(0.06,4.14,0.66,gold);
+  nivel(0.24,4.7,0.1,goldDark);
+  for (const [radio,z,h] of [[0.15,3.06,0.19],[0.36,3.25,0.2],[0.61,3.45,0.26],[0.43,3.71,0.22],[0.25,3.93,0.29]]) {
+    nivel(radio,z,h,LAMP,true);
+    nivel(radio+0.035,z-0.01,0.052,goldDark);
+    nivel(radio+0.04,z+0.025,0.022,gold);
+    for(const lado of [-1,1]) for(const f of [-0.62,0,0.62]) {
+      const x = cx+lado*radio, y = cy+lado*radio;
+      pushBox(solid,[x-0.018,cy+f*radio-0.018,z,x+0.018,cy+f*radio+0.018,z+h],goldDark);
+      pushBox(solid,[cx+f*radio-0.018,y-0.018,z,cx+f*radio+0.018,y+0.018,z+h],goldDark);
+    }
   }
-  // Cristales colgando del aro, en dos alturas
-  for (let k = 0; k < 12; k += 1) {
-    const a = (k / 12) * Math.PI * 2;
-    const px = cx + Math.cos(a) * 0.5;
-    const py = cy + Math.sin(a) * 0.5;
-    const drop = k % 2 ? 0.26 : 0.16;
-    pushBox(solid, [px - 0.012, py - 0.012, 3.62 - drop, px + 0.012, py + 0.012, 3.62], GOLD_D);
-    pushBox(glow, [px - 0.035, py - 0.035, 3.62 - drop - 0.08, px + 0.035, py + 0.035, 3.62 - drop], [255, 246, 222], true);
-  }
+  nivel(0.27,4.2,0.05,gold);
+  nivel(0.49,3.44,0.023,gold);
+  nivel(0.29,3.24,0.02,gold);
+  // El haz de la lámpara en la base de cada escalón.
+  for(const [radio,z] of [[0.54,3.43],[0.31,3.23],[0.115,3.04]]) nivel(radio,z,0.016,[255,209,119],true);
   return { solid, glow };
 }
 
@@ -399,10 +436,13 @@ function furnish() {
   const r = probe();
   const solid = { pos: [], nor: [], col: [] };
   const glow = { pos: [], nor: [], col: [] };
+  const cabeza = { pos: [], nor: [], col: [] };
+  const brazo = { pos: [], nor: [], col: [] };
+  let parte = solid;
   const decals = [];
-  const box = (x0, y0, z0, x1, y1, z1, c) => pushBox(solid, [x0, y0, z0, x1, y1, z1], c);
+  const box = (x0, y0, z0, x1, y1, z1, c) => pushBox(parte, [x0, y0, z0, x1, y1, z1], c);
   const light = (x0, y0, z0, x1, y1, z1, c) => pushBox(glow, [x0, y0, z0, x1, y1, z1], c, true);
-  const decal = (d) => decals.push(d);
+  const decal = (d) => decals.push({ ...d, cabeza: parte === cabeza });
   const gold = r.rampOf(GOLD);
   const walnut = r.rampOf(WALNUT);
   const marbleD = r.rampOf(MARBLE_D);
@@ -456,8 +496,7 @@ function furnish() {
       const ang = Math.atan2(dz, dx);
       const mark = ((Math.PI - ang) / Math.PI) * 9;
       if (d > 0.4 && Math.abs(mark - Math.round(mark)) < 0.09) return rgb(70, 46, 26);
-      const needle = Math.PI - (1 / 9) * Math.PI;
-      if (d < 0.46 && Math.abs(Math.sin(ang - needle)) * d < 0.025 && Math.cos(ang - needle) > 0) return rgb(150, 40, 46);
+
       if (d < 0.07) return rgb(70, 46, 26);
       return rgb(246, 232, 196);
     },
@@ -485,6 +524,14 @@ function furnish() {
       const floorZ = K.z0 + w * rh + T / 2;
       // Plaquita de latón con el número del hueco, en el canto de la balda
       box(mx - 0.05, K.depth, floorZ - T / 2 - 0.005, mx + 0.05, K.depth + 0.01, floorZ + 0.012, GOLD);
+      if (c < 2 || (c > 6 && w === 4)) {
+        for (let j = 0; j < 3; j++) {
+          const x = mx - 0.14 + j * 0.095;
+          box(x,0.12,floorZ,x+0.086,0.34,floorZ+0.22+hash(c+j,w)*0.11,[[24,90,84],RED,[41,59,86],WALNUT_L][(j+w+c)%4]);
+          box(x,0.34,floorZ+0.16,x+0.086,0.35,floorZ+0.18,GOLD);
+        }
+        continue;
+      }
       if (k > 0.55) {
         // La llave colgada del gancho, con su borla granate
         const topZ = K.z0 + (w + 1) * rh - T / 2;
@@ -567,16 +614,19 @@ function furnish() {
     const ax0 = s > 0 ? cx + 0.34 : cx - 0.47;
     const ax1 = s > 0 ? cx + 0.47 : cx - 0.34;
     box(ax0, cy - 0.12, 1.36, ax1, cy + 0.12, 1.9, UNI);
+    if (s > 0) parte = brazo;
     box(ax0, cy - 0.1, 1.3, ax1, cy + 0.5, 1.46, UNI);
     box(ax0 - 0.005, cy + 0.42, 1.29, ax1 + 0.005, cy + 0.5, 1.47, GOLD);
     const hx = cx + s * 0.32;
     box(hx - 0.08, cy + 0.5, 1.3, hx + 0.08, cy + 0.72, 1.4, SKIN);
     box(hx - 0.08 + (s > 0 ? -0.04 : 0.12), cy + 0.52, 1.32, hx - 0.04 + (s > 0 ? -0.04 : 0.12), cy + 0.62, 1.4, SKIN_D);
   }
+  parte = solid;
   // Cuello de la camisa y cuello
   box(cx - 0.1, cy - 0.08, 1.94, cx + 0.1, cy + 0.1, 2.0, [246, 240, 228]);
   box(cx - 0.08, cy - 0.06, 2.0, cx + 0.08, cy + 0.06, 2.04, SKIN_D);
   // La cabeza, con orejas, nariz, patillas, bigote y la cara pintada
+  parte = cabeza;
   const HX0 = cx - 0.22;
   const HX1 = cx + 0.22;
   const HZ0 = 2.03;
@@ -615,10 +665,19 @@ function furnish() {
   box(HX0 - 0.04, cy - 0.24, HZ1 + 0.2, HX1 + 0.04, cy + 0.27, HZ1 + 0.23, UNI_D);
   box(cx - 0.05, cy + 0.29, HZ1 + 0.08, cx + 0.05, cy + 0.3, HZ1 + 0.17, GOLD);
   box(HX0 - 0.02, cy + 0.1, HZ1 - 0.07, HX1 + 0.02, cy + 0.38, HZ1 - 0.03, [30, 26, 30]);
+  parte = solid;
   // El mostrador: nogal con estrías, filetes dorados y zócalo oscuro, y tablero de mármol
   const { x0: MX0, x1: MX1, y0: MY0, y1: MY1 } = RECEPCION;
   box(MX0, MY0, 0, MX1, MY1, 1.12, WALNUT);
   const counterFace = (a, b) => {
+    const u = Math.abs(a - 3);
+    if (u < 0.64 && b > 0.23 && b < 0.93) {
+      if (u > 0.6) return gold[3];
+      if (u < 0.42 && b > 0.47 && b < 0.47 + u * 0.65 && u < 0.23 + (b - 0.47)) return gold[a < 3 ? 4 : 3];
+      if (b > 0.5 && b < 0.86 - u * 1.55) return gold[a < 3 ? 3 : 4];
+      if (u < 0.45 && Math.abs(b - 0.35 - Math.sin(a * 24) * 0.025) < 0.026) return gold[3];
+      return rgb(18,49,54);
+    }
     if (b < 0.1) return C(DARK);
     if (Math.abs(b - 0.95) < 0.035 || Math.abs(b - 0.2) < 0.03) return gold[3];
     if ((a * 4) % 1 < 0.08) return walnut[1];
@@ -635,7 +694,13 @@ function furnish() {
   box(4.2, 1.2, 1.24, 4.42, 1.42, 1.29, GOLD);
   light(4.26, 1.26, 1.29, 4.36, 1.36, 1.4, [255, 220, 140]);
   box(2.6, 1.1, 1.24, 3.5, 1.55, 1.28, [244, 236, 214]);
-  box(3.03, 1.1, 1.28, 3.07, 1.55, 1.285, RED);
+  box(3.03,1.1,1.28,3.07,1.55,1.3,RED);
+  box(3.03,1.55,1.25,3.07,1.74,1.28,RED);
+  box(3.03,1.73,1.04,3.07,1.75,1.27,RED);
+  for(const x of [1.13,4.81,2.32,3.63]) box(x,1.66,0.13,x+0.038,1.69,1.12,GOLD_D);
+  for(let i=0;i<5;i++){
+    box(1.95+i*0.075,0.33,3.44,4.02-i*0.075,0.4,3.49+i*0.055,i%2?GOLD_D:WALNUT);
+  }
 
   // ── El tablón «Busco quien lea…»: corcho con notas de papel y chinchetas, en la pared izquierda ──
   const NOTES = [
@@ -724,7 +789,34 @@ function furnish() {
   }
   box(OX - 0.38, OY - 0.38, 0.5, OX + 0.38, OY + 0.38, 1.0, GOLD_D);
   box(OX - 0.3, OY - 0.3, 1.0, OX + 0.3, OY + 0.3, 1.06, [70, 50, 40]);
-  palm(OX, OY, 1.06, 1.0);
+  // Mesita de lectura y sillón de terciopelo.
+  box(OX-0.8,OY-0.88,0.5,OX+0.8,OY-0.6,1.08,VELVET);
+  for (const x of [OX-0.9,OX+0.7]) box(x,OY-0.7,0.46,x+0.2,OY+0.54,0.72,VELVET);
+  const mesa = OX + 1.83;
+  box(mesa-0.06,OY-0.06,0,mesa+0.06,OY+0.06,0.78,GOLD_D);
+  box(mesa-0.48,OY-0.42,0.72,mesa+0.48,OY+0.42,0.8,WALNUT);
+  box(mesa-0.48,OY-0.42,0.8,mesa+0.48,OY+0.42,0.84,GOLD);
+  for (let j=0;j<3;j++) {
+    const z=0.84+j*0.095;
+    box(mesa-0.14,OY,z,mesa+0.33,OY+0.32,z+0.09,[RED,VELVET,WALNUT_L][j]);
+    box(mesa-0.12,OY+0.32,z+0.02,mesa+0.29,OY+0.33,z+0.07,CREAM);
+  }
+  box(mesa-0.35,OY-0.08,0.84,mesa-0.31,OY-0.04,1.33,GOLD);
+  for (let j=0;j<4;j++) {
+    const ancho = 0.19 - j*0.021;
+    light(mesa-0.33-ancho,OY-0.06-ancho,1.15+j*0.06,mesa-0.33+ancho,OY-0.06+ancho,1.21+j*0.06,LAMP);
+  }
+  box(mesa-0.52,OY-0.25,1.13,mesa-0.14,OY+0.13,1.16,GOLD_D);
+  box(mesa-0.34,OY-0.32,0.02,mesa+0.34,OY+0.32,0.1,WALNUT);
+  // Butaca junto a los libros y cojín de rayas marineras.
+  box(4.66,5.51,0.12,5.98,6.69,0.41,WALNUT);
+  box(4.64,5.49,0.41,6,6.71,0.64,VELVET);
+  box(4.6,5.45,0.5,4.88,6.73,1.52,VELVET);
+  for (const y of [5.47,6.51]) {
+    box(4.76,y,0.58,5.98,y+0.22,0.92,[20,73,71]);
+    box(4.76,y,0.92,5.98,y+0.22,0.96,VELVET);
+  }
+  for (let i=0;i<7;i++) box(4.89,5.78+i*0.09,0.64,5.14,5.87+i*0.09,1.16,i%2?CREAM:[28,53,69]);
 
   // ── Palmeras en macetas de latón, en las esquinas ──
   for (const [px, py] of [
@@ -760,7 +852,7 @@ function furnish() {
   for (const dz of [0.18, 0.46]) box(HUESPED.x + 0.295, HUESPED.y - 0.155, dz, HUESPED.x + 0.545, HUESPED.y + 0.305, dz + 0.04, [70, 52, 44]);
   box(HUESPED.x + 0.35, HUESPED.y - 0.04, 0.64, HUESPED.x + 0.42, HUESPED.y + 0.08, 0.78, DARK);
 
-  return { solid, glow, decals };
+  return { solid, glow, decals, cabeza, brazo };
 
   function palm(x, y, z, h) {
     box(x - 0.06, y - 0.06, z, x + 0.06, y + 0.06, z + h, [120, 86, 54]);
@@ -1097,9 +1189,9 @@ function paintHoja(k) {
 // ── Bloque 3: lo que se toca. Cada cosa tiene una caja invisible para el dedo, un letrero encima y una vista de cerca. ──
 /** Lo que se toca: la caja del dedo (mundo de la app), dónde cuelga su letrero y desde dónde se mira de cerca. */
 export const SPOTS = {
-  recepcion: { box: [1.0, 0, 0, 5.0, 1.8, 4.2], tag: [3.0, 0.3, 4.3], eye: [3.4, 3.9, 2.35], at: [3.0, 0.5, 1.35] },
+  recepcion: { box: [1.0, 0, 0, 5.0, 1.8, 4.2], tag: [3.0, 0.3, 4.3], eye: [3.4, 3.9, 2.35], at: [3.0, 0.5, 2.01] },
   ascensor: { box: [6.75, 0, 0, 9.45, 0.45, 4.05], tag: [7.9, 0.1, 4.25], eye: [7.9, 4.9, 2.5], at: [7.9, 0, 2.75] },
-  tablon: { box: [0, 0.95, 1.35, 0.35, 3.05, 3.05], tag: [0, 2.0, 3.3], eye: [2.7, 2.0, 2.15], at: [0, 2.0, 1.55] },
+  tablon: { box: [0, 0.95, 1.35, 0.35, 3.05, 3.05], tag: [0, 2.0, 3.3], eye: [2.7, 2.0, 2.15], at: [0, 2.0, 2.25] },
   guardarropa: { box: [0, 4.2, 0, 0.75, 7.0, 3.05], tag: [0, 5.6, 3.3], eye: [3.2, 5.6, 2.15], at: [0, 5.6, 1.3] },
 };
 const TWEEN_MS = 650;
@@ -1152,46 +1244,124 @@ export function mountRecepcion(container, { startYaw = 0, onPick = () => {}, onF
     const mesh = new Mesh(own(new PlaneGeometry(w, h)), own(new MeshBasicMaterial({ map: own(texture(tex)), alphaTest: cut ? 0.5 : 0 })));
     place(mesh);
     scene.add(mesh);
+    return mesh.material;
   };
   const r = probe();
   const gold = r.rampOf(GOLD);
   // Suelo y techo
-  plane(SW, SD, paintFloor(), (m) => {
+  const suelo = plane(SW, SD, paintFloor(), (m) => {
     m.rotation.x = -Math.PI / 2;
     m.position.set(SW / 2, 0, SD / 2);
   });
-  plane(SW, SD, paintCeiling(), (m) => {
+  const techo = plane(SW, SD, paintCeiling(), (m) => {
     m.rotation.x = Math.PI / 2;
     m.position.set(SW / 2, WH, SD / 2);
   });
   // Las cuatro paredes, cada una con su orientación (la textura va de izquierda a derecha según se mira)
   // La del fondo, con el hueco del ascensor abierto (detrás está la cabina)
-  plane(SW, WH, paintWall(SW, (a, b) => [a, 0.05, b], (a, b) => (a > HUECO.x0 && a < HUECO.x1 && b < HUECO.h ? 0 : null)), (m) => m.position.set(SW / 2, WH / 2, 0), true);
+  const arcos = [[0.13,1.18],[4.96,6.51]];
+  const frente = () => paintWall(SW, (a,b) => [a,0.05,b], (a,b) => {
+    if (a > HUECO.x0 && a < HUECO.x1 && b < HUECO.h) return 0;
+    return windowPaint(a,b,gold,arcos);
+  });
+  const fondo = plane(SW, WH, frente(), (m) => m.position.set(SW / 2, WH / 2, 0), true);
   plane(SD, WH, paintWall(SD, (a, b) => [0.05, SD - a, b]), (m) => {
     m.rotation.y = Math.PI / 2;
     m.position.set(0, WH / 2, SD / 2);
   });
-  plane(SD, WH, paintWall(SD, (a, b) => [SW - 0.05, a, b], (a, b) => windowPaint(a, b, gold)), (m) => {
+  const cristales = () => paintWall(SD, (a, b) => [SW - 0.05, a, b], (a, b) => windowPaint(a, b, gold));
+  const lateral = plane(SD, WH, cristales(), (m) => {
     m.rotation.y = -Math.PI / 2;
     m.position.set(SW, WH / 2, SD / 2);
   });
-  plane(SW, WH, paintWall(SW, (a, b) => [SW - a, SD - 0.05, b], (a, b) => doorPaint(SW - a, b, gold)), (m) => {
+  const salida = () => paintWall(SW, (a, b) => [SW - a, SD - 0.05, b], (a, b) => doorPaint(SW - a, b, gold));
+  const puerta = plane(SW, WH, salida(), (m) => {
     m.rotation.y = Math.PI;
     m.position.set(SW / 2, WH / 2, SD);
   });
   const boxes = buildBoxes();
   const flat = own(new MeshBasicMaterial({ vertexColors: true }));
   scene.add(new Mesh(own(geometryOf(boxes.solid)), flat));
-  scene.add(new Mesh(own(geometryOf(boxes.glow)), flat));
+  const lampara = own(new MeshBasicMaterial({ vertexColors:true }));
+  scene.add(new Mesh(own(geometryOf(boxes.glow)), lampara));
   // Bloque 2: los muebles y las personas, con sus caras dibujadas encima (calcomanías)
   const kit = furnish();
   scene.add(new Mesh(own(geometryOf(kit.solid)), flat));
   scene.add(new Mesh(own(geometryOf(kit.glow)), flat));
+  // Pivotes en el cuello y el codo. La cara se mueve junto con la gorra.
+  function articular(datos,x,z,y) {
+    const giro = new Group();
+    giro.position.set(x,z,y);
+    const piezas = new Group();
+    piezas.position.copy(giro.position).negate();
+    piezas.add(new Mesh(own(geometryOf(datos)), flat));
+    giro.add(piezas);
+    scene.add(giro);
+    return { giro, piezas };
+  }
+  const cabeza = articular(kit.cabeza,3,2.02,0.55);
+  const brazo = articular(kit.brazo,3.4,1.38,0.55);
+  const aguja = new Group();
+  aguja.position.set(7.9,3.36,0.084);
+  const puntero = new Mesh(own(new BoxGeometry(0.45,0.047,0.018)),own(new MeshBasicMaterial({color:0xa32424})));
+  puntero.position.x = 0.225;
+  aguja.add(puntero);
+  scene.add(aguja);
+  const indicador = new Mesh(own(new BoxGeometry(0.14,0.14,0.038)),own(new MeshBasicMaterial()));
+  indicador.position.set(7.9,3.36,0.11);
+  indicador.rotation.z = Math.PI/4;
+  scene.add(indicador);
+  const carta = new Group();
+  for (const [w,h,d,z,color] of [[0.45,0.28,0.025,0,0xffe6a8],[0.085,0.085,0.035,0.02,0xac3528]]) {
+    const pieza = new Mesh(own(new BoxGeometry(w,h,d)),own(new MeshBasicMaterial({color})));
+    pieza.position.z = z;
+    carta.add(pieza);
+  }
+  scene.add(carta);
+  let sobre = false;
+  // Halo de la lámpara con una sola textura pequeña, sin pasos de posprocesado.
+  const halo = document.createElement('canvas');
+  halo.width = halo.height = 64;
+  const ctx = halo.getContext('2d');
+  const luzCalida = ctx.createRadialGradient(32,32,1,32,32,32);
+  luzCalida.addColorStop(0,'#ffd382');
+  luzCalida.addColorStop(0.52,'rgba(255,156,48,0.38)');
+  luzCalida.addColorStop(1,'rgba(255,119,30,0)');
+  ctx.fillStyle = luzCalida;
+  ctx.fillRect(0,0,64,64);
+  const reflejo = own(new SpriteMaterial({map:own(texture(halo)),blending:AdditiveBlending,transparent:true,depthWrite:false}));
+  const resplandor = new Sprite(reflejo);
+  resplandor.position.set(6.6,3.54,4.83);
+  resplandor.scale.set(2.42,2.25,1);
+  scene.add(resplandor);
+  const llegada = performance.now();
+  let saludo = llegada, llamada = -Infinity;
+  function animar(t) {
+    const fija = reduced();
+    const luz = fija ? 1 : clamp((t-llegada)/940,0,1);
+    reflejo.opacity = luz * 0.44;
+    techo.color.setScalar(0.46+0.54*ease(luz));
+    lampara.color.setScalar(0.18+0.95*ease(Math.min(1,luz*1.65)));
+    suelo.color.setScalar(0.52+0.48*ease(Math.max(0,(luz-0.18)/0.82)));
+    const gesto = fija ? 1 : clamp((t-saludo)/1450,0,1);
+    cabeza.giro.rotation.x = 0.23*(1-ease(Math.min(1,gesto*3))) + 0.095*Math.sin(gesto*Math.PI*2);
+    cabeza.giro.rotation.y = 0.15*Math.sin(gesto*Math.PI);
+    brazo.giro.rotation.x = -1.32*Math.sin(Math.PI*gesto)**2;
+    brazo.giro.rotation.z = 0.26*Math.sin(gesto*6*Math.PI)*Math.sin(gesto*Math.PI);
+    carta.visible = sobre;
+    const ofrecer = ease(clamp((gesto-0.53)/0.47,0,1));
+    carta.position.set(3.77,1.14+0.30*ofrecer,0.94+0.52*ofrecer);
+    carta.rotation.x = -0.5;
+    const viaje = fija || !inCab ? 1 : clamp((t-llamada)/620,0,1);
+    aguja.rotation.z = lerp(0.39,Math.PI*8/9,ease(viaje));
+    indicador.material.color.setHex(inCab && viaje>0.86 ? 0xffe267 : 0x673c1b);
+    return luz<1 || gesto<1 || viaje<1;
+  }
   for (const d of kit.decals) {
     const { canvas: art, w, h } = paintDecal(d);
     const mesh = new Mesh(own(new PlaneGeometry(w, h)), own(new MeshBasicMaterial({ map: own(texture(art)), alphaTest: 0.5 })));
     placeDecal(mesh, d);
-    scene.add(mesh);
+    (d.cabeza ? cabeza.piezas : scene).add(mesh);
   }
   // La cabina del ascensor, detrás de la pared del fondo, y las dos hojas de sus puertas
   const cab = buildCabina();
@@ -1323,10 +1493,11 @@ export function mountRecepcion(container, { startYaw = 0, onPick = () => {}, onF
     raf = 0;
     if (destroyed || document.visibilityState === 'hidden') return;
     aim();
+    const activo = animar(performance.now());
     renderer.render(scene, camera);
     renders += 1;
     onFrame(tags());
-    if (step) invalidate();
+    if (step || activo) invalidate();
   }
   function invalidate() {
     if (!raf && !destroyed) raf = requestAnimationFrame(draw);
@@ -1402,7 +1573,18 @@ export function mountRecepcion(container, { startYaw = 0, onPick = () => {}, onF
   container.append(canvas);
   resize();
 
+  const dejarClima = escuchar(() => {
+    for (const [material, pintar] of [[fondo, frente],[lateral,cristales],[puerta,salida]]) {
+      material.map.image = pintar();
+      material.map.needsUpdate = true;
+    }
+    invalidate();
+  });
   const api = {
+    encargos(disponibles) {
+      sobre = disponibles;
+      invalidate();
+    },
     canvas,
     yaw: () => yaw,
     yawRange: () => [...yawRange],
@@ -1420,10 +1602,12 @@ export function mountRecepcion(container, { startYaw = 0, onPick = () => {}, onF
       // El ascensor no se mira de cerca: se abre y se entra, hasta la botonera
       if (id === 'ascensor') {
         if (inCab) return;
+        llamada = performance.now();
         inCab = true;
         run(ENTRAR);
         return;
       }
+      if (id === 'recepcion') saludo = performance.now() + (reduced() ? 0 : 360);
       const s = id ? SPOTS[id] : null;
       const out = inCab ? [...SALIR] : [];
       inCab = false;
@@ -1470,6 +1654,7 @@ export function mountRecepcion(container, { startYaw = 0, onPick = () => {}, onF
       return { x: rect.left + ((p.x + 1) / 2) * rect.width, y: rect.top + ((1 - p.y) / 2) * rect.height };
     },
     destroy() {
+      dejarClima();
       destroyed = true;
       cancelAnimationFrame(raf);
       stop.abort();

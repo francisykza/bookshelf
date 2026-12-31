@@ -21,7 +21,7 @@ const RCP_NAMES = {
 const TITLES = {
   recepcion: "La recepción",
   ascensor: "El ascensor",
-  tablon: "El tablón «Busco quien lea…»",
+  tablon: "La llave de hoy",
   guardarropa: "El guardarropa",
 };
 const TOOLS = ["ascensor", "tablon", "guardarropa"];
@@ -81,7 +81,7 @@ function Icono({ id }) {
   );
 }
 
-export function Recepcion3D({ onStreet, onFail, paper }) {
+export function Recepcion3D({ onStreet, onFail, paper, sobre, premios }) {
   const wrap = useRef(null);
   const host = useRef(null);
   const api = useRef(null);
@@ -89,6 +89,7 @@ export function Recepcion3D({ onStreet, onFail, paper }) {
   const [spot, setSpot] = useState(null);
   const [ready, setReady] = useState(false);
   // Dentro de la cabina, ya quieta delante de la botonera
+  useEffect(() => { if (ready) api.current?.encargos(sobre); }, [ready, sobre]);
   const [cabina, setCabina] = useState(false);
   const placa = useRef(null);
   const spotRef = useRef(null);
@@ -300,7 +301,7 @@ export function Recepcion3D({ onStreet, onFail, paper }) {
           onClick={() => pick("recepcion")}
         >
           <span>Encargos de la semana</span>
-          <small>Te los da el conserje</small>
+          {premios>0 && <small>{premios} por cobrar</small>}
         </button>
         {TOOLS.map((id) => (
           <button
@@ -312,6 +313,7 @@ export function Recepcion3D({ onStreet, onFail, paper }) {
           >
             <Icono id={id} />
             <span>{RCP_NAMES[id]}</span>
+            {id === "tablon" && <small>Hoy</small>}
           </button>
         ))}
       </nav>

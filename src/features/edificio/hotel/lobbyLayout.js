@@ -18,7 +18,7 @@ export const CORNISA = 0.22;
 /** El ascensor, en la pared del fondo. */
 export const ASCENSOR = { x0: 6.95, x1: 8.85 };
 /** El diván redondo del centro y la lámpara de araña encima. */
-export const DIVAN = { x: 4.2, y: 4.4 };
+export const DIVAN = { x: 3.47, y: 4.94 };
 /** La recepción (casillero y mostrador, en la pared del fondo), el tablón y el guardarropa (en la izquierda). */
 export const RECEPCION = { x0: 1.1, x1: 4.9, y0: 1.0, y1: 1.65, conserje: [3.0, 0.55] };
 export const TABLON = { y0: 1.05, y1: 2.95, z0: 1.45, z1: 2.95 };
@@ -27,7 +27,7 @@ export const GUARDARROPA = { y0: 4.3, y1: 6.9 };
 export const CARRITO = { x: 9.55, y: 2.2 };
 export const HUESPED = { x: 6.15, y: 1.4 };
 /** Apliques de pared: en la del fondo (x) y en la izquierda (y), a esta altura. */
-export const APLIQUES = { fondo: [5.6, 10.2], izq: [3.75], z: 2.7 };
+export const APLIQUES = { fondo: [6.69, 10.2], izq: [3.75], z: 2.7 };
 
 export const CREAM = [234, 218, 186];
 export const GOLD = [236, 190, 96];

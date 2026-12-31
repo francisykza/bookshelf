@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobar propuesta del vestíbulo 1.341.0. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- 1.341.0 lista en local. Pendiente aprobar publicación del vestíbulo y La llave de hoy. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 31-12-2026 · 1.341.0 lista para revisión (ChatGPT, sin commit)
+
+- Francisco aprobó la renovación completa del vestíbulo y las tres animaciones. Pidió un motivo para volver más allá de la primera visita. Se eligió La llave de hoy en el tablón, sin premio adicional ni obligación diaria.
+- SPEC §341 y versiones. En src/features/edificio/hotel, lobbyLayout, recepcion3d, RecepcionVista y hotel.css incorporan corona iluminada, mostrador, barquito, ventanales con clima, rincón lector, saludo con sobre y aguja del ascensor. GranHotel, hotelView, Vestibulo y LlaveDeHoy conectan Directorio, metas personales, estimación de tiempo y café. Solo al confirmar se cambia la lectura actual si procede. Con temporizador en curso se conserva el libro. Sin cambios económicos ni migraciones.
+- Vitest 1869/1869 al repetir sin modificar las pruebas tras un fallo de datos aleatorios en cafe-obrador.rls. Build correcto con aviso de paquetes de más de 500 kB. Edge y Supabase simulado. v1341.spec.js 9/9 a 320, 360 y 390, repetición final de 320 tras compactar la ficha 3/3. Previamente con v198-recepcion3d, 10 pasadas y dos omitidas por tamaño. Capturas en qa-report/v1341-app/. Sin teléfono físico ni comprobación de cuenta real. El aviso WebGL fue intencionado al probar el modo plano.
+- Sigue revisar y aprobar la publicación. Todo §341 sin commit, incluidos LlaveDeHoy.jsx y e2e-community/v1341.spec.js. Producción 1.340.0. No añadir .claude/ ni sondas previas.
 
 ### 31-12-2026 · 1.340.0 publicada y propuesta visual 1.341.0 (ChatGPT)
 

@@ -84,7 +84,7 @@ function Directory({ zone, onPick, onClose }) {
           <li key={id}>
             <button type="button" ref={k === 0 ? first : null} className="gh-dir__floor" aria-current={zone === id ? 'true' : undefined} onClick={() => onPick(id)}>
               <span className="gh-dir__name">{ZONES[id].corto}</span>
-              <span className={ZONES[id].abierta ? 'gh-dir__state is-open' : 'gh-dir__state'}>{ZONES[id].abierta ? 'Abierto · entrar' : 'Próxima apertura'}</span>
+              <span className={ZONES[id].abierta ? 'gh-dir__state is-open' : 'gh-dir__state'}>{ZONES[id].abierta ? id === 'vestibulo' ? 'Abierto · entrar · Metas de hoy y encargos' : 'Abierto · entrar' : 'Próxima apertura'}</span>
             </button>
           </li>
         ))}
@@ -246,7 +246,7 @@ export function GranHotel({ room = null, onRoom = () => {}, directory = false, o
       ) : riding ? (
         <LimoRide onDone={() => setRiding('plaza')} />
       ) : room === 'vestibulo' ? (
-        <Vestibulo onStreet={() => onRoom(null)} onFloor={onRoom} />
+        <Vestibulo enSesion={Boolean(timer && (timer.running || timer.remaining < timer.total))} onStreet={() => onRoom(null)} onFloor={onRoom} />
       ) : room === 'casino' ? (
         <Casino onStreet={() => onRoom(null)} soundOn={soundOn} />
       ) : room === 'lonja' ? (

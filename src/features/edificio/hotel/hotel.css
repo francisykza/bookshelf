@@ -218,6 +218,7 @@
 
 /* El vestíbulo por dentro (1.75, §75): el dibujo de borde a borde y, debajo, lo que dice lo que se toca */
 .gh-lobby {
+  padding-top: calc(60px + env(safe-area-inset-top));
   scroll-margin-top: 60px;
 }
 
@@ -4579,4 +4580,33 @@
   .panel--edificio:has(.gh--3d) {
     height: 100dvh;
   }
+}
+
+/* El tablón del vestíbulo. */
+.rcp .rcp-card--tablon {max-height:61%;}
+.rcp .rcp-tag { background: #102a32; border-color:#d6a959; color:#fff0d3; border-radius:3px; min-height:32px; }
+.rcp .rcp-primary { padding:6px 9px; background:linear-gradient(140deg,#206363,#103c40); }
+.rcp .rcp-primary[aria-pressed=true] { background:#173234; }
+.rcp .rcp-tool { width:clamp(54px,16vw,76px); }
+.rcp .rcp-tool:last-child {width:78px}
+.rcp .rcp-tool small { margin-bottom:4px; color:#ffe19d; font-size:11px; }
+.llave341 { color:#3e281b; font: 0.94rem/1.35 'Lora',Georgia,serif; overflow-wrap:anywhere; }
+.llave341 header { display:grid; gap:4px; background:linear-gradient(120deg,#0e343d,#20544d); color:#ffefd0; border:2px solid #d2a35a; padding:12px; box-shadow:inset 0 0 0 3px #15353c; }
+.llave341 header small { color:#ffd88c; text-transform:uppercase; letter-spacing:1px; }
+.llave341 header strong { font-size:1.26rem }
+.llave341 fieldset { margin:6px 0; border:0; padding:0; min-width:0; }
+.llave341 legend { font-weight:bold; margin-bottom:5px; }
+.llave341 p { margin:5px 0; font-size:0.87rem; }
+.llave341 label { display:flex; gap:8px; align-items:center; min-height:48px; margin:4px 0; padding:7px; background:#fff8e9; border:1px solid #c5985e; cursor:pointer; }
+.llave341 label:has(:checked) { border-color:#166055; box-shadow:inset 3px 0 #166055; background:#eff5e6; }
+.llave341 input { accent-color:#166055; flex:none; width:17px; height:17px; }
+.llave341 small { display:block; font-size:0.83rem; }
+.llave341 button.llave341-ir { font: bold 1rem Georgia,serif; border: 2px solid #ba8e47; border-radius: 6px; cursor:pointer; width:100%; min-height:46px; background:#154d47; color:#fff1cd; margin:6px 0; }
+
+@media (max-height: 700px) {
+  .rcp .rcp-card--tablon { max-height: 69%; }
+  .rcp-card--tablon .rcp-card__body { padding: 6px 10px 10px; }
+  .rcp-card--tablon .rcp-card__head { padding: 5px 10px 7px; }
+  .rcp-card--tablon .llave341 header { padding: 8px; gap: 1px; }
+  .rcp-card--tablon .llave341 label { padding: 3px 6px; min-height: 44px; }
 }

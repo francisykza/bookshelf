@@ -16,7 +16,7 @@ import { renderHotel } from './hotelArt.js';
 // Cada planta: su nombre, el de la cartela (`corto`) con su lema, y si ya se puede entrar (`abierta`)
 export const ZONES = {
   plaza: { nombre: 'La plaza del muelle', corto: 'La plaza del muelle', lema: 'Donde se llega y se saluda a quien ha entrado hoy.', texto: 'Donde se llega. Aquí ves quién ha entrado hoy y te paras a saludar.' },
-  vestibulo: { nombre: 'El vestíbulo', corto: 'Vestíbulo', lema: 'La recepción con los encargos de la semana y el ascensor.', abierta: true, texto: 'La recepción: el conserje te orienta y el tablón «Busco quien lea…» junta a quien lee lo mismo.' },
+  vestibulo: { nombre: 'El vestíbulo', corto: 'Vestíbulo', lema: 'La recepción con los encargos de la semana y el ascensor.', abierta: true, texto: 'Consulta tus metas en el tablón, elige una lectura para el café o cobra los encargos del conserje.' },
   cafe: { nombre: 'El café-biblioteca', corto: 'Café-biblioteca', lema: 'La sala de lectura: te sientas, empieza tu sesión y ves a quien lee a la vez.', abierta: true, texto: 'Mesas para sentarte con tu personaje junto a alguien que lee lo mismo. Cada mesa dice qué libro se lee en ella.' },
   lonja: { nombre: 'El Almacén del Puerto', corto: 'El almacén', lema: 'Muebles en 3D para recorrer, con su caja y sus ofertas.', abierta: true, texto: 'Pasillos de muebles en 3D y caja con descuento del día.' },
   baile: { nombre: 'El salón de baile', corto: 'Salón de baile', lema: 'Lecturas conjuntas y presentaciones de los clubes.', texto: 'La sala grande, para los eventos con fecha: la lectura conjunta de la semana o la presentación de un club.' },

@@ -4,14 +4,15 @@
 //   igual que en el ordenador, una vez por misión y semana, lo decide el servidor);
 // - el ascensor: la botonera de latón con una luz por planta es la navegación del hotel; las plantas que aún no abren
 //   dicen qué habrá, y la «P» sale a la plaza (1.80: la «S» baja al casino);
-// - el tablón «Busco quien lea…» y el guardarropa: dicen qué habrá y «Abre pronto».
+// - el tablón propone una meta de hoy para el café. El guardarropa sigue en preparación.
 // 1.78 (encargo del 3-11-2026: «que los menús no tengan tanto protagonismo»): al entrar no hay nada abierto, solo el
 // dibujo con letreros pequeños; lo de cada cosa sale en un papel más compacto al tocarla, y se cierra con «×», tocándola
 // otra vez o con Escape (un segundo Escape sale a la plaza).
 // 9-11-2026 (encargo de Francisco): se entra en la recepción en 3D (RecepcionVista.jsx), con los mismos papeles.
 // 1.155 (Francisco, 26-11-2026: «borra las vistas isométricas»): fuera el «Plano» isométrico (lobbyArt.js). Si el móvil no
 // puede con el 3D, la recepción sin dibujo: un botón por cosa y su papel debajo.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { LlaveDeHoy, useFechaVestibulo } from './LlaveDeHoy';
 import { missionStatus } from '../../../domain/missions';
 import { useLibrary } from '../../../state/useLibrary';
 import { MISION_TICKETS } from '../economy';
@@ -47,7 +48,6 @@ const FLOORS = [
 ];
 
 const INFO = {
-  tablon: { nombre: 'El tablón «Busco quien lea…»', texto: 'Notas con frases cerradas para encontrar a alguien que lea tu mismo libro, y leerlo a la vez.' },
   guardarropa: { nombre: 'El guardarropa', texto: 'El armario de tu personaje, aquí mismo, y el escaparate con la ropa que se gana en el casino.' },
 };
 
@@ -59,10 +59,8 @@ const TICKET_NOTE = {
 };
 
 /** Los encargos de la semana (las misiones de siempre), contados por el conserje. */
-function Encargos() {
-  const { state, actions } = useLibrary();
-  const missions = missionStatus(state);
-  const t = useMissionTickets();
+function Encargos({ missions, t }) {
+  const { actions } = useLibrary();
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState('');
   const cobrar = async (m) => {
@@ -82,7 +80,7 @@ function Encargos() {
   return (
     <>
       <p className="gh-say">
-        Buenas noches. {done === missions.length ? 'Esta semana lo has hecho todo: ¡enhorabuena!' : 'Tus encargos de esta semana; cada uno vale ' + MISION_TICKETS + ' Libocoins.'}
+        ¡Te doy la bienvenida! {done === missions.length ? 'Esta semana lo has hecho todo: ¡enhorabuena!' : 'Tus encargos de esta semana; cada uno vale ' + MISION_TICKETS + ' Libocoins.'}
       </p>
       <p className="gh-wallet">
         {t.status === 'ready' ? (
@@ -252,9 +250,10 @@ function Ascensor({ onStreet, onFloor, viaje = false }) {
 }
 
 /** Lo que dice cada cosa del vestíbulo: el mismo papel con 3D y sin él. */
-function papel(spot, { onStreet, onFloor }) {
-  if (spot === 'recepcion') return <Encargos />;
-  if (spot === 'ascensor') return <Ascensor onStreet={onStreet} onFloor={onFloor} viaje />;
+function papel(spot, { onStreet, onFloor, fecha, enSesion, missions, t, sin3d }) {
+  if (spot === 'tablon') return <LlaveDeHoy {...{ fecha, onFloor, enSesion }} />;
+  if (spot === 'recepcion') return <Encargos missions={missions} t={t} />;
+  if (spot === 'ascensor') return <Ascensor onStreet={onStreet} onFloor={onFloor} viaje={!sin3d} />;
   const info = INFO[spot];
   if (!info) return null;
   return (
@@ -265,15 +264,22 @@ function papel(spot, { onStreet, onFloor }) {
   );
 }
 
-export function Vestibulo({ onStreet, onFloor = () => {} }) {
+export function Vestibulo({ onStreet, onFloor = () => {}, enSesion = false }) {
+  const fecha = useFechaVestibulo();
+  const { state } = useLibrary();
+  const missions = useMemo(() => missionStatus(state, new Date(fecha + 'T12:00:00')), [state, fecha]);
+  const t = useMissionTickets();
+  const disponibles = missions.filter(m=>!t.cobrada(m.id));
+  const premios = t.status === 'ready' ? disponibles.filter(m=>m.done).length : 0;
   // Sin 3D (el móvil no puede o pierde la GPU), la recepción sin dibujo; la próxima vez se vuelve a intentar
   const [sin3d, setSin3d] = useState(false);
-  if (!sin3d) return <Recepcion3D onStreet={onStreet} onFail={() => setSin3d(true)} paper={(spot) => papel(spot, { onStreet, onFloor })} />;
-  return <VestibuloSin3D onStreet={onStreet} onFloor={onFloor} />;
+  const paper = (spot) => papel(spot, { onStreet, onFloor, fecha, enSesion, missions, t, sin3d });
+  if (!sin3d) return <Recepcion3D onStreet={onStreet} onFail={() => setSin3d(true)} paper={paper} sobre={disponibles.length>0} premios={premios} />;
+  return <VestibuloSin3D onStreet={onStreet} paper={paper} />;
 }
 
 /** El vestíbulo cuando el móvil no puede con el 3D: un botón por cosa y su papel debajo. */
-function VestibuloSin3D({ onStreet, onFloor }) {
+function VestibuloSin3D({ onStreet, paper }) {
   const root = useRef(null);
   const [spot, setSpot] = useState(null);
   const spotRef = useRef(null);
@@ -295,7 +301,6 @@ function VestibuloSin3D({ onStreet, onFloor }) {
   }, [onStreet]);
   // Libo, bloque 4 (hooks/useAtras.js): Atrás del móvil cierra el papel abierto, como Escape
   useAtras(Boolean(spot), () => setSpot(null));
-  const info = INFO[spot];
   return (
     <section className="gh-lobby" ref={root} aria-labelledby="gh-lobby-title" data-escape-local="open">
       <h3 className="px-sr" id="gh-lobby-title">
@@ -305,7 +310,7 @@ function VestibuloSin3D({ onStreet, onFloor }) {
       <div className="gh-lobby__spots gh-lobby__spots--sin3d" role="tablist" aria-label="El vestíbulo">
         {SPOTS.map((s) => (
           <button key={s.id} type="button" role="tab" id={`gh-tab-${s.id}`} aria-controls="gh-lobby-panel" aria-selected={spot === s.id} className="px-btn" onClick={() => setSpot((cur) => (cur === s.id ? null : s.id))}>
-            {s.nombre}
+            {s.nombre}{s.id === 'tablon' && ' · La llave de hoy'}
           </button>
         ))}
       </div>
@@ -315,15 +320,7 @@ function VestibuloSin3D({ onStreet, onFloor }) {
             ×
           </button>
         )}
-        {spot === 'recepcion' && <Encargos />}
-        {spot === 'ascensor' && <Ascensor onStreet={onStreet} onFloor={onFloor} />}
-        {info && (
-          <>
-            <h4>{info.nombre}</h4>
-            <p>{info.texto}</p>
-            <span className="gh-card__soon">Abre pronto</span>
-          </>
-        )}
+        {spot && paper(spot)}
       </div>
     </section>
   );
