@@ -17,7 +17,7 @@ const limitar = (n) => Math.min(1, Math.max(0, n));
 
 // Coordenadas en píxeles de la lámina de la barandilla, desde su base hacia arriba.
 // Al reducir el movimiento el reloj del muelle entrega directamente el paso 16.
-export function dibujarBalcon(c, x, z, estado, t, plano = false) {
+export function dibujarBalcon(c, x, z, estado, t, plano = false, fase = 0) {
   const r = (u, v, w, h, color) => c.rect(x + u / 40, z + v / 40, w, h, color);
   const halo = (u, v, radio, a) => c.halo(x + u / 40, z + v / 40, radio, a);
   const tinta = '#24192a',
@@ -77,7 +77,7 @@ export function dibujarBalcon(c, x, z, estado, t, plano = false) {
     }
   }
   if (!premio) return;
-  const y = 34 + Math.round((plano ? 6 : 11) * premio + Math.sin(t * 0.42));
+  const y = 34 + Math.round(7 * limitar((fase - .48) * 2)) + Math.round((plano ? 6 : 11) * premio + Math.sin(t * 0.42));
   halo(45, y + 5, 23, 0.94 * premio);
   for (let j = 0; j < 5; j++) {
     const u = 32 + Math.round(j * 6.4 + 3 * Math.sin(t * 0.5 + j));

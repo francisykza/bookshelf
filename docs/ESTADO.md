@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobar propuesta visual de vuelta a casa 1.339.0. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- 1.339.0 lista para revisión local. Pendiente aprobar publicación de la vuelta a casa. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 31-12-2026 · 1.339.0 La vuelta a casa (ChatGPT, sin commit)
+
+- Francisco aprobó la propuesta de la 1.339.0, las tres animaciones y el viaje especial del barquito al completar las metas diarias.
+- SPEC §339, package.json, public/sw.js y src/diag.js. En src/features/edificio, vuelta339.js coordina el acercamiento y la apertura en ambas fachadas con Lúa, el balcón de §338 y la fecha local por cuenta en el dispositivo. App.jsx y mapa/viajeEstado.js pasan la llegada a pisoLab. PisoLabPanel, interior3d y vuelo339.js dibujan la estela hasta el libro visible, conservando el telón habitual entre escenas. Se puede saltar y se respeta movimiento reducido.
+- Se retiró el contorno sobre el balcón durante el acercamiento. Pruebas e2e-community/v1339.spec.js con Supabase simulado en Chromium 360×800 y 390×844, 12/12. Entrada normal, especial y repetida, dos distribuciones, salto por toque, movimiento reducido y alternativa de fachada sin WebGL. Capturas en qa-report/v1339-app/. Vitest 1869/1869 con dos casos en __tests__/vuelta339.test.js y build correcto con aviso de paquetes de más de 500 kB. Sin teléfono físico.
+- Sigue revisar y aprobar publicación. Todo §339 sin commit. Producción 1.338.0. Sin migraciones. Dejar fuera .claude/ y sondas.
 
 ### 31-12-2026 · 1.338.0 publicada y propuesta de vuelta a casa 1.339.0 (ChatGPT)
 

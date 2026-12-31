@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.338.0 · 2026-12-31 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.339.0 · 2026-12-31 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -13015,3 +13015,9 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - El balcón propio recibe solo la señal local de hoy. Libro cerrado sin sesiones vigentes, abierto y lámpara encendida al registrar lectura con o sin plan. Barquito dorado si hay lectura y al menos una meta para hoy y todas las metas de Mi semana están cumplidas. Se usan el día local y las sesiones de Mi día lector. Se vuelve a calcular al cambiar de día, recuperar la pestaña o actualizar la biblioteca.
 - Apertura con encendido, brisa en la cinta roja y aparición del barquito con destellos y mirada de Lúa. En el reloj de la fachada 3D y 2D, con pose final en movimiento reducido. La hora visual, la estación y el clima no condicionan el progreso.
 - Solo en la puerta propia con descripción accesible. Sin nuevos controles, datos de otros lectores, escrituras, recompensas ni cambios de Supabase.
+
+## 339 · La vuelta a casa (1.339.0)
+
+- Al pulsar la puerta propia en el edificio, la vista se acerca a ese balcón. Lúa parpadea, mira hacia la ventana y se abren las dos hojas. La fachada 3D y la alternativa 2D comparten la secuencia. Se conserva la carga habitual y no cambia la navegación de vecinos, mapa y comercios.
+- La primera vuelta desde el balcón con el barquito de §338 activa el vuelo dorado. Se recuerda la fecha local por cuenta en este dispositivo, con respaldo en memoria. Solo se transfiere un aviso efímero al piso. El vuelo sigue la posición proyectada de la ventana y el libro visibles. Si falta la ventana entra desde un lado. Si no se ve el libro se desvanece junto a la ventana. Si faltan ambos se omite.
+- Se puede saltar con un toque o teclado. Con movimiento reducido se omite, también en la primera vuelta. No se repite por haberla saltado. Sin escrituras en la biblioteca, cambios de portada, descargas ni migraciones.

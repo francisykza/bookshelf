@@ -3,6 +3,7 @@
 // piso por cuerpo de ventanas, con su placa; la tienda del bajo; el buzón con su nota, y la limusina. Al tocar un piso o
 // la tienda, la vista se acerca (te asomas) y entras; al volver, se aleja desde allí. Arrastrar, también encima de los
 // botones, gira la vista. Si no hay WebGL (o se pierde), se monta la fachada 2D de siempre.
+import { entrarEnCasa } from './vuelta339';
 import { EYE, SPOTS, mountCalle } from './calle3d';
 import { BUZON, FACADE_PARTS, FLATS, TELEFONILLO as TEL, puertasDe } from './facade';
 import { mountFacade } from './facadeView';
@@ -105,6 +106,7 @@ export function mountCalleView(container, opts) {
     calle = mountCalle(view, {
       estacion: opts.estacion,
       balcon: opts.balcon,
+      entrada: opts.entrada,
       mia: flats.find(f => f.mine)?.puerta,
       flats: byDoor,
       plantas,
@@ -167,7 +169,10 @@ export function mountCalleView(container, opts) {
       el.addEventListener('click', () => {
         if (busy) return;
         lastPeek = { at: Date.now(), yaw: calle?.yaw() ?? 0, puerta };
-        peek(el, flat.onOpen);
+        if (flat.mine && opts.entrada) {
+          busy = true;
+          entrarEnCasa(root, stage, el, opts.entrada, flat.onOpen);
+        } else peek(el, flat.onOpen);
       });
       if (flat.badge) {
         const badge = document.createElement('span');
@@ -358,6 +363,7 @@ export function mountCalleView(container, opts) {
     /** Para las pruebas y la página de desarrollo. */
     calle: () => calle,
     destroy() {
+      opts.entrada?.cancelar?.();
       offOutside?.();
       if (calle)
         lastView = {

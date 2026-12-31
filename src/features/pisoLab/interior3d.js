@@ -3864,6 +3864,15 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       return () => controller.abort();
     },
     // Extremos reales de la cubierta, en píxeles de la ventana. No usar la caja táctil ampliada ni la sombra.
+    origenBarco() {
+      const rect = canvas.getBoundingClientRect();
+      for (const pie of alfeizares) {
+        const q = pie.clone().add(new Vector3(0, .63, 0)).project(camera);
+        if (q.z > -1 && q.z < 1 && Math.abs(q.x) < .95 && Math.abs(q.y) < .95)
+          return { x: rect.left + (q.x + 1) * rect.width / 2, y: rect.top + (1 - q.y) * rect.height / 2 };
+      }
+      return null;
+    },
     metaLibro(id) {
       if (!bookGroup || tableBook?.id !== id || bookOnSeat || zoom || zoomRow !== null || arriba || covered || !bookGroup.visible) return null;
       const body = bookGroup.userData.cuerpo;

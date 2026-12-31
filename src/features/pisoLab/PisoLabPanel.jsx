@@ -47,6 +47,8 @@ import { useCorreo } from '../correo/useCorreo';
 import { Correo } from '../correo/Correo';
 import { ElegirLectura, DeshacerInicio } from './ElegirLectura';
 import { proximas } from '../../domain/proximas';
+import { useViaje } from '../mapa/viajeEstado';
+import { volar } from './vuelo339';
 import { MetaMesa, MetasHoy, useMetasMesa } from './MetaMesa';
 import { PisoMenu } from './PisoMenu';
 import { demoLibraryActive } from './sampleLibrary';
@@ -1135,6 +1137,11 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
   const [fullTitle, setFullTitle] = useState(false);
   const activas = useMemo(() => editable && home ? books.filter(b => b.status === 'reading' && !b.pausedAt).length : 0, [books, editable, home]);
   const reading = editable ? currentBook(books, settings) : null;
+  const regreso = useViaje()?.regreso;
+  useEffect(() => {
+    if (!home || !editable || !boardReady || noGpu || select) return;
+    return volar(regreso, uidLibo, apiRef.current, reading?.id);
+  }, [home, editable, boardReady, noGpu, select, regreso, uidLibo, reading?.id]);
   const limit = useMemo(() => roomLimit(location.search), []);
   const shelfBooks = useMemo(() => (editable ? shelfRows(books, settings, limit) : null), [books, settings, editable, limit]);
   const [libraryMemory] = useState(emptyLibraryMemory);

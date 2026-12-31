@@ -1,3 +1,4 @@
+import { entrarEnCasa } from './vuelta339';
 import { vecina } from './lectora337';
 import { atmosfera, fondoPlano, matizar, charcos } from './cielo336';
 // La fachada montada en la página (SPEC §64): el dibujo de facade.js y, encima, un botón por ventana (con su placa:
@@ -252,7 +253,7 @@ function walkAlong(stage, walk, who, path, done) {
  * `walker` (opcional, 1.78): { avatar, companion } de tu personaje (companion: el legendario que te sigue, o null); con él, antes de entrar en la tienda o de subir a la limusina,
  * sale del portal y va andando hasta allí (con movimiento reducido, directo).
  */
-export function mountFacade(container, { estacion, balcon, flats, plantas = 3, onOpenShop = null, shopBadge = '', mail = null, onOpenLimo = null, onOpenTelefonillo = null, telefonilloNuevo = false, walker = null, cafe = null }) {
+export function mountFacade(container, { estacion, balcon, entrada, flats, plantas = 3, onOpenShop = null, shopBadge = '', mail = null, onOpenLimo = null, onOpenTelefonillo = null, telefonilloNuevo = false, walker = null, cafe = null }) {
   const byDoor = Object.fromEntries(flats.map((f) => [f.puerta, { room: f.room }]));
   const { mascara, project, canvas, H: FACADE_H, windows, panes, shore, shop, mailbox, telefonillo, limo, walk, sign } = renderFacade(byDoor, cafe, plantas);
   const root = document.createElement('div');
@@ -294,7 +295,7 @@ export function mountFacade(container, { estacion, balcon, flats, plantas = 3, o
   ctx.restore();
   const orilla = shore.map(p => ({...p, y:p.y + 6/FACADE_H}));
   stage.append(canvas, ambientLayer(canvas, { panes, shore: orilla }));
-  const detalle=adornos({plantas,estacion,balcon,plano:true,mia:flats.find(f=>f.mine)?.puerta});
+  const detalle=adornos({plantas,estacion,balcon,entrada,plano:true,mia:flats.find(f=>f.mine)?.puerta});
   const agua=marDelPuerto(true);
   const capa=document.createElement('canvas');
   capa.width=FACADE_W*2;
@@ -332,7 +333,7 @@ export function mountFacade(container, { estacion, balcon, flats, plantas = 3, o
       const alto=capa.width*.126;
       c.drawImage(pose.canvas,x*capa.width-alto*40/88,pies-alto,alto*80/88,alto);
     }
-  });
+  }, entrada);
 
   const list = document.createElement('ul');
   list.className = 'ed-facade__flats';
@@ -353,6 +354,11 @@ export function mountFacade(container, { estacion, balcon, flats, plantas = 3, o
       el.addEventListener('click', () => {
         if (busy) return;
         lastPeek = { puerta, at: Date.now() };
+        if (flat.mine && entrada) {
+          busy = true;
+          entrarEnCasa(root, stage, el, entrada, flat.onOpen);
+          return;
+        }
         if (reducedMotion() || typeof stage.animate !== 'function') {
           flat.onOpen();
           return;
@@ -568,6 +574,7 @@ export function mountFacade(container, { estacion, balcon, flats, plantas = 3, o
   return {
     destroy() {
       offOutside?.();
+      entrada?.cancelar?.();
       skipWalk = null;
       parar();
       pararTiempo();

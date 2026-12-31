@@ -108,6 +108,7 @@ function Facade({ vecinos, plantas = 3, onOpenPiso, onOpenMiPiso = null, onTelef
     const view = mountCalleView(ref.current, {
       estacion,
       balcon: me ? balcon : null,
+      entrada: me ? { uid: userId, hoy, balcon } : null,
       // 1.152: el edificio, de 3 a 5 plantas
       plantas,
       flats: vecinos.map((v) => ({
@@ -118,7 +119,7 @@ function Facade({ vecinos, plantas = 3, onOpenPiso, onOpenMiPiso = null, onTelef
         name: v.yo ? 'Tu piso' : v.alias,
         label: v.yo ? `Entrar en tu piso, ${doorLabel(v.puerta)}` : `Llamar y entrar en el piso de ${v.alias}, ${doorLabel(v.puerta)}`,
         // 1.240 (punto 9): tu ventana lleva a tu piso 3D; la vista isométrica de tu piso ya no está fuera de Decorar
-        onOpen: () => (v.yo ? mio.current?.() : open.current(v.user_id)),
+        onOpen: (regreso) => (v.yo ? mio.current?.(regreso) : open.current(v.user_id)),
       })),
       // Sin la migración de la tienda (o sin inventario aún), el escaparate es solo dibujo
       onOpenShop: shopBadge == null ? null : () => open.current(TIENDA_ID),
@@ -139,7 +140,7 @@ function Facade({ vecinos, plantas = 3, onOpenPiso, onOpenMiPiso = null, onTelef
     return () => view.destroy();
     // El correo llega como lista nueva en cada render: se compara por su texto
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vecinos, plantas, estacion, balcon, shopBadge, mail?.join('|'), userId, cafe]);
+  }, [vecinos, plantas, estacion, balcon, hoy, shopBadge, mail?.join('|'), userId, cafe]);
   return <div ref={ref} className="ed-facade-mount" />;
 }
 

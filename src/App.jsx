@@ -599,7 +599,7 @@ function Sanctuary() {
             soundOn={settings.sound}
             onOpenPiso={(id) => openPanel({ type: 'edificio', id })}
             // 1.240 (punto 9 del encargo del 9-12-2026): tu ventana y el telefonillo llevan a tu piso 3D, como «Tu piso» del mapa
-            onOpenMiPiso={() => viaje.ir(LUGARES.find((l) => l.id === 'piso'))}
+            onOpenMiPiso={(regreso) => viaje.ir(LUGARES.find((l) => l.id === 'piso'), regreso)}
             onClose={close}
             onOpenProfile={() => switchPanel({ type: 'social', tab: 'perfil' })}
             onOpenMissions={() => openPanel({ type: 'laptop', tab: 'missions' })}

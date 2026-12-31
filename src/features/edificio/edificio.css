@@ -925,6 +925,11 @@
   transform: translateY(1px);
 }
 
+.ed-facade[data-vuelta] .ed-window:not(.ed-window--free) {
+  outline: none;
+  background: transparent;
+}
+
 .ed-window--free {
   cursor: default;
 }

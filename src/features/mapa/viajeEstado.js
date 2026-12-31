@@ -28,6 +28,7 @@ export function useViajeRaiz({ nav, location }) {
   const [hoy, setHoy] = useState(null);
   const [telon, setTelon] = useState(null); // null | 'entra' | 'tapado' | 'sale'
   const [saltos, setSaltos] = useState(0);
+  const regreso = useRef(null);
   const esperando = useRef(false);
   const relojes = useRef([]);
   const avisos = useAvisosLibo(Boolean(socio && botones > 0), userId);
@@ -63,11 +64,14 @@ export function useViajeRaiz({ nav, location }) {
   }, [location]);
 
   const ir = useCallback(
-    (l) => {
+    (l, bienvenida = null) => {
       // Primero se cierra el mapa (su entrada del historial se va) y el salto espera a que se haya ido (navigation.js)
       setMapa(null);
       // La escena nueva (otra llave) a la vez que la ubicación nueva: si no, la de antes se volvería a montar con su sitio
-      const saltar = () => nav.saltar(l.pasos, BASE, () => setSaltos((n) => n + 1));
+      const saltar = () => nav.saltar(l.pasos, BASE, () => {
+        regreso.current = bienvenida;
+        setSaltos((n) => n + 1);
+      });
       if (sinMovimiento()) {
         saltar();
         return;
@@ -94,7 +98,7 @@ export function useViajeRaiz({ nav, location }) {
     return () => setBotones((n) => n - 1);
   }, []);
   const abrir = useCallback((donde) => setMapa({ donde: donde ?? null }), []);
-  const valor = useMemo(() => ({ disponible: Boolean(socio), conAviso, abrir, registrar }), [socio, conAviso, abrir, registrar]);
+  const valor = useMemo(() => ({ regreso, disponible: Boolean(socio), conAviso, abrir, registrar }), [socio, conAviso, abrir, registrar]);
   const cafe = mapa && userId ? nombreCafeApuntado(userId) : null;
   return { valor, saltos, mapa, cerrar: () => setMapa(null), ir, conAviso, telon, nombreCafe: cafe };
 }

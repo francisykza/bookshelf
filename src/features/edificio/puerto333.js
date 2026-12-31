@@ -1,3 +1,4 @@
+import { abrirVentana } from './vuelta339';
 import { dibujarBalcon } from './balcon338';
 import { escuchar } from './ambiente';
 import { paleta, charcos } from './cielo336';
@@ -37,7 +38,7 @@ const flores = {
   invierno: ['#123543', '#306555', '#f04137', '#dae9f4'],
 };
 
-export function adornos({ plantas, estacion, mia, balcon, plano = false, realce = 0 }) {
+export function adornos({ plantas, estacion, mia, balcon, entrada, plano = false, realce = 0 }) {
   const { TOP, SIGN_Z0, SIGN_Z1 } = alturas(plantas);
   const frente = lamina(8, TOP + 2.25, BD + 0.185, 0);
   const hierros = lamina(8, TOP + 2.25, BD + 0.49, 0);
@@ -127,7 +128,9 @@ export function adornos({ plantas, estacion, mia, balcon, plano = false, realce 
       }
       const lector = mia === f.puerta && balcon;
       const base = lector && plano ? z + 0.26 : z;
-      if (lector) dibujarBalcon(hierros, f.x0, base, balcon, t, plano);
+      const fase = lector ? entrada?.fase ?? 0 : 0;
+      if (fase) abrirVentana(hierros, f.x0, base, fase);
+      if (lector) dibujarBalcon(hierros, f.x0, base, balcon, fase ? Math.max(t,16) : t, plano, entrada?.especial ? fase : 0);
       jardinera(f.x0 + (lector ? 0.04 : 0.23), base + 0.45, i + 3, t, lector ? 17 : 26);
       if (mia === f.puerta) {
         // Lúa en la barandilla de tu piso, junto a la llave de la placa.
@@ -146,8 +149,8 @@ export function adornos({ plantas, estacion, mia, balcon, plano = false, realce 
         r(x + 0.04, y + 0.17, 14, 3, '#26797d');
         for (const u of [x + 0.05, x + 0.255]) {
           r(u, y + 0.25, 5, 5, '#d58a27');
-          const mira = lector === 'barco' && t >= 10;
-          r(u + (mira ? 0.01 : 0.025), y + (mira ? 0.32 : 0.29), 3, 4, '#271828');
+          const mira = fase ? fase > .3 && fase < .8 : lector === 'barco' && t >= 10;
+          r(u + (mira ? 0 : 0.025), y + (mira ? 0.32 : 0.29), 3, fase > .16 && fase < .29 ? 1 : 4, '#271828');
           r(u + 0.04, y + (mira ? 0.37 : 0.34), 1, 1, '#ffffff');
         }
         r(x + 0.18, y + 0.21, 3, 2, '#d97f2e');
@@ -275,7 +278,7 @@ export function marDelPuerto(plano = false) {
 }
 
 // Un único reloj de baja frecuencia. El último estado también sirve de vista estática.
-export function animarPuerto(dibujar) {
+export function animarPuerto(dibujar, entrada) {
   const movimiento = matchMedia('(prefers-reduced-motion: reduce)');
   let paso = 0,
     timer;
@@ -285,6 +288,7 @@ export function animarPuerto(dibujar) {
     dibujar(movimiento.matches ? 16 : paso++);
     if (!movimiento.matches) timer = setTimeout(pintar, 220);
   }
+  if (entrada) entrada.pintar = () => dibujar(Math.max(0, paso - 1));
   const parar = escuchar(pintar);
   pintar();
   document.addEventListener('visibilitychange', pintar);
