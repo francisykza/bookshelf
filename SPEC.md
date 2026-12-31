@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.339.0 · 2026-12-31 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.340.0 · 2026-12-31 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -13021,3 +13021,9 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - Al pulsar la puerta propia en el edificio, la vista se acerca a ese balcón. Lúa parpadea, mira hacia la ventana y se abren las dos hojas. La fachada 3D y la alternativa 2D comparten la secuencia. Se conserva la carga habitual y no cambia la navegación de vecinos, mapa y comercios.
 - La primera vuelta desde el balcón con el barquito de §338 activa el vuelo dorado. Se recuerda la fecha local por cuenta en este dispositivo, con respaldo en memoria. Solo se transfiere un aviso efímero al piso. El vuelo sigue la posición proyectada de la ventana y el libro visibles. Si falta la ventana entra desde un lado. Si no se ve el libro se desvanece junto a la ventana. Si faltan ambos se omite.
 - Se puede saltar con un toque o teclado. Con movimiento reducido se omite, también en la primera vuelta. No se repite por haberla saltado. Sin escrituras en la biblioteca, cambios de portada, descargas ni migraciones.
+
+## 340 · El mundo 3D en reposo (1.340.0)
+
+- En pantallas estrechas Libo y el saldo dejan libre la cartela del hotel. El Directorio pausa la fachada y la atmósfera en 3D y en la alternativa plana. Al salir se reanuda la vista.
+- El cambio de día y las metas actualizan el balcón y su descripción accesible sin remontar la calle. La cámara mantiene su posición.
+- En la calle 3D el muelle comparte el reloj ambiental. Se actualizan las luces cuando cambian y el acercamiento al balcón reutiliza el agua. Sin migraciones ni cambios en la biblioteca.

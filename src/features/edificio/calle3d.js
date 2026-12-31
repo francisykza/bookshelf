@@ -9,7 +9,7 @@
 // como en el piso y la recepción: Three.js a 320 px de ancho, ampliado sin suavizar, y solo se dibuja cuando algo cambia.
 // Bloque 1: el edificio, los vecinos, el muelle y el cielo, y tu vista. Los toques (pisos, tienda, buzón, limusina), en
 // el siguiente.
-import { adornos, animarPuerto, marDelPuerto, muroDelMuelle } from './puerto333';
+import { adornos, marDelPuerto, muroDelMuelle } from './puerto333';
 import { Mesh, MeshBasicMaterial, PlaneGeometry, RepeatWrapping } from 'three';
 import { B, G, PX, R, buildMesh, canvasFrom, clamp, meshOf, mountExterior, probe, recorder, texture } from './exterior3d';
 import { hash, noise, rgb } from '../minigames/libreria-puerto/raster';
@@ -297,9 +297,25 @@ export function mountCalle(container, { flats = {}, cafe = null, plantas = PLANT
   const detalle=adornos({plantas,estacion,mia,balcon,entrada,realce:SIGN_LIFT});
   const mar=marDelPuerto();
   const mapas=[];
+  let paso = -1, ultimo = -Infinity;
+  function pintar(t, soloBalcon = false) {
+    const luces = detalle.pintar(t);
+    if (!soloBalcon) mar.pintar(t);
+    const [frente, hierros, cartel, agua] = mapas;
+    if (luces) frente.needsUpdate = cartel.needsUpdate = true;
+    hierros.needsUpdate = true;
+    if (!soloBalcon) agua.needsUpdate = true;
+  }
   const vista = mountExterior(
     container,
     {
+      // El cielo y el muelle comparten reloj, incluso al volver de otra pestaña.
+      muelle(fija, t) {
+        if (!fija && t - ultimo < 0.215) return;
+        ultimo = fija ? -Infinity : t;
+        paso = fija ? 16 : paso + 1;
+        pintar(paso);
+      },
       eye: EYE,
       spots: SPOTS,
       yawMax: YAW_MAX,
@@ -363,12 +379,9 @@ export function mountCalle(container, { flats = {}, cafe = null, plantas = PLANT
     },
     opts,
   );
-  const parar=animarPuerto(t=>{
-    const luz = detalle.capas[0].luces;
-    detalle.pintar(t);
-    mar.pintar(t);
-    for(const [i,map] of mapas.entries()) if(i===1||i===3||t<=16||luz!==detalle.capas[0].luces) map.needsUpdate=true;
+  if (entrada) entrada.pintar = () => {
+    pintar(paso, true);
     vista.invalidate();
-  }, entrada);
-  return {...vista,destroy(){parar();vista.destroy()}};
+  };
+  return vista;
 }

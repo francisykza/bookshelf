@@ -165,7 +165,7 @@ export function mountCalleView(container, opts) {
     if (flat) {
       el.type = 'button';
       el.setAttribute('aria-label', flat.label);
-      if (flat.mine && flat.descripcion) el.setAttribute('aria-description', flat.descripcion);
+      if (flat.mine && flat.descripcion) el.setAttribute('aria-description', opts.entrada?.descripcion ?? flat.descripcion);
       el.addEventListener('click', () => {
         if (busy) return;
         lastPeek = { at: Date.now(), yaw: calle?.yaw() ?? 0, puerta };

@@ -41,3 +41,20 @@ Muestras tras 1,7 s de espera. Se agruparon drawElements y drawArrays por ciclo 
 - El flujo de vuelta a casa ya pasó 12 casos antes de publicar, incluido el salto de animación. vuelta339.js registra la primera vuelta al iniciar la secuencia. Si se interrumpe puede consumirse la celebración del día. Conviene mantener el salto voluntario y distinguirlo de una interrupción del sistema.
 - En las salas interiores se revisó el bucle de hotel/sala3d.js, que frena al ocultar la página y usa temporizador para las animaciones. Queda medir vestíbulo, café, decoración, visitas y sesiones largas con varias idas y vueltas. No se midieron batería, temperatura, memoria sostenida, Safari/iOS, GPU móvil ni red real. No se usaron datos de lectores ni se aplicaron migraciones.
 - Pasaron los 12 casos de e2e-community/v1326.spec.js y v1336.spec.js en los dos tamaños. Se comprobó el acceso a la biblioteca tras perder WebGL, gestos, orientación, teclado, pausa del menú, doce combinaciones de luz y clima en edificio, viaje y hotel, alternativa plana y persistencia de ajustes. Los errores de creación de contexto corresponden al bloqueo intencionado de WebGL en la prueba plana.
+
+## Comparativa local tras implementar §340
+
+31-12-2026 · Mismo equipo y protocolo. Se conserva la prueba anterior en qa-report/v1340-auditoria/ y la nueva en qa-report/v1340-app/. Los valores son llamadas WebGL en tres segundos. Una muestra por tamaño y versión, sin extrapolar a consumo de batería.
+
+| Escena y operación | 360 px antes → después | 390 px antes → después |
+| --- | ---: | ---: |
+| Calle · dibujo | 390 → 260 | 370 → 260 |
+| Calle · textura | 87 → 69 | 81 → 69 |
+| Calle con lluvia de noche · dibujo | 290 → 120 | 260 → 110 |
+| Calle con lluvia de noche · textura | 58 → 48 | 56 → 44 |
+| Hotel con Directorio · dibujo | 2366 → 0 | 2314 → 0 |
+| Hotel con Directorio · textura | 65 → 0 | 63 → 0 |
+
+El Directorio conserva una imagen fija. Al abrirlo durante el viaje o cambiar el tamaño se permite dibujar el fondo. Al cerrar regresa la animación. Escape devuelve el foco y el vestíbulo se abre desde la lista. Ver plaza-360.png, plaza-390.png y lista-3d-360.png. La versión plana también se comprobó durante el viaje.
+
+En ambos anchos el lienzo original sigue conectado tras el cambio de día simulado. La prueba de §338 comprueba el paso del barquito al libro cerrado. El giro del piso durante las sondas iniciales se mantuvo en 59,4 y 58,9 FPS. La última repetición se centró en exteriores tras ajustar la cadencia del muelle bajo la lluvia. Sin comprobación física de batería, sesiones largas, saldos de muchas cifras o pantalla de 320 px.

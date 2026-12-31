@@ -1792,3 +1792,10 @@
     scale: 1;
   }
 }
+
+/* El saldo acompaña a Libo por encima del cartel en las plazas estrechas. */
+@media (max-width: 600px) {
+  .panel--edificio:has(.gh-plaque--small) .libo-rincon[data-lugar='hotel'] {
+    bottom: calc(20px + var(--alto-cartela, 56px) + env(safe-area-inset-bottom));
+  }
+}

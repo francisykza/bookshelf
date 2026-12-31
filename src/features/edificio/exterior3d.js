@@ -312,6 +312,8 @@ export function mountExterior(container, world, { startYaw = 0, startPitch = nul
   const pitchRange = () => [pitchHome - PITCH_DOWN, pitchHome + PITCH_UP];
   let raf = 0;
   let destroyed = false;
+  let pausado = false;
+  let necesitaFondo = true;
   let renders = 0;
   let pitchStart = startPitch;
   // Un paseo de la vista (al llegar): { from: [yaw, pitch], to, t0, ms }
@@ -359,11 +361,12 @@ export function mountExterior(container, world, { startYaw = 0, startPitch = nul
   }
   function draw() {
     raf = 0;
-    if (destroyed || document.visibilityState === 'hidden') return;
+    if ((pausado && !necesitaFondo) || destroyed || document.visibilityState === 'hidden') return;
+    necesitaFondo = false;
     const now = performance.now();
     const moving = glide || path;
     // Lo que se anima solo va a unos 30 fotogramas por segundo (si no hay nada más moviéndose)
-    if (!moving && renders > 0 && world.tick && !reduced() && now - lastTick < 30) {
+    if (!pausado && !moving && renders > 0 && world.tick && !reduced() && now - lastTick < 30) {
       invalidate();
       return;
     }
@@ -378,11 +381,13 @@ export function mountExterior(container, world, { startYaw = 0, startPitch = nul
     if (moving || more) invalidate();
   }
   function invalidate() {
-    if (!raf && !destroyed) raf = requestAnimationFrame(draw);
+    if (!raf && !destroyed && (!pausado || necesitaFondo)) raf = requestAnimationFrame(draw);
   }
   function resize() {
     const rect = container.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
+    // Al llegar con la lista abierta o girar la pantalla se necesita un único fondo.
+    necesitaFondo = true;
     renderer.setSize(ART_W, Math.max(1, Math.round((ART_W * rect.height) / rect.width)), false);
     composer?.setSize(ART_W, Math.max(1, Math.round((ART_W * rect.height) / rect.width)));
     camera.aspect = rect.width / rect.height;
@@ -481,12 +486,22 @@ export function mountExterior(container, world, { startYaw = 0, startPitch = nul
   const observer = new ResizeObserver(resize);
   observer.observe(container);
   container.append(canvas);
-  const pararAmbiente = iniciarAmbiente(container, invalidate);
+  const pararAmbiente = iniciarAmbiente(container, invalidate, world.muelle);
   resize();
 
   const tmp = new Vector3();
   return {
     canvas,
+    pausar(valor) {
+      if (destroyed || pausado === valor) return;
+      pausado = valor;
+      if (valor && !necesitaFondo) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      pararAmbiente.pausar(valor);
+      if (!valor) invalidate();
+    },
     yaw: () => yaw,
     pitch: () => pitch,
     setView(y, p = pitchHome) {

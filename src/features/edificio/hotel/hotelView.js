@@ -333,9 +333,9 @@ export function mountHotel(host, { estacion, onPick = () => {}, still = false, t
     frame();
   }
   // Solo se anima mientras se ve: con la pestaña oculta o la fachada fuera de la pantalla, se para (y no salta al volver)
-  let onScreen = true;
+  let onScreen = true, pausado = false;
   const run = () => {
-    const go = !still && onScreen && document.visibilityState !== 'hidden';
+    const go = !pausado && !still && onScreen && document.visibilityState !== 'hidden';
     if (go && !raf) {
       last = 0;
       raf = requestAnimationFrame(step);
@@ -380,6 +380,12 @@ export function mountHotel(host, { estacion, onPick = () => {}, still = false, t
     zones: h.zones.map((z, k) => ({ ...z, center: centers[k] })),
     select,
     entry: h.entryY / H,
+    pausar(valor) {
+      if (valor && !pausado && !still) frame();
+      pausado = valor;
+      pararTiempo.pausar(valor);
+      run();
+    },
     destroy() {
       cancelAnimationFrame(raf);
       raf = 0;

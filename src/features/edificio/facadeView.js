@@ -315,9 +315,9 @@ export function mountFacade(container, { estacion, balcon, entrada, flats, plant
   const c=capa.getContext('2d');
   c.imageSmoothingEnabled=false;
   const actualizarVecina=vecina(estacion,false);
-  const parar=animarPuerto(t=>{
+  const parar=animarPuerto((t, soloBalcon)=>{
     detalle.pintar(t);
-    agua.pintar(t);
+    if (!soloBalcon) agua.pintar(t);
     c.setTransform(1,0,0,1,0,0);
     c.clearRect(0,0,capa.width,capa.height);
     for(const l of detalle.capas){
@@ -350,7 +350,7 @@ export function mountFacade(container, { estacion, balcon, entrada, flats, plant
     if (flat) {
       el.type = 'button';
       el.setAttribute('aria-label', flat.label);
-      if (flat.mine && flat.descripcion) el.setAttribute('aria-description', flat.descripcion);
+      if (flat.mine && flat.descripcion) el.setAttribute('aria-description', entrada?.descripcion ?? flat.descripcion);
       el.addEventListener('click', () => {
         if (busy) return;
         lastPeek = { puerta, at: Date.now() };

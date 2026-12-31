@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobar correcciones 1.340.0 según docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- 1.340.0 lista en local. Pendiente aprobar publicación. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 31-12-2026 · 1.340.0 lista para revisión (ChatGPT, sin commit)
+
+- Francisco aprobó construir las cuatro mejoras de la auditoría. Producción sigue en 1.339.0.
+- SPEC §340, versiones, libo.css y src/features/edificio. GranHotel mide la cartela y pausa ambas fachadas con el Directorio. exterior3d, cielo336 y las vistas del hotel respetan la pausa incluso si se llega durante el viaje. EdificioPanel y las vistas de calle conservan el lienzo al cambiar el día. ambiente3d, calle3d, puerto333 y facadeView reducen actualizaciones de agua, personaje y luces.
+- Pruebas de e2e-community/v1340.spec.js y selección de §336, §338 y §339 en Edge a 360 y 390 px con Supabase simulado, 22/22. Sondas locales 4/4 y repetición exterior final 2/2. Vitest inicial con cuatro fallos y 38 omitidas, repetición completa con cuatro procesos 1869/1869. Build correcto. Comparativa en docs/qa/auditoria-mundo-340.md y capturas en qa-report/v1340-app/. Sin teléfono físico ni medición de batería.
+- Sigue revisar y aprobar publicación. Todo §340 sin commit, sin migraciones. Dejar fuera .claude/ y sondas previas.
 
 ### 31-12-2026 · 1.339.0 publicada y auditoría 1.340.0 (ChatGPT)
 

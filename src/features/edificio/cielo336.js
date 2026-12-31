@@ -184,7 +184,7 @@ export function matizar(c, p) {
 }
 
 // El lienzo solo contiene precipitación. Las placas y los controles quedan encima.
-export function atmosfera(host, actualizar, animar) {
+export function atmosfera(host, actualizar, animar, conMuelle = false) {
   const gotas = lienzo(320, 640);
   gotas.setAttribute('aria-hidden', 'true');
   gotas.className = 'lluvia336';
@@ -195,12 +195,13 @@ export function atmosfera(host, actualizar, animar) {
   let previo = paleta(),
     destino = previo,
     p = previo;
+  let pausado = false;
   let timer,
     ultimo = -Infinity,
     inicio = -Infinity;
   function pintar() {
     clearTimeout(timer);
-    if (document.hidden) return;
+    if (pausado || document.hidden) return;
     const ahora = performance.now(),
       t = reducido.matches ? 0 : ahora / 1000;
     const f = reducido.matches ? 1 : Math.min(1, (ahora - inicio) / 1200);
@@ -211,12 +212,13 @@ export function atmosfera(host, actualizar, animar) {
       c.clearRect(0, 0, 320, 640);
       lluvia(c, t, p);
     }
-    if (ahora - ultimo >= 180 || f < 1 || previo !== destino) {
-      actualizar(p, t);
+    // La lluvia mantiene su cadencia. El muelle y sus reflejos avanzan juntos cada ~220 ms.
+    if (ahora - ultimo >= (conMuelle ? 215 : 180) || f < 1 || previo !== destino) {
+      actualizar(p, t, reducido.matches);
       ultimo = ahora;
       if (f === 1) previo = destino;
     }
-    if (!reducido.matches) timer = setTimeout(pintar, p.lluvia || f < 1 ? 60 : activa ? 110 : 320);
+    if (!reducido.matches) timer = setTimeout(pintar, p.lluvia || f < 1 ? 60 : activa || conMuelle ? 110 : 320);
   }
   function cambiar() {
     const a = ambiente();
@@ -236,13 +238,20 @@ export function atmosfera(host, actualizar, animar) {
   cambiar();
   reducido.addEventListener('change', reanudar);
   document.addEventListener('visibilitychange', reanudar);
-  return () => {
+  function detener() {
     clearTimeout(timer);
     parar();
     gotas.remove();
     reducido.removeEventListener('change', reanudar);
     document.removeEventListener('visibilitychange', reanudar);
+  }
+  detener.pausar = (valor) => {
+    if (pausado === valor) return;
+    pausado = valor;
+    if (valor) clearTimeout(timer);
+    else reanudar();
   };
+  return detener;
 }
 
 // El fondo de la alternativa 2D queda detrás de las fachadas y sus zonas táctiles.

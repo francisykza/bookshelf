@@ -95,6 +95,17 @@ function Facade({ vecinos, plantas = 3, onOpenPiso, onOpenMiPiso = null, onTelef
     };
   }, []);
   const balcon = useMemo(() => estadoBalcon(books, readingLog, hoy), [books, readingLog, hoy]);
+  // La fecha y las metas pertenecen al balcón, no a la geometría del edificio.
+  const entradaActual = useRef(null);
+  useEffect(() => {
+    const entrada = entradaActual.current;
+    if (!entrada || (entrada.hoy === hoy && entrada.balcon === balcon)) return;
+    entrada.hoy = hoy;
+    entrada.balcon = balcon;
+    entrada.descripcion = descripcionBalcon[balcon];
+    entrada.pintar?.();
+    ref.current?.querySelector('.ed-window--mine')?.setAttribute('aria-description', descripcionBalcon[balcon]);
+  }, [hoy, balcon]);
   const open = useRef(onOpenPiso);
   const tel = useRef(onTelefonillo);
   const mio = useRef(onOpenMiPiso);
@@ -105,10 +116,11 @@ function Facade({ vecinos, plantas = 3, onOpenPiso, onOpenMiPiso = null, onTelef
   }, [onOpenPiso, onTelefonillo, onOpenMiPiso]);
   useEffect(() => {
     const me = vecinos.find((v) => v.yo);
+    entradaActual.current = me ? { uid: userId, hoy, balcon } : null;
     const view = mountCalleView(ref.current, {
       estacion,
       balcon: me ? balcon : null,
-      entrada: me ? { uid: userId, hoy, balcon } : null,
+      entrada: entradaActual.current,
       // 1.152: el edificio, de 3 a 5 plantas
       plantas,
       flats: vecinos.map((v) => ({
@@ -137,10 +149,10 @@ function Facade({ vecinos, plantas = 3, onOpenPiso, onOpenMiPiso = null, onTelef
       // 1.123: tu café visto desde la calle (la terraza y el escaparate, desde el nivel 5)
       cafe,
     });
-    return () => view.destroy();
+    return () => { entradaActual.current = null; view.destroy(); };
     // El correo llega como lista nueva en cada render: se compara por su texto
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [vecinos, plantas, estacion, balcon, hoy, shopBadge, mail?.join('|'), userId, cafe]);
+  }, [vecinos, plantas, estacion, shopBadge, mail?.join('|'), userId, cafe]);
   return <div ref={ref} className="ed-facade-mount" />;
 }
 

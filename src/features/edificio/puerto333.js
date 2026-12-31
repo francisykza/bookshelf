@@ -77,7 +77,11 @@ export function adornos({ plantas, estacion, mia, balcon, entrada, plano = false
   function pintar(t) {
     const ambiente=paleta();
     const luz = (i) => (.2+.8*ambiente.luces)*Math.max(0, Math.min(1, (t - i) / 2));
-    if (t <= 16 || !frente.listo || frente.luces!==ambiente.luces) {
+    // La última luz se enciende en el paso 9. Acercar la cámara no cambia el alumbrado.
+    const paso = Math.min(t, 9);
+    const cambio = frente.paso !== paso || frente.luces !== ambiente.luces;
+    if (cambio) {
+      frente.paso = paso;
       frente.luces=ambiente.luces;
       frente.limpiar();
       cartel.limpiar();
@@ -106,7 +110,6 @@ export function adornos({ plantas, estacion, mia, balcon, entrada, plano = false
         cartel.halo(x, z - 0.08, 18, 0.54 * luz(7));
       }
       for (const x of [2.08, 5.76]) for (const b of [z - 0.18, z - 1.04]) cartel.rect(x, b, 4, 4, '#a85e24');
-      frente.listo = t >= 10;
     }
     hierros.limpiar();
     const r = hierros.rect;
@@ -126,11 +129,11 @@ export function adornos({ plantas, estacion, mia, balcon, entrada, plano = false
           }
         }
       }
-      const lector = mia === f.puerta && balcon;
+      const lector = mia === f.puerta && (entrada?.balcon ?? balcon);
       const base = lector && plano ? z + 0.26 : z;
       const fase = lector ? entrada?.fase ?? 0 : 0;
       if (fase) abrirVentana(hierros, f.x0, base, fase);
-      if (lector) dibujarBalcon(hierros, f.x0, base, balcon, fase ? Math.max(t,16) : t, plano, entrada?.especial ? fase : 0);
+      if (lector) dibujarBalcon(hierros, f.x0, base, lector, fase ? Math.max(t,16) : t, plano, entrada?.especial ? fase : 0);
       jardinera(f.x0 + (lector ? 0.04 : 0.23), base + 0.45, i + 3, t, lector ? 17 : 26);
       if (mia === f.puerta) {
         // Lúa en la barandilla de tu piso, junto a la llave de la placa.
@@ -176,6 +179,7 @@ export function adornos({ plantas, estacion, mia, balcon, entrada, plano = false
       r(3.97 - i * 0.035, 2.1 - i * 0.035, 1 + i, 2, '#fff4bc');
       r(4.04, 2.12 - i * 0.035, 1 + i, 2, oro);
     }
+    return cambio;
   }
   return { capas: [frente, hierros, cartel], pintar };
 }
@@ -288,7 +292,7 @@ export function animarPuerto(dibujar, entrada) {
     dibujar(movimiento.matches ? 16 : paso++);
     if (!movimiento.matches) timer = setTimeout(pintar, 220);
   }
-  if (entrada) entrada.pintar = () => dibujar(Math.max(0, paso - 1));
+  if (entrada) entrada.pintar = () => dibujar(movimiento.matches ? 16 : Math.max(0, paso - 1), true);
   const parar = escuchar(pintar);
   pintar();
   document.addEventListener('visibilitychange', pintar);

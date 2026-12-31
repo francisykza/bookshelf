@@ -64,8 +64,9 @@ export function prepararExterior(scene, own, textura, centro) {
   const focos = scene.children.filter((m) => m.userData.foco);
   const luna = scene.children.find((m) => m.userData.luna);
   const original = new Color();
-  const iniciarAmbiente = (host, invalidar) =>
-    atmosfera(host, (p, t) => {
+  const iniciarAmbiente = (host, invalidar, muelle) =>
+    atmosfera(host, (p, t, fija) => {
+      muelle?.(fija, t);
       uniforme.value = [p.dia, p.calido, p.estrellas, p.lluvia];
       cielo(fondo.getContext('2d'), p, t, true);
       mapa.needsUpdate = true;
@@ -89,15 +90,15 @@ export function prepararExterior(scene, own, textura, centro) {
       invalidar();
     },(t,fija)=>{
       const estado=actualizar(t,fija);
-      if(estado===pose)return pose?.visible;
+      if (estado === pose || (!estado?.visible && !pose?.visible)) return pose?.visible;
       pose=estado;
-      if(pose){
+      if(pose?.visible){
         if(!figura.material.map)figura.material.map=own(textura(pose.canvas));
         figura.material.map.needsUpdate=true;
         figura.position.x=x+pose.x;
       }
       invalidar();
       return pose?.visible;
-    });
+    }, !!muelle);
   return { sky: cielo3d, iniciarAmbiente, orientarVecina };
 }

@@ -227,6 +227,7 @@ export function mountHotelView3d(host, { estacion, onPick = () => {}, still = fa
   return {
     canvas,
     mode: '3d',
+    pausar: (valor) => view?.pausar(valor),
     /** Dónde está cada planta ahora mismo, en fracciones del lienzo (como en el 2D; para las pruebas). */
     get zones() {
       measure();

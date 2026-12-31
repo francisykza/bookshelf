@@ -102,6 +102,11 @@ function HotelFacade({ onEnter, directory, onDirectory }) {
   const host = useRef(null);
   const foot = useRef(null);
   const view = useRef(null);
+  const lista = useRef(directory);
+  useLayoutEffect(() => {
+    lista.current = directory;
+    view.current?.pausar(directory);
+  }, [directory]);
   const { estacion } = useEstacion();
   const [zones, setZones] = useState([]);
   const [zone, setZone] = useState(null);
@@ -121,6 +126,7 @@ function HotelFacade({ onEnter, directory, onDirectory }) {
     const opts = { estacion, still: reducedMotion(), t0: 3, onPick: (id) => choose.current(id) };
     const use = (v) => {
       view.current = v;
+      v.pausar(lista.current);
       setIs3d(v.mode === '3d');
       if (v.mode !== '3d') {
         host.current.style.setProperty('--gh-ratio', String(v.canvas.width / v.canvas.height));
@@ -135,11 +141,12 @@ function HotelFacade({ onEnter, directory, onDirectory }) {
   }, [estacion]);
   // El alto que hay (de la barra al pie de la pantalla) y el de la cartela: el hotel cabe entre los dos
   useLayoutEffect(() => {
+    const panel = box.current?.closest('.panel--edificio');
     const fit = () => {
       const el = box.current;
       if (!el) return;
       // En 3D el panel tiene un alto fijo (hotel.css): el hotel llega hasta su borde de abajo, no hasta el de la ventana
-      const panel = el.closest('.panel--edificio');
+      panel?.style.setProperty('--alto-cartela', `${foot.current?.offsetHeight ?? 0}px`);
       const bottom = el.classList.contains('gh--3d') && panel ? Math.min(window.innerHeight, panel.getBoundingClientRect().bottom) : window.innerHeight;
       el.style.setProperty('--gh-h', `${Math.max(320, bottom - el.getBoundingClientRect().top)}px`);
       el.style.setProperty('--gh-foot', `${foot.current?.offsetHeight ?? 0}px`);
@@ -149,6 +156,7 @@ function HotelFacade({ onEnter, directory, onDirectory }) {
     if (foot.current) ro?.observe(foot.current);
     window.addEventListener('resize', fit);
     return () => {
+      panel?.style.removeProperty('--alto-cartela');
       ro?.disconnect();
       window.removeEventListener('resize', fit);
     };
