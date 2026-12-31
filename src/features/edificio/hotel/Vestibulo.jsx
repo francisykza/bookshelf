@@ -15,8 +15,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { LlaveDeHoy, useFechaVestibulo } from './LlaveDeHoy';
 import { missionStatus } from '../../../domain/missions';
 import { useLibrary } from '../../../state/useLibrary';
-import { MISION_TICKETS } from '../economy';
-import { Libocoin } from '../../../ui/Libocoin';
+import { CartaConserje } from './CartaConserje';
 import { useMissionTickets } from '../useMissionTickets';
 import { SinTresD } from '../SinTresD';
 import { Recepcion3D } from './RecepcionVista';
@@ -50,78 +49,6 @@ const FLOORS = [
 const INFO = {
   guardarropa: { nombre: 'El guardarropa', texto: 'El armario de tu personaje, aquí mismo, y el escaparate con la ropa que se gana en el casino.' },
 };
-
-const TICKET_NOTE = {
-  loading: 'Un momento, que miro tu casillero…',
-  'signed-out': 'Inicia sesión y activa la comunidad para cobrar tus encargos en Libocoins.',
-  'no-community': 'Activa la comunidad en tu perfil para cobrar tus encargos en Libocoins.',
-  soon: 'La caja aún está cerrada: pronto podrás cobrar aquí tus encargos.',
-};
-
-/** Los encargos de la semana (las misiones de siempre), contados por el conserje. */
-function Encargos({ missions, t }) {
-  const { actions } = useLibrary();
-  const [busy, setBusy] = useState('');
-  const [msg, setMsg] = useState('');
-  const cobrar = async (m) => {
-    setBusy(m.id);
-    setMsg('');
-    try {
-      await t.cobrar(m.id);
-      if (!m.claimed) actions.claimMission(m.id);
-      setMsg(`Aquí tienes: ${MISION_TICKETS} Libocoins por «${m.title}».`);
-    } catch (e) {
-      setMsg(`No se ha podido cobrar: ${e.message}`);
-    } finally {
-      setBusy('');
-    }
-  };
-  const done = missions.filter((m) => m.done).length;
-  return (
-    <>
-      <p className="gh-say">
-        ¡Te doy la bienvenida! {done === missions.length ? 'Esta semana lo has hecho todo: ¡enhorabuena!' : 'Tus encargos de esta semana; cada uno vale ' + MISION_TICKETS + ' Libocoins.'}
-      </p>
-      <p className="gh-wallet">
-        {t.status === 'ready' ? (
-          <>
-            <Libocoin size={20} /> En tu casillero: <b>{t.tickets}</b> Libocoins
-          </>
-        ) : (
-          TICKET_NOTE[t.status]
-        )}
-      </p>
-      <ul className="gh-tasks">
-        {missions.map((m) => {
-          const cobrada = t.cobrada(m.id);
-          return (
-            <li key={m.id} className="gh-task" data-done={m.done || undefined}>
-              <span className="gh-task__text">
-                <strong>{m.title}</strong>
-                <span className="gh-task__bar" style={{ '--p': `${(m.value / m.target) * 100}%` }} aria-hidden="true" />
-                <small>
-                  {m.value} / {m.target}
-                </small>
-              </span>
-              {cobrada ? (
-                <span className="gh-task__ok">Cobrado</span>
-              ) : t.status === 'ready' ? (
-                <button type="button" className="px-btn gh-task__btn" disabled={!m.done || Boolean(busy)} onClick={() => cobrar(m)}>
-                  {busy === m.id ? 'Cobrando…' : `Cobrar ${MISION_TICKETS}`}
-                </button>
-              ) : m.done ? (
-                <span className="gh-task__ok">Hecho</span>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
-      <p className="gh-say gh-say--small" role="status" aria-live="polite">
-        {msg}
-      </p>
-    </>
-  );
-}
 
 // La esfera de plantas, en píxeles (como la del dibujo): de izquierda (sótano) a derecha (corona), con la aguja roja
 const DIAL = ['casino', 'vestibulo', 'lonja', 'cafe', 'suites', 'baile', 'terraza', 'mirador'];
@@ -250,9 +177,9 @@ function Ascensor({ onStreet, onFloor, viaje = false }) {
 }
 
 /** Lo que dice cada cosa del vestíbulo: el mismo papel con 3D y sin él. */
-function papel(spot, { onStreet, onFloor, fecha, enSesion, missions, t, sin3d }) {
+function papel(spot, { alias, onEncargo, onStreet, onFloor, fecha, enSesion, missions, t, sin3d }) {
   if (spot === 'tablon') return <LlaveDeHoy {...{ fecha, onFloor, enSesion }} />;
-  if (spot === 'recepcion') return <Encargos missions={missions} t={t} />;
+  if (spot === 'recepcion') return <CartaConserje {...{ alias, onEncargo, missions, t, fecha, enSesion, onFloor }} />;
   if (spot === 'ascensor') return <Ascensor onStreet={onStreet} onFloor={onFloor} viaje={!sin3d} />;
   const info = INFO[spot];
   if (!info) return null;
@@ -264,7 +191,7 @@ function papel(spot, { onStreet, onFloor, fecha, enSesion, missions, t, sin3d })
   );
 }
 
-export function Vestibulo({ onStreet, onFloor = () => {}, enSesion = false }) {
+export function Vestibulo({ alias, onEncargo, onStreet, onFloor = () => {}, enSesion = false }) {
   const fecha = useFechaVestibulo();
   const { state } = useLibrary();
   const missions = useMemo(() => missionStatus(state, new Date(fecha + 'T12:00:00')), [state, fecha]);
@@ -273,7 +200,7 @@ export function Vestibulo({ onStreet, onFloor = () => {}, enSesion = false }) {
   const premios = t.status === 'ready' ? disponibles.filter(m=>m.done).length : 0;
   // Sin 3D (el móvil no puede o pierde la GPU), la recepción sin dibujo; la próxima vez se vuelve a intentar
   const [sin3d, setSin3d] = useState(false);
-  const paper = (spot) => papel(spot, { onStreet, onFloor, fecha, enSesion, missions, t, sin3d });
+  const paper = (spot) => papel(spot, { alias, onEncargo, onStreet, onFloor, fecha, enSesion, missions, t, sin3d });
   if (!sin3d) return <Recepcion3D onStreet={onStreet} onFail={() => setSin3d(true)} paper={paper} sobre={disponibles.length>0} premios={premios} />;
   return <VestibuloSin3D onStreet={onStreet} paper={paper} />;
 }

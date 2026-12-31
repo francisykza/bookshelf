@@ -19,7 +19,7 @@ const RCP_NAMES = {
   guardarropa: "Guardarropa",
 };
 const TITLES = {
-  recepcion: "La recepción",
+  recepcion: "El conserje",
   ascensor: "El ascensor",
   tablon: "La llave de hoy",
   guardarropa: "El guardarropa",

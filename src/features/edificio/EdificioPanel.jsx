@@ -161,7 +161,7 @@ function Facade({ vecinos, plantas = 3, onOpenPiso, onOpenMiPiso = null, onTelef
  * almacén, delante de `mueble`), sin el viaje; con `desde` 'ordenador', la barra dice «Al ordenador» y vuelve allí.
  * 1.158 · También 'casino' (desde «Lo de hoy» de Libo): directamente en el casino del sótano.
  */
-export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde = null, soundOn = false, onOpenPiso, onOpenMiPiso = null, onClose, onOpenProfile, onOpenMissions: _onOpenMissions = null, timer: reloj = null, askPages = false, onPagesDone, onOpenCalendar }) {
+export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde = null, soundOn = false, onOpenPiso, onOpenMiPiso = null, onClose, onOpenProfile, onOpenMissions: _onOpenMissions = null, onEncargo, timer: reloj = null, askPages = false, onPagesDone, onOpenCalendar }) {
   const community = useCommunity({ autoload: true });
   // El edificio no pone música propia (Fase 1, decisión de Francisco): sigue la que tengas elegida en Sonido
   const ready = community.status === 'ready' && community.member;
@@ -436,7 +436,7 @@ export function EdificioPanel({ pisoId = null, sala = null, mueble = null, desde
   } else if (!data) {
     body = <PantallaCarga mensaje={mensajeLlegada(pisoId, sala)} />;
   } else if (inHotel) {
-    body = <GranHotel room={hotelRoom} onRoom={setHotelRoom} directory={hotelDir} onDirectory={setHotelDir} soundOn={soundOn} timer={reloj} askPages={askPages} onPagesDone={onPagesDone} onOpenCalendar={onOpenCalendar} onInventory={setInventory} destino={delOrdenador ? mueble : null} sinViaje={desde === 'mapa'} />;
+    body = <GranHotel alias={community.profile?.alias} onEncargo={onEncargo} room={hotelRoom} onRoom={setHotelRoom} directory={hotelDir} onDirectory={setHotelDir} soundOn={soundOn} timer={reloj} askPages={askPages} onPagesDone={onPagesDone} onOpenCalendar={onOpenCalendar} onInventory={setInventory} destino={delOrdenador ? mueble : null} sinViaje={desde === 'mapa'} />;
   } else if (inShop) {
     // 1.119 (docs/qa/cafe-libreria.md, bloque 1): el bajo en traspaso, que será tu café-librería. Sobres, muebles y
     // reciclar ya no se ven aquí (la tienda isométrica, Tienda.jsx, se retiró en la 1.155; el servidor y tus datos no cambian)

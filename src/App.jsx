@@ -603,6 +603,7 @@ function Sanctuary() {
             onClose={close}
             onOpenProfile={() => switchPanel({ type: 'social', tab: 'perfil' })}
             onOpenMissions={() => openPanel({ type: 'laptop', tab: 'missions' })}
+            onEncargo={(id, tab) => openPanel(tab === 'add' ? { type: 'add' } : tab === 'log' ? { type: 'log', id } : { type: 'book', id, tab })}
             timer={timer}
             askPages={askPages}
             onPagesDone={() => setAskPages(false)}

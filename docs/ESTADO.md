@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- Pendiente aprobar propuesta del conserje 1.342.0. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- 1.342.0 lista en local. Pendiente aprobar publicación de la carta del conserje. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 31-12-2026 · 1.342.0 lista para revisión (ChatGPT, sin commit)
+
+- Francisco aprobó construir la carta del conserje según la maqueta. SPEC §342. Gran Hotel → Vestíbulo → Encargos de la semana (Recepción sin WebGL). Ilustración nocturna WebP de 25 KB, carta desplegable, luces sucesivas y vuelo de monedas con opción de movimiento reducido.
+- La carta prioriza un encargo a partir del libro, la meta diaria y las reseñas pendientes. Accesos al café, registro, reseña y notas. Se mantienen los cinco encargos semanales compartidos con el ordenador y don Celestino. Cobro confirmado de 12 Libocoins por encargo, hasta 60. Sin migraciones ni cambios en los importes.
+- Build correcto con aviso de tamaño de paquetes. Vitest 1874/1874. Playwright v1342 6/6 en 360×800 y 390×844, un trabajador, sin vídeo, Supabase simulado. Vista normal, semana perfecta, reinicio semanal, movimiento reducido y alternativa sin WebGL. Se ajustó la altura de la carta para que se vea el acceso a la lista en 360 px. Capturas en qa-report/v1342-app. Sin móvil físico ni cobros reales.
+- Pendiente aprobación de publicación. Producción sigue en 1.341.0. Mantener fuera .claude/ y sondas previas.
 
 ### 31-12-2026 · 1.341.0 publicada y propuesta de encargos 1.342.0 (ChatGPT)
 

@@ -1,0 +1,357 @@
+.rcp .rcp-card--recepcion {
+  max-height: 65%;
+  border: 3px double #b57d37;
+  background: linear-gradient(115deg, #fff7e6, #fae8c1);
+  box-shadow:
+    inset 0 0 0 3px #fff3d6,
+    inset 0 0 0 4px #cc9756,
+    0 6px 0 #311c15;
+}
+.rcp-card--recepcion .rcp-card__head {
+  padding: 7px 13px;
+}
+.rcp-card--recepcion .rcp-card__head h4 {
+  font:
+    bold 1.5rem Georgia,
+    serif;
+}
+.rcp-card--recepcion .rcp-card__body {
+  padding: 9px 12px 12px;
+}
+.c342 {
+  font:
+    15px/1.22 Georgia,
+    serif;
+  color: #402214;
+  overflow-wrap: anywhere;
+}
+.c342 * {
+  box-sizing: border-box;
+}
+.c342 small {
+  display: block;
+  font:
+    600 12px/1.3 system-ui,
+    sans-serif;
+}
+.c342 button,
+.c342 summary {
+  font:
+    700 15px/1.1 Georgia,
+    serif;
+  cursor: pointer;
+  min-height: 44px;
+}
+.c342 button {
+  padding: 6px 10px;
+  border: 1px solid #77451f;
+  background: #fff6de;
+  color: #522c19;
+  border-radius: 4px;
+}
+.c342 button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.c342 :focus-visible {
+  outline: 3px solid #206068;
+  outline-offset: 1px;
+}
+.c342-puerto {
+  padding: 8px 12px;
+  background:
+    linear-gradient(90deg, #031f29ca, transparent 65%),
+    url('/assets/hotel/puerto342.webp') center / 100% 100%;
+  color: #fff2cf;
+  border: 2px solid #ad772e;
+  box-shadow:
+    inset 0 0 0 2px #092832,
+    inset 0 0 0 3px #be9352;
+  position: relative;
+  isolation: isolate;
+}
+.c342-puerto strong {
+  font:
+    bold clamp(18px, 5.1vw, 22px)/1 Georgia,
+    serif;
+  max-width: 54%;
+  display: block;
+}
+.c342-puerto span {
+  display: block;
+  margin: 4px 0;
+  font-size: 14px;
+}
+.c342-puerto i {
+  position: relative;
+  display: inline-block;
+  width: 13px;
+  height: 18px;
+  border: 2px solid #887455;
+  border-radius: 8px 8px 0 0;
+  margin-right: 8px;
+  vertical-align: bottom;
+  background:
+    linear-gradient(90deg, transparent 42%, #826036 42% 58%, transparent 58%), linear-gradient(transparent 35%, #826036 35% 45%, transparent 45%), #283740;
+}
+.c342-puerto i[data-luz='true'] {
+  border-color: #ffcd75;
+  background-color: #fff6b8;
+  box-shadow: 0 0 9px #ffae2e;
+}
+.c342-puerto[data-perfecta='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 75% 45%, #ffd67799, transparent 26%);
+  mix-blend-mode: screen;
+}
+.c342-caja,
+.c342-caja b,
+.c342-pago,
+.c342-meta,
+.c342-meta span,
+.c342 .c342-oro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.c342-caja {
+  padding: 4px 2px 6px;
+  color: #76431f;
+}
+.c342-caja b {
+  position: relative;
+  font-size: 14px;
+}
+.c342-caja b span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+  z-index: 5;
+}
+.c342-caja i {
+  display: none;
+  position: absolute;
+  top: -10px;
+  left: -10px;
+}
+.c342-nota,
+.c342-fin {
+  position: relative;
+  margin: 0;
+  padding: 10px 11px;
+  background: #fff7e5;
+  border: 1px solid #b27833;
+  box-shadow: inset 0 0 0 3px #f4dfb6;
+}
+.c342-libro {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.c342-libro > div:last-child {
+  min-width: 0;
+}
+.c342-portada {
+  width: 60px;
+  height: 84px;
+  flex: none;
+  position: relative;
+  transform: rotate(-5deg);
+  box-shadow:
+    1px 2px 0 #c09961,
+    2px 4px 5px #41240d66;
+}
+.c342-portada > * {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  display: block;
+}
+.c342-libro small {
+  font-size: 11px;
+  color: #835022;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-bottom: 1px solid #d5b681;
+}
+.c342-libro h5 {
+  font:
+    bold 1.2rem/1.06 Georgia,
+    serif;
+  margin: 4px 0;
+}
+.c342-libro p {
+  margin: 0;
+  font:
+    15px/1.15 Georgia,
+    serif;
+}
+.c342-meta {
+  margin: 9px 0;
+  font-size: 13px;
+}
+.c342-meta > div {
+  flex: 1;
+}
+.c342-meta span {
+  font-size: 18px;
+  border-left: 1px solid #d1a96d;
+  padding-left: 8px;
+}
+.c342-meta progress {
+  width: 100%;
+  height: 8px;
+  border: 0;
+  display: block;
+  margin-top: 4px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #e7d4b8;
+  accent-color: #086059;
+}
+.c342-meta progress::-webkit-progress-bar {
+  background: #e7d4b8;
+}
+.c342-meta progress::-webkit-progress-value {
+  background: #086059;
+}
+.c342 .c342-ir {
+  width: 100%;
+  background: linear-gradient(#1b5b54, #073835);
+  color: #fff1cf;
+  border: 2px solid #bc883d;
+  box-shadow:
+    inset 0 0 0 2px #143d39,
+    inset 0 0 0 3px #d1a45a;
+  font-size: 17px;
+}
+.c342-pago,
+.c342 .gh-task {
+  padding: 7px 0;
+  border-bottom: 1px solid #c8a576;
+}
+.c342-pago strong {
+  color: #235337;
+}
+.c342 .c342-oro {
+  background: linear-gradient(#ffe69d, #e7a532);
+  border: 2px solid #926028;
+  box-shadow: inset 0 0 0 2px #ffe2a2;
+  white-space: nowrap;
+}
+.c342 summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  list-style: none;
+}
+.c342 summary::after {
+  content: '›';
+  font-size: 22px;
+  margin-left: 10px;
+}
+.c342 details[open] summary::after {
+  transform: rotate(90deg);
+}
+.c342 details:not([open]) summary span + span,
+.c342 details[open] summary span:first-child {
+  display: none;
+}
+.c342 ul {
+  padding: 0;
+  margin: 0 0 8px;
+  list-style: none;
+}
+.c342 .gh-task {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px;
+  font:
+    14px/1.25 Georgia,
+    serif;
+}
+.c342 .gh-task button {
+  max-width: 118px;
+}
+.c342-estado:not(:empty) {
+  padding: 8px;
+  color: #62370a;
+  background: #fff9e6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .c342-nota,
+  .c342-fin {
+    animation: c342-carta 0.48s ease-out both;
+    transform-origin: top;
+  }
+  .c342-puerto i[data-luz='true'] {
+    animation: c342-luz 0.38s calc(0.14s * var(--i)) ease-out both;
+  }
+  .c342-puerto[data-perfecta='true']::after {
+    animation: c342-luz 1s 0.75s both;
+  }
+  .c342-caja i {
+    display: block;
+    animation: c342-vuelo 0.78s calc(0.09s * var(--i)) ease-in-out both;
+  }
+}
+@keyframes c342-carta {
+  from {
+    opacity: 0;
+    transform: perspective(520px) rotateX(-62deg) translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes c342-luz {
+  from {
+    filter: brightness(0.3);
+  }
+  70% {
+    filter: brightness(1.7);
+  }
+  to {
+    filter: brightness(1);
+  }
+}
+@keyframes c342-vuelo {
+  0% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+  15% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(var(--dx) * 0.5 - 30px), calc(var(--dy) * 0.5)) rotateY(180deg);
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) rotateY(360deg);
+  }
+}
+
+.c342:has(details[open]) .c342-pago {
+  display: none;
+}
+.c342-caja {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: #fff0d4;
+}
+
+.rcp-card__body .c342-caja {
+  top: -9px;
+}
