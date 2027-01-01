@@ -587,7 +587,7 @@ function PortadaRegistro({ book }) {
   );
 }
 
-function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit, onOpenBook, onRegister, libroAntes, onOpenLibrary, onAddBook, home = false, onEdificio, onLibo = null }) {
+function PisoView({ compania, llegada, piso, real = null, select, onSelect, onBack, onExit, onOpenBook, onRegister, libroAntes, onOpenLibrary, onAddBook, home = false, onEdificio, onLibo = null }) {
   const { state, actions } = useLibrary();
   const { books, settings } = state;
   // `real`: tu piso del edificio (useMyPiso), tal como está guardado. Sin él, un piso del piloto (solo con ?piloto=piso)
@@ -1137,7 +1137,17 @@ function PisoView({ llegada, piso, real = null, select, onSelect, onBack, onExit
   // El nombre del piso visitado, entero al tocarlo cuando no cabe
   const [fullTitle, setFullTitle] = useState(false);
   const activas = useMemo(() => editable && home ? books.filter(b => b.status === 'reading' && !b.pausedAt).length : 0, [books, editable, home]);
-  const reading = editable ? currentBook(books, settings) : null;
+  const leyendoConLibo = compania && books.find(b => b.id === compania.id);
+  const reading = editable ? leyendoConLibo || currentBook(books, settings) : null;
+  useEffect(() => {
+    const api = apiRef.current;
+    if (!api || !boardReady || !leyendoConLibo || noGpu) return;
+    api.sentarLibo?.(true);
+    return () => api.sentarLibo?.(false);
+  }, [boardReady, leyendoConLibo?.id, noGpu]);
+  useEffect(() => {
+    if (leyendoConLibo) apiRef.current?.ritmoLibo?.(compania.activa, compania.fin);
+  }, [boardReady, leyendoConLibo?.id, compania?.activa, compania?.fin]);
   const regreso = useViaje()?.regreso;
   useEffect(() => {
     if (!home || !editable || !boardReady || noGpu || select) return;
@@ -2036,7 +2046,7 @@ function anuncioDePaquete(p) {
   };
 }
 
-export function PisoLabPanel({ llegada, onAlta, onTraer, pisoId, select, onOpen, onSelect, onBack, onClose, onExit, onOpenBook, onRegister, libroAntes, onOpenLibrary, onAddBook, home = false, onEdificio, onOpenAccount, onOpenProfile, onLibo = null }) {
+export function PisoLabPanel({ compania, llegada, onAlta, onTraer, pisoId, select, onOpen, onSelect, onBack, onClose, onExit, onOpenBook, onRegister, libroAntes, onOpenLibrary, onAddBook, home = false, onEdificio, onOpenAccount, onOpenProfile, onLibo = null }) {
   const isHome = pisoId === HOME_PISO;
   const piso = isHome ? null : pisoById(pisoId);
   const { state } = useLibrary();
@@ -2056,7 +2066,7 @@ export function PisoLabPanel({ llegada, onAlta, onTraer, pisoId, select, onOpen,
     // Con el registro encima, Escape es suyo; en la habitación de inicio, Escape no la cierra (es la pantalla de inicio)
     <PanelShell behindLog={/^registro/.test(select ?? '')} onClose={/^registro/.test(select ?? '') || /^(ficha:|ordenador|tablon|abrir:)/.test(select ?? '') || (home && !select) ? () => {} : select === 'toda' ? onBack : onClose} label={piso || isHome ? 'Interior del piso' : 'El edificio del puerto · piloto'} variant="edificio">
       {isHome ? (
-        <HomePiso llegada={llegada} onAlta={onAlta} onTraer={onTraer} select={select} onSelect={onSelect} onBack={onBack} onExit={onExit} onOpenBook={onOpenBook} onRegister={onRegister} libroAntes={libroAntes} onOpenLibrary={onOpenLibrary} onAddBook={onAddBook} home={home} onEdificio={onEdificio} onOpenAccount={onOpenAccount} onOpenProfile={onOpenProfile} onLibo={onLibo} />
+        <HomePiso compania={compania} llegada={llegada} onAlta={onAlta} onTraer={onTraer} select={select} onSelect={onSelect} onBack={onBack} onExit={onExit} onOpenBook={onOpenBook} onRegister={onRegister} libroAntes={libroAntes} onOpenLibrary={onOpenLibrary} onAddBook={onAddBook} home={home} onEdificio={onEdificio} onOpenAccount={onOpenAccount} onOpenProfile={onOpenProfile} onLibo={onLibo} />
       ) : piso ? (
         <PisoView llegada={llegada} key={piso.id} piso={piso} select={select} onSelect={onSelect} onBack={onBack} onExit={onExit} onOpenBook={onOpenBook} onRegister={onRegister} libroAntes={libroAntes} onOpenLibrary={onOpenLibrary} onAddBook={onAddBook} home={home} onEdificio={onEdificio} />
       ) : (

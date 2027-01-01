@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSesionPendiente } from '../../hooks/useSesionPendiente';
 import { RetomarRato } from './RetomarRato';
+import { RelojLibo } from './RelojLibo';
 import { MiRato, ResumenRato } from './MiRato';
 import { useCuentaOpcional } from '../../state/cloudSync';
 import { MarcaLectura } from '../book/MarcaLectura';
@@ -33,13 +34,22 @@ export function ReadingLogSheet(props) {
   const account=useCuentaOpcional();
   return <Registro key={account?.id ?? 'local'} {...props} owner={account?.id}/>;
 }
-function Registro({ owner, onSummary, timer, pendingReport, bookId, initialWeek = false, initialDate, onClose, onSaved, onComplete, undo, onUndo }) {
+function Registro({ onCompania, owner, onSummary, timer, pendingReport, bookId, initialWeek = false, initialDate, onClose, onSaved, onComplete, undo, onUndo }) {
   const { state } = useLibrary();
   const luz = useLuzBarrio();
   const guide=timer?.guide;
   const [timed,setTimed]=useState({});
   const [cancel,setCancel]=useState(false);
   const guidedBook=guide && owner===guide.owner && state.books.find(b=>b.id===guide.id && (b.startedAt ?? null)===(guide.cycle ?? null) && b.status==='reading' && !b.pausedAt);
+  const [juntos, sentar] = useState(false);
+  const conLibo = Boolean(juntos && onCompania && guidedBook && !cancel);
+  const idLibo = conLibo ? guidedBook.id : null;
+  useEffect(() => {
+    if (!idLibo) return;
+    onCompania(idLibo);
+    return () => onCompania(null);
+  }, [idLibo, onCompania]);
+  useEffect(() => { if (!guide || cancel) sentar(false); }, [guide, cancel]);
   const clear=timer?.clearGuided;
   useEffect(()=>()=>clear?.(),[clear]);
   const askStop=useCallback(()=>{
@@ -157,11 +167,16 @@ function Registro({ owner, onSummary, timer, pendingReport, bookId, initialWeek 
   };
   useEffect(()=>{
     if(!guide?.finished || !guidedBook)return;
-    setTimed(prev=>({...prev,[guide.id]:guide}));
-    setCancel(false);
-    clear();
-    pick(guide.id);
-  },[guide,guidedBook,clear]);
+    const completar = () => {
+      setTimed(prev=>({...prev,[guide.id]:guide}));
+      setCancel(false);
+      clear();
+      pick(guide.id);
+    };
+    if (!conLibo || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return completar();
+    const fin = setTimeout(completar, 1050);
+    return () => clearTimeout(fin);
+  },[guide,guidedBook,clear,conLibo]);
   const setDirtyFor = useCallback((id, value) => setDirtyMap(m => m[id] === value ? m : { ...m, [id]: value }), []);
   const pendiente = visited.find(id => id !== selectedId && dirtyMap[id]);
   const guardado = (entry, meta) => {
@@ -192,7 +207,8 @@ function Registro({ owner, onSummary, timer, pendingReport, bookId, initialWeek 
   };
 
   return (
-    <PanelShell onClose={requestClose} label={recovering ? 'Retomar mi lectura' : guide ? 'Mi rato de lectura' : dia ? 'Mi día lector' : rato ? 'Tengo un rato' : open ? 'Mis lecturas' : book ? `Registrar lectura de ${book.title}` : 'Registrar lectura'} variant="log" luz={luz}>
+    <PanelShell onClose={conLibo ? () => sentar(false) : requestClose} label={recovering ? 'Retomar mi lectura' : guide ? 'Mi rato de lectura' : dia ? 'Mi día lector' : rato ? 'Tengo un rato' : open ? 'Mis lecturas' : book ? `Registrar lectura de ${book.title}` : 'Registrar lectura'} variant={conLibo ? 'libo344' : 'log'} luz={luz}>
+      {conLibo && <RelojLibo timer={timer} book={guidedBook} volver={() => sentar(false)} />}
       <span className="log-binding" aria-hidden="true">
         <i />
         <i />
@@ -210,7 +226,7 @@ function Registro({ owner, onSummary, timer, pendingReport, bookId, initialWeek 
         {!recovering && savedBook && !open && !busy && !asking && <button className="rr-return" onClick={()=>{bodyRef.current?.scrollTo(0,0);recovery.show(true);}}>
           <img alt="" src="/assets/correo/lua.webp"/><span>Retomar mi rato de lectura<small>{savedBook.title}</small></span>›</button>}
         {ultimo && undo?.entry.id === ultimo && <LogUndoToast onSummary={onSummary} item={undo} onUndo={onUndo} className="log-toast--inline" />}
-        {guide && <MiRato timer={timer} book={guidedBook} luz={luz} cancel={cancel} continuar={()=>setCancel(false)} salir={()=>{recovery.discard(guide);setCancel(false);clear();}}/>}
+        {guide && <MiRato acompanar={onCompania ? () => sentar(true) : null} timer={timer} book={guidedBook} luz={luz} cancel={cancel} continuar={()=>setCancel(false)} salir={()=>{recovery.discard(guide);setCancel(false);clear();}}/>}
         {open && !guide && <MisLecturas sesion={{available:timer?.available && !pendingReport && !savedBook && !Object.keys(timed).length,start:({book,goal,percent},time)=>timer.startGuided({owner,sessionId:newId('s'),cycle:book.startedAt ?? null,id:book.id,goal,percent,time,day:today})}} dia={dia} setDia={setDia} rato={rato} setRato={setRato} books={state.books} log={state.progress.readingLog} selectedId={selectedId} drafts={dirtyMap} onPick={pick} onPause={(id, resumed) => {
           if (resumed) pick(id);
           else if (selectedId === id) setSelectedId(null);

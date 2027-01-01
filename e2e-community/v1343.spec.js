@@ -48,7 +48,7 @@ for (const tipo of ['carta', 'grupo', 'plano'])
     const { width, height } = page.viewportSize();
     const barra = page.locator('.plab-controls');
     await expect(barra.locator('.plab-primary__pct')).toContainText('55 %');
-    await expect(barra.locator('.plab-tools svg[data-icono]')).toHaveCount(3);
+    await expect(barra.locator('.plab-tools [data-icono]')).toHaveCount(3);
     await page.screenshot({ path: 'qa-report/v1343-app/menu-' + width + '.png', clip: { x: 0, y: height - 114, width, height: 114 } });
     await page.evaluate(() => {
       window.animaciones = [];

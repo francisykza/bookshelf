@@ -822,7 +822,7 @@
   height: 78px;
   box-sizing: border-box;
   z-index: -1;
-  background: linear-gradient(#fff5dc, #edd6b1);
+  background: linear-gradient(#fffdf1, #ffefd3);
   border: 2px solid #351e17;
   border-radius: 12px;
   box-shadow:0 3px #4e291c,0 6px 6px #16090370,inset 0 0 0 2px #b27949,inset 0 0 0 4px #fff3d2;
@@ -851,7 +851,7 @@
   content: '';
   position: absolute;
   inset: 13px 0 4px 4px;
-  background: linear-gradient(135deg,#fff9e9,#fff0cf);
+  background: linear-gradient(#fffdf1, #ffefd3);
   box-shadow: inset 0 0 0 1px #bb925c,0 2px 2px #72421d24;
   border-radius: 7px;
   z-index: -1;
@@ -891,9 +891,9 @@
 }
 .plab-controls .plab-tool {
   width: auto;
-  color: #422b20;
+  color: #492818;
   min-height: 78px;
-  font: 600 12px/1.24 system-ui;
+  font: 680 clamp(12px,3.2vw,14px)/1.24 system-ui;
   letter-spacing: -0.55px;
   text-shadow: none;
   white-space: nowrap;
@@ -902,13 +902,24 @@
 .plab-tools > .plab-tool ~ .plab-tool,
 .plab-tools > .plab-tool ~ .plab-menu > .plab-tool {
   border-left: 1px solid transparent;
-  border-image: linear-gradient(transparent 18%, #9e683d88 56%, transparent 92%) 1;
+  border-image: linear-gradient(transparent 18%, #dbb88199 56%, transparent 92%) 1;
 }
 .plab-controls .plab-tool .plab-tool__dibujo {
   display: block;
-  width: clamp(32px, 9.2vw, 39px);
+  width: clamp(36px, 10.6vw, 48px);
   aspect-ratio: 1;
-  margin: 3px auto;
+  margin: 2px auto;
+  filter: drop-shadow(0 2px 1px #60290033);
+}
+.plab-controls .plab-tool__dibujo .pp-icon {
+  display:block;
+  width:100%;
+  height:100%;
+}
+.plab-controls .plab-tool__dibujo[data-icono='menu'] {
+  background: url('./barra-puerto.webp') 100% 100% / 200% 200% no-repeat;
+  transform:scale(.88);
+  filter: saturate(.72) drop-shadow(0 2px 1px #60290033);
 }
 /* 1.298 · La lectura actual en la barra del piso. */
 .plab-primary .plab-primary__icono {

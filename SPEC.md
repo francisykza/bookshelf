@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.343.0 · 2026-12-31 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.344.0 · 2026-12-31 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -13042,3 +13042,9 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 
 - Lúa agrupa encargos completados pendientes de cobro. Acuse local por cuenta, misión y semana. La bandeja permite volver a la carta. Recepción en 3D o plana mantiene la confirmación del servidor. Sin nuevos pagos ni migraciones. Entrega, lacre y viaje respetan movimiento reducido.
 - Barra de papel marfil y nogal con iconos vectoriales. Conserva la cubierta actual, posición, progreso y acciones.
+
+## 344 · Leer con Libo (1.344.0)
+
+- En Mi rato de lectura desde casa, Leer con Libo muestra la sesión existente sobre la mesa. Usa el libro elegido sin cambiar la selección permanente. Pausar, reanudar, volver al reloj y terminar conservan los minutos efectivos. Al terminar se confirma el avance en el registro habitual. Sin pagos ni registros automáticos.
+- Libo se acomoda y abre el libro, pasa páginas con gestos de ojos y cola, coloca la cinta y cierra el libro. Movimiento reducido sin animaciones. Alternativa ilustrada si no hay mesa libre o 3D.
+- Barra inferior coordinada con Tu rincón mediante iconos ilustrados, marfil y separadores dorados. Conserva cubierta, posición, porcentaje, barra y acciones.

@@ -1,0 +1,142 @@
+.mr-panel .mr-libo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.mr-libo img {
+  width: 37px;
+  height: 34px;
+  object-fit: contain;
+}
+html body .panel-veil[data-variant='libo344'] {
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  background: transparent !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation: none;
+}
+.panel-veil .panel.panel--libo344 {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  transform: none;
+  animation: none;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  border: 0;
+}
+.panel--libo344 > :not(.r344) {
+  display: none;
+}
+.r344 {
+  position: absolute;
+  inset: 0;
+  color: #422c1e;
+  font: bold 16px Georgia;
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  padding: 0 12px calc(110px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+.r344 button {
+  min-height: 44px;
+  cursor: pointer;
+  background: none;
+  font: bold 15px Georgia;
+  color: inherit;
+  border: 0;
+}
+.r344 button:focus-visible {
+  outline: 3px solid #d7892a;
+  outline-offset: 2px;
+}
+.r344 .r344-volver {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  left: 12px;
+  padding: 0 16px;
+  background: #fff0d4;
+  border: 2px solid #54311f;
+  box-shadow: 0 3px #371c13;
+  border-radius: 12px;
+}
+body:has(.r344) .plab-bar,
+body:has(.r344) .plab-cambiar {
+  visibility: hidden;
+}
+.r344-reloj {
+  display: grid;
+  grid-template-columns: 32px 1fr 44px auto;
+  align-items: center;
+  gap: 5px 8px;
+  text-align: center;
+  padding: 9px 10px 8px;
+  width: min(100%, 345px);
+  box-sizing: border-box;
+  background: linear-gradient(#fff5de, #ecd5ae);
+  border: 4px double #6f401d;
+  box-shadow:
+    inset 0 0 0 2px #fff3cc,
+    0 3px #4e291c,
+    0 6px 12px #23100699;
+  border-radius: 16px;
+}
+.r344 small {
+  display: block;
+  font: 800 10px system-ui;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.r344 b {
+  font: bold 30px/1 Georgia;
+  color: #204e3f;
+  font-variant-numeric: tabular-nums;
+}
+.r344 .r344-pausa {
+  border-radius: 50%;
+  background: #235346;
+  color: #ffedc5;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px #51331d;
+}
+.r344 .r344-fin {
+  padding: 0 3px;
+}
+.r344 progress {
+  width: 100%;
+  grid-column: 1/-1;
+  height: 6px;
+  accent-color: #286150;
+}
+.r344-plano {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  background: radial-gradient(ellipse, #344c5c, #121b32);
+  color: #fff3cb;
+  z-index: -1;
+}
+.r344-plano img {
+  width: min(230px, 36vh);
+}
+body:has(canvas[data-libo344]) .r344-plano {
+  display: none;
+}
+@media (max-height: 520px) {
+  .r344 {
+    padding-bottom: 14px;
+  }
+  .r344-plano img {
+    width: 120px;
+  }
+}

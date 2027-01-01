@@ -172,6 +172,7 @@ function Sanctuary() {
     if (locRef.current.panel?.type === 'review') switchPanel({ type: 'laptop', tab: 'calendar', select: locRef.current.panel.select });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const [liboLibro, setLiboLibro] = useState(null);
   const [askPages, setAskPages] = useState(false);
   // Último registro hecho desde el libro de la cama: «Deshacer» lo revierte entero (registro, posición y sellos)
   const [undoLog, setUndoLog] = useState(null);
@@ -341,6 +342,7 @@ function Sanctuary() {
       )}
       {(panel?.type === 'log' || (panel?.type === 'pisoLab' && panel.select?.startsWith('registro'))) && (
         <ReadingLogSheet
+          onCompania={panel.type === "pisoLab" && panel.id === HOME_PISO ? setLiboLibro : null}
           timer={timer}
           pendingReport={askPages}
           key={panel.type === 'log' ? panel.id : 'piso-lab'}
@@ -429,6 +431,7 @@ function Sanctuary() {
       {panel?.type === 'pisoLab' && (pilot || panel.id === HOME_PISO) && (
         <Suspense fallback={<PantallaCarga mensaje={panel.id === HOME_PISO ? 'Abriendo tu piso…' : 'Abriendo el portal…'} />}>
           <PisoLabPanel
+            compania={liboLibro && timer.guide?.id === liboLibro ? { id: liboLibro, activa: timer.running, fin: timer.guide.finished } : null}
             libroAntes={efectoLectura?.libroAntes}
             llegada={recogerPiso}
             onAlta={() => openPanel({ type: 'add' })}

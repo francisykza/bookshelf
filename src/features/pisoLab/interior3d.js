@@ -15,7 +15,8 @@ import { MAPACHE, poseMapache } from '../edificio/mapache3d';
 import { ROOM as ROOM_BASE, heightOf, medidas, rectOf } from '../edificio/room';
 import { ESTANTERIAS_LECTURA, MESITAS_LECTURA } from '../edificio/variantesLectura';
 import { essentialItems, mainShelf, readingTable } from './essentials';
-import { asientoDe, sitioDelLibro } from '../edificio/esenciales';
+import { crearLector } from './liboLector3d';
+import { asientoDe, sitioDelLibro, zonaLibro } from '../edificio/esenciales';
 import { EFECTOS_APAGADOS, isRetirado, tieneVida } from '../edificio/retirados';
 import { bookDims, wrapTitle } from './bookLayout';
 import { paintExterior } from './exterior';
@@ -2411,7 +2412,60 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     }
   }
 
+  // El registro cubre el piso y detiene su render normal. Solo pedimos fotogramas para los gestos.
+  let lector = null, relojLector, inicioLector=0, finLector=null, activoLector=false;
+  function pintarLector(){
+    if (destroyed || !lector?.gato.visible) return;
+    mustDraw=true;
+    invalidate();
+  }
+  function sentarLibo(valor){
+    clearTimeout(relojLector);
+    delete canvas.dataset.libo344;
+    if(lector) lector.gato.visible=false;
+    if(!valor || !bookGroup || bookOnSeat){invalidate();return;}
+    const zona=zonaLibro(room), sitio=sitioDelLibro(room);
+    if(!zona || !sitio)return;
+    const c=zona.libres.filter(p=>Math.abs(p.x-sitio.x)+Math.abs(p.y-sitio.y)===1)
+      .sort((a,b)=>Math.hypot(a.x+.5-home.pos.x,a.y+.5-home.pos.z)-Math.hypot(b.x+.5-home.pos.x,b.y+.5-home.pos.z))[0];
+    if(!c)return;
+    if(!lector){
+      lector=crearLector(own,geometryOf,solid);
+      scene.add(lector.gato);
+    }
+    const {gato}=lector;
+    gato.visible=true;
+    gato.position.set(c.x+.5,catalogItem(zona.mesa.id).sup??.7,c.y+.5);
+    gato.rotation.y=Math.atan2(home.pos.x-gato.position.x,home.pos.z-gato.position.z);
+    inicioLector=performance.now();
+    finLector=null;
+    canvas.dataset.libo344='mesa';
+    pintarLector();
+  }
+  function ritmoLibo(activa,fin){
+    activoLector=activa;
+    if(fin && finLector===null)finLector=performance.now();
+    pintarLector();
+  }
+  function cuadroLibo(){
+    clearTimeout(relojLector);
+    const ahora=performance.now(), t=ahora-inicioLector, fin=finLector===null?null:ahora-finLector;
+    const quieto=motion?.matches;
+    lector.animar(t,fin,!activoLector,quieto);
+    if(!quieto && (fin!==null?fin<950:activoLector || t<900)){
+      const gesto=fin!==null || t<900 || t%9500>8250 || t%4300>3980;
+      relojLector=setTimeout(pintarLector,gesto?42:135);
+    }
+  }
   function aim() {
+    if (lector?.gato.visible && bookGroup) {
+      if(seatMesh) seatMesh.visible=false;
+      const centro = lector.gato.position.clone().lerp(bookGroup.position,.39);
+      centro.y = lector.gato.position.y + .46;
+      camera.position.copy(home.pos);
+      camera.lookAt(centro);
+      return;
+    }
     if (seatMesh) seatMesh.visible = Boolean(zoom) || bookOnSeat || Boolean(pie);
     if (zoom) {
       camera.position.copy(zoom.pos);
@@ -2510,6 +2564,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     aim();
     if (arriba) cortar();
     const t0 = performance.now();
+    if (lector?.gato.visible) cuadroLibo();
     const wantFov = arriba ? FOV_ARRIBA : zoom || zoomRow !== null ? fullFov : Math.min(fullFov, seatedFovMax);
     if (camera.fov !== wantFov) {
       camera.fov = wantFov;
@@ -2955,6 +3010,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   );
   motion?.addEventListener('change', syncWater, on);
   motion?.addEventListener('change', invalidate, on);
+  motion?.addEventListener('change', pintarLector, on);
   const observer = new ResizeObserver(resize);
   observer.observe(container);
   applyLight();
@@ -3384,6 +3440,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       if (!covered && (resume || stale)) invalidate();
     },
     /** Recoloca los libros: lo que has dejado sobre la mesa y la estantería que depende de ello. Sin rehacer nada más. */
+    sentarLibo, ritmoLibo,
     setBooks({ book: nextBook, shelfBooks: nextShelf }) {
       buildShelfBooks(nextShelf);
       buildTableBook(nextBook);
@@ -4521,6 +4578,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       if (destroyed) return;
       destroyed = true;
       clearInterval(haloTimer);
+      clearTimeout(relojLector);
       clearTimeout(relojLua);
       caja?.destroy();
       decor?.destroy();

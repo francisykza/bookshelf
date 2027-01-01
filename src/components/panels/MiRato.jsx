@@ -38,7 +38,7 @@ export function TarjetaRato({ book }) {
     </div>
   );
 }
-export function MiRato({ timer, book, luz, cancel, continuar, salir }) {
+export function MiRato({ acompanar, timer, book, luz, cancel, continuar, salir }) {
   const ref = useRef(null);
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
@@ -100,6 +100,7 @@ export function MiRato({ timer, book, luz, cancel, continuar, salir }) {
               Terminar
             </button>
           </div>
+          {acompanar && <button className="mr-libo" type="button" onClick={acompanar}><img alt="" src="/assets/libo/poses/lee.webp" />Leer con Libo</button>}
           <p>Puedes terminar antes. Las pausas quedan fuera del tiempo de lectura.</p>
         </>
       )}

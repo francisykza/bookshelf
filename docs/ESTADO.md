@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** **1.343.0 publicada y verificada en libotown.es/sw.js (d5090a9).** Pendiente aprobar propuesta de Libo 1.344.0. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** **1.343.0 publicada y verificada en libotown.es/sw.js (d5090a9).** 1.344.0 lista en local. Pendiente aprobar publicación de Leer con Libo y la barra del piso. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 01-01-2027 · Leer con Libo y barra del piso 1.344.0 (ChatGPT, sin commit)
+
+- Francisco aprobó la propuesta de Libo con las tres animaciones y el temporizador existente. Pidió después que la barra inferior de la 1.343.0 se pareciera más a Tu rincón, según su captura.
+- SPEC §344. App, ReadingLogSheet, MiRato y RelojLibo mantienen la sesión y el libro elegido sin modificar la lectura principal. PisoLabPanel, interior3d y liboLector3d sitúan a Libo en un hueco libre junto al libro. Apertura, paso de página, cola, parpadeos y cierre con cinta y sonrisa. Opción de volver al reloj, movimiento reducido y alternativa ilustrada. Barra con PixelIcon y agenda con brújula, mismo marfil, texto y separadores que Tu rincón.
+- Build correcto con aviso de tamaño de paquetes. Vitest 1877/1877. Playwright v1344 6/6 con un trabajador y sin vídeo, 360×800 y 390×844, incluyendo pausa, minutos editables, fin automático, borrador de otro libro y recarga. Cuenta simulada. Capturas locales en qa-report/v1344-app. Sin comprobar en teléfono físico ni recorrer todas las distribuciones de muebles.
+- Sigue revisar y aprobar publicación. Producción en 1.343.0. Sin migraciones ni cambios en la economía. Mantener fuera .claude/ y sondas previas.
 
 ### 31-12-2026 · 1.343.0 publicada y propuesta de Libo 1.344.0 (ChatGPT)
 
