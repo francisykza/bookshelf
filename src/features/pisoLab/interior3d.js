@@ -1831,8 +1831,14 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   // El marco y el alféizar de cada ventana, con su madera y su luz dibujada; bajo el alféizar, su sombra sobre la pared
   const sillShadow = own('materials', new MeshBasicMaterial({ map: own('textures', sillShadowTexture()), transparent: true, alphaTest: 0.1, depthWrite: false }));
   const sillShadowGeo = own('geometries', new PlaneGeometry(1.96, 0.3));
-  // Solo mientras hay una carta pendiente. El botón acompaña al modelo sin dibujar otra imagen.
-  let colocarLua = null;
+  // Con carta pendiente o durante la pausa sin correo. El botón acompaña al modelo sin dibujar otra imagen.
+  let colocarLua = null, siestaLua = false;
+  function prepararLua() {
+    if (!lua && alfeizares.length) {
+      lua = crearLua(own);
+      scene.add(lua.raiz);
+    }
+  }
   let retratoLua = false;
   let lua = null;
   let relojLua = 0;
@@ -1844,7 +1850,8 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     clearTimeout(relojLua);
     if (!lua) return;
     lua.raiz.visible = false;
-    if (!colocarLua || zoom || zoomRow !== null || arriba || (covered && !retratoLua)) return null;
+    const descanso = siestaLua && !colocarLua && !retratoLua;
+    if (zoom || zoomRow !== null || arriba || (!descanso && (!colocarLua || (covered && !retratoLua)))) return null;
     const rect = canvas.getBoundingClientRect();
     for (const pie of alfeizares) {
       const centro = pie.clone();
@@ -1861,7 +1868,8 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       lua.raiz.visible = true;
       lua.raiz.position.copy(pie);
       lua.raiz.userData.lateral = pie.x === 0.23;
-      const espera = lua.orientar(camera.position, performance.now(), motion?.matches);
+      const espera = lua.orientar(camera.position, performance.now(), motion?.matches || descanso, descanso);
+      if (descanso) return null;
       if (!retratoLua && !motion?.matches) relojLua = setTimeout(invalidate, espera);
       const alto = Math.max(44, (q.y - pie.clone().project(camera).y) * rect.height);
       const x = ((1 + q.x) * rect.width) / 2;
@@ -2425,6 +2433,9 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     previaLibo=false;
     cambioLibo=0;
     clearTimeout(relojLector);
+    siestaLua=false;
+    reposo=0;
+    ultimoCuadro=0;
     delete canvas.dataset.libo344;
     if(lector) lector.gato.visible=false;
     if(!valor || !bookGroup || bookOnSeat){invalidate();return;}
@@ -2446,7 +2457,12 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     canvas.dataset.libo344='mesa';
     pintarLector();
   }
-  function ritmoLibo(activa,fin,previa=false){
+  // Solo interpolación de la pose. El tiempo de lectura pertenece al temporizador.
+  let reposo=0, ultimoCuadro=0;
+  function ritmoLibo(activa,fin,previa=false, libre=false){
+    siestaLua=Boolean(lector?.gato.visible && libre && !activa && !fin && !previa);
+    if(siestaLua) prepararLua();
+    if(activa!==activoLector) ultimoCuadro=performance.now();
     if (previaLibo!==previa) {
       previaLibo=previa;
       cambioLibo=performance.now();
@@ -2459,7 +2475,13 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     clearTimeout(relojLector);
     const ahora=performance.now(), t=ahora-inicioLector, fin=finLector===null?null:ahora-finLector;
     const quieto=motion?.matches;
-    lector.animar(t,fin,!activoLector,quieto,previaLibo);
+    const pausa=!activoLector && !previaLibo && fin===null;
+    const destino=fin!==null?reposo:pausa?1:0;
+    const pasoPose=Math.max(0,ahora-ultimoCuadro)/1500;
+    ultimoCuadro=ahora;
+    reposo=quieto || previaLibo || fin!==null ? destino : Math.max(0, Math.min(1, reposo+(pausa?pasoPose:-pasoPose)));
+    lector.animar(t,fin,pausa,quieto,previaLibo,reposo);
+    canvas.dataset.libo344=reposo===1?'siesta':reposo>0?(pausa?'cerrando':'despertando'):'mesa';
     if (previaLibo || cambioLibo) {
       const paso=quieto ? 1 : Math.min(1,(ahora-cambioLibo)/(previaLibo?600:400));
       const k=paso*paso*(3-2*paso);
@@ -2470,9 +2492,9 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       camera.setViewOffset(ancho,alto,ancho*(1-escala)/2,alto*((1-escala)/2+peso*.193),ancho*escala,alto*escala);
       if(!previaLibo && paso>=1){camera.clearViewOffset();cambioLibo=0;}
     }
-    if(!quieto && (fin!==null?fin<950:activoLector || t<900 || (cambioLibo && ahora-cambioLibo<650))){
-      const gesto=fin!==null || (cambioLibo && ahora-cambioLibo<650) || t<900 || t%9500>8250 || t%4300>3980;
-      relojLector=setTimeout(pintarLector,gesto?42:135);
+    if(!quieto && (fin!==null?fin<950:activoLector || pausa || t<900 || (cambioLibo && ahora-cambioLibo<650))){
+      const gesto=fin!==null || reposo!==destino || (cambioLibo && ahora-cambioLibo<650) || t<900 || (!pausa && (t%9500>8250 || t%4300>3980));
+      relojLector=setTimeout(pintarLector,gesto?42:pausa?220:135);
     }
   }
   function aim() {
@@ -3927,10 +3949,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       return espera;
     },
     seguirVentana(colocar, cartaHotel = false) {
-      if (!lua && alfeizares.length) {
-        lua = crearLua(own);
-        scene.add(lua.raiz);
-      }
+      prepararLua();
       ultimaVentana = null;
       colocarLua = colocar;
       retratoLua = cartaHotel;

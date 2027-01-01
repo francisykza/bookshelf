@@ -67,7 +67,25 @@ export function crearLector(own, geometryOf, solid) {
     for (let j = 0; j < 2; j++) cara.push(cubo(sombra, s * 8, -1.8 - j * 1.5, 6.2, 4, 0.48, 0.48));
     ojos.push(cubo(tinta, s * 4, 0, 6.25, 2.2, 2.5, 1), cubo([255, 251, 222], s * 4 - 0.44, 0.54, 6.8, 0.7, 0.7, 0.25));
   }
-  parte(cuerpo, traje);
+  const sentado = parte(cuerpo, traje);
+  // El lomo y las patas apoyadas comparten la cabeza de la postura de lectura.
+  const ovillo = parte(cuerpo, [
+    cubo(verde, 5, 5, -1, 15, 9.5, 12),
+    cubo(verde, 5, 10, -1, 11, 2, 10),
+    cubo(musgo, 1, 6, 0, 3, 10, 13),
+    cubo(miel, 12, 4, -1, 5, 7, 10),
+    ...[-8,-2].flatMap(x=>[cubo(verde,x,2,5,5,4,8),cubo(crema,x,2,9,5,4,4)]),
+  ]);
+  const rabo = parte(ovillo, [
+    cubo(miel, 2, 1, 3, 4, 4, 9),
+    cubo(sombra, 2, 1, 4, 4.2, 4.2, 2),
+    cubo(miel, -2, 0, 8, 10, 4, 4),
+    cubo(sombra,-2,0,8,2,4.2,4.2),
+    cubo(crema,-7,0,8,3,3.8,3.8),
+  ],12,2.2,-1);
+  const sueno = parte(cuerpo, [0,1].flatMap(i =>
+    [0,1,2,3,4].map(j=>cubo(crema, i*5+j*.7, i*3+j*.9, 0, j===0||j===4?3.5:1.1,1,.65))
+  ), 5, 17, 0);
   const cabeza = parte(cuerpo, cara, 0, 19.5, 0);
   const sonrisa = parte(
     cabeza,
@@ -102,29 +120,52 @@ export function crearLector(own, geometryOf, solid) {
       cubo(oro, 4 * s, 0.8, 0.4, 0.75, 2.5, 0.2),
       cubo(oro, 4 * s - 0.7, 0.25, 0.4, 1, 1.4, 0.2),
       cubo(oro, 4 * s + 0.85, 0, 0.4, 1, 0.8, 0.2),
-      cubo(crema, 7.8 * s, -1, 0, 2.8, 3, 3),
+
     ]),
   );
+  const patas = tapas.map((tapa,i)=>parte(tapa,[cubo(crema, i ? 7.8 : -7.8, -1, 0, 2.8, 3, 3)]));
   const hoja = parte(libro, [cubo(crema, 3.6, 0.8, 0, 7.3, 8, 0.18)], 0, 0, -1);
   const cinta = parte(libro, [cubo([194, 57, 38], 0, 0, 0, 1, 10, 0.35)], 0, 0, -1.4);
   const suave = (v) => {
     v = Math.max(0, Math.min(1, v));
     return v * v * (3 - 2 * v);
   };
-  function animar(t, fin, pausa, quieto, previa=false) {
+  function animar(t, fin, pausa, quieto, previa=false, reposo=0) {
     const inicio = quieto ? 1 : suave(t / 850),
       cierre = fin === null ? 0 : quieto ? 1 : suave((fin - 240) / 640);
-    const abierto = inicio * (1 - cierre);
-    const leer = quieto || pausa || fin !== null ? 0 : t;
+    const marcar = suave(reposo / .22);
+    const cerrar = suave((reposo-.15)/.36);
+    const dejar = suave((reposo-.33)/.39);
+    const dormir = suave((reposo-.55)/.45);
+    const estirar = pausa || fin!==null ? 0 : Math.sin(Math.PI*suave((reposo-.25)/.5));
+    const aire = quieto ? 0 : Math.sin(t/680)*dormir;
+    const abierto = inicio * (1 - cierre) * (1 - cerrar);
+    const leer = quieto || pausa || reposo>0 || fin !== null ? 0 : t;
     cuerpo.rotation.y = (1 - inicio) * -0.86;
     cuerpo.position.y = (1 - inicio) * 2;
     const levantar = previa ? (quieto ? 1 : suave((t - 180) / 550)) : 0;
     cabeza.rotation.x = (0.24 - 0.34 * levantar) * abierto + 0.03 * Math.sin(leer / 850);
     cabeza.rotation.z = 0.06 * Math.sin(leer / 1550) + cierre * 0.18;
+    cuerpo.scale.setScalar(1-.13*dormir);
+    cuerpo.position.z = -4*dormir;
+    cuerpo.position.x = -1.5*dormir;
+    const tumbado = dormir>.54;
+    sentado.visible = cola.visible = !tumbado;
+    sentado.scale.y = 1-.56*dormir+.14*estirar;
+    ovillo.visible = tumbado;
+    ovillo.scale.y = .76+.24*dormir+.035*aire;
+    rabo.rotation.y = .065*aire;
+    cabeza.position.set(-4*dormir,19.5-10.5*dormir+.25*aire+2*estirar,3*dormir);
+    cabeza.rotation.z += .19*dormir;
+    cabeza.rotation.x += .09*dormir-.28*estirar;
+    cabeza.rotation.y = -.16*dormir;
+    sueno.visible = dormir>.94 && !quieto;
+    sueno.position.y = 17 + aire*.7;
+    reflejo.scale.x = 10 + 5*dormir;
     sonrisa.visible = cierre > 0.66;
-    mirada.scale.y = cierre > 0.8 || (!quieto && !pausa && t % 4300 > 4130) ? 0.18 : 1;
+    mirada.scale.y = dormir>.2 || estirar>.45 || cierre > 0.8 || (!quieto && !pausa && t % 4300 > 4130) ? 0.18 : 1;
     cola.rotation.z = 0.19 + 0.13 * Math.sin(leer / 880);
-    tapas.forEach((m, i) => (m.rotation.y = (i === 0 ? -1 : 1) * (1.49 - abierto * 1.06)));
+    tapas.forEach((m, i) => (m.rotation.y = (i === 0 ? -1 : 1) * (1.49 - abierto * 1.06 + .08*cerrar)));
     const pagina = leer % 9500;
     hoja.visible = pagina > 8400;
     const paso = suave((pagina - 8400) / 1100);
@@ -139,6 +180,21 @@ export function crearLector(own, geometryOf, solid) {
     libro.rotation.y = -cierre * 1.28;
     libro.position.x = -3 * cierre;
     libro.position.y = 7 + Math.sin(cierre * Math.PI) * 1.5;
+    libro.position.z = 10;
+    libro.scale.setScalar(1);
+    for (const pata of patas) pata.visible = dejar < .35;
+    tapas[0].position.x = -1.32*cerrar;
+    tapas[1].position.x = 1.32*cerrar;
+    cinta.scale.z = 1+3.4*cerrar;
+    cinta.position.x = 0;
+    cinta.position.z = -1.4;
+    if (reposo>0) {
+      cinta.visible = true;
+      cinta.position.set(0, 5-7*marcar, -1.4-3*cerrar);
+      libro.position.set(-17.8*dejar, 7-5*dejar+Math.sin(dejar*Math.PI)*2, 10+4*dejar);
+      libro.scale.set(1+.12*dejar,1+.12*dejar,1);
+      libro.rotation.set(-.25-dejar*1.32,-1.57*cerrar,0);
+    }
   }
   return { gato, animar };
 }

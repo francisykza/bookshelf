@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** **1.343.0 publicada y verificada en libotown.es/sw.js (d5090a9).** **1.344.0 publicada y verificada en libotown.es/sw.js (e5da7ef).** **1.345.0 publicada y verificada en libotown.es/sw.js (e4b1fde).** Pendiente aprobar propuesta de pausa 1.346.0. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** **1.343.0 publicada y verificada en libotown.es/sw.js (d5090a9).** **1.344.0 publicada y verificada en libotown.es/sw.js (e5da7ef).** **1.345.0 publicada y verificada en libotown.es/sw.js (e4b1fde).** 1.346.0 lista en local. Pendiente aprobar publicación de La pausa de Libo. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 01-01-2027 · La pausa de Libo 1.346.0 (ChatGPT, sin commit)
+
+- Francisco aprobó la maqueta, las tres animaciones y la integración con el temporizador existente.
+- SPEC §346. RelojLibo y su CSS muestran Reanudar y la alternativa ilustrada. PisoLabPanel, interior3d, liboLector3d y lua3d coordinan cierre con cinta, siesta con respiración y cola y estiramiento al volver. Lúa descansa sin carta si está libre. Se conserva el reloj, la recuperación y la confirmación del registro. Versión en package.json, diag y sw.
+- Compilación correcta. Vitest 1877/1878 en la tanda general, una espera agotada a 5 s en sala-parejas.rls.test.js. Repetido el archivo sin cambiar el límite, 10/10. Playwright v1345 ampliado, 6/6 en Edge a 360×800 y 390×844 tras ajustar el encuadre del gato y la cubierta. Pausa de 30 min, reanudación rápida, recarga, movimiento reducido y guardado único. Capturas y registros en qa-report/v1346-app. Supabase simulado, sin teléfono físico ni vídeo.
+- Pendiente revisar y aprobar la publicación. Producción en 1.345.0. Sin migraciones. Dejar fuera .claude/ y sondas previas.
 
 ### 01-01-2027 · 1.345.0 publicada y propuesta de pausa 1.346.0 (ChatGPT)
 

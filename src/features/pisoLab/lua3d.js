@@ -173,7 +173,7 @@ export function crearLua(own) {
       inicio = t;
       return duracion;
     },
-    orientar(camara, t, reducido) {
+    orientar(camara, t, reducido, descanso = false) {
       const dx = camara.x - raiz.position.x,
         dz = camara.z - raiz.position.z;
       const giro = Math.atan2(dx, dz);
@@ -196,6 +196,12 @@ export function crearLua(own) {
       cabeza.rotation.z = reducido ? -.147 : -.045 - curiosidad * .128 + gesto * .16 + alzar * .075;
       cabeza.position.y = .345 + .008 * gesto + .011 * alzar;
       mirada.scale.y = ofreciendo ? 1 : 1 - .96 * Math.max(0, 1 - Math.abs(fase - 2450) / 140);
+      entrega.visible = !descanso;
+      if (descanso) {
+        cabeza.rotation.x += .23;
+        cabeza.rotation.z = -.16;
+        mirada.scale.y = .045;
+      }
       if (ofreciendo) return 16;
       const espera = fase < 2310 ? 2310 - fase : fase < 2590 ? 40 : fase < 3900 ? 3900 - fase : fase < 5350 ? 75 : 6700 - fase + 2310;
       return Math.min(espera, cercania > 0 ? 90 : 240);

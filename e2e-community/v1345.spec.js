@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { abrirCasa } from './v190-apoyo';
+import { ANA, abrirCasa } from './v190-apoyo';
 test.use({ video: 'off' });
 for (const tipo of ['plan', 'ebook', 'recuperar'])
   test('Acceso Libo ' + tipo, async ({ page }) => {
@@ -15,6 +15,7 @@ for (const tipo of ['plan', 'ebook', 'recuperar'])
     await page.addInitScript((v) => {
       window.tipoLibro = v;
     }, tipo);
+    if (tipo === 'plan') await page.addInitScript(uid=>localStorage.setItem('bookshelf:correo:'+uid, '2026-11'), ANA.id);
     await abrirCasa(page, {
       init: () => {
         if (localStorage.getItem('bookshelf:v1')) return;
@@ -64,9 +65,28 @@ for (const tipo of ['plan', 'ebook', 'recuperar'])
     await expect(page.getByRole('timer')).toHaveText(tipo === 'ebook' ? '06:00' : '16:00');
     await page.waitForTimeout(1100);
     await foto('reloj-' + tipo);
+    const captura = (fase) => page.screenshot({path:'qa-report/v1346-app/'+fase+'-'+page.viewportSize().width+'.png'});
+    const pose = (nombre) => expect(page.locator('canvas[data-libo344]')).toHaveAttribute('data-libo344', nombre);
+    await page.locator('.r344-pausa').click();
+    await pose('siesta');
+    await expect(page.locator('.r344-pausa')).toHaveText('Reanudar');
+    await hora(34);
+    await expect(page.getByRole('timer')).toHaveText(tipo === 'ebook' ? '06:00' : '16:00');
+    await captura('pausa-'+tipo);
+    expect(await page.locator('.descanso346').evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
+    if (tipo === 'plan') {
+      await page.locator('.r344-pausa').click();
+      await pose('despertando');
+      await pose('mesa');
+      await captura('reanudar');
+      await page.locator('.r344-pausa').click();
+      await pose('cerrando');
+      await page.locator('.r344-pausa').click();
+      await pose('mesa');
+    }
     if (tipo === 'recuperar') {
       await page.reload();
-      await hora(8);
+      await hora(38);
       await page.locator('.plab-primary').waitFor();
       if (!(await page.locator('.rr-time').isVisible())) await abrir();
       await expect(page.locator('.rr-time')).toContainText('16 min');

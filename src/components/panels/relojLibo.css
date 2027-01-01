@@ -140,3 +140,24 @@ body:has(canvas[data-libo344]) .r344-plano {
     width: 120px;
   }
 }
+
+.r344 .descanso346 {
+  grid-template-columns: 24px 1fr auto auto;
+  column-gap: 4px;
+  padding-inline: 7px;
+}
+.descanso346 > svg { width: 24px; }
+.descanso346 b { font-size: 26px; }
+.descanso346 .r344-pausa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 9px;
+  border-radius: 14px;
+}
+.descanso346 .r344-pausa svg { width: 14px; }
+@media (max-width: 350px) {
+  .r344 .descanso346 { grid-template-columns: 1fr auto auto; }
+  .descanso346 > svg { display: none; }
+}
