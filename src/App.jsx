@@ -342,13 +342,14 @@ function Sanctuary() {
       )}
       {(panel?.type === 'log' || (panel?.type === 'pisoLab' && panel.select?.startsWith('registro'))) && (
         <ReadingLogSheet
+          desdeLibo={panel.select === 'registro:libo'}
           onCompania={panel.type === "pisoLab" && panel.id === HOME_PISO ? setLiboLibro : null}
           timer={timer}
           pendingReport={askPages}
           key={panel.type === 'log' ? panel.id : 'piso-lab'}
           bookId={panel.type === 'log' ? panel.id : metaId ? state.books.find(b => b.id === metaId && b.status === 'reading' && !b.pausedAt)?.id : currentBook(state.books, settings)?.id}
           initialWeek={panel.select === 'registro:semana'}
-          initialDate={panel.type === 'pisoLab' && !metaId && panel.select !== 'registro:semana' ? panel.select.split(':')[1] : undefined}
+          initialDate={panel.type === 'pisoLab' && !metaId && panel.select !== 'registro:semana' && panel.select !== 'registro:libo' ? panel.select.split(':')[1] : undefined}
           onClose={close}
           onSummary={verResumen}
           undo={undoLog}
@@ -431,7 +432,8 @@ function Sanctuary() {
       {panel?.type === 'pisoLab' && (pilot || panel.id === HOME_PISO) && (
         <Suspense fallback={<PantallaCarga mensaje={panel.id === HOME_PISO ? 'Abriendo tu piso…' : 'Abriendo el portal…'} />}>
           <PisoLabPanel
-            compania={liboLibro && timer.guide?.id === liboLibro ? { id: liboLibro, activa: timer.running, fin: timer.guide.finished } : null}
+            compania={liboLibro && (timer.guide?.id === liboLibro || (!timer.guide && panel.select === 'registro:libo'))
+              ? { id: liboLibro, activa: timer.running, fin: timer.guide?.finished, previa: !timer.guide } : null}
             libroAntes={efectoLectura?.libroAntes}
             llegada={recogerPiso}
             onAlta={() => openPanel({ type: 'add' })}
@@ -459,6 +461,7 @@ function Sanctuary() {
               if (ir === 'almacen') aqui('ordenador:almacen');
               // 1.167: Amigos está dentro de la Comunidad
               else if (ir === 'amigos') openPanel({ type: 'social', tab: 'amigos' });
+              else if (ir === 'leer-juntos') aqui('registro:libo');
               else if (ir === 'registrar') aqui('registro');
               else if (ir === 'biblioteca') aqui('toda');
               else if (ir === 'anadir') aqui('abrir:add');

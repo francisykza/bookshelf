@@ -388,7 +388,7 @@ function ComoHago({ lista, onElegir, onVolver, onCerrar }) {
  * lleva a su sitio; lo ya hecho hoy va al final, en verde y sin botón. Como mucho cinco filas a la vista («ver todo» enseña el
  * resto) y, al pie, la sugerencia del día (o la idea que le pides).
  */
-function LoDeHoy({ saludo, pendientes, hechas, cargando, sugerencia, tique = null, onIr, onSugerencia, onCerrar, children }) {
+function LoDeHoy({ lectura, saludo, pendientes, hechas, cargando, sugerencia, tique = null, onIr, onSugerencia, onCerrar, children }) {
   const [todo, setTodo] = useState(false);
   const filas = [...pendientes.map((f) => ({ ...f, hecha: false })), ...hechas.map((f) => ({ ...f, hecha: true }))];
   const vistas = todo ? filas : filas.slice(0, MAX_FILAS);
@@ -400,6 +400,10 @@ function LoDeHoy({ saludo, pendientes, hechas, cargando, sugerencia, tique = nul
       {/* 1.162.1: solo el medio se desplaza; la cabecera, la idea y el pie se ven siempre enteros */}
       <div className="libo-hoy__cuerpo">
       <p className="libo-hoy__saludo">{saludo}</p>
+      {lectura && <button className="leer345" type="button" onClick={()=>onIr({ir:'leer-juntos'})}>
+        <img src="/assets/libo/poses/lee.webp" alt="" />
+        <span><strong>Leer con Libo</strong><small>{lectura}</small></span><b aria-hidden="true">›</b>
+      </button>}
       {(vistas.length > 0 || cargando) && (
         <ul className="libo-avisos libo-hoy__lista">
           {vistas.map((f) =>
@@ -1101,6 +1105,7 @@ export function Libo({ lugar = 'piso', capitulo = null, contexto = {}, listo = t
               />
             ) : hub ? (
               <LoDeHoy
+                lectura={lugar === 'piso' && contexto.leyendo ? contexto.titulo || 'Mi lectura' : null}
                 saludo={(() => {
                   const s = saludoDeHoy({ pendientes: pendientesHoy.length, hechas: mirando ? 0 : hechasHoy.length });
                   if (s)

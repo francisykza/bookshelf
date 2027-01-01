@@ -18,13 +18,13 @@ export function recuperar(owner, books, log) {
       !Number.isSafeInteger(started) ||
       typeof day !== 'string' ||
       !/^\d{4}-\d{2}-\d{2}$/.test(day) ||
-      !Number.isFinite(goal) ||
+      (!Number.isFinite(goal) && !(goal === null && raw.libre === true)) ||
       typeof percent !== 'boolean' ||
       log?.some((e) => e.id === sessionId) ||
       !books.some((b) => b.id === id && (b.startedAt ?? null) === cycle && b.status === 'reading' && !b.pausedAt)
     )
       return null;
-    return { owner, id, sessionId, cycle, time, started, left, day, goal, percent, finished: !!finished || left === 0, later: !!later };
+    return { owner, id, sessionId, cycle, time, started, left, day, goal, percent, ...(goal === null ? { libre: true } : {}), finished: !!finished || left === 0, later: !!later };
   } catch {
     return null;
   }

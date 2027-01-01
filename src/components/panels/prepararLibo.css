@@ -1,0 +1,184 @@
+.libo-hoy button.leer345 {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 12px;
+  color: #184d40;
+  background: linear-gradient(#fffdf1, #ffefd3);
+  border: 1px solid #c69b61;
+  border-radius: 12px;
+  box-shadow: 0 2px #e1bf8a;
+  margin: 5px 0 10px;
+  cursor: pointer;
+  text-align: left;
+}
+.leer345 img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+}
+.leer345 span {
+  min-width: 0;
+  flex: 1;
+}
+.leer345 strong {
+  font: bold 18px Georgia;
+}
+.leer345 small {
+  display: block;
+  color: #593823;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 14px system-ui;
+}
+.leer345 b {
+  font: 26px Georgia;
+}
+.r345 {
+  padding: 0 10px calc(105px + env(safe-area-inset-bottom));
+}
+.r345 .r344-plano {
+  align-content: start;
+  padding-top: 5vh;
+}
+.r345 .r344-plano img {
+  width: min(190px, 29vh);
+}
+.ficha345 {
+  position: relative;
+  text-align: center;
+  width: min(100%, 420px);
+  box-sizing: border-box;
+  max-height: calc(100dvh - 146px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+  overflow: auto;
+  padding: 14px 14px 13px;
+  border: 4px double #b57a32;
+  box-shadow:
+    0 0 0 3px #4e291c,
+    0 6px 12px #23100699,
+    inset 0 0 0 2px #fff3cc;
+  background: linear-gradient(115deg, #fff9e6, #ffedc9);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.ficha345 small {
+  font: bold 14px Georgia;
+  letter-spacing: 1.7px;
+  color: #154f45;
+  text-transform: uppercase;
+}
+.ficha345 h2 {
+  color: #492413;
+  font: bold clamp(21px, 6.1vw, 28px)/1.07 Georgia;
+  margin: 7px 29px 3px;
+}
+.ficha345 p {
+  margin: 4px 0 10px;
+  font: 600 15px/1.26 system-ui;
+  color: #57341d;
+}
+.ficha345 .cerrar345 {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  width: 44px;
+  font: 28px Georgia;
+}
+.cinta345 {
+  position: absolute;
+  top: 0;
+  left: 13px;
+  width: 32px;
+  height: 62px;
+  background: linear-gradient(90deg, #062643, #195173, #062643);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+  box-shadow: inset 0 0 0 2px #b99353;
+  display: grid;
+  place-items: center;
+  transform-origin: top;
+}
+.nota345 {
+  text-align: left;
+  padding: 9px 10px 9px 22px;
+  font: 16px/1.3 Georgia;
+  background: linear-gradient(90deg, transparent 13px, #b84c3944 13px 14px, transparent 14px), repeating-linear-gradient(#fff7df 0 20px, #eddfbf 20px 21px);
+  border: 1px solid #e6c594;
+  box-shadow: 0 2px 3px #8955242b;
+  border-radius: 5px;
+  max-height: 14dvh;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.nota345 div {
+  font-style: italic;
+}
+.nota345 em {
+  font: 12px system-ui;
+}
+.tiempo345 {
+  display: flex;
+  gap: 5px;
+  margin: 12px 0 9px;
+}
+.r345 .tiempo345 button,
+.r345 .iniciar345 {
+  border: 1px solid #bc8749;
+  border-radius: 8px;
+  box-shadow: 0 2px #ae7949;
+  background: #fff9e7;
+  flex: 1;
+  padding: 2px;
+  font: bold clamp(14px, 4vw, 16px) Georgia;
+}
+.r345 .tiempo345 [aria-pressed='true'],
+.r345 .iniciar345 {
+  background: linear-gradient(#24604c, #103e36);
+  color: #fff8df;
+}
+.r345 .iniciar345 {
+  width: 100%;
+  border: 3px double #d5ad6b;
+  font-size: 19px;
+  min-height: 48px;
+}
+@media (max-height: 540px) {
+  .r345 {
+    padding-bottom: 10px;
+  }
+  .ficha345 {
+    max-height: calc(100dvh - 24px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cinta345 {
+    animation: desplegar345 0.54s 0.23s ease-out backwards;
+  }
+  .ficha345[data-salida='true'] {
+    animation: recoger345 0.32s ease-in forwards;
+  }
+  .r344:not(.r345) .r344-reloj {
+    animation: reloj345 0.3s ease-out;
+  }
+}
+@keyframes desplegar345 {
+  from {
+    transform: translateY(-100%);
+  }
+  75% {
+    transform: translateY(3px);
+  }
+}
+@keyframes recoger345 {
+  to {
+    transform: translateY(22%) scale(0.87);
+    opacity: 0;
+  }
+}
+@keyframes reloj345 {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

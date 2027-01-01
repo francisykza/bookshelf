@@ -111,14 +111,15 @@ export function crearLector(own, geometryOf, solid) {
     v = Math.max(0, Math.min(1, v));
     return v * v * (3 - 2 * v);
   };
-  function animar(t, fin, pausa, quieto) {
+  function animar(t, fin, pausa, quieto, previa=false) {
     const inicio = quieto ? 1 : suave(t / 850),
       cierre = fin === null ? 0 : quieto ? 1 : suave((fin - 240) / 640);
     const abierto = inicio * (1 - cierre);
     const leer = quieto || pausa || fin !== null ? 0 : t;
     cuerpo.rotation.y = (1 - inicio) * -0.86;
     cuerpo.position.y = (1 - inicio) * 2;
-    cabeza.rotation.x = 0.24 * abierto + 0.03 * Math.sin(leer / 850);
+    const levantar = previa ? (quieto ? 1 : suave((t - 180) / 550)) : 0;
+    cabeza.rotation.x = (0.24 - 0.34 * levantar) * abierto + 0.03 * Math.sin(leer / 850);
     cabeza.rotation.z = 0.06 * Math.sin(leer / 1550) + cierre * 0.18;
     sonrisa.visible = cierre > 0.66;
     mirada.scale.y = cierre > 0.8 || (!quieto && !pausa && t % 4300 > 4130) ? 0.18 : 1;

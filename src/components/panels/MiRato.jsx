@@ -8,6 +8,7 @@ import './miRato.css';
 
 function meta(data, book) {
   if (data.day !== dayKey()) return 'Sesión iniciada el ' + data.day.split('-').reverse().join('/');
+  if (data.libre) return 'Lectura libre · ' + data.time + ' min';
   return 'Meta de hoy · ' + (data.percent ? formatPercent(data.goal / 10) : 'Pág. ' + data.goal + ' · ' + equivalentePagina(data.goal, book.pageCount));
 }
 export function ResumenRato({ data, book }) {

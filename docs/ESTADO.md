@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** **1.343.0 publicada y verificada en libotown.es/sw.js (d5090a9).** **1.344.0 publicada y verificada en libotown.es/sw.js (e5da7ef).** Pendiente aprobar propuesta de Libo 1.345.0. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** **1.343.0 publicada y verificada en libotown.es/sw.js (d5090a9).** **1.344.0 publicada y verificada en libotown.es/sw.js (e5da7ef).** 1.345.0 lista en local. Pendiente aprobar publicación de Libo te guarda el sitio. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 01-01-2027 · Libo te guarda el sitio 1.345.0 (ChatGPT, sin commit)
+
+- Francisco aprobó la maqueta, las tres animaciones y el acceso desde Libo. En el piso propio con una lectura activa, tocar a Libo → Lo de hoy → Leer con Libo. Se mantiene el botón de registro rápido.
+- SPEC §345. LiboRincon, App, ReadingLogSheet y PrepararLibo enseñan la posición y el marcapáginas privado si existe. Cámara y mirada de Libo, cinta y paso al reloj en el piso. Duraciones de 10, 20, 30 o 45 minutos. Se reutilizan el reloj y la recuperación, con lectura libre cuando no hay meta pendiente. El guardado exige confirmación y mantiene el aislamiento por cuenta.
+- Vitest 1878/1878, compilación correcta con aviso de tamaño de paquetes. Playwright v1345 6/6 en Edge a 360×800 y 390×844, un trabajador, sin vídeo. Libro con plan y nota, ebook sin plan, movimiento reducido, recarga y recuperación, cierre sin iniciar y registro único. Capturas locales en qa-report/v1345-app. Supabase simulado y sin móvil físico.
+- Sigue revisar y aprobar publicación. Producción en 1.344.0. Sin migraciones ni cambios en la economía. Mantener fuera .claude/ y sondas previas.
 
 ### 01-01-2027 · 1.344.0 publicada y propuesta de lectura 1.345.0 (ChatGPT)
 

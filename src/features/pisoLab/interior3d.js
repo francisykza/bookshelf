@@ -2419,7 +2419,11 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     mustDraw=true;
     invalidate();
   }
+  let previaLibo=false, cambioLibo=0;
   function sentarLibo(valor){
+    if (previaLibo || cambioLibo) camera.clearViewOffset();
+    previaLibo=false;
+    cambioLibo=0;
     clearTimeout(relojLector);
     delete canvas.dataset.libo344;
     if(lector) lector.gato.visible=false;
@@ -2442,7 +2446,11 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     canvas.dataset.libo344='mesa';
     pintarLector();
   }
-  function ritmoLibo(activa,fin){
+  function ritmoLibo(activa,fin,previa=false){
+    if (previaLibo!==previa) {
+      previaLibo=previa;
+      cambioLibo=performance.now();
+    }
     activoLector=activa;
     if(fin && finLector===null)finLector=performance.now();
     pintarLector();
@@ -2451,9 +2459,19 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     clearTimeout(relojLector);
     const ahora=performance.now(), t=ahora-inicioLector, fin=finLector===null?null:ahora-finLector;
     const quieto=motion?.matches;
-    lector.animar(t,fin,!activoLector,quieto);
-    if(!quieto && (fin!==null?fin<950:activoLector || t<900)){
-      const gesto=fin!==null || t<900 || t%9500>8250 || t%4300>3980;
+    lector.animar(t,fin,!activoLector,quieto,previaLibo);
+    if (previaLibo || cambioLibo) {
+      const paso=quieto ? 1 : Math.min(1,(ahora-cambioLibo)/(previaLibo?600:400));
+      const k=paso*paso*(3-2*paso);
+      const peso=previaLibo ? k : 1-k;
+      // Reservar el tercio inferior para el marcapáginas, sin alterar el giro del piso.
+      const ancho=canvas.width, alto=canvas.height;
+      const escala=previaLibo ? 1.24-.15*k : 1+.09*peso;
+      camera.setViewOffset(ancho,alto,ancho*(1-escala)/2,alto*((1-escala)/2+peso*.193),ancho*escala,alto*escala);
+      if(!previaLibo && paso>=1){camera.clearViewOffset();cambioLibo=0;}
+    }
+    if(!quieto && (fin!==null?fin<950:activoLector || t<900 || (cambioLibo && ahora-cambioLibo<650))){
+      const gesto=fin!==null || (cambioLibo && ahora-cambioLibo<650) || t<900 || t%9500>8250 || t%4300>3980;
       relojLector=setTimeout(pintarLector,gesto?42:135);
     }
   }

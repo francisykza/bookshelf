@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSesionPendiente } from '../../hooks/useSesionPendiente';
 import { RetomarRato } from './RetomarRato';
+import { PrepararLibo, detalleLibo } from './PrepararLibo';
 import { RelojLibo } from './RelojLibo';
 import { MiRato, ResumenRato } from './MiRato';
 import { useCuentaOpcional } from '../../state/cloudSync';
@@ -34,7 +35,7 @@ export function ReadingLogSheet(props) {
   const account=useCuentaOpcional();
   return <Registro key={account?.id ?? 'local'} {...props} owner={account?.id}/>;
 }
-function Registro({ onCompania, owner, onSummary, timer, pendingReport, bookId, initialWeek = false, initialDate, onClose, onSaved, onComplete, undo, onUndo }) {
+function Registro({ desdeLibo, onCompania, owner, onSummary, timer, pendingReport, bookId, initialWeek = false, initialDate, onClose, onSaved, onComplete, undo, onUndo }) {
   const { state } = useLibrary();
   const luz = useLuzBarrio();
   const guide=timer?.guide;
@@ -43,7 +44,14 @@ function Registro({ onCompania, owner, onSummary, timer, pendingReport, bookId, 
   const guidedBook=guide && owner===guide.owner && state.books.find(b=>b.id===guide.id && (b.startedAt ?? null)===(guide.cycle ?? null) && b.status==='reading' && !b.pausedAt);
   const [juntos, sentar] = useState(false);
   const conLibo = Boolean(juntos && onCompania && guidedBook && !cancel);
-  const idLibo = conLibo ? guidedBook.id : null;
+  const today = dayKey();
+  const date = initialDate && initialDate <= today ? initialDate : today;
+  const recovery=useSesionPendiente(timer,owner,state,date===today);
+  const saved=recovery.pending;
+  const savedBook=saved && state.books.find(b=>b.id===saved.id && (b.startedAt ?? null)===saved.cycle && b.status==='reading' && !b.pausedAt);
+  const [presentar, mostrarFicha] = useState(Boolean(desdeLibo && onCompania));
+  const candidato = presentar && state.books.find(b=>b.id===bookId && b.status==='reading' && !b.pausedAt);
+  const idLibo = conLibo ? guidedBook.id : !guide && !savedBook && candidato ? candidato.id : null;
   useEffect(() => {
     if (!idLibo) return;
     onCompania(idLibo);
@@ -57,12 +65,9 @@ function Registro({ onCompania, owner, onSummary, timer, pendingReport, bookId, 
     setCancel(true);
   },[timer?.running,timer?.pause]);
   const [cambio, setCambio] = useState(false);
-  const today = dayKey();
-  const date = initialDate && initialDate <= today ? initialDate : today;
-  const recovery=useSesionPendiente(timer,owner,state,date===today);
-  const saved=recovery.pending;
-  const savedBook=saved && state.books.find(b=>b.id===saved.id && (b.startedAt ?? null)===saved.cycle && b.status==='reading' && !b.pausedAt);
-  const recovering=Boolean(savedBook && recovery.visible && !guide);
+  const recovering=Boolean(savedBook && (presentar || recovery.visible) && !guide);
+  const previa = presentar && !recovering && !guide;
+  const aplazar = () => { recovery.later(); if (presentar) onClose(); };
   // Libro elegido en el formulario (no el de la cama: cambiarlo aquí no toca nada fuera)
   const [selectedId, setSelectedId] = useState(() => (state.books.some((b) => b.id === bookId) ? bookId : null));
   // Formularios ya abiertos en esta vista: cada uno guarda su borrador
@@ -129,11 +134,12 @@ function Registro({ onCompania, owner, onSummary, timer, pendingReport, bookId, 
   useAtras(Boolean(dia), () => setDia(null));
   useAtras(rato, () => setRato(false));
   useAtras(Boolean(guide),askStop);
-  useAtras(recovering,recovery.later);
+  useAtras(recovering,aplazar);
   // Todas las salidas (×, «Cancelar», Escape, tocar fuera) pasan por aquí
   const requestClose = useCallback(() => {
     if (busy) return;
-    if (recovering) return recovery.later();
+    if (previa) return onClose();
+    if (recovering) return aplazar();
     if (guide) return askStop();
     if (dia) return setDia(null);
     if (rato) return setRato(false);
@@ -143,7 +149,7 @@ function Registro({ onCompania, owner, onSummary, timer, pendingReport, bookId, 
       playUiSound('panel-close');
       salir();
     }
-  }, [busy, dirty, salir, open, closeList, rato, dia, guide, askStop, recovering, recovery]);
+  }, [busy, dirty, salir, open, closeList, rato, dia, guide, askStop, recovering, recovery, previa, presentar, onClose]);
   useEffect(() => {
     if (asking) keepRef.current?.focus();
   }, [asking]);
@@ -207,7 +213,17 @@ function Registro({ onCompania, owner, onSummary, timer, pendingReport, bookId, 
   };
 
   return (
-    <PanelShell onClose={conLibo ? () => sentar(false) : requestClose} label={recovering ? 'Retomar mi lectura' : guide ? 'Mi rato de lectura' : dia ? 'Mi día lector' : rato ? 'Tengo un rato' : open ? 'Mis lecturas' : book ? `Registrar lectura de ${book.title}` : 'Registrar lectura'} variant={conLibo ? 'libo344' : 'log'} luz={luz}>
+    <PanelShell onClose={conLibo ? () => sentar(false) : requestClose} label={previa ? 'Leer con Libo' : recovering ? 'Retomar mi lectura' : guide ? 'Mi rato de lectura' : dia ? 'Mi día lector' : rato ? 'Tengo un rato' : open ? 'Mis lecturas' : book ? `Registrar lectura de ${book.title}` : 'Registrar lectura'} variant={conLibo || previa ? 'libo344' : 'log'} luz={luz}>
+      {previa && <PrepararLibo book={candidato} mark={state.settings.readingMarks?.[bookId]}
+        disponible={timer?.available && !pendingReport} cerrar={onClose}
+        empezar={time=>{
+          if (!candidato || !timer?.available || pendingReport) return;
+          const detalle = detalleLibo(candidato,dayKey(),time);
+          timer.startGuided({...detalle,owner,sessionId:newId('s')});
+          mostrarFicha(false);
+          sentar(true);
+        }}/>}
+
       {conLibo && <RelojLibo timer={timer} book={guidedBook} volver={() => sentar(false)} />}
       <span className="log-binding" aria-hidden="true">
         <i />
@@ -220,9 +236,9 @@ function Registro({ onCompania, owner, onSummary, timer, pendingReport, bookId, 
         <h2 className="log-sheet__heading"><span data-fecha={dia ? 'Mi semana · '+parseDay(dia).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}) : undefined}>{recovering ? '¿Retomamos la lectura?' : guide ? 'Mi rato de lectura' : dia ? 'Mi día lector' : rato ? 'Tengo un rato' : open ? 'Mis lecturas' : informe ? 'Tu sesión' : 'Mi lectura'}</span></h2>
 
         {recovery.error && <p role="alert">No se pudo actualizar la sesión en este dispositivo.</p>}
-        {recovering && <RetomarRato book={savedBook} data={saved} later={recovery.later}
+        {recovering && <RetomarRato book={savedBook} data={saved} later={aplazar}
           discard={()=>recovery.discard(saved)} available={timer?.available && !pendingReport} dirty={dirtyMap[saved.id]}
-          restore={finish=>{setOpen(true);setRato(true);recovery.restore(finish);}}/>}
+          restore={finish=>{if(presentar){sentar(!finish && !saved.finished);mostrarFicha(false);}setOpen(true);setRato(true);recovery.restore(finish);}}/>}
         {!recovering && savedBook && !open && !busy && !asking && <button className="rr-return" onClick={()=>{bodyRef.current?.scrollTo(0,0);recovery.show(true);}}>
           <img alt="" src="/assets/correo/lua.webp"/><span>Retomar mi rato de lectura<small>{savedBook.title}</small></span>›</button>}
         {ultimo && undo?.entry.id === ultimo && <LogUndoToast onSummary={onSummary} item={undo} onUndo={onUndo} className="log-toast--inline" />}

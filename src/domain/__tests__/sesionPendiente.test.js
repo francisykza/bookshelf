@@ -34,3 +34,13 @@ it('resta solo el tiempo leído y respeta otros temporizadores', () => {
   expect(restaurar(base, data, at, true).guide.minutes).toBe(12);
   expect(restaurar(base, { ...data, finished: true }, at, false).guide.minutes).toBe(12);
 });
+
+it('recupera un rato libre sin inventar una meta y exige la marca de lectura libre', () => {
+  persistir({ ...data, goal: null });
+  expect(recuperar('uno', [book], [])).toBeNull();
+  persistir({ ...data, goal: null, libre: true });
+  const libre = recuperar('uno', [book], []);
+  expect(libre).toMatchObject({ goal: null, libre: true });
+  expect(restaurar(base, libre, 100000, true).guide).toMatchObject({ libre: true, minutes: 12 });
+  expect(recuperar('otra', [book], [])).toBeNull();
+});
