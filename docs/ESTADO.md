@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** **1.343.0 publicada y verificada en libotown.es/sw.js (d5090a9).** 1.344.0 lista en local. Pendiente aprobar publicación de Leer con Libo y la barra del piso. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** **1.343.0 publicada y verificada en libotown.es/sw.js (d5090a9).** **1.344.0 publicada y verificada en libotown.es/sw.js (e5da7ef).** Pendiente aprobar propuesta de Libo 1.345.0. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 01-01-2027 · 1.344.0 publicada y propuesta de lectura 1.345.0 (ChatGPT)
+
+- Francisco aprobó publicar §344. Commit e5da7ef en 1.90-escritorio-puerto y main tras comprobar ascendencia. HTTP 200 y v1.344.0 en https://libotown.es/sw.js. Pruebas y compilación en la entrada anterior. Sin migraciones.
+- Maqueta en qa-report/v1345-propuesta/retomar.png. Propuesta «Libo te guarda el sitio». Al tocar a Libo en casa, opción Leer con Libo con libro actual, posición, marcapáginas privado si existe y tiempos de 10, 20, 30 o 45 minutos. Mantener el registro rápido, el reloj compartido y la recuperación de sesiones interrumpidas. Animaciones de acercamiento, despliegue de la cinta y transición al reloj.
+- Pendiente aprobar la propuesta. Sin implementación de §345. Mantener fuera .claude/ y sondas previas.
 
 ### 01-01-2027 · Leer con Libo y barra del piso 1.344.0 (ChatGPT, sin commit)
 
