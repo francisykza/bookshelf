@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import './relojLibo.css';
-export function RelojLibo({ timer, book, volver }) {
+import './luzLectura.css';
+export function RelojLibo({ timer, book, volver, foco, cambiarFoco }) {
   const pausa = useRef(null);
   useEffect(() => {
     pausa.current?.focus({ preventScroll: true });
@@ -10,8 +11,8 @@ export function RelojLibo({ timer, book, volver }) {
   const descanso = !timer.running && !fin;
   const pad = (n) => String(n).padStart(2, '0');
   return (
-    <section className="r344" aria-label={(descanso ? 'En pausa con Libo · ' : 'Leyendo con Libo · ') + book.title}>
-      <button className="r344-volver" type="button" onClick={volver}>
+    <section className="r344" data-foco={foco || undefined} aria-label={(descanso ? 'En pausa con Libo · ' : 'Leyendo con Libo · ') + book.title}>
+      <button hidden={foco} className="r344-volver" type="button" onClick={volver}>
         ‹ Volver al reloj
       </button>
       <div className="r344-plano">
@@ -39,10 +40,17 @@ export function RelojLibo({ timer, book, volver }) {
           <svg width="20" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor">
             <path d={timer.running ? 'M3 2h5v16H3zm9 0h5v16h-5z' : 'M4 2v16l14-8z'} />
           </svg>
-          {descanso && "Reanudar"}
+          {descanso && !foco && "Reanudar"}
         </button>
-        <button type="button" className="r344-fin" disabled={fin} onClick={timer.finishGuided}>
+        <button type="button" hidden={foco} className="r344-fin" disabled={fin} onClick={timer.finishGuided}>
           Terminar
+        </button>
+        <button type="button" className="luz348" disabled={fin} aria-label={foco ? 'Mostrar controles' : 'Luz de lectura'} onClick={cambiarFoco}>
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+            {foco ? <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/> :
+              <path d="M7 3h10l4 10H3L7 3Zm5 10v8m-5 0h10m0-8v4"/>}
+          </svg>
+          {!foco && 'Luz de lectura'}
         </button>
         <progress value={timer.total - timer.remaining} max={timer.total} aria-label="Tiempo de lectura transcurrido" />
       </div>

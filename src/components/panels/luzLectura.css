@@ -1,0 +1,108 @@
+.r344 .luz348 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  color: #ffedc4;
+}
+.r344:not([data-foco]) .luz348 {
+  position: absolute;
+  right: 12px;
+  top: max(10px, env(safe-area-inset-top));
+  border: 2px solid #dca35b;
+  background: linear-gradient(#215552, #082f36);
+  box-shadow: 0 3px #371c13;
+  border-radius: 12px;
+  padding: 0 11px;
+}
+@media (max-width: 350px) {
+  .r344:not([data-foco]) .luz348,
+  .r344 .r344-volver {
+    font-size: 13px;
+    padding: 0 7px;
+  }
+}
+body:has(.r344[data-foco]) .plab-controls {
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 100%;
+  pointer-events: none;
+}
+.r344[data-foco] {
+  padding-bottom: calc(22px + env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse at 50% 56%, transparent 24%, #12112736 58%, #070820a8);
+}
+.r344[data-foco] .r344-reloj {
+  width: min(290px, 100%);
+  border: 4px double #ebb861;
+  border-radius: 45px;
+  grid-template-columns: 30px 1fr 44px 44px;
+  gap: 3px 6px;
+  padding: 8px 15px 10px 20px;
+  background: linear-gradient(160deg, #164340, #082c32 60%, #051f28);
+  box-shadow:
+    0 4px #412519,
+    0 6px 16px #16090388,
+    inset 0 1px 5px #85c9b230;
+  color: #ffebbe;
+}
+.r344[data-foco] .r344-reloj > svg {
+  display: block;
+  stroke: #eeb057;
+  fill: #173739;
+  width: 26px;
+}
+.r344[data-foco] small {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.r344[data-foco] b {
+  color: #ffebbe;
+  font-size: clamp(23px, 7vw, 29px);
+}
+.r344[data-foco] .r344-pausa {
+  border-radius: 50%;
+  background: linear-gradient(#ffd27c, #b97524);
+  border: 1px solid #ffdc8c;
+  color: #332315;
+  box-shadow: 0 2px #553517;
+}
+.r344[data-foco] progress {
+  width: 86%;
+  justify-self: center;
+  appearance: none;
+  background: #35514c;
+  border: 0;
+  height: 4px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.r344[data-foco] progress::-webkit-progress-bar {
+  background: #35514c;
+}
+.r344[data-foco] progress::-webkit-progress-value {
+  background: #fabe57;
+}
+.r344[data-foco] progress::-moz-progress-bar {
+  background: #fabe57;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.r344:not(.r345)) .plab-controls {
+    transition:
+      translate 0.38s ease,
+      opacity 0.28s,
+      visibility 0.38s;
+  }
+  .r344:not(.r345) {
+    transition: padding-bottom 0.4s ease;
+  }
+  .r344[data-foco] .r344-reloj {
+    transition:
+      width 0.38s ease,
+      border-radius 0.38s ease;
+  }
+}

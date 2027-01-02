@@ -44,6 +44,7 @@ function Registro({ desdeLibo, onCompania, owner, onSummary, timer, pendingRepor
   const [cancel,setCancel]=useState(false);
   const guidedBook=guide && owner===guide.owner && state.books.find(b=>b.id===guide.id && (b.startedAt ?? null)===(guide.cycle ?? null) && b.status==='reading' && !b.pausedAt);
   const [juntos, sentar] = useState(false);
+  const [foco, setFoco] = useState(false);
   const conLibo = Boolean(juntos && onCompania && guidedBook && !cancel);
   const today = dayKey();
   const date = initialDate && initialDate <= today ? initialDate : today;
@@ -55,9 +56,10 @@ function Registro({ desdeLibo, onCompania, owner, onSummary, timer, pendingRepor
   const idLibo = conLibo ? guidedBook.id : !guide && !savedBook && candidato ? candidato.id : null;
   useEffect(() => {
     if (!idLibo) return;
-    onCompania(idLibo);
+    onCompania({id: idLibo, foco});
     return () => onCompania(null);
-  }, [idLibo, onCompania]);
+  }, [idLibo, onCompania, foco]);
+  useEffect(() => { if (!conLibo) setFoco(false); }, [conLibo]);
   useEffect(() => { if (!guide || cancel) sentar(false); }, [guide, cancel]);
   const clear=timer?.clearGuided;
   useEffect(()=>()=>clear?.(),[clear]);
@@ -135,6 +137,7 @@ function Registro({ desdeLibo, onCompania, owner, onSummary, timer, pendingRepor
   useAtras(Boolean(dia), () => setDia(null));
   useAtras(rato, () => setRato(false));
   useAtras(Boolean(guide),askStop);
+  useAtras(conLibo && foco, () => setFoco(false));
   useAtras(recovering,aplazar);
   // Todas las salidas (×, «Cancelar», Escape, tocar fuera) pasan por aquí
   const requestClose = useCallback(() => {
@@ -218,7 +221,7 @@ function Registro({ desdeLibo, onCompania, owner, onSummary, timer, pendingRepor
   };
 
   return (
-    <PanelShell onClose={conLibo ? () => sentar(false) : requestClose} label={previa ? 'Leer con Libo' : recovering ? 'Retomar mi lectura' : guide ? 'Mi rato de lectura' : dia ? 'Mi día lector' : rato ? 'Tengo un rato' : open ? 'Mis lecturas' : book ? `Registrar lectura de ${book.title}` : 'Registrar lectura'} variant={conLibo || previa ? 'libo344' : 'log'} luz={luz}>
+    <PanelShell onClose={conLibo ? () => foco ? setFoco(false) : sentar(false) : requestClose} label={previa ? 'Leer con Libo' : recovering ? 'Retomar mi lectura' : guide ? 'Mi rato de lectura' : dia ? 'Mi día lector' : rato ? 'Tengo un rato' : open ? 'Mis lecturas' : book ? `Registrar lectura de ${book.title}` : 'Registrar lectura'} variant={conLibo || previa ? 'libo344' : 'log'} luz={luz}>
       {previa && <PrepararLibo book={candidato} mark={state.settings.readingMarks?.[bookId]}
         disponible={timer?.available && !pendingReport} cerrar={onClose}
         empezar={time=>{
@@ -229,7 +232,7 @@ function Registro({ desdeLibo, onCompania, owner, onSummary, timer, pendingRepor
           sentar(true);
         }}/>}
 
-      {conLibo && <RelojLibo timer={timer} book={guidedBook} volver={() => sentar(false)} />}
+      {conLibo && <RelojLibo foco={foco} cambiarFoco={() => setFoco(v=>!v)} timer={timer} book={guidedBook} volver={() => sentar(false)} />}
       <span className="log-binding" aria-hidden="true">
         <i />
         <i />

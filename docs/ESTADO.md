@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** **1.343.0 publicada y verificada en libotown.es/sw.js (d5090a9).** **1.344.0 publicada y verificada en libotown.es/sw.js (e5da7ef).** **1.345.0 publicada y verificada en libotown.es/sw.js (e4b1fde).** **1.346.0 publicada y verificada en libotown.es/sw.js (52fc998).** **1.347.0 publicada y verificada en libotown.es/sw.js (91520d3).** Pendiente aprobar propuesta Luz de lectura 1.348.0. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** **1.343.0 publicada y verificada en libotown.es/sw.js (d5090a9).** **1.344.0 publicada y verificada en libotown.es/sw.js (e5da7ef).** **1.345.0 publicada y verificada en libotown.es/sw.js (e4b1fde).** **1.346.0 publicada y verificada en libotown.es/sw.js (52fc998).** **1.347.0 publicada y verificada en libotown.es/sw.js (91520d3).** 1.348.0 Luz de lectura lista en local. Pendiente aprobar publicación. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 02-01-2027 · Luz de lectura 1.348.0 (ChatGPT, sin commit)
+
+- Francisco aprobó la maqueta, tres animaciones y concentración opcional. En Leer con Libo, Luz de lectura recoge los menús, ilumina la mesa y acerca el libro de Libo. Lúa puede acompañarlo sin correo pendiente. Mostrar controles o Atrás permite volver durante la sesión. Al empezar otra, se muestran los controles habituales.
+- SPEC §348. RelojLibo, luzLectura.css, ReadingLogSheet, App, PisoLabPanel, interior3d y liboLector3d. Versión en package.json, diag y sw. Sin cambios en la persistencia, la economía ni Supabase.
+- Compilación correcta, Vitest 1878/1878, Playwright v1345 y v1348 12/12 en Edge a 360×800 y 390×844, un trabajador, Supabase simulado. Día, noche con lluvia, pausa, reanudación, fin automático, vuelta con botón y Atrás, movimiento reducido, recuperación y guardado. Capturas y registros en qa-report/v1348-app. Sin móvil físico ni vídeo.
+- Pendiente revisar y aprobar publicación. Producción en 1.347.0. Sin migraciones. Dejar fuera .claude/ y sondas previas.
 
 ### 02-01-2027 · 1.347.0 publicada y propuesta Luz de lectura 1.348.0 (ChatGPT)
 

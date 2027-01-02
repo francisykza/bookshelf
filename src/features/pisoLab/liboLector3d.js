@@ -175,7 +175,7 @@ export function crearLector(own, geometryOf, solid) {
     v = Math.max(0, Math.min(1, v));
     return v * v * (3 - 2 * v);
   };
-  function animar(t, fin, pausa, quieto, previa=false, reposo=0, guardado=false) {
+  function animar(t, fin, pausa, quieto, previa=false, reposo=0, guardado=false, luz=0, noche=false) {
     const inicio = quieto || guardado ? 1 : suave(t / 850),
       cierre = fin === null ? 0 : quieto ? 1 : suave((fin - 240) / 640);
     const marcar = suave(reposo / .22);
@@ -185,6 +185,10 @@ export function crearLector(own, geometryOf, solid) {
     const estirar = pausa || fin!==null ? 0 : Math.sin(Math.PI*suave((reposo-.25)/.5));
     const aire = quieto ? 0 : Math.sin(t/680)*dormir;
     const abierto = inicio * (1 - cierre) * (1 - cerrar);
+    const acercar = luz * abierto * (1-reposo);
+    // Mantener el contraste de la cubierta y los ojos al iluminar la cara.
+    const realce = luz * (noche ? 1.65 : .16);
+    lana.color.setRGB(2.18+realce*2.35, 2.03+realce*2.65, 1.92+realce*2.55);
     const leer = quieto || pausa || reposo>0 || fin !== null ? 0 : t;
     cuerpo.rotation.y = (1 - inicio) * -0.86;
     cuerpo.position.y = (1 - inicio) * 2;
@@ -205,6 +209,9 @@ export function crearLector(own, geometryOf, solid) {
     cabeza.rotation.z += .19*dormir;
     cabeza.rotation.x += .09*dormir-.28*estirar;
     cabeza.rotation.y = -.16*dormir;
+    cabeza.rotation.x += .095*acercar;
+    cabeza.rotation.z += .11*Math.sin(acercar*Math.PI);
+    cuerpo.rotation.y += .08*acercar;
     sueno.visible = dormir>.94 && !quieto;
     sueno.position.y = 17 + aire*.7;
     reflejo.scale.x = 10 + 5*dormir;
@@ -226,7 +233,9 @@ export function crearLector(own, geometryOf, solid) {
     libro.rotation.y = -cierre * 1.28;
     libro.position.x = -3 * cierre;
     libro.position.y = 7 + Math.sin(cierre * Math.PI) * 1.5;
-    libro.position.z = 10;
+    libro.position.y += 1.48*acercar;
+    libro.position.z = 10-.85*acercar;
+    libro.rotation.x -= .12*acercar;
     libro.scale.setScalar(1);
     for (const pata of patas) pata.visible = dejar < .35;
     tapas[0].position.x = -1.32*cerrar;

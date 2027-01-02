@@ -2454,6 +2454,42 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     invalidate();
   }
   let previaLibo=false, cambioLibo=0;
+  let concentrado=false, nivelFoco=0, luzMesa=null, haloLectura=null, resplandor=null;
+  function prepararLuzMesa() {
+    // Solo las lámparas del cuarto. La luz de las salas vecinas no se mueve.
+    const centro = lector.gato.position.clone().lerp(bookGroup.position,.5);
+    luzMesa = lampLights.slice(0,lamps.length).reduce((cerca,luz) =>
+      !cerca || centro.distanceToSquared(luz.position)<centro.distanceToSquared(cerca.position) ? luz : cerca, null);
+    if (!haloLectura) {
+      const tela=lienzo(96,96), g=tela.getContext('2d');
+      const grad=g.createRadialGradient(48,48,1,48,48,48);
+      grad.addColorStop(0,'#ffb44d');
+      grad.addColorStop(.55,'#fb842b88');
+      grad.addColorStop(1,'#ff7b1300');
+      g.fillStyle=grad;
+      g.fillRect(0,0,96,96);
+      const map=own('textures',new CanvasTexture(tela));
+      map.colorSpace=SRGBColorSpace;
+      haloLectura=new Mesh(outGeo,own('materials',new MeshBasicMaterial({
+        map,transparent:true,blending:AdditiveBlending,depthWrite:false,opacity:0
+      })));
+      haloLectura.rotation.x=-Math.PI/2;
+      resplandor=new Sprite(own('materials',new SpriteMaterial({
+        map,transparent:true,blending:AdditiveBlending,depthWrite:false,opacity:0
+      })));
+      resplandor.scale.set(1.7,1.7,1);
+      scene.add(haloLectura,resplandor);
+    }
+    if(luzMesa) {
+      // Situar el brillo justo delante de la pantalla de la lámpara.
+      const haciaOjo = home.pos.clone().sub(luzMesa.position);
+      resplandor.position.copy(luzMesa.position).addScaledVector(haciaOjo.normalize(),.48);
+    }
+    const lateral=Math.abs(lector.gato.position.x-bookGroup.position.x)>.5;
+    haloLectura.scale.set(lateral?1.98:.98,lateral ? .98 : 1.98,1);
+    haloLectura.position.copy(centro);
+    haloLectura.position.y=lector.gato.position.y+.003;
+  }
   function sentarLibo(valor, marca=null){
     if(marcaGuardada){
       banda?.removeFromParent();
@@ -2466,6 +2502,10 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     cambioLibo=0;
     cancelAnimationFrame(relojLector);
     siestaLua=false;
+    concentrado=false;
+    nivelFoco=0;
+    luzMesa=null;
+    if(haloLectura) haloLectura.visible=resplandor.visible=false;
     reposo=0;
     ultimoCuadro=0;
     delete canvas.dataset.libo344;
@@ -2503,8 +2543,10 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   }
   // Solo interpolación de la pose. El tiempo de lectura pertenece al temporizador.
   let reposo=0, ultimoCuadro=0;
-  function ritmoLibo(activa,fin,previa=false, libre=false){
-    siestaLua=Boolean(lector?.gato.visible && libre && !activa && !fin && !previa);
+  function ritmoLibo(activa,fin,previa=false, libre=false, foco=false){
+    concentrado=Boolean(foco && lector?.gato.visible && !previa && !fin);
+    if(concentrado) prepararLuzMesa();
+    siestaLua=Boolean(lector?.gato.visible && libre && (!activa || concentrado) && !fin && !previa);
     if(siestaLua) prepararLua();
     if(activa!==activoLector) ultimoCuadro=performance.now();
     if (previaLibo!==previa) {
@@ -2552,7 +2594,16 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     const pasoPose=Math.max(0,ahora-ultimoCuadro)/1500;
     ultimoCuadro=ahora;
     reposo=quieto || previaLibo || fin!==null ? destino : Math.max(0, Math.min(1, reposo+(pausa?pasoPose:-pasoPose)));
-    lector.animar(t,fin,pausa,quieto,previaLibo,reposo);
+    const metaFoco=concentrado?1:0;
+    nivelFoco=quieto ? metaFoco : Math.max(0,Math.min(1,nivelFoco+(concentrado?1:-1)*pasoPose*1.65));
+    const luz=nivelFoco*nivelFoco*(3-2*nivelFoco);
+    if(haloLectura){
+      haloLectura.visible=luz>0;
+      haloLectura.material.opacity=.54*luz;
+      resplandor.visible=Boolean(luzMesa && luz>0);
+      resplandor.material.opacity=.62*luz;
+    }
+    lector.animar(t,fin,pausa,quieto,previaLibo,reposo,false,luz,hora==='noche');
     const pose=reposo===1?'siesta':reposo>0?(pausa?'cerrando':'despertando'):'mesa';
     if(canvas.dataset.libo344!==pose) canvas.dataset.libo344=pose;
     if (previaLibo || cambioLibo) {
@@ -2566,7 +2617,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       if(!previaLibo && paso>=1){camera.clearViewOffset();cambioLibo=0;}
     }
     if(!quieto && (fin!==null?fin<950:activoLector || pausa || t<900 || (cambioLibo && ahora-cambioLibo<650))){
-      const gesto=fin!==null || reposo!==destino || (cambioLibo && ahora-cambioLibo<650) || t<900 || (!pausa && (t%9500>8250 || t%4300>3980));
+      const gesto=nivelFoco!==metaFoco || fin!==null || reposo!==destino || (cambioLibo && ahora-cambioLibo<650) || t<900 || (!pausa && (t%9500>8250 || t%4300>3980));
       siguientePose(gesto ? 60 : pausa ? 20 : 30);
     }
   }
@@ -2718,7 +2769,13 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
         cambioLuz = null;
       }
     }
-    renderer.render(scene, camera);
+    // Restaurar la intensidad tras cada dibujo, también si cambia la hora.
+    if (nivelFoco>0 && luzMesa) {
+      const base=luzMesa.intensity;
+      luzMesa.intensity+=nivelFoco*3.2;
+      try { renderer.render(scene, camera); }
+      finally { luzMesa.intensity=base; }
+    } else renderer.render(scene, camera);
     syncBoardSharp();
     renderMs += performance.now() - t0;
     if (renders === 0) performance.mark('piso-lab:primer-dibujo');
