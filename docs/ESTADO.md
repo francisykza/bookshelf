@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** **1.343.0 publicada y verificada en libotown.es/sw.js (d5090a9).** **1.344.0 publicada y verificada en libotown.es/sw.js (e5da7ef).** **1.345.0 publicada y verificada en libotown.es/sw.js (e4b1fde).** **1.346.0 publicada y verificada en libotown.es/sw.js (52fc998).** **1.347.0 publicada y verificada en libotown.es/sw.js (91520d3).** **1.348.0 publicada y verificada en libotown.es/sw.js (3a9ee87).** **1.349.0 publicada y verificada en libotown.es/sw.js (31d1468).** 1.350.0 Rumbo al puerto lista en local. Pendiente aprobar publicación. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** **1.343.0 publicada y verificada en libotown.es/sw.js (d5090a9).** **1.344.0 publicada y verificada en libotown.es/sw.js (e5da7ef).** **1.345.0 publicada y verificada en libotown.es/sw.js (e4b1fde).** **1.346.0 publicada y verificada en libotown.es/sw.js (52fc998).** **1.347.0 publicada y verificada en libotown.es/sw.js (91520d3).** **1.348.0 publicada y verificada en libotown.es/sw.js (3a9ee87).** **1.349.0 publicada y verificada en libotown.es/sw.js (31d1468).** **1.350.0 publicada y verificada en libotown.es/sw.js (f988d22).** Pendiente aprobar propuesta Mis Libocoins 1.351.0. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,12 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 02-01-2027 · 1.350.0 publicada y propuesta Mis Libocoins 1.351.0 (ChatGPT)
+
+- Francisco aprobó publicar §350. Commit f988d22 en 1.90-escritorio-puerto y main. HTTP 200 y v1.350.0 comprobados en https://libotown.es/sw.js. Pruebas en la entrada anterior. Sin migraciones.
+- Propuesta local en qa-report/v1351-propuesta/monedero.png. Desde la moneda junto a Libo, ver saldo, lectura diaria y libros premiados esta semana. Atajos al registro, conserje, hucha y Almacén. Animar el recuento de Libo, la moneda al recibir recompensa y la barra semanal. Respetar movimiento reducido.
+- Pendiente de aprobación. Sin implementación de §351 ni cambios de precios o premios. Revisar equilibrio antes de ampliar la economía. Mantener fuera .claude/ y sondas previas.
 
 ### 02-01-2027 · Rumbo al puerto 1.350.0 (ChatGPT, sin commit)
 
