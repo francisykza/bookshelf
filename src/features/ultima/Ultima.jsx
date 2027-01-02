@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, useLayoutEffect, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { Moon, Sun, X, ArrowRight, RefreshCw } from 'lucide-react';
+import { Moon, Sun, X, ArrowRight, RefreshCw, Sailboat } from 'lucide-react';
 import { useLibrary } from '../../state/useLibrary';
 import { useAtras } from '../../hooks/useAtras';
 import { modales } from '../../components/ui/modalesAbiertos';
@@ -11,6 +11,7 @@ import { ratingText } from '../../domain/books';
 import { esEjemplo } from '../../domain/ejemplos';
 import './ultima.css';
 
+const Rumbo = lazy(() => import('./Rumbo'));
 const Constelacion = lazy(() => import('../constelacion/Constelacion'));
 const Proximas = lazy(() => import('../pisoLab/Proximas'));
 const fecha = (d) => parseDay(d).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -60,11 +61,21 @@ export default function Ultima({ book, luz, close, openBook }) {
     );
   const { start, end, count, minutes, quotes } = info,
     q = quotes.length ? quotes[index % quotes.length] : null;
+  const tiempo = minutes >= 60 ? Math.floor(minutes / 60) + ' h' + (minutes % 60 ? ' ' + (minutes % 60) + ' min' : '') : minutes && minutes + ' min';
+  const sesiones = count === 1 ? 'sesión' : 'sesiones';
   const stats = [
     [book.pageCount, 'páginas'],
-    [count, count === 1 ? 'sesión' : 'sesiones'],
-    [minutes >= 60 ? Math.floor(minutes / 60) + ' h' + (minutes % 60 ? ' ' + (minutes % 60) + ' min' : '') : minutes && minutes + ' min', 'registrados'],
+    [count, sesiones],
+    [tiempo, 'registrados'],
   ].filter(([value]) => value);
+  if (view === 'puerto')
+    return (
+      <Hoja close={back}>
+        <Suspense fallback={<button onClick={back}>Preparando el puerto · Volver</button>}>
+          <Rumbo titulo={book.title} resumen={[count && count + ' ' + sesiones, tiempo].filter(Boolean).join(' · ')} volver={back} />
+        </Suspense>
+      </Hoja>
+    );
   if (view === 'sky')
     return (
       <Suspense fallback={null}>
@@ -154,6 +165,10 @@ export default function Ultima({ book, luz, close, openBook }) {
           {book.pastReads?.length > 0 && <small className="up-caption">La valoración y las citas son del libro completo.</small>}
         </article>
         <nav>
+          <button className="up-puerto" onClick={() => show('puerto')}>
+            <Sailboat aria-hidden="true" />
+            <div><small>DESPEDIDA CON LIBO Y LÚA</small>Rumbo al puerto ›</div>
+          </button>
           {!esEjemplo(book) && (
             <button className="up-star" onClick={() => show('sky')}>
               <span>✦</span>

@@ -1,7 +1,7 @@
 // Lúa en el alféizar. Cada parte articulada comparte un solo dibujo con luz de vértice.
 import { BufferGeometry, Color, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial } from 'three';
 
-export function crearLua(own) {
+export function crearLua(own, vuelo = false) {
   const raiz = new Group(),
     pecho = new Group(),
     entrega = new Group(),
@@ -71,10 +71,16 @@ export function crearLua(own) {
     p(miel,.007,-.068,0,.052,.109,.09,.31);
     for(let i=0;i<3;i++) p(i===2 ? crema : '#f6d79d',.027-i*.012,-.105+i*.037,.033+i*.014,.035,.057,.044,.52);
   });
+  const izquierda = vuelo ? ala.clone() : null;
+  if (izquierda) {
+    izquierda.position.x *= -1;
+    izquierda.scale.x = -1;
+    pecho.add(izquierda);
+  }
   // Las patas y la sombra se quedan sobre la madera al respirar.
   pieza(pecho, (p) => {
     p(crema, 0, 0.155, 0, 0.159, 0.143, 0.132, 0, 18);
-    for (const s of [-1]) {
+    if (!vuelo) for (const s of [-1]) {
       p(miel, s * 0.137, 0.152, 0.014, 0.052, 0.109, 0.09, s * 0.31);
       for (let i = 0; i < 3; i++) p(i === 2 ? crema : '#f6d79d', s * (0.157 - i * 0.012), 0.115 + i * 0.037, 0.047 + i * 0.014, 0.035, 0.057, 0.044, s * 0.52);
     }
@@ -206,6 +212,7 @@ export function crearLua(own) {
       mirada.scale.y = ofreciendo ? 1 : 1 - .96 * Math.max(0, 1 - Math.abs(fase - 2450) / 140);
       entrega.visible = !descanso;
       ala.rotation.z = saludo * 1.94;
+      if (izquierda) izquierda.rotation.z = -ala.rotation.z;
       if (descanso && saludo > 0) {
         cabeza.rotation.z = -.16 + saludo * .32;
         mirada.scale.y = .045 + saludo * .955;

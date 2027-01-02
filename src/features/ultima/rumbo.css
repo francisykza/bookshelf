@@ -1,0 +1,94 @@
+dialog.ultima301:has(.rumbo350) {
+  background: #211621;
+  width: min(100vw, 460px, 56dvh);
+  max-height: 100dvh;
+  max-width: 100vw;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.ultima301 .rumbo350 {
+  display: block;
+  background: linear-gradient(#292038 40%, #562f1d 75%, #211621);
+  color: #fff1ce;
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+  & .mar350 {
+    aspect-ratio: 2.25/3.45;
+    background: url('/assets/library/constelacion-300/puerto.webp') 80% center/cover;
+  }
+  & canvas {
+    width: 100%;
+    height: 100%;
+    vertical-align: top;
+  }
+  & .placa350 {
+    position: relative;
+    text-align: center;
+    margin: -10% 6% 0;
+    padding: 14px 8px;
+    border: 4px double #f5bc57;
+    border-radius: 48px;
+    background: radial-gradient(ellipse at top, #104553, #021b24);
+    box-shadow:
+      0 6px 0 #30180c,
+      0 6px 18px #130a14;
+  }
+  & small {
+    font: bold 12px Georgia;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #ffca76;
+  }
+  & small::before,
+  & small::after {
+    content: ' — ';
+  }
+  & h2 {
+    font: bold clamp(21px, 6.6vw, 32px)/1.12 Georgia;
+    margin: 7px 0;
+    color: inherit;
+  }
+  & p {
+    font: bold 16px Georgia;
+    margin: 0;
+  }
+  & footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6%;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  & footer button {
+    font: bold 18px Georgia;
+    padding: 0 8px;
+  }
+  & footer button:first-child {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 55%;
+    background: linear-gradient(#ffe49b, #e5a240);
+    color: #082238;
+    border-radius: 40px;
+    border: 2px solid #ffe6a4;
+    box-shadow: 0 3px #824311;
+  }
+  & button:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  dialog.ultima301:has(.rumbo350) {
+    width: min(96vw, 740px);
+  }
+  .ultima301 .rumbo350 {
+    display: grid;
+    grid-template-columns: min(60dvh, 43%) auto;
+    align-items: center;
+    padding: 0;
+  }
+}

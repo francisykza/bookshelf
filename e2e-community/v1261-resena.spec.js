@@ -105,6 +105,12 @@ test('Mi última página solo tras confirmar la reseña', async ({ page }) => {
   await expect(resumen).toContainText('El faro de abril');
   await expect(resumen.locator('blockquote')).toHaveCount(0);
   await expect.poll(() => datos(page)).toEqual(['read', 0, texto]);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await resumen.locator('.up-puerto').click();
+  await resumen.getByRole('button', { name: 'Zarpar' }).click();
+  await expect(resumen).toContainText('En el puerto');
+  await resumen.getByRole('button', { name: 'Volver' }).click();
+  await expect.poll(() => datos(page)).toEqual(['read', 0, texto]);
   await resumen.locator('.up-star').click();
   await expect(page.locator('.ce-main')).toContainText('Elegir El faro de abril');
   await page.getByText('Elegir El faro de abril', { exact: true }).click();

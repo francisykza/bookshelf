@@ -202,7 +202,7 @@ function pushSkin(out, box, c, plano = false, caras = 63) {
   }
 }
 
-function geometryOf(boxes) {
+export function geometryOf(boxes) {
   const solid = { pos: [], nor: [], col: [], uv: [] };
   const glow = { pos: [], nor: [], col: [] };
   for (const box of boxes) {

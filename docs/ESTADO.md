@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** **1.343.0 publicada y verificada en libotown.es/sw.js (d5090a9).** **1.344.0 publicada y verificada en libotown.es/sw.js (e5da7ef).** **1.345.0 publicada y verificada en libotown.es/sw.js (e4b1fde).** **1.346.0 publicada y verificada en libotown.es/sw.js (52fc998).** **1.347.0 publicada y verificada en libotown.es/sw.js (91520d3).** **1.348.0 publicada y verificada en libotown.es/sw.js (3a9ee87).** **1.349.0 publicada y verificada en libotown.es/sw.js (31d1468).** Pendiente aprobar propuesta Rumbo al puerto 1.350.0. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** **1.343.0 publicada y verificada en libotown.es/sw.js (d5090a9).** **1.344.0 publicada y verificada en libotown.es/sw.js (e5da7ef).** **1.345.0 publicada y verificada en libotown.es/sw.js (e4b1fde).** **1.346.0 publicada y verificada en libotown.es/sw.js (52fc998).** **1.347.0 publicada y verificada en libotown.es/sw.js (91520d3).** **1.348.0 publicada y verificada en libotown.es/sw.js (3a9ee87).** **1.349.0 publicada y verificada en libotown.es/sw.js (31d1468).** 1.350.0 Rumbo al puerto lista en local. Pendiente aprobar publicación. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 02-01-2027 · Rumbo al puerto 1.350.0 (ChatGPT, sin commit)
+
+- Francisco aprobó la maqueta, las tres animaciones y revivir la despedida con libros terminados anteriormente.
+- SPEC §350, src/features/ultima, interior3d, liboLector3d y lua3d. Desde Mi última página tras la reseña o en Ficha → Diario. Escenario independiente, sin escrituras, con movimiento reducido y postal de respaldo.
+- Build correcto. Vitest 1879/1880 de una vez. En cafe-obrador.rls.test.js:135 no apareció un cliente que pidiese comida. Repetición aislada 10/10 sin cambios. Edge 6/6 a 360 y 390 con Supabase simulado (v1261-resena, v1301, v1350). Corregidos el estilo heredado y el selector de Volver en la prueba inicial. Capturas y registros en qa-report/v1350-app. Sin móvil físico ni vídeo. Sin probar pérdida de WebGL.
+- Pendiente aprobación para commit y publicación de §350. Producción 1.349.0. Sin migraciones. Dejar fuera .claude/ y sondas previas.
 
 ### 02-01-2027 · 1.349.0 publicada y propuesta Rumbo al puerto 1.350.0 (ChatGPT)
 

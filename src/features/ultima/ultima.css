@@ -292,3 +292,5 @@ dialog.ultima301 {
     opacity: 0;
   }
 }
+
+.ultima301 nav .up-puerto { background: linear-gradient(110deg,#082835,#135255); color:#fff1cd; border:1px solid #ca9541; margin-bottom:8px; }
