@@ -63,10 +63,18 @@ export function crearLua(own) {
       for (let i = -1; i <= 1; i++) p(miel, s * 0.065 + i * 0.023, 0.025, 0.089, 0.012, 0.02, 0.034);
     }
   });
+  // El ala gira desde el hombro, sin arrastrar el pañuelo ni el sobre.
+  const ala = new Group();
+  ala.position.set(.13,.22,.014);
+  pecho.add(ala);
+  pieza(ala, (p) => {
+    p(miel,.007,-.068,0,.052,.109,.09,.31);
+    for(let i=0;i<3;i++) p(i===2 ? crema : '#f6d79d',.027-i*.012,-.105+i*.037,.033+i*.014,.035,.057,.044,.52);
+  });
   // Las patas y la sombra se quedan sobre la madera al respirar.
   pieza(pecho, (p) => {
     p(crema, 0, 0.155, 0, 0.159, 0.143, 0.132, 0, 18);
-    for (const s of [-1, 1]) {
+    for (const s of [-1]) {
       p(miel, s * 0.137, 0.152, 0.014, 0.052, 0.109, 0.09, s * 0.31);
       for (let i = 0; i < 3; i++) p(i === 2 ? crema : '#f6d79d', s * (0.157 - i * 0.012), 0.115 + i * 0.037, 0.047 + i * 0.014, 0.035, 0.057, 0.044, s * 0.52);
     }
@@ -173,7 +181,7 @@ export function crearLua(own) {
       inicio = t;
       return duracion;
     },
-    orientar(camara, t, reducido, descanso = false) {
+    orientar(camara, t, reducido, descanso = false, saludo = 0) {
       const dx = camara.x - raiz.position.x,
         dz = camara.z - raiz.position.z;
       const giro = Math.atan2(dx, dz);
@@ -197,7 +205,11 @@ export function crearLua(own) {
       cabeza.position.y = .345 + .008 * gesto + .011 * alzar;
       mirada.scale.y = ofreciendo ? 1 : 1 - .96 * Math.max(0, 1 - Math.abs(fase - 2450) / 140);
       entrega.visible = !descanso;
-      if (descanso) {
+      ala.rotation.z = saludo * 1.94;
+      if (descanso && saludo > 0) {
+        cabeza.rotation.z = -.16 + saludo * .32;
+        mirada.scale.y = .045 + saludo * .955;
+      } else if (descanso) {
         cabeza.rotation.x += .23;
         cabeza.rotation.z = -.16;
         mirada.scale.y = .045;

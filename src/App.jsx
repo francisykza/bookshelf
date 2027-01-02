@@ -436,7 +436,7 @@ function Sanctuary() {
         <Suspense fallback={<PantallaCarga mensaje={panel.id === HOME_PISO ? 'Abriendo tu piso…' : 'Abriendo el portal…'} />}>
           <PisoLabPanel
             compania={despedida ?? (liboLibro && (timer.guide?.id === liboLibro.id || (!timer.guide && panel.select === 'registro:libo'))
-              ? { ...liboLibro, activa: timer.running, fin: timer.guide?.finished, previa: !timer.guide } : null)}
+              ? { ...liboLibro, ultimo: timer.canExtend, activa: timer.running, fin: timer.guide?.finished, previa: !timer.guide } : null)}
             libroAntes={efectoLectura?.libroAntes}
             llegada={recogerPiso}
             onAlta={() => openPanel({ type: 'add' })}

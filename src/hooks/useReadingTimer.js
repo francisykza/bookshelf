@@ -1,7 +1,7 @@
 // Temporizador de lectura (SPEC §6): cuenta con marcas de tiempo absolutas, así sigue siendo exacto
 // aunque se cierre la bandeja o la pestaña pase a segundo plano.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { disponible, iniciarRato, restante, terminarRato } from '../domain/ratoCronometrado';
+import { cincoMas, ultimoMinuto, disponible, iniciarRato, restante, terminarRato } from '../domain/ratoCronometrado';
 import { restaurar } from '../domain/sesionPendiente';
 import { useNow } from './useReducedMotion';
 
@@ -16,6 +16,10 @@ export function useReadingTimer({ focusMinutes, breakMinutes, onFocusDone, onBre
   // Una sesión puede tener su propia duración (p. ej. «Leer 15 min juntos» con Miel)
   const total = timer.phase === 'focus' && timer.custom ? timer.custom : (timer.phase === 'focus' ? focusMinutes : breakMinutes) * 60000;
   const remaining = restante(timer,now);
+  const extendGuided = useCallback(() => {
+    const at = Date.now();
+    setTimer(t => cincoMas(t, at));
+  }, []);
   const startGuided = useCallback((detail) => {
     const at = Date.now();
     setTimer(t=>iniciarRato(t,detail,at));
@@ -57,5 +61,5 @@ export function useReadingTimer({ focusMinutes, breakMinutes, onFocusDone, onBre
   const reset = useCallback(() => setTimer({ phase: 'focus', running: false, endAt: 0, left: focusMinutes * 60000 }), [focusMinutes]);
   const skipBreak = useCallback(() => setTimer({ phase: 'focus', running: false, endAt: 0, left: focusMinutes * 60000 }), [focusMinutes]);
 
-  return { ...timer, available: disponible(timer), startGuided, restoreGuided, finishGuided, clearGuided, remaining, total, start, startFor, pause, reset, skipBreak };
+  return { ...timer, extendGuided, canExtend: ultimoMinuto(timer, remaining), available: disponible(timer), startGuided, restoreGuided, finishGuided, clearGuided, remaining, total, start, startFor, pause, reset, skipBreak };
 }

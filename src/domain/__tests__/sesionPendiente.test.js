@@ -44,3 +44,15 @@ it('recupera un rato libre sin inventar una meta y exige la marca de lectura lib
   expect(restaurar(base, libre, 100000, true).guide).toMatchObject({ libre: true, minutes: 12 });
   expect(recuperar('otra', [book], [])).toBeNull();
 });
+
+it('recupera las ampliaciones dentro de la misma sesión y rechaza duraciones incoherentes', () => {
+  persistir({ ...data, time: 25, extra: 5, left: 348000 });
+  const guardada = recuperar('uno', [book], []);
+  const t = restaurar(base, guardada, 10000000, false);
+  expect(t).toMatchObject({ custom: 1500000, left: 348000, guide: { sessionId: 's-1', extra: 5 } });
+  expect(restaurar(base, guardada, 10000000, true).guide.minutes).toBe(19);
+  for (const extra of [undefined, -5, 1, '5', 20]) {
+    persistir({ ...data, time: 25, extra });
+    expect(recuperar('uno', [book], [])).toBeNull();
+  }
+});

@@ -1858,7 +1858,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   const sillShadow = own('materials', new MeshBasicMaterial({ map: own('textures', sillShadowTexture()), transparent: true, alphaTest: 0.1, depthWrite: false }));
   const sillShadowGeo = own('geometries', new PlaneGeometry(1.96, 0.3));
   // Con carta pendiente o durante la pausa sin correo. El botón acompaña al modelo sin dibujar otra imagen.
-  let colocarLua = null, siestaLua = false;
+  let colocarLua = null, siestaLua = false, saludoLua = 0, inicioAviso = null;
   function prepararLua() {
     if (!lua && alfeizares.length) {
       lua = crearLua(own);
@@ -1894,7 +1894,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       lua.raiz.visible = true;
       lua.raiz.position.copy(pie);
       lua.raiz.userData.lateral = pie.x === 0.23;
-      const espera = lua.orientar(camera.position, performance.now(), motion?.matches || descanso, descanso);
+      const espera = lua.orientar(camera.position, performance.now(), motion?.matches || descanso, descanso, descanso ? saludoLua : 0);
       if (descanso) return null;
       if (!retratoLua && !motion?.matches) relojLua = setTimeout(invalidate, espera);
       const alto = Math.max(44, (q.y - pie.clone().project(camera).y) * rect.height);
@@ -2502,6 +2502,8 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     cambioLibo=0;
     cancelAnimationFrame(relojLector);
     siestaLua=false;
+    saludoLua=0;
+    inicioAviso=null;
     concentrado=false;
     nivelFoco=0;
     luzMesa=null;
@@ -2543,10 +2545,12 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   }
   // Solo interpolación de la pose. El tiempo de lectura pertenece al temporizador.
   let reposo=0, ultimoCuadro=0;
-  function ritmoLibo(activa,fin,previa=false, libre=false, foco=false){
+  function ritmoLibo(activa,fin,previa=false, libre=false, foco=false, ultimo=false){
+    if (!ultimo) inicioAviso=null;
+    else if (inicioAviso===null) inicioAviso=performance.now();
     concentrado=Boolean(foco && lector?.gato.visible && !previa && !fin);
     if(concentrado) prepararLuzMesa();
-    siestaLua=Boolean(lector?.gato.visible && libre && (!activa || concentrado) && !fin && !previa);
+    siestaLua=Boolean(lector?.gato.visible && libre && (!activa || concentrado || ultimo) && !fin && !previa);
     if(siestaLua) prepararLua();
     if(activa!==activoLector) ultimoCuadro=performance.now();
     if (previaLibo!==previa) {
@@ -2603,7 +2607,12 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       resplandor.visible=Boolean(luzMesa && luz>0);
       resplandor.material.opacity=.62*luz;
     }
-    lector.animar(t,fin,pausa,quieto,previaLibo,reposo,false,luz,hora==='noche');
+    // Un saludo corto al entrar en el último minuto. Sin otro bucle de dibujo.
+    const aviso = inicioAviso===null || quieto ? Infinity : ahora-inicioAviso;
+    saludoLua = aviso<3200 ? Math.min(1,aviso/500,(3200-aviso)/850) : 0;
+    const mirada = aviso>180 && aviso<3650 ? Math.min(1,(aviso-180)/670,(3650-aviso)/850) : 0;
+    const lado = siestaLua && lua?.raiz.visible && lua.raiz.position.x>lector.gato.position.x ? 1 : -1;
+    lector.animar(t,fin,pausa,quieto,previaLibo,reposo,false,luz,hora==='noche',lado*mirada);
     const pose=reposo===1?'siesta':reposo>0?(pausa?'cerrando':'despertando'):'mesa';
     if(canvas.dataset.libo344!==pose) canvas.dataset.libo344=pose;
     if (previaLibo || cambioLibo) {
@@ -2617,7 +2626,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       if(!previaLibo && paso>=1){camera.clearViewOffset();cambioLibo=0;}
     }
     if(!quieto && (fin!==null?fin<950:activoLector || pausa || t<900 || (cambioLibo && ahora-cambioLibo<650))){
-      const gesto=nivelFoco!==metaFoco || fin!==null || reposo!==destino || (cambioLibo && ahora-cambioLibo<650) || t<900 || (!pausa && (t%9500>8250 || t%4300>3980));
+      const gesto=aviso<3650 || nivelFoco!==metaFoco || fin!==null || reposo!==destino || (cambioLibo && ahora-cambioLibo<650) || t<900 || (!pausa && (t%9500>8250 || t%4300>3980));
       siguientePose(gesto ? 60 : pausa ? 20 : 30);
     }
   }

@@ -1,4 +1,4 @@
-import { iniciarRato, terminarRato } from './ratoCronometrado';
+import { duracionValida, iniciarRato, terminarRato } from './ratoCronometrado';
 
 export const claveSesion = (owner) => 'libotown:rato:v1:' + (owner ?? 'local');
 
@@ -11,7 +11,7 @@ export function recuperar(owner, books, log) {
       typeof id !== 'string' ||
       typeof sessionId !== 'string' ||
       !sessionId.startsWith('s') ||
-      ![10, 20, 30, 45].includes(time) ||
+      !duracionValida(time, raw.extra) ||
       !Number.isSafeInteger(left) ||
       left < 0 ||
       left > time * 60000 ||
@@ -24,7 +24,7 @@ export function recuperar(owner, books, log) {
       !books.some((b) => b.id === id && (b.startedAt ?? null) === cycle && b.status === 'reading' && !b.pausedAt)
     )
       return null;
-    return { owner, id, sessionId, cycle, time, started, left, day, goal, percent, ...(goal === null ? { libre: true } : {}), finished: !!finished || left === 0, later: !!later };
+    return { owner, id, sessionId, cycle, time, ...(raw.extra ? { extra: raw.extra } : {}), started, left, day, goal, percent, ...(goal === null ? { libre: true } : {}), finished: !!finished || left === 0, later: !!later };
   } catch {
     return null;
   }

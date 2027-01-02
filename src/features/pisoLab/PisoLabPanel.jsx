@@ -1146,8 +1146,8 @@ function PisoView({ compania, llegada, piso, real = null, select, onSelect, onBa
     return () => api.sentarLibo?.(false);
   }, [boardReady, leyendoConLibo?.id, compania?.marca, noGpu]);
   useEffect(() => {
-    if (leyendoConLibo && !compania.marca) apiRef.current?.ritmoLibo?.(compania.activa, compania.fin, compania.previa, !correo.pendiente && !correo.abierto, compania.foco);
-  }, [boardReady, leyendoConLibo?.id, compania?.activa, compania?.fin, compania?.previa, compania?.marca, compania?.foco, correo.pendiente, correo.abierto]);
+    if (leyendoConLibo && !compania.marca) apiRef.current?.ritmoLibo?.(compania.activa, compania.fin, compania.previa, !correo.pendiente && !correo.abierto, compania.foco, compania.ultimo);
+  }, [boardReady, leyendoConLibo?.id, compania?.activa, compania?.fin, compania?.previa, compania?.marca, compania?.foco, compania?.ultimo, correo.pendiente, correo.abierto]);
   const regreso = useViaje()?.regreso;
   useEffect(() => {
     if (!home || !editable || !boardReady || noGpu || select) return;

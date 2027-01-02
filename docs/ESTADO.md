@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** **1.343.0 publicada y verificada en libotown.es/sw.js (d5090a9).** **1.344.0 publicada y verificada en libotown.es/sw.js (e5da7ef).** **1.345.0 publicada y verificada en libotown.es/sw.js (e4b1fde).** **1.346.0 publicada y verificada en libotown.es/sw.js (52fc998).** **1.347.0 publicada y verificada en libotown.es/sw.js (91520d3).** **1.348.0 publicada y verificada en libotown.es/sw.js (3a9ee87).** Pendiente aprobar propuesta Cinco minutos más 1.349.0. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** **1.343.0 publicada y verificada en libotown.es/sw.js (d5090a9).** **1.344.0 publicada y verificada en libotown.es/sw.js (e5da7ef).** **1.345.0 publicada y verificada en libotown.es/sw.js (e4b1fde).** **1.346.0 publicada y verificada en libotown.es/sw.js (52fc998).** **1.347.0 publicada y verificada en libotown.es/sw.js (91520d3).** **1.348.0 publicada y verificada en libotown.es/sw.js (3a9ee87).** 1.349.0 Cinco minutos más lista en local. Pendiente aprobar publicación. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,13 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 02-01-2027 · Cinco minutos más 1.349.0 (ChatGPT, sin commit)
+
+- Francisco pidió continuar con la propuesta. En el último minuto activo de Leer con Libo se puede añadir cinco minutos en ambas vistas, también al alcanzar de nuevo el último minuto. Sin sonidos. Si no se toca el botón, la sesión termina normalmente.
+- SPEC §349. RelojLibo y cincoMas.css, App, PisoLabPanel, interior3d, liboLector3d y lua3d para la pluma, la mirada y el ala. useReadingTimer, ratoCronometrado y sesionPendiente conservan la sesión y validan la duración al recuperar. Sin cambios económicos ni en Supabase.
+- Compilación correcta. Vitest 1880/1880. Playwright v1349 6/6 en Edge a 360×800 y 390×844, Supabase simulado. Ampliación, pausa, recarga, movimiento reducido, fin automático y registro único. Capturas y registros en qa-report/v1349-app. Sin móvil físico ni vídeo.
+- Pendiente aprobación para publicar. Producción en 1.348.0. Sin migraciones. Dejar fuera .claude/ y sondas previas.
 
 ### 02-01-2027 · 1.348.0 publicada y propuesta Cinco minutos más 1.349.0 (ChatGPT)
 

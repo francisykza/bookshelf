@@ -175,7 +175,7 @@ export function crearLector(own, geometryOf, solid) {
     v = Math.max(0, Math.min(1, v));
     return v * v * (3 - 2 * v);
   };
-  function animar(t, fin, pausa, quieto, previa=false, reposo=0, guardado=false, luz=0, noche=false) {
+  function animar(t, fin, pausa, quieto, previa=false, reposo=0, guardado=false, luz=0, noche=false, aviso=0) {
     const inicio = quieto || guardado ? 1 : suave(t / 850),
       cierre = fin === null ? 0 : quieto ? 1 : suave((fin - 240) / 640);
     const marcar = suave(reposo / .22);
@@ -208,7 +208,10 @@ export function crearLector(own, geometryOf, solid) {
     cabeza.position.y += .16*Math.sin(leer/680);
     cabeza.rotation.z += .19*dormir;
     cabeza.rotation.x += .09*dormir-.28*estirar;
-    cabeza.rotation.y = -.16*dormir;
+    const giro = aviso * Math.sign(gato.scale.x);
+    cabeza.rotation.y = -.16*dormir + .39*giro;
+    cabeza.rotation.x -= .46*Math.abs(giro);
+    cabeza.rotation.z += .14*giro;
     cabeza.rotation.x += .095*acercar;
     cabeza.rotation.z += .11*Math.sin(acercar*Math.PI);
     cuerpo.rotation.y += .08*acercar;

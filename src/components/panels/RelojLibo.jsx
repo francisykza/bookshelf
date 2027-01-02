@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import './relojLibo.css';
 import './luzLectura.css';
+import './cincoMas.css';
 export function RelojLibo({ timer, book, volver, foco, cambiarFoco }) {
   const pausa = useRef(null);
   useEffect(() => {
@@ -19,6 +20,20 @@ export function RelojLibo({ timer, book, volver, foco, cambiarFoco }) {
         {descanso ? <img src="/assets/libo/poses/duerme.webp" alt="Libo dormido" /> : <img src="/assets/libo/poses/lee.webp" alt="Libo leyendo" />}
         <strong>{book.title}</strong>
       </div>
+      {timer.canExtend && (
+        <button type="button" className="cinco349" aria-label="Añadir cinco minutos" onClick={() => {
+          timer.extendGuided();
+          pausa.current?.focus({ preventScroll: true });
+        }}>
+          <svg aria-hidden="true" viewBox="0 0 40 40">
+            <path fill="#e9a43b" stroke="#97571e" d="M8 31Q6 16 21 9l-1 5 5-7 11-4q0 12-6 17l-7 1 4 2Q19 30 8 31Z"/>
+            <path fill="#ffc956" d="M9 29Q11 16 20 12l-1 5 7-9 8-3Z"/>
+            <path d="M4 36 31 9" stroke="#92521a" strokeWidth="2" strokeLinecap="round"/>
+            <path fill="#bb781d" d="m8 3 1 5 5 1-5 1-1 5-1-5-5-1 5-1Zm23 22 1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/>
+          </svg>
+          +5 min
+        </button>
+      )}
       <div className={descanso ? "r344-reloj descanso346" : "r344-reloj"}>
         <svg viewBox="0 0 32 40" width="32" aria-hidden="true" fill="#fff8d8" stroke="#674025" strokeWidth="2">
           <path d="M6 4v5q0 7 9 11-9 5-9 11v5h20v-5q0-6-9-11 9-4 9-11V4Z" />
