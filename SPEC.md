@@ -1,6 +1,6 @@
 # BookShelf — "Mediterranean Cozy Reading Sanctuary"
 
-> SPEC 1.346.0 · 2027-01-01 · Aplicación hermana de GameShelf dedicada a libros y lectura.
+> SPEC 1.347.0 · 2027-01-01 · Aplicación hermana de GameShelf dedicada a libros y lectura.
 
 BookShelf es un gestor de lectura personal que vive **dentro de una ilustración**: una habitación
 costera mediterránea con estantería de roble, cama soleada, portátil, té helado y un gato dormido.
@@ -13060,3 +13060,10 @@ En Mi diario → Hoy, junto al Pasaporte, el lector puede elegir seis libros ter
 - En Leer con Libo, Pausar congela el reloj existente. Reanudar conserva el tiempo restante y Terminar permite revisar el tiempo leído. La ficha de preparación queda fuera de esta pausa.
 - Libo marca y cierra su libro, se acurruca y respira con la cola recogida. Al reanudar se estira y abre el libro. Lúa descansa en una ventana visible si está libre, sin sobre ni aviso.
 - Movimiento reducido con poses estáticas. Alternativa ilustrada si no se puede sentar en la mesa. Sin cambios en guardado, economía ni Supabase.
+
+## 347 · Aquí lo dejamos (1.347.0)
+
+- Al confirmar el avance tras Leer con Libo, el gato sonríe y señala el libro, la cinta muestra la página o el porcentaje con un destello y aparece la tarjeta de confirmación. Sin animación con movimiento reducido. La barra del piso conserva los decimales en libros por porcentaje.
+- Reutiliza el registro confirmado y los ocho segundos de Deshacer. Ver resumen suspende el plazo. Deshacer o agotar el tiempo retira la cinta temporal y devuelve la estacional. Si no hay mesa libre, la tarjeta sigue disponible.
+- Respeta los formularios pendientes, la vuelta a Mi semana y la reseña al terminar. No altera las notas privadas ni crea un segundo registro.
+- Durante Leer con Libo el tablón solo se dibuja en 3D. Su copia nítida vuelve al salir. Gestos sincronizados con el refresco, poses lentas con frecuencia limitada y movimiento reducido sin bucle. Cara, patas y encuadernación refinadas. La despedida se orienta hacia el libro a ambos lados de la mesa.

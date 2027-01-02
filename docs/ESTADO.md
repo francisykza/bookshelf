@@ -979,7 +979,7 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
 
 ### Pendiente (por orden de prioridad aproximada)
 
-- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** **1.343.0 publicada y verificada en libotown.es/sw.js (d5090a9).** **1.344.0 publicada y verificada en libotown.es/sw.js (e5da7ef).** **1.345.0 publicada y verificada en libotown.es/sw.js (e4b1fde).** **1.346.0 publicada y verificada en libotown.es/sw.js (52fc998).** Pendiente aprobar propuesta Aquí lo dejamos 1.347.0. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
+- **1.342.0 publicada y verificada en libotown.es/sw.js (b3ec778).** **1.343.0 publicada y verificada en libotown.es/sw.js (d5090a9).** **1.344.0 publicada y verificada en libotown.es/sw.js (e5da7ef).** **1.345.0 publicada y verificada en libotown.es/sw.js (e4b1fde).** **1.346.0 publicada y verificada en libotown.es/sw.js (52fc998).** 1.347.0 construida en local con ajustes de tablón, fluidez y modelo de Libo. Publicación aprobada. Pruebas de parejas y tostadero estabilizadas. Comparativa en docs/qa/auditoria-mundo-340.md. Comparativa en docs/qa/auditoria-mundo-326.md. Resultados en docs/qa/bibliotecas-320.md. Ver docs/qa/auditoria-mundo-319.md. Hoja de ruta orientativa aprobada en docs/PLAN-MUNDO-3D.md. Validar sincronización entre dispositivos reales. A futuro, ampliar los seis sellos con nuevos hitos lectores y reconocimiento retroactivo, conservando los actuales y sin compartir los nuevos automáticamente. Hoja de ruta aprobada del núcleo lector. 1.281 búsqueda, ISBN y duplicados. 1.282 filtros. 1.283 colecciones. 1.284 sagas. 1.285 exportación de notas. 1.286 EPUB. 1.287 rendimiento y accesibilidad.
 
 - Validar la 1.276.0 en móvil físico, Safari y sesión real.
 
@@ -1483,6 +1483,26 @@ bitácora. Es lo que permite a la siguiente sesión retomar sin repetir trabajo 
   personajes planos no (§37).
 
 ## Bitácora
+
+### 02-01-2027 · Revisión y aprobación de 1.347.0 (ChatGPT)
+
+- Francisco aprobó publicar después de revisar la prueba de parejas. Los hitos se prueban en una transacción que revierte el cambio de restricción y los 12 000 latidos simulados. La prueba del tostadero dependía de pedidos aleatorios. Ahora usa un cliente y una jornada fijos en PGlite. Solo cambios de pruebas.
+- Compilación correcta. Vitest 1878/1878 en 254 archivos con los límites originales. Registros en qa-report/v1347-fluidez. Sin migraciones.
+
+### 01-01-2027 · Ajustes de Libo para 1.347.0 (ChatGPT, sin commit)
+
+- Francisco mostró el tablón delante de Libo en iPhone y pidió más fluidez y acabado antes de continuar.
+- SPEC §347, interior3d y liboLector3d. Ocultar la copia HTML del corcho mientras Libo está en la mesa y repintar una vez al volver al reloj. Conservar su textura 3D. Sustituir esperas fijas por requestAnimationFrame con límites por pose. Ojos, orejas, patas, cubierta y orientación según el lado del libro.
+- Compilación y diff correctos. Edge con Supabase simulado, v1345 con comprobación de superposición 6/6 a 360 y 390. Prueba local a 414×896 con escritorio de frente, reproducción de la copia desplazada y comprobación de ocultación y restauración tras corregir también el repintado al salir. En qa-report/v1347-fluidez, conteo de llamadas WebGL clear durante 2,6 s por pose, lectura 8,4 → 33,8/s y siesta 5,4 → 20/s. No mide fotogramas presentados en iPhone. Sin Safari físico ni vídeo.
+- Pendiente aprobación para publicar todo el bloque y repetir la suite general por el límite de tiempo de parejas descrito abajo. Producción en 1.346.0. Sin migraciones.
+
+### 01-01-2027 · Aquí lo dejamos 1.347.0 (ChatGPT, sin commit)
+
+- Francisco aprobó la maqueta, las tres animaciones y el marcapáginas con la página o el porcentaje del ebook.
+- SPEC §347. ReadingLogSheet, App y aquiLoDejamos.css reutilizan la confirmación de ocho segundos, el resumen y Deshacer. PisoLabPanel, interior3d, liboLector3d y marcaGuardada animan la sonrisa y la pata, la cinta con destello y la tarjeta. La barra del piso conserva los decimales en ebooks. Versión en package.json, diag y sw.
+- Compilación y diff correctos. Playwright v1345 ampliado 6/6 en Edge a 360×800 y 390×844, Supabase simulado. Página 195, 40,5 %, resumen, deshacer, sesión recuperada, caducidad y movimiento reducido. Sin dispositivo real ni vídeo. Capturas y registros en qa-report/v1347-app.
+- Vitest 1877/1878. Una prueba de sala-parejas.rls.test.js agotó 5 s también por separado. Las 10 pasaron con --testTimeout=20000 solo en esa ejecución (5502 ms la de apuntar un libro). No se cambió la configuración.
+- Pendiente aprobación para publicar y volver a comprobar la suite antes de subir. Producción en 1.346.0. Sin migraciones. Dejar fuera .claude/ y sondas previas.
 
 ### 01-01-2027 · 1.346.0 publicada y propuesta Aquí lo dejamos 1.347.0 (ChatGPT)
 

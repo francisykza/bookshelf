@@ -176,6 +176,9 @@ function Sanctuary() {
   const [askPages, setAskPages] = useState(false);
   // Último registro hecho desde el libro de la cama: «Deshacer» lo revierte entero (registro, posición y sellos)
   const [undoLog, setUndoLog] = useState(null);
+  const despedida = panel?.type === 'pisoLab' && panel.id === HOME_PISO && !panel.select &&
+    undoLog?.marcaLibo && undoLog.pausedAt == null && lecturaIntacta(state, undoLog.control)
+    ? { id: undoLog.entry.bookId, marca: undoLog.marcaLibo } : null;
   // Solo tras persistir. La animación acompaña al cambio de vista sin retrasar Deshacer ni la reseña.
   const [efectoLectura, setEfectoLectura] = useState(null);
   useEffect(() => {
@@ -365,7 +368,7 @@ function Sanctuary() {
               return;
             }
             playUiSound('pageLeaves');
-            if (!reducedMotion) setEfectoLectura({ id: entry.id, libroAntes: meta.before, fin: meta.completes });
+            if (!reducedMotion && !meta.marcaLibo) setEfectoLectura({ id: entry.id, libroAntes: meta.before, fin: meta.completes });
             // Si termina el libro, su reseña sustituye a esta vista (onComplete): no se cierra aquí
             if (meta.completes) return;
             const d = describeEntry(entry);
@@ -386,7 +389,7 @@ function Sanctuary() {
       {/* 1.136 (SPEC §136.6): en la dirección de antes, el aviso de la mudanza a libotown.es, solo en tu piso */}
       <AvisoDireccion lugar={panel?.type === 'pisoLab' && panel.id === HOME_PISO && !panel.select ? 'piso' : null} />
       {/* Piloto: al volver a la habitación tras registrar, el mismo aviso, por encima del panel del piso */}
-      {panel?.type === 'pisoLab' && panel.id && (!panel.select || panel.select.startsWith('ordenador')) && createPortal(<LogUndoToast onSummary={verResumen} item={undoLog} onUndo={undoLastLog} />, modalRoot())}
+      {panel?.type === 'pisoLab' && panel.id && (!panel.select || panel.select.startsWith('ordenador')) && createPortal(<LogUndoToast despedida={despedida} onSummary={verResumen} item={undoLog} onUndo={undoLastLog} />, modalRoot())}
       {panel?.type === 'review' && <ReviewSheet openBook={(id) => switchPanel({ type: 'book', id })} key={panel.id} bookId={panel.id}
         onSaved={(id) => { if (!reducedMotion) setEfectoLectura({ id, tinta: true }); }}
         onClose={() => switchPanel(panel.tab === 'piso' ? { type: 'pisoLab', id: panel.select } : panel.tab === 'book' ? { type: 'book', id: panel.id } : { type: 'laptop', tab: 'calendar', select: panel.select })} />}
@@ -432,8 +435,8 @@ function Sanctuary() {
       {panel?.type === 'pisoLab' && (pilot || panel.id === HOME_PISO) && (
         <Suspense fallback={<PantallaCarga mensaje={panel.id === HOME_PISO ? 'Abriendo tu piso…' : 'Abriendo el portal…'} />}>
           <PisoLabPanel
-            compania={liboLibro && (timer.guide?.id === liboLibro || (!timer.guide && panel.select === 'registro:libo'))
-              ? { id: liboLibro, activa: timer.running, fin: timer.guide?.finished, previa: !timer.guide } : null}
+            compania={despedida ?? (liboLibro && (timer.guide?.id === liboLibro || (!timer.guide && panel.select === 'registro:libo'))
+              ? { id: liboLibro, activa: timer.running, fin: timer.guide?.finished, previa: !timer.guide } : null)}
             libroAntes={efectoLectura?.libroAntes}
             llegada={recogerPiso}
             onAlta={() => openPanel({ type: 'add' })}

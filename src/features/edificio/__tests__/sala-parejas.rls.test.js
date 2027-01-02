@@ -118,20 +118,27 @@ describe('la placa del sofá', () => {
     const c3 = await invitar(D, A, 45);
     await responder(A, c3.cita);
     await juntos(c3.cita, A, D, 1);
-    for (const [min, hito, metal] of [
-      [299, 1, 'laton'],
-      [300, 5, 'laton'],
-      [600, 10, 'plata'],
-      [1500, 25, 'plata'],
-      [3000, 50, 'oro'],
-      [6000, 100, 'oro'],
-    ]) {
-      await db.query('delete from sala_latidos where cita = $1', [c3.cita]);
-      // Los minutos de verdad van de 0 a 44; aquí se fuerzan para probar los umbrales
+    // Solo este caso necesita minutos fuera de 0–44. Restaurar el límite y el
+    // minuto compartido de A y D sin arrastrar 12 000 latidos al resto de pruebas.
+    await db.exec('begin');
+    try {
       await db.query('alter table sala_latidos drop constraint if exists sala_latidos_minuto_check');
-      await juntos(c3.cita, A, D, min);
-      expect((await placas(D))[0]).toMatchObject({ minutos: min, hito, metal });
+      for (const [min, hito, metal] of [
+        [299, 1, 'laton'],
+        [300, 5, 'laton'],
+        [600, 10, 'plata'],
+        [1500, 25, 'plata'],
+        [3000, 50, 'oro'],
+        [6000, 100, 'oro'],
+      ]) {
+        await db.query('delete from sala_latidos where cita = $1', [c3.cita]);
+        await juntos(c3.cita, A, D, min);
+        expect((await placas(D))[0]).toMatchObject({ minutos: min, hito, metal });
+      }
+    } finally {
+      await db.exec('rollback');
     }
+    expect((await placas(D))[0].minutos).toBe(1);
   });
 
   it('apuntar un libro terminado en una cita en la que habéis leído juntos', async () => {

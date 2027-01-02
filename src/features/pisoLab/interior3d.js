@@ -15,6 +15,7 @@ import { MAPACHE, poseMapache } from '../edificio/mapache3d';
 import { ROOM as ROOM_BASE, heightOf, medidas, rectOf } from '../edificio/room';
 import { ESTANTERIAS_LECTURA, MESITAS_LECTURA } from '../edificio/variantesLectura';
 import { essentialItems, mainShelf, readingTable } from './essentials';
+import { bordarPosicion } from './marcaGuardada';
 import { crearLector } from './liboLector3d';
 import { asientoDe, sitioDelLibro, zonaLibro } from '../edificio/esenciales';
 import { EFECTOS_APAGADOS, isRetirado, tieneVida } from '../edificio/retirados';
@@ -1521,7 +1522,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
 
   // Tu lectura actual: sobre la mesa si hay una; si no, en el brazo del sillón
   let estacion = '';
-  let cinta = null;
+  let cinta = null, marcaGuardada = null, banda = null, brilloMarca = null;
   function retirarCinta() {
     if (!cinta) return;
     cinta.removeFromParent();
@@ -1531,7 +1532,32 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   }
   function vestirLibro() {
     retirarCinta();
-    if (!estacion || !bookGroup) return;
+    if (!bookGroup) return;
+    if (marcaGuardada) {
+      if (!banda) {
+        const mapa=own('textures',pixelTexture(lienzo(256,256)));
+        mapa.magFilter=mapa.minFilter=LinearFilter;
+        const material=own('materials',new SpriteMaterial({map:mapa, rotation:.13, depthTest:false, depthWrite:false}));
+        banda=new Sprite(material);
+        banda.center.set(.5,1);
+        banda.renderOrder=90;
+        const luz=lienzo(64,64), g=luz.getContext('2d');
+        g.fillStyle='#ffdf86';
+        g.beginPath();
+        g.moveTo(32,0); g.lineTo(39,25); g.lineTo(64,32); g.lineTo(39,39);
+        g.lineTo(32,64); g.lineTo(25,39); g.lineTo(0,32); g.lineTo(25,25);
+        g.fill();
+        brilloMarca=new Sprite(own('materials',new SpriteMaterial({map:own('textures',pixelTexture(luz)),depthTest:false,depthWrite:false})));
+        brilloMarca.renderOrder=91;
+        banda.add(brilloMarca);
+      }
+      bordarPosicion(banda.material.map.image,marcaGuardada);
+      banda.material.map.needsUpdate=true;
+      banda.position.set(0,.035,bookDims(tableBook).length/2);
+      bookGroup.add(banda);
+      return;
+    }
+    if (!estacion) return;
     const { length, thick } = bookDims(tableBook);
     const tela = lienzo(15, 22);
     bordar(tela, estacion);
@@ -2428,16 +2454,27 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     invalidate();
   }
   let previaLibo=false, cambioLibo=0;
-  function sentarLibo(valor){
+  function sentarLibo(valor, marca=null){
+    if(marcaGuardada){
+      banda?.removeFromParent();
+      marcaGuardada=null;
+      camera.clearViewOffset();
+      vestirLibro();
+    }
     if (previaLibo || cambioLibo) camera.clearViewOffset();
     previaLibo=false;
     cambioLibo=0;
-    clearTimeout(relojLector);
+    cancelAnimationFrame(relojLector);
     siestaLua=false;
     reposo=0;
     ultimoCuadro=0;
     delete canvas.dataset.libo344;
-    if(lector) lector.gato.visible=false;
+    // Al volver al reloj sigue habiendo una hoja encima. Repintar una vez
+    // con la cámara normal para restaurar el corcho y retirar al lector.
+    if (lector?.gato.visible) {
+      lector.gato.visible=false;
+      mustDraw=true;
+    }
     if(!valor || !bookGroup || bookOnSeat){invalidate();return;}
     const zona=zonaLibro(room), sitio=sitioDelLibro(room);
     if(!zona || !sitio)return;
@@ -2452,8 +2489,15 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     gato.visible=true;
     gato.position.set(c.x+.5,catalogItem(zona.mesa.id).sup??.7,c.y+.5);
     gato.rotation.y=Math.atan2(home.pos.x-gato.position.x,home.pos.z-gato.position.z);
+    // La pata señala la celda del libro también cuando la mesa está al revés.
+    gato.scale.x = Math.abs(gato.scale.x);
+    if (gato.worldToLocal(bookGroup.position.clone()).x > 0) gato.scale.x *= -1;
     inicioLector=performance.now();
     finLector=null;
+    if(marca){
+      marcaGuardada=marca;
+      vestirLibro();
+    }
     canvas.dataset.libo344='mesa';
     pintarLector();
   }
@@ -2471,17 +2515,46 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     if(fin && finLector===null)finLector=performance.now();
     pintarLector();
   }
+  // Sin sumar el retardo de un temporizador al del siguiente refresco.
+  // Los gestos se dibujan en cada refresco, las poses suaves a menor frecuencia.
+  function siguientePose(hz) {
+    const limite = ultimoCuadro + 1000 / hz - 2;
+    function pulso(){
+      if (destroyed || lost || document.hidden || !lector?.gato.visible || raf) return;
+      if (performance.now() < limite) {
+        relojLector=requestAnimationFrame(pulso);
+        return;
+      }
+      mustDraw=true;
+      draw();
+    }
+    relojLector=requestAnimationFrame(pulso);
+  }
   function cuadroLibo(){
-    clearTimeout(relojLector);
+    cancelAnimationFrame(relojLector);
     const ahora=performance.now(), t=ahora-inicioLector, fin=finLector===null?null:ahora-finLector;
     const quieto=motion?.matches;
+    if(marcaGuardada){
+      ultimoCuadro=ahora;
+      const k=quieto?1:Math.max(0,Math.min(1,(t-300)/550));
+      const alto=k*k*(3-2*k);
+      banda.scale.set(marcaGuardada.length > 3 ? .405 : .32,.33*alto,1);
+      brilloMarca.position.set(.4,-.54,0);
+      brilloMarca.scale.setScalar(quieto?0:.32*Math.sin(Math.PI*Math.min(1,Math.max(0,(t-750)/650))));
+      lector.animar(t,null,true,quieto,false,0,true);
+      camera.setViewOffset(canvas.width,canvas.height,-.055*canvas.width,.036*canvas.height,1.11*canvas.width,1.11*canvas.height);
+      if(canvas.dataset.libo344!=='guardado') canvas.dataset.libo344='guardado';
+      if(!quieto && t<1450) siguientePose(60);
+      return;
+    }
     const pausa=!activoLector && !previaLibo && fin===null;
     const destino=fin!==null?reposo:pausa?1:0;
     const pasoPose=Math.max(0,ahora-ultimoCuadro)/1500;
     ultimoCuadro=ahora;
     reposo=quieto || previaLibo || fin!==null ? destino : Math.max(0, Math.min(1, reposo+(pausa?pasoPose:-pasoPose)));
     lector.animar(t,fin,pausa,quieto,previaLibo,reposo);
-    canvas.dataset.libo344=reposo===1?'siesta':reposo>0?(pausa?'cerrando':'despertando'):'mesa';
+    const pose=reposo===1?'siesta':reposo>0?(pausa?'cerrando':'despertando'):'mesa';
+    if(canvas.dataset.libo344!==pose) canvas.dataset.libo344=pose;
     if (previaLibo || cambioLibo) {
       const paso=quieto ? 1 : Math.min(1,(ahora-cambioLibo)/(previaLibo?600:400));
       const k=paso*paso*(3-2*paso);
@@ -2494,7 +2567,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     }
     if(!quieto && (fin!==null?fin<950:activoLector || pausa || t<900 || (cambioLibo && ahora-cambioLibo<650))){
       const gesto=fin!==null || reposo!==destino || (cambioLibo && ahora-cambioLibo<650) || t<900 || (!pausa && (t%9500>8250 || t%4300>3980));
-      relojLector=setTimeout(pintarLector,gesto?42:pausa?220:135);
+      siguientePose(gesto ? 60 : pausa ? 20 : 30);
     }
   }
   function aim() {
@@ -2539,6 +2612,13 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
   }
   function syncBoardSharp() {
     if (!boardSharp || !boardGroup) return;
+    // La copia HTML no comparte profundidad ni el recorte de la cámara.
+    // El corcho de la escena conserva su textura detrás del lector.
+    if (lector?.gato.visible) {
+      if (boardSharp.style.visibility !== 'hidden') boardSharp.style.visibility = 'hidden';
+      boardSharpKey = '';
+      return;
+    }
     const rect = canvas.getBoundingClientRect();
     const key = `${camera.matrixWorld.elements.join()}|${camera.fov}|${rect.width}|${rect.height}`;
     if (key === boardSharpKey) return;
@@ -3033,6 +3113,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
     'visibilitychange',
     () => {
       syncWater();
+      if (document.hidden) cancelAnimationFrame(relojLector);
       if (document.visibilityState === 'hidden') {
         cancelAnimationFrame(raf);
         raf = 0;
@@ -4615,7 +4696,7 @@ export async function mountInterior(container, { room, piso, ventanas, book = nu
       if (destroyed) return;
       destroyed = true;
       clearInterval(haloTimer);
-      clearTimeout(relojLector);
+      cancelAnimationFrame(relojLector);
       clearTimeout(relojLua);
       caja?.destroy();
       decor?.destroy();

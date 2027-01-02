@@ -18,6 +18,7 @@ import { useCuentaOpcional } from '../../state/cloudSync';
 import { MarcaLectura } from '../book/MarcaLectura';
 import { useLuzBarrio } from '../book/useLuzBarrio';
 import { playUiSound } from '../../audio/uiSounds';
+import './aquiLoDejamos.css';
 import { newId, formatPercent, percentRead, progressLabel } from '../../domain/books';
 import { PortIcon } from '../../ui/PortIcon';
 import { dayKey, parseDay } from '../../domain/dates';
@@ -174,7 +175,7 @@ function Registro({ desdeLibo, onCompania, owner, onSummary, timer, pendingRepor
   useEffect(()=>{
     if(!guide?.finished || !guidedBook)return;
     const completar = () => {
-      setTimed(prev=>({...prev,[guide.id]:guide}));
+      setTimed(prev=>({...prev,[guide.id]:{...guide, conLibo}}));
       setCancel(false);
       clear();
       pick(guide.id);
@@ -209,7 +210,11 @@ function Registro({ desdeLibo, onCompania, owner, onSummary, timer, pendingRepor
       setBusy(false);
       if (meta.completes) posponer(entry.bookId);
     }
-    onSaved?.(entry, { ...meta, keepOpen: returnWeek || Boolean(pendiente), resena: !pendiente && state.books.some(b => b.id === resena && b.status === 'read') ? resena : null });
+    const marcaLibo = timed[entry.bookId]?.conLibo && !returnWeek && !pendiente && !meta.completes &&
+      entry.kind === 'read' && Number.isFinite(entry.to)
+      ? entry.unit === 'percent' ? formatPercent(entry.to) : String(entry.to)
+      : null;
+    onSaved?.(entry, { ...meta, marcaLibo, keepOpen: returnWeek || Boolean(pendiente), resena: !pendiente && state.books.some(b => b.id === resena && b.status === 'read') ? resena : null });
   };
 
   return (
@@ -336,7 +341,7 @@ export const UNDO_MS = 8000;
  * Aviso tras guardar con «Deshacer» de la operación completa (registro, posición del libro y sellos). Su caducidad la
  * lleva quien lo crea (App, con la hora del registro): aquí solo se pinta, y nunca después de caducar.
  */
-export function LogUndoToast({ item, onUndo, onSummary, className = '' }) {
+export function LogUndoToast({ item, onUndo, onSummary, despedida, className = '' }) {
   const { state } = useLibrary();
   if (!item || !lecturaIntacta(state, item.control) || (item.pausedAt ?? Date.now()) >= item.at + UNDO_MS) return null;
   const { before, entry } = item;
@@ -345,6 +350,29 @@ export function LogUndoToast({ item, onUndo, onSummary, className = '' }) {
     ? repartoPlan(before, before.readingPlan, entry.date).rows[0] : null;
   const reached = goal?.date === entry.date && entry.kind !== 'correction' && entry.to != null &&
     Math.round(entry.to * (entry.unit === 'percent' ? 10 : 1)) >= goal.target;
+  if (despedida && item.marcaLibo) {
+    const paginas = entry.unit === 'pages';
+    const avance = entry.delta > 0 ? '+' + entry.delta.toLocaleString('es-ES') + ' ' +
+      (paginas ? entry.delta === 1 ? 'página' : 'páginas' : entry.delta === 1 ? 'punto' : 'puntos') : '';
+    return (
+      <div className="guardado347">
+        <svg viewBox="0 0 48 68" aria-hidden="true">
+          <path fill="#163453" stroke="#986428" strokeWidth="2" d="M2 2H46V65L24 53 2 65Z"/>
+          <path fill="none" stroke="#edc574" d="M5 5H43V59L24 49 5 59Z"/>
+          <path fill="#ffda82" d="M7 32L23 36 41 32 32 41H16ZM13 32L23 18V34ZM25 18L36 31 25 34Z"/>
+        </svg>
+        <div role="status">
+          <small>✓ {reached ? 'Meta cumplida' : 'Lectura guardada'}</small>
+          <strong>{paginas ? 'Página ' + entry.to + (entry.total ? ' de ' + entry.total : '') : item.marcaLibo + ' leído'}</strong>
+          <span>{[avance,entry.minutes && entry.minutes+' min'].filter(Boolean).join(' · ')}</span>
+        </div>
+        <footer>
+          {summary && <button type="button" onClick={onSummary}>Ver resumen</button>}
+          <button type="button" onClick={onUndo}>Deshacer</button>
+        </footer>
+      </div>
+    );
+  }
   return (
     <div data-meta={reached || undefined} className={`log-toast ${className}`.trim()} role="status">
       <PortIcon name="check" />

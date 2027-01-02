@@ -47,6 +47,7 @@ for (const tipo of ['plan', 'ebook', 'recuperar'])
     await expect(d).toBeVisible();
     await page.waitForTimeout(1300);
     await foto(tipo);
+    await expect(page.locator('.plab-board-sharp:visible')).toHaveCount(0);
     await expect(d).toContainText('El faro de abril');
     expect(await d.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
     if (tipo === 'ebook') {
@@ -99,8 +100,30 @@ for (const tipo of ['plan', 'ebook', 'recuperar'])
     await expect(page.locator('.mr-summary')).toContainText(tipo === 'plan' ? 'Meta de hoy' : 'Lectura libre');
     const log = () => page.evaluate(() => JSON.parse(localStorage.getItem('bookshelf:v1')).progress.readingLog);
     expect(await log()).toHaveLength(0);
-    await page.locator('.reading-form__input input:visible').fill(tipo === 'ebook' ? '40' : '190');
+    await page.locator('.reading-form__input input:visible').fill(tipo === 'ebook' ? '40,5' : '195');
     await page.locator('.reading-form__save:visible').click();
     await expect.poll(log).toHaveLength(1);
     expect((await log())[0]).toMatchObject({ bookId: 'a', minutes: 4 });
+    const aviso = page.locator('.guardado347');
+    await expect(aviso).toContainText(tipo === 'ebook' ? '40,5' : 'Página 195 de 330');
+    await expect(aviso).toContainText('4 min');
+    await pose('guardado');
+    await page.waitForTimeout(1500);
+    await page.screenshot({path:'qa-report/v1347-app/'+tipo+'-'+page.viewportSize().width+'.png'});
+    expect(await aviso.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
+    if(tipo==='plan'){
+      await aviso.getByText('Ver resumen').click();
+      await page.locator('.bl-close').click();
+      await expect(aviso).toBeVisible();
+    }
+    if(tipo==='ebook') await expect(page.locator('.plab-primary__pct')).toContainText('40,5');
+    if(tipo==='recuperar'){
+      await expect(aviso).toHaveCount(0, {timeout:10000});
+      await expect(page.locator('canvas[data-libo344]')).toHaveCount(0);
+      expect(await log()).toHaveLength(1);
+      return;
+    }
+    await aviso.getByText('Deshacer').click();
+    await expect.poll(log).toHaveLength(0);
+    await expect(page.locator('canvas[data-libo344]')).toHaveCount(0);
   });

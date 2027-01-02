@@ -10,7 +10,7 @@ import { ASIENTOS, CAFE_NIVELES, asientosDe, casillaValida, maxCosas, sotanoDe }
 import { BONO_TUESTE, HUECOS, TAZAS_SACO, TICKETS_NIVEL, cartaDe, granosHito, nivelDe, sacoListo, ticketsDelDia, umbralHito } from '../cafe/cafeNiveles';
 
 let db;
-let A, B, C, F;
+let A, B, F;
 let hoy, ayer;
 const call = (u, sql, params) => as(db, u, (q) => q(sql, params)).then((r) => Object.values(r[0])[0]);
 const valido = (plano, nivel) => db.query('select cafe_plano_valido($1::jsonb, $2) v', [JSON.stringify(plano), nivel]).then((r) => r.rows[0].v);
@@ -29,8 +29,11 @@ const alNivel7 = async (u, reputacion) => {
 
 beforeAll(async () => {
   db = await createDatabase();
-  [A, B, C, F] = await createUsers(db, 4);
-  for (const [i, u] of [A, B, C, F].entries()) {
+  [A, F] = await createUsers(db, 2);
+  // Los pedidos dependen del identificador y la jornada. Fijar ambos en PGlite.
+  B = '11111111-1111-4111-8111-111111111111';
+  await db.query('insert into auth.users (id) values ($1)', [B]);
+  for (const [i, u] of [A, B, F].entries()) {
     await as(db, u, (q) => q("insert into profiles (alias, avatar_id, community_enabled) values ($1, 'gato-lector', true)", [`Lectora ${i}`]));
     await as(db, u, (q) => q('select asignar_edificio()'));
     await call(u, 'select cafe_mio()');
@@ -145,24 +148,15 @@ describe('el café-librería del bajo, bloque 6b: el tostadero', () => {
   });
 
   it('servir el tueste de la casa: gasta una taza y, a quien lo pidió, +3 granos y +4 de reputación', async () => {
-    // Buscamos un cliente que pida el tueste (uno de cada seis, más o menos: con tres cafés y dos días casi seguro)
-    await alNivel7(B, 18000);
-    await alNivel7(C, 18000);
-    let hallado = null;
-    for (const u of [A, B, C]) {
-      for (const d of [hoy, ayer]) {
-        const x = await dia(u, d);
-        expect(x.dia.carta).toContain('casa');
-        const c = x.dia.clientes.find((k) => !k.servido && recetaPide(k, x.dia.carta)[1] === 'casa');
-        if (c) {
-          hallado = { u, d, c, carta: x.dia.carta };
-          break;
-        }
-      }
-      if (hallado) break;
-    }
-    expect(hallado).not.toBeNull();
-    const { u, d, c, carta } = hallado;
+    const u = B;
+    await alNivel7(u, 18000);
+    await db.query('insert into cafe_probadores (user_id) values ($1)', [u]);
+    const d = await call(u, 'select cafe_jornada()::text');
+    const { dia: jornada } = await dia(u, d);
+    const { carta } = jornada;
+    expect(carta).toContain('casa');
+    const c = jornada.clientes.find((k) => !k.servido && recetaPide(k, carta)[1] === 'casa');
+    expect(c).toBeDefined();
     const pide = recetaPide(c, carta);
     // Sin tazas no hay tueste
     await db.query('update cafe_locales set tazas = 0 where user_id = $1', [u]);

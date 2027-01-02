@@ -13,7 +13,7 @@ import { nombreEnFrase } from '../celestino/miniaturasHoja';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PanelShell } from '../../components/panels/PanelShell';
-import { currentBook, progress } from '../../domain/books';
+import { currentBook, progress, formatPercent, percentRead, trackUnit } from '../../domain/books';
 import { essentialItems, essentialName, mainShelf } from './essentials';
 import { useLibrary } from '../../state/useLibrary';
 import { useEstacion } from './useEstacion';
@@ -1142,12 +1142,12 @@ function PisoView({ compania, llegada, piso, real = null, select, onSelect, onBa
   useEffect(() => {
     const api = apiRef.current;
     if (!api || !boardReady || !leyendoConLibo || noGpu) return;
-    api.sentarLibo?.(true);
+    api.sentarLibo?.(true, compania.marca);
     return () => api.sentarLibo?.(false);
-  }, [boardReady, leyendoConLibo?.id, noGpu]);
+  }, [boardReady, leyendoConLibo?.id, compania?.marca, noGpu]);
   useEffect(() => {
-    if (leyendoConLibo) apiRef.current?.ritmoLibo?.(compania.activa, compania.fin, compania.previa, !correo.pendiente && !correo.abierto);
-  }, [boardReady, leyendoConLibo?.id, compania?.activa, compania?.fin, compania?.previa, correo.pendiente, correo.abierto]);
+    if (leyendoConLibo && !compania.marca) apiRef.current?.ritmoLibo?.(compania.activa, compania.fin, compania.previa, !correo.pendiente && !correo.abierto);
+  }, [boardReady, leyendoConLibo?.id, compania?.activa, compania?.fin, compania?.previa, compania?.marca, correo.pendiente, correo.abierto]);
   const regreso = useViaje()?.regreso;
   useEffect(() => {
     if (!home || !editable || !boardReady || noGpu || select) return;
@@ -1296,7 +1296,7 @@ function PisoView({ compania, llegada, piso, real = null, select, onSelect, onBa
   // Hacia dónde mirabas: se conserva aunque Decorar desmonte la habitación
   const yawMemory = useRef(0);
   const metas = useMetasMesa(books, home && editable ? reading : null);
-  const conMeta = metas.length > 0 && !noGpu && !select && boardReady > 0 && !limpio && !menuAbierto && !correo.abierto && !liboHabla && !mirando && !vitrina && !puedeDeshacer;
+  const conMeta = !compania?.marca && metas.length > 0 && !noGpu && !select && boardReady > 0 && !limpio && !menuAbierto && !correo.abierto && !liboHabla && !mirando && !vitrina && !puedeDeshacer;
   const hint = metas.length || !editable || balda !== null || overlay || !settings.showGuides ? null : reading ? 'Toca para registrar' : 'Elige una lectura';
 
   // Guardado: como en el edificio, poco después de cada cambio y siempre al salir
@@ -1666,9 +1666,9 @@ function PisoView({ compania, llegada, piso, real = null, select, onSelect, onBa
                 </span>
                 <span className="plab-primary__avance" key={reading.id}>
                   <span className="plab-primary__barra" aria-hidden="true">
-                    <i style={{ width: progress(reading) + '%', '--desde': libroAntes ? progress(libroAntes) + '%' : undefined }} />
+                    <i style={{ width: (trackUnit(reading) === 'percent' ? percentRead(reading) : progress(reading)) + '%', '--desde': libroAntes ? progress(libroAntes) + '%' : undefined }} />
                   </span>
-                  <b className="plab-primary__pct">{progress(reading)} %</b>
+                  <b className="plab-primary__pct">{trackUnit(reading) === 'percent' ? formatPercent(percentRead(reading)) : progress(reading) + ' %'}</b>
                 </span>
               </button>
             ) : editable && !books.length && onAddBook ? (
@@ -1758,7 +1758,7 @@ function PisoView({ compania, llegada, piso, real = null, select, onSelect, onBa
             {/* 1.238 · La fiesta de los Libocoins de LiboPremium (el cofre del mes, la corona del día) */}
             {home && real && editable && !probando && <LluviaSocio listo={boardReady > 0} />}
             {/* Libo vive en la esquina de tu piso de inicio; la primera vez, la bienvenida */}
-            {home && real && editable && !select && !probando && <Libo lugar="piso" capitulo="bienvenida" contexto={{ leyendo: Boolean(reading), ejemplo: reading?.source === 'sample', titulo: reading?.title ?? '', hayEjemplos }} escena={escenaLibo} listo={boardReady > 0} raiz={raiz} onAjustes={() => onSelect('abrir:libo')} hub avisos={avisosConInvitaciones} amigos={amigosLibo} onIr={irLibo} cargarHoy={cargarHoy} anuncio={anuncioLibo} onAnunciando={alHablarLibo} onAnuncio={() => {
+            {home && real && editable && !select && !probando && !compania?.marca && <Libo lugar="piso" capitulo="bienvenida" contexto={{ leyendo: Boolean(reading), ejemplo: reading?.source === 'sample', titulo: reading?.title ?? '', hayEjemplos }} escena={escenaLibo} listo={boardReady > 0} raiz={raiz} onAjustes={() => onSelect('abrir:libo')} hub avisos={avisosConInvitaciones} amigos={amigosLibo} onIr={irLibo} cargarHoy={cargarHoy} anuncio={anuncioLibo} onAnunciando={alHablarLibo} onAnuncio={() => {
                 if (anuncioLibo?.tipo === 'invitacion') return irLibo(anuncioLibo.invitacion.ir);
                 if (anuncioLibo?.tipo !== 'paquete') return onSelect('decorar');
                 setAbrirCajaId(anuncioLibo.id);
